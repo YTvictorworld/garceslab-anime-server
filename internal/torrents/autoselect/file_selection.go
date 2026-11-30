@@ -252,9 +252,11 @@ func (s *AutoSelect) selectFileFromDebrid(
 		return nil, err
 	}
 
-	analysisFile, found := analysis.GetFileByAniDBEpisode(strconv.Itoa(episodeNumber))
-	if !found {
-		return nil, fmt.Errorf("episode not found")
+	// Garceslab Anime: falls back to the single video file / season-episode mapping / absolute
+	// marker when the AniDB episode doesn't match (debrid_file_fallback.go).
+	analysisFile, _, err := s.chooseDebridFile(media, analysis, episodeNumber, t)
+	if err != nil {
+		return nil, err
 	}
 
 	tFile := info.Files[analysisFile.GetIndex()]
