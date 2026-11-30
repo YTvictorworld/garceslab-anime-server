@@ -29,14 +29,14 @@ const (
 
 // analyzedFiles is the part of a torrent analysis that chooseDebridFile needs.
 type analyzedFiles interface {
-	GetFileByAniDBEpisode(episode string) (*torrentanalyzer.File, bool)
 	GetFiles() []*torrentanalyzer.File
 }
 
 // chooseDebridFile picks the file of the requested episode in a debrid torrent. rule is empty
 // when the analyzer matched the episode, else it names the fallback rule used.
 func (s *AutoSelect) chooseDebridFile(media *anilist.CompleteAnime, analysis analyzedFiles, episodeNumber int, t *hibiketorrent.AnimeTorrent) (file *torrentanalyzer.File, rule string, err error) {
-	analysisFile, found := analysis.GetFileByAniDBEpisode(strconv.Itoa(episodeNumber))
+	// The analyzer's match, minus files of another season (season_guard.go).
+	analysisFile, found := s.findAnalyzedFile(media, analysis.GetFiles(), episodeNumber)
 	if found {
 		return analysisFile, "", nil
 	}
@@ -60,15 +60,21 @@ func (s *AutoSelect) chooseDebridFile(media *anilist.CompleteAnime, analysis ana
 // episodeMetadata returns the media's episode metadata (AniZip-style: AniDB episode → TVDB
 // season/episode), or nil. The analyzer's hydrator has usually just fetched it, so it is cached.
 func (s *AutoSelect) episodeMetadata(media *anilist.CompleteAnime) *metadata.AnimeMetadata {
-	if media == nil || s.metadataProvider == nil || s.metadataProvider.IsAbsent() {
-		return nil
-	}
-	m, err := s.metadataProvider.Get().GetAnimeMetadata(metadata.AnilistPlatform, media.GetID())
+	m, err := s.fetchEpisodeMetadata(media)
 	if err != nil {
 		s.logger.Debug().Err(err).Msg("autoselect: No episode metadata for the file fallback")
 		return nil
 	}
 	return m
+}
+
+// fetchEpisodeMetadata returns the media's episode metadata without logging; nil, nil when
+// there is no media or no metadata provider.
+func (s *AutoSelect) fetchEpisodeMetadata(media *anilist.CompleteAnime) (*metadata.AnimeMetadata, error) {
+	if media == nil || s.metadataProvider == nil || s.metadataProvider.IsAbsent() {
+		return nil, nil
+	}
+	return s.metadataProvider.Get().GetAnimeMetadata(metadata.AnilistPlatform, media.GetID())
 }
 
 // pickFallbackFile applies the fallback rules, in order:
