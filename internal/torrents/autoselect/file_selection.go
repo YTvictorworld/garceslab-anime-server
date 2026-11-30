@@ -9,7 +9,6 @@ import (
 	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	torrentanalyzer "seanime/internal/torrents/analyzer"
 	"seanime/internal/util"
-	"strconv"
 
 	"github.com/anacrolix/torrent"
 	"github.com/samber/lo"
@@ -132,6 +131,14 @@ func (s *AutoSelect) selectFileFromTorrentClient(
 	// Only one file, use it
 	if len(addedTorrent.Files()) == 1 {
 		tFile := addedTorrent.Files()[0]
+		// Garceslab Anime: unless it is a file of another season of an absolutely-numbered
+		// entry ("S05E07" for episode 7, season_guard.go).
+		if s.singleTorrentFileRejected(media, tFile.DisplayPath(), episodeNumber) {
+			go func() {
+				_ = client.RemoveTorrent(addedTorrent.InfoHash().AsString())
+			}()
+			return nil, fmt.Errorf("episode not found")
+		}
 		addedTorrent.DownloadAll()
 		return &Result{
 			Torrent:         addedTorrent,
@@ -171,10 +178,11 @@ func (s *AutoSelect) selectFileFromTorrentClient(
 		return nil, err
 	}
 
-	analysisFile, found := analysis.GetFileByAniDBEpisode(strconv.Itoa(episodeNumber))
-	if !found {
+	// Garceslab Anime: the analyzer's match, minus files of another season (season_guard.go).
+	analysisFile, err := s.chooseTorrentClientFile(media, analysis, episodeNumber)
+	if err != nil {
 		cancel()
-		return nil, fmt.Errorf("episode not found")
+		return nil, err
 	}
 
 	// Download the file and unselect the rest
