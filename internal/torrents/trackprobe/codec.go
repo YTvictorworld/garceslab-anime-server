@@ -95,3 +95,17 @@ func CodecSummary(tracks []Track) string {
 	}
 	return strings.Join(parts, ", ")
 }
+
+// directPlayCodecs are the subtitle formats the TV (webOS, direct play) can
+// show: text only (ASS/SSA, SRT, WebVTT). Image formats (PGS, VobSub, DVB)
+// and the rare text ones (USF, HDMV TextST) would need a transcode.
+var directPlayCodecs = map[string]bool{"ass": true, "ssa": true, "srt": true, "webvtt": true}
+
+// DirectPlayText tells whether a subtitle track with this CodecID can be shown
+// by the TV in direct play. A missing or unknown CodecID gives false; callers
+// holding tracks without codecs (cache v1, Tracks.CodecsUnknown) must not ask.
+func DirectPlayText(codecID string) bool {
+	id := strings.ToUpper(strings.TrimSpace(codecID))
+	ci, ok := subtitleCodecs[id]
+	return ok && directPlayCodecs[ci.label]
+}

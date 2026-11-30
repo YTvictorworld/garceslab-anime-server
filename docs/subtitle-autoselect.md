@@ -12,8 +12,53 @@ pick a release without subtitles in your language. Garceslab Anime checks.
    **cached** candidates over HTTP Range. TorBox gives a link to one file of a cached torrent
    (`add_only_if_cached`, never a download), which is removed again unless it is the pick.
 3. Among candidates with the **same resolution**, it prefers the highest-ranked one that has a
-   full subtitle track (not forced, not "Signs & Songs") in the profile's preferred subtitle
-   language, or a preferred dub language. Otherwise the name-based choice stays.
+   preferred dub language, else a usable subtitle track (see below) in a preferred subtitle
+   language. Otherwise the name-based choice stays.
+
+### Which language wins
+
+The preference is an **ordered list**. With the TV's default `es-419, spa, es, spanish, eng,
+en, english` (Spanish, then English), a release with Spanish subtitles beats one with only
+English subtitles, which beats one with neither; ties go to the higher-ranked release. Dub
+languages are ranked the same way and always beat subtitles.
+
+Probing stops early only when a candidate has the **first** preferred language. A candidate
+with a later one (English, here) doesn't end the search: the next candidates are checked,
+within the usual limits (`SEANIME_AUTOSELECT_PROBE_TOP`, the time budget, a 429).
+
+### Which subtitle tracks count
+
+A subtitle track counts for "has Spanish subs" only if the TV can show it as the main
+subtitle in direct play:
+
+- a **full** track: not forced, and its name has none of the ignored labels of the TV
+  settings (default `signs, songs`), as the TV skips those too;
+- a **text** track: ASS/SSA, SRT (`S_TEXT/UTF8`, `S_TEXT/ASCII`) or WebVTT. **Image tracks
+  (PGS, VobSub, DVB) don't count**, because the TV can't render image subtitles in direct
+  play; a release with Spanish only as PGS is treated like one without Spanish, and never
+  preferred over one with Spanish text. The rare text formats USF and HDMV TextST, and unknown
+  codecs, don't count either.
+- Tracks from **v1 cache entries** have no codec (see [Cache versions](#cache-versions)):
+  they count as before codecs were recorded (any full track in the language), so nothing is
+  probed again.
+
+Language regions aren't told apart: `es-419` (Latin America), `es-ES` and `spa` are all
+Spanish, for the preference and for the tracks. The TV picks the regional track itself.
+
+### Log lines
+
+The decision line says what was **found**, never just the preference:
+
+```
+INF autoselect > Kept [Group] Show - 01 (1080p).mkv (has spa subs)
+INF autoselect > Picked [B] Show - 01 (1080p).mkv (has spa subs) over [A] Show - 01 (1080p).mkv (eng, spa(pgs) only)
+INF autoselect > Picked [B] Show - 01 (1080p).mkv (has eng subs) over [A] Show - 01 (1080p).mkv (no subs); no checked candidate has spa subs (3 checked)
+INF autoselect > No checked candidate has spa subs (3 checked), keeping [A] Show - 01 (1080p).mkv (eng only)
+```
+
+In parentheses after a release: its subtitle languages, a language whose tracks all don't
+count marked with why (`pgs`, `vobsub`, `forced`, `signs`); `no subs`, `not mkv` or
+`unknown` (the probe failed).
 
 The preferred languages come from the requesting **profile's TV player settings**, else from
 its auto-select profile's languages; without either, nothing is probed. Language codes, IETF
@@ -34,8 +79,9 @@ subtitle tracks a **kind**:
 | `image` | `S_HDMV/PGS`, `S_VOBSUB`, `S_DVBSUB`, `S_IMAGE/BMP` |
 | `unknown` | no `CodecID`, or any other (`S_KATE`, `S_ARIBSUB`, …) |
 
-Auto-select doesn't use them: its choice still depends only on languages, the forced flag and
-the track name. They matter for the planned **subtitle translation**: a text track can be
+Auto-select uses them to count only subtitles the TV can show (text, not images; see
+[Which subtitle tracks count](#which-subtitle-tracks-count)). They also matter for the planned
+**subtitle translation**: a text track can be
 read and machine translated as is, an image track (PGS, VobSub, DVB) would need OCR first. The
 report below tells how many releases have only image subtitles, which decides whether OCR is
 worth its own phase.
@@ -114,7 +160,8 @@ entries are counted too (a file in a torrent never changes).
 | v1 (no `version` field) | languages, name, forced flag |
 | v2 (`"version": 2`) | also `number`, `codecId` and, for subtitles, `kind` |
 
-A **v1 entry is kept**: auto-select still reads it as a hit and decides exactly as before, so
+A **v1 entry is kept**: auto-select still reads it as a hit and decides as before codecs were
+recorded (any full track in a preferred language counts, whatever its codec), so
 no file is probed again (that would cost a debrid link and Range requests for languages it
 already has). `Cache.Get` returns it with `Tracks.CodecsUnknown` set, so a future caller that
 needs codecs (subtitle translation) can probe that file again and store a v2 entry over it.
