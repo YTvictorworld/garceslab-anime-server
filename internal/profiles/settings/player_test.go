@@ -168,3 +168,27 @@ func TestPlayerPrefsSkipFillerEpisodes(t *testing.T) {
 	_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"skipFillerEpisodes": "yes"}}`))
 	require.ErrorIs(t, err, ErrInvalidSetting)
 }
+
+// "Ask to mark as watched when leaving" follows the profile like the other TV
+// preferences and only accepts a boolean.
+func TestPlayerPrefsAskMarkWatchedOnLeave(t *testing.T) {
+	s, ana, bruno := newPlayerTestStore(t)
+	ctx := context.Background()
+
+	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"askMarkWatchedOnLeave": true}}`))
+	require.NoError(t, err)
+	require.NotNil(t, got.TV.AskMarkWatchedOnLeave)
+	assert.True(t, *got.TV.AskMarkWatchedOnLeave)
+
+	// Another field later keeps it.
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"autoNextEpisode": false}}`))
+	require.NoError(t, err)
+	assert.True(t, *got.TV.AskMarkWatchedOnLeave)
+
+	b, err := s.PlayerPrefs(ctx, bruno)
+	require.NoError(t, err)
+	assert.Nil(t, b.TV)
+
+	_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"askMarkWatchedOnLeave": "yes"}}`))
+	require.ErrorIs(t, err, ErrInvalidSetting)
+}

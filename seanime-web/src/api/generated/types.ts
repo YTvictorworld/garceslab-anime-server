@@ -5874,6 +5874,8 @@ export type ProfileSettings = {
  *  Every field is optional: nil = the app's default (or its local value).
  *  SkipFillerEpisodes: "next episode" jumps over filler and recap episodes
  *  when the anime's episode tags are known (Garceslab Anime).
+ *  AskMarkWatchedOnLeave: leaving the player late in an episode (70-85 %, or
+ *  once the ending has started) asks whether to mark it as watched (Garceslab Anime).
  */
 export type TVPlayerPrefs = {
     preferredAudioLanguages?: string
@@ -5885,6 +5887,7 @@ export type TVPlayerPrefs = {
     autoPlay?: boolean
     autoNextEpisode?: boolean
     skipFillerEpisodes?: boolean
+    askMarkWatchedOnLeave?: boolean
     autoSkipOpEd?: boolean
     skipDurationSec?: number
     buttonSeekSec?: number

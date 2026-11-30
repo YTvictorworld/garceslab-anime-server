@@ -47,8 +47,10 @@ in Recent changes). The server password protects the server.
 - "Continue watching", watch history and resume positions.
 - Settings and theme, auto-select profile, and **player preferences**
   (`GET/PATCH /api/v1/profiles/me/player-prefs`): the TV's audio and subtitle languages,
-  subtitle size, autoplay, next episode, skipping, "Skip filler and recaps", and the web
-  player's own section. The server stores them as the apps send them and has no defaults of
+  subtitle size, autoplay, next episode, skipping, "Skip filler and recaps", "Ask to mark as
+  watched when leaving" (`tv.askMarkWatchedOnLeave`: leaving the player between 70 % and 85 %
+  of an episode, or once the ending has started, asks whether to mark it as watched), and the
+  web player's own section. The server stores them as the apps send them and has no defaults of
   its own: a missing value means the app's default.
 
 ### Default subtitle languages: Spanish first

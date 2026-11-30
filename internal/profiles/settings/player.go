@@ -19,6 +19,8 @@ import (
 // Every field is optional: nil = the app's default (or its local value).
 // SkipFillerEpisodes: "next episode" jumps over filler and recap episodes
 // when the anime's episode tags are known (Garceslab Anime).
+// AskMarkWatchedOnLeave: leaving the player late in an episode (70-85 %, or
+// once the ending has started) asks whether to mark it as watched (Garceslab Anime).
 type TVPlayerPrefs struct {
 	PreferredAudioLanguages    *string  `json:"preferredAudioLanguages,omitempty"`
 	PreferredSubtitleLanguages *string  `json:"preferredSubtitleLanguages,omitempty"`
@@ -29,6 +31,7 @@ type TVPlayerPrefs struct {
 	AutoPlay                   *bool    `json:"autoPlay,omitempty"`
 	AutoNextEpisode            *bool    `json:"autoNextEpisode,omitempty"`
 	SkipFillerEpisodes         *bool    `json:"skipFillerEpisodes,omitempty"`
+	AskMarkWatchedOnLeave      *bool    `json:"askMarkWatchedOnLeave,omitempty"`
 	AutoSkipOpEd               *bool    `json:"autoSkipOpEd,omitempty"`
 	SkipDurationSec            *int     `json:"skipDurationSec,omitempty"`
 	ButtonSeekSec              *int     `json:"buttonSeekSec,omitempty"`
@@ -217,6 +220,9 @@ func mergeTV(dst, src *TVPlayerPrefs) {
 	}
 	if src.SkipFillerEpisodes != nil {
 		dst.SkipFillerEpisodes = src.SkipFillerEpisodes
+	}
+	if src.AskMarkWatchedOnLeave != nil {
+		dst.AskMarkWatchedOnLeave = src.AskMarkWatchedOnLeave
 	}
 	if src.AutoSkipOpEd != nil {
 		dst.AutoSkipOpEd = src.AutoSkipOpEd
