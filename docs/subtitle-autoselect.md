@@ -173,6 +173,10 @@ auto-select.
 
 ## Finding the episode file
 
+The candidates' file lists come from TorBox's cache check, and the analyzer no longer fetches
+the AniList relation tree for them; see [debrid-stream-start.md](debrid-stream-start.md) (#43).
+A debrid file's ID is its path in the torrent.
+
 Before any probing, auto-select must find the file of the requested episode in each candidate
 torrent. The torrent analyzer parses the file names (video files only: `.nfo`, `-thumb.jpg`,
 subtitles and other extras are ignored) and matches them to the **AniDB episode**. For an

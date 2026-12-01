@@ -61,16 +61,11 @@ func (t *TorBox) CachedFileLink(ctx context.Context, opts debrid.CachedFileLinkO
 	if err != nil {
 		return fail(err)
 	}
-	fileId := ""
-	for _, f := range torrent.Files {
-		if f.ShortName == opts.FileId || strings.HasSuffix(f.Name, "/"+opts.FileId) || f.Name == opts.FileId {
-			fileId = strconv.Itoa(f.ID)
-			break
-		}
-	}
-	if fileId == "" {
+	f := t.matchFile(torrent, opts.FileId) // by path, then name and size (file_list.go)
+	if f == nil {
 		return fail(fmt.Errorf("torbox: file not found in torrent"))
 	}
+	fileId := strconv.Itoa(f.ID)
 
 	q := url.Values{}
 	q.Set("token", apiKey)

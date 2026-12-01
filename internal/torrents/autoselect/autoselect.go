@@ -3,6 +3,7 @@ package autoselect
 import (
 	"context"
 	"fmt"
+	"path"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/debrid/debrid"
@@ -13,6 +14,7 @@ import (
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"sync"
+	"time"
 
 	"github.com/anacrolix/torrent"
 	"github.com/rs/zerolog"
@@ -61,6 +63,8 @@ type (
 		DebridTorrent   *debrid.TorrentInfo         // For debrid
 		DebridFileID    string                      // For debrid
 		OriginalTorrent *hibiketorrent.AnimeTorrent // The original torrent object
+		// Timings of the auto-select's steps (Garceslab Anime, set by FindBestTorrent).
+		Timings StepTimings
 	}
 
 	StreamAutoSelectStatusPayload struct {
@@ -223,6 +227,10 @@ func (s *AutoSelect) FindBestTorrent(
 	ctx = context.WithValue(ctx, statusKey, &status)
 	s.updateStatus(ctx, status)
 
+	var timings StepTimings // Garceslab Anime: per-step durations (timings.go)
+	ctx, timer := withStepTimer(ctx)
+	stepStart := time.Now()
+
 	defer func() {
 		status.Active = false
 		s.updateStatus(ctx, status)
@@ -235,6 +243,8 @@ func (s *AutoSelect) FindBestTorrent(
 		s.log(fmt.Sprintf("Search failed: %v", err))
 		return nil, err
 	}
+	timings.Search = time.Since(stepStart)
+	stepStart = time.Now()
 
 	// 2. Filter & sort
 	s.log("Filtering and sorting candidates")
@@ -253,6 +263,7 @@ func (s *AutoSelect) FindBestTorrent(
 		}
 	}
 	torrents = s.filterAndSort(ctx, torrents, profile, postSearchSort)
+	timings.Rank = time.Since(stepStart)
 
 	// 3. Select file (iterate top 3)
 	s.log("Selecting best file from top candidates")
@@ -261,18 +272,24 @@ func (s *AutoSelect) FindBestTorrent(
 	if err != nil {
 		return nil, err
 	}
+	// The probe below resolves other candidates too; it is timed as a whole.
+	timings.FileList = time.Duration(timer.fileList.Load())
+	timings.Analyze = time.Duration(timer.analyze.Load())
 
 	// 4. Garceslab Anime: prefer a cached release that has the profile's subtitle/dub language
 	if mode == SelectionModeDebrid && cfg.trackProbe != nil {
+		stepStart = time.Now()
 		res = s.preferTracks(ctx, media, episodeNumber, torrents, res, cached, cfg.trackProbe, debridClient)
+		timings.Probe = time.Since(stepStart)
 	}
 
 	if res != nil {
+		res.Timings = timings
 		fileName := ""
 		if res.File != nil {
 			fileName = res.File.DisplayPath()
 		} else if res.DebridTorrent != nil {
-			fileName = res.DebridFileID
+			fileName = path.Base(res.DebridFileID) // Garceslab Anime: the ID is the file's path now (#43)
 		} else if res.AnalysisFile != nil {
 			fileName = res.AnalysisFile.GetPath()
 		}

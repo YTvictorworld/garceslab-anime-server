@@ -9,6 +9,7 @@ import (
 	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	torrentanalyzer "seanime/internal/torrents/analyzer"
 	"seanime/internal/util"
+	"time"
 
 	"github.com/anacrolix/torrent"
 	"github.com/samber/lo"
@@ -229,10 +230,15 @@ func (s *AutoSelect) selectFileFromDebrid(
 
 	s.logger.Debug().Msgf("autoselect: Checking debrid info for %s", t.Name) // Garceslab Anime: name, not the provider link
 
+	timer := stepTimerFrom(ctx) // Garceslab Anime: step timings (timings.go)
+	lookupStart := time.Now()
 	info, err := client.GetTorrentInfo(debrid.GetTorrentInfoOptions{
 		MagnetLink: magnet,
 		InfoHash:   t.InfoHash,
 	})
+	timer.addFileList(time.Since(lookupStart))
+	analyzeStart := time.Now()
+	defer func() { timer.addAnalyze(time.Since(analyzeStart)) }()
 	if err != nil {
 		s.logger.Warn().Err(err).Msgf("autoselect: Error getting debrid info %s", t.Name)
 		return nil, err

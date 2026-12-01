@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -28,6 +29,10 @@ type (
 		apiKey  mo.Option[string]
 		client  *http.Client
 		logger  *zerolog.Logger
+
+		// Garceslab Anime: file lists of cached torrents per info hash (file_list.go).
+		fileListsOnce  sync.Once
+		fileListsCache *fileListCache
 	}
 
 	Response struct {
@@ -109,7 +114,8 @@ func NewTorBox(logger *zerolog.Logger) debrid.Provider {
 				IdleConnTimeout:     90 * time.Second,
 			},
 		},
-		logger: logger,
+		logger:         logger,
+		fileListsCache: newFileListCache(),
 	}
 }
 
@@ -192,43 +198,25 @@ func (t *TorBox) GetInstantAvailability(hashes []string) map[string]debrid.Torre
 		return availability
 	}
 
-	var hashBatches [][]string
-
-	for i := 0; i < len(hashes); i += 100 {
-		end := i + 100
-		if end > len(hashes) {
-			end = len(hashes)
-		}
-		hashBatches = append(hashBatches, hashes[i:end])
+	// Garceslab Anime: one batched checkcached call with file lists (file_list.go). The file
+	// lists are kept, so GetTorrentInfo answers the auto-select candidates from memory. The
+	// result is keyed by the hash as the caller gave it (TorBox may answer in another case).
+	cached, err := t.checkCachedFiles(context.Background(), hashes)
+	if err != nil {
+		t.logger.Debug().Str("error", err.Error()).Msg("torbox: Cache check failed for some hashes")
 	}
 
-	for _, batch := range hashBatches {
-		resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/checkcached?hash=%s&format=list&list_files=true", strings.Join(batch, ",")), nil, "application/json")
-		if err != nil {
-			return availability
+	for hash, info := range cached {
+		item := debrid.TorrentItemInstantAvailability{
+			CachedFiles: make(map[string]*debrid.CachedFile),
 		}
-
-		marshaledData, _ := json.Marshal(resp.Data)
-
-		var items []*InstantAvailabilityItem
-		err = json.Unmarshal(marshaledData, &items)
-		if err != nil {
-			return availability
-		}
-
-		for _, item := range items {
-			availability[item.Hash] = debrid.TorrentItemInstantAvailability{
-				CachedFiles: make(map[string]*debrid.CachedFile),
-			}
-
-			for idx, file := range item.Files {
-				availability[item.Hash].CachedFiles[strconv.Itoa(idx)] = &debrid.CachedFile{
-					Name: file.Name,
-					Size: file.Size,
-				}
+		for idx, file := range info.Files {
+			item.CachedFiles[strconv.Itoa(idx)] = &debrid.CachedFile{
+				Name: strings.TrimPrefix(file.Path, "/"), // the name as TorBox lists it
+				Size: file.Size,
 			}
 		}
-
+		availability[hash] = item
 	}
 
 	return availability
@@ -310,7 +298,13 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 		var errRetries int
 
 		checkTorrentReady := func() (string, bool, bool, error) {
-			torrent, _err := t.GetTorrent(opts.ID)
+			// Garceslab Anime: keep the raw torrent so the download link step reuses its file
+			// list instead of fetching the torrent again (one TorBox call less per stream).
+			raw, _err := t.getTorrent(opts.ID)
+			var torrent *debrid.TorrentItem
+			if _err == nil {
+				torrent = toDebridTorrent(raw)
+			}
 			if _err != nil {
 				errRetries++
 				if errRetries >= 5 {
@@ -327,10 +321,10 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 			}
 
 			if torrent.IsReady {
-				downloadUrl, dErr := t.GetTorrentDownloadUrl(debrid.DownloadTorrentOptions{
+				downloadUrl, dErr := t.downloadUrl(debrid.DownloadTorrentOptions{
 					ID:     opts.ID,
 					FileId: opts.FileId,
-				})
+				}, raw)
 				if dErr != nil {
 					t.logger.Warn().Err(dErr).Msg("torbox: Failed to get download URL, retrying...")
 					return "", true, false, nil
@@ -380,6 +374,12 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 }
 
 func (t *TorBox) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (downloadUrl string, err error) {
+	return t.downloadUrl(opts, nil)
+}
+
+// downloadUrl is GetTorrentDownloadUrl; known, when not nil, is the torrent just fetched by the
+// caller (Garceslab Anime: saves a second /mylist call).
+func (t *TorBox) downloadUrl(opts debrid.DownloadTorrentOptions, known *Torrent) (downloadUrl string, err error) {
 
 	t.logger.Trace().Str("torrentId", opts.ID).Msg("torbox: Retrieving download link")
 
@@ -391,20 +391,19 @@ func (t *TorBox) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (down
 	requestUrl := t.baseUrl + fmt.Sprintf("/torrents/requestdl?token=%s&torrent_id=%s&zip_link=true&append_name=true", apiKey, opts.ID)
 	if opts.FileId != "" {
 		// Get the actual file ID
-		torrent, err := t.getTorrent(opts.ID)
-		if err != nil {
-			return "", fmt.Errorf("torbox: Failed to get download URL: %w", err)
-		}
-		var fId string
-		for _, f := range torrent.Files {
-			if f.ShortName == opts.FileId {
-				fId = strconv.Itoa(f.ID)
-				break
+		torrent := known
+		if torrent == nil || len(torrent.Files) == 0 {
+			torrent, err = t.getTorrent(opts.ID)
+			if err != nil {
+				return "", fmt.Errorf("torbox: Failed to get download URL: %w", err)
 			}
 		}
-		if fId == "" {
+		// Garceslab Anime: by path (then name and size), not only the short name (file_list.go).
+		f := t.matchFile(torrent, opts.FileId)
+		if f == nil {
 			return "", fmt.Errorf("torbox: Failed to get download URL, file not found")
 		}
+		fId := strconv.Itoa(f.ID)
 		requestUrl = t.baseUrl + fmt.Sprintf("/torrents/requestdl?token=%s&torrent_id=%s&file_id=%s&append_name=true", apiKey, opts.ID, fId)
 	}
 
@@ -516,66 +515,39 @@ func (t *TorBox) getTorrent(id string) (ret *Torrent, err error) {
 }
 
 // GetTorrentInfo uses the info hash to return the torrent's data.
-// For cached torrents, it uses the /checkcached endpoint for faster response.
-// For uncached torrents, it falls back to /torrentinfo endpoint.
+//
+// Garceslab Anime (issue #43): the file list comes from TorBox's cache whenever it has the
+// torrent: from memory when the instant-availability check (or an earlier call) already listed
+// it, else from one checkcached call. Only a hash TorBox has no cache for falls back to
+// /torrentinfo, which reads the swarm, with a short timeout (file_list.go).
 func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.TorrentInfo, err error) {
 
 	if opts.InfoHash == "" {
 		return nil, fmt.Errorf("torbox: No info hash provided")
 	}
 
-	resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/checkcached?hash=%s&format=object&list_files=true", opts.InfoHash), nil, "application/json")
-	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to check cached torrent: %w", err)
-	}
-
-	// If the torrent is cached
-	if resp.Data != nil {
-		data, ok := resp.Data.(map[string]interface{})
-		if ok {
-			if torrentData, exists := data[opts.InfoHash]; exists {
-				marshaledData, _ := json.Marshal(torrentData)
-
-				var torrent TorrentInfo
-				err = json.Unmarshal(marshaledData, &torrent)
-				if err != nil {
-					return nil, fmt.Errorf("torbox: Failed to parse cached torrent: %w", err)
-				}
-
-				ret = toDebridTorrentInfo(&torrent)
-				return ret, nil
-			}
+	cache := t.fileLists()
+	info, known := cache.get(opts.InfoHash)
+	if !known {
+		found, cErr := t.checkCachedFiles(context.Background(), []string{opts.InfoHash})
+		if cErr != nil {
+			t.logger.Debug().Str("error", cErr.Error()).Msg("torbox: Cache check failed, trying torrent info")
 		}
+		info = found[opts.InfoHash]
+	}
+	if info != nil && len(info.Files) > 0 {
+		return info, nil
 	}
 
-	// If not cached, fall back
-	resp, err = t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/torrentinfo?hash=%s&timeout=15", opts.InfoHash), nil, "application/json")
+	// Not cached (or listed without files): ask the swarm, briefly.
+	t.logger.Debug().Str("hash", opts.InfoHash).Msg("torbox: Torrent not in TorBox's cache, reading its metadata from the swarm")
+	ret, err = t.torrentInfoFromSwarm(context.Background(), opts.InfoHash)
 	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to get torrent info: %w", err)
+		return nil, err
 	}
-
-	// DEVNOTE: Handle incorrect TorBox API response
-	data, ok := resp.Data.(map[string]interface{})
-	if ok {
-		if _, ok := data["data"]; ok {
-			if _, ok := data["data"].(map[string]interface{}); ok {
-				data = data["data"].(map[string]interface{})
-			} else {
-				return nil, fmt.Errorf("torbox: Failed to parse response")
-			}
-		}
+	if len(ret.Files) > 0 {
+		cache.put(opts.InfoHash, ret)
 	}
-
-	marshaledData, _ := json.Marshal(data)
-
-	var torrent TorrentInfo
-	err = json.Unmarshal(marshaledData, &torrent)
-	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to parse torrent: %w", err)
-	}
-
-	ret = toDebridTorrentInfo(&torrent)
-
 	return ret, nil
 }
 
@@ -658,7 +630,11 @@ func toDebridTorrentInfo(t *TorrentInfo) (ret *debrid.TorrentInfo) {
 		}
 
 		files = append(files, &debrid.TorrentItemFile{
-			ID:    name, // Set the ID to the og name so GetStreamUrl can use that to get the real file ID
+			// Garceslab Anime: the file's path in the torrent, not its base name, so files with
+			// the same name in different folders ("S1/01.mkv", "S2/01.mkv") stay distinct.
+			// GetTorrentDownloadUrl and CachedFileLink map it to TorBox's file id by path (and
+			// size), never by position (matchFile in file_list.go).
+			ID:    f.Name,
 			Index: idx,
 			Name:  name,                       // e.g. "Big Buck Bunny.mp4"
 			Path:  fmt.Sprintf("/%s", f.Name), // e.g. "/Big Buck Bunny/Big Buck Bunny.mp4"
