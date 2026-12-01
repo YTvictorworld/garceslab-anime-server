@@ -154,7 +154,9 @@ func (pm *PlaybackManager) handleVideoCompleted(status *mediaplayer.PlaybackStat
 	pm.Logger.Debug().Msg("playback manager: Received video completed event")
 
 	// Notify subscribers
-	go func() {
+	// Garceslab Anime: pass a copy of the state. autoSyncCurrentProgress below sets
+	// _ps.ProgressUpdated while this goroutine may still be reading _ps (data race).
+	go func(_ps PlaybackState) {
 		pm.playbackStatusSubscribers.Range(func(key string, value *PlaybackStatusSubscriber) bool {
 			if value.Canceled.Load() {
 				return true
@@ -163,7 +165,7 @@ func (pm *PlaybackManager) handleVideoCompleted(status *mediaplayer.PlaybackStat
 			value.EventCh <- VideoCompletedEvent{Filename: status.Filename}
 			return true
 		})
-	}()
+	}(_ps)
 
 	//
 	// Update the progress on AniList if auto update progress is enabled
@@ -382,7 +384,9 @@ func (pm *PlaybackManager) handleStreamingVideoCompleted(status *mediaplayer.Pla
 	pm.Logger.Debug().Msg("playback manager: Received video completed event")
 
 	// Notify subscribers
-	go func() {
+	// Garceslab Anime: pass a copy of the state. autoSyncCurrentProgress below sets
+	// _ps.ProgressUpdated while this goroutine may still be reading _ps (data race).
+	go func(_ps PlaybackState) {
 		pm.playbackStatusSubscribers.Range(func(key string, value *PlaybackStatusSubscriber) bool {
 			if value.Canceled.Load() {
 				return true
@@ -391,7 +395,7 @@ func (pm *PlaybackManager) handleStreamingVideoCompleted(status *mediaplayer.Pla
 			value.EventCh <- StreamCompletedEvent{Filename: status.Filename}
 			return true
 		})
-	}()
+	}(_ps)
 	//
 	// Update the progress on AniList if auto update progress is enabled
 	//

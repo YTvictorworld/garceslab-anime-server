@@ -5,6 +5,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/library/anime"
 	"seanime/internal/util"
+	"sync"
 	"testing"
 	"time"
 
@@ -17,8 +18,12 @@ type recordedWSEvent struct {
 	payload   interface{}
 }
 
+// Garceslab Anime: the tests call GetSkipData and the player state requests from a goroutine that
+// sends while the test polls what was sent, so the recorder keeps `sent` and `clientIds` under a
+// mutex (the real WSEventManager locks too) and the tests read them through sentEvents/resetSent.
 type recordingWSEventManager struct {
 	videoCoreSubscriber *events.ClientEventSubscriber
+	mu                  sync.Mutex
 	sent                []recordedWSEvent
 	clientIds           []string
 }
@@ -32,10 +37,35 @@ func newRecordingWSEventManager() *recordingWSEventManager {
 func (m *recordingWSEventManager) SendEvent(string, interface{}) {}
 
 func (m *recordingWSEventManager) SendEventTo(clientId string, eventType string, payload interface{}, _ ...bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.sent = append(m.sent, recordedWSEvent{clientId: clientId, eventType: eventType, payload: payload})
 }
 
-func (m *recordingWSEventManager) GetClientIds() []string { return m.clientIds }
+// sentEvents returns a copy of the events sent so far.
+func (m *recordingWSEventManager) sentEvents() []recordedWSEvent {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]recordedWSEvent(nil), m.sent...)
+}
+
+func (m *recordingWSEventManager) resetSent() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.sent = nil
+}
+
+func (m *recordingWSEventManager) setClientIds(ids ...string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.clientIds = ids
+}
+
+func (m *recordingWSEventManager) GetClientIds() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]string(nil), m.clientIds...)
+}
 
 func (m *recordingWSEventManager) GetClientPlatform(string) string { return "" }
 
@@ -156,11 +186,12 @@ func TestSetSkipDataSendsSanitizedOverride(t *testing.T) {
 	})
 
 	// overlapping ed ranges should be dropped before they reach the player.
-	require.Len(t, ws.sent, 1)
-	require.Equal(t, "player-client", ws.sent[0].clientId)
-	require.Equal(t, string(events.VideoCoreEventType), ws.sent[0].eventType)
+	sent := ws.sentEvents()
+	require.Len(t, sent, 1)
+	require.Equal(t, "player-client", sent[0].clientId)
+	require.Equal(t, string(events.VideoCoreEventType), sent[0].eventType)
 
-	envelope := decodeVideoCoreEnvelope(t, ws.sent[0].payload)
+	envelope := decodeVideoCoreEnvelope(t, sent[0].payload)
 	require.Equal(t, string(ServerEventSetSkipData), envelope["type"])
 
 	sentSkipData, ok := envelope["payload"].(map[string]interface{})
@@ -183,8 +214,9 @@ func TestSetSkipDataKeepsExplicitEmptyOverride(t *testing.T) {
 	vc.SetSkipData(&SkipData{})
 
 	// an empty override should stay distinct from clearing so plugins can disable AniSkip fallback.
-	require.Len(t, ws.sent, 1)
-	envelope := decodeVideoCoreEnvelope(t, ws.sent[0].payload)
+	sent := ws.sentEvents()
+	require.Len(t, sent, 1)
+	envelope := decodeVideoCoreEnvelope(t, sent[0].payload)
 	require.Equal(t, string(ServerEventSetSkipData), envelope["type"])
 	require.NotNil(t, envelope["payload"])
 }
@@ -201,13 +233,14 @@ func TestClearSkipDataSendsNilOverride(t *testing.T) {
 
 	vc.setPlaybackState(newPlaybackState("playback-1"))
 	vc.SetSkipData(&SkipData{Op: &SkipDataEntry{Interval: SkipInterval{StartTime: 12, EndTime: 42}}})
-	ws.sent = nil
+	ws.resetSent()
 
 	vc.ClearSkipData()
 
-	require.Len(t, ws.sent, 1)
+	sent := ws.sentEvents()
+	require.Len(t, sent, 1)
 
-	envelope := decodeVideoCoreEnvelope(t, ws.sent[0].payload)
+	envelope := decodeVideoCoreEnvelope(t, sent[0].payload)
 	require.Equal(t, string(ServerEventSetSkipData), envelope["type"])
 	require.Nil(t, envelope["payload"])
 }
@@ -235,10 +268,10 @@ func TestGetSkipDataReturnsClientOwnedState(t *testing.T) {
 	}()
 
 	require.Eventually(t, func() bool {
-		return len(ws.sent) == 1
+		return len(ws.sentEvents()) == 1
 	}, time.Second, 10*time.Millisecond)
 
-	envelope := decodeVideoCoreEnvelope(t, ws.sent[0].payload)
+	envelope := decodeVideoCoreEnvelope(t, ws.sentEvents()[0].payload)
 	require.Equal(t, string(ServerEventGetSkipData), envelope["type"])
 	require.Nil(t, envelope["payload"])
 
@@ -284,7 +317,7 @@ func TestGetSkipDataAllowsEmptyClientState(t *testing.T) {
 	}()
 
 	require.Eventually(t, func() bool {
-		return len(ws.sent) == 1
+		return len(ws.sentEvents()) == 1
 	}, time.Second, 10*time.Millisecond)
 
 	ws.MockSendVideoCoreEvent(ClientEvent{
@@ -353,7 +386,7 @@ func TestPlayerStateRequestsTimeout(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			ws.sent = nil
+			ws.resetSent()
 			resultCh := make(chan bool, 1)
 
 			go func() {
@@ -361,11 +394,11 @@ func TestPlayerStateRequestsTimeout(t *testing.T) {
 			}()
 
 			require.Eventually(t, func() bool {
-				return len(ws.sent) == 1
+				return len(ws.sentEvents()) == 1
 			}, time.Second, 10*time.Millisecond)
 
 			// missing client responses should release
-			envelope := decodeVideoCoreEnvelope(t, ws.sent[0].payload)
+			envelope := decodeVideoCoreEnvelope(t, ws.sentEvents()[0].payload)
 			require.Equal(t, string(tt.eventType), envelope["type"])
 
 			select {
@@ -456,7 +489,7 @@ func TestVideoStatusRecoversAfterZeroDurationLoadedMetadata(t *testing.T) {
 func TestConnectedPlaybackOwnerBlocksAnotherClient(t *testing.T) {
 	logger := util.NewLogger()
 	ws := newRecordingWSEventManager()
-	ws.clientIds = []string{"owner-client", "new-client"}
+	ws.setClientIds("owner-client", "new-client")
 	vc := New(NewVideoCoreOptions{WsEventManager: ws, Logger: logger})
 	t.Cleanup(vc.Shutdown)
 
@@ -481,7 +514,7 @@ func TestConnectedPlaybackOwnerBlocksAnotherClient(t *testing.T) {
 func TestVideoLoadedTakesOverFromDisconnectedOwner(t *testing.T) {
 	logger := util.NewLogger()
 	ws := newRecordingWSEventManager()
-	ws.clientIds = []string{"new-client"}
+	ws.setClientIds("new-client")
 	vc := New(NewVideoCoreOptions{WsEventManager: ws, Logger: logger})
 	t.Cleanup(vc.Shutdown)
 
@@ -516,7 +549,7 @@ func TestVideoLoadedTakesOverFromDisconnectedOwner(t *testing.T) {
 func TestNonLoadEventCannotClaimDisconnectedPlayback(t *testing.T) {
 	logger := util.NewLogger()
 	ws := newRecordingWSEventManager()
-	ws.clientIds = []string{"new-client"}
+	ws.setClientIds("new-client")
 	vc := New(NewVideoCoreOptions{WsEventManager: ws, Logger: logger})
 	t.Cleanup(vc.Shutdown)
 

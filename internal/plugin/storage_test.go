@@ -136,7 +136,7 @@ func TestStorageWatchSharesUpdatesAcrossBinders(t *testing.T) {
 	appCtx, logger := newStorageTestAppContext(t)
 	extID := t.Name()
 
-	watcherStorage, runtime, _ := bindTestStorage(t, appCtx, logger, extID)
+	watcherStorage, runtime, watcherScheduler := bindTestStorage(t, appCtx, logger, extID)
 	writerStorage, _, _ := bindTestStorage(t, appCtx, logger, extID)
 
 	updates := make(chan interface{}, 1)
@@ -154,7 +154,12 @@ func TestStorageWatchSharesUpdatesAcrossBinders(t *testing.T) {
 	cancelFn, ok := goja.AssertFunction(cancelValue)
 	require.True(t, ok)
 	t.Cleanup(func() {
-		_, _ = cancelFn(goja.Undefined())
+		// the watch callback runs on the scheduler and may still be unwinding after it
+		// delivered the update, so the runtime must only be touched from the scheduler.
+		_ = watcherScheduler.Schedule(func() error {
+			_, err := cancelFn(goja.Undefined())
+			return err
+		})
 	})
 
 	require.NoError(t, writerStorage.Set("foo", "bar"))

@@ -17,6 +17,53 @@ flakes, run the package many times with the race detector:
 go test -race -count=200 ./internal/playlist/
 ```
 
+## Data races
+
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **A goroutine that captures a variable the caller keeps changing** (playback completed event,
+  #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
+  as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
+  was sent needs a mutex, and the test reads a copy.
+- **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
+  run every JS call through `scheduler.Schedule`. Provider runtimes from the pools have no
+  scheduler: code that runs JS on them, or reads promise state and results, holds
+  `gojautil.RuntimeLock(vm)` and waits with `gojautil.WaitForPromiseLocked`, so `BindFetch`'s
+  loop can settle promises in between. Read JS values (like an `AbortSignal`) before handing work
+  to another goroutine.
+- **A goja runtime is used by one goroutine at a time** (plugins, #62): everything that touches a
+  plugin's JavaScript runtime runs through its scheduler (`scheduler.Schedule`), including the
+  `$ui.register` callback. Tests that read JS values, promise state or cancel watchers do it
+  inside `scheduler.Schedule` too, which also waits for the work queued before them.
+- **A value written by a background goroutine and by a request** (AniList cache, #60): the
+  collection tracking goroutine and the cache invalidation both set the "last fetched" time.
+  Use an atomic (or a small mutex) for a single value shared like this.
+The race detector finds two goroutines touching the same memory without synchronisation. A race
+is a real bug even when the test passes most of the time: it is the usual reason a test is
+"flaky". Run the package you change with it before you open a pull request:
+
+```sh
+go test -race -count=20 ./internal/library/scanner/
+```
+
+Races fixed so far, and the pattern to avoid:
+
+- **Shared variables in a parallel loop** (library scan, #56): `lop.ForEach` runs its callback in
+  parallel. Assigning a variable captured from the outer function (`media = event.Media`) is a
+  race; copy it into a per-iteration local first (`media := media`).
+- **Slices appended from many goroutines** (scan summary, #56): guard them with a mutex, or
+  collect results per index.
+- **A test ends while its goroutine still runs** (debrid downloads, #47): a download goroutine
+  outlives `downloadTorrentItem` and still reads `hook.GlobalHookManager` and `DownloadAttempts`
+  at the end. A test that restores those globals in `t.Cleanup` must first wait for the goroutine
+  to finish (`waitForDownloadsBeforeCleanup` waits until its `ctxMap` entry is gone, the
+  goroutine's last step). Cleanups run in reverse order, so register the wait last.
+- **Don't replace a shared field that other goroutines read without a lock** (torrent search
+  caches, #58): `reloadExtensions` swapped `animeProviderSearchCaches` while searches read it.
+  Mutate the synchronised map in place (`Clear()`) instead of assigning a new one.
+
 ## Keeping tests deterministic
 
 - **No sleeps.** Wait for a condition (`require.Eventually`, a channel) rather than a fixed delay.

@@ -370,3 +370,86 @@ AniList account, several playbacks at the same time) will be listed here as they
   waited without a limit and uncached releases were never chosen for their language. See
   `docs/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
   `client/language_wait_test.go`.
+
+## 2026-12 (data races: playback progress and video core, #66)
+
+- **Playback progress** (`internal/library/playbackmanager/progress_tracking.go`): when an
+  episode or stream finished, `handleVideoCompleted` and `handleStreamingVideoCompleted` notified
+  the playback subscribers from a goroutine that read the playback state while
+  `autoSyncCurrentProgress` set its `ProgressUpdated` flag (`go test -race` data race). Subscribers
+  (playlists, plugins) could get either value. The goroutine now gets a copy of the state taken
+  before the AniList sync, so the "status changed" event on completion always carries the state
+  from before the sync; the client still learns of the update from the "progress updated" and
+  "video completed" events. Covered by `TestPlaybackManagerUnitLocalPlaybackStatusAndProgressTracking`
+  and `TestPlaybackManagerUnitStreamPlaybackStatusAndProgressTracking`.
+- **Tests only:** `TestPlaybackManagerLiveRepositoryStreamCompletionSyncsProgress` read the history
+  map while the repository goroutine was still writing it (the AniList call it waited for happens
+  before that write); it now waits for the entry under the event lock. The video core tests'
+  recording WebSocket manager keeps the sent events under a mutex, because `GetSkipData` and the
+  player state requests send from a goroutine while the test polls them. `go test -race -count=20`
+  passes for `videocore`, `playbackmanager`, `playlist` and `nativeplayer`.
+## 2026-12 (data races: extension fetch binding, #64)
+
+- **Fetch callbacks and the provider call share the runtime** (new
+  `internal/util/goja/runtime_lock.go` `RuntimeLock`, `async.go` `WaitForPromiseLocked`;
+  `internal/goja/goja_bindings/fetch.go` `BindFetch`; `internal/extension_repo/goja_base.go`
+  `callClassMethod`): a `goja.Runtime` is not goroutine-safe, but `BindFetch` settled promises
+  and ran their callbacks from its own goroutine while the provider call kept using the runtime
+  and polled the promise from another. Both now hold a per-runtime lock; the call releases it
+  only while waiting, and reads and exports the result under it. A panicking callback no longer
+  stops `BindFetch`'s loop for good.
+- **AbortSignal read on the runtime's goroutine** (`fetch.go` `Fetch`): the request goroutine
+  read `signal.aborted` and called `signal._getContext()` itself. Both are now read when `fetch`
+  is called; the request goroutine only checks the Go context.
+- **Close during a request** (`fetch.go` `Close`/`respond`): closing the response channel while
+  a request handed off its result was a data race and a "send on closed channel" panic; results
+  that arrive after `Close` are dropped.
+- Tests: `goja_bindings/fetch_test.go` (`TestFetchCloseWithRequestInFlight`, redirect tests
+  under the runtime lock), `abort_context_test.go` (JS runs on the scheduler, as in plugin/ui),
+  `common_test.go` (`TestGojaDocument` waits like the providers),
+  `extension_repo/goja_anime_torrent_provider_test.go`
+  (`TestGojaAnimeTorrentProviderCallClassMethodWithFetch`).
+## 2026-12 (data races: plugins, #62)
+
+- **UI register callback runs on the plugin scheduler** (`internal/plugin/ui/ui.go`
+  `UI.Register`): `$ui.register(cb)` is called from the loader VM while the plugin loads, and the
+  callback used to run on the UI VM from that goroutine. Anything it queued on the scheduler
+  (`ctx.setTimeout`, `ctx.jobs.debounce`/`poll`, storage and state watchers, async settings
+  actions) could start on the scheduler goroutine while the callback was still running, so two
+  goroutines used the same goja runtime at once (`go test -race` caught it in
+  `TestGojaPluginContextDXHelpers`; in the app it can corrupt the VM or crash a plugin that
+  schedules short timers during register). The callback and the binding of `ctx` now run as a
+  scheduler job, like every other UI VM access; its error is still returned by `Register` and
+  is not reported a second time as an async exception. Test-only races in
+  `internal/plugin/storage_test.go` and `app_settings_test.go` (the tests touched the runtime or
+  read promise state off the scheduler) were fixed in the tests.
+## 2026-12 (data race: AniList cache collection tracking, #60)
+
+- **AniList cache layer** (`internal/platforms/shared_platform/cachelayer.go`): the "collection
+  last fetched" time was a plain `time.Time` written by the tracking goroutines started after
+  each collection fetch and by the cache invalidation of every list or progress update (a data
+  race). It is now an `atomic.Int64` (Unix nanoseconds, 0 = never) read through
+  `lastCollectionUpdateTime()`. Test: `cachelayer_race_test.go`.
+## 2026-12 (data races: library scan and debrid download tests, #56, #47)
+
+- **Library scan, files of the same anime** (`internal/library/scanner/hydrator.go`): the files
+  of one anime are hydrated in parallel, and each one assigned the media and media ID shared by
+  the whole group after the hydration hooks. That was a data race, and a hook's media for one
+  file could leak into the other files of the same anime. Each file now works on its own copy.
+  Test: `scanner/hydrator_parallel_test.go`.
+- **Scan summary** (`internal/library/summary/scan_summary.go`): the matcher and the hydrator log
+  to the scan summary from many goroutines; the log list is now guarded by a mutex, so no entry
+  is lost (before, a test with 1000 concurrent logs kept about a third). Test:
+  `summary/scan_summary_test.go`.
+- **Debrid download tests** (`internal/debrid/client/download_test.go`, `repository_test.go`):
+  the tests now wait until the download goroutine has finished before they restore the global
+  hook manager and retry settings. Production code is unchanged: the global hook manager is set
+  once at start-up, before any download can run.
+
+## 2026-12 (data race: torrent search caches, #58)
+
+- **Torrent search caches** (`internal/torrents/torrent/repository.go`): reloading the torrent
+  providers (an extension added or removed, new settings) replaced the search cache map and
+  filled it from a goroutine, while searches and the previous reload's goroutine still read it
+  (a data race). The map is now cleared in place; a provider's cache is created on first use,
+  as searches already did. Test: `TestReloadingProvidersWhileSearchingIsRaceFree`.

@@ -98,13 +98,16 @@ type (
 	// - All queries to a specific media that IS in the anime collection or manga collection will be always cached/updated without limit
 	// - Media that are NOT in the anime or manga collection will be bounded to a maximum of 10 entries
 	CacheLayer struct {
-		anilistClientRef       *util.Ref[anilist.AnilistClient]
-		fileCacher             *filecache.Cacher
-		buckets                map[string]filecache.PermanentBucket
-		logger                 *zerolog.Logger
-		collectionMediaIDs     *result.Map[int, struct{}] // Track which media IDs are in collections
-		lastCollectionUpdate   time.Time                  // When collections were last fetched
-		logoutFunc             func()                     // called when an invalid token is detected
+		anilistClientRef   *util.Ref[anilist.AnilistClient]
+		fileCacher         *filecache.Cacher
+		buckets            map[string]filecache.PermanentBucket
+		logger             *zerolog.Logger
+		collectionMediaIDs *result.Map[int, struct{}] // Track which media IDs are in collections
+		// Garceslab Anime: when collections were last fetched (Unix nanoseconds, 0 = never).
+		// Atomic because the collection tracking goroutines and the cache invalidation of a list
+		// update write it concurrently (a data race when it was a plain time.Time).
+		lastCollectionUpdate   atomic.Int64
+		logoutFunc             func() // called when an invalid token is detected
 		pendingUpdateSyncMutex sync.Mutex
 	}
 )
@@ -461,15 +464,24 @@ func (c *CacheLayer) isInCollection(mediaID int) bool {
 	return ok
 }
 
+// lastCollectionUpdateTime returns when collections were last fetched (zero time if never).
+func (c *CacheLayer) lastCollectionUpdateTime() time.Time {
+	ns := c.lastCollectionUpdate.Load()
+	if ns == 0 {
+		return time.Time{}
+	}
+	return time.Unix(0, ns)
+}
+
 // updateCollectionTracking updates the collection media IDs tracking
 func (c *CacheLayer) updateCollectionTracking() {
-	if time.Since(c.lastCollectionUpdate) < collectionUpdateInterval {
+	if time.Since(c.lastCollectionUpdateTime()) < collectionUpdateInterval {
 		return
 	}
 
 	go func() {
 		defer func() {
-			c.lastCollectionUpdate = time.Now()
+			c.lastCollectionUpdate.Store(time.Now().UnixNano())
 		}()
 
 		// Try to fetch anime collection
@@ -599,7 +611,7 @@ func (c *CacheLayer) updateCollectionTrackingFromAnimeCollection(collection *ani
 			}
 		}
 	}
-	c.lastCollectionUpdate = time.Now()
+	c.lastCollectionUpdate.Store(time.Now().UnixNano())
 }
 
 func (c *CacheLayer) updateCollectionTrackingFromAnimeCollectionWithRelations(collection *anilist.AnimeCollectionWithRelations) {
@@ -620,7 +632,7 @@ func (c *CacheLayer) updateCollectionTrackingFromAnimeCollectionWithRelations(co
 			}
 		}
 	}
-	c.lastCollectionUpdate = time.Now()
+	c.lastCollectionUpdate.Store(time.Now().UnixNano())
 }
 
 func (c *CacheLayer) updateCollectionTrackingFromMangaCollection(collection *anilist.MangaCollection) {
@@ -641,7 +653,7 @@ func (c *CacheLayer) updateCollectionTrackingFromMangaCollection(collection *ani
 			}
 		}
 	}
-	c.lastCollectionUpdate = time.Now()
+	c.lastCollectionUpdate.Store(time.Now().UnixNano())
 }
 
 // invalidateMediaCaches invalidates caches for a specific media ID
@@ -693,7 +705,7 @@ func (c *CacheLayer) invalidateCollectionCaches() {
 
 	// Reset collection tracking
 	c.collectionMediaIDs.Clear()
-	c.lastCollectionUpdate = time.Time{}
+	c.lastCollectionUpdate.Store(0)
 }
 
 // extractBaseAnimeFromCollection attempts to extract BaseAnime data from cached anime collection
