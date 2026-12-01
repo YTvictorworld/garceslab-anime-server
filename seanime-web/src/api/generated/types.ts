@@ -1476,7 +1476,15 @@ export type Anime_AutoSelectProfile = {
     minSeeders?: number
     minSize?: string
     maxSize?: string
+    uncachedLanguage?: Anime_AutoSelectUncachedLanguage
 }
+
+/**
+ * - Filepath: internal/library/anime/autoselect_types.go
+ * - Filename: autoselect_types.go
+ * - Package: anime
+ */
+export type Anime_AutoSelectUncachedLanguage = "instant" | "wait"
 
 /**
  * - Filepath: internal/library/anime/entry.go

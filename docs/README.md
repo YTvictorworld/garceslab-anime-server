@@ -23,7 +23,7 @@ It is published only for self-hosting with LG webOS TVs: there is no hosted serv
 | [profiles-phase3.md](profiles-phase3.md) | Favourites, entry editor, custom lists, stats, private import: endpoints and export format |
 | [profiles-extensions.md](profiles-extensions.md) | Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles |
 | [phase2-direct-play.md](phase2-direct-play.md) | Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests |
-| [subtitle-autoselect.md](subtitle-autoselect.md) | Auto-select that prefers cached releases with the profile's subtitle language; finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
+| [subtitle-autoselect.md](subtitle-autoselect.md) | Auto-select that prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
 | [debrid-stream-start.md](debrid-stream-start.md) | What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line |
 | [title-search.md](title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
 | [episode-tags.md](episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |

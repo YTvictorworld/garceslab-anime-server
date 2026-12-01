@@ -1,4 +1,4 @@
-import { Anime_AutoSelectPreference, Anime_AutoSelectProfile } from "@/api/generated/types"
+import { Anime_AutoSelectPreference, Anime_AutoSelectProfile, Anime_AutoSelectUncachedLanguage } from "@/api/generated/types"
 import { useAnimeListTorrentProviderExtensions } from "@/api/hooks/extensions.hooks"
 import { useDeleteAutoSelectProfile, useGetAutoSelectProfile, useSaveAutoSelectProfile } from "@/api/hooks/torrent_search.hooks"
 import { Button, IconButton } from "@/components/ui/button"
@@ -45,6 +45,7 @@ type FormData = {
     minSeeders: number
     minSize: string
     maxSize: string
+    uncachedLanguage: Anime_AutoSelectUncachedLanguage
 }
 
 const formDataAtom = atomWithImmer<FormData>({
@@ -65,6 +66,7 @@ const formDataAtom = atomWithImmer<FormData>({
     minSeeders: 0,
     minSize: "",
     maxSize: "",
+    uncachedLanguage: "instant",
 })
 
 export function AutoSelectProfileButton() {
@@ -118,6 +120,9 @@ export function AutoSelectProfileButton() {
                         )}
                         {profile.batchPreference && profile.batchPreference !== "neutral" && (
                             <p><strong>Batches:</strong> {capitalize(profile.batchPreference)}</p>
+                        )}
+                        {profile.uncachedLanguage === "wait" && (
+                            <p><strong>Subtitle language not ready:</strong> Wait for it</p>
                         )}
                     </div>
                 )}
@@ -196,6 +201,7 @@ function AutoSelectProfileForm(props: AutoSelectProfileFormProps) {
                 draft.minSeeders = profile.minSeeders || 0
                 draft.minSize = profile.minSize || ""
                 draft.maxSize = profile.maxSize || ""
+                draft.uncachedLanguage = profile.uncachedLanguage || "instant"
             })
             React.startTransition(() => {
                 setShouldRender(true)
@@ -229,6 +235,7 @@ function AutoSelectProfileForm(props: AutoSelectProfileFormProps) {
                 minSeeders: formData.minSeeders,
                 minSize: formData.minSize,
                 maxSize: formData.maxSize,
+                uncachedLanguage: formData.uncachedLanguage,
             },
         }, {
             onSuccess: () => {
@@ -350,6 +357,21 @@ function AutoSelectProfileForm(props: AutoSelectProfileFormProps) {
                     onChange={(value) => setFormData(draft => {
                         draft.bestReleasePreference = value
                     })}
+                />
+
+                <Separator />
+
+                <Select
+                    label="When my subtitle language is only in a release that isn't ready yet"
+                    help="Debrid streams. A release whose name or tracks have your first subtitle language may not be ready on the debrid service yet (a new episode). Starting instantly plays the best ready release; waiting can take a few minutes, and starts the ready one if it takes too long."
+                    value={formData.uncachedLanguage}
+                    onValueChange={(v) => setFormData(draft => {
+                        draft.uncachedLanguage = v as Anime_AutoSelectUncachedLanguage
+                    })}
+                    options={[
+                        { label: "Start instantly with another release", value: "instant" },
+                        { label: "Wait for the release with my language", value: "wait" },
+                    ]}
                 />
             </div>
 

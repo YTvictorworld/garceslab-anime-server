@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"seanime/internal/api/anilist"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/directstream"
@@ -15,6 +16,7 @@ import (
 	"seanime/internal/util"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/samber/mo"
@@ -35,6 +37,10 @@ type (
 		mu      sync.Mutex
 		relayed *streamSlot
 		direct  map[string]*streamSlot
+
+		// findBest runs auto-select (Garceslab Anime: a seam for tests; nil =
+		// repository.findBestTorrent).
+		findBest func(ctx context.Context, provider debrid.Provider, media *anilist.CompleteAnime, episodeNumber int, onProgress func(string)) (*playbackTorrent, error)
 	}
 
 	// streamSlot is the state of one stream (upstream's former StreamManager fields).
@@ -230,6 +236,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	selectedTorrent := opts.Torrent
 	fileId := opts.FileId
 	filepath := ""
+	var fallback *playbackTorrent // Garceslab Anime (#54): started if the waited-for release isn't ready in time
+	waitLanguage := ""
 
 	if opts.AutoSelect {
 
@@ -250,7 +258,11 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				Message:     detail,
 			})
 		}
-		pt, err := s.repository.findBestTorrent(ctx, provider, media, opts.EpisodeNumber, onProgress)
+		findBest := s.findBest
+		if findBest == nil {
+			findBest = s.repository.findBestTorrent
+		}
+		pt, err := findBest(ctx, provider, media, opts.EpisodeNumber, onProgress)
 		if err != nil {
 			if opts.PlaybackType == PlaybackTypeNativePlayer {
 				s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
@@ -267,6 +279,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		fileId = pt.fileId
 		filepath = pt.filepath
 		timings.setSteps(pt.timings)
+		fallback, waitLanguage = pt.fallback, pt.waitLanguage
 	} else {
 		// Manual selection
 		if selectedTorrent == nil {
@@ -377,18 +390,46 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		s.repository.logger.Debug().Msg("debridstream: Listening to torrent status")
 
+		// Garceslab Anime (#54): the fallback below may change which release
+		// streams; the goroutine works on its own copies.
+		selectedTorrent, fileId, filepath := selectedTorrent, fileId, filepath
+
+		// Garceslab Anime (#54): an uncached release picked for the profile's
+		// subtitle language is waited for within a limit (language_wait.go).
+		var wait *languageWait
+		linkCtx := ctx
+		if fallback != nil {
+			wait = newLanguageWait(ctx, languageWaitLimit(), languageStall)
+			defer wait.stop()
+			linkCtx = wait.ctx
+		}
+		serviceName := providerName(provider.GetSettings().ID)
+		var waiting atomic.Bool
+		waiting.Store(wait != nil)
+
+		startMessage := "Downloading torrent..."
+		if wait != nil {
+			startMessage = waitingMessage(serviceName, waitLanguage, 0)
+		}
 		ws.SendEvent(events.DebridStreamState, StreamState{
 			Status:      StreamStatusDownloading,
 			TorrentName: selectedTorrent.Name,
-			Message:     fmt.Sprintf("Downloading torrent..."),
+			Message:     startMessage,
 		})
 
 		itemCh := make(chan debrid.TorrentItem, 1)
 
 		go func() {
 			for item := range itemCh {
+				step := fmt.Sprintf("Awaiting stream: %d%%", item.CompletionPercentage)
+				message := fmt.Sprintf("Downloading torrent: %d%%", item.CompletionPercentage)
+				if waiting.Load() {
+					wait.progress(item.CompletionPercentage)
+					step = waitingMessage(serviceName, waitLanguage, item.CompletionPercentage)
+					message = step
+				}
 				if opts.PlaybackType == PlaybackTypeNativePlayer {
-					if !s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, fmt.Sprintf("Awaiting stream: %d%%", item.CompletionPercentage)) {
+					if !s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, step) {
 						return
 					}
 				}
@@ -396,7 +437,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusDownloading,
 					TorrentName: item.Name,
-					Message:     fmt.Sprintf("Downloading torrent: %d%%", item.CompletionPercentage),
+					Message:     message,
 				})
 			}
 		}()
@@ -404,10 +445,49 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		// Await the stream URL
 		// For Torbox, this will wait until the entire torrent is downloaded
 		linkStart := time.Now()
-		streamUrl, err := provider.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{
+		streamUrl, err := provider.GetTorrentStreamUrl(linkCtx, debrid.StreamTorrentOptions{
 			ID:     torrentItemId,
 			FileId: fileId,
 		}, itemCh)
+		if wait != nil {
+			wait.stop()
+			waiting.Store(false)
+			if err != nil && ctx.Err() == nil {
+				// Not ready in time (or the service failed): start the best
+				// instantly available release instead, and say why.
+				reason, gaveUp := wait.gaveUp()
+				if !gaveUp {
+					reason = err.Error()
+				}
+				s.repository.logger.Info().Msgf("debridstream: %s did not prepare the %s release %q (%s); starting %q instead",
+					serviceName, waitLanguage, selectedTorrent.Name, reason, fallback.torrent.Name)
+				ws.SendEvent(events.DebridStreamState, StreamState{
+					Status:      StreamStatusDownloading,
+					TorrentName: fallback.torrent.Name,
+					Message:     fmt.Sprintf("%s release not ready, starting another release…", waitLanguage),
+				})
+				if opts.PlaybackType == PlaybackTypeNativePlayer {
+					s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, fmt.Sprintf("%s not ready yet, playing another release", waitLanguage))
+				}
+				// The waited-for torrent stays in the account: the service keeps
+				// preparing it, so the next play can find it cached.
+				fallbackId, addErr := provider.AddTorrent(debrid.AddTorrentOptions{
+					MagnetLink:   fallback.torrent.MagnetLink,
+					InfoHash:     fallback.torrent.InfoHash,
+					SelectFileId: fallback.fileId,
+				})
+				if addErr != nil {
+					err = fmt.Errorf("could not add the fallback release: %w", addErr)
+				} else {
+					slot.setTorrentItemId(fallbackId)
+					selectedTorrent, fileId, filepath = fallback.torrent, fallback.fileId, fallback.filepath
+					streamUrl, err = provider.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{
+						ID:     fallbackId,
+						FileId: fileId,
+					}, itemCh)
+				}
+			}
+		}
 		timings.setLink(time.Since(linkStart))
 		switch {
 		case ctx.Err() != nil:

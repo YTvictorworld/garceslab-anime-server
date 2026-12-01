@@ -22,6 +22,11 @@ type (
 		fileId   string
 		filepath string
 		timings  autoselect.StepTimings // Garceslab Anime: auto-select step durations (#43)
+		// Garceslab Anime (#54): set when torrent isn't cached and was picked for
+		// the profile's subtitle language; started instead when the debrid service
+		// can't prepare torrent in time.
+		fallback     *playbackTorrent
+		waitLanguage string
 	}
 )
 
@@ -102,11 +107,23 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 	ret = &playbackTorrent{
 		torrent:  result.OriginalTorrent,
 		fileId:   result.DebridFileID,
-		filepath: result.AnalysisFile.GetPath(),
+		filepath: analysisPath(result),
 		timings:  result.Timings,
+	}
+	if fb := result.Fallback; fb != nil && fb.OriginalTorrent != nil && fb.DebridTorrent != nil {
+		ret.fallback = &playbackTorrent{torrent: fb.OriginalTorrent, fileId: fb.DebridFileID, filepath: analysisPath(fb)}
+		ret.waitLanguage = result.WaitLanguage
 	}
 
 	return ret, nil
+}
+
+// analysisPath is the analyzed file's path of an auto-select result, or "".
+func analysisPath(res *autoselect.Result) string {
+	if res == nil || res.AnalysisFile == nil {
+		return ""
+	}
+	return res.AnalysisFile.GetPath()
 }
 
 // findBestTorrentFromManualSelection is like findBestTorrent but for a pre-selected torrent

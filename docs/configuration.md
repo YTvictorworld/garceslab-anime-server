@@ -12,6 +12,7 @@ directory). The features it adds read these **environment variables**; set them 
 | `SEANIME_VIEWER_IDLE_TIMEOUT` | `15m` | A viewer session without requests from its device ends | [phase2-direct-play.md](phase2-direct-play.md) |
 | `SEANIME_VIEWER_DISCONNECT_GRACE` | `45s` | How long a closed websocket keeps its slot | [phase2-direct-play.md](phase2-direct-play.md) |
 | `SEANIME_AUTOSELECT_PROBE_TOP` | `4` | How many cached debrid candidates auto-select may probe for subtitle languages (`0` turns it off, at most 10) | [subtitle-autoselect.md](subtitle-autoselect.md) |
+| `SEANIME_AUTOSELECT_LANGUAGE_WAIT` | `3m` | With the profile's "Wait for the release with my language": how long a debrid stream waits for an uncached release with the subtitle language before starting the cached fallback (at most `15m`) | [subtitle-autoselect.md](subtitle-autoselect.md#releases-that-arent-ready-yet) |
 | `SEANIME_TITLE_INDEX_DISABLED` | `false` | `true`: don't download the title index; search suggestions use AniList only | [title-search.md](title-search.md) |
 | `SEANIME_EPISODE_TAGS_DISABLED` | `false` | `true`: no CANON / FILLER / RECAP tags | [episode-tags.md](episode-tags.md) |
 | `SEANIME_EPISODE_TAGS_PROVIDERS` | `tenrai,jikan-edge,jikan` | Episode tag APIs and their order; `jikan4=<url>` or `edge=<url>` adds another instance | [episode-tags.md](episode-tags.md) |
