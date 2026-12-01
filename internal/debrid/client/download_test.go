@@ -42,6 +42,23 @@ func initTestDownloadManager(t *testing.T) {
 	t.Cleanup(func() { hook.SetGlobalHookManager(oldManager) })
 }
 
+// waitForDownloadsBeforeCleanup makes the test wait, before its earlier cleanups run, until
+// every download it started on repo has finished.
+//
+// A download runs in a goroutine that outlives downloadTorrentItem: after the "completed" or
+// "cancelled" status it still reads DownloadAttempts and the global hook manager, and removing
+// its entry from ctxMap is the very last thing it does. Restoring those globals while it runs
+// is a data race (#47). Call it after initTestDownload and initTestDownloadManager, because
+// cleanups run in reverse order.
+func waitForDownloadsBeforeCleanup(t *testing.T, repo *Repository) {
+	t.Helper()
+	t.Cleanup(func() {
+		require.Eventually(t, func() bool {
+			return len(repo.ctxMap.Keys()) == 0
+		}, 5*time.Second, 5*time.Millisecond, "a download goroutine is still running")
+	})
+}
+
 func hasDebridDownloadStatus(ws *events.MockWSEventManager, status string) bool {
 	for _, event := range ws.Events() {
 		if event.Type != events.DebridDownloadProgress {
@@ -150,6 +167,7 @@ func TestTorrentDownloadCancellationOnFailure(t *testing.T) {
 		ctxMap:         result.NewMap[string, context.CancelFunc](),
 	}
 
+	waitForDownloadsBeforeCleanup(t, repo)
 	require.NoError(t, repo.downloadTorrentItem("torrent-1", "bad zip", destination))
 	require.Eventually(t, func() bool {
 		return hasDebridDownloadStatus(ws, "cancelled")
@@ -190,6 +208,7 @@ func TestRDDownload(t *testing.T) {
 		ctxMap:         result.NewMap[string, context.CancelFunc](),
 	}
 
+	waitForDownloadsBeforeCleanup(t, repo)
 	require.NoError(t, repo.downloadTorrentItem("torrent-1", "rd", destination))
 	require.Eventually(t, func() bool {
 		return hasDebridDownloadStatus(ws, "completed")
@@ -233,6 +252,7 @@ func TestTorBoxZip(t *testing.T) {
 		ctxMap:         result.NewMap[string, context.CancelFunc](),
 	}
 
+	waitForDownloadsBeforeCleanup(t, repo)
 	require.NoError(t, repo.downloadTorrentItem("torrent-1", "torbox", destination))
 	require.Eventually(t, func() bool {
 		return hasDebridDownloadStatus(ws, "completed")

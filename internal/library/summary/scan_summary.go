@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"seanime/internal/api/anilist"
 	"seanime/internal/library/anime"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -33,6 +34,8 @@ type (
 	LogType int
 
 	ScanSummaryLogger struct {
+		// Garceslab Anime: the matcher and the hydrator log from many goroutines at once.
+		logsMu          sync.Mutex
 		Logs            []*ScanSummaryLog
 		LocalFiles      []*anime.LocalFile
 		AllMedia        []*anime.NormalizedMedia
@@ -341,6 +344,8 @@ func (l *ScanSummaryLogger) log(lf *anime.LocalFile, level string, message strin
 	if l == nil {
 		return
 	}
+	l.logsMu.Lock()
+	defer l.logsMu.Unlock()
 	l.Logs = append(l.Logs, &ScanSummaryLog{
 		ID:       uuid.NewString(),
 		FilePath: lf.Path,
@@ -354,6 +359,8 @@ func (l *ScanSummaryLogger) getFileLogs(lf *anime.LocalFile) []*ScanSummaryLog {
 	if l == nil {
 		return logs
 	}
+	l.logsMu.Lock()
+	defer l.logsMu.Unlock()
 	for _, log := range l.Logs {
 		if log == nil || lf == nil {
 			continue
