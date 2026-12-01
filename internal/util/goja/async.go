@@ -3,6 +3,7 @@ package gojautil
 import (
 	"context"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/dop251/goja"
@@ -10,6 +11,10 @@ import (
 
 // WaitForPromise blocks until the promise settles or the context is canceled.
 func WaitForPromise(ctx context.Context, promise *goja.Promise) error {
+	return waitForPromise(ctx, nil, promise)
+}
+
+func waitForPromise(ctx context.Context, mu sync.Locker, promise *goja.Promise) error {
 	if promise == nil {
 		return fmt.Errorf("cannot wait for nil promise")
 	}
@@ -18,7 +23,7 @@ func WaitForPromise(ctx context.Context, promise *goja.Promise) error {
 		ctx = context.Background()
 	}
 
-	for promise.State() == goja.PromiseStatePending {
+	for promiseState(promise, mu) == goja.PromiseStatePending {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
@@ -29,6 +34,22 @@ func WaitForPromise(ctx context.Context, promise *goja.Promise) error {
 	}
 
 	return nil
+}
+
+// Garceslab Anime: WaitForPromiseLocked is WaitForPromise for a runtime shared through RuntimeLock.
+// It reads the promise state only while holding mu (which the caller must not hold), so it doesn't
+// race with the goroutine that settles the promise. Read the result while holding mu as well.
+func WaitForPromiseLocked(ctx context.Context, mu sync.Locker, promise *goja.Promise) error {
+	return waitForPromise(ctx, mu, promise)
+}
+
+func promiseState(promise *goja.Promise, mu sync.Locker) goja.PromiseState {
+	if mu == nil {
+		return promise.State()
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	return promise.State()
 }
 
 // BindAwait binds the $await function to the Goja runtime.
