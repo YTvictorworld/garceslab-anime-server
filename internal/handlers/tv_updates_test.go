@@ -280,6 +280,7 @@ func TestTVUpdatesInstallRefusedDuringPlayback(t *testing.T) {
 // included) written to logs.
 func newTVUpdatesLoggedEnv(t *testing.T, logs *bytes.Buffer) *profilesTestEnv {
 	t.Helper()
+	useFreshAuthFailureLimits(t)
 	logger := zerolog.New(logs).Level(zerolog.TraceLevel)
 	t.Setenv("TEST_ENV", "true")
 	database, err := db.NewDatabase("", "seanime", &logger)

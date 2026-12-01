@@ -1,0 +1,33 @@
+name: Race detector (weekly)
+
+# The whole Go suite with the race detector, three times in a row, then the slow
+# TestDatabaseCleanupManager that the PR job leaves out. Repeating the run catches races
+# that only show up now and then. See docs/testing.md.
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  go-race:
+    name: Go (race detector, -count=3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Placeholder web folder
+        run: mkdir -p web && echo ok > web/placeholder.txt
+      - name: go test -race -count=3
+        run: |
+          skip="^($(grep -v '^#' .github/scripts/known-failing-go-tests.txt | grep . | paste -sd '|')|TestDatabaseCleanupManager)$"
+          go test -race -count=3 -skip "$skip" ./...
+      - name: TestDatabaseCleanupManager with -race
+        # A disk stress test (several GB into SQLite): over 15 minutes with -race, so once.
+        if: always()
+        run: go test -race -count=1 -timeout 60m -run '^TestDatabaseCleanupManager$' ./internal/database/db/

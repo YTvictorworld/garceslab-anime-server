@@ -107,3 +107,27 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
   `TestPlaylistManagerPlayEpisodePrevious` is no longer on the known-failing list. The playlist tests
   read the manager's state through the same locked getters, and
   `go test -race -count=200 ./internal/playlist/` passes.
+
+## Race detector in CI
+
+Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
+job (`go test -race -count=1 ./...`, same skip list as the normal test step). It is a required
+check: a new data race fails the PR. Run it locally before you push:
+
+```sh
+CHECK_RACE=1 scripts/check.sh ./internal/<the packages you touched>/...
+```
+
+- `TestDatabaseCleanupManager` is left out of the PR job only: it is a disk stress test (it writes
+  several GB to SQLite) that takes over 15 minutes with `-race`. It still runs in the normal
+  `go test` step of every PR.
+- The weekly **Race detector (weekly)** workflow (`.github/workflows/race-weekly.yml`, Mondays, or
+  by hand from the Actions tab) runs the whole suite with `-race -count=3`, then that test once
+  with `-race`.
+  Repeating the run catches races that only show up now and then. A failure there is a real bug:
+  open an issue, don't re-run until it is green.
+- Don't hide a race behind a skip. If a test races, fix the code or the test (see "Data races"
+  above if present, and "Keeping tests deterministic" below).
+- Tests must also pass when run more than once in the same process (`-count=3`): reset package
+  globals they depend on, like the failed-login rate limiter in `internal/handlers`
+  (`useFreshAuthFailureLimits`).

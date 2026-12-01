@@ -228,10 +228,13 @@ func TestPlaylistManagerStopPlaylistDeletesCompletedPlaylistAndResetsState(t *te
 	require.False(t, h.hasPlaylist())
 	require.Nil(t, h.currentEpisode())
 	require.Nil(t, h.manager.cancel)
+	// StopPlaylist deletes the stored playlist from a goroutine. Under -race on a busy machine the
+	// SQLite delete alone took 1.5 s once, so allow more than the 1 s used before; Eventually
+	// returns as soon as the row is gone.
 	require.Eventually(t, func() bool {
 		_, err := db_bridge.GetPlaylist(h.database, playlist.DbId)
 		return err != nil
-	}, time.Second, 10*time.Millisecond)
+	}, 10*time.Second, 10*time.Millisecond)
 
 	require.Contains(t, h.wsEventManager.eventTypesForClient("web"), events.InvalidateQueries)
 	require.Contains(t, h.wsEventManager.eventTypesForClient("web"), events.InfoToast)
