@@ -718,6 +718,45 @@ func TestGojaPluginContextDXPollImmediateRunsInCurrentTurn(t *testing.T) {
 	require.EqualValues(t, 1, plugin.store.Get("pollCalls"))
 }
 
+// Garceslab Anime: the register callback must run on the UI scheduler, so jobs it queues
+// (timers, debounce, watchers) can't run on the UI VM until the callback has returned.
+func TestGojaPluginRegisterCallbackIsExclusiveWithScheduledJobs(t *testing.T) {
+	payload := `
+	function init() {
+		$ui.register((ctx) => {
+			ctx.setTimeout(() => {
+				$store.set("timeoutSawRegisterDone", $store.get("registerDone") === true)
+			}, 0)
+			ctx.jobs.debounce("refresh", () => {
+				$store.set("debounceSawRegisterDone", $store.get("registerDone") === true)
+			}, 1)
+
+			// keep using the VM well past both delays
+			const start = Date.now()
+			let n = 0
+			while (Date.now() - start < 100) {
+				n = (n + 1) % 1000
+			}
+			$store.set("registerDone", true)
+		})
+	}
+	`
+
+	opts := DefaultTestPluginOptions()
+	opts.Payload = payload
+	opts.SetupHooks = false
+
+	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
+	require.NoError(t, err)
+
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("timeoutSawRegisterDone") != nil && plugin.store.Get("debounceSawRegisterDone") != nil
+	}, 2*time.Second, 10*time.Millisecond)
+
+	require.Equal(t, true, plugin.store.Get("timeoutSawRegisterDone"))
+	require.Equal(t, true, plugin.store.Get("debounceSawRegisterDone"))
+}
+
 func TestGojaPluginContextDebugDevelopmentOnly(t *testing.T) {
 	payload := `
 	function init() {
