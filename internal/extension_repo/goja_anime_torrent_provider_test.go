@@ -2,6 +2,9 @@ package extension_repo
 
 import (
 	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	hibiketorrent "seanime/internal/extension/hibike/torrent"
@@ -138,4 +141,53 @@ func TestGojaAnimeTorrentProviderAsyncMethods(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "async-search-hash", infoHash)
 
+}
+
+// Garceslab Anime: the provider's promise is settled by BindFetch's response loop on another
+// goroutine; callClassMethod must not read or export it while that loop is using the runtime.
+func TestGojaAnimeTorrentProviderCallClassMethodWithFetch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"infoHash":"fetched-hash","name":"[SubsPlease] Frieren - 03 (1080p)"}`))
+	}))
+	defer server.Close()
+
+	logger := util.NewLogger()
+	ext := &extension.Extension{
+		ID:       "test-fetch-provider",
+		Name:     "test fetch provider",
+		Version:  "0.1.0",
+		Language: extension.LanguageJavascript,
+		Type:     extension.TypeAnimeTorrentProvider,
+		Payload: fmt.Sprintf(`
+class Provider {
+  async search() {
+    const res = await fetch(%q)
+    const data = await res.json()
+    return [{ name: data.name, infoHash: data.infoHash, link: res.url, seeders: res.status }]
+  }
+  async smartSearch() { return [] }
+  async getTorrentInfoHash(torrent) { return torrent.infoHash || "" }
+  async getTorrentMagnetLink() { return "" }
+  async getLatest() { return [] }
+  getSettings() { return { canSmartSearch: false, smartSearchFilters: [], supportsAdult: false, type: "main" } }
+}
+`, server.URL),
+	}
+
+	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, goja_runtime.NewManager(logger), events.NewMockWSEventManager(logger))
+	require.NoError(t, err)
+
+	for i := range 10 {
+		raw, err := provider.callClassMethod(context.Background(), "search", structToMap(hibiketorrent.AnimeSearchOptions{Query: "Frieren"}))
+		require.NoErrorf(t, err, "iteration %d", i)
+
+		items, ok := raw.([]interface{})
+		require.True(t, ok)
+		require.Len(t, items, 1)
+		item, ok := items[0].(map[string]interface{})
+		require.True(t, ok)
+		require.Equal(t, "fetched-hash", item["infoHash"])
+		require.EqualValues(t, http.StatusOK, item["seeders"])
+	}
 }

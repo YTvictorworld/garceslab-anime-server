@@ -654,3 +654,43 @@ func TestSearchAnimeEmptyTypeNoCacheCollision(t *testing.T) {
 	_, found := cache.Get("")
 	require.False(t, found)
 }
+
+// Garceslab Anime: reloading the torrent providers (an extension added or removed, new
+// settings) used to replace the search cache map while a search, or the previous reload's
+// goroutine, was still reading it. `go test -race` caught the data race; the cache map is now
+// cleared in place instead.
+func TestReloadingProvidersWhileSearchingIsRaceFree(t *testing.T) {
+	metadataCache.Clear()
+	provider := newStubAnimeProvider(hibiketorrent.AnimeProviderSettings{Type: hibiketorrent.AnimeProviderTypeMain})
+	provider.searchResults = []*hibiketorrent.AnimeTorrent{{
+		Name:     "[Provider] Example Show - 01.mkv",
+		InfoHash: "hash-1",
+	}}
+	repo := newTorrentRepositoryForTests(map[string]*stubAnimeProvider{"main": provider}, testmocks.NewFakeMetadataProviderBuilder().Build())
+	repo.SetSettings(&RepositorySettings{DefaultAnimeProvider: "main"})
+
+	media := testmocks.NewBaseAnime(104, "Example Show")
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 50; i++ {
+			repo.SetSettings(&RepositorySettings{DefaultAnimeProvider: "main"})
+			repo.OnExtensionReloaded()
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 50; i++ {
+			res, err := repo.SearchAnime(context.Background(), AnimeSearchOptions{
+				Provider: "main",
+				Type:     AnimeSearchTypeSimple,
+				Media:    media,
+				Query:    "Example Show",
+			})
+			require.NoError(t, err)
+			require.Len(t, res.Torrents, 1)
+		}
+	}()
+	wg.Wait()
+}

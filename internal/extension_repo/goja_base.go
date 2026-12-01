@@ -10,6 +10,7 @@ import (
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/plugin"
 	gojautil "seanime/internal/util/goja"
+	"sync"
 
 	"github.com/dop251/goja"
 	"github.com/dop251/goja/parser"
@@ -108,6 +109,19 @@ func (g *gojaProviderBase) callClassMethod(ctx context.Context, methodName strin
 		g.pool.Put(vm)
 	}()
 
+	// Garceslab Anime: BindFetch's loop runs promise callbacks on vm from its own goroutine. Hold
+	// the runtime lock while this goroutine uses vm, and release it while waiting for the result.
+	vmLock := gojautil.RuntimeLock(vm)
+	vmLock.Lock()
+	locked := true
+	unlock := func() {
+		if locked {
+			locked = false
+			vmLock.Unlock()
+		}
+	}
+	defer unlock()
+
 	// Ensure the Provider class is defined only once per VM
 	providerType, err := vm.RunString("typeof Provider")
 	if err != nil {
@@ -156,7 +170,8 @@ func (g *gojaProviderBase) callClassMethod(ctx context.Context, methodName strin
 
 	// g.runtimeManager.PrintBasePoolMetrics()
 
-	return g.awaitAndExportValue(ctx, result)
+	unlock()
+	return g.awaitAndExportValue(ctx, vmLock, result)
 }
 
 // unmarshalValue unmarshals a Goja value to a target interface
@@ -183,37 +198,70 @@ func (g *gojaProviderBase) unmarshalValue(value any, target interface{}) error {
 
 // waitForPromise waits for a promise to resolve and returns the result
 func (g *gojaProviderBase) waitForPromise(value any) (any, error) {
-	return g.awaitAndExportValue(context.Background(), value)
+	return g.awaitAndExportValue(context.Background(), nil, value)
 }
 
-func (g *gojaProviderBase) awaitAndExportValue(ctx context.Context, value any) (any, error) {
+// Garceslab Anime: vmLock (gojautil.RuntimeLock of the value's runtime, not held by the caller) is
+// held while reading the promise and exporting values, since the runtime's fetch loop may be
+// running JS on it from another goroutine. nil means no locking.
+func (g *gojaProviderBase) awaitAndExportValue(ctx context.Context, vmLock sync.Locker, value any) (any, error) {
 	if ctx == nil {
 		ctx = context.Background()
+	}
+
+	withLock := func(fn func()) {
+		if vmLock != nil {
+			vmLock.Lock()
+			defer vmLock.Unlock()
+		}
+		fn()
 	}
 
 	switch v := value.(type) {
 	case nil:
 		return nil, nil
 	case *goja.Promise:
-		if err := gojautil.WaitForPromise(ctx, v); err != nil {
+		var err error
+		if vmLock != nil {
+			err = gojautil.WaitForPromiseLocked(ctx, vmLock, v)
+		} else {
+			err = gojautil.WaitForPromise(ctx, v)
+		}
+		if err != nil {
 			return nil, err
 		}
 
-		if v.State() == goja.PromiseStateRejected {
-			return nil, fmt.Errorf("promise rejected: %v", exportGojaValue(v.Result()))
+		var state goja.PromiseState
+		var result goja.Value
+		var rejection any
+		withLock(func() {
+			state = v.State()
+			result = v.Result()
+			if state == goja.PromiseStateRejected {
+				rejection = exportGojaValue(result)
+			}
+		})
+
+		if state == goja.PromiseStateRejected {
+			return nil, fmt.Errorf("promise rejected: %v", rejection)
 		}
 
-		return g.awaitAndExportValue(ctx, v.Result())
+		return g.awaitAndExportValue(ctx, vmLock, result)
 	case goja.Value:
 		if v == nil {
 			return nil, nil
 		}
 
-		if promise, ok := v.Export().(*goja.Promise); ok {
-			return g.awaitAndExportValue(ctx, promise)
+		var exported any
+		withLock(func() {
+			exported = exportGojaValue(v)
+		})
+
+		if promise, ok := exported.(*goja.Promise); ok {
+			return g.awaitAndExportValue(ctx, vmLock, promise)
 		}
 
-		return exportGojaValue(v), nil
+		return exported, nil
 	default:
 		return value, nil
 	}

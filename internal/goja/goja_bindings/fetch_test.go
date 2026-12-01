@@ -4,7 +4,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	gojautil "seanime/internal/util/goja"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"
@@ -70,22 +73,72 @@ func TestFetchRedirectOptions(t *testing.T) {
 			fetch := BindFetch("", vm, []string{"*"})
 			defer fetch.Close()
 
+			// BindFetch settles the promise from its response loop, so this goroutine uses vm only
+			// while holding the runtime lock, like the extension providers do.
+			lock := gojautil.RuntimeLock(vm)
+			lock.Lock()
 			val, err := vm.RunString(fmt.Sprintf(`fetch(%q, { redirect: %q })`, server.URL+"/redirect", tt.redirect))
-			require.NoError(t, err)
-
-			promise := requirePromise(t, val)
-			waitForPromiseState(t, promise, tt.expectedState)
-
-			if tt.expectedState == goja.PromiseStateRejected {
-				require.Contains(t, promise.Result().String(), tt.errorContains)
-				return
+			var promise *goja.Promise
+			if err == nil {
+				promise, _ = val.Export().(*goja.Promise)
 			}
+			lock.Unlock()
+			require.NoError(t, err)
+			require.NotNil(t, promise, "fetch should return a promise")
 
-			result := promise.Result().ToObject(vm)
-			require.Equal(t, int64(tt.expectedStatus), result.Get("status").ToInteger())
-			require.Equal(t, tt.expectedURL, result.Get("url").String())
-			require.Equal(t, tt.redirected, result.Get("redirected").ToBoolean())
+			waitForPromiseStateLocked(t, vm, promise, tt.expectedState, func(value goja.Value) {
+				if tt.expectedState == goja.PromiseStateRejected {
+					require.Contains(t, value.String(), tt.errorContains)
+					return
+				}
+
+				result := value.ToObject(vm)
+				require.Equal(t, int64(tt.expectedStatus), result.Get("status").ToInteger())
+				require.Equal(t, tt.expectedURL, result.Get("url").String())
+				require.Equal(t, tt.redirected, result.Get("redirected").ToBoolean())
+			})
 		})
+	}
+}
+
+// Closing the Fetch (plugin unload) while a request is in flight must not race with the request
+// goroutine handing its response to the runtime loop. The response is released before Close, so
+// nothing orders the hand-off and the close: under -race this reported a data race (and the
+// hand-off could panic with "send on closed channel").
+func TestFetchCloseWithRequestInFlight(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var startedOnce sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		startedOnce.Do(func() { close(started) })
+		<-release
+		_, _ = w.Write([]byte("late"))
+	}))
+	defer server.Close()
+
+	vm := goja.New()
+	f := NewFetch("", vm, []string{"*"})
+	require.NoError(t, vm.Set("fetch", f.Fetch))
+
+	_, err := vm.RunString(fmt.Sprintf(`fetch(%q)`, server.URL))
+	require.NoError(t, err)
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("request never reached test server")
+	}
+
+	close(release)
+	f.Close()
+
+	// The request goroutine holds a semaphore slot until it has handed off (or dropped) its result.
+	require.Eventually(t, func() bool {
+		return len(f.fetchSem) == 0
+	}, 2*time.Second, 10*time.Millisecond)
+
+	// The channel is closed: this drains a response handed off before Close, if any, and ends.
+	for range f.ResponseChannel() {
 	}
 }
 
