@@ -54,6 +54,17 @@ Start with [docs/README.md](docs/README.md): it links every feature doc.
    `revert`, `deps`. Commits inside the PR can be WIP; to resolve conflicts, merge `main` into
    the branch (no rebase or force-push needed). Details:
    [CONTRIBUTING.md](CONTRIBUTING.md#merging-squash-only).
+   **Write the description for the person using the app**: what they notice, in everyday
+   words, understandable without reading the code or the issue. No function, file or module
+   names and no internal jargon ("completion saves", "cluster header", "paced reads", "lane",
+   "RTD3"). Internal PRs (`ci`, `test`, `build`, `refactor`, `docs`) use plain words too. Put
+   the technical detail in the PR body. Bad → good:
+   - `fix(player): retry failed episode completion saves until the server confirms them`
+     → `fix(player): finished episodes are always marked as watched, even if saving fails the first time`
+   - `perf(player): start direct play without waiting on paced header, subtitle and font reads`
+     → `perf(player): episodes start playing faster`
+   - `fix(autoselect): rank preferred subtitle languages and count only text tracks`
+     → `fix(autoselect): prefer releases that really have subtitles in your language`
 6. Don't push, merge or open PRs unless the maintainer asked you to.
 
 ## Running the checks locally
