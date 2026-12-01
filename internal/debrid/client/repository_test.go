@@ -314,6 +314,7 @@ func TestDownload_removeItemAfterDownloadCompletes(t *testing.T) {
 		ctxMap:         result.NewMap[string, context.CancelFunc](),
 	}
 
+	waitForDownloadsBeforeCleanup(t, repo)
 	repo.processQueuedDownloads(repo.provider.MustGet())
 	require.Eventually(t, func() bool {
 		return hasDebridDownloadStatus(ws, "cancelled")
@@ -374,6 +375,7 @@ func TestDownloadedItemsAreRemovedFromQueue(t *testing.T) {
 		ctxMap:         result.NewMap[string, context.CancelFunc](),
 	}
 
+	waitForDownloadsBeforeCleanup(t, repo)
 	repo.processQueuedDownloads(repo.provider.MustGet())
 
 	require.Eventually(t, func() bool {

@@ -385,3 +385,33 @@ AniList account, several playbacks at the same time) will be listed here as they
   is not reported a second time as an async exception. Test-only races in
   `internal/plugin/storage_test.go` and `app_settings_test.go` (the tests touched the runtime or
   read promise state off the scheduler) were fixed in the tests.
+## 2026-12 (data race: AniList cache collection tracking, #60)
+
+- **AniList cache layer** (`internal/platforms/shared_platform/cachelayer.go`): the "collection
+  last fetched" time was a plain `time.Time` written by the tracking goroutines started after
+  each collection fetch and by the cache invalidation of every list or progress update (a data
+  race). It is now an `atomic.Int64` (Unix nanoseconds, 0 = never) read through
+  `lastCollectionUpdateTime()`. Test: `cachelayer_race_test.go`.
+## 2026-12 (data races: library scan and debrid download tests, #56, #47)
+
+- **Library scan, files of the same anime** (`internal/library/scanner/hydrator.go`): the files
+  of one anime are hydrated in parallel, and each one assigned the media and media ID shared by
+  the whole group after the hydration hooks. That was a data race, and a hook's media for one
+  file could leak into the other files of the same anime. Each file now works on its own copy.
+  Test: `scanner/hydrator_parallel_test.go`.
+- **Scan summary** (`internal/library/summary/scan_summary.go`): the matcher and the hydrator log
+  to the scan summary from many goroutines; the log list is now guarded by a mutex, so no entry
+  is lost (before, a test with 1000 concurrent logs kept about a third). Test:
+  `summary/scan_summary_test.go`.
+- **Debrid download tests** (`internal/debrid/client/download_test.go`, `repository_test.go`):
+  the tests now wait until the download goroutine has finished before they restore the global
+  hook manager and retry settings. Production code is unchanged: the global hook manager is set
+  once at start-up, before any download can run.
+
+## 2026-12 (data race: torrent search caches, #58)
+
+- **Torrent search caches** (`internal/torrents/torrent/repository.go`): reloading the torrent
+  providers (an extension added or removed, new settings) replaced the search cache map and
+  filled it from a goroutine, while searches and the previous reload's goroutine still read it
+  (a data race). The map is now cleared in place; a provider's cache is created on first use,
+  as searches already did. Test: `TestReloadingProvidersWhileSearchingIsRaceFree`.
