@@ -68,15 +68,11 @@ func (r *Repository) OnExtensionReloaded() {
 // This is called each time a new extension is added or removed
 func (r *Repository) reloadExtensions() {
 	// Clear the search caches
-	r.animeProviderSearchCaches = result.NewMap[string, *result.Cache[string, *SearchData]]()
-
-	go func() {
-		// Create new caches for each provider
-		extension.RangeExtensions(r.extensionBankRef.Get(), func(provider string, value extension.AnimeTorrentProviderExtension) bool {
-			r.animeProviderSearchCaches.Set(provider, result.NewCache[string, *SearchData]())
-			return true
-		})
-	}()
+	// Garceslab Anime: clear the map in place instead of replacing it. Searches read the field
+	// without the repository lock, and the goroutine that pre-filled one cache per provider read
+	// it after a newer reload had replaced it (a data race). Searches create a provider's cache
+	// on first use (getAnimeSearchCache), so pre-filling isn't needed.
+	r.animeProviderSearchCaches.Clear()
 
 	// Check if the default provider is in the list of providers
 	//if r.settings.DefaultAnimeProvider != "" && r.settings.DefaultAnimeProvider != "none" {
