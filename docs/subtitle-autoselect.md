@@ -129,6 +129,8 @@ Settings → auto-select → Special Preferences; per profile, `uncachedLanguage
 auto-select profile) decides what happens when an uncached release (same resolution as the
 name-based choice) has a better subtitle language than every cached one:
 
+![The setting in the web auto-select settings](images/autoselect-uncached-language-setting.webp)
+
 | Option | What happens |
 |---|---|
 | **Start instantly with another release** (default, `instant`) | The best cached release for the highest preferred language available starts right away (Spanish, else English, …, else the name-based choice). One INFO line says why, and the TV shows "Spanish not ready yet, playing with English" for a moment. |
