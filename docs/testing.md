@@ -17,6 +17,16 @@ flakes, run the package many times with the race detector:
 go test -race -count=200 ./internal/playlist/
 ```
 
+## Data races
+
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **A goja runtime is used by one goroutine at a time** (plugins, #62): everything that touches a
+  plugin's JavaScript runtime runs through its scheduler (`scheduler.Schedule`), including the
+  `$ui.register` callback. Tests that read JS values, promise state or cancel watchers do it
+  inside `scheduler.Schedule` too, which also waits for the work queued before them.
+
 ## Keeping tests deterministic
 
 - **No sleeps.** Wait for a condition (`require.Eventually`, a channel) rather than a fixed delay.

@@ -371,7 +371,7 @@ AniList account, several playbacks at the same time) will be listed here as they
   `docs/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
   `client/language_wait_test.go`.
 
-## 2026-12 (data races: plugins)
+## 2026-12 (data races: plugins, #62)
 
 - **UI register callback runs on the plugin scheduler** (`internal/plugin/ui/ui.go`
   `UI.Register`): `$ui.register(cb)` is called from the loader VM while the plugin loads, and the
