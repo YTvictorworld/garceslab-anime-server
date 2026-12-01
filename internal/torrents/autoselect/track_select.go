@@ -551,7 +551,6 @@ func (s *AutoSelect) preferTracks(
 			break
 		}
 		pc.settle(pref)
-
 		if i > 0 {
 			s.updateCandidateStatus(ctx, t.Name, "waiting")
 		}
@@ -569,8 +568,10 @@ func (s *AutoSelect) preferTracks(
 			break
 		}
 	}
-	for _, pc := range list[reached:] {
-		pc.settle(pref) // not reached: their name still counts
+	// Every candidate's score (settle is idempotent): the tracks when read,
+	// else the name (also for those not reached, and for uncached ones).
+	for _, pc := range list {
+		pc.settle(pref)
 	}
 	for _, pc := range uncached {
 		pc.settle(pref)
