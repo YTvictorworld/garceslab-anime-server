@@ -39,6 +39,9 @@ Races fixed so far, and the pattern to avoid:
   at the end. A test that restores those globals in `t.Cleanup` must first wait for the goroutine
   to finish (`waitForDownloadsBeforeCleanup` waits until its `ctxMap` entry is gone, the
   goroutine's last step). Cleanups run in reverse order, so register the wait last.
+- **Don't replace a shared field that other goroutines read without a lock** (torrent search
+  caches, #58): `reloadExtensions` swapped `animeProviderSearchCaches` while searches read it.
+  Mutate the synchronised map in place (`Clear()`) instead of assigning a new one.
 
 ## Keeping tests deterministic
 

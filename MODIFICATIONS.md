@@ -386,3 +386,11 @@ AniList account, several playbacks at the same time) will be listed here as they
   the tests now wait until the download goroutine has finished before they restore the global
   hook manager and retry settings. Production code is unchanged: the global hook manager is set
   once at start-up, before any download can run.
+
+## 2026-12 (data race: torrent search caches, #58)
+
+- **Torrent search caches** (`internal/torrents/torrent/repository.go`): reloading the torrent
+  providers (an extension added or removed, new settings) replaced the search cache map and
+  filled it from a goroutine, while searches and the previous reload's goroutine still read it
+  (a data race). The map is now cleared in place; a provider's cache is created on first use,
+  as searches already did. Test: `TestReloadingProvidersWhileSearchingIsRaceFree`.
