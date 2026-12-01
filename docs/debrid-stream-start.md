@@ -12,12 +12,26 @@ where a first play of *Dragon Ball Super* took about 48 s.
 | cache check | one batched TorBox `checkcached` call for every search result, **with file lists** | < 1 s |
 | file list | the file list of each candidate, from the cache check's answer (in memory) | ~0 ms |
 | analyze | parsing the file names and picking the episode's file (#37 rules, #39 season guard) | < 0.5 s |
-| probe | subtitle-aware step: reading the MKV header of up to 4 cached candidates ([subtitle-autoselect.md](subtitle-autoselect.md)) | 2–5 s, at most 10 s |
+| probe | subtitle-aware step: reading the MKV header of up to 4 cached candidates, 3.5 s each ([subtitle-autoselect.md](subtitle-autoselect.md)) | 2–5 s, at most 10 s (15 s when nothing has the first preferred language) |
 | add | adding the chosen torrent to the TorBox account (already there when the probe kept it) | < 1 s |
 | link | waiting until TorBox marks it ready, then the download link | 1–2 s for a cached torrent |
 
 Target: a cached release with a cached search starts in about 5 s; a first play takes the
 search time plus about 5 s.
+
+## Waiting for a release that isn't cached (#54)
+
+Any uncached torrent (for example when nothing cached was found) is added and the link step
+waits until TorBox has downloaded it, showing "Downloading torrent: N%", without a limit, as
+in Seanime.
+
+With the profile's "Wait for the release with my language", auto-select may pick an uncached
+release for its subtitle language and hands over the best cached release as a fallback. The
+link step then shows "Waiting for TorBox to prepare the Spanish release… N%" and gives up
+after `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min) or 45 s without progress: it adds the
+fallback, streams it ("Spanish release not ready, starting another release…") and logs why.
+The `linkMs` of the timing line then includes the wait. Details:
+[subtitle-autoselect.md](subtitle-autoselect.md#releases-that-arent-ready-yet).
 
 ## Where the time went before (#43)
 

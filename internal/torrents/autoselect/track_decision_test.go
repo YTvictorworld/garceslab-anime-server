@@ -99,6 +99,7 @@ func TestPreferTracks_LanguageDecision(t *testing.T) {
 		subs   string // subtitle preference (default: issue44Subs)
 		audio  string // audio preference (default: Japanese)
 		topN   int
+		extra  int // ExtraCandidates (0: default, -1: off)
 		tracks map[string]*trackprobe.Tracks
 		want   string   // picked info hash
 		calls  []string // probed info hashes, in order
@@ -184,12 +185,21 @@ func TestPreferTracks_LanguageDecision(t *testing.T) {
 			log:    "Kept " + issueName + " (has spa subs)",
 		},
 		{
-			name:   "TopN still limits the search",
+			name:   "TopN still limits the search (extension off)",
 			topN:   2,
+			extra:  -1,
 			tracks: map[string]*trackprobe.Tracks{"aaa": fateZeroS01E14(), "bbb": subs(enASS), "ccc": subs(esASS)},
 			want:   "aaa",
 			calls:  []string{"aaa", "bbb"},
 			log:    "No checked candidate has spa subs (2 checked), keeping " + issueName + " (eng only)",
+		},
+		{
+			name:   "#54: no Spanish after TopN, the extension checks one more and finds it",
+			topN:   2,
+			tracks: map[string]*trackprobe.Tracks{"aaa": fateZeroS01E14(), "bbb": subs(enASS), "ccc": subs(esASS)},
+			want:   "ccc",
+			calls:  []string{"aaa", "bbb", "ccc"},
+			log:    "Picked " + names["ccc"] + " (has spa subs) over " + issueName + " (eng only)",
 		},
 		{
 			name:   "dub languages are ranked too",
@@ -217,6 +227,7 @@ func TestPreferTracks_LanguageDecision(t *testing.T) {
 			if tc.topN > 0 {
 				o.TopN = tc.topN
 			}
+			o.ExtraCandidates = tc.extra
 			s, logs := newLoggedAutoSelect()
 
 			res := pf.run(s, o)

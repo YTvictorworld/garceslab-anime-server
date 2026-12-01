@@ -65,6 +65,13 @@ type (
 		OriginalTorrent *hibiketorrent.AnimeTorrent // The original torrent object
 		// Timings of the auto-select's steps (Garceslab Anime, set by FindBestTorrent).
 		Timings StepTimings
+		// Garceslab Anime (#54): set when this release isn't cached on the debrid
+		// service and was picked for its subtitle language (the profile waits for
+		// it). Fallback is the best instantly available release, to start when the
+		// debrid service can't prepare this one in time; WaitLanguage names the
+		// language ("Spanish") for status texts.
+		Fallback     *Result
+		WaitLanguage string
 	}
 
 	StreamAutoSelectStatusPayload struct {
@@ -114,6 +121,10 @@ type contextKey string
 const statusKey contextKey = "autoselect-status"
 
 const freshSearchKey contextKey = "autoselect-fresh-search"
+
+// hintLanguagesKey holds the preferred subtitle languages whose release-name
+// hints move a release up the ranking (Garceslab Anime, #54).
+const hintLanguagesKey contextKey = "autoselect-hint-languages"
 
 func (s *AutoSelect) updateStatus(ctx context.Context, status StreamAutoSelectStatusPayload) {
 	if s.onStatusCtx != nil {
@@ -226,6 +237,11 @@ func (s *AutoSelect) FindBestTorrent(
 
 	ctx = context.WithValue(ctx, statusKey, &status)
 	s.updateStatus(ctx, status)
+	if mode == SelectionModeDebrid && cfg.trackProbe != nil {
+		// Garceslab Anime (#54): rank releases whose name hints at a preferred
+		// subtitle language higher (language_hints.go).
+		ctx = context.WithValue(ctx, hintLanguagesKey, cfg.trackProbe.Preference.Subtitles)
+	}
 
 	var timings StepTimings // Garceslab Anime: per-step durations (timings.go)
 	ctx, timer := withStepTimer(ctx)

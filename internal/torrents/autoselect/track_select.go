@@ -9,10 +9,21 @@ package autoselect
 // the profile's preferred subtitle (or dub) language is preferred.
 //
 // Selection rule:
-//   - Candidates: the name-based choice, then the next cached torrents in the
-//     ranked list with the same resolution as the choice, up to TopN in all.
-//     A lower resolution is never picked for subtitles.
-//   - They are probed in rank order. A candidate with a preferred dub language
+//   - Candidates: the name-based choice, then the cached torrents ranked below
+//     it with the same resolution, those whose name hints at a preferred
+//     subtitle language first ("sub. español", language_hints.go), up to TopN;
+//     while nothing has the first preferred language, up to ExtraCandidates
+//     more within ExtraBudget. A lower resolution is never picked.
+//   - Each candidate has its own time limit (PerCandidate), so one slow file
+//     host can't spend the whole budget.
+//   - A candidate probed in the tracks counts by its tracks; one whose header
+//     couldn't be read (and uncached ones, which can't be probed) counts by
+//     its name's hint. A probe always overrides the hint.
+//   - An uncached release with a better language than every cached one is
+//     only picked with WaitForLanguage (the profile's "wait for the release
+//     with my language"); its Result then carries the best cached one as
+//     Fallback. Otherwise the best cached one starts and the reason is logged.
+//   - The candidates are ranked by the preference: A candidate with a preferred dub language
 //     (audio languages listed before Japanese) beats one with only preferred
 //     subtitles, which beats one with neither. Within dubs and within
 //     subtitles, the language's position in the preference list counts: with
@@ -27,7 +38,8 @@ package autoselect
 //     (the best possible result), on a 429 (from the debrid API or the file
 //     host), or when the budget or TopN is spent; the best candidate found so
 //     far is used (the name-based choice if none).
-//   - The name-based choice must itself be cached; otherwise nothing is probed.
+//   - An uncached name-based choice is only checked when its name hints at a
+//     preferred language; otherwise nothing is probed.
 //   - No preference = no probing.
 
 import (
@@ -39,6 +51,7 @@ import (
 	"seanime/internal/debrid/debrid"
 	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	"seanime/internal/torrents/trackprobe"
+	"slices"
 	"strings"
 	"time"
 
@@ -48,8 +61,16 @@ import (
 const (
 	DefaultProbeTopN         = 4
 	DefaultProbeBudget       = 10 * time.Second
-	DefaultProbePerCandidate = 5 * time.Second
+	DefaultProbePerCandidate = 3500 * time.Millisecond
 	DefaultProbePace         = 500 * time.Millisecond
+	// The extension while nothing has the first preferred language: up to 2
+	// more candidates (6 in all), started within the base budget, and nothing
+	// runs past base + 5 s (15 s).
+	DefaultProbeExtraCandidates = 2
+	DefaultProbeExtraBudget     = 5 * time.Second
+	// Finding the file of an uncached release to wait for can need the debrid
+	// service's swarm lookup (TorBox: up to 10 s).
+	DefaultUncachedResolveTimeout = 12 * time.Second
 )
 
 type (
@@ -70,6 +91,15 @@ type (
 		Budget       time.Duration
 		PerCandidate time.Duration
 		Pace         time.Duration
+		// ExtraCandidates and ExtraBudget extend the search while nothing has
+		// the first preferred language (0 = defaults; ExtraCandidates < 0
+		// turns the extension off).
+		ExtraCandidates int
+		ExtraBudget     time.Duration
+		// WaitForLanguage picks an uncached release that has a better
+		// language than every cached one (the profile's "wait for the
+		// release with my language"); otherwise the best cached one starts.
+		WaitForLanguage bool
 		// Probe reads the tracks of a link (default: trackprobe.ProbeURL).
 		Probe func(ctx context.Context, link string) (*trackprobe.Tracks, error)
 		// OnProgress also receives the progress text (e.g. for the TV's
@@ -124,17 +154,33 @@ func (p TrackPreference) IsEmpty() bool {
 // preferred subtitles, then a preferred dub; the earlier a language is in its
 // preference list, the higher the value.
 type trackScore struct {
-	value int
-	lang  string // canonical key of the matched language
-	dub   bool
+	value  int
+	lang   string // canonical key of the matched language
+	dub    bool
+	hinted bool // from the release name, not from its tracks
 }
 
-// label is the short text for logs: "spa subs", "spa dub".
+// label is the short text for logs: "spa subs", "spa dub", "spa subs by name".
 func (s trackScore) label() string {
-	if s.dub {
-		return trackprobe.Code3(s.lang) + " dub"
+	if s.value <= 0 {
+		return "nothing preferred"
 	}
-	return trackprobe.Code3(s.lang) + " subs"
+	l := trackprobe.Code3(s.lang) + " subs"
+	if s.dub {
+		l = trackprobe.Code3(s.lang) + " dub"
+	}
+	if s.hinted {
+		l += " by name"
+	}
+	return l
+}
+
+// hasLabel is label for "Picked X (has spa subs)" / "Picked X (spa subs by name)".
+func (s trackScore) hasLabel() string {
+	if s.hinted || s.value <= 0 {
+		return s.label()
+	}
+	return "has " + s.label()
 }
 
 // subValue and dubValue map a preference position to a score value.
@@ -267,11 +313,61 @@ func (p TrackPreference) describeTracks(tr *trackprobe.Tracks, err error) string
 
 type probedCandidate struct {
 	torrent *hibiketorrent.AnimeTorrent
+	rank    int  // position in the ranked list
+	cached  bool // instantly available on the debrid service
 	res     *Result
 	tracks  *trackprobe.Tracks
 	err     error
-	score   trackScore
+	probed  bool       // tracks were read (probe or cache)
+	timeout bool       // the per-candidate limit ended its probe
+	hint    trackScore // what its name promises
+	score   trackScore // what counts: the tracks, else the name
 	link    *debrid.CachedFileLink
+}
+
+// confirmed tells whether the score comes from real tracks of an MKV file.
+func (pc *probedCandidate) confirmed() bool {
+	return pc.probed && pc.tracks != nil && !pc.tracks.NotMatroska
+}
+
+// settle sets the score that counts: the tracks when they were read (a probe
+// always overrides the name: no usable Spanish track = no Spanish), else the
+// name's hint, else unknown.
+func (pc *probedCandidate) settle(p TrackPreference) {
+	switch {
+	case pc.confirmed():
+		pc.score = p.score(pc.tracks)
+	case pc.hint.value > 0:
+		pc.score = pc.hint
+	default:
+		pc.score = trackScore{value: -1}
+	}
+}
+
+// better orders candidates for the decision: the preferred language first,
+// then a language seen in the tracks over one only promised by the name, then
+// the rank. Unknown and "nothing preferred" are equal, so the name-based
+// choice stays unless a candidate is strictly better.
+func better(a, b *probedCandidate) bool {
+	av, bv := max(a.score.value, 0), max(b.score.value, 0)
+	if av != bv {
+		return av > bv
+	}
+	if av > 0 && a.confirmed() != b.confirmed() {
+		return a.confirmed()
+	}
+	return a.rank < b.rank
+}
+
+// describe is the short text for logs of what a candidate has.
+func (pc *probedCandidate) describe(p TrackPreference) string {
+	if pc.confirmed() || (pc.probed && pc.hint.value <= 0) {
+		return p.describeTracks(pc.tracks, pc.err)
+	}
+	if pc.hint.value > 0 {
+		return pc.hint.label()
+	}
+	return p.describeTracks(pc.tracks, pc.err)
 }
 
 // preferTracks runs the subtitle-aware step on top of the name-based choice.
@@ -292,13 +388,14 @@ func (s *AutoSelect) preferTracks(
 	if topN <= 0 {
 		return chosen
 	}
+	pref := o.Preference
 	winner := chosen.OriginalTorrent
-	if !cached[winner.InfoHash] {
+	winnerHint := pref.hintScore(winner.Name)
+	if !cached[winner.InfoHash] && winnerHint.value <= 0 {
 		s.logger.Debug().Msg("autoselect: Name-based choice is not cached, not checking subtitle languages")
 		return chosen
 	}
 
-	// Candidates: the choice, then same-resolution cached torrents ranked below it.
 	winnerIdx := -1
 	for i, t := range ranked {
 		if t == winner {
@@ -309,22 +406,52 @@ func (s *AutoSelect) preferTracks(
 	if winnerIdx < 0 {
 		return chosen
 	}
+
+	// Candidates: the choice, then the same-resolution torrents ranked below it.
+	// Cached ones are probed (those whose name hints at a preferred language
+	// first); uncached ones count only by their name.
+	extraN := o.ExtraCandidates
+	if extraN == 0 {
+		extraN = DefaultProbeExtraCandidates
+	}
+	extraN = max(extraN, 0)
+	maxProbe := topN + extraN
+
 	res := strings.ToLower(habari.Parse(winner.Name).VideoResolution)
-	list := []*hibiketorrent.AnimeTorrent{winner}
-	for _, t := range ranked[winnerIdx+1:] {
-		if len(list) >= topN {
-			break
-		}
-		if !cached[t.InfoHash] || t.InfoHash == "" {
+	first := &probedCandidate{torrent: winner, rank: winnerIdx, cached: cached[winner.InfoHash], res: chosen, hint: winnerHint}
+	var hintedCached, otherCached, uncached []*probedCandidate
+	if !first.cached {
+		uncached = append(uncached, first)
+	}
+	for i, t := range ranked[winnerIdx+1:] {
+		if t.InfoHash == "" || strings.ToLower(habari.Parse(t.Name).VideoResolution) != res {
 			continue
 		}
-		if strings.ToLower(habari.Parse(t.Name).VideoResolution) != res {
-			continue
+		pc := &probedCandidate{torrent: t, rank: winnerIdx + 1 + i, cached: cached[t.InfoHash], hint: pref.hintScore(t.Name)}
+		switch {
+		case !pc.cached:
+			if pc.hint.value > 0 {
+				uncached = append(uncached, pc)
+			}
+		case pc.hint.value > 0:
+			hintedCached = append(hintedCached, pc)
+		default:
+			otherCached = append(otherCached, pc)
 		}
-		list = append(list, t)
+	}
+	slices.SortStableFunc(hintedCached, func(a, b *probedCandidate) int { return b.hint.value - a.hint.value })
+	var list []*probedCandidate
+	if first.cached {
+		list = append(list, first)
+	}
+	list = append(list, hintedCached...)
+	list = append(list, otherCached...)
+	if len(list) > maxProbe {
+		list = list[:maxProbe]
 	}
 
 	budget := durationOr(o.Budget, DefaultProbeBudget)
+	extraBudget := durationOr(o.ExtraBudget, DefaultProbeExtraBudget)
 	perCandidate := durationOr(o.PerCandidate, DefaultProbePerCandidate)
 	pace := durationOr(o.Pace, DefaultProbePace)
 	probe := o.Probe
@@ -345,92 +472,85 @@ func (s *AutoSelect) preferTracks(
 		}
 	}
 
+	// The base budget bounds the first topN candidates; the extension (only
+	// while nothing has the first preferred language) may start before the
+	// base budget is spent and runs until base + extra at most.
+	start := time.Now()
 	bctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
+	ectx, cancelExtra := context.WithTimeout(ctx, budget+extraBudget)
+	defer cancelExtra()
 
 	what := "subtitle"
-	if len(o.Preference.Subtitles) == 0 {
+	if len(pref.Subtitles) == 0 {
 		what = "audio"
 	}
-	var probed []*probedCandidate
+	top := pref.top()
 	var lastNetwork time.Time
 	stopReason := ""
+	extended := false
+	reached := 0
 
-	for i, t := range list {
-		if bctx.Err() != nil {
+	for i, pc := range list {
+		t := pc.torrent
+		parent := bctx
+		if i >= topN {
+			// Only reached while nothing has the first preferred language: the
+			// loop ends as soon as a candidate has it.
+			if time.Since(start) >= budget {
+				stopReason = "budget spent"
+				break
+			}
+			if !extended {
+				extended = true
+				s.logger.Info().Msgf("autoselect: No candidate has %s in %d checked, checking up to %d more", top.label(), i, min(extraN, len(list)-i))
+			}
+			parent = ectx
+		}
+		if parent.Err() != nil {
 			stopReason = "budget spent"
 			break
 		}
-		detail := fmt.Sprintf("Checking %s languages… (%d/%d)", what, i+1, len(list))
+		total := min(len(list), topN)
+		if extended {
+			total = len(list)
+		}
+		detail := fmt.Sprintf("Checking %s languages… (%d/%d)", what, i+1, total)
 		s.updateStep(ctx, "probing", detail)
 		if o.OnProgress != nil {
 			o.OnProgress(detail)
 		}
 		s.updateCandidateStatus(ctx, t.Name, "analyzing")
+		reached = i + 1
 
-		pc := &probedCandidate{torrent: t, score: trackScore{value: -1}}
-		if i == 0 {
-			pc.res = chosen
-		} else {
-			r, err := resolveWithin(bctx, resolve, t)
-			if err != nil && (isRateLimited(err) || bctx.Err() != nil) {
-				s.updateCandidateStatus(ctx, t.Name, "waiting")
-				stopReason = "rate limited"
-				if !isRateLimited(err) {
+		// Pacing between network probes (not counted in the candidate's limit).
+		if !lastNetwork.IsZero() {
+			if wait := pace - time.Since(lastNetwork); wait > 0 {
+				select {
+				case <-parent.Done():
+				case <-time.After(wait):
+				}
+				if parent.Err() != nil {
 					stopReason = "budget spent"
-				}
-				break
-			}
-			if err != nil || r == nil || r.DebridTorrent == nil {
-				s.logger.Debug().Str("name", t.Name).Msg("autoselect: Could not find the episode file of a probe candidate")
-				s.updateCandidateStatus(ctx, t.Name, "skipped")
-				continue
-			}
-			pc.res = r
-		}
-
-		filePath := debridFilePath(pc.res)
-		key := trackprobe.Key(o.ProviderID, t.InfoHash, filePath)
-		if tr, ok := o.Cache.Get(key); ok {
-			pc.tracks = tr
-		} else if !strings.EqualFold(path.Ext(filePath), ".mkv") {
-			pc.tracks = &trackprobe.Tracks{NotMatroska: true}
-		} else {
-			if !lastNetwork.IsZero() {
-				if wait := pace - time.Since(lastNetwork); wait > 0 {
-					select {
-					case <-bctx.Done():
-					case <-time.After(wait):
+					if i > 0 {
+						s.updateCandidateStatus(ctx, t.Name, "waiting")
 					}
-					if bctx.Err() != nil {
-						stopReason = "budget spent"
-						if i > 0 {
-							s.updateCandidateStatus(ctx, t.Name, "waiting")
-						}
-						break
-					}
-				}
-			}
-			lastNetwork = time.Now()
-			pc.tracks, pc.link, pc.err = s.probeOne(bctx, perCandidate, o, probe, t, pc.res)
-			if pc.err == nil && pc.tracks != nil {
-				if !pc.tracks.NotMatroska {
-					// One line per probe (cache hits don't log): the file name
-					// only, never the link (debrid links carry tokens).
-					s.logger.Info().
-						Str("file", path.Base(filePath)).
-						Str("tracks", trackprobe.CodecSummary(pc.tracks.Subtitles)).
-						Str("audio", trackprobe.CodecSummary(pc.tracks.Audio)).
-						Msg("trackprobe > Subtitle tracks")
-				}
-				if err := o.Cache.Put(key, pc.tracks); err != nil {
-					s.logger.Debug().Err(err).Msg("autoselect: Could not cache probe result")
+					reached = i
+					break
 				}
 			}
 		}
-		pc.score = o.Preference.score(pc.tracks)
-		probed = append(probed, pc)
 
+		// One slow file host can't spend the whole budget: each candidate
+		// (finding its file, the link and the header) has its own limit.
+		cctx, cancelCandidate := context.WithTimeout(parent, perCandidate)
+		stop := s.probeCandidate(ctx, cctx, parent, pc, o, probe, resolve, &lastNetwork)
+		cancelCandidate()
+		if stop != "" {
+			stopReason = stop
+			break
+		}
+		pc.settle(pref)
 		if i > 0 {
 			s.updateCandidateStatus(ctx, t.Name, "waiting")
 		}
@@ -441,65 +561,328 @@ func (s *AutoSelect) preferTracks(
 			}
 			s.logger.Debug().Str("name", t.Name).Str("error", pc.err.Error()).Msg("autoselect: Could not read the tracks of a candidate")
 		}
-		// Only the first preferred language ends the search: a candidate
-		// with a later one (English when Spanish comes first) may be beaten.
-		if pc.score.value >= o.Preference.top().value {
+		// Only the first preferred language, seen in the tracks, ends the
+		// search: a candidate with a later one (English when Spanish comes
+		// first) may be beaten, and a name may promise what the file lacks.
+		if pc.confirmed() && pc.score.value >= top.value {
 			break
 		}
 	}
+	// Every candidate's score (settle is idempotent): the tracks when read,
+	// else the name (also for those not reached, and for uncached ones).
+	for _, pc := range list {
+		pc.settle(pref)
+	}
+	for _, pc := range uncached {
+		pc.settle(pref)
+	}
 
-	// Best score, ties to the higher rank: the name-based choice (probed[0])
-	// stays unless a candidate is strictly better.
-	result := chosen
-	best := -1
-	var bestScore trackScore
-	if len(probed) > 0 {
-		best = 0
-		if probed[0].score.value > 0 {
-			bestScore = probed[0].score
+	// The best instantly available candidate (cached; resolved when it wasn't
+	// reached), and the best one that isn't ready yet.
+	var instant *probedCandidate
+	pool := slices.Clone(list)
+	slices.SortStableFunc(pool, func(a, b *probedCandidate) int {
+		if better(a, b) {
+			return -1
 		}
-		for i, pc := range probed[1:] {
-			if pc.score.value > bestScore.value {
-				best, bestScore = i+1, pc.score
+		if better(b, a) {
+			return 1
+		}
+		return 0
+	})
+	for _, pc := range pool {
+		if pc.res == nil {
+			if pc.score.value <= 0 {
+				continue // not reached and nothing promised: never better than the choice
+			}
+			rctx, rcancel := context.WithTimeout(ctx, perCandidate)
+			r, err := resolveWithin(rctx, resolve, pc.torrent)
+			rcancel()
+			if err != nil || r == nil || r.DebridTorrent == nil {
+				continue
+			}
+			pc.res = r
+		}
+		instant = pc
+		break
+	}
+	var waiting *probedCandidate
+	for _, pc := range uncached {
+		if waiting == nil || better(pc, waiting) {
+			waiting = pc
+		}
+	}
+
+	// The checked candidates' summary, one line.
+	s.logProbeSummary(list[:reached], uncached, time.Since(start), stopReason)
+
+	result, picked := chosen, first
+	if instant != nil {
+		result, picked = instant.res, instant
+	}
+	baseline := 0
+	if instant != nil {
+		baseline = max(instant.score.value, 0)
+	}
+	if waiting != nil && waiting.score.value > baseline {
+		switch {
+		case instant == nil:
+			// Nothing instantly available at this resolution: the uncached
+			// choice stays (the debrid service prepares it, as before).
+			s.logger.Info().Msgf("autoselect: Kept %s (%s); no release with it is ready on the debrid service",
+				winner.Name, waiting.score.label())
+			s.releaseLinks(list, nil)
+			s.updateCandidateStatus(ctx, winner.Name, "selected")
+			return chosen
+		case o.WaitForLanguage:
+			if r := s.resolveWaiting(ctx, waiting, resolve, perCandidate); r != nil {
+				r.Fallback = instant.res
+				r.WaitLanguage = languageName(waiting.score.lang)
+				msg := fmt.Sprintf("%s release %q isn't ready on %s (not cached); waiting for it, falls back to %q (%s) if it isn't ready in time",
+					r.WaitLanguage, waiting.torrent.Name, providerLabel(o.ProviderID), instant.torrent.Name, instant.describe(pref))
+				s.logger.Info().Msg("autoselect: " + msg)
+				s.log(msg)
+				s.releaseLinks(list, nil)
+				s.updateCandidateStatus(ctx, instant.torrent.Name, "skipped")
+				s.updateCandidateStatus(ctx, waiting.torrent.Name, "selected")
+				return r
+			}
+			s.logger.Info().Msgf("autoselect: Could not find the episode file of %s release %q, starting %q instead",
+				languageName(waiting.score.lang), waiting.torrent.Name, instant.torrent.Name)
+		default:
+			msg := fmt.Sprintf("%s release %q isn't ready on %s (not cached); started %q %s instead (profile order: %s)",
+				languageName(waiting.score.lang), waiting.torrent.Name, providerLabel(o.ProviderID), instant.torrent.Name, pref.withLanguage(instant), pref.order())
+			s.logger.Info().Msg("autoselect: " + msg)
+			s.log(msg)
+			if o.OnProgress != nil {
+				o.OnProgress(pref.notReadyNote(waiting.score.lang, instant))
 			}
 		}
-		result = probed[best].res
-	}
-	for i, pc := range probed {
-		if pc.link != nil && pc.link.Release != nil {
-			pc.link.Release(i == best)
-		}
 	}
 
+	s.releaseLinks(list, picked)
 	if stopReason != "" {
 		s.logger.Info().Msgf("autoselect: Stopped checking track languages (%s)", stopReason)
 	}
-	winnerDesc := "unknown"
-	if len(probed) > 0 && probed[0].torrent == winner {
-		winnerDesc = o.Preference.describeTracks(probed[0].tracks, probed[0].err)
+	winnerDesc := first.describe(pref)
+	checked := reached
+	bestScore := trackScore{}
+	if picked != nil && picked.score.value > 0 {
+		bestScore = picked.score
 	}
 	// The log says what was found, never the preference in its place.
-	top := o.Preference.top()
 	switch {
 	case result != chosen:
-		msg := fmt.Sprintf("Picked %s (has %s)", result.OriginalTorrent.Name, bestScore.label())
+		msg := fmt.Sprintf("Picked %s (%s)", result.OriginalTorrent.Name, bestScore.hasLabel())
 		short := ""
-		if bestScore.value < top.value {
-			short = fmt.Sprintf("; no checked candidate has %s (%d checked)", top.label(), len(probed))
+		if !(picked.confirmed() && bestScore.value >= top.value) {
+			short = fmt.Sprintf("; no checked candidate has %s (%d checked)", top.label(), checked)
 		}
 		s.logger.Info().Msgf("autoselect: %s over %s (%s)%s", msg, winner.Name, winnerDesc, short)
 		s.log(msg + short)
 		s.updateCandidateStatus(ctx, winner.Name, "skipped")
 		s.updateCandidateStatus(ctx, result.OriginalTorrent.Name, "selected")
-	case bestScore.value >= top.value:
+	case bestScore.value >= top.value && first.confirmed():
 		s.logger.Info().Msgf("autoselect: Kept %s (has %s)", winner.Name, bestScore.label())
+		s.updateCandidateStatus(ctx, winner.Name, "selected")
+	case bestScore.value > 0 && !first.confirmed():
+		s.logger.Info().Msgf("autoselect: Kept %s (%s)", winner.Name, bestScore.label())
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	default:
 		s.logger.Info().Msgf("autoselect: No checked candidate has %s (%d checked), keeping %s (%s)",
-			top.label(), len(probed), winner.Name, winnerDesc)
+			top.label(), checked, winner.Name, winnerDesc)
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	}
 	return result
+}
+
+// probeCandidate finds the file of a candidate and reads its tracks (from the
+// cache when it can). It returns a stop reason ("rate limited", "budget
+// spent") when probing must end.
+func (s *AutoSelect) probeCandidate(
+	ctx, cctx, parent context.Context,
+	pc *probedCandidate,
+	o *TrackProbeOptions,
+	probe func(ctx context.Context, link string) (*trackprobe.Tracks, error),
+	resolve func(context.Context, *hibiketorrent.AnimeTorrent) (*Result, error),
+	lastNetwork *time.Time,
+) string {
+	t := pc.torrent
+	if pc.res == nil {
+		r, err := resolveWithin(cctx, resolve, t)
+		if err != nil && (isRateLimited(err) || parent.Err() != nil) {
+			s.updateCandidateStatus(ctx, t.Name, "waiting")
+			if isRateLimited(err) {
+				return "rate limited"
+			}
+			return "budget spent"
+		}
+		if err != nil || r == nil || r.DebridTorrent == nil {
+			pc.timeout = cctx.Err() != nil
+			s.logger.Debug().Str("name", t.Name).Msg("autoselect: Could not find the episode file of a probe candidate")
+			s.updateCandidateStatus(ctx, t.Name, "skipped")
+			pc.err = fmt.Errorf("episode file not found")
+			return ""
+		}
+		pc.res = r
+	}
+
+	filePath := debridFilePath(pc.res)
+	key := trackprobe.Key(o.ProviderID, t.InfoHash, filePath)
+	if tr, ok := o.Cache.Get(key); ok {
+		pc.tracks, pc.probed = tr, true
+		return ""
+	}
+	if !strings.EqualFold(path.Ext(filePath), ".mkv") {
+		pc.tracks, pc.probed = &trackprobe.Tracks{NotMatroska: true}, true
+		return ""
+	}
+	*lastNetwork = time.Now()
+	pc.tracks, pc.link, pc.err = s.probeOne(cctx, o, probe, t, pc.res)
+	if pc.err != nil {
+		pc.timeout = cctx.Err() != nil && parent.Err() == nil
+		pc.tracks = nil
+		return ""
+	}
+	if pc.tracks == nil {
+		return ""
+	}
+	pc.probed = true
+	if !pc.tracks.NotMatroska {
+		// One line per probe (cache hits don't log): the file name only,
+		// never the link (debrid links carry tokens).
+		s.logger.Info().
+			Str("file", path.Base(filePath)).
+			Str("tracks", trackprobe.CodecSummary(pc.tracks.Subtitles)).
+			Str("audio", trackprobe.CodecSummary(pc.tracks.Audio)).
+			Msg("trackprobe > Subtitle tracks")
+	}
+	if err := o.Cache.Put(key, pc.tracks); err != nil {
+		s.logger.Debug().Err(err).Msg("autoselect: Could not cache probe result")
+	}
+	return ""
+}
+
+// resolveWaiting finds the episode file of the uncached release to wait for.
+// Its file list may need the debrid service's (slower) swarm lookup.
+func (s *AutoSelect) resolveWaiting(ctx context.Context, pc *probedCandidate, resolve func(context.Context, *hibiketorrent.AnimeTorrent) (*Result, error), perCandidate time.Duration) *Result {
+	if pc.res != nil {
+		return pc.res
+	}
+	rctx, cancel := context.WithTimeout(ctx, max(perCandidate, DefaultUncachedResolveTimeout))
+	defer cancel()
+	r, err := resolveWithin(rctx, resolve, pc.torrent)
+	if err != nil || r == nil || r.DebridTorrent == nil {
+		return nil
+	}
+	return r
+}
+
+// releaseLinks frees the probe links, keeping the one of the pick.
+func (s *AutoSelect) releaseLinks(list []*probedCandidate, keep *probedCandidate) {
+	for _, pc := range list {
+		if pc.link != nil && pc.link.Release != nil {
+			pc.link.Release(pc == keep)
+		}
+	}
+}
+
+// logProbeSummary writes one INFO line about what was checked, without links.
+func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elapsed time.Duration, stopReason string) {
+	if len(checked) == 0 && len(uncached) == 0 {
+		return
+	}
+	var parts []string
+	timedOut := 0
+	for _, pc := range checked {
+		state := pc.score.label()
+		switch {
+		case pc.confirmed() && pc.score.value <= 0:
+			state = "none preferred"
+		case pc.timeout:
+			state = "timed out"
+			timedOut++
+		case pc.err != nil:
+			state = "unknown"
+		case pc.score.value < 0:
+			state = "unknown"
+		}
+		parts = append(parts, fmt.Sprintf("%s: %s", pc.torrent.Name, state))
+	}
+	for _, pc := range uncached {
+		parts = append(parts, fmt.Sprintf("%s: %s, not cached", pc.torrent.Name, pc.hint.label()))
+	}
+	ev := s.logger.Info().
+		Int("checked", len(checked)).
+		Int("timedOut", timedOut).
+		Int("uncachedWithLanguage", len(uncached)).
+		Int64("ms", elapsed.Milliseconds())
+	if stopReason != "" {
+		ev = ev.Str("stopped", stopReason)
+	}
+	ev.Msg("autoselect: Track check summary: " + strings.Join(parts, "; "))
+}
+
+// providerLabel names the debrid service for logs ("TorBox").
+func providerLabel(id string) string {
+	switch strings.ToLower(id) {
+	case "torbox":
+		return "TorBox"
+	case "realdebrid":
+		return "Real-Debrid"
+	case "":
+		return "the debrid service"
+	}
+	return id
+}
+
+// languageName is the English name of a canonical key ("Spanish").
+func languageName(key string) string {
+	name, _ := trackprobe.LanguageName(key)
+	return name
+}
+
+// order is the profile's subtitle order for logs: "spa > eng".
+func (p TrackPreference) order() string {
+	codes := make([]string, 0, len(p.Subtitles))
+	for _, l := range p.Subtitles {
+		codes = append(codes, trackprobe.Code3(l))
+	}
+	return strings.Join(codes, " > ")
+}
+
+// withLanguage says what the started release has, for the "not ready" log:
+// "with English subtitles", "with Spanish subtitles (by name)", "without
+// Spanish or English subtitles".
+func (p TrackPreference) withLanguage(pc *probedCandidate) string {
+	if pc.score.value > 0 {
+		what := "subtitles"
+		if pc.score.dub {
+			what = "dub"
+		}
+		s := fmt.Sprintf("with %s %s", languageName(pc.score.lang), what)
+		if pc.score.hinted {
+			s += " (by name)"
+		}
+		return s
+	}
+	names := make([]string, 0, len(p.Subtitles))
+	for _, l := range p.Subtitles {
+		names = append(names, languageName(l))
+	}
+	if pc.confirmed() {
+		return "without " + strings.Join(names, " or ") + " subtitles"
+	}
+	return "(subtitle languages unknown)"
+}
+
+// notReadyNote is the short text for the requesting device: "Spanish not
+// ready yet, playing with English".
+func (p TrackPreference) notReadyNote(lang string, instant *probedCandidate) string {
+	if instant.score.value > 0 && !instant.score.dub {
+		return fmt.Sprintf("%s not ready yet, playing with %s", languageName(lang), languageName(instant.score.lang))
+	}
+	return fmt.Sprintf("%s not ready yet, playing another release", languageName(lang))
 }
 
 // resolveWithin runs resolve but gives up when ctx ends (the debrid file
@@ -527,18 +910,15 @@ func resolveWithin(ctx context.Context, resolve func(context.Context, *hibiketor
 	}
 }
 
-// probeOne gets a link to the file and reads its header.
+// probeOne gets a link to the file and reads its header within ctx.
 func (s *AutoSelect) probeOne(
 	ctx context.Context,
-	timeout time.Duration,
 	o *TrackProbeOptions,
 	probe func(ctx context.Context, link string) (*trackprobe.Tracks, error),
 	t *hibiketorrent.AnimeTorrent,
 	res *Result,
 ) (*trackprobe.Tracks, *debrid.CachedFileLink, error) {
-	pctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	link, err := o.Linker.CachedFileLink(pctx, debrid.CachedFileLinkOptions{
+	link, err := o.Linker.CachedFileLink(ctx, debrid.CachedFileLinkOptions{
 		MagnetLink: t.MagnetLink,
 		InfoHash:   t.InfoHash,
 		FileId:     res.DebridFileID,
@@ -546,7 +926,7 @@ func (s *AutoSelect) probeOne(
 	if err != nil {
 		return nil, nil, err
 	}
-	tr, err := probe(pctx, link.URL)
+	tr, err := probe(ctx, link.URL)
 	return tr, link, err
 }
 

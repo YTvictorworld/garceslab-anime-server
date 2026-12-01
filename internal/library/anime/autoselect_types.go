@@ -5,6 +5,11 @@ type (
 
 	AutoSelectPreference string
 
+	// AutoSelectUncachedLanguage is what debrid auto-select does when the
+	// profile's first preferred subtitle language is only in a release the
+	// debrid service hasn't cached yet (Garceslab Anime, #54).
+	AutoSelectUncachedLanguage string
+
 	AutoSelectProfile struct {
 		DbID          uint     `json:"dbId"`
 		Providers     []string `json:"providers"`     // Ordered list of preferred providers (max 3)
@@ -28,8 +33,25 @@ type (
 		MinSeeders int    `json:"minSeeders,omitempty"`
 		MinSize    string `json:"minSize,omitempty"`
 		MaxSize    string `json:"maxSize,omitempty"`
+
+		// Garceslab Anime (#54): "When my subtitle language is only in a release
+		// that isn't ready yet". Empty means "instant".
+		UncachedLanguage AutoSelectUncachedLanguage `json:"uncachedLanguage,omitempty"`
 	}
 )
+
+const (
+	// Start instantly with the best ready release (default).
+	AutoSelectUncachedLanguageInstant AutoSelectUncachedLanguage = "instant"
+	// Wait for the release with my language (with a time limit and a fallback).
+	AutoSelectUncachedLanguageWait AutoSelectUncachedLanguage = "wait"
+)
+
+// WaitsForLanguage tells whether the profile waits for an uncached release
+// with its subtitle language.
+func (p *AutoSelectProfile) WaitsForLanguage() bool {
+	return p != nil && p.UncachedLanguage == AutoSelectUncachedLanguageWait
+}
 
 const (
 	AutoSelectPreferenceNeutral AutoSelectPreference = "neutral"

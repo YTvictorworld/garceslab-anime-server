@@ -75,6 +75,13 @@ func (s *AutoSelect) filterAndSort(
 	// Sort by profile scores first
 	s.sortCandidates(candidates, profile)
 
+	// Garceslab Anime (#54): a release whose name hints at a preferred subtitle
+	// language ("sub. español") moves up past releases without it, never past
+	// a better resolution.
+	if langs, _ := ctx.Value(hintLanguagesKey).([]string); len(langs) > 0 {
+		promoteHinted(candidates, langs, func(c *candidate) int { return resolutionScore(c, profile) })
+	}
+
 	var filteredTorrents []*hibiketorrent.AnimeTorrent
 
 	// apply torrent prioritization if provided
@@ -404,10 +411,13 @@ func (s *AutoSelect) smartCachedPrioritization(
 		candidateMap[c.torrent.InfoHash] = c
 	}
 
-	// Find the top score
+	// Find the top score (Garceslab Anime: the highest, as the first candidate
+	// may have been moved up for a subtitle-language hint)
 	topScore := 0
-	if len(candidates) > 0 {
-		topScore = candidates[0].score
+	for i, c := range candidates {
+		if i == 0 || c.score > topScore {
+			topScore = c.score
+		}
 	}
 
 	// cached torrents must be within 30% of the top score
@@ -454,6 +464,19 @@ func (s *AutoSelect) smartCachedPrioritization(
 	}
 
 	return result
+}
+
+// resolutionScore is the resolution part of a candidate's priority.
+func resolutionScore(c *candidate, profile *anime.AutoSelectProfile) int {
+	if profile == nil {
+		return 0
+	}
+	for i, res := range profile.Resolutions {
+		if strings.EqualFold(c.parsed.VideoResolution, res) {
+			return scoreResolutionBase - (i * scoreResolutionDecay)
+		}
+	}
+	return 0
 }
 
 func (s *AutoSelect) calculateScore(c *candidate, profile *anime.AutoSelectProfile) int {
