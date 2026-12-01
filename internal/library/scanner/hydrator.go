@@ -145,6 +145,12 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 
 	// Process each local file in the group sequentially
 	lop.ForEach(lfs, func(lf *anime.LocalFile, index int) {
+		// Garceslab Anime: this callback runs in parallel for every file of the group.
+		// The hooks below may replace the media and media ID for this file only, so work on
+		// per-file copies instead of assigning the variables shared by the whole group
+		// (a data race, and one file's hook result leaked into the other files).
+		media := media
+		mId := mId
 
 		defer util.HandlePanicInModuleThenS("scanner/hydrator/hydrateGroupMetadata", func(stackTrace string) {
 			lf.MediaId = 0
