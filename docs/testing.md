@@ -17,6 +17,15 @@ flakes, run the package many times with the race detector:
 go test -race -count=200 ./internal/playlist/
 ```
 
+## Data races
+
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **Don't replace a shared field that other goroutines read without a lock** (torrent search
+  caches, #58): `reloadExtensions` swapped `animeProviderSearchCaches` while searches read it.
+  Mutate the synchronised map in place (`Clear()`) instead of assigning a new one.
+
 ## Keeping tests deterministic
 
 - **No sleeps.** Wait for a condition (`require.Eventually`, a channel) rather than a fixed delay.
