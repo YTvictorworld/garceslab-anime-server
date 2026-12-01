@@ -371,7 +371,7 @@ AniList account, several playbacks at the same time) will be listed here as they
   `docs/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
   `client/language_wait_test.go`.
 
-## 2026-12 (data races: playback progress and video core)
+## 2026-12 (data races: playback progress and video core, #66)
 
 - **Playback progress** (`internal/library/playbackmanager/progress_tracking.go`): when an
   episode or stream finished, `handleVideoCompleted` and `handleStreamingVideoCompleted` notified

@@ -17,6 +17,17 @@ flakes, run the package many times with the race detector:
 go test -race -count=200 ./internal/playlist/
 ```
 
+## Data races
+
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **A goroutine that captures a variable the caller keeps changing** (playback completed event,
+  #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
+  as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
+  was sent needs a mutex, and the test reads a copy.
+
 ## Keeping tests deterministic
 
 - **No sleeps.** Wait for a condition (`require.Eventually`, a channel) rather than a fixed delay.
