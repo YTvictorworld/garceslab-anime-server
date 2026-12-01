@@ -669,7 +669,11 @@ func TestPlaybackManagerLiveRepositoryStreamCompletionSyncsProgress(t *testing.T
 		calls := h.platform.UpdateEntryProgressCalls()
 		return len(calls) == 1 && calls[0].MediaID == media.ID && calls[0].Progress == 1
 	}, time.Second, 10*time.Millisecond)
-	require.True(t, h.playbackManager.historyMap["Stream"].ProgressUpdated)
+	// Garceslab Anime: the repository loop stores the history entry after the AniList update, so wait
+	// for it under the event lock instead of reading the map while that goroutine writes it.
+	require.Eventually(t, func() bool {
+		return h.historyState("Stream").ProgressUpdated
+	}, time.Second, 10*time.Millisecond)
 }
 
 type playbackManagerTestWrapper struct {
@@ -717,6 +721,14 @@ func newPlaybackManagerTestWrapper(t *testing.T) *playbackManagerTestWrapper {
 
 	h.seedAutoUpdateProgress(t, false)
 	return h
+}
+
+// historyState reads a history entry under the event lock, for tests where the repository
+// goroutine handles the events.
+func (h *playbackManagerTestWrapper) historyState(filename string) PlaybackState {
+	h.playbackManager.eventMu.RLock()
+	defer h.playbackManager.eventMu.RUnlock()
+	return h.playbackManager.historyMap[filename]
 }
 
 func (h *playbackManagerTestWrapper) seedAutoUpdateProgress(t *testing.T, enabled bool) {

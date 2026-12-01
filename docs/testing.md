@@ -22,6 +22,11 @@ go test -race -count=200 ./internal/playlist/
 Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
 A race is a real bug even when the test passes most of the time.
 
+- **A goroutine that captures a variable the caller keeps changing** (playback completed event,
+  #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
+  as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
+  was sent needs a mutex, and the test reads a copy.
 - **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
   run every JS call through `scheduler.Schedule`. Provider runtimes from the pools have no
   scheduler: code that runs JS on them, or reads promise state and results, holds
