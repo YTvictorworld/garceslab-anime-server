@@ -17,6 +17,18 @@ flakes, run the package many times with the race detector:
 go test -race -count=200 ./internal/playlist/
 ```
 
+## Data races
+
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
+  run every JS call through `scheduler.Schedule`. Provider runtimes from the pools have no
+  scheduler: code that runs JS on them, or reads promise state and results, holds
+  `gojautil.RuntimeLock(vm)` and waits with `gojautil.WaitForPromiseLocked`, so `BindFetch`'s
+  loop can settle promises in between. Read JS values (like an `AbortSignal`) before handing work
+  to another goroutine.
+
 ## Keeping tests deterministic
 
 - **No sleeps.** Wait for a condition (`require.Eventually`, a channel) rather than a fixed delay.
