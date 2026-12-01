@@ -21,6 +21,7 @@ type (
 		torrent  *hibiketorrent.AnimeTorrent
 		fileId   string
 		filepath string
+		timings  autoselect.StepTimings // Garceslab Anime: auto-select step durations (#43)
 	}
 )
 
@@ -102,6 +103,7 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 		torrent:  result.OriginalTorrent,
 		fileId:   result.DebridFileID,
 		filepath: result.AnalysisFile.GetPath(),
+		timings:  result.Timings,
 	}
 
 	return ret, nil

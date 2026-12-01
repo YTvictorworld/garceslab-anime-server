@@ -181,6 +181,19 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		}
 	}()
 
+	// Garceslab Anime: per-step durations, one INFO line per start (start_timings.go). The
+	// link step logs it when the stream URL arrives; an earlier failure logs it here.
+	timings := newStartTimings(opts.MediaId, opts.EpisodeNumber)
+	linkStepStarted := false
+	defer func() {
+		switch {
+		case err != nil:
+			timings.log(s.repository.logger, "failed")
+		case !linkStepStarted:
+			timings.log(s.repository.logger, "cancelled") // replaced or closed before the add
+		}
+	}()
+
 	ws.SendEvent(events.ShowIndefiniteLoader, "debridstream")
 	//defer func() {
 	//	ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
@@ -253,6 +266,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		selectedTorrent = pt.torrent
 		fileId = pt.fileId
 		filepath = pt.filepath
+		timings.setSteps(pt.timings)
 	} else {
 		// Manual selection
 		if selectedTorrent == nil {
@@ -272,7 +286,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			if opts.FileIndex != nil {
 				chosenFileIndex = opts.FileIndex
 			}
+			manualStart := time.Now()
 			pt, err := s.repository.findBestTorrentFromManualSelection(provider, selectedTorrent, media, opts.EpisodeNumber, chosenFileIndex)
+			timings.setManual(time.Since(manualStart))
 			if err != nil {
 				if opts.PlaybackType == PlaybackTypeNativePlayer {
 					s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
@@ -310,11 +326,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	})
 
 	// Add the torrent to the debrid service
+	addStart := time.Now()
 	torrentItemId, err := provider.AddTorrent(debrid.AddTorrentOptions{
 		MagnetLink:   selectedTorrent.MagnetLink,
 		InfoHash:     selectedTorrent.InfoHash,
 		SelectFileId: fileId, // RD-only, download only the selected file
 	})
+	timings.setAdd(time.Since(addStart))
 	if err != nil {
 		ws.SendEvent(events.DebridStreamState, StreamState{
 			Status:      StreamStatusFailed,
@@ -345,6 +363,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	}
 
 	// Launch a goroutine that will listen to the added torrent's status
+	linkStepStarted = true
 	go func(ctx context.Context) {
 		defer util.HandlePanicInModuleThen("debrid/client/StartStream", func() {})
 		defer func() {
@@ -384,10 +403,20 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		// Await the stream URL
 		// For Torbox, this will wait until the entire torrent is downloaded
+		linkStart := time.Now()
 		streamUrl, err := provider.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{
 			ID:     torrentItemId,
 			FileId: fileId,
 		}, itemCh)
+		timings.setLink(time.Since(linkStart))
+		switch {
+		case ctx.Err() != nil:
+			timings.log(s.repository.logger, "cancelled")
+		case err != nil:
+			timings.log(s.repository.logger, "failed")
+		default:
+			timings.log(s.repository.logger, "ok")
+		}
 
 		go func() {
 			close(itemCh)
