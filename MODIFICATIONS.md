@@ -370,3 +370,18 @@ AniList account, several playbacks at the same time) will be listed here as they
   waited without a limit and uncached releases were never chosen for their language. See
   `docs/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
   `client/language_wait_test.go`.
+
+## 2026-12 (data races: plugins)
+
+- **UI register callback runs on the plugin scheduler** (`internal/plugin/ui/ui.go`
+  `UI.Register`): `$ui.register(cb)` is called from the loader VM while the plugin loads, and the
+  callback used to run on the UI VM from that goroutine. Anything it queued on the scheduler
+  (`ctx.setTimeout`, `ctx.jobs.debounce`/`poll`, storage and state watchers, async settings
+  actions) could start on the scheduler goroutine while the callback was still running, so two
+  goroutines used the same goja runtime at once (`go test -race` caught it in
+  `TestGojaPluginContextDXHelpers`; in the app it can corrupt the VM or crash a plugin that
+  schedules short timers during register). The callback and the binding of `ctx` now run as a
+  scheduler job, like every other UI VM access; its error is still returned by `Register` and
+  is not reported a second time as an async exception. Test-only races in
+  `internal/plugin/storage_test.go` and `app_settings_test.go` (the tests touched the runtime or
+  read promise state off the scheduler) were fixed in the tests.
