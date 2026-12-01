@@ -5,6 +5,7 @@
 # Usage:
 #   scripts/check.sh                       # the whole module (what CI runs)
 #   scripts/check.sh ./internal/profiles/... ./internal/handlers/   # vet + test only these
+#   CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also go test -race (CI does)
 #
 # Without a local Go toolchain, run it in the golang image (see CONTRIBUTING.md):
 #   mkdir -p ~/.cache/garceslab-go && docker run --rm --dns 1.1.1.1 -u "$(id -u):$(id -g)" -e HOME=/tmp -e GOCACHE=/tmp/go/cache \
@@ -39,5 +40,12 @@ go vet -assign=false -copylocks=false -defers=false "$@"
 skip="^($(grep -v '^#' .github/scripts/known-failing-go-tests.txt | grep . | paste -sd '|' -))$"
 echo "==> go test $* (skipping the known pre-existing failures)"
 go test -skip "$skip" "$@"
+
+if [ "${CHECK_RACE:-0}" = "1" ]; then
+    # As CI's "Go (race detector)" job: TestDatabaseCleanupManager is a disk stress test that
+    # takes over 10 minutes with -race, so it only runs without it here.
+    echo "==> go test -race $* (skipping the known pre-existing failures)"
+    go test -race -count=1 -skip "^($(grep -v '^#' .github/scripts/known-failing-go-tests.txt | grep . | paste -sd '|' -)|TestDatabaseCleanupManager)$" "$@"
+fi
 
 echo "==> all checks passed"

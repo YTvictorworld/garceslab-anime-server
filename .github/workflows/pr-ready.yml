@@ -41,6 +41,7 @@ jobs:
           # The job names of .github/workflows/ci.yml that must pass.
           REQUIRED_CHECKS: |
             Go (vet, test, govulncheck)
+            Go (race detector)
             Web (build, audit)
             Secrets (gitleaks)
             Docker image (build only, no push)

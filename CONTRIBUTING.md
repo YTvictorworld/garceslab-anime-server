@@ -89,7 +89,11 @@ and stay listed as known until fixed). With Go installed:
 ```sh
 scripts/check.sh                                         # the whole regression suite
 scripts/check.sh ./internal/profiles/... ./internal/handlers/   # vet + test the touched packages
+CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also with the race detector
 ```
+
+CI also runs every test with the race detector (`go test -race`, the **Go (race detector)** job);
+see [docs/testing.md](docs/testing.md#race-detector-in-ci).
 
 Without Go, run it in the official image (Go 1.27.1, the version in `go.mod`):
 
