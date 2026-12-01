@@ -1,6 +1,7 @@
 package goja_bindings_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"seanime/internal/extension_repo"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/util"
+	gojautil "seanime/internal/util/goja"
 	"testing"
 	"time"
 
@@ -178,36 +180,46 @@ func TestGojaDocument(t *testing.T) {
 			source, err := extension_repo.JSVMTypescriptToJS(string(fileB))
 			require.NoError(t, err)
 
-			_, err = vm.RunString(source)
-			require.NoError(t, err)
+			// fetch settles promises from BindFetch's response loop, so use vm only while holding
+			// the runtime lock, as the extension providers do.
+			lock := gojautil.RuntimeLock(vm)
+			promise := func() *goja.Promise {
+				lock.Lock()
+				defer lock.Unlock()
 
-			_, err = vm.RunString(`function NewProvider() { return new Provider() }`)
-			require.NoError(t, err)
+				_, err = vm.RunString(source)
+				require.NoError(t, err)
 
-			newProviderFunc, ok := goja.AssertFunction(vm.Get("NewProvider"))
-			require.True(t, ok)
+				_, err = vm.RunString(`function NewProvider() { return new Provider() }`)
+				require.NoError(t, err)
 
-			classObjVal, err := newProviderFunc(goja.Undefined())
-			require.NoError(t, err)
+				newProviderFunc, ok := goja.AssertFunction(vm.Get("NewProvider"))
+				require.True(t, ok)
 
-			classObj := classObjVal.ToObject(vm)
+				classObjVal, err := newProviderFunc(goja.Undefined())
+				require.NoError(t, err)
 
-			testFunc, ok := goja.AssertFunction(classObj.Get("test"))
-			require.True(t, ok)
+				classObj := classObjVal.ToObject(vm)
 
-			ret, err := testFunc(classObj)
-			require.NoError(t, err)
+				testFunc, ok := goja.AssertFunction(classObj.Get("test"))
+				require.True(t, ok)
 
-			promise := ret.Export().(*goja.Promise)
+				ret, err := testFunc(classObj)
+				require.NoError(t, err)
 
-			for promise.State() == goja.PromiseStatePending {
-				time.Sleep(10 * time.Millisecond)
-			}
+				return ret.Export().(*goja.Promise)
+			}()
 
-			if promise.State() == goja.PromiseStateFulfilled {
-				t.Logf("Fulfilled: %v", promise.Result())
+			require.NoError(t, gojautil.WaitForPromiseLocked(context.Background(), lock, promise))
+
+			lock.Lock()
+			state, result := promise.State(), promise.Result().String()
+			lock.Unlock()
+
+			if state == goja.PromiseStateFulfilled {
+				t.Logf("Fulfilled: %v", result)
 			} else {
-				t.Fatalf("Rejected: %v", promise.Result())
+				t.Fatalf("Rejected: %v", result)
 			}
 
 			fmt.Println(time.Since(now).Seconds())
