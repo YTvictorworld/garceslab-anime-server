@@ -72,10 +72,11 @@ CHECK_RACE=1 scripts/check.sh ./internal/<the packages you touched>/...
 ```
 
 - `TestDatabaseCleanupManager` is left out of the PR job only: it is a disk stress test (it writes
-  several GB to SQLite) that takes over 10 minutes with `-race`. It still runs in the normal
+  several GB to SQLite) that takes over 15 minutes with `-race`. It still runs in the normal
   `go test` step of every PR.
 - The weekly **Race detector (weekly)** workflow (`.github/workflows/race-weekly.yml`, Mondays, or
-  by hand from the Actions tab) runs the whole suite with `-race -count=3`, including that test.
+  by hand from the Actions tab) runs the whole suite with `-race -count=3`, then that test once
+  with `-race`.
   Repeating the run catches races that only show up now and then. A failure there is a real bug:
   open an issue, don't re-run until it is green.
 - Don't hide a race behind a skip. If a test races, fix the code or the test (see "Data races"
