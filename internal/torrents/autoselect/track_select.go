@@ -12,14 +12,21 @@ package autoselect
 //   - Candidates: the name-based choice, then the next cached torrents in the
 //     ranked list with the same resolution as the choice, up to TopN in all.
 //     A lower resolution is never picked for subtitles.
-//   - They are probed in rank order. A candidate scores 2 if it has a preferred
-//     dub language (audio languages listed before Japanese), 1 if it has a
-//     full (not forced, not "Signs & Songs") subtitle track in a preferred
-//     language, 0 otherwise. The best score wins, ties go to the higher rank,
-//     so the name-based choice stays unless a candidate is strictly better.
-//   - Probing stops at the first candidate with the best possible score, on a
-//     429 (from the debrid API or the file host), or when the budget is spent;
-//     the best candidate found so far is used (the name-based choice if none).
+//   - They are probed in rank order. A candidate with a preferred dub language
+//     (audio languages listed before Japanese) beats one with only preferred
+//     subtitles, which beats one with neither. Within dubs and within
+//     subtitles, the language's position in the preference list counts: with
+//     "spa, eng", Spanish subtitles beat English ones. The best wins, ties go
+//     to the higher rank, so the name-based choice stays unless a candidate is
+//     strictly better.
+//   - A subtitle track counts only if it is a full track (not forced, no
+//     ignored label such as "Signs & Songs") the TV can show in direct play:
+//     text (ASS/SSA, SRT, WebVTT), not images (PGS, VobSub). Tracks from cache
+//     entries older than v2 have no codec and count as before (any codec).
+//   - Probing stops at the first candidate with the first preferred language
+//     (the best possible result), on a 429 (from the debrid API or the file
+//     host), or when the budget or TopN is spent; the best candidate found so
+//     far is used (the name-based choice if none).
 //   - The name-based choice must itself be cached; otherwise nothing is probed.
 //   - No preference = no probing.
 
@@ -112,96 +119,148 @@ func (p TrackPreference) IsEmpty() bool {
 	return len(p.Subtitles) == 0 && len(p.Dub) == 0
 }
 
-func (p TrackPreference) maxScore() int {
-	if len(p.Dub) > 0 {
-		return 2
-	}
-	return 1
-}
-
-// score: -1 unknown, 0 nothing preferred, 1 preferred subtitles, 2 preferred dub.
-func (p TrackPreference) score(tr *trackprobe.Tracks) int {
-	if tr == nil || tr.NotMatroska {
-		return -1
-	}
-	if len(p.Dub) > 0 && p.hasAudio(tr) {
-		return 2
-	}
-	if len(p.Subtitles) > 0 && p.hasSubtitles(tr) {
-		return 1
-	}
-	return 0
-}
-
-func (p TrackPreference) hasAudio(tr *trackprobe.Tracks) bool {
-	for _, t := range tr.Audio {
-		if anyIn(t.Languages, p.Dub) {
-			return true
-		}
-	}
-	return false
-}
-
-func (p TrackPreference) hasSubtitles(tr *trackprobe.Tracks) bool {
-	for _, t := range tr.Subtitles {
-		if t.Forced || p.ignored(t.Name) {
-			continue
-		}
-		if anyIn(t.Languages, p.Subtitles) {
-			return true
-		}
-	}
-	return false
-}
-
-func (p TrackPreference) ignored(name string) bool {
-	lower := strings.ToLower(name)
-	for _, l := range p.IgnoredLabels {
-		if lower != "" && strings.Contains(lower, l) {
-			return true
-		}
-	}
-	return false
-}
-
-func anyIn(have, want []string) bool {
-	for _, h := range have {
-		for _, w := range want {
-			if h == w {
-				return true
-			}
-		}
-	}
-	return false
+// trackScore is what a candidate offers of the preference. Values order the
+// candidates: -1 unknown (not probed, not an MKV), 0 nothing preferred, then
+// preferred subtitles, then a preferred dub; the earlier a language is in its
+// preference list, the higher the value.
+type trackScore struct {
+	value int
+	lang  string // canonical key of the matched language
+	dub   bool
 }
 
 // label is the short text for logs: "spa subs", "spa dub".
-func (p TrackPreference) label() string {
-	if len(p.Dub) > 0 {
-		return trackprobe.Code3(p.Dub[0]) + " dub"
+func (s trackScore) label() string {
+	if s.dub {
+		return trackprobe.Code3(s.lang) + " dub"
 	}
-	return trackprobe.Code3(p.Subtitles[0]) + " subs"
+	return trackprobe.Code3(s.lang) + " subs"
 }
 
-func describeTracks(tr *trackprobe.Tracks, err error) string {
+// subValue and dubValue map a preference position to a score value.
+func (p TrackPreference) subValue(rank int) int { return len(p.Subtitles) - rank }
+func (p TrackPreference) dubValue(rank int) int { return len(p.Subtitles) + len(p.Dub) - rank }
+
+// top is the best possible score: the first preferred dub, else the first
+// preferred subtitle language. Probing stops once a candidate has it.
+func (p TrackPreference) top() trackScore {
+	if len(p.Dub) > 0 {
+		return trackScore{value: p.dubValue(0), lang: p.Dub[0], dub: true}
+	}
+	if len(p.Subtitles) > 0 {
+		return trackScore{value: p.subValue(0), lang: p.Subtitles[0]}
+	}
+	return trackScore{}
+}
+
+func (p TrackPreference) score(tr *trackprobe.Tracks) trackScore {
+	if tr == nil || tr.NotMatroska {
+		return trackScore{value: -1}
+	}
+	if rank := firstRank(p.Dub, tr.Audio, func(trackprobe.Track) bool { return true }); rank >= 0 {
+		return trackScore{value: p.dubValue(rank), lang: p.Dub[rank], dub: true}
+	}
+	if rank := firstRank(p.Subtitles, tr.Subtitles, func(t trackprobe.Track) bool { return p.usableSubtitle(t, tr.CodecsUnknown) }); rank >= 0 {
+		return trackScore{value: p.subValue(rank), lang: p.Subtitles[rank]}
+	}
+	return trackScore{}
+}
+
+// firstRank returns the position in want of the most preferred language that
+// one of the tracks accepted by ok has, or -1.
+func firstRank(want []string, tracks []trackprobe.Track, ok func(trackprobe.Track) bool) int {
+	best := -1
+	for _, t := range tracks {
+		if !ok(t) {
+			continue
+		}
+		for _, l := range t.Languages {
+			for i, w := range want {
+				if l == w && (best < 0 || i < best) {
+					best = i
+				}
+			}
+		}
+	}
+	return best
+}
+
+// usableSubtitle tells whether a subtitle track counts for the preference: a
+// full track (not forced, no ignored label) that the TV can show in direct
+// play (text, not images). Tracks without codecs (cache v1) are not checked
+// for their codec, as before codecs were recorded.
+func (p TrackPreference) usableSubtitle(t trackprobe.Track, codecsUnknown bool) bool {
+	return p.subtitleIssue(t, codecsUnknown) == ""
+}
+
+// subtitleIssue says why a subtitle track doesn't count ("forced", "signs",
+// "pgs"), or "" when it does.
+func (p TrackPreference) subtitleIssue(t trackprobe.Track, codecsUnknown bool) string {
+	switch {
+	case t.Forced:
+		return "forced"
+	case p.ignoredLabel(t.Name) != "":
+		return p.ignoredLabel(t.Name)
+	case !codecsUnknown && !trackprobe.DirectPlayText(t.CodecID):
+		return trackprobe.CodecLabel(t.CodecID)
+	}
+	return ""
+}
+
+// ignoredLabel returns the ignored label found in a track name, or "".
+func (p TrackPreference) ignoredLabel(name string) string {
+	lower := strings.ToLower(name)
+	if lower == "" {
+		return ""
+	}
+	for _, l := range p.IgnoredLabels {
+		if strings.Contains(lower, l) {
+			return l
+		}
+	}
+	return ""
+}
+
+// describeTracks is the short text for logs of what a file has: its subtitle
+// languages, a language whose tracks all don't count marked with why
+// ("eng, spa(pgs) only", "spa(forced) only", "no subs").
+func (p TrackPreference) describeTracks(tr *trackprobe.Tracks, err error) string {
 	switch {
 	case err != nil:
 		return "unknown"
 	case tr == nil || tr.NotMatroska:
 		return "not mkv"
 	}
-	var codes []string
-	seen := map[string]bool{}
+	type langInfo struct {
+		usable bool
+		issue  string
+	}
+	var order []string
+	info := map[string]*langInfo{}
 	for _, t := range tr.Subtitles {
+		issue := p.subtitleIssue(t, tr.CodecsUnknown)
 		for _, l := range t.Languages {
-			if !seen[l] {
-				seen[l] = true
-				codes = append(codes, trackprobe.Code3(l))
+			li, ok := info[l]
+			if !ok {
+				li = &langInfo{issue: issue}
+				info[l] = li
+				order = append(order, l)
+			}
+			if issue == "" {
+				li.usable = true
 			}
 		}
 	}
-	if len(codes) == 0 {
+	if len(order) == 0 {
 		return "no subs"
+	}
+	codes := make([]string, 0, len(order))
+	for _, l := range order {
+		c := trackprobe.Code3(l)
+		if li := info[l]; !li.usable {
+			c += "(" + li.issue + ")"
+		}
+		codes = append(codes, c)
 	}
 	return strings.Join(codes, ", ") + " only"
 }
@@ -211,7 +270,7 @@ type probedCandidate struct {
 	res     *Result
 	tracks  *trackprobe.Tracks
 	err     error
-	score   int
+	score   trackScore
 	link    *debrid.CachedFileLink
 }
 
@@ -309,7 +368,7 @@ func (s *AutoSelect) preferTracks(
 		}
 		s.updateCandidateStatus(ctx, t.Name, "analyzing")
 
-		pc := &probedCandidate{torrent: t, score: -1}
+		pc := &probedCandidate{torrent: t, score: trackScore{value: -1}}
 		if i == 0 {
 			pc.res = chosen
 		} else {
@@ -382,7 +441,9 @@ func (s *AutoSelect) preferTracks(
 			}
 			s.logger.Debug().Str("name", t.Name).Str("error", pc.err.Error()).Msg("autoselect: Could not read the tracks of a candidate")
 		}
-		if pc.score >= o.Preference.maxScore() {
+		// Only the first preferred language ends the search: a candidate
+		// with a later one (English when Spanish comes first) may be beaten.
+		if pc.score.value >= o.Preference.top().value {
 			break
 		}
 	}
@@ -390,14 +451,15 @@ func (s *AutoSelect) preferTracks(
 	// Best score, ties to the higher rank: the name-based choice (probed[0])
 	// stays unless a candidate is strictly better.
 	result := chosen
-	best, bestScore := -1, 0
+	best := -1
+	var bestScore trackScore
 	if len(probed) > 0 {
 		best = 0
-		if probed[0].score > 0 {
+		if probed[0].score.value > 0 {
 			bestScore = probed[0].score
 		}
 		for i, pc := range probed[1:] {
-			if pc.score > bestScore {
+			if pc.score.value > bestScore.value {
 				best, bestScore = i+1, pc.score
 			}
 		}
@@ -414,21 +476,27 @@ func (s *AutoSelect) preferTracks(
 	}
 	winnerDesc := "unknown"
 	if len(probed) > 0 && probed[0].torrent == winner {
-		winnerDesc = describeTracks(probed[0].tracks, probed[0].err)
+		winnerDesc = o.Preference.describeTracks(probed[0].tracks, probed[0].err)
 	}
+	// The log says what was found, never the preference in its place.
+	top := o.Preference.top()
 	switch {
 	case result != chosen:
-		s.logger.Info().Msgf("autoselect: Picked %s (has %s) over %s (%s)",
-			result.OriginalTorrent.Name, o.Preference.label(), winner.Name, winnerDesc)
-		s.log(fmt.Sprintf("Picked %s (has %s)", result.OriginalTorrent.Name, o.Preference.label()))
+		msg := fmt.Sprintf("Picked %s (has %s)", result.OriginalTorrent.Name, bestScore.label())
+		short := ""
+		if bestScore.value < top.value {
+			short = fmt.Sprintf("; no checked candidate has %s (%d checked)", top.label(), len(probed))
+		}
+		s.logger.Info().Msgf("autoselect: %s over %s (%s)%s", msg, winner.Name, winnerDesc, short)
+		s.log(msg + short)
 		s.updateCandidateStatus(ctx, winner.Name, "skipped")
 		s.updateCandidateStatus(ctx, result.OriginalTorrent.Name, "selected")
-	case bestScore > 0:
-		s.logger.Info().Msgf("autoselect: Kept %s (has %s)", winner.Name, o.Preference.label())
+	case bestScore.value >= top.value:
+		s.logger.Info().Msgf("autoselect: Kept %s (has %s)", winner.Name, bestScore.label())
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	default:
 		s.logger.Info().Msgf("autoselect: No checked candidate has %s (%d checked), keeping %s (%s)",
-			o.Preference.label(), len(probed), winner.Name, winnerDesc)
+			top.label(), len(probed), winner.Name, winnerDesc)
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	}
 	return result
