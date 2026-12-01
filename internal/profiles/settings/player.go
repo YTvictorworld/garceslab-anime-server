@@ -13,12 +13,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"regexp"
 )
 
 // TVPlayerPrefs are the TV app's player preferences that follow the profile.
 // Every field is optional: nil = the app's default (or its local value).
 // SkipFillerEpisodes: "next episode" jumps over filler and recap episodes
 // when the anime's episode tags are known (Garceslab Anime).
+// TimeZone: the IANA time zone the TV shows airing times and Schedule days in
+// ("America/Santo_Domingo"); "" = automatic, the TV's own zone (Garceslab Anime).
 type TVPlayerPrefs struct {
 	PreferredAudioLanguages    *string  `json:"preferredAudioLanguages,omitempty"`
 	PreferredSubtitleLanguages *string  `json:"preferredSubtitleLanguages,omitempty"`
@@ -35,6 +38,7 @@ type TVPlayerPrefs struct {
 	DoubleTapSeekSec           *int     `json:"doubleTapSeekSec,omitempty"`
 	Speed                      *float64 `json:"speed,omitempty"`
 	LongPressFastForwardSpeed  *float64 `json:"longPressFastForwardSpeed,omitempty"`
+	TimeZone                   *string  `json:"timeZone,omitempty"`
 }
 
 // WebPlayerPrefs are the web player's preferences: the video core settings
@@ -58,6 +62,23 @@ const maxPrefString = 200
 func checkString(name string, v *string) error {
 	if v != nil && len(*v) > maxPrefString {
 		return fmt.Errorf("%w: player.%s is too long", ErrInvalidSetting, name)
+	}
+	return nil
+}
+
+// An IANA time zone name ("UTC", "America/Santo_Domingo",
+// "America/Argentina/Buenos_Aires", "Etc/GMT+4"), or "" for automatic. Only the
+// shape is checked: the TV validates the name against its own time zone data.
+var timeZoneName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$`)
+
+const maxTimeZoneLen = 64
+
+func checkTimeZone(name string, v *string) error {
+	if v == nil || *v == "" {
+		return nil
+	}
+	if len(*v) > maxTimeZoneLen || !timeZoneName.MatchString(*v) {
+		return fmt.Errorf("%w: player.%s must be a time zone name like America/Santo_Domingo", ErrInvalidSetting, name)
 	}
 	return nil
 }
@@ -103,6 +124,7 @@ func (p *PlayerPrefs) Validate() error {
 			checkInt("tv.doubleTapSeekSec", t.DoubleTapSeekSec, 1, 600),
 			checkFloat("tv.speed", t.Speed, 0.25, 4),
 			checkFloat("tv.longPressFastForwardSpeed", t.LongPressFastForwardSpeed, 1, 8),
+			checkTimeZone("tv.timeZone", t.TimeZone),
 		} {
 			if err != nil {
 				return err
@@ -235,6 +257,9 @@ func mergeTV(dst, src *TVPlayerPrefs) {
 	}
 	if src.LongPressFastForwardSpeed != nil {
 		dst.LongPressFastForwardSpeed = src.LongPressFastForwardSpeed
+	}
+	if src.TimeZone != nil {
+		dst.TimeZone = src.TimeZone
 	}
 }
 
