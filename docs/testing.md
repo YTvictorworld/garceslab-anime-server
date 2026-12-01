@@ -19,6 +19,12 @@ go test -race -count=200 ./internal/playlist/
 
 ## Data races
 
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **A value written by a background goroutine and by a request** (AniList cache, #60): the
+  collection tracking goroutine and the cache invalidation both set the "last fetched" time.
+  Use an atomic (or a small mutex) for a single value shared like this.
 The race detector finds two goroutines touching the same memory without synchronisation. A race
 is a real bug even when the test passes most of the time: it is the usual reason a test is
 "flaky". Run the package you change with it before you open a pull request:
