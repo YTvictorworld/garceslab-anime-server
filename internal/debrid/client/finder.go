@@ -2,6 +2,7 @@ package debrid_client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"seanime/internal/api/anilist"
 	"seanime/internal/database/db_bridge"
@@ -27,6 +28,11 @@ type (
 		// can't prepare torrent in time.
 		fallback     *playbackTorrent
 		waitLanguage string
+		// Garceslab Anime: set when the service couldn't list torrent's files before it is
+		// added; the file is chosen after adding it (pending_files.go). fileIndex is the
+		// file the user picked, if any.
+		pendingFiles bool
+		fileIndex    *int
 	}
 )
 
@@ -104,11 +110,16 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 	r.logger.Info().Msgf("debridstream: Auto-selected torrent: %s", result.OriginalTorrent.Name)
 	r.logger.Debug().Msgf("debridstream: Selected file ID: %s", result.DebridFileID)
 
+	if result.FileListPending && !supportsPendingFiles(provider) { // Garceslab Anime (pending_files.go)
+		return nil, fmt.Errorf("could not read the file list of %q", result.OriginalTorrent.Name)
+	}
+
 	ret = &playbackTorrent{
-		torrent:  result.OriginalTorrent,
-		fileId:   result.DebridFileID,
-		filepath: analysisPath(result),
-		timings:  result.Timings,
+		torrent:      result.OriginalTorrent,
+		fileId:       result.DebridFileID,
+		filepath:     analysisPath(result),
+		timings:      result.Timings,
+		pendingFiles: result.FileListPending,
 	}
 	if fb := result.Fallback; fb != nil && fb.OriginalTorrent != nil && fb.DebridTorrent != nil {
 		ret.fallback = &playbackTorrent{torrent: fb.OriginalTorrent, fileId: fb.DebridFileID, filepath: analysisPath(fb)}
@@ -156,10 +167,25 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 		InfoHash:   t.InfoHash,
 	})
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("debridstream: Error adding torrent %s", t.Link)
+		// Garceslab Anime: a release the service has no cache for and whose file list it
+		// couldn't read yet is added first; its file is chosen from the account once the
+		// service has its metadata (pending_files.go).
+		if errors.Is(err, debrid.ErrFileListUnavailable) && supportsPendingFiles(provider) {
+			r.logger.Info().Str("error", err.Error()).Msgf("debridstream: File list of %q not available yet, it will be read after adding the torrent", t.Name)
+			return &playbackTorrent{torrent: t, pendingFiles: true, fileIndex: chosenFileIndex}, nil
+		}
+		// Garceslab Anime: name the release, not the provider's link (it can hold private config).
+		r.logger.Error().Err(err).Msgf("debridstream: Error getting the file list of %q", t.Name)
 		return nil, err
 	}
 
+	return r.chooseManualFile(info, t, media, episodeNumber, chosenFileIndex)
+}
+
+// chooseManualFile picks the episode's file of a manually selected torrent from its file list
+// (Garceslab Anime: moved out of findBestTorrentFromManualSelection so a file list read after
+// adding the torrent, pending_files.go, goes through the same choice).
+func (r *Repository) chooseManualFile(info *debrid.TorrentInfo, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, chosenFileIndex *int) (*playbackTorrent, error) {
 	// If the torrent has only one file, return it
 	if len(info.Files) == 1 {
 		return &playbackTorrent{torrent: t, fileId: info.Files[0].ID, filepath: info.Files[0].Path}, nil
@@ -210,6 +236,9 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 		fileIndex = analysisFile.GetIndex()
 	}
 
+	if fileIndex < 0 || fileIndex >= len(info.Files) { // Garceslab Anime: no panic on a stale index
+		return nil, fmt.Errorf("file %d not found in the torrent (%d files)", fileIndex, len(info.Files))
+	}
 	tFile := info.Files[fileIndex]
 	r.logger.Debug().Str("file", util.SpewT(tFile)).Msgf("debridstream: Selected file %s", tFile.Name)
 	r.logger.Debug().Msgf("debridstream: Selected torrent %s", t.Name)

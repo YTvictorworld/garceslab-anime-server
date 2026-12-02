@@ -168,7 +168,7 @@ name-based choice) has a better subtitle language than every cached one:
 | Option | What happens |
 |---|---|
 | **Start instantly with another release** (default, `instant`) | The best cached release for the highest preferred language available starts right away (Spanish, else English, …, else the name-based choice). One INFO line says why, and the TV shows "Spanish not ready yet, playing with English" for a moment. |
-| **Wait for the release with my language** (`wait`) | The uncached release is picked. TorBox downloads it while the TV shows "Waiting for TorBox to prepare the Spanish release… 37%". If it isn't ready within `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min), or its progress doesn't move for 45 s, the best cached release starts instead and the reason is logged. |
+| **Wait for the release with my language** (`wait`) | The uncached release is picked. TorBox downloads it while the TV shows "Waiting for TorBox to prepare the Spanish release… 37%". If it isn't ready within `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min), or its progress doesn't move for 45 s, the best cached release starts instead and the reason is logged. When TorBox can't read the release's file list before it is added (common for a fresh release), it is added first and the TV shows "Waiting for TorBox to find the release's files…"; that time isn't counted as a stall ([debrid-stream-start.md](debrid-stream-start.md#releases-whose-file-list-torbox-cant-read-yet-74)). |
 
 **Why "start instantly" is the default:** pressing play should start playback in seconds.
 How long a download takes depends on the swarm (a fresh fansub may have few seeders), and
