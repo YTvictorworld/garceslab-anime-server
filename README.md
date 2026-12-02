@@ -87,6 +87,14 @@ Release names rarely say which subtitle languages a file has. For debrid streams
 reads the MKV headers of a few cached candidates and prefers one with a full subtitle track in
 the **profile's subtitle language**. More: [docs/subtitle-autoselect.md](docs/subtitle-autoselect.md).
 
+It also reads hints in the release names, so it finds a release with your language **even when
+TorBox doesn't have it ready yet** (common with a brand-new episode). A per-profile setting
+decides what happens then: **start instantly** with another release, or **wait** for the one in
+your language. Releases TorBox doesn't have yet can also be **picked by hand**: they download
+first and then play.
+
+<img src="docs/images/autoselect-uncached-language-setting.webp" alt="The setting for releases in your language that aren't ready yet" width="800"/>
+
 ### Search as you type
 
 <img src="docs/images/web-search-typeahead.webp" alt="Web search with suggestions while typing" width="800"/>
@@ -115,15 +123,30 @@ watching" and in the player, and the TV can **skip filler and recaps**. More:
 
 <img src="docs/images/web-anime-page.webp" alt="An anime page on the web" width="800"/>
 
+### TV app updates
+
+<img src="docs/images/web-settings-tv-updates.webp" alt="Settings → TV updates with a new version and its changes" width="800"/>
+
+With your own TV updater set up, **Settings → TV updates** shows when a new version of the TV
+app is ready, what changed, and installs it on the TV after you confirm. The TV shows the same
+notice as a small banner.
+
 ### On the TV
 
 The [TV app](https://github.com/YTvictorworld/garceslab-anime-tv) adds "Who's watching?" with
 profile editing on the TV, a Netflix-style **Up next** card, a **Schedule** week calendar, its own
-on-screen keyboard with suggestions, and episode cards that start playback in place.
+on-screen keyboard with suggestions, and episode cards that start playback in place. Since
+v1.1.0 it also marks episodes as watched from the player and the episode list, shows the whole
+franchise in a **seasons row**, follows your **time zone** and tells you when a **new version**
+is ready.
 
 <p>
 <img src="docs/images/tv-whos-watching.webp" alt="Who's watching? on the TV" width="49%"/>
 <img src="docs/images/tv-episode-tags.webp" alt="Episode tags on the TV" width="49%"/>
+</p>
+<p>
+<img src="docs/images/tv-seasons-long-franchise.webp" alt="The seasons row on the TV" width="49%"/>
+<img src="docs/images/tv-update-banner.webp" alt="The new version banner on the TV" width="49%"/>
 </p>
 
 ## Install
