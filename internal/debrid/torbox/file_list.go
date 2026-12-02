@@ -306,3 +306,37 @@ func (t *TorBox) matchFile(tr *Torrent, fileId string) *File {
 	}
 	return cands[0]
 }
+
+// swarmUnavailable marks a failed swarm lookup as debrid.ErrFileListUnavailable, so the stream
+// start can add the torrent and read its files from the account instead (issue: uncached
+// releases couldn't be played when TorBox couldn't read their metadata in time). A missing API
+// key or a rate limit is not a "not available yet".
+func swarmUnavailable(err error) error {
+	if err == nil || errors.Is(err, debrid.ErrNotAuthenticated) || errors.Is(err, debrid.ErrRateLimited) {
+		return err
+	}
+	return fmt.Errorf("%w (%w)", err, debrid.ErrFileListUnavailable)
+}
+
+// AddedTorrentFiles lists the files of the account's torrent id (debrid.AddedTorrentFileLister),
+// with the same file IDs as GetTorrentInfo (the file's path in the torrent). The list is empty
+// while TorBox is still fetching the torrent's metadata. A non-empty list is remembered for the
+// torrent's hash, like a cached one.
+func (t *TorBox) AddedTorrentFiles(id string) (*debrid.TorrentInfo, error) {
+	tr, err := t.getTorrent(id)
+	if err != nil {
+		return nil, err
+	}
+	files := make([]*TorrentInfoFile, 0, len(tr.Files))
+	for _, f := range tr.Files {
+		if f == nil || f.Name == "" {
+			continue
+		}
+		files = append(files, &TorrentInfoFile{Name: strings.TrimPrefix(f.Name, "/"), Size: int64(f.Size)})
+	}
+	info := toDebridTorrentInfo(&TorrentInfo{Name: tr.Name, Hash: tr.Hash, Size: tr.Size, Files: files})
+	if len(info.Files) > 0 && tr.Hash != "" {
+		t.fileLists().put(tr.Hash, info)
+	}
+	return info, nil
+}

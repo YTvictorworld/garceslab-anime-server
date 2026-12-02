@@ -536,3 +536,67 @@ func TestPreferTracks_Extension(t *testing.T) {
 		assert.Contains(t, logs.String(), "budget spent")
 	})
 }
+
+// Regression (fresh fansub not in TorBox yet): when TorBox can't read the waited-for release's
+// file list without adding it (its swarm lookup times out), "wait for my language" still waits
+// for it: the result says the file list is pending, and the stream start adds the release and
+// chooses the file from the account. Before, the release was dropped and the English one
+// started.
+func TestPreferTracks_WaitedReleaseWithoutFileListStaysPending(t *testing.T) {
+	pf := ep9Fixture(false)
+	linker := &slowLinker{}
+	o := pf.options(linker, issue44Pref)
+	o.ProviderID = "torbox"
+	o.PerCandidate = 150 * time.Millisecond
+	o.Budget = 2 * time.Second
+	o.WaitForLanguage = true
+	o.Probe = hangingProbe(ep9Tracks())
+	cachedResolve := o.resolve
+	o.resolve = func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error) {
+		if t.InfoHash == "kotopi" {
+			t.MagnetLink = "magnet:?xt=urn:btih:kotopi"
+			return nil, errors.Join(errors.New("torbox: torrent info timed out after 10s"), debrid.ErrFileListUnavailable)
+		}
+		return cachedResolve(ctx, t)
+	}
+	s, logs := newLoggedAutoSelect()
+
+	res := pf.run(s, o)
+	require.NotNil(t, res)
+	assert.Equal(t, "kotopi", res.OriginalTorrent.InfoHash, "the Spanish release is still waited for")
+	assert.True(t, res.FileListPending)
+	assert.Empty(t, res.DebridFileID)
+	require.NotNil(t, res.DebridTorrent)
+	assert.Equal(t, "kotopi", res.DebridTorrent.Hash)
+	assert.Equal(t, "magnet:?xt=urn:btih:kotopi", res.OriginalTorrent.MagnetLink)
+	require.NotNil(t, res.Fallback)
+	assert.Equal(t, "varyg", res.Fallback.OriginalTorrent.InfoHash)
+	assert.False(t, res.Fallback.FileListPending)
+	assert.Equal(t, "Spanish", res.WaitLanguage)
+	assert.NotContains(t, logs.String(), "Could not find the episode file")
+}
+
+// Any other failure to resolve the waited-for release still starts the instant one.
+func TestPreferTracks_WaitedReleaseOtherErrorStartsInstant(t *testing.T) {
+	pf := ep9Fixture(false)
+	o := pf.options(&slowLinker{}, issue44Pref)
+	o.ProviderID = "torbox"
+	o.PerCandidate = 150 * time.Millisecond
+	o.Budget = 2 * time.Second
+	o.WaitForLanguage = true
+	o.Probe = hangingProbe(ep9Tracks())
+	cachedResolve := o.resolve
+	o.resolve = func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error) {
+		if t.InfoHash == "kotopi" {
+			return nil, errors.New("episode not found")
+		}
+		return cachedResolve(ctx, t)
+	}
+	s, _ := newLoggedAutoSelect()
+
+	res := pf.run(s, o)
+	require.NotNil(t, res)
+	assert.Equal(t, "varyg", res.OriginalTorrent.InfoHash)
+	assert.False(t, res.FileListPending)
+	assert.Nil(t, res.Fallback)
+}

@@ -238,6 +238,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	filepath := ""
 	var fallback *playbackTorrent // Garceslab Anime (#54): started if the waited-for release isn't ready in time
 	waitLanguage := ""
+	// Garceslab Anime: the file is chosen after adding the release (pending_files.go).
+	pendingFiles := false
+	var pendingFileIndex *int
 
 	if opts.AutoSelect {
 
@@ -280,6 +283,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		filepath = pt.filepath
 		timings.setSteps(pt.timings)
 		fallback, waitLanguage = pt.fallback, pt.waitLanguage
+		pendingFiles = pt.pendingFiles
 	} else {
 		// Manual selection
 		if selectedTorrent == nil {
@@ -317,6 +321,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			selectedTorrent = pt.torrent
 			fileId = pt.fileId
 			filepath = pt.filepath
+			pendingFiles, pendingFileIndex = pt.pendingFiles, pt.fileIndex
 		}
 	}
 
@@ -445,10 +450,35 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		// Await the stream URL
 		// For Torbox, this will wait until the entire torrent is downloaded
 		linkStart := time.Now()
-		streamUrl, err := provider.GetTorrentStreamUrl(linkCtx, debrid.StreamTorrentOptions{
-			ID:     torrentItemId,
-			FileId: fileId,
-		}, itemCh)
+		var streamUrl string
+		var err error
+		if pendingFiles {
+			// Garceslab Anime: the release is in the account now; choose its file as soon
+			// as the service has its metadata (pending_files.go). Fetching the metadata
+			// isn't a stalled download, so the language wait only counts its time limit.
+			if wait != nil {
+				wait.pauseStall(true)
+			}
+			msg := pendingFilesMessage(serviceName)
+			if opts.PlaybackType == PlaybackTypeNativePlayer {
+				s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, msg)
+			}
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusDownloading,
+				TorrentName: selectedTorrent.Name,
+				Message:     msg,
+			})
+			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, provider, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
+			if wait != nil {
+				wait.pauseStall(false)
+			}
+		}
+		if err == nil {
+			streamUrl, err = provider.GetTorrentStreamUrl(linkCtx, debrid.StreamTorrentOptions{
+				ID:     torrentItemId,
+				FileId: fileId,
+			}, itemCh)
+		}
 		if wait != nil {
 			wait.stop()
 			waiting.Store(false)

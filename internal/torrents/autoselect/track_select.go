@@ -985,10 +985,27 @@ func (s *AutoSelect) resolveWaiting(ctx context.Context, pc *probedCandidate, re
 	rctx, cancel := context.WithTimeout(ctx, max(perCandidate, DefaultUncachedResolveTimeout))
 	defer cancel()
 	r, err := resolveWithin(rctx, resolve, pc.torrent)
+	if errors.Is(err, debrid.ErrFileListUnavailable) {
+		// Garceslab Anime: the service couldn't read the release's file list without adding
+		// it (often the case for a fresh release); the stream start adds it and chooses the
+		// file from the account, within the same wait limit.
+		s.logger.Debug().Str("error", err.Error()).Msgf("autoselect: File list of %q not available yet, it will be read after adding the release", pc.torrent.Name)
+		return pendingFileListResult(pc.torrent)
+	}
 	if err != nil || r == nil || r.DebridTorrent == nil {
 		return nil
 	}
 	return r
+}
+
+// pendingFileListResult is the result for a release whose file list will be read after it is
+// added (Result.FileListPending).
+func pendingFileListResult(t *hibiketorrent.AnimeTorrent) *Result {
+	return &Result{
+		DebridTorrent:   &debrid.TorrentInfo{Name: t.Name, Hash: t.InfoHash},
+		OriginalTorrent: t,
+		FileListPending: true,
+	}
 }
 
 // releaseLinks frees the probe links, keeping the one of the pick.

@@ -65,6 +65,9 @@ type languageWait struct {
 	lastChange time.Time
 	reason     string
 	done       chan struct{}
+	// stallPaused: the stall isn't counted (the service is fetching the release's
+	// metadata, pending_files.go); the time limit still is.
+	stallPaused bool
 }
 
 func newLanguageWait(parent context.Context, limit, stall time.Duration) *languageWait {
@@ -89,7 +92,7 @@ func (w *languageWait) watch() {
 			switch {
 			case time.Since(start) >= w.limit:
 				w.reason = fmt.Sprintf("not ready after %s", w.limit.Round(time.Millisecond))
-			case time.Since(w.lastChange) >= w.stall:
+			case !w.stallPaused && time.Since(w.lastChange) >= w.stall:
 				w.reason = fmt.Sprintf("no download progress for %s (at %d%%)", w.stall.Round(time.Millisecond), max(w.percent, 0))
 			}
 			reason := w.reason
@@ -110,6 +113,15 @@ func (w *languageWait) progress(percent int) {
 		w.percent = percent
 		w.lastChange = time.Now()
 	}
+}
+
+// pauseStall stops (true) or restarts (false) counting the stall; on restart the
+// stall is counted from now.
+func (w *languageWait) pauseStall(paused bool) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.stallPaused = paused
+	w.lastChange = time.Now()
 }
 
 // gaveUp tells whether the wait ended for the limit or a stall (not because

@@ -543,11 +543,14 @@ func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.
 	t.logger.Debug().Str("hash", opts.InfoHash).Msg("torbox: Torrent not in TorBox's cache, reading its metadata from the swarm")
 	ret, err = t.torrentInfoFromSwarm(context.Background(), opts.InfoHash)
 	if err != nil {
-		return nil, err
+		return nil, swarmUnavailable(err)
 	}
-	if len(ret.Files) > 0 {
-		cache.put(opts.InfoHash, ret)
+	if len(ret.Files) == 0 {
+		// Garceslab Anime: no file list yet (e.g. only the trackers were found); the stream
+		// start adds the torrent and reads the list from the account (debrid/pending_files.go).
+		return nil, fmt.Errorf("torbox: no file list for the torrent yet: %w", debrid.ErrFileListUnavailable)
 	}
+	cache.put(opts.InfoHash, ret)
 	return ret, nil
 }
 
