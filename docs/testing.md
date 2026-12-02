@@ -17,6 +17,53 @@ flakes, run the package many times with the race detector:
 go test -race -count=200 ./internal/playlist/
 ```
 
+## Data races
+
+Run the package you change with the race detector (`go test -race -count=20 ./internal/<pkg>/`).
+A race is a real bug even when the test passes most of the time.
+
+- **A goroutine that captures a variable the caller keeps changing** (playback completed event,
+  #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
+  as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
+  was sent needs a mutex, and the test reads a copy.
+- **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
+  run every JS call through `scheduler.Schedule`. Provider runtimes from the pools have no
+  scheduler: code that runs JS on them, or reads promise state and results, holds
+  `gojautil.RuntimeLock(vm)` and waits with `gojautil.WaitForPromiseLocked`, so `BindFetch`'s
+  loop can settle promises in between. Read JS values (like an `AbortSignal`) before handing work
+  to another goroutine.
+- **A goja runtime is used by one goroutine at a time** (plugins, #62): everything that touches a
+  plugin's JavaScript runtime runs through its scheduler (`scheduler.Schedule`), including the
+  `$ui.register` callback. Tests that read JS values, promise state or cancel watchers do it
+  inside `scheduler.Schedule` too, which also waits for the work queued before them.
+- **A value written by a background goroutine and by a request** (AniList cache, #60): the
+  collection tracking goroutine and the cache invalidation both set the "last fetched" time.
+  Use an atomic (or a small mutex) for a single value shared like this.
+The race detector finds two goroutines touching the same memory without synchronisation. A race
+is a real bug even when the test passes most of the time: it is the usual reason a test is
+"flaky". Run the package you change with it before you open a pull request:
+
+```sh
+go test -race -count=20 ./internal/library/scanner/
+```
+
+Races fixed so far, and the pattern to avoid:
+
+- **Shared variables in a parallel loop** (library scan, #56): `lop.ForEach` runs its callback in
+  parallel. Assigning a variable captured from the outer function (`media = event.Media`) is a
+  race; copy it into a per-iteration local first (`media := media`).
+- **Slices appended from many goroutines** (scan summary, #56): guard them with a mutex, or
+  collect results per index.
+- **A test ends while its goroutine still runs** (debrid downloads, #47): a download goroutine
+  outlives `downloadTorrentItem` and still reads `hook.GlobalHookManager` and `DownloadAttempts`
+  at the end. A test that restores those globals in `t.Cleanup` must first wait for the goroutine
+  to finish (`waitForDownloadsBeforeCleanup` waits until its `ctxMap` entry is gone, the
+  goroutine's last step). Cleanups run in reverse order, so register the wait last.
+- **Don't replace a shared field that other goroutines read without a lock** (torrent search
+  caches, #58): `reloadExtensions` swapped `animeProviderSearchCaches` while searches read it.
+  Mutate the synchronised map in place (`Clear()`) instead of assigning a new one.
+
 ## Keeping tests deterministic
 
 - **No sleeps.** Wait for a condition (`require.Eventually`, a channel) rather than a fixed delay.
@@ -60,3 +107,63 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
   `TestPlaylistManagerPlayEpisodePrevious` is no longer on the known-failing list. The playlist tests
   read the manager's state through the same locked getters, and
   `go test -race -count=200 ./internal/playlist/` passes.
+
+## Custom sources during an extension reload (#72)
+
+`TestWatchPartyCustomSourceTranslation` failed now and then in the race detector job (about 1 run
+in 11 with `go test -race -count=500`): the watch party kept the peer's media id because the custom
+source manager didn't find an extension that was installed.
+
+- **Cause:** on every custom source change the manager emptied its lookup maps (`Clear()`) and then
+  filled them again, so a lookup in between missed installed extensions. In the test, `bank.Set`
+  notifies from a goroutine, which can run after `NewManager` has subscribed and trigger that
+  reload while the test looks up the extension. A real server opens the same window on every
+  extension reload (watch party ids, saved custom source entries, "not found" media).
+- **Fix:** a reload builds a new list and swaps it in at once (`atomic.Pointer`); lookups always
+  see a whole list, old or new. Pattern: **don't empty a shared lookup and refill it** while
+  others read it; build the new one aside and swap it in. (Clearing in place is fine for a cache,
+  where a miss only costs a refetch, as in #58; it isn't for a list of what is installed.)
+- **Bank notifications** (`internal/extension/bank.go`):
+  - `Set` and `Delete` notified from a goroutine, which could run after a newer subscriber had
+    joined: that subscriber was told about a change it had already seen and reloaded for nothing.
+    That is what started the reload in the watch party test, and it also made
+    `TestSearchAnimeAppliesSearchHookBeforeCaching` / `TestSearchAnimeFreshUpdatesCache` fail
+    now and then (the torrent repository dropped its search cache between two searches, so the
+    provider was asked twice). Subscribers are now notified before `Set`/`Delete` return, so only
+    the subscribers present at the change hear about it. **Pattern:** a test that builds a bank and
+    then a listener must not get notifications for changes made before the listener existed.
+  - `Unsubscribe` closed a subscriber's channels under a different lock than the one senders
+    hold, so a pending notification could `panic: send on closed channel`.
+  - Sends blocked once a buffer of 100 was full, which happened for the custom source manager
+    (it never reads "added"/"removed"), so it stopped hearing about changes.
+  Channels are now closed under the senders' lock, and sends never block (a signal already
+  waiting means listeners will read the bank again anyway).
+- **Tests:** `TestManagerLookupsDuringReloadNeverMiss` (customsource) and
+  `TestBankNotifiesOnlyCurrentSubscribers`, `TestBankUnsubscribeWithFullBuffersDoesNotPanic`,
+  `TestBankNotifiesCustomSourceChangesAfterManyChanges` (extension) fail on the old code every
+  time; `go test -race -count=500 -run TestWatchPartyCustomSourceTranslation ./internal/nakama/`
+  and `go test -cpu=1,2,4 -count=300 ./internal/torrents/torrent/` pass.
+
+## Race detector in CI
+
+Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
+job (`go test -race -count=1 ./...`, same skip list as the normal test step). It is a required
+check: a new data race fails the PR. Run it locally before you push:
+
+```sh
+CHECK_RACE=1 scripts/check.sh ./internal/<the packages you touched>/...
+```
+
+- `TestDatabaseCleanupManager` is left out of the PR job only: it is a disk stress test (it writes
+  several GB to SQLite) that takes over 15 minutes with `-race`. It still runs in the normal
+  `go test` step of every PR.
+- The weekly **Race detector (weekly)** workflow (`.github/workflows/race-weekly.yml`, Mondays, or
+  by hand from the Actions tab) runs the whole suite with `-race -count=3`, then that test once
+  with `-race`.
+  Repeating the run catches races that only show up now and then. A failure there is a real bug:
+  open an issue, don't re-run until it is green.
+- Don't hide a race behind a skip. If a test races, fix the code or the test (see "Data races"
+  above if present, and "Keeping tests deterministic" below).
+- Tests must also pass when run more than once in the same process (`-count=3`): reset package
+  globals they depend on, like the failed-login rate limiter in `internal/handlers`
+  (`useFreshAuthFailureLimits`).

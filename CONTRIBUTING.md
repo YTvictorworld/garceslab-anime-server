@@ -30,6 +30,8 @@ The TV app has its own repository and guide:
    the title starts with **`(WIP)`** and the PR stays a **draft**.
 6. **The PR title is a Conventional Commit** (`type(scope): description`). PRs are
    **squash-merged**, and the title becomes the commit on `main` ([Merging](#merging-squash-only)).
+   Its description says, in everyday words, what people using the app notice
+   ([Titles people understand](#titles-people-understand)).
 
 ## When a PR is ready
 
@@ -39,7 +41,9 @@ it and tick it.
 
 - [ ] **Linked issue:** `Closes #N` in the description.
 - [ ] **PR title** is a Conventional Commit (`type(scope): description`); it becomes the
-      squash commit on `main` (see [Merging](#merging-squash-only)).
+      squash commit on `main` (see [Merging](#merging-squash-only)). The description says
+      what people using the app notice, in everyday words, with no code names or jargon
+      ([Titles people understand](#titles-people-understand)).
 - [ ] **Tests:** added or updated, with a regression test for a bug fix and tests that lock the
       behaviour of a feature.
 - [ ] **Go checks pass** (see [Running the checks](#running-the-checks)): `go build ./...`,
@@ -85,7 +89,11 @@ and stay listed as known until fixed). With Go installed:
 ```sh
 scripts/check.sh                                         # the whole regression suite
 scripts/check.sh ./internal/profiles/... ./internal/handlers/   # vet + test the touched packages
+CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also with the race detector
 ```
+
+CI also runs every test with the race detector (`go test -race`, the **Go (race detector)** job);
+see [docs/testing.md](docs/testing.md#race-detector-in-ci).
 
 Without Go, run it in the official image (Go 1.27.1, the version in `go.mod`):
 
@@ -167,6 +175,32 @@ still missing while the title starts with `(WIP)`.
 Because only the title reaches `main`, the commits inside the PR can be small or messy. To bring
 in changes from `main` or to fix a conflict, **merging `main` into your branch is fine**: there
 is no need to rebase or force-push.
+
+### Titles people understand
+
+The title is also what people read to know what changed: in the history of `main`, in the
+release notes and, for the TV app (same rule in its repository), in the TV's "new version"
+banner.
+So the description says **what the person using the app notices**, not how it is
+implemented:
+
+- Use everyday words. It must make sense without reading the code or the issue.
+- No function, file or module names, and no internal jargon ("completion saves", "cluster
+  header", "paced reads", "lane", "RTD3", ...).
+- `ci`, `test`, `build`, `refactor` and `docs` PRs use plain words too.
+- The PR description can be as technical as needed; the title is the short summary.
+
+Examples (hard to understand → clear):
+
+- `fix(player): retry failed episode completion saves until the server confirms them`
+  → `fix(player): finished episodes are always marked as watched, even if saving fails the first time`
+- `perf(player): start direct play without waiting on paced header, subtitle and font reads`
+  → `perf(player): episodes start playing faster`
+- `fix(autoselect): rank preferred subtitle languages and count only text tracks`
+  → `fix(autoselect): prefer releases that really have subtitles in your language`
+
+The *PR ready* check only checks the format; whether the title is clear is up to you and the
+reviewer.
 
 ## License and notices
 

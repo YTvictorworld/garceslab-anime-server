@@ -183,3 +183,14 @@ func isASCII(s string) bool {
 	}
 	return true
 }
+
+// LanguageName returns the English name of a canonical key ("es" ->
+// "Spanish"), for logs and status texts; ok is false for an unknown key.
+func LanguageName(key string) (name string, ok bool) {
+	for _, a := range languageTable[key] {
+		if len(a) > 3 && isASCII(a) {
+			return strings.ToUpper(a[:1]) + a[1:], true
+		}
+	}
+	return key, false
+}

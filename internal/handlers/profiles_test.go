@@ -25,8 +25,26 @@ type profilesTestEnv struct {
 	proof map[string]string
 }
 
+// useFreshAuthFailureLimits starts the test with an empty failed-login rate limiter. The limiter
+// is a package global keyed by client IP, and every test request comes from the same address, so
+// without this the failed logins of earlier tests (or of earlier runs with -count=N) add up and
+// a test that expects 401 gets 429 once there were 10 of them. The store is cleared under its
+// own lock rather than replaced, so a request still in flight can't race with the reset.
+func useFreshAuthFailureLimits(t *testing.T) {
+	t.Helper()
+	authFailureRateLimits.clearForTest()
+	t.Cleanup(authFailureRateLimits.clearForTest)
+}
+
+func (s *rateLimitStore) clearForTest() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.windows = make(map[string]*rateLimitWindow)
+}
+
 func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 	t.Helper()
+	useFreshAuthFailureLimits(t)
 	logger := zerolog.Nop()
 	t.Setenv("TEST_ENV", "true")
 	database, err := db.NewDatabase("", "seanime", &logger)

@@ -3,6 +3,7 @@ package autoselect
 import (
 	"context"
 	"fmt"
+	"path"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/debrid/debrid"
@@ -13,6 +14,7 @@ import (
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"sync"
+	"time"
 
 	"github.com/anacrolix/torrent"
 	"github.com/rs/zerolog"
@@ -61,6 +63,20 @@ type (
 		DebridTorrent   *debrid.TorrentInfo         // For debrid
 		DebridFileID    string                      // For debrid
 		OriginalTorrent *hibiketorrent.AnimeTorrent // The original torrent object
+		// Timings of the auto-select's steps (Garceslab Anime, set by FindBestTorrent).
+		Timings StepTimings
+		// Garceslab Anime (#54): set when this release isn't cached on the debrid
+		// service and was picked for its subtitle language (the profile waits for
+		// it). Fallback is the best instantly available release, to start when the
+		// debrid service can't prepare this one in time; WaitLanguage names the
+		// language ("Spanish") for status texts.
+		Fallback     *Result
+		WaitLanguage string
+		// Garceslab Anime: set when the debrid service couldn't read this release's file
+		// list before it is added (debrid.ErrFileListUnavailable). DebridTorrent then has
+		// only its name and hash, DebridFileID is empty, and the stream start adds the
+		// release and chooses the episode's file once the service has its metadata.
+		FileListPending bool
 	}
 
 	StreamAutoSelectStatusPayload struct {
@@ -110,6 +126,10 @@ type contextKey string
 const statusKey contextKey = "autoselect-status"
 
 const freshSearchKey contextKey = "autoselect-fresh-search"
+
+// hintLanguagesKey holds the preferred subtitle languages whose release-name
+// hints move a release up the ranking (Garceslab Anime, #54).
+const hintLanguagesKey contextKey = "autoselect-hint-languages"
 
 func (s *AutoSelect) updateStatus(ctx context.Context, status StreamAutoSelectStatusPayload) {
 	if s.onStatusCtx != nil {
@@ -222,6 +242,15 @@ func (s *AutoSelect) FindBestTorrent(
 
 	ctx = context.WithValue(ctx, statusKey, &status)
 	s.updateStatus(ctx, status)
+	if mode == SelectionModeDebrid && cfg.trackProbe != nil {
+		// Garceslab Anime (#54): rank releases whose name hints at a preferred
+		// subtitle language higher (language_hints.go).
+		ctx = context.WithValue(ctx, hintLanguagesKey, cfg.trackProbe.Preference.Subtitles)
+	}
+
+	var timings StepTimings // Garceslab Anime: per-step durations (timings.go)
+	ctx, timer := withStepTimer(ctx)
+	stepStart := time.Now()
 
 	defer func() {
 		status.Active = false
@@ -235,6 +264,8 @@ func (s *AutoSelect) FindBestTorrent(
 		s.log(fmt.Sprintf("Search failed: %v", err))
 		return nil, err
 	}
+	timings.Search = time.Since(stepStart)
+	stepStart = time.Now()
 
 	// 2. Filter & sort
 	s.log("Filtering and sorting candidates")
@@ -253,6 +284,7 @@ func (s *AutoSelect) FindBestTorrent(
 		}
 	}
 	torrents = s.filterAndSort(ctx, torrents, profile, postSearchSort)
+	timings.Rank = time.Since(stepStart)
 
 	// 3. Select file (iterate top 3)
 	s.log("Selecting best file from top candidates")
@@ -261,18 +293,24 @@ func (s *AutoSelect) FindBestTorrent(
 	if err != nil {
 		return nil, err
 	}
+	// The probe below resolves other candidates too; it is timed as a whole.
+	timings.FileList = time.Duration(timer.fileList.Load())
+	timings.Analyze = time.Duration(timer.analyze.Load())
 
 	// 4. Garceslab Anime: prefer a cached release that has the profile's subtitle/dub language
 	if mode == SelectionModeDebrid && cfg.trackProbe != nil {
+		stepStart = time.Now()
 		res = s.preferTracks(ctx, media, episodeNumber, torrents, res, cached, cfg.trackProbe, debridClient)
+		timings.Probe = time.Since(stepStart)
 	}
 
 	if res != nil {
+		res.Timings = timings
 		fileName := ""
 		if res.File != nil {
 			fileName = res.File.DisplayPath()
 		} else if res.DebridTorrent != nil {
-			fileName = res.DebridFileID
+			fileName = path.Base(res.DebridFileID) // Garceslab Anime: the ID is the file's path now (#43)
 		} else if res.AnalysisFile != nil {
 			fileName = res.AnalysisFile.GetPath()
 		}

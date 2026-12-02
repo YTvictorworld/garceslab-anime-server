@@ -6,14 +6,90 @@ pick a release without subtitles in your language. Garceslab Anime checks.
 ## How it works
 
 1. Auto-select ranks the releases by name as before (resolution, release group, filters and
-   scores of the profile's auto-select settings, cached releases first).
+   scores of the profile's auto-select settings, cached releases first). A release whose
+   **name** says it has a preferred subtitle language ("sub. español", see
+   [Language hints in release names](#language-hints-in-release-names)) moves up past
+   releases of the same or a lower resolution without one.
 2. For a **debrid** stream it then reads the MKV header (EBML header, SeekHead, Tracks;
    attachments and clusters are skipped) of up to `SEANIME_AUTOSELECT_PROBE_TOP` (default 4)
-   **cached** candidates over HTTP Range. TorBox gives a link to one file of a cached torrent
-   (`add_only_if_cached`, never a download), which is removed again unless it is the pick.
+   **cached** candidates over HTTP Range, those whose name hints at a preferred language
+   first. TorBox gives a link to one file of a cached torrent (`add_only_if_cached`, never a
+   download), which is removed again unless it is the pick. While no candidate has the first
+   preferred language, up to 2 more are checked ([Limits](#limits)).
 3. Among candidates with the **same resolution**, it prefers the highest-ranked one that has a
-   full subtitle track (not forced, not "Signs & Songs") in the profile's preferred subtitle
-   language, or a preferred dub language. Otherwise the name-based choice stays.
+   preferred dub language, else a usable subtitle track (see below) in a preferred subtitle
+   language. A candidate whose header couldn't be read counts by its name's hint, else by its
+   source ([When a file can't be read in time](#when-a-file-cant-be-read-in-time)). Otherwise
+   the name-based choice stays.
+4. An **uncached** release (not ready on TorBox, so it can't be probed) counts by its name.
+   When it has a better language than every cached candidate, the profile's setting decides
+   ([Releases that aren't ready yet](#releases-that-arent-ready-yet)).
+
+### Which language wins
+
+The preference is an **ordered list**. With the TV's default `es-419, spa, es, spanish, eng,
+en, english` (Spanish, then English), a release with Spanish subtitles beats one with only
+English subtitles, which beats one with neither; ties go to the higher-ranked release. Dub
+languages are ranked the same way and always beat subtitles.
+
+Probing stops early only when a candidate has the **first** preferred language. A candidate
+with a later one (English, here) doesn't end the search: the next candidates are checked,
+within the usual limits (`SEANIME_AUTOSELECT_PROBE_TOP`, the time budget, a 429).
+
+### Which subtitle tracks count
+
+A subtitle track counts for "has Spanish subs" only if the TV can show it as the main
+subtitle in direct play:
+
+- a **full** track: not forced, and its name has none of the ignored labels of the TV
+  settings (default `signs, songs`), as the TV skips those too;
+- a **text** track: ASS/SSA, SRT (`S_TEXT/UTF8`, `S_TEXT/ASCII`) or WebVTT. **Image tracks
+  (PGS, VobSub, DVB) don't count**, because the TV can't render image subtitles in direct
+  play; a release with Spanish only as PGS is treated like one without Spanish, and never
+  preferred over one with Spanish text. The rare text formats USF and HDMV TextST, and unknown
+  codecs, don't count either.
+- Tracks from **v1 cache entries** have no codec (see [Cache versions](#cache-versions)):
+  they count as before codecs were recorded (any full track in the language), so nothing is
+  probed again.
+
+Language regions aren't told apart: `es-419` (Latin America), `es-ES` and `spa` are all
+Spanish, for the preference and for the tracks. The TV picks the regional track itself.
+
+### Log lines
+
+The decision line says what was **found**, never just the preference:
+
+```
+INF autoselect > Kept [Group] Show - 01 (1080p).mkv (has spa subs)
+INF autoselect > Picked [B] Show - 01 (1080p).mkv (has spa subs) over [A] Show - 01 (1080p).mkv (eng, spa(pgs) only)
+INF autoselect > Picked [B] Show - 01 (1080p).mkv (has eng subs) over [A] Show - 01 (1080p).mkv (no subs); no checked candidate has spa subs (3 checked)
+INF autoselect > No checked candidate has spa subs (3 checked), keeping [A] Show - 01 (1080p).mkv (eng only)
+```
+
+After the decision, one summary line lists each checked release with what it has, and the
+uncached releases that count by name:
+
+```
+INF autoselect > Track check summary: [A] …: eng subs; [B] …: timed out; [kotopi] …: spa subs by name, not cached checked=3 timedOut=1 uncachedWithLanguage=1 ms=7210
+```
+
+A release whose tracks couldn't be read says **why**: which step it was in and for how long
+(`timed out after 8.0s getting a link from TorBox`, `cut off by the time budget after 2.4s
+reading the file header`, `failed after 0.4s finding the episode file`), then what its name or
+source promises (see [When a file can't be read in time](#when-a-file-cant-be-read-in-time)):
+
+```
+INF autoselect > Track check summary: [DKB] …: timed out after 8.0s getting a link from TorBox; Show.S01E09.1080p.CR.WEB-DL…-VARYG.mkv: timed out after 8.0s getting a link from TorBox, spa subs likely (CR release) checked=2 timedOut=2 cutOff=0 uncachedWithLanguage=0 ms=9010
+INF autoselect > Picked Show.S01E09.1080p.CR.WEB-DL…-VARYG.mkv (spa subs likely (CR release)) over [DKB] … (unknown: timed out after 8.0s getting a link from TorBox); no checked candidate has spa subs (2 checked)
+```
+
+`timedOut` counts candidates stopped by their own 8 s limit, `cutOff` those stopped by the
+time budget. Each probe line (`trackprobe > Subtitle tracks`) also has its duration (`ms`), and
+the DEBUG line `Could not read the tracks of a candidate` has the step (`step`) and `ms`.
+
+In parentheses after a release: its subtitle languages, a language whose tracks all don't
+count marked with why (`pgs`, `vobsub`, `forced`, `signs`); `no subs`, `not mkv` or
+`unknown` (the probe failed).
 
 The preferred languages come from the requesting **profile's TV player settings**, else from
 its auto-select profile's languages; without either, nothing is probed. Language codes, IETF
@@ -22,6 +98,97 @@ Spanish).
 
 While it checks, the requesting device (only that one) shows "Checking subtitle languages…
 (2/4)". The decision is logged at INFO level without links.
+
+## Language hints in release names
+
+Some releases say their subtitle language in the name, e.g. the Spanish fansub
+`[kotopi] Nia Liston: The Merciless Maiden - 08 (WEB 1080p) (sub. español) | Kyouran Reijou Nia Liston`.
+That is known instantly, also for a release TorBox hasn't cached yet. The parser
+(`language_hints.go`) is conservative:
+
+| Counts | Examples |
+|---|---|
+| a subtitle word next to a language, anywhere | `sub. español`, `sub español`, `subs español`, `Spanish Subs`, `ENG SUB`, `(sub. português)` |
+| subtitle markers | `VOSE` (Spanish), `VOSTFR` (French), `ESub` (English, ToonsHub) |
+| a language name, in brackets or after the episode/resolution part | `[Español]`, `[Spanish]`, `[Latino]`, `[Castellano]`, `….1080p.WEB.SPANISH.mkv` |
+| short Spanish markers, in brackets or after the episode/resolution part | `[ESP]`, `[SPA]`, `[LAT]`, `[CAST]` |
+| Spanish IETF tags | `es-419`, `es-LA`, `es-MX`, `es-ES` |
+
+Doesn't count: words inside other words (`ESPN`, `Espada`, `Castle`, `[SubsPlease]`); a
+language in the show title (`Latino Heat - 03`); bare language names when the name talks
+about the audio (`Dual Audio`, `Dub`, `Doblaje`), as `Latino` then usually means the dub;
+Japanese (the audio of nearly every release). A name marked **multi-subtitle** (`MultiSub`,
+`Multi-Subs`, `MSubs`, `Multiple Subtitle`) gives **no** hint at all: it says there are
+several languages, not which.
+
+Languages go through the same canonicalisation as the tracks (`Español`, `Castellano`,
+`Latino`, `es-419` are all Spanish).
+
+How a hint is used:
+
+- **Ranking**: the release moves up past releases with a weaker or no hint, never past one with
+  a better resolution (a hint can't make a lower resolution win).
+- **Probing**: cached hinted releases are checked first (right after the name-based choice).
+- **Real tracks always win.** A probed release counts by its tracks: if they have no usable
+  Spanish text track (only PGS, only forced, none), the hint is ignored. A release whose
+  header couldn't be read (timeout, error, not MKV) counts by its hint; at the same language
+  a confirmed release beats one only promised by its name.
+- **Uncached releases** count by their hint only.
+
+## When a file can't be read in time
+
+A cached candidate that was checked but whose header couldn't be read (its own limit, the
+time budget, an error) counts, in this order, by:
+
+1. a language in its **name** ([Language hints](#language-hints-in-release-names)), as before;
+2. its **source**: a `CR`/`Crunchyroll`, `DSNP` or `NF`/`Netflix` **WEB** release (`WEB-DL`,
+   `WEBRip`) counts as "Spanish, English, Portuguese, French and German subtitles likely"
+   (`spa subs likely (CR release)`). In the production probe cache (December 2026) every CR
+   (16) and DSNP (4) WEB file had Spanish and English text tracks. Sources that vary or lacked
+   Spanish there get no guess: AMZN (*Nia Liston*: no Spanish), BILI/Bilibili (English,
+   Indonesian, Thai, Chinese), ADN, HIDIVE (English only);
+3. a **multi-subtitle name** (`MultiSub`, `Multi-Subs`, `MSubs`; not `Multi-Audio`): only a
+   tie-break between candidates that are both unknown, as it doesn't say which languages.
+
+At the same language, real tracks beat a name hint, which beats a source guess. A guess is
+never used for a release whose tracks were read (they always win), for one that wasn't
+checked, nor for an uncached one (those count by their name only).
+
+## Releases that aren't ready yet
+
+A new episode of a fansub is often not cached on TorBox yet, so it can't be probed nor
+started instantly (TorBox must download it first: seconds to minutes). The auto-select
+setting **"When my subtitle language is only in a release that isn't ready yet"** (web:
+Settings → auto-select → Special Preferences; per profile, `uncachedLanguage` in the
+auto-select profile) decides what happens when an uncached release (same resolution as the
+name-based choice) has a better subtitle language than every cached one:
+
+![The setting in the web auto-select settings](images/autoselect-uncached-language-setting.webp)
+
+| Option | What happens |
+|---|---|
+| **Start instantly with another release** (default, `instant`) | The best cached release for the highest preferred language available starts right away (Spanish, else English, …, else the name-based choice). One INFO line says why, and the TV shows "Spanish not ready yet, playing with English" for a moment. |
+| **Wait for the release with my language** (`wait`) | The uncached release is picked. TorBox downloads it while the TV shows "Waiting for TorBox to prepare the Spanish release… 37%". If it isn't ready within `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min), or its progress doesn't move for 45 s, the best cached release starts instead and the reason is logged. When TorBox can't read the release's file list before it is added (common for a fresh release), it is added first and the TV shows "Waiting for TorBox to find the release's files…"; that time isn't counted as a stall ([debrid-stream-start.md](debrid-stream-start.md#releases-whose-file-list-torbox-cant-read-yet-74)). |
+
+**Why "start instantly" is the default:** pressing play should start playback in seconds.
+How long a download takes depends on the swarm (a fresh fansub may have few seeders), and
+the wait happens every time the episode is new. English subtitles on a cached release are
+usually there, and the next play of that episode finds the Spanish release cached. Owners who
+always want their language can choose "wait"; its time limit and fallback keep it bounded.
+
+With "wait", the waited-for torrent stays in the TorBox account after a fallback, so TorBox
+keeps downloading it and the next play can find it cached. When nothing at the resolution is
+cached, the uncached choice stays as before (TorBox prepares it, without a limit).
+
+Log lines (INFO, names only, never links):
+
+```
+INF autoselect > Spanish release "[kotopi] Show - 09 (WEB 1080p) (sub. español)" isn't ready on TorBox (not cached); started "Show.S01E09.1080p.ADN.WEB-DL…-VARYG.mkv" with English subtitles instead (profile order: spa > eng)
+INF autoselect > Spanish release "[kotopi] Show - 09 (WEB 1080p) (sub. español)" isn't ready on TorBox (not cached); waiting for it, falls back to "Show.S01E09…-VARYG.mkv" (eng, ger, fre only) if it isn't ready in time
+INF debridstream > TorBox did not prepare the Spanish release "[kotopi] Show - 09 …" (no download progress for 45s (at 0%)); starting "Show.S01E09…-VARYG.mkv" instead
+```
+
+The first two also go to the auto-select log of the web UI.
 
 ## Track codecs
 
@@ -34,8 +201,9 @@ subtitle tracks a **kind**:
 | `image` | `S_HDMV/PGS`, `S_VOBSUB`, `S_DVBSUB`, `S_IMAGE/BMP` |
 | `unknown` | no `CodecID`, or any other (`S_KATE`, `S_ARIBSUB`, …) |
 
-Auto-select doesn't use them: its choice still depends only on languages, the forced flag and
-the track name. They matter for the planned **subtitle translation**: a text track can be
+Auto-select uses them to count only subtitles the TV can show (text, not images; see
+[Which subtitle tracks count](#which-subtitle-tracks-count)). They also matter for the planned
+**subtitle translation**: a text track can be
 read and machine translated as is, an image track (PGS, VobSub, DVB) would need OCR first. The
 report below tells how many releases have only image subtitles, which decides whether OCR is
 worth its own phase.
@@ -102,8 +270,26 @@ entries are counted too (a file in a torrent never changes).
 
 ## Limits
 
-- At most 2 MiB and 5 s per file, 10 s in all; link requests at least 500 ms apart; a 429 from
-  the debrid service stops probing.
+- At most 2 MiB per file. Each candidate (its file, link and header) has **8 s**.
+- **Side by side when slow** (#70): checking a TorBox candidate that isn't in the account yet
+  is a chain of API calls (list the account, add the torrent with `add_only_if_cached`, wait
+  until it's ready, ask for a link, 2–3 Range requests), which took 3–5 s in production
+  (adding a torrent 0.6–5.1 s, a link 0.4–2.8 s). Checked one after another with 3.5 s each,
+  about half were cut off just before the end and the 10 s budget fitted fewer than 3, so in
+  the worst case nothing was learnt. Now, when a candidate has run for **1 s** without an
+  answer, the next one starts next to it, up to **3 at once**; the next one also starts as
+  soon as the running ones are done. Fast candidates (cache hits, quick hosts) still run one
+  after another, so nothing more is asked of TorBox than before when the answer comes quickly.
+  When a candidate has the first preferred language and every candidate ranked above it is
+  done, the others are stopped (`not needed (stopped)` in the summary) and their probe torrents
+  removed.
+- **10 s** for the first 4 candidates: no candidate starts after it, and none runs past it.
+- **Extension:** while no candidate has the **first** preferred language (Spanish) and the 10 s
+  aren't spent, up to 2 more candidates (6 in all) are checked, and nothing runs past 15 s.
+  When Spanish is found, probing stops; when the first 4 already took 10 s, there's no
+  extension. One INFO line says when it starts.
+- Link requests at least 500 ms apart, also for candidates that run side by side; a 429 from
+  the debrid service or the file host stops probing (and the candidates still running).
 - Results are cached per (provider, info hash, file path) in `<data dir>/track-probe` for 180
   days, one JSON file per file, named by a hash of the key.
 
@@ -114,7 +300,8 @@ entries are counted too (a file in a torrent never changes).
 | v1 (no `version` field) | languages, name, forced flag |
 | v2 (`"version": 2`) | also `number`, `codecId` and, for subtitles, `kind` |
 
-A **v1 entry is kept**: auto-select still reads it as a hit and decides exactly as before, so
+A **v1 entry is kept**: auto-select still reads it as a hit and decides as before codecs were
+recorded (any full track in a preferred language counts, whatever its codec), so
 no file is probed again (that would cost a debrid link and Range requests for languages it
 already has). `Cache.Get` returns it with `Tracks.CodecsUnknown` set, so a future caller that
 needs codecs (subtitle translation) can probe that file again and store a v2 entry over it.
@@ -124,22 +311,107 @@ those entries (or the whole `track-probe` directory) and they are probed on the 
 auto-select.
 - Torrent streams are not probed (that would need data from peers).
 
+## Finding the episode file
+
+The candidates' file lists come from TorBox's cache check, and the analyzer no longer fetches
+the AniList relation tree for them; see [debrid-stream-start.md](debrid-stream-start.md) (#43).
+A debrid file's ID is its path in the torrent.
+
+Before any probing, auto-select must find the file of the requested episode in each candidate
+torrent. The torrent analyzer parses the file names (video files only: `.nfo`, `-thumb.jpg`,
+subtitles and other extras are ignored) and matches them to the **AniDB episode**. For an
+AniList entry with absolute numbering (Bleach, 1–366) a release named by season,
+`Bleach.S05E07.Episode.98….mkv`, is read as season 5 / episode 7 and never matches episode 98.
+
+For a **debrid** stream, when the analyzer finds no file, these rules are tried in order. Each
+one picks a file only when exactly one file qualifies; otherwise the torrent is skipped with
+"episode not found", as before.
+
+| Rule | Picks | Unless |
+|---|---|---|
+| Single video file | the torrent's only video file (as the P2P path always did) | the provider flagged the release as a batch; the name holds two episodes (`S05E07E08`); an absolute marker names another episode (`Episode.99`); its season/episode differs from the metadata's (`S05E08` when 98 is S05E07); or it has another episode number without a season (`- 097`) |
+| Season/episode from episode metadata | the file named with the season/episode the server's episode metadata (AniZip-style `seasonNumber` / `episodeNumber` per AniDB episode) gives the requested episode, e.g. 98 → S05E07, from the file name or a `Season 05` folder | the metadata has no season/episode for it, or two main episodes share it |
+| Explicit absolute marker | the file whose name says `Episode.98`, `- 098 -` or `(98)` for the requested episode (years like `(2004)` are ignored, and so is `Episode 07` next to `S05`) | the name also has a marker for another episode, or its season/episode contradicts the metadata |
+
+The single-file rule applies whether the torrent came from the batch or the single-episode
+search: auto-select merges both result lists (deduplicated by info hash), so a torrent doesn't
+know which search found it. A torrent with one video file can't hide a wrong file in a batch,
+and the "unless" checks above reject a lone file of another episode.
+
+When a rule is used, one INFO line is logged:
+`autoselect > Selected debrid file with a fallback rule file=… episode=98 rule="single video file"`
+(the file name only, never a link).
+
+### Files of another season (absolutely-numbered entries)
+
+The analyzer has the opposite problem too: it gives `Bleach - S05E07` AniDB episode **7**
+(season ignored), so for absolute episode 7 a season pack or a complete series could return
+S05E07, which is really episode 98. Before an analyzer match is accepted, in the debrid path
+and in the P2P path (`selectFileFromTorrentClient`, including its single-file shortcut), a
+**season guard** rejects such files:
+
+- **When it applies.** The episode metadata maps the requested episode to one season/episode
+  (complete and unique, as for the fallback rules above), and the entry is **absolutely
+  numbered**: its main episodes span two or more metadata seasons (Bleach: seasons 1–16). A
+  per-season AniList entry ("2nd Season", 12 episodes) has all its episodes in one season
+  (S02E01–S02E12), so it gets no guard and `S02E01` stays episode 1. Without metadata, or when
+  the mapping is missing or ambiguous, nothing changes and nothing new is logged.
+- **What it rejects.** A file whose name or season folder (`Season 05/…`) carries an explicit
+  season **above 1** and an episode, when that season/episode isn't the requested episode's
+  and the metadata places another main episode of the entry there. For absolute 7 (S01E07),
+  `S05E07` (= 98) is rejected; for absolute 98 it is accepted (through the fallback rules).
+  Files without a season and season-1 files are never rejected, nor are positions the
+  metadata doesn't know (an absolute `Bleach - 098` inside a `Season 05` folder).
+- **Then.** The next file the analyzer matched is tried (S01E07 in a pack with both); if none is
+  left, the debrid fallback rules run (they never pick a contradicting file) and otherwise the
+  torrent is skipped with "episode not found".
+- **P2P single-file torrents** keep their shortcut (no analyzer); only the season guard is
+  checked there (a lone `S05E07` is refused for 7, `S05E08` for 98). The other single-file
+  checks of the debrid rule (absolute markers, numbers without a season, two-episode names)
+  aren't applied: in debrid they only run after the analyzer failed to match, and without the
+  analyzer's numbering they would refuse files it accepts.
+
+Each rejected file logs one INFO line:
+`autoselect > Rejected a file of another season for an absolutely-numbered episode file=… episode=7 expected=S01E07 found=S05E07`
+(the file name only, never a link).
+
 ## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SEANIME_AUTOSELECT_PROBE_TOP` | `4` | candidates to probe; `0` turns the step off, at most 10 |
+| `SEANIME_AUTOSELECT_PROBE_TOP` | `4` | candidates to probe; `0` turns the step off, at most 10 (the extension adds up to 2 while nothing has the first preferred language) |
+| `SEANIME_AUTOSELECT_LANGUAGE_WAIT` | `3m` | with "Wait for the release with my language": how long the stream start waits for TorBox before the fallback (Go duration, at most `15m`) |
 
 ## Code and tests
 
 `internal/torrents/trackprobe` (MKV header reader; `codec.go` kinds, `cache.go` versions,
 `stats.go` report, run from `main.go`), `internal/torrents/autoselect/track_select.go`
-(the choice), `internal/debrid/torbox/cached_link.go` (links to cached files),
-`internal/debrid/client/track_probe.go` (wiring). Tests:
+(the choice), `internal/torrents/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/debrid/torbox/cached_link.go` (links to cached files),
+`internal/debrid/client/track_probe.go` (wiring), `internal/torrents/autoselect/language_hints.go`
+(name hints, ranking), `internal/torrents/autoselect/source_guess.go` (source guess),
+`internal/debrid/client/language_wait.go` (wait limit and fallback).
+Tests:
 
 ```sh
 go test ./internal/torrents/trackprobe/ ./internal/torrents/autoselect/ ./internal/debrid/torbox/ ./internal/debrid/client/
 ```
+
+`language_hints_test.go` covers the name hints (positives and negatives), the ranking, an
+uncached kotopi against a cached VARYG under both settings, a probe overriding a hint, the
+per-candidate limit with one slow host, the extension, a lower resolution never winning, and
+the production Nia Liston ep 9 candidate list; `client/language_wait_test.go` covers the
+wait's stall, limit, success and the fallback's status texts with a fake provider.
+
+`track_parallel_test.go` covers the checks side by side (#70): the production *Nia Liston*
+ep 9 case with three slow links (fails when they run one after another), fast candidates
+staying one at a time, the limit of 3 at once, stopping the others once Spanish is found, the
+time budget's cut-offs in the log, and the source guess and multi-subtitle tie-break.
+
+`debrid_file_fallback_test.go` covers the episode-file rules with synthetic file names (the
+production Bleach case, extras, season packs with and without metadata, ambiguous and
+mismatching files); `season_guard_test.go` covers the season guard in the debrid and P2P paths
+(S05E07 never returned for absolute 7, per-season entries, files without a season, missing or
+ambiguous metadata, the log line).
 
 The MKV fixtures are in `internal/torrents/trackprobe/testdata/` (regenerated by
 `make-fixtures.sh`). The codec tests (`codec_test.go`) build synthetic MKV headers in Go (EBML

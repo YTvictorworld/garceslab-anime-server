@@ -94249,13 +94249,24 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "TimeZone",
+        "jsonName": "timeZone",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " TVPlayerPrefs are the TV app's player preferences that follow the profile.",
       " Every field is optional: nil = the app's default (or its local value).",
       " SkipFillerEpisodes: \"next episode\" jumps over filler and recap episodes",
-      " when the anime's episode tags are known (Garceslab Anime)."
+      " when the anime's episode tags are known (Garceslab Anime).",
+      " TimeZone: the IANA time zone the TV shows airing times and Schedule days in",
+      " (\"America/Santo_Domingo\"); \"\" = automatic, the TV's own zone (Garceslab Anime)."
     ]
   },
   {

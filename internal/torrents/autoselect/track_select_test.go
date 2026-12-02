@@ -265,6 +265,7 @@ func TestPreferTracks_TopN(t *testing.T) {
 	s, _ := newLoggedAutoSelect()
 	o := pf.options(linker, spanishSubs)
 	o.TopN = 2
+	o.ExtraCandidates = -1 // #54: the extension is tested in language_hints_test.go
 	res := pf.run(s, o)
 	assert.Equal(t, "aaa", res.OriginalTorrent.InfoHash)
 	assert.Equal(t, []string{"aaa", "bbb"}, linker.calls)

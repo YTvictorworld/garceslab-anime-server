@@ -1,6 +1,7 @@
 package goja_bindings
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -69,7 +70,7 @@ func TestAbortContextStateAndReason(t *testing.T) {
 
 func TestAbortContextAbortListeners(t *testing.T) {
 	t.Run("listener fires once when registered before abort", func(t *testing.T) {
-		vm, _ := newAbortTestRuntime(t)
+		vm, scheduler := newAbortTestRuntime(t)
 
 		var count atomic.Int32
 		reasons := make(chan string, 1)
@@ -78,7 +79,7 @@ func TestAbortContextAbortListeners(t *testing.T) {
 			reasons <- reason
 		})
 
-		_, err := vm.RunString(`
+		_, err := runOnScheduler(scheduler, vm, `
 			(() => {
 				const controller = new AbortContext();
 				controller.signal.addEventListener("abort", () => {
@@ -105,14 +106,14 @@ func TestAbortContextAbortListeners(t *testing.T) {
 	})
 
 	t.Run("listener added after abort fires asynchronously", func(t *testing.T) {
-		vm, _ := newAbortTestRuntime(t)
+		vm, scheduler := newAbortTestRuntime(t)
 
 		reasons := make(chan string, 1)
 		vm.Set("recordAbort", func(reason string) {
 			reasons <- reason
 		})
 
-		_, err := vm.RunString(`
+		_, err := runOnScheduler(scheduler, vm, `
 			(() => {
 				const controller = new AbortContext();
 				controller.abort("late-reason");
@@ -134,7 +135,7 @@ func TestAbortContextAbortListeners(t *testing.T) {
 
 func TestAbortContextWithFetch(t *testing.T) {
 	t.Run("already aborted signal rejects before request starts", func(t *testing.T) {
-		vm, _ := newAbortTestRuntime(t)
+		vm, scheduler := newAbortTestRuntime(t)
 
 		var requestCount atomic.Int32
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -143,10 +144,9 @@ func TestAbortContextWithFetch(t *testing.T) {
 		}))
 		defer server.Close()
 
-		fetch := BindFetch("", vm, []string{"*"})
-		defer fetch.Close()
+		bindSchedulerFetch(t, vm, scheduler)
 
-		val, err := vm.RunString(fmt.Sprintf(`
+		promise := runPromiseOnScheduler(t, scheduler, vm, fmt.Sprintf(`
 			(() => {
 				const controller = new AbortContext();
 				controller.abort("request aborted");
@@ -155,16 +155,13 @@ func TestAbortContextWithFetch(t *testing.T) {
 				});
 			})()
 		`, server.URL))
-		require.NoError(t, err)
-
-		promise := requirePromise(t, val)
-		waitForPromiseState(t, promise, goja.PromiseStateRejected)
-		require.Equal(t, "request aborted", promise.Result().Export())
+		result := waitForPromiseOnScheduler(t, scheduler, promise, goja.PromiseStateRejected)
+		require.Equal(t, "request aborted", result)
 		require.Equal(t, int32(0), requestCount.Load())
 	})
 
 	t.Run("in-flight request is canceled through signal context", func(t *testing.T) {
-		vm, _ := newAbortTestRuntime(t)
+		vm, scheduler := newAbortTestRuntime(t)
 
 		started := make(chan struct{})
 		canceled := make(chan struct{})
@@ -183,10 +180,9 @@ func TestAbortContextWithFetch(t *testing.T) {
 		}))
 		defer server.Close()
 
-		fetch := BindFetch("", vm, []string{"*"})
-		defer fetch.Close()
+		bindSchedulerFetch(t, vm, scheduler)
 
-		val, err := vm.RunString(fmt.Sprintf(`
+		promise := runPromiseOnScheduler(t, scheduler, vm, fmt.Sprintf(`
 			(() => {
 				globalThis.controller = new AbortContext();
 				return fetch(%q, {
@@ -194,9 +190,6 @@ func TestAbortContextWithFetch(t *testing.T) {
 				});
 			})()
 		`, server.URL))
-		require.NoError(t, err)
-
-		promise := requirePromise(t, val)
 
 		select {
 		case <-started:
@@ -204,7 +197,7 @@ func TestAbortContextWithFetch(t *testing.T) {
 			t.Fatal("request never reached test server")
 		}
 
-		_, err = vm.RunString(`controller.abort("stop-now")`)
+		_, err := runOnScheduler(scheduler, vm, `controller.abort("stop-now")`)
 		require.NoError(t, err)
 
 		select {
@@ -213,8 +206,8 @@ func TestAbortContextWithFetch(t *testing.T) {
 			t.Fatal("request context was not canceled")
 		}
 
-		waitForPromiseState(t, promise, goja.PromiseStateRejected)
-		require.Contains(t, promise.Result().String(), "canceled")
+		result := waitForPromiseOnScheduler(t, scheduler, promise, goja.PromiseStateRejected)
+		require.Contains(t, result, "canceled")
 	})
 }
 
@@ -229,18 +222,92 @@ func newAbortTestRuntime(t *testing.T) (*goja.Runtime, *gojautil.Scheduler) {
 	return vm, scheduler
 }
 
-func requirePromise(t *testing.T, value goja.Value) *goja.Promise {
+// runOnScheduler runs code on the scheduler's goroutine, which is where plugin/ui runs every JS
+// call. The scheduler also runs the abort listeners and the fetch callbacks, so running the code
+// from the test goroutine instead would race with them.
+func runOnScheduler(scheduler *gojautil.Scheduler, vm *goja.Runtime, code string) (goja.Value, error) {
+	var val goja.Value
+	var runErr error
+	err := scheduler.Schedule(func() error {
+		val, runErr = vm.RunString(code)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return val, runErr
+}
+
+// runPromiseOnScheduler runs code that returns a promise on the scheduler and returns the promise.
+func runPromiseOnScheduler(t *testing.T, scheduler *gojautil.Scheduler, vm *goja.Runtime, code string) *goja.Promise {
 	t.Helper()
 
-	promise, ok := value.Export().(*goja.Promise)
-	require.True(t, ok, "value should export to a promise")
+	var promise *goja.Promise
+	var runErr error
+	require.NoError(t, scheduler.Schedule(func() error {
+		val, err := vm.RunString(code)
+		if err != nil {
+			runErr = err
+			return nil
+		}
+		promise, _ = val.Export().(*goja.Promise)
+		return nil
+	}))
+	require.NoError(t, runErr)
+	require.NotNil(t, promise, "value should export to a promise")
 	return promise
 }
 
-func waitForPromiseState(t *testing.T, promise *goja.Promise, expected goja.PromiseState) {
+// bindSchedulerFetch binds fetch the way plugin/ui does: its callbacks run on the scheduler.
+func bindSchedulerFetch(t *testing.T, vm *goja.Runtime, scheduler *gojautil.Scheduler) {
 	t.Helper()
 
+	f := NewFetch("", vm, []string{"*"})
+	vm.Set("fetch", f.Fetch)
+	go func() {
+		for fn := range f.ResponseChannel() {
+			scheduler.ScheduleAsync(func() error {
+				fn()
+				return nil
+			})
+		}
+	}()
+	t.Cleanup(f.Close)
+}
+
+// waitForPromiseOnScheduler waits for the promise to reach the expected state, reading it on the
+// scheduler, and returns its result as a string.
+func waitForPromiseOnScheduler(t *testing.T, scheduler *gojautil.Scheduler, promise *goja.Promise, expected goja.PromiseState) string {
+	t.Helper()
+
+	var result string
 	require.Eventually(t, func() bool {
-		return promise.State() == expected
+		reached := false
+		err := scheduler.Schedule(func() error {
+			if promise.State() == expected {
+				reached = true
+				result = promise.Result().String()
+			}
+			return nil
+		})
+		return err == nil && reached
 	}, 2*time.Second, 10*time.Millisecond)
+	return result
+}
+
+// waitForPromiseStateLocked waits for a promise of a runtime bound with BindFetch, whose response
+// loop holds gojautil.RuntimeLock(vm) while it settles promises (as the extension providers wait
+// for theirs), then calls check with the result while holding the lock.
+func waitForPromiseStateLocked(t *testing.T, vm *goja.Runtime, promise *goja.Promise, expected goja.PromiseState, check func(result goja.Value)) {
+	t.Helper()
+
+	lock := gojautil.RuntimeLock(vm)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	require.NoError(t, gojautil.WaitForPromiseLocked(ctx, lock, promise))
+
+	lock.Lock()
+	defer lock.Unlock()
+	require.Equal(t, expected, promise.State())
+	check(promise.Result())
 }

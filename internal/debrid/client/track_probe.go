@@ -91,5 +91,8 @@ func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Prov
 		Cache:      r.trackProbeCache,
 		TopN:       topN,
 		OnProgress: onProgress,
+		// #54: the profile's "When my subtitle language is only in a release
+		// that isn't ready yet" (default: start instantly).
+		WaitForLanguage: profile.WaitsForLanguage(),
 	}
 }

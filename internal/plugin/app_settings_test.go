@@ -132,13 +132,27 @@ func allowSettingsPrompt(ws *events.MockWSEventManager, id string) {
 	})
 }
 
-func requirePromiseFulfilled(t *testing.T, value goja.Value) *goja.Promise {
+// requirePromiseFulfilled waits for the promise to be fulfilled. The promise is
+// settled on the scheduler, so its state is read there too: this keeps the runtime
+// single-threaded and orders the settings action's side effects before the caller's
+// assertions.
+func requirePromiseFulfilled(t *testing.T, scheduler *gojautil.Scheduler, value goja.Value) *goja.Promise {
 	t.Helper()
 
-	promise, ok := value.Export().(*goja.Promise)
+	var promise *goja.Promise
+	ok := false
+	require.NoError(t, scheduler.Schedule(func() error {
+		promise, ok = value.Export().(*goja.Promise)
+		return nil
+	}))
 	require.True(t, ok, "value should export to a promise")
 	require.Eventually(t, func() bool {
-		return promise.State() == goja.PromiseStateFulfilled
+		fulfilled := false
+		_ = scheduler.Schedule(func() error {
+			fulfilled = promise.State() == goja.PromiseStateFulfilled
+			return nil
+		})
+		return fulfilled
 	}, time.Second, 10*time.Millisecond)
 
 	return promise
@@ -148,7 +162,7 @@ func TestAppSettingsGetIncludesSecondaryRoots(t *testing.T) {
 	appCtx, database, ws := newAppSettingsTestContext(t, SettingsActions{})
 	seedAppSettings(t, database)
 
-	vm, obj, _ := bindTestAppSettings(t, appCtx)
+	vm, obj, scheduler := bindTestAppSettings(t, appCtx)
 	settingsObj := obj.Get("appSettings").ToObject(vm)
 	get, ok := goja.AssertFunction(settingsObj.Get("get"))
 	require.True(t, ok)
@@ -158,10 +172,12 @@ func TestAppSettingsGetIncludesSecondaryRoots(t *testing.T) {
 
 	request := waitForSettingsPromptRequest(t, ws, 0)
 	allowSettingsPrompt(ws, request.ID)
-	promise := requirePromiseFulfilled(t, ret)
+	promise := requirePromiseFulfilled(t, scheduler, ret)
 
 	var settings map[string]interface{}
-	require.NoError(t, vm.ExportTo(promise.Result(), &settings))
+	require.NoError(t, scheduler.Schedule(func() error {
+		return vm.ExportTo(promise.Result(), &settings)
+	}))
 
 	mediastream, ok := settings[appSettingsMediastreamRoot].(map[string]interface{})
 	require.True(t, ok)
@@ -193,7 +209,7 @@ func TestAppSettingsSetPathSavesSecondaryRoot(t *testing.T) {
 	})
 	seedAppSettings(t, database)
 
-	vm, obj, _ := bindTestAppSettings(t, appCtx)
+	vm, obj, scheduler := bindTestAppSettings(t, appCtx)
 	settingsObj := obj.Get("appSettings").ToObject(vm)
 	set, ok := goja.AssertFunction(settingsObj.Get("set"))
 	require.True(t, ok)
@@ -203,7 +219,7 @@ func TestAppSettingsSetPathSavesSecondaryRoot(t *testing.T) {
 
 	request := waitForSettingsPromptRequest(t, ws, 0)
 	allowSettingsPrompt(ws, request.ID)
-	_ = requirePromiseFulfilled(t, ret)
+	_ = requirePromiseFulfilled(t, scheduler, ret)
 
 	settings, found := database.GetMediastreamSettings()
 	require.True(t, found)
@@ -229,7 +245,7 @@ func TestAppSettingsPatchSavesSecondaryRoots(t *testing.T) {
 	})
 	seedAppSettings(t, database)
 
-	vm, obj, _ := bindTestAppSettings(t, appCtx)
+	vm, obj, scheduler := bindTestAppSettings(t, appCtx)
 	settingsObj := obj.Get("appSettings").ToObject(vm)
 	patch, ok := goja.AssertFunction(settingsObj.Get("patch"))
 	require.True(t, ok)
@@ -247,7 +263,7 @@ func TestAppSettingsPatchSavesSecondaryRoots(t *testing.T) {
 
 	request := waitForSettingsPromptRequest(t, ws, 0)
 	allowSettingsPrompt(ws, request.ID)
-	_ = requirePromiseFulfilled(t, ret)
+	_ = requirePromiseFulfilled(t, scheduler, ret)
 
 	torrentstream, found := database.GetTorrentstreamSettings()
 	require.True(t, found)

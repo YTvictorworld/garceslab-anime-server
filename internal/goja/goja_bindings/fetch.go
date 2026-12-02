@@ -9,7 +9,9 @@ import (
 	"net/url"
 	"seanime/internal/security"
 	"seanime/internal/util"
+	gojautil "seanime/internal/util/goja"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -48,6 +50,12 @@ type Fetch struct {
 	rules          []accessRule
 	anilistToken   string
 	extensionId    string
+
+	// Garceslab Anime: respMu lets Close close vmResponseCh only once no request goroutine is
+	// sending on it; done unblocks the senders waiting on a full channel.
+	respMu    sync.RWMutex
+	done      chan struct{}
+	closeOnce sync.Once
 }
 
 func (f *Fetch) SetAnilistToken(token string) {
@@ -88,6 +96,7 @@ func NewFetch(extensionId string, vm *goja.Runtime, allowedDomains []string) *Fe
 		vm:             vm,
 		fetchSem:       make(chan struct{}, maxConcurrentRequests),
 		vmResponseCh:   make(chan func(), maxConcurrentRequests),
+		done:           make(chan struct{}),
 		allowedDomains: allowedDomains,
 		extensionId:    extensionId,
 	}
@@ -151,12 +160,28 @@ func (f *Fetch) ResponseChannel() <-chan func() {
 }
 
 func (f *Fetch) Close() {
-	defer func() {
-		if r := recover(); r != nil {
-		}
-	}()
-	f.closed.Store(true)
-	close(f.vmResponseCh)
+	// Garceslab Anime: closing the channel while a request goroutine sent on it was a data race
+	// (and a "send on closed channel" panic). Stop new sends first, then close.
+	f.closeOnce.Do(func() {
+		f.closed.Store(true)
+		close(f.done)
+		f.respMu.Lock()
+		close(f.vmResponseCh)
+		f.respMu.Unlock()
+	})
+}
+
+// Garceslab Anime: respond hands fn to the runtime's loop, or drops it once the Fetch is closed.
+func (f *Fetch) respond(fn func()) {
+	f.respMu.RLock()
+	defer f.respMu.RUnlock()
+	if f.closed.Load() {
+		return
+	}
+	select {
+	case f.vmResponseCh <- fn:
+	case <-f.done:
+	}
 }
 
 type fetchOptions struct {
@@ -189,14 +214,22 @@ func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string)
 	f := NewFetch(extensionId, vm, ad)
 	_ = vm.Set("fetch", f.Fetch)
 
+	// Garceslab Anime: this goroutine runs the promise callbacks on vm while the goroutine that
+	// called into vm may still be using it, so both hold gojautil.RuntimeLock(vm). The recover is
+	// per callback: a deferred recover in the loop ended the loop on the first panic.
 	go func() {
+		lock := gojautil.RuntimeLock(vm)
 		for fn := range f.ResponseChannel() {
-			defer func() {
-				if r := recover(); r != nil {
-					log.Warn().Msgf("extension: response channel panic: %v", r)
-				}
+			func() {
+				lock.Lock()
+				defer lock.Unlock()
+				defer func() {
+					if r := recover(); r != nil {
+						log.Warn().Msgf("extension: response channel panic: %v", r)
+					}
+				}()
+				fn()
 			}()
-			fn()
 		}
 	}()
 
@@ -355,6 +388,23 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 		}
 	}
 
+	// Garceslab Anime: read the AbortSignal here, on the runtime's goroutine. The request goroutine
+	// used to call signal.aborted and signal._getContext() itself, which raced with the runtime.
+	signalAborted := false
+	var signalCtx context.Context
+	if options.Signal != nil {
+		if abortedValue := options.Signal.Get("aborted"); abortedValue != nil && !goja.IsUndefined(abortedValue) && abortedValue.ToBoolean() {
+			signalAborted = true
+		}
+		if callable, ok := goja.AssertFunction(options.Signal.Get("_getContext")); ok {
+			if ctxVal, err := callable(goja.Undefined()); err == nil {
+				if ctx, ok := ctxVal.Export().(context.Context); ok {
+					signalCtx = ctx
+				}
+			}
+		}
+	}
+
 	switch options.Redirect {
 	case "follow", "manual", "error":
 	default:
@@ -409,19 +459,16 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 		defer func() { <-f.fetchSem }()
 
 		// Check if signal is already aborted
-		if options.Signal != nil {
-			abortedValue := options.Signal.Get("aborted")
-			if !goja.IsUndefined(abortedValue) && abortedValue.ToBoolean() {
-				f.vmResponseCh <- func() {
-					reason := options.Signal.Get("reason")
-					if !goja.IsUndefined(reason) && !goja.IsNull(reason) {
-						_ = reject(f.vm.ToValue(reason))
-					} else {
-						_ = reject(NewError(f.vm, fmt.Errorf("AbortError: The operation was aborted")))
-					}
+		if signalAborted || (signalCtx != nil && signalCtx.Err() != nil) {
+			f.respond(func() {
+				reason := options.Signal.Get("reason")
+				if !goja.IsUndefined(reason) && !goja.IsNull(reason) {
+					_ = reject(f.vm.ToValue(reason))
+				} else {
+					_ = reject(NewError(f.vm, fmt.Errorf("AbortError: The operation was aborted")))
 				}
-				return
-			}
+			})
+			return
 		}
 
 		log.Trace().Str("id", f.extensionId).Str("url", url).Str("method", options.Method).Msgf("extension: Network request")
@@ -461,17 +508,8 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 		}
 
 		// Set context from AbortSignal if provided
-		if options.Signal != nil {
-			// Extract the context from the AbortSignal
-			getContextFunc := options.Signal.Get("_getContext")
-			if callable, ok := goja.AssertFunction(getContextFunc); ok {
-				ctxVal, err := callable(goja.Undefined())
-				if err == nil {
-					if ctx, ok := ctxVal.Export().(context.Context); ok {
-						request.SetContext(ctx)
-					}
-				}
-			}
+		if signalCtx != nil {
+			request.SetContext(signalCtx)
 		}
 
 		var result fetchResult
@@ -498,9 +536,9 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 		}
 
 		if err != nil {
-			f.vmResponseCh <- func() {
+			f.respond(func() {
 				_ = reject(NewError(f.vm, err))
-			}
+			})
 			return
 		}
 
@@ -519,10 +557,9 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 			}
 		}
 
-		f.vmResponseCh <- func() {
+		f.respond(func() {
 			_ = resolve(result.toGojaObject(f.vm))
-			return
-		}
+		})
 	}()
 
 	return f.vm.ToValue(promise)

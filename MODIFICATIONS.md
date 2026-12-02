@@ -276,3 +276,230 @@ AniList account, several playbacks at the same time) will be listed here as they
   read-only summary of the cache directory instead of starting the server. See
   `docs/subtitle-autoselect.md`. Tests in `trackprobe/codec_test.go` (synthetic MKV headers)
   and `autoselect/track_select_test.go`.
+
+## 2026-11 (debrid auto-select: single-file and season-named releases, #36)
+
+- **Episode file in a debrid torrent** (`internal/torrents/autoselect/file_selection.go`, new
+  `debrid_file_fallback.go`): when the torrent analyzer finds no file for the AniDB episode,
+  `selectFileFromDebrid` now tries, in order, the torrent's only video file (as Seanime's P2P
+  path already does), the file named with the season/episode the episode metadata gives the
+  episode (AniDB 98 → S05E07 for Bleach), and an explicit absolute marker in the name
+  (`Episode.98`, `- 098 -`, `(98)`). Each rule picks a file only when exactly one qualifies and
+  its name doesn't contradict the episode; one INFO line names the file, episode and rule.
+  The debrid file index and path are taken as before.
+- **Analyzer** (`internal/torrents/analyzer/analyzer.go`): `newVideoFiles` is exported as
+  `NewVideoFiles` (behaviour unchanged) for the auto-select tests. See
+  `docs/subtitle-autoselect.md`; tests in `autoselect/debrid_file_fallback_test.go`.
+
+## 2026-11 (auto-select: files of another season for absolutely-numbered episodes, #38)
+
+- **Season guard** (`internal/torrents/autoselect/file_selection.go`,
+  `debrid_file_fallback.go`, new `season_guard.go`): the analyzer's file hydrator gives a
+  season-named file its in-season number as the AniDB episode, so for an absolutely-numbered
+  entry `S05E07` (episode 98) could be selected as episode 7. In the debrid and P2P paths
+  (including Seanime's P2P single-file shortcut), a file with an explicit season above 1 whose
+  season/episode the episode metadata assigns to another main episode of the entry is now
+  skipped, when the entry's episodes span several metadata seasons and the requested episode's
+  mapping is complete and unique. One INFO line names the file, episode, expected and found
+  season/episode. Per-season entries, files without a season, season-1 files and media without
+  metadata behave as before. The analyzer itself is unchanged. See
+  `docs/subtitle-autoselect.md`; tests in `autoselect/season_guard_test.go`.
+
+## 2026-11 (faster debrid stream start, #43)
+
+- **TorBox file lists from the cache** (`internal/debrid/torbox/torbox.go`, new
+  `file_list.go`): the instant-availability check's `checkcached?format=list&list_files=true`
+  answer is kept per info hash (30 min; "not cached" 2 min) and `GetTorrentInfo` answers from
+  it, or from one `checkcached` call; `torrentinfo` (swarm lookup) is only a fallback, with
+  `timeout=8`, `use_cache_lookup=true` and a 10 s limit (was 15 s / 30 s). The instant
+  availability result is keyed by the hash as the caller gave it (case-insensitive match).
+- **TorBox file IDs** (`torbox.go`, `cached_link.go`): a file's ID is its path in the torrent
+  (was its base name), and it is mapped to TorBox's file id by path, then name and size, never
+  by position. Base names from older callers still work. The link step reuses the torrent it
+  just fetched instead of fetching it again.
+- **Torrent analyzer** (`internal/torrents/analyzer/analyzer.go`): with `ForceMatch` it no
+  longer fetches the AniList prequel/sequel tree nor runs the matcher, whose result was
+  overwritten by the forced media (one rate-limited request per related entry, tens of seconds
+  for a long franchise). Without `ForceMatch` nothing changes.
+- **Timing log** (`internal/debrid/client/stream.go`, `finder.go`, new `start_timings.go`;
+  `internal/torrents/autoselect/autoselect.go`, `file_selection.go`, new `timings.go`): one INFO
+  line per debrid stream start with each step's duration (search, cache check, file list,
+  analyze, probe, add, link, total), no names or links. The auto-select status shows the
+  selected file's base name. See `docs/debrid-stream-start.md`; tests in
+  `torbox/file_list_test.go`, `analyzer/force_match_test.go`,
+  `autoselect/debrid_fast_start_test.go`, `client/start_timings_test.go`.
+
+## 2026-11 (auto-select: the subtitle-language decision follows the probed tracks, #44)
+
+- **Ranked languages** (`internal/torrents/autoselect/track_select.go`): a candidate's score now
+  depends on the position of the matched language in the preference list. Before, any
+  preferred language scored the same, so with `es-419, spa, es, spanish, eng, en, english` an
+  English-only release counted as "has the preferred subtitles", probing stopped at it and the
+  log printed the first preference ("has spa subs"). Now Spanish beats English, only the first
+  preferred language stops the search (the other candidates are checked within the existing
+  limits), and the log names the language actually found (`Kept … (has eng subs)`,
+  `No checked candidate has spa subs (3 checked), keeping … (eng only)`).
+- **Text subtitles only** (`track_select.go`, `trackprobe/codec.go` `DirectPlayText`): a subtitle
+  track counts only if the TV can show it in direct play (ASS/SSA, SRT, WebVTT); image tracks
+  (PGS, VobSub, DVB) no longer count. Tracks of v1 cache entries (no codec) count as before.
+  The release description in the log marks languages that don't count (`spa(pgs)`,
+  `spa(forced)`, `spa(signs)`). See `docs/subtitle-autoselect.md`; tests in
+  `autoselect/track_decision_test.go` and `trackprobe/codec_test.go`.
+
+## 2026-12 (auto-select: subtitle languages in release names and releases that aren't cached yet, #54)
+
+- **Language hints in release names** (new `internal/torrents/autoselect/language_hints.go`;
+  `comparison.go`, `autoselect.go`): names such as `(sub. español)`, `[Spanish]`, `VOSE`,
+  `es-419` give a subtitle-language hint (multi-subtitle names give none). In a debrid
+  auto-select with a language preference, a hinted release moves up the ranking past releases
+  without one, never past a better resolution; the cached-first threshold now uses the highest
+  score instead of the first candidate's. `trackprobe.LanguageName` names a language for logs.
+- **Probing** (`track_select.go`): hinted cached candidates are probed first; each candidate has
+  its own 3.5 s limit (was 5 s, which one slow host could stretch to the whole 10 s budget);
+  while nothing has the first preferred language, up to 2 more candidates within 15 s in all;
+  a candidate that couldn't be probed, and an uncached one, count by their name's hint; real
+  tracks override a hint; one summary line per decision.
+- **Uncached releases with the preferred language** (`track_select.go`, `autoselect.go`
+  `Result.Fallback`/`WaitLanguage`; `internal/library/anime/autoselect_types.go`
+  `uncachedLanguage`; `internal/debrid/client/track_probe.go`, `finder.go`, `stream.go`, new
+  `language_wait.go`; web `autoselect-profile-form.tsx`, generated `types.ts`): a per-profile
+  setting chooses between starting the best cached release (default, with the reason logged)
+  and waiting for the uncached one, with a time limit (`SEANIME_AUTOSELECT_LANGUAGE_WAIT`,
+  default 3 min), a 45 s stall limit, a "Waiting for TorBox to prepare the Spanish release…"
+  status and a fallback to the best cached release. Before, an uncached name-based choice
+  waited without a limit and uncached releases were never chosen for their language. See
+  `docs/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
+  `client/language_wait_test.go`.
+
+## 2026-12 (data races: playback progress and video core, #66)
+
+- **Playback progress** (`internal/library/playbackmanager/progress_tracking.go`): when an
+  episode or stream finished, `handleVideoCompleted` and `handleStreamingVideoCompleted` notified
+  the playback subscribers from a goroutine that read the playback state while
+  `autoSyncCurrentProgress` set its `ProgressUpdated` flag (`go test -race` data race). Subscribers
+  (playlists, plugins) could get either value. The goroutine now gets a copy of the state taken
+  before the AniList sync, so the "status changed" event on completion always carries the state
+  from before the sync; the client still learns of the update from the "progress updated" and
+  "video completed" events. Covered by `TestPlaybackManagerUnitLocalPlaybackStatusAndProgressTracking`
+  and `TestPlaybackManagerUnitStreamPlaybackStatusAndProgressTracking`.
+- **Tests only:** `TestPlaybackManagerLiveRepositoryStreamCompletionSyncsProgress` read the history
+  map while the repository goroutine was still writing it (the AniList call it waited for happens
+  before that write); it now waits for the entry under the event lock. The video core tests'
+  recording WebSocket manager keeps the sent events under a mutex, because `GetSkipData` and the
+  player state requests send from a goroutine while the test polls them. `go test -race -count=20`
+  passes for `videocore`, `playbackmanager`, `playlist` and `nativeplayer`.
+## 2026-12 (data races: extension fetch binding, #64)
+
+- **Fetch callbacks and the provider call share the runtime** (new
+  `internal/util/goja/runtime_lock.go` `RuntimeLock`, `async.go` `WaitForPromiseLocked`;
+  `internal/goja/goja_bindings/fetch.go` `BindFetch`; `internal/extension_repo/goja_base.go`
+  `callClassMethod`): a `goja.Runtime` is not goroutine-safe, but `BindFetch` settled promises
+  and ran their callbacks from its own goroutine while the provider call kept using the runtime
+  and polled the promise from another. Both now hold a per-runtime lock; the call releases it
+  only while waiting, and reads and exports the result under it. A panicking callback no longer
+  stops `BindFetch`'s loop for good.
+- **AbortSignal read on the runtime's goroutine** (`fetch.go` `Fetch`): the request goroutine
+  read `signal.aborted` and called `signal._getContext()` itself. Both are now read when `fetch`
+  is called; the request goroutine only checks the Go context.
+- **Close during a request** (`fetch.go` `Close`/`respond`): closing the response channel while
+  a request handed off its result was a data race and a "send on closed channel" panic; results
+  that arrive after `Close` are dropped.
+- Tests: `goja_bindings/fetch_test.go` (`TestFetchCloseWithRequestInFlight`, redirect tests
+  under the runtime lock), `abort_context_test.go` (JS runs on the scheduler, as in plugin/ui),
+  `common_test.go` (`TestGojaDocument` waits like the providers),
+  `extension_repo/goja_anime_torrent_provider_test.go`
+  (`TestGojaAnimeTorrentProviderCallClassMethodWithFetch`).
+## 2026-12 (data races: plugins, #62)
+
+- **UI register callback runs on the plugin scheduler** (`internal/plugin/ui/ui.go`
+  `UI.Register`): `$ui.register(cb)` is called from the loader VM while the plugin loads, and the
+  callback used to run on the UI VM from that goroutine. Anything it queued on the scheduler
+  (`ctx.setTimeout`, `ctx.jobs.debounce`/`poll`, storage and state watchers, async settings
+  actions) could start on the scheduler goroutine while the callback was still running, so two
+  goroutines used the same goja runtime at once (`go test -race` caught it in
+  `TestGojaPluginContextDXHelpers`; in the app it can corrupt the VM or crash a plugin that
+  schedules short timers during register). The callback and the binding of `ctx` now run as a
+  scheduler job, like every other UI VM access; its error is still returned by `Register` and
+  is not reported a second time as an async exception. Test-only races in
+  `internal/plugin/storage_test.go` and `app_settings_test.go` (the tests touched the runtime or
+  read promise state off the scheduler) were fixed in the tests.
+## 2026-12 (data race: AniList cache collection tracking, #60)
+
+- **AniList cache layer** (`internal/platforms/shared_platform/cachelayer.go`): the "collection
+  last fetched" time was a plain `time.Time` written by the tracking goroutines started after
+  each collection fetch and by the cache invalidation of every list or progress update (a data
+  race). It is now an `atomic.Int64` (Unix nanoseconds, 0 = never) read through
+  `lastCollectionUpdateTime()`. Test: `cachelayer_race_test.go`.
+## 2026-12 (data races: library scan and debrid download tests, #56, #47)
+
+- **Library scan, files of the same anime** (`internal/library/scanner/hydrator.go`): the files
+  of one anime are hydrated in parallel, and each one assigned the media and media ID shared by
+  the whole group after the hydration hooks. That was a data race, and a hook's media for one
+  file could leak into the other files of the same anime. Each file now works on its own copy.
+  Test: `scanner/hydrator_parallel_test.go`.
+- **Scan summary** (`internal/library/summary/scan_summary.go`): the matcher and the hydrator log
+  to the scan summary from many goroutines; the log list is now guarded by a mutex, so no entry
+  is lost (before, a test with 1000 concurrent logs kept about a third). Test:
+  `summary/scan_summary_test.go`.
+- **Debrid download tests** (`internal/debrid/client/download_test.go`, `repository_test.go`):
+  the tests now wait until the download goroutine has finished before they restore the global
+  hook manager and retry settings. Production code is unchanged: the global hook manager is set
+  once at start-up, before any download can run.
+
+## 2026-12 (data race: torrent search caches, #58)
+
+- **Torrent search caches** (`internal/torrents/torrent/repository.go`): reloading the torrent
+  providers (an extension added or removed, new settings) replaced the search cache map and
+  filled it from a goroutine, while searches and the previous reload's goroutine still read it
+  (a data race). The map is now cleared in place; a provider's cache is created on first use,
+  as searches already did. Test: `TestReloadingProvidersWhileSearchingIsRaceFree`.
+
+## 2026-12 (auto-select: subtitle checks that time out, #70)
+
+- **Slow checks side by side** (`internal/torrents/autoselect/track_select.go`): checking a
+  TorBox candidate that isn't in the account takes 3-5 s (several API calls before the header
+  can be read), so with 3.5 s each, one after another, every candidate could time out and the
+  10 s budget was spent without learning anything. Each candidate now has 8 s; when one has
+  run for 1 s, the next starts next to it (at most 3 at once); fast ones still run one at a
+  time. Link requests stay 500 ms apart across them; once a candidate has the first preferred
+  language and those ranked above it are done, the others are cancelled. The 10 s / 15 s
+  budgets are unchanged.
+- **Source guess** (new `internal/torrents/autoselect/source_guess.go`): a checked candidate
+  whose tracks couldn't be read counts by its name's hint, else by its source (CR, DSNP, NF
+  WEB releases: Spanish, English, Portuguese, French, German likely), else a multi-subtitle
+  name breaks ties among unknowns. Tracks beat a name hint, which beats a source guess.
+- **Logs**: the summary and the decision line say why a candidate is unknown (step and time:
+  `timed out after 8.0s getting a link from TorBox`, `cut off by the time budget …`), the
+  summary counts `cutOff`, each probe line has its `ms`. See `docs/subtitle-autoselect.md`;
+  tests in `autoselect/track_parallel_test.go`.
+
+## 2026-12 (custom sources during an extension reload, #72)
+
+- **Custom source list swapped at once** (`internal/customsource/customsource.go`): reloading the
+  custom sources emptied the manager's lookup maps and then filled them again, so a lookup in
+  between missed an installed extension (watch party media ids not translated, saved entries of a
+  custom source skipped, custom source media "not found"). A reload now builds a new list and
+  swaps it in atomically. Test: `TestManagerLookupsDuringReloadNeverMiss`.
+- **Extension bank notifications** (`internal/extension/bank.go`): adding or removing an
+  extension notified listeners from a goroutine, so a listener created just afterwards was told
+  about a change it had already seen and reloaded for nothing (custom source list emptied, torrent
+  search caches dropped); listeners are now notified before `Set`/`Delete` return. Unsubscribing
+  closed a subscriber's channels under a different lock than senders hold, so a pending
+  notification could panic with "send on closed channel"; and a full buffer blocked every later
+  notification to that subscriber for good. Channels are closed under the senders' lock and
+  notifications no longer block. Tests in the new `internal/extension/bank_test.go`.
+## 2026-12 (debrid: releases TorBox hasn't cached yet, #74)
+
+- **Uncached releases are added before their file list is known**
+  (`internal/debrid/client/finder.go`, `stream.go`, `language_wait.go`, new
+  `pending_files.go`; `internal/debrid/debrid/pending_files.go` (new);
+  `internal/debrid/torbox/torbox.go`, `file_list.go`; `internal/torrents/autoselect/autoselect.go`,
+  `track_select.go`): picking a release TorBox has no cache for failed after 10 s when TorBox
+  couldn't read its metadata from the swarm ("torrent info timed out"), and nothing was added.
+  Now the release is added and its episode file is chosen from the account's file list once
+  TorBox has the metadata (10 min limit for a manual pick; the language wait's limit for "Wait
+  for the release with my language", where it no longer drops the waited-for release). The
+  manual pick's file choice moved to `chooseManualFile` unchanged (plus a bounds check on a
+  chosen index), and its error log names the release instead of the provider's link. See
+  `docs/debrid-stream-start.md`; tests in `client/pending_files_test.go`,
+  `torbox/pending_files_test.go`, `autoselect/language_hints_test.go`.

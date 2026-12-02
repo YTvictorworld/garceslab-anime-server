@@ -23,7 +23,8 @@ It is published only for self-hosting with LG webOS TVs: there is no hosted serv
 | [profiles-phase3.md](profiles-phase3.md) | Favourites, entry editor, custom lists, stats, private import: endpoints and export format |
 | [profiles-extensions.md](profiles-extensions.md) | Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles |
 | [phase2-direct-play.md](phase2-direct-play.md) | Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests |
-| [subtitle-autoselect.md](subtitle-autoselect.md) | Auto-select that prefers cached releases with the profile's subtitle language; track codecs and the `trackprobe-stats` report |
+| [subtitle-autoselect.md](subtitle-autoselect.md) | Auto-select that prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
+| [debrid-stream-start.md](debrid-stream-start.md) | What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line |
 | [title-search.md](title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
 | [episode-tags.md](episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
 | [tv-updates.md](tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
@@ -32,9 +33,9 @@ It is published only for self-hosting with LG webOS TVs: there is no hosted serv
 
 | Doc | What it covers |
 |---|---|
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, squash merges and Conventional Commit PR titles, running the checks |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, squash merges and Conventional Commit PR titles that users understand, running the checks |
 | [../AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, commands, checks, screenshots, privacy |
-| [testing.md](testing.md) | Go tests: the known-failing list, keeping tests deterministic, the playlist / media player flake (#10) |
+| [testing.md](testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, the playlist / media player flake (#10), custom sources during an extension reload (#72) |
 | [releasing.md](releasing.md) | Versions (1.0.0 onwards, server and TV together), cutting a release with the workflow, verifying it, rolling back |
 | [../DEVELOPMENT_AND_BUILD.md](../DEVELOPMENT_AND_BUILD.md) | Building from source (inherited from Seanime) |
 | [../internal/profiles/HOOKS.md](../internal/profiles/HOOKS.md) | Every place where the profiles feature touches Seanime code |

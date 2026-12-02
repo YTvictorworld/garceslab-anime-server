@@ -56,7 +56,7 @@ type (
 )
 
 func NewAnalyzer(opts *NewAnalyzerOptions) *Analyzer {
-	files := newVideoFiles(opts.Filepaths)
+	files := NewVideoFiles(opts.Filepaths)
 	return &Analyzer{
 		files:               files,
 		media:               opts.Media,
@@ -207,12 +207,22 @@ func (a *Analyzer) scanFiles() error {
 	// |   MediaContainer    |
 	// +---------------------+
 
-	tree := anilist.NewCompleteAnimeRelationTree()
-	if err := a.media.FetchMediaTree(anilist.FetchMediaTreeAll, a.platformRef.Get().GetAnilistClient(), anilistRateLimiter, tree, completeAnimeCache); err != nil {
-		return err
+	// Garceslab Anime (issue #43): with forceMatch, every file gets the known media below, so the
+	// matcher's choice is thrown away. Fetching the AniList prequel/sequel tree for it costs one
+	// network request per related entry, throttled to 5 per 10 s by a fresh limiter on every
+	// analysis: tens of seconds for a long franchise, on each auto-select candidate. The
+	// hydrator only needs the forced media (it reads the tree only when no media is forced).
+	var allMedia []*anilist.CompleteAnime
+	if a.forceMatch {
+		completeAnimeCache.Set(a.media.GetID(), a.media)
+		allMedia = []*anilist.CompleteAnime{a.media}
+	} else {
+		tree := anilist.NewCompleteAnimeRelationTree()
+		if err := a.media.FetchMediaTree(anilist.FetchMediaTreeAll, a.platformRef.Get().GetAnilistClient(), anilistRateLimiter, tree, completeAnimeCache); err != nil {
+			return err
+		}
+		allMedia = tree.Values()
 	}
-
-	allMedia := tree.Values()
 
 	mc := scanner.NewMediaContainer(&scanner.MediaContainerOptions{
 		AllMedia: scanner.NormalizedMediaFromAnilistComplete(allMedia),
@@ -224,17 +234,19 @@ func (a *Analyzer) scanFiles() error {
 	// |      Matcher        |
 	// +---------------------+
 
-	matcher := &scanner.Matcher{
-		LocalFiles:        lfs,
-		MediaContainer:    mc,
-		Logger:            util.NewLogger(),
-		ScanLogger:        nil,
-		ScanSummaryLogger: nil,
-	}
+	if !a.forceMatch {
+		matcher := &scanner.Matcher{
+			LocalFiles:        lfs,
+			MediaContainer:    mc,
+			Logger:            util.NewLogger(),
+			ScanLogger:        nil,
+			ScanSummaryLogger: nil,
+		}
 
-	err := matcher.MatchLocalFilesWithMedia()
-	if err != nil {
-		return err
+		err := matcher.MatchLocalFilesWithMedia()
+		if err != nil {
+			return err
+		}
 	}
 
 	if a.forceMatch {
@@ -274,13 +286,15 @@ func (a *Analyzer) scanFiles() error {
 	return nil
 }
 
-// newVideoFiles creates a File for each video file in the torrent, keeping each file's
+// NewVideoFiles creates a File for each video file in the torrent, keeping each file's
 // original index so callers can still select it in the torrent's file list.
 //
 // Torrents often ship extra files whose names match an episode, such as "...S01E01...-thumb.jpg"
 // next to "...S01E01....mkv". Without this filter the analyzer could pick the image as the
 // episode file. If no file has a video extension, all files are kept (unchanged behaviour).
-func newVideoFiles(paths []string) []*File {
+//
+// Garceslab Anime: exported so auto-select can build unanalyzed files the same way (tests).
+func NewVideoFiles(paths []string) []*File {
 	files := make([]*File, 0, len(paths))
 	for idx, p := range paths {
 		if util.IsValidVideoExtension(filepath.Ext(p)) {

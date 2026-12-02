@@ -46,6 +46,25 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
         continue-on-error: true
 
+  go-race:
+    name: Go (race detector)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Placeholder web folder
+        run: mkdir -p web && echo ok > web/placeholder.txt
+      - name: go test -race
+        # Every test runs with the race detector, so a new data race fails the PR (see
+        # docs/testing.md). Same skip list as "go test", plus TestDatabaseCleanupManager: a
+        # disk stress test that writes several GB and takes over 10 minutes with -race. It
+        # still runs in the "go test" step above and with -race in the weekly race-weekly.yml.
+        run: |
+          skip="^($(grep -v '^#' .github/scripts/known-failing-go-tests.txt | grep . | paste -sd '|')|TestDatabaseCleanupManager)$"
+          go test -race -count=1 -skip "$skip" ./...
+
   web:
     name: Web (build, audit)
     runs-on: ubuntu-latest

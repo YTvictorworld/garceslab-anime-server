@@ -343,3 +343,23 @@ func TestRunStatsCommand(t *testing.T) {
 	assert.Equal(t, 1, RunStatsCommand([]string{"--dir", filepath.Join(dir, "missing")}, &out, &errOut))
 	assert.Contains(t, errOut.String(), "no track-probe cache")
 }
+
+func TestDirectPlayText(t *testing.T) {
+	for codec, want := range map[string]bool{
+		"S_TEXT/ASS":         true,
+		"S_ASS":              true,
+		"S_TEXT/SSA":         true,
+		"S_TEXT/UTF8":        true,
+		" s_text/webvtt ":    true,
+		"D_WEBVTT/SUBTITLES": true,
+		"S_HDMV/PGS":         false,
+		"S_VOBSUB":           false,
+		"S_DVBSUB":           false,
+		"S_TEXT/USF":         false,
+		"S_HDMV/TEXTST":      false,
+		"S_KATE":             false,
+		"":                   false,
+	} {
+		assert.Equal(t, want, DirectPlayText(codec), codec)
+	}
+}

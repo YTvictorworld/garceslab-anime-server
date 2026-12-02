@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -167,4 +168,55 @@ func TestPlayerPrefsSkipFillerEpisodes(t *testing.T) {
 
 	_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"skipFillerEpisodes": "yes"}}`))
 	require.ErrorIs(t, err, ErrInvalidSetting)
+}
+
+// The TV's time zone choice follows the profile like the other TV preferences:
+// a time zone name, or "" for automatic (the TV's own zone). Anything that can't
+// be a zone name is refused, and the profile keeps its previous value.
+func TestPlayerPrefsTimeZone(t *testing.T) {
+	s, ana, bruno := newPlayerTestStore(t)
+	ctx := context.Background()
+
+	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"timeZone": "America/Santo_Domingo"}}`))
+	require.NoError(t, err)
+	require.NotNil(t, got.TV.TimeZone)
+	assert.Equal(t, "America/Santo_Domingo", *got.TV.TimeZone)
+
+	// Another field later keeps it; the other profile doesn't get it.
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"autoNextEpisode": false}}`))
+	require.NoError(t, err)
+	assert.Equal(t, "America/Santo_Domingo", *got.TV.TimeZone)
+	b, err := s.PlayerPrefs(ctx, bruno)
+	require.NoError(t, err)
+	assert.Nil(t, b.TV)
+
+	for _, zone := range []string{"UTC", "Etc/GMT+4", "America/Argentina/Buenos_Aires", "America/Port-au-Prince"} {
+		_, err = s.PatchPlayerPrefs(ctx, bruno, patchOf(t, `{"tv": {"timeZone": "`+zone+`"}}`))
+		assert.NoError(t, err, zone)
+	}
+
+	for _, bad := range []string{
+		`"../etc/passwd"`,
+		`"America/Santo Domingo"`,
+		`"/America"`,
+		`"America/"`,
+		`"` + strings.Repeat("A", 65) + `"`,
+		`4`,
+		`true`,
+	} {
+		_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"timeZone": `+bad+`}}`))
+		assert.ErrorIs(t, err, ErrInvalidSetting, bad)
+	}
+	a, err := s.PlayerPrefs(ctx, ana)
+	require.NoError(t, err)
+	assert.Equal(t, "America/Santo_Domingo", *a.TV.TimeZone)
+
+	// Back to automatic: "" is stored (and sent back), so other TVs follow it too.
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"timeZone": ""}}`))
+	require.NoError(t, err)
+	require.NotNil(t, got.TV.TimeZone)
+	assert.Equal(t, "", *got.TV.TimeZone)
+	data, err := json.Marshal(got)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"timeZone":""`)
 }

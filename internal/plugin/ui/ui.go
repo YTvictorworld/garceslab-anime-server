@@ -184,10 +184,23 @@ func (u *UI) Register(callback string) error {
 		u.logger.Debug().Msg("plugin: Event goroutine stopped")
 	}()
 
-	u.context.createAndBindContextObject(u.vm)
+	// Garceslab Anime: Register is called from the loader VM's goroutine, but the UI VM
+	// is only safe to use from its scheduler. Jobs queued by the callback (timers,
+	// ctx.jobs.debounce/poll, storage watchers, ...) run on the scheduler and used to
+	// execute while the callback was still running here, racing on the VM. Running the
+	// callback as a scheduler job makes it exclusive with every other UI VM job.
+	// The callback error is returned through err rather than from the job so the
+	// scheduler doesn't also report it as an asynchronous exception.
+	var err error
+	if scheduleErr := u.scheduler.Schedule(func() error {
+		u.context.createAndBindContextObject(u.vm)
 
-	// Execute the callback
-	_, err := u.vm.RunString(`(` + callback + `).call(undefined, __ctx)`)
+		// Execute the callback
+		_, err = u.vm.RunString(`(` + callback + `).call(undefined, __ctx)`)
+		return nil
+	}); scheduleErr != nil {
+		err = scheduleErr
+	}
 	if err != nil {
 		u.mu.Unlock()
 		u.logger.Error().Err(err).Msg("plugin: Encountered exception in UI handler, unloading plugin")
