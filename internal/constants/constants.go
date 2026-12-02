@@ -13,7 +13,7 @@ import (
 // Version below stays Seanime's: extensions check it against their semver
 // constraints, Nakama, config migrations and the TV app (MIN_SERVER_VERSION 3.8.0)
 // compare it, so it must not become 1.x.
-const GarceslabVersion = "1.0.0"
+const GarceslabVersion = "1.1.0"
 
 const (
 	Version              = "3.10.5"
