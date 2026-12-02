@@ -72,6 +72,11 @@ type (
 		// language ("Spanish") for status texts.
 		Fallback     *Result
 		WaitLanguage string
+		// Garceslab Anime: set when the debrid service couldn't read this release's file
+		// list before it is added (debrid.ErrFileListUnavailable). DebridTorrent then has
+		// only its name and hash, DebridFileID is empty, and the stream start adds the
+		// release and chooses the episode's file once the service has its metadata.
+		FileListPending bool
 	}
 
 	StreamAutoSelectStatusPayload struct {

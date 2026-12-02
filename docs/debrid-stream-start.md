@@ -122,6 +122,37 @@ TorBox); an `analyzeMs` in seconds would point at the analyzer again.
 
 ## Search time
 
+## Releases whose file list TorBox can't read yet (#74)
+
+To pick the episode's file, the stream start needs the torrent's file list before adding it.
+For a release TorBox has cached it is known at once ([below](#file-lists-from-torboxs-cache));
+for one it hasn't, TorBox's `torrentinfo` must read the metadata from the BitTorrent network.
+For a fresh release with few peers that often takes longer than its 10 s limit, or doesn't
+finish at all: on 2026-12-02 a 14-seeder release failed with 8 s, 30 s and 60 s timeouts, and a
+50-seeder one needed the full 30 s. Before #74 such a release couldn't be played ("Failed to
+analyze torrent, torbox: torrent info timed out after 10s") and was never added.
+
+Now, when TorBox can't read the list (`debrid.ErrFileListUnavailable`: the lookup failed or
+timed out, or it answered without files), the release is **added first**. The TV shows
+"Waiting for TorBox to find the release's files…", the server reads the account's file list
+every 2 s (TorBox lists an added torrent's files as soon as it has the metadata), then picks
+the file as for a manual pick (single file, the file chosen by hand, or the analyzer) and
+continues with the usual download wait.
+
+- **Manual pick:** the wait for the file list is limited to 10 minutes ("the release's files
+  were not found within 10m0s (no one sharing it?)"); the release stays in the account.
+- **"Wait for the release with my language":** when the waited-for release's list can't be
+  read, auto-select still waits for it instead of dropping it, and the stream start uses the
+  same steps within `SEANIME_AUTOSELECT_LANGUAGE_WAIT`. Fetching the metadata isn't counted
+  as "45 s without progress"; the time limit still applies, then the fallback starts.
+- A missing API key or a rate limit (429) is still an error. Other services keep Seanime's
+  behaviour (only TorBox implements `debrid.AddedTorrentFileLister`).
+- Normal auto-select (no language wait) still skips a candidate whose list can't be read and
+  tries the next one.
+
+Code: `internal/debrid/debrid/pending_files.go`, `internal/debrid/client/pending_files.go`,
+`internal/debrid/torbox/file_list.go` (`AddedTorrentFiles`, `swarmUnavailable`).
+
 The search step is dominated by the slowest search provider. With AIOStreams, that is usually a
 live-scraping source and its own timeout (for example Comet's `LIVE_SCRAPE_TIMEOUT`); that is
 configured where AIOStreams runs, not in this server.
@@ -146,3 +177,9 @@ go test ./internal/debrid/torbox/ ./internal/torrents/analyzer/ ./internal/torre
 - `autoselect/debrid_fast_start_test.go`: the #37 rules and the #39 season guard on TorBox-style
   file lists through the real analyzer, same-name files in season folders, step timings.
 - `client/start_timings_test.go`: the log line's fields, written once, no secrets.
+- `client/pending_files_test.go`, `torbox/pending_files_test.go` (#74): an uncached release
+  whose file list TorBox can't read is added, its file is chosen from the account's list (also
+  the one picked by hand in a pack) and streamed; the 10 min limit; a service without the
+  account file list keeps the error; with "wait for my language", metadata fetching isn't a
+  stall and the time limit still falls back. `autoselect/language_hints_test.go`: the
+  waited-for release stays picked when its list can't be read.
