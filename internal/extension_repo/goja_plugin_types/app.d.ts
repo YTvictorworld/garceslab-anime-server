@@ -3728,6 +3728,9 @@ declare namespace $app {
         releaseGroup?: string;
         isBestRelease: boolean;
         confirmed: boolean;
+        indexer?: string;
+        network?: string;
+        durationMs?: number;
     }
 
     /**
@@ -3905,6 +3908,9 @@ declare namespace $app {
         releaseGroup?: string;
         isBestRelease: boolean;
         confirmed: boolean;
+        indexer?: string;
+        network?: string;
+        durationMs?: number;
     }
 
     /**

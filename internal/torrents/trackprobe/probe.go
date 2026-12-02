@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"seanime/internal/matroska"
 	"strings"
@@ -20,6 +21,8 @@ const (
 	maxEBMLHeaderBytes = 4 << 10
 	maxSeekHeadBytes   = 64 << 10
 	maxTopLevelSteps   = 64
+	// Segment Info is a few hundred bytes (title, muxing app, duration).
+	maxSegmentInfoBytes = 64 << 10
 )
 
 // ErrTracksNotFound is returned when no Tracks element is found before the
@@ -47,6 +50,13 @@ type (
 		Subtitles []Track `json:"subtitles,omitempty"`
 		// NotMatroska: the file isn't an MKV (e.g. MP4), so its tracks are unknown.
 		NotMatroska bool `json:"notMatroska,omitempty"`
+		// DurationMs is the file's length from the Segment Info (Garceslab Anime,
+		// cache v3), in milliseconds; 0 when the header has none.
+		DurationMs int64 `json:"durationMs,omitempty"`
+		// DurationUnknown: read from a cache entry older than v3, which never
+		// looked for the duration (DurationMs is 0 for that reason, not because
+		// the file has none). Not stored: the entry's version says it.
+		DurationUnknown bool `json:"-"`
 		// CodecsUnknown: read from a cache entry older than v2, which kept only
 		// languages, names and the forced flag (Number, CodecID and Kind are
 		// empty). Not stored: the entry's version says it.
@@ -116,6 +126,9 @@ func ProbeReader(rs io.ReadSeeker) (*Tracks, error) {
 	segmentData := er.Position()
 
 	tracksPos := int64(-1)
+	infoPos := int64(-1) // Segment Info listed in the SeekHead
+	var durationMs int64
+	infoRead := false
 	jumped := false
 	for step := 0; step < maxTopLevelSteps; step++ {
 		start := er.Position()
@@ -138,15 +151,36 @@ func ProbeReader(rs io.ReadSeeker) (*Tracks, error) {
 			if err != nil {
 				return nil, err
 			}
-			return parseTracks(ebmlRaw, raw)
+			out, err := parseTracks(ebmlRaw, raw)
+			if err != nil {
+				return nil, err
+			}
+			if !infoRead && infoPos >= 0 {
+				// Info comes after Tracks (rare): read it where the SeekHead says.
+				durationMs = readInfoAt(er, rs, infoPos)
+			}
+			out.DurationMs = durationMs
+			return out, nil
+		case matroska.IDSegmentInfo:
+			if !infoRead && size <= maxSegmentInfoBytes {
+				data, err := readAt(er, rs, dataPos, end)
+				if err != nil {
+					return nil, err
+				}
+				durationMs = segmentInfoDuration(data)
+				infoRead = true
+			}
 		case matroska.IDSeekHead:
 			if size <= maxSeekHeadBytes {
 				data, err := readAt(er, rs, dataPos, end)
 				if err != nil {
 					return nil, err
 				}
-				if rel, ok := seekHeadTracks(data); ok {
+				if rel, ok := seekHeadPosition(data, matroska.IDTracks); ok {
 					tracksPos = segmentData + rel
+				}
+				if rel, ok := seekHeadPosition(data, matroska.IDSegmentInfo); ok {
+					infoPos = segmentData + rel
 				}
 			}
 		case matroska.IDCluster:
@@ -188,9 +222,9 @@ func readAt(er *matroska.EBMLReader, rs io.ReadSeeker, from, to int64) ([]byte, 
 	return buf, nil
 }
 
-// seekHeadTracks returns the segment-relative position of Tracks listed in a
-// SeekHead's data.
-func seekHeadTracks(data []byte) (int64, bool) {
+// seekHeadPosition returns the segment-relative position of the element
+// wanted (Tracks, Info) listed in a SeekHead's data.
+func seekHeadPosition(data []byte, wanted uint32) (int64, bool) {
 	r := matroska.NewEBMLReader(bytes.NewReader(data))
 	for r.Position() < int64(len(data)) {
 		el, err := r.ReadElement()
@@ -218,11 +252,61 @@ func seekHeadTracks(data []byte) (int64, bool) {
 				pos = int64(c.ReadUInt())
 			}
 		}
-		if seekID == matroska.IDTracks && pos >= 0 {
+		if seekID == wanted && pos >= 0 {
 			return pos, true
 		}
 	}
 	return 0, false
+}
+
+// readInfoAt reads the Segment Info element at pos and returns its duration
+// (0 when it can't be read). It leaves er wherever the read ended: the caller
+// is done with the file.
+func readInfoAt(er *matroska.EBMLReader, rs io.ReadSeeker, pos int64) int64 {
+	if _, err := er.Seek(pos, io.SeekStart); err != nil {
+		return 0
+	}
+	id, size, err := er.ReadElementHeader()
+	if err != nil || id != matroska.IDSegmentInfo || size > maxSegmentInfoBytes {
+		return 0
+	}
+	dataPos := er.Position()
+	data, err := readAt(er, rs, dataPos, dataPos+int64(size))
+	if err != nil {
+		return 0
+	}
+	return segmentInfoDuration(data)
+}
+
+// segmentInfoDuration returns the duration in a Segment Info's data, in
+// milliseconds: Duration (a float in TimestampScale units, default 1 ms).
+// 0 when the element has none (live recordings, some muxers).
+func segmentInfoDuration(data []byte) int64 {
+	r := matroska.NewEBMLReader(bytes.NewReader(data))
+	scale := uint64(1_000_000) // ns per timestamp unit
+	duration := 0.0
+	for r.Position() < int64(len(data)) {
+		el, err := r.ReadElement()
+		if err != nil {
+			break
+		}
+		switch el.ID {
+		case matroska.IDTimestampScale:
+			if v := el.ReadUInt(); v > 0 {
+				scale = v
+			}
+		case matroska.IDDuration:
+			duration = el.ReadFloat()
+		}
+	}
+	if duration <= 0 || math.IsNaN(duration) || math.IsInf(duration, 0) {
+		return 0
+	}
+	ms := duration * float64(scale) / 1e6
+	if ms > float64(1<<53) {
+		return 0
+	}
+	return int64(ms + 0.5)
 }
 
 // parseTracks feeds the EBML header and the Tracks element to the matroska
