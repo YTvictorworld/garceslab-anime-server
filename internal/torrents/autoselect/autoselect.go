@@ -292,6 +292,8 @@ func (s *AutoSelect) FindBestTorrent(
 		meta, _ := s.fetchEpisodeMetadata(media)
 		return seasonSizesFrom(meta)
 	})
+	idc.franchise = func() (*franchise, error) { return s.loadFranchise(ctx, media) }
+	idc.logger = s.logger
 	idc.noteProvider(torrents)
 	canProbe := mode == SelectionModeDebrid && cfg.trackProbe != nil && cfg.trackProbe.Linker != nil
 	if canProbe {

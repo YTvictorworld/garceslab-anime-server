@@ -140,14 +140,29 @@ The layers, in this order (a rejection wins over a confirmation, except as noted
    part of the anime's own titles don't count) is compared with AniList's dates:
    - the entry's own start year ±1 → confirms (`Yu Yu Hakusho (1992)`);
    - **movie**: any other year → rejects (`Fullmetal.Alchemist.2017` for the 2011 film);
-   - **series**: a year **earlier** than its start is accepted, since Sonarr/TVDB names carry
-     the franchise's first year, not the season's (`Spy x Family (2022) - S03E01` for Season 3,
-     2025; `Bleach (2004) - S17E14` for Thousand-Year Blood War, 2024); a year **inside its
-     run** (start-1 … end+1, or next year while it airs) says nothing; only a year **after its
-     run** rejects: a later remake or live action of a finished anime (`Hunter x Hunter (2011)`
-     for the 1999–2001 series, `Yu.Yu.Hakusho.2023` for the 1992–1995 one). A live action that
-     came out while the anime still airs (One Piece 2023 vs the 1999 anime) passes the year
-     rule; the length check catches it.
+   - **series**: a year **inside its run** (start-1 … end+1, or next year while it airs)
+     says nothing; a year **after its run** rejects: a later remake or live action of a
+     finished anime (`Hunter x Hunter (2011)` for the 1999–2001 series, `Yu.Yu.Hakusho.2023`
+     for the 1992–1995 one). A year **before its start** needs AniList's relations, because
+     Sonarr/TVDB names carry the franchise's first year (`Spy x Family (2022) - S03E01` for
+     Season 3, 2025; `Bleach (2004) - S17E14` for Thousand-Year Blood War, 2024) but remakes
+     are anime too, from the same sites and with the same episode length (`Hunter x Hunter
+     (1999)` for the 2011 series, `Fullmetal Alchemist (2003)` for Brotherhood, Fruits Basket
+     2001/2019, Shaman King 2001/2021, Urusei Yatsura 1981/2022, Dragon Quest: Dai 1991/2020,
+     Hellsing/Hellsing Ultimate). So an earlier year is **accepted only when it is the start
+     year (±1) of an entry reachable through PREQUEL/PARENT relations**, and rejected otherwise
+     (the log names the ALTERNATIVE entry it matches, "another version of this anime"). The
+     relations are loaded from AniList only when a name has such a year: the media's own
+     relations come with it, each earlier season is one request, within **3 s**, cached for 24
+     hours. When they can't be loaded (error, timeout), earlier years are accepted as before
+     and one INFO line says so.
+
+   A year rejection **overrides the source**: a release from Nyaa with the year of another
+   version is another work. Rejections (live-action words, year, length) always come before
+   the confirmations (source, year).
+
+   A live action that came out while the anime still airs (One Piece 2023 vs the 1999 anime)
+   passes the year rule; the length check catches it.
 3. **Length** (series only: TV, TV_SHORT, ONA, OVA). The episode file's length, from the
    provider (AIOStreams' `duration`) or from the MKV header (the Segment Info's `Duration`,
    read by the same probe as the tracks), against AniList's episode length, **±35 %**:
@@ -187,8 +202,10 @@ live-action series), so nothing was played. Choose a release by hand"*.
 
 **What it still can't tell apart:** a live action released while the anime still airs when
 its length can't be read (One Piece 2023 with the probe step off or a header that can't be
-read); an older series named with its year for a later remake (`Hunter x Hunter (1999)` for the
-2011 series: earlier years are always accepted for a series); a live action with the **same year** (rare: remakes come
+read); an older version named with the year of a later season of the remake's franchise, or any
+earlier year when AniList's relations can't be loaded (then earlier years are accepted);
+releases of another version **without a year** (only the length could tell, and remakes have
+the same length); a live action with the **same year** (rare: remakes come
 later), the **same length** (a 24-min live action of a 24-min anime) and **no year** in the
 name, from a general tracker, whose header can't be read; and a mid-season episode that is
 really double-length (rejected when its length is read). When AniList's episode length is
@@ -514,7 +531,8 @@ Each rejected file logs one INFO line:
 (the choice), `internal/torrents/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/debrid/torbox/cached_link.go` (links to cached files),
 `internal/debrid/client/track_probe.go` (wiring), `internal/torrents/autoselect/language_hints.go`
 (name hints, ranking), `internal/torrents/autoselect/source_guess.go` (source guess),
-`internal/torrents/autoselect/identity.go` (the same-work check),
+`internal/torrents/autoselect/identity.go` (the same-work check), `identity_franchise.go`
+(franchise years from AniList's relations),
 `internal/debrid/client/language_wait.go` (wait limit and fallback).
 Tests:
 
@@ -533,7 +551,11 @@ ep 9 case with three slow links (fails when they run one after another), fast ca
 staying one at a time, the limit of 3 at once, stopping the others once Spanish is found, the
 time budget's cut-offs in the log, and the source guess and multi-subtitle tie-break.
 
-`identity_test.go` covers the same-work check: the verdicts of the bug report's real release
+`identity_franchise_test.go` covers remakes (Hunter x Hunter 2011 vs 1999, Fullmetal Alchemist:
+Brotherhood vs 2003, Hellsing Ultimate vs 2001; also end to end with Spanish subtitles on the
+old version), franchise years through the prequel chain (Spy x Family S3 with 2022, Bleach TYBW
+part 3 with 2004), the year beating a Nyaa source, relations that can't be loaded (error,
+timeout, a broken chain) and the cache. `identity_test.go` covers the same-work check: the verdicts of the bug report's real release
 names (Yu Yu Hakusho), sources, live-action words, years (One Piece 2023, *Fullmetal Alchemist:
 The Sacred Star of Milos* 2011 vs the 2017 film, *Ghost in the Shell* 1995 vs 2017, a later
 season named with the franchise year), lengths (24 vs 50 min, ±35 %, unknown, long first and

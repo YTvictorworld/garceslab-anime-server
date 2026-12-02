@@ -46,6 +46,7 @@ import (
 	"time"
 
 	"github.com/5rahim/habari"
+	"github.com/rs/zerolog"
 )
 
 // ErrOnlyOtherWorks: every release found belongs to another work with the same name. The text is
@@ -277,32 +278,38 @@ func isDatePart(word string, maxValue int) bool {
 }
 
 // yearVerdict compares the years in a name with the work's dates: +1 confirms, -1 rejects
-// ("year 2023 in the name, the anime ran 1992-1995"), 0 says nothing.
+// ("year 2023 in the name, the anime ran 1992-1995"), 0 says nothing. earlier lists the years
+// of a series' name that are before its start: they are only accepted when they are a year of
+// its franchise (identityCheck.earlierYears).
 //
 // A movie is one date: a year outside its start year ±1 rejects ("Bleach.2018" for a 2006
-// film). A series runs over years, and Sonarr/TVDB names carry the franchise's first year, not
-// the season's ("Spy x Family (2022) - S03E01" for Season 3, 2025; "Bleach (2004) - S17E14" for
-// Thousand-Year Blood War, 2024). So for a series a year is consistent when it is earlier than
-// its start (a franchise always starts earlier) or within its run (start-1 … end+1, or next year
-// while it airs); only a year after the run rejects: a later remake or live action of a finished
-// anime ("Hunter x Hunter (2011)" for the 1999-2001 series). Only the entry's own start year ±1
-// confirms. A live action that came out while the anime still airs (One Piece 2023) passes this
-// rule; the length check rejects it.
-func (w *workRef) yearVerdict(name string) (int, string) {
+// film). A series runs over years:
+//   - its own start year ±1 confirms;
+//   - a year inside its run (start-1 … end+1, or next year while it airs) says nothing;
+//   - a year after its run rejects: a later remake or live action of a finished anime
+//     ("Hunter x Hunter (2011)" for the 1999-2001 series);
+//   - an earlier year is returned in earlier: Sonarr/TVDB names carry the franchise's first
+//     year ("Spy x Family (2022) - S03E01" for Season 3, 2025), but an earlier year can also be
+//     the original of a remake ("Hunter x Hunter (1999)" for the 2011 series), and both come
+//     from anime sources with the same episode length; only AniList's relations tell them apart.
+//
+// A live action that came out while the anime still airs (One Piece 2023) passes this rule; the
+// length check rejects it.
+func (w *workRef) yearVerdict(name string) (verdict int, why string, earlier []int) {
 	if w.startYear == 0 {
-		return 0, ""
+		return 0, "", nil
 	}
 	years := w.nameYears(name)
 	if len(years) == 0 {
-		return 0, ""
+		return 0, "", nil
 	}
 	for _, y := range years {
 		if y >= w.startYear-1 && y <= w.startYear+1 {
-			return 1, fmt.Sprintf("year %d", y)
+			return 1, fmt.Sprintf("year %d", y), nil
 		}
 	}
 	if w.movie {
-		return -1, fmt.Sprintf("year %d in the name, the film is from %d", years[0], w.startYear)
+		return -1, fmt.Sprintf("year %d in the name, the film is from %d", years[0], w.startYear), nil
 	}
 	last := w.endYear
 	if last == 0 {
@@ -310,10 +317,13 @@ func (w *workRef) yearVerdict(name string) (int, string) {
 	}
 	for _, y := range years {
 		if y > last+1 {
-			return -1, fmt.Sprintf("year %d in the name, the anime ran %d-%d", y, w.startYear, last)
+			return -1, fmt.Sprintf("year %d in the name, the anime ran %d-%d", y, w.startYear, last), nil
+		}
+		if y < w.startYear-1 {
+			earlier = append(earlier, y)
 		}
 	}
-	return 0, ""
+	return 0, "", earlier
 }
 
 // packRange returns the range of a pack name that starts at episode 1 ("S01e01-05" → 5).
@@ -339,6 +349,10 @@ type identityCheck struct {
 	// seasonSizes returns the episode counts of the metadata's seasons (for the pack rule); it
 	// is only called for a pack name.
 	seasonSizes func() map[int]bool
+	// franchise loads the years of the series' franchise from AniList (nil: not available); it is
+	// only called for a name with a year before the series' start.
+	franchise func() (*franchise, error)
+	logger    *zerolog.Logger
 	// deadline bounds the probes the check adds (the subtitle step's budget, 10 s + 5 s).
 	deadline time.Time
 
@@ -347,6 +361,9 @@ type identityCheck struct {
 	tried     map[string]bool    // info hash → the header was read for its length (or failed)
 	sizes     map[int]bool
 	sizesDone bool
+	fr        *franchise
+	frErr     error
+	frDone    bool
 	contested bool // a candidate was rejected or is suspicious: another work is in the results
 	noProbes  bool // the debrid service or a file host answered 429: no more header reads
 }
@@ -447,6 +464,58 @@ func (c *identityCheck) isContested() bool {
 	return c.contested
 }
 
+// franchiseYears returns the franchise of the series (loaded once per search), or nil when
+// AniList's relations aren't available.
+func (c *identityCheck) franchiseYears() *franchise {
+	c.mu.Lock()
+	if c.frDone {
+		defer c.mu.Unlock()
+		return c.fr
+	}
+	c.mu.Unlock()
+	var f *franchise
+	err := errors.New("no AniList client")
+	if c.franchise != nil {
+		f, err = c.franchise()
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.frDone {
+		c.frDone = true
+		if err != nil {
+			f = nil
+			if c.logger != nil {
+				// Once per search: earlier years are then accepted, as before the check.
+				c.logger.Info().Str("error", err.Error()).Msg("autoselect: Could not load the AniList relations for the same-work check, accepting earlier years in release names")
+			}
+		}
+		c.fr, c.frErr = f, err
+	}
+	return c.fr
+}
+
+// earlierYears decides a series' name whose years are before its start: accepted when one is
+// the start year (±1) of an entry reachable through PREQUEL/PARENT relations (the franchise's
+// first year in a Sonarr name), rejected otherwise ("Hunter x Hunter (1999)" for the 2011
+// series, an ALTERNATIVE version). Without AniList's relations they are accepted (the reason is
+// logged once). It returns the rejection's reason, or "".
+func (c *identityCheck) earlierYears(earlier []int) string {
+	f := c.franchiseYears()
+	if f == nil {
+		return ""
+	}
+	for _, y := range earlier {
+		if f.isFranchiseYear(y) {
+			return ""
+		}
+	}
+	y := earlier[0]
+	if title := f.alternativeTitle(y); title != "" {
+		return fmt.Sprintf("year %d is %s, another version of this anime", y, title)
+	}
+	return fmt.Sprintf("year %d in the name, before this anime (%d) and not a year of its earlier seasons", y, c.ref.startYear)
+}
+
 func (c *identityCheck) packSizes() map[int]bool {
 	c.mu.Lock()
 	if c.sizesDone {
@@ -482,13 +551,22 @@ func (c *identityCheck) decide(t *hibiketorrent.AnimeTorrent) (identity, string)
 	w := c.ref
 	source := sourceLabel(t)
 
+	// Rejections come first and override everything below, the trusted source included: a
+	// release from Nyaa with the year of another version ("Hunter x Hunter (1999)" for the 2011
+	// series) is another work, and so is one whose length doesn't fit.
+
 	// 2. Name: live-action words, a year of another work.
 	if liveActionName(t.Name) {
 		return identityRejected, "the name says live action"
 	}
-	year, yearWhy := w.yearVerdict(t.Name)
+	year, yearWhy, earlier := w.yearVerdict(t.Name)
 	if year < 0 {
 		return identityRejected, yearWhy
+	}
+	if len(earlier) > 0 {
+		if why := c.earlierYears(earlier); why != "" {
+			return identityRejected, why
+		}
 	}
 
 	// 3. Length (series).

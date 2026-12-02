@@ -165,7 +165,8 @@ func TestIdentity_NameAndSourceVerdicts(t *testing.T) {
 }
 
 // Sonarr/TVDB names carry the franchise's first year, not the season's: a series accepts any
-// earlier year and any year inside its run, and only rejects a year after its run.
+// year inside its run and only rejects a year after its run. Earlier years need AniList's
+// relations (identity_franchise_test.go); without them, as here, they are accepted.
 func TestIdentity_YearsOfASeries(t *testing.T) {
 	tv, finished, releasing := anilist.MediaFormatTv, anilist.MediaStatusFinished, anilist.MediaStatusReleasing
 	series := func(id, start, end int, status anilist.MediaStatus, romaji string) *anilist.CompleteAnime {
@@ -198,7 +199,7 @@ func TestIdentity_YearsOfASeries(t *testing.T) {
 		{"remake: Hunter x Hunter 1999 vs the 2011 series", hxh1999, "Hunter x Hunter (2011) - S01E01 [Bluray-1080p].mkv", identityRejected},
 		{"remake, scene name", hxh1999, "Hunter.x.Hunter.2011.E01.1080p.BluRay.x264.mkv", identityRejected},
 		{"a year right after the run (late release)", hxh1999, "Hunter x Hunter (2002) - 01 [DVD].mkv", identityUnknown},
-		{"limit: Hunter x Hunter 2011 vs the 1999 series (earlier year: not rejected)", hxh2011, "Hunter x Hunter (1999) - S01E01 [DVD].mkv", identityUnknown},
+		{"Hunter x Hunter 2011 vs the 1999 series without AniList relations: accepted", hxh2011, "Hunter x Hunter (1999) - S01E01 [DVD].mkv", identityUnknown},
 		{"airing (Nia Liston, 2026): its own year", niaListon, "Nia Liston (2026) - S01E09 [WEBDL-1080p].mkv", identityConfirmed},
 		{"airing: next year is still inside the run", niaListon, "Nia.Liston.2027.S01E20.1080p.WEB.mkv", identityConfirmed},
 	}
@@ -276,15 +277,23 @@ type identityRun struct {
 	episode  int
 	releases []identityRelease
 	pref     TrackPreference
-	wait     bool              // the profile waits for the release with its language
-	cache    *trackprobe.Cache // nil: a fresh one
-	noProbe  bool              // the probe step is off (no linker)
-	linker   *stubLinker       // set by run
-	logs     *logBuffer        // set by run
+	wait     bool                  // the profile waits for the release with its language
+	cache    *trackprobe.Cache     // nil: a fresh one
+	noProbe  bool                  // the probe step is off (no linker)
+	anilist  anilist.AnilistClient // AniList for the relations (nil: one that only knows the media)
+	linker   *stubLinker           // set by run
+	logs     *logBuffer            // set by run
 	extra    func(o *TrackProbeOptions)
 }
 
 const providerID = "aiostreams-torrent-provider"
+
+func (r *identityRun) platform() platform.Platform {
+	if r.anilist != nil {
+		return &relationsPlatform{client: r.anilist}
+	}
+	return &singleMediaPlatform{client: &singleMediaAnilist{media: r.media}}
+}
 
 func (r *identityRun) run(t *testing.T) (*Result, error) {
 	t.Helper()
@@ -313,7 +322,7 @@ func (r *identityRun) run(t *testing.T) (*Result, error) {
 	repo.SetSettings(&itorrent.RepositorySettings{DefaultAnimeProvider: providerID})
 	s := New(&NewAutoSelectOptions{
 		Logger: &logger, TorrentRepository: repo, MetadataProvider: util.NewRef(mp),
-		Platform: util.NewRef[platform.Platform](&singleMediaPlatform{client: &singleMediaAnilist{media: r.media}}),
+		Platform: util.NewRef[platform.Platform](r.platform()),
 	})
 
 	postSearchSort := func(ts []*hibiketorrent.AnimeTorrent) []*TorrentWithCacheStatus {

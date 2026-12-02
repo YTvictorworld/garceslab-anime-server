@@ -535,5 +535,10 @@ AniList account, several playbacks at the same time) will be listed here as they
   Segment Info's `Duration` (also when only the SeekHead points to it); cache v3. v1/v2 entries
   are still hits, marked `DurationUnknown`, and are only read again when the same-work check
   needs their length.
+- **Franchise years** (new `internal/torrents/autoselect/identity_franchise.go`): a year in a
+  series' release name before its start is accepted only when it is the start year of an
+  entry reachable through AniList PREQUEL/PARENT relations (loaded through the AniList client,
+  3 s limit, cached 24 h); otherwise it is another version (a remake's original). Without the
+  relations, earlier years are accepted.
 - See `docs/subtitle-autoselect.md` ("Is it the same work?"); tests in
-  `autoselect/identity_test.go`, `trackprobe/probe_test.go`, `trackprobe/codec_test.go`.
+  `autoselect/identity_test.go`, `autoselect/identity_franchise_test.go`, `trackprobe/probe_test.go`, `trackprobe/codec_test.go`.
