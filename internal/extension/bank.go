@@ -61,12 +61,15 @@ func (b *UnifiedBank) Unsubscribe(id string) {
 		return
 	}
 	sub.closeOnce.Do(func() {
+		// Garceslab Anime: close under sub.mu, the lock notify holds while it sends. It used b.mu,
+		// so a notification still pending from Set or Delete could send on a closed channel and
+		// panic.
+		sub.mu.Lock()
 		sub.closed.Store(true)
-		b.mu.Lock()
 		close(sub.extensionAddedCh)
 		close(sub.extensionRemovedCh)
 		close(sub.customSourcesChangedCh)
-		b.mu.Unlock()
+		sub.mu.Unlock()
 	})
 	b.subscribers.Delete(id)
 	return
@@ -94,21 +97,9 @@ func (b *UnifiedBank) Set(id string, ext BaseExtension) {
 	b.extensions.Set(id, ext)
 
 	// Notify listeners that an extension has been added
-
-	go func() {
-		b.subscribers.Range(func(id string, sub *BankSubscriber) bool {
-			if sub.closed.Load() {
-				return true
-			}
-			sub.mu.Lock()
-			sub.extensionAddedCh <- struct{}{}
-			if ext.GetType() == TypeCustomSource {
-				sub.customSourcesChangedCh <- struct{}{}
-			}
-			sub.mu.Unlock()
-			return true
-		})
-	}()
+	b.notifyAll(func(sub *BankSubscriber) {
+		sub.notify(sub.extensionAddedCh, ext.GetType() == TypeCustomSource)
+	})
 }
 
 func (b *UnifiedBank) Get(id string) (BaseExtension, bool) {
@@ -126,20 +117,47 @@ func (b *UnifiedBank) Delete(id string) {
 	b.extensions.Delete(id)
 
 	// Notify listeners that an extension has been removed
-	go func() {
-		b.subscribers.Range(func(id string, sub *BankSubscriber) bool {
-			if sub.closed.Load() {
-				return true
-			}
-			sub.mu.Lock()
-			sub.extensionRemovedCh <- struct{}{}
-			if ext.GetType() == TypeCustomSource {
-				sub.customSourcesChangedCh <- struct{}{}
-			}
-			sub.mu.Unlock()
-			return true
-		})
-	}()
+	b.notifyAll(func(sub *BankSubscriber) {
+		sub.notify(sub.extensionRemovedCh, ext.GetType() == TypeCustomSource)
+	})
+}
+
+// notifyAll signals the subscribers there are now, before returning.
+//
+// Garceslab Anime: Set and Delete notified from a goroutine, which could run after a newer
+// subscriber had joined. That subscriber already saw the change when it read the bank, but was
+// told about it again and reloaded for nothing (the custom source manager emptied its list, the
+// torrent repository dropped its search caches; #72). notify never blocks, so the goroutine
+// isn't needed.
+func (b *UnifiedBank) notifyAll(f func(sub *BankSubscriber)) {
+	b.subscribers.Range(func(_ string, sub *BankSubscriber) bool {
+		f(sub)
+		return true
+	})
+}
+
+// notify signals a change on ch and, for a custom source, on customSourcesChangedCh.
+//
+// Garceslab Anime: the signals don't block. They only say "something changed" and listeners
+// read the bank again, so a signal already waiting in the buffer is enough. A listener that
+// never reads one of the channels (the custom source manager ignores added/removed) used to
+// fill its buffer after 100 changes and leave every later notification blocked for good.
+func (sub *BankSubscriber) notify(ch chan struct{}, customSource bool) {
+	sub.mu.Lock()
+	defer sub.mu.Unlock()
+	if sub.closed.Load() {
+		return
+	}
+	select {
+	case ch <- struct{}{}:
+	default:
+	}
+	if customSource {
+		select {
+		case sub.customSourcesChangedCh <- struct{}{}:
+		default:
+		}
+	}
 }
 
 func (b *UnifiedBank) GetExtensionMap() *result.Map[string, BaseExtension] {

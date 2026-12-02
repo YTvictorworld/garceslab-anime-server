@@ -9,9 +9,9 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/extension"
 	"seanime/internal/util"
-	"seanime/internal/util/result"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/goccy/go-json"
 	"github.com/google/uuid"
@@ -45,14 +45,57 @@ type (
 	Manager struct {
 		extensionBankRef        *util.Ref[*extension.UnifiedBank]
 		extensionBankSubscriber *extension.BankSubscriber
-		customSources           *result.Map[int, extension.CustomSourceExtension]    // key is extension identifier
-		customSourcesById       *result.Map[string, extension.CustomSourceExtension] // key is extension ID
-		closedCh                chan struct{}
-		once                    sync.Once
-		db                      *db.Database
-		logger                  *zerolog.Logger
+		// sources is the loaded custom sources. A reload builds a new snapshot and swaps it in, so a
+		// lookup never sees a half-built list.
+		// Garceslab Anime: replaces two maps that a reload emptied and then filled again, which made
+		// lookups during a reload miss installed extensions.
+		sources  atomic.Pointer[customSourceSnapshot]
+		closedCh chan struct{}
+		once     sync.Once
+		db       *db.Database
+		logger   *zerolog.Logger
+	}
+
+	// customSourceSnapshot is never modified after it is stored in Manager.sources.
+	customSourceSnapshot struct {
+		byIdentifier map[int]extension.CustomSourceExtension    // key is extension identifier
+		byId         map[string]extension.CustomSourceExtension // key is extension ID
 	}
 )
+
+// loadCustomSources builds a snapshot of the custom sources currently in the bank.
+func loadCustomSources(bank *extension.UnifiedBank, logger *zerolog.Logger, managerId string) *customSourceSnapshot {
+	snap := &customSourceSnapshot{
+		byIdentifier: make(map[int]extension.CustomSourceExtension),
+		byId:         make(map[string]extension.CustomSourceExtension),
+	}
+	extension.RangeExtensions(bank, func(extId string, ext extension.CustomSourceExtension) bool {
+		logger.Trace().Str("extension", extId).Str("id", managerId).Msg("custom source: Loaded extension on manager")
+		snap.byIdentifier[ext.GetExtensionIdentifier()] = ext
+		snap.byId[ext.GetID()] = ext
+		return true
+	})
+	return snap
+}
+
+func (m *Manager) getByIdentifier(identifier int) (extension.CustomSourceExtension, bool) {
+	ext, ok := m.sources.Load().byIdentifier[identifier]
+	return ext, ok
+}
+
+func (m *Manager) getById(extId string) (extension.CustomSourceExtension, bool) {
+	ext, ok := m.sources.Load().byId[extId]
+	return ext, ok
+}
+
+// findIdentifierById returns the extension identifier of a loaded custom source.
+func (m *Manager) findIdentifierById(extId string) (int, bool) {
+	ext, ok := m.getById(extId)
+	if !ok {
+		return 0, false
+	}
+	return ext.GetExtensionIdentifier(), true
+}
 
 // NewManager creates a new custom source manager.
 // Should be created each time the extension bank is updated.
@@ -61,42 +104,30 @@ func NewManager(extensionBankRef *util.Ref[*extension.UnifiedBank], db *db.Datab
 	ret := &Manager{
 		extensionBankRef:        extensionBankRef,
 		extensionBankSubscriber: extensionBankRef.Get().Subscribe(id),
-		customSources:           result.NewMap[int, extension.CustomSourceExtension](),
-		customSourcesById:       result.NewMap[string, extension.CustomSourceExtension](),
 		closedCh:                make(chan struct{}),
 		db:                      db,
 		logger:                  logger,
 	}
 
+	logger.Debug().Str("id", id).Msg("custom source: Manager created, loading extensions")
+	ret.sources.Store(loadCustomSources(extensionBankRef.Get(), logger, id))
+
 	go func() {
 		for {
 			select {
-			case <-ret.extensionBankSubscriber.OnCustomSourcesChanged():
+			case _, ok := <-ret.extensionBankSubscriber.OnCustomSourcesChanged():
+				if !ok {
+					return
+				}
 				logger.Debug().Str("id", id).Msg("custom source: Custom sources changed")
-				ret.customSources.Clear()
-				ret.customSourcesById.Clear()
-				extension.RangeExtensions(extensionBankRef.Get(), func(extId string, ext extension.CustomSourceExtension) bool {
-					logger.Trace().Str("extension", extId).Str("id", id).Msg("custom source: Updated extension on manager")
-					ret.customSources.Set(ext.GetExtensionIdentifier(), ext)
-					ret.customSourcesById.Set(ext.GetID(), ext)
-					return true
-				})
+				ret.sources.Store(loadCustomSources(extensionBankRef.Get(), logger, id))
 			case <-ret.closedCh:
 				logger.Trace().Str("id", id).Msg("custom source: Closed manager")
-				ret.customSources.Clear()
-				ret.customSourcesById.Clear()
+				ret.sources.Store(&customSourceSnapshot{})
 				return
 			}
 		}
 	}()
-
-	logger.Debug().Str("id", id).Msg("custom source: Manager created, loading extensions")
-	extension.RangeExtensions(extensionBankRef.Get(), func(id string, ext extension.CustomSourceExtension) bool {
-		logger.Trace().Str("extension", ext.GetID()).Str("id", id).Msg("custom source: Extension loaded on manager")
-		ret.customSources.Set(ext.GetExtensionIdentifier(), ext)
-		ret.customSourcesById.Set(ext.GetID(), ext)
-		return true
-	})
 
 	return ret
 }
@@ -114,7 +145,7 @@ func (m *Manager) GetProviderFromId(id int) (ext extension.CustomSourceExtension
 }
 
 func (m *Manager) GetProviderFromExtensionId(extId string) (extension.CustomSourceExtension, bool) {
-	return m.customSourcesById.Get(extId)
+	return m.getById(extId)
 }
 
 func (m *Manager) GetProviderFromBaseAnime(baseAnime *anilist.BaseAnime) (ext extension.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
@@ -149,7 +180,7 @@ func (m *Manager) getProviderFromId(id int) (ext extension.CustomSourceExtension
 	// Extract the extension identifier and local ID
 	extensionIdentifier, localId := ExtractExtensionData(id)
 
-	provider, ok := m.customSources.Get(extensionIdentifier)
+	provider, ok := m.getByIdentifier(extensionIdentifier)
 	if !ok {
 		return nil, 0, true, false
 	}
@@ -398,7 +429,7 @@ func (m *Manager) GetCustomSourceAnimeEntries() (map[string]map[int]*anilist.Ani
 		}
 
 		// Check if the extension still exists
-		customSource, found := m.customSourcesById.Get(source.ExtensionId)
+		customSource, found := m.getById(source.ExtensionId)
 		if !found {
 			// Extension no longer exists, skip these entries
 			continue
@@ -456,7 +487,7 @@ func (m *Manager) GetCustomSourceMangaCollection() (map[string]map[int]*anilist.
 		}
 
 		// Check if the extension still exists
-		customSource, found := m.customSourcesById.Get(source.ExtensionId)
+		customSource, found := m.getById(source.ExtensionId)
 		if !found {
 			// Extension no longer exists, skip these entries
 			continue
@@ -756,16 +787,7 @@ func (m *Manager) MergeAnimeEntries(collection *anilist.AnimeCollection) {
 
 	for extId, entries := range customEntries {
 		// Check if the extension still exists
-		extIdentifier := 0
-		found := false
-		m.customSources.Range(func(key int, ext extension.CustomSourceExtension) bool {
-			if ext.GetID() == extId {
-				extIdentifier = key
-				found = true
-				return false
-			}
-			return true
-		})
+		extIdentifier, found := m.findIdentifierById(extId)
 
 		if !found {
 			// Extension no longer exists, skip these entries
@@ -842,16 +864,7 @@ func (m *Manager) MergeMangaEntries(collection *anilist.MangaCollection) {
 
 	for extId, entries := range customEntries {
 		// Check if the extension still exists
-		extIdentifier := 0
-		found := false
-		m.customSources.Range(func(key int, ext extension.CustomSourceExtension) bool {
-			if ext.GetID() == extId {
-				extIdentifier = key
-				found = true
-				return false
-			}
-			return true
-		})
+		extIdentifier, found := m.findIdentifierById(extId)
 
 		if !found {
 			// Extension no longer exists, skip these entries
