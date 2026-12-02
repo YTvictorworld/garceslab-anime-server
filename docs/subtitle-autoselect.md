@@ -137,12 +137,17 @@ The layers, in this order (a rejection wins over a confirmation, except as noted
 2. **Name.** A live-action word rejects: `Live Action`, `Live-Action`, `LiveAction`, `JDrama`,
    `Dorama`, `(Drama)`. Most live-action names don't say it, so this only ever rejects. A
    **year** in the title part of the name (before `SxxEyy`, `E01`, `1080p`; years that are
-   part of the anime's own titles don't count) is compared with AniList's start year:
-   - within ±1 → confirms (`Yu Yu Hakusho (1992)`);
-   - later → rejects (`One.Piece.2023.S01E01…NF.WEB-DL` for the 1999 anime);
-   - earlier → rejects a **movie**, and a series only when it has no prequel on AniList and the
-     name has no season above 1: later seasons are often named with the franchise's first
-     year (`Attack on Titan (2013) - S04E01` for *The Final Season*, 2020).
+   part of the anime's own titles don't count) is compared with AniList's dates:
+   - the entry's own start year ±1 → confirms (`Yu Yu Hakusho (1992)`);
+   - **movie**: any other year → rejects (`Fullmetal.Alchemist.2017` for the 2011 film);
+   - **series**: a year **earlier** than its start is accepted, since Sonarr/TVDB names carry
+     the franchise's first year, not the season's (`Spy x Family (2022) - S03E01` for Season 3,
+     2025; `Bleach (2004) - S17E14` for Thousand-Year Blood War, 2024); a year **inside its
+     run** (start-1 … end+1, or next year while it airs) says nothing; only a year **after its
+     run** rejects: a later remake or live action of a finished anime (`Hunter x Hunter (2011)`
+     for the 1999–2001 series, `Yu.Yu.Hakusho.2023` for the 1992–1995 one). A live action that
+     came out while the anime still airs (One Piece 2023 vs the 1999 anime) passes the year
+     rule; the length check catches it.
 3. **Length** (series only: TV, TV_SHORT, ONA, OVA). The episode file's length, from the
    provider (AIOStreams' `duration`) or from the MKV header (the Segment Info's `Duration`,
    read by the same probe as the tracks), against AniList's episode length, **±35 %**:
@@ -180,7 +185,10 @@ live-action series), so nothing was played. Choose a release by hand"*.
 
 **Manual pick.** Choosing a release by hand is never checked: you chose it.
 
-**What it still can't tell apart:** a live action with the **same year** (rare: remakes come
+**What it still can't tell apart:** a live action released while the anime still airs when
+its length can't be read (One Piece 2023 with the probe step off or a header that can't be
+read); an older series named with its year for a later remake (`Hunter x Hunter (1999)` for the
+2011 series: earlier years are always accepted for a series); a live action with the **same year** (rare: remakes come
 later), the **same length** (a 24-min live action of a 24-min anime) and **no year** in the
 name, from a general tracker, whose header can't be read; and a mid-season episode that is
 really double-length (rejected when its length is read). When AniList's episode length is

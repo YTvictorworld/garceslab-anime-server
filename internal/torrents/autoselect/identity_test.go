@@ -35,8 +35,8 @@ func yuYuHakushoMedia() *anilist.CompleteAnime {
 	tv, finished := anilist.MediaFormatTv, anilist.MediaStatusFinished
 	return &anilist.CompleteAnime{
 		ID: 392, IsAdult: new(false), Format: &tv, Status: &finished, Episodes: new(112), Duration: new(24),
-		StartDate: &anilist.CompleteAnime_StartDate{Year: new(1992)},
-		Title:     &anilist.CompleteAnime_Title{Romaji: new("Yuu☆Yuu☆Hakusho"), English: new("Yu Yu Hakusho: Ghostfiles")},
+		StartDate: &anilist.CompleteAnime_StartDate{Year: new(1992)}, EndDate: &anilist.CompleteAnime_EndDate{Year: new(1995)},
+		Title: &anilist.CompleteAnime_Title{Romaji: new("Yuu☆Yuu☆Hakusho"), English: new("Yu Yu Hakusho: Ghostfiles")},
 	}
 }
 
@@ -137,9 +137,11 @@ func TestIdentity_NameAndSourceVerdicts(t *testing.T) {
 		{"year of the live action", yyh, 1, hibiketorrent.AnimeTorrent{Name: "Yu.Yu.Hakusho.2023.S01E01.1080p.NF.WEB-DL.mkv"}, identityRejected},
 		{"year 1993 (±1)", yyh, 1, hibiketorrent.AnimeTorrent{Name: "Yu Yu Hakusho (1993) S01E01"}, identityConfirmed},
 		{"a year in the episode title says nothing", yyh, 1, hibiketorrent.AnimeTorrent{Name: "Yu Yu Hakusho - S01E01 - Back in 2023 [1080p]"}, identityUnknown},
-		// One Piece (1999 anime) vs the 2023 Netflix series.
-		{"One Piece: Netflix live action", onePieceMedia(), 1, hibiketorrent.AnimeTorrent{Name: "One.Piece.2023.S01E01.ROMANCE.DAWN.1080p.NF.WEB-DL.DDP5.1.Atmos.H.264-FLUX.mkv"}, identityRejected},
-		{"One Piece: Netflix live action, Sonarr name", onePieceMedia(), 1, hibiketorrent.AnimeTorrent{Name: "One Piece (2023) - S01E01 - Romance Dawn [NF WEBDL-1080p].mkv"}, identityRejected},
+		// One Piece (1999 anime, still airing) vs the 2023 Netflix series: 2023 is inside the
+		// anime's run, so the year says nothing; the length (~60 min) rejects it.
+		{"One Piece: Netflix live action, year inside the run", onePieceMedia(), 1, hibiketorrent.AnimeTorrent{Name: "One.Piece.2023.S01E01.ROMANCE.DAWN.1080p.NF.WEB-DL.DDP5.1.Atmos.H.264-FLUX.mkv"}, identityUnknown},
+		{"One Piece: Netflix live action, Sonarr name", onePieceMedia(), 1, hibiketorrent.AnimeTorrent{Name: "One Piece (2023) - S01E01 - Romance Dawn [NF WEBDL-1080p].mkv"}, identityUnknown},
+		{"One Piece: Netflix live action, 61 min", onePieceMedia(), 5, hibiketorrent.AnimeTorrent{Name: "One.Piece.2023.S01E05.1080p.NF.WEB-DL.mkv", InfoHash: "nf", DurationMs: 61 * 60000}, identityRejected},
 		{"One Piece: anime, absolute number", onePieceMedia(), 1100, hibiketorrent.AnimeTorrent{Name: "[SubsPlease] One Piece - 1100 (1080p) [ABCD1234].mkv"}, identityUnknown},
 		{"One Piece: anime with year", onePieceMedia(), 1, hibiketorrent.AnimeTorrent{Name: "One Piece (1999) - S01E01 - I'm Luffy! [Bluray-1080p].mkv"}, identityConfirmed},
 		// Movies: the year is the signal, never the length.
@@ -162,30 +164,51 @@ func TestIdentity_NameAndSourceVerdicts(t *testing.T) {
 	}
 }
 
-// A later season's releases often carry the franchise's first year (Sonarr names): only a
-// later year, or an earlier one without a prequel and without a later season, rejects.
-func TestIdentity_YearOfALaterSeason(t *testing.T) {
-	tv := anilist.MediaFormatTv
-	prequel := anilist.MediaRelationPrequel
-	finalSeason := &anilist.CompleteAnime{
-		ID: 110277, Format: &tv, Duration: new(24), Episodes: new(16),
-		StartDate: &anilist.CompleteAnime_StartDate{Year: new(2020)},
-		Title:     &anilist.CompleteAnime_Title{Romaji: new("Shingeki no Kyojin: The Final Season")},
-		Relations: &anilist.CompleteAnime_Relations{Edges: []*anilist.CompleteAnime_Relations_Edges{{RelationType: &prequel, Node: &anilist.BaseAnime{ID: 104578}}}},
+// Sonarr/TVDB names carry the franchise's first year, not the season's: a series accepts any
+// earlier year and any year inside its run, and only rejects a year after its run.
+func TestIdentity_YearsOfASeries(t *testing.T) {
+	tv, finished, releasing := anilist.MediaFormatTv, anilist.MediaStatusFinished, anilist.MediaStatusReleasing
+	series := func(id, start, end int, status anilist.MediaStatus, romaji string) *anilist.CompleteAnime {
+		m := &anilist.CompleteAnime{ID: id, Format: &tv, Status: &status, Duration: new(24),
+			StartDate: &anilist.CompleteAnime_StartDate{Year: new(start)}, Title: &anilist.CompleteAnime_Title{Romaji: new(romaji)}}
+		if end > 0 {
+			m.EndDate = &anilist.CompleteAnime_EndDate{Year: new(end)}
+		}
+		return m
 	}
-	c := newIdentityCheck(newWorkRef(finalSeason, 1), nil)
-	v, why := c.verdict(&hibiketorrent.AnimeTorrent{Name: "[Judas] Attack on Titan (2013) - S04E01.mkv"})
-	assert.Equal(t, identityUnknown, v, why)
-
-	// Hunter x Hunter (2011) has no prequel: the 1999 series is another work.
-	hxh := &anilist.CompleteAnime{ID: 11061, Format: &tv, Duration: new(23), Episodes: new(148),
-		StartDate: &anilist.CompleteAnime_StartDate{Year: new(2011)}, Title: &anilist.CompleteAnime_Title{Romaji: new("HUNTER×HUNTER (2011)")}}
-	c = newIdentityCheck(newWorkRef(hxh, 1), nil)
-	v, _ = c.verdict(&hibiketorrent.AnimeTorrent{Name: "Hunter x Hunter (1999) - S01E01 [DVD].mkv"})
-	assert.Equal(t, identityRejected, v)
-	// "2011" is part of its own title: read as the title, not as a year (no signal either way).
-	v, why = c.verdict(&hibiketorrent.AnimeTorrent{Name: "[Group] Hunter x Hunter (2011) - 001 [1080p].mkv"})
-	assert.Equal(t, identityUnknown, v, why)
+	// AniList data checked on 2026-12-02.
+	spyS3 := series(177937, 2025, 2025, finished, "SPY×FAMILY Season 3")
+	bleachTYBW3 := series(169755, 2024, 2024, finished, "BLEACH: Sennen Kessen-hen - Soukoku-tan")
+	aotFinal := series(110277, 2020, 2021, finished, "Shingeki no Kyojin: The Final Season")
+	hxh1999 := series(136, 1999, 2001, finished, "HUNTER×HUNTER")
+	hxh2011 := series(11061, 2011, 2014, finished, "HUNTER×HUNTER (2011)")
+	niaListon := series(206949, 2026, 0, releasing, "Kyouran Reijou Nia Liston")
+	tests := []struct {
+		name  string
+		media *anilist.CompleteAnime
+		rel   string
+		want  identity
+	}{
+		{"Spy x Family Season 3 named with 2022", spyS3, "Spy x Family (2022) - S03E01 - Mission 38 [WEBDL-1080p].mkv", identityUnknown},
+		{"Bleach TYBW part 3 named with 2004", bleachTYBW3, "Bleach (2004) - S17E14 - The Last 9 Days [Bluray-1080p].mkv", identityUnknown},
+		{"Attack on Titan Final Season named with 2013", aotFinal, "[Judas] Attack on Titan (2013) - S04E01.mkv", identityUnknown},
+		{"Attack on Titan Final Season, its second year (start ±1)", aotFinal, "Attack.on.Titan.2021.S04E17.1080p.WEB.mkv", identityConfirmed},
+		{"a year inside a long run says nothing", series(21, 1999, 0, releasing, "ONE PIECE"), "One.Piece.2015.E700.1080p.mkv", identityUnknown},
+		{"Spy x Family Season 3 with its own year", spyS3, "Spy x Family (2025) S03E01 1080p", identityConfirmed},
+		{"remake: Hunter x Hunter 1999 vs the 2011 series", hxh1999, "Hunter x Hunter (2011) - S01E01 [Bluray-1080p].mkv", identityRejected},
+		{"remake, scene name", hxh1999, "Hunter.x.Hunter.2011.E01.1080p.BluRay.x264.mkv", identityRejected},
+		{"a year right after the run (late release)", hxh1999, "Hunter x Hunter (2002) - 01 [DVD].mkv", identityUnknown},
+		{"limit: Hunter x Hunter 2011 vs the 1999 series (earlier year: not rejected)", hxh2011, "Hunter x Hunter (1999) - S01E01 [DVD].mkv", identityUnknown},
+		{"airing (Nia Liston, 2026): its own year", niaListon, "Nia Liston (2026) - S01E09 [WEBDL-1080p].mkv", identityConfirmed},
+		{"airing: next year is still inside the run", niaListon, "Nia.Liston.2027.S01E20.1080p.WEB.mkv", identityConfirmed},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			c := newIdentityCheck(newWorkRef(tc.media, 1), nil)
+			v, why := c.verdict(&hibiketorrent.AnimeTorrent{Name: tc.rel})
+			assert.Equal(t, tc.want.String(), v.String(), why)
+		})
+	}
 }
 
 func TestIdentity_Length(t *testing.T) {
@@ -450,13 +473,10 @@ func TestFindBestTorrent_OnePieceNeverPlaysTheNetflixSeries(t *testing.T) {
 	res, err := r.run(t)
 	require.NoError(t, err)
 	assert.Equal(t, "anime", res.OriginalTorrent.InfoHash, r.logs.String())
-	assert.NotContains(t, r.linker.calls, "nf", "rejected by its name: never probed")
-
-	// Without the probe step (no linker) the name check still applies.
-	r.noProbe = true
-	res, err = r.run(t)
-	require.NoError(t, err)
-	assert.Equal(t, "anime", res.OriginalTorrent.InfoHash)
+	// 2023 is inside the airing anime's run: the year doesn't reject it, its length does.
+	assert.Contains(t, r.linker.calls, "nf", "the Netflix release is read for its length")
+	assert.Contains(t, r.logs.String(), "another work: 61 min, the anime's episodes are 24 min")
+	assert.NotContains(t, r.logs.String(), "year 2023 in the name")
 }
 
 // Movies: the live-action film is rejected by its year; a film without a year ranks below one
@@ -595,4 +615,30 @@ func TestFindBestTorrent_RateLimitStopsTheChecks(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "chotab", res.OriginalTorrent.InfoHash)
 	assert.Len(t, rl.calls, 1, "one 429, then no more link requests")
+}
+
+// Regression on an airing show (Nia Liston, AniList 206949, 2026): real release names of the
+// provider (2026-12-02) are never rejected nor suspicious, including the partial packs of an
+// airing show and names with the airing year.
+func TestIdentity_NiaListonReleasesKept(t *testing.T) {
+	tv, releasing := anilist.MediaFormatTv, anilist.MediaStatusReleasing
+	nia := &anilist.CompleteAnime{ID: 206949, Format: &tv, Status: &releasing, Episodes: new(25), Duration: new(24),
+		StartDate: &anilist.CompleteAnime_StartDate{Year: new(2026)},
+		Title:     &anilist.CompleteAnime_Title{Romaji: new("Kyouran Reijou Nia Liston"), English: new("Nia Liston: The Merciless Maiden")}}
+	for _, name := range []string{
+		"[SubsPlus+] Nia Liston - The Merciless Maiden - S01E09 (ADN WEB-DL 1080p AVC AAC) [60BCE224].mkv",
+		"Nia.Liston.The.Merciless.Maiden.S01E09.1080p.AMZN.WEB-DL.JPN.AAC2.0.H.264.MSubs-ToonsHub.mkv",
+		"Nia.Liston.The.Merciless.Maiden.S01E09.Restless.Summer.Break.1080p.BILI.WEB-DL.JPN.AAC2.0.H.265.MSubs-ToonsHub.mkv",
+		"Nia.Liston.The.Merciless.Maiden.S01E09.The.Restless.Summer.Break.1080p.HIDIVE.WEB-DL.JPN.AAC2.0.H.264.ESub-ToonsHub.mkv",
+		"[DKB] Kyouran Reijou Nia Liston - S01E09 [1080p][HEVC x265 10bit][BB53B922].mkv",
+		"[Doomdos] - Kyouran Reijou Nia Liston Byoujaku Reijou ni Tensei shita Kamigoroshi no Bujin no Karei Naru Musouroku - S01E09 [1080p IQ WEB-DL] [Nia Liston The Merciless Maiden].mkv",
+		"nia.liston.the.merciless.maiden.s01e09.1080p.web.h264-sugoi[EZTVx.to].mkv",
+		"Безжалостная леди Ниа Листон / Kyouran Reijou Nia Liston [01x01-05 из 25] (2026) WEBRip-HEVC 1080p by ZaLmanVsk | P L | Dream Cast AiLiberty Studio Band",
+		"Nia Liston (2026) - S01E09 - The Restless Summer Break [WEBDL-1080p].mkv",
+	} {
+		c := newIdentityCheck(newWorkRef(nia, 9), nil)
+		v, why := c.verdict(&hibiketorrent.AnimeTorrent{Name: name, IsBatch: strings.Contains(name, "01x01-")})
+		assert.NotEqual(t, identityRejected, v, "%s: %s", name, why)
+		assert.NotEqual(t, identitySuspicious, v, "%s: %s", name, why)
+	}
 }

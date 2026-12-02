@@ -12,8 +12,10 @@ package autoselect
 //
 //  1. Source: an anime-only provider or indexer (Nyaa, nekoBT, AnimeTosho, …) or an anime streaming
 //     service (Crunchyroll, HIDIVE, … from the provider or a WEB name) confirms the work.
-//  2. Name: words that mark a live action ("Live Action", "JDrama", "Dorama", "(Drama)") and a year
-//     that isn't the work's start year (±1) reject the release.
+//  2. Name: words that mark a live action ("Live Action", "JDrama", "Dorama", "(Drama)") reject
+//     the release, and so does a year of another work: for a movie, any year but its own (±1);
+//     for a series, a year after its run (earlier years are the franchise's first year in
+//     Sonarr names, "Spy x Family (2022) - S03E01").
 //  3. Length (series only: TV, TV_SHORT, ONA, OVA): the video's length, from the provider or the MKV
 //     header (track probe), compared with AniList's episode length (±35 %). A fit confirms, a
 //     misfit rejects. Movies skip it: an anime film and its live-action film are both ~2 h.
@@ -82,9 +84,9 @@ type workRef struct {
 	movie      bool
 	series     bool // TV, TV_SHORT, ONA, OVA: the length check applies
 	startYear  int
-	hasPrequel bool // a later season: a release may carry the franchise's first year
-	episodeMin int  // AniList's episode length in minutes (0: no length check)
-	episodes   int  // AniList's episode count (0: unknown)
+	endYear    int // AniList's end year (0: airing or unknown)
+	episodeMin int // AniList's episode length in minutes (0: no length check)
+	episodes   int // AniList's episode count (0: unknown)
 	finished   bool
 	episode    int
 	titleYears map[int]bool // years that are part of a title ("Tokyo 2020")
@@ -115,12 +117,8 @@ func newWorkRef(media *anilist.CompleteAnime, episode int) *workRef {
 	if st := media.GetStatus(); st != nil && *st == anilist.MediaStatusFinished {
 		w.finished = true
 	}
-	if rel := media.GetRelations(); rel != nil {
-		for _, e := range rel.Edges {
-			if e != nil && e.RelationType != nil && (*e.RelationType == anilist.MediaRelationPrequel || *e.RelationType == anilist.MediaRelationParent) {
-				w.hasPrequel = true
-			}
-		}
+	if ed := media.GetEndDate(); ed != nil && ed.Year != nil && w.finished {
+		w.endYear = *ed.Year
 	}
 	for _, title := range media.GetAllTitlesDeref() {
 		for _, tok := range tokenizeName(title) {
@@ -278,14 +276,19 @@ func isDatePart(word string, maxValue int) bool {
 	return err == nil && n >= 1 && n <= maxValue
 }
 
-// yearVerdict compares the years in a name with the work's start year: +1 matches, -1 rejects
-// ("year 2023 in the name, the anime is from 1992"), 0 says nothing.
+// yearVerdict compares the years in a name with the work's dates: +1 confirms, -1 rejects
+// ("year 2023 in the name, the anime ran 1992-1995"), 0 says nothing.
 //
-// A later year always rejects (remakes and live actions come after the anime). An earlier year
-// rejects a movie, and a series only when it has no prequel and the name has no season above 1:
-// a later season's releases are often named with the franchise's first year ("Attack on Titan
-// (2013) - S04E01").
-func (w *workRef) yearVerdict(name string, season int) (int, string) {
+// A movie is one date: a year outside its start year ±1 rejects ("Bleach.2018" for a 2006
+// film). A series runs over years, and Sonarr/TVDB names carry the franchise's first year, not
+// the season's ("Spy x Family (2022) - S03E01" for Season 3, 2025; "Bleach (2004) - S17E14" for
+// Thousand-Year Blood War, 2024). So for a series a year is consistent when it is earlier than
+// its start (a franchise always starts earlier) or within its run (start-1 … end+1, or next year
+// while it airs); only a year after the run rejects: a later remake or live action of a finished
+// anime ("Hunter x Hunter (2011)" for the 1999-2001 series). Only the entry's own start year ±1
+// confirms. A live action that came out while the anime still airs (One Piece 2023) passes this
+// rule; the length check rejects it.
+func (w *workRef) yearVerdict(name string) (int, string) {
 	if w.startYear == 0 {
 		return 0, ""
 	}
@@ -298,9 +301,16 @@ func (w *workRef) yearVerdict(name string, season int) (int, string) {
 			return 1, fmt.Sprintf("year %d", y)
 		}
 	}
+	if w.movie {
+		return -1, fmt.Sprintf("year %d in the name, the film is from %d", years[0], w.startYear)
+	}
+	last := w.endYear
+	if last == 0 {
+		last = time.Now().Year() // still airing (or no end date): up to now
+	}
 	for _, y := range years {
-		if y > w.startYear+1 || w.movie || (!w.hasPrequel && season <= 1) {
-			return -1, fmt.Sprintf("year %d in the name, the anime is from %d", y, w.startYear)
+		if y > last+1 {
+			return -1, fmt.Sprintf("year %d in the name, the anime ran %d-%d", y, w.startYear, last)
 		}
 	}
 	return 0, ""
@@ -321,16 +331,6 @@ func packRange(name string) (season, last int, ok bool) {
 		return season, 0, false
 	}
 	return season, last, true
-}
-
-// nameSeason returns the season number in a name (0 when none).
-func nameSeason(name string) int {
-	m := habari.Parse(name)
-	if len(m.SeasonNumber) > 0 {
-		n, _ := strconv.Atoi(m.SeasonNumber[0])
-		return n
-	}
-	return 0
 }
 
 // identityCheck holds one search's verdicts and the video lengths learned so far.
@@ -486,7 +486,7 @@ func (c *identityCheck) decide(t *hibiketorrent.AnimeTorrent) (identity, string)
 	if liveActionName(t.Name) {
 		return identityRejected, "the name says live action"
 	}
-	year, yearWhy := w.yearVerdict(t.Name, nameSeason(t.Name))
+	year, yearWhy := w.yearVerdict(t.Name)
 	if year < 0 {
 		return identityRejected, yearWhy
 	}
