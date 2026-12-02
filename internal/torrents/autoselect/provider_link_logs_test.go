@@ -1,0 +1,67 @@
+package autoselect
+
+// Regression for #79: a release's provider link (an addon's playback URL, which can hold the
+// user's private addon config) must not reach the logs while auto-select checks it.
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"seanime/internal/extension"
+	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	"testing"
+
+	"github.com/anacrolix/torrent"
+	"github.com/rs/zerolog"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+const fakeAddonSecret = "FAKE-ADDON-SECRET-1234"
+
+type magnetErrorProvider struct{ *TestSearchProvider }
+
+func (p *magnetErrorProvider) GetTorrentMagnetLink(*hibiketorrent.AnimeTorrent) (string, error) {
+	return "", errors.New("provider unreachable")
+}
+
+type failingTorrentClient struct{}
+
+func (failingTorrentClient) AddTorrent(context.Context, string) (*torrent.Torrent, error) {
+	return nil, errors.New("could not add")
+}
+
+func (failingTorrentClient) RemoveTorrent(string) error { return nil }
+
+func TestSelectFileFromTorrentClient_ProviderLinkNotLogged(t *testing.T) {
+	const name = "Nia Liston The Merciless Maiden S01E09 1080p"
+	newTorrent := func() *hibiketorrent.AnimeTorrent {
+		return &hibiketorrent.AnimeTorrent{
+			Name:       name,
+			InfoHash:   "nia",
+			MagnetLink: "magnet:?xt=urn:btih:nia",
+			Link:       "https://addon.invalid/" + fakeAddonSecret + "/playback/nia",
+		}
+	}
+	providerExt := func(p hibiketorrent.AnimeProvider) extension.AnimeTorrentProviderExtension {
+		return extension.NewAnimeTorrentProviderExtension(&extension.Extension{ID: "addon", Type: extension.TypeAnimeTorrentProvider}, p)
+	}
+
+	cases := map[string]extension.AnimeTorrentProviderExtension{
+		"magnet error":      providerExt(&magnetErrorProvider{&TestSearchProvider{}}),
+		"add torrent error": providerExt(&TestSearchProvider{}),
+	}
+	for label, ext := range cases {
+		t.Run(label, func(t *testing.T) {
+			var logs bytes.Buffer
+			logger := zerolog.New(&logs).Level(zerolog.TraceLevel)
+			s := &AutoSelect{logger: &logger}
+
+			_, err := s.selectFileFromTorrentClient(context.Background(), createTestMedia(t), 1, newTorrent(), ext, failingTorrentClient{})
+			require.Error(t, err)
+
+			assert.Contains(t, logs.String(), name, "the release is named instead")
+			assert.NotContains(t, logs.String(), fakeAddonSecret)
+		})
+	}
+}

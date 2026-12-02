@@ -120,6 +120,14 @@ INF debridstream: Stream start timings mediaId=21 episode=8 outcome=ok searchMs=
 A `fileListMs` in seconds means the `torrentinfo` fallback ran (the torrent isn't cached on
 TorBox); an `analyzeMs` in seconds would point at the analyzer again.
 
+### Provider links stay out of the logs (#79)
+
+A release's provider link (for a streaming addon, its playback URL, which can carry the user's
+private addon configuration) is never logged. When a release picked by hand is analyzed, when
+its magnet can't be fetched and when it can't be added, the logs (debrid, torrent streaming and
+auto-select) and the error shown to the user name the release instead, e.g.
+`debridstream: Analyzing torrent "Show S01E09 1080p" for Show`.
+
 ## Search time
 
 ## Releases whose file list TorBox can't read yet (#74)
@@ -183,3 +191,7 @@ go test ./internal/debrid/torbox/ ./internal/torrents/analyzer/ ./internal/torre
   account file list keeps the error; with "wait for my language", metadata fetching isn't a
   stall and the time limit still falls back. `autoselect/language_hints_test.go`: the
   waited-for release stays picked when its list can't be read.
+- `client/provider_link_logs_test.go`, `torrentstream/provider_link_logs_test.go`,
+  `autoselect/provider_link_logs_test.go` (#79): with a provider link holding a fake secret, a
+  manual pick (started, and failing to get its magnet) and auto-select's magnet and add errors
+  log the release's name and never the secret, in the logs or in the error shown to the user.
