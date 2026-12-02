@@ -143,6 +143,50 @@ func TestManagerProviderResolution(t *testing.T) {
 	require.Zero(t, mangaLocalID)
 }
 
+// Verifies that a loaded custom source stays visible while the manager reloads its list after
+// an extension bank change (#72). The reload used to empty the lookup maps and then fill them
+// again, so a lookup that ran in between missed an extension that was still installed (watch
+// party media ids were not translated, saved entries were skipped).
+func TestManagerLookupsDuringReloadNeverMiss(t *testing.T) {
+	provider := &fakeCustomSourceProvider{extensionIdentifier: 7}
+	ext := extension.NewCustomSourceExtension(&extension.Extension{
+		ID:          "demo-ext",
+		Name:        "demo-ext",
+		Version:     "1.0.0",
+		ManifestURI: "builtin",
+		Language:    extension.LanguageGo,
+		Type:        extension.TypeCustomSource,
+	}, provider)
+	ext.SetExtensionIdentifier(7)
+
+	bank := extension.NewUnifiedBank()
+	bank.Set("demo-ext", ext)
+	manager := NewManager(util.NewRef(bank), nil, testutil.NewTestEnv(t).Logger())
+	t.Cleanup(manager.Close)
+
+	customID := GenerateMediaId(7, 55)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		// Every Set of a custom source makes the manager reload its list.
+		for range 200 {
+			bank.Set("demo-ext", ext)
+		}
+	}()
+
+	misses := 0
+	for range 10_000 {
+		if _, ok := manager.GetProviderFromExtensionId("demo-ext"); !ok {
+			misses++
+		}
+		if _, _, _, exists := manager.GetProviderFromId(customID); !exists {
+			misses++
+		}
+	}
+	<-done
+	require.Zero(t, misses, "lookups of an installed custom source failed during a reload")
+}
+
 // Verifies that stored anime entries are refreshed against the live provider on read
 // and that entries for extensions that are no longer loaded are filtered out.
 func TestGetCustomSourceAnimeEntriesRefreshesMedia(t *testing.T) {

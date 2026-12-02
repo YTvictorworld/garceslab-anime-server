@@ -472,3 +472,16 @@ AniList account, several playbacks at the same time) will be listed here as they
   `timed out after 8.0s getting a link from TorBox`, `cut off by the time budget …`), the
   summary counts `cutOff`, each probe line has its `ms`. See `docs/subtitle-autoselect.md`;
   tests in `autoselect/track_parallel_test.go`.
+
+## 2026-12 (custom sources during an extension reload, #72)
+
+- **Custom source list swapped at once** (`internal/customsource/customsource.go`): reloading the
+  custom sources emptied the manager's lookup maps and then filled them again, so a lookup in
+  between missed an installed extension (watch party media ids not translated, saved entries of a
+  custom source skipped, custom source media "not found"). A reload now builds a new list and
+  swaps it in atomically. Test: `TestManagerLookupsDuringReloadNeverMiss`.
+- **Extension bank notifications** (`internal/extension/bank.go`): unsubscribing closed a
+  subscriber's channels under a different lock than senders hold, so a pending notification could
+  panic with "send on closed channel"; and a full buffer blocked every later notification to that
+  subscriber for good. Channels are closed under the senders' lock and notifications no longer
+  block. Tests in the new `internal/extension/bank_test.go`.

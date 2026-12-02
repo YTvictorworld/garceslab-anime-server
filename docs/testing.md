@@ -108,6 +108,32 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
   read the manager's state through the same locked getters, and
   `go test -race -count=200 ./internal/playlist/` passes.
 
+## Custom sources during an extension reload (#72)
+
+`TestWatchPartyCustomSourceTranslation` failed now and then in the race detector job (about 1 run
+in 11 with `go test -race -count=500`): the watch party kept the peer's media id because the custom
+source manager didn't find an extension that was installed.
+
+- **Cause:** on every custom source change the manager emptied its lookup maps (`Clear()`) and then
+  filled them again, so a lookup in between missed installed extensions. In the test, `bank.Set`
+  notifies from a goroutine, which can run after `NewManager` has subscribed and trigger that
+  reload while the test looks up the extension. A real server opens the same window on every
+  extension reload (watch party ids, saved custom source entries, "not found" media).
+- **Fix:** a reload builds a new list and swaps it in at once (`atomic.Pointer`); lookups always
+  see a whole list, old or new. Pattern: **don't empty a shared lookup and refill it** while
+  others read it; build the new one aside and swap it in. (Clearing in place is fine for a cache,
+  where a miss only costs a refetch, as in #58; it isn't for a list of what is installed.)
+- **Bank notifications** (`internal/extension/bank.go`): `Unsubscribe` closed a subscriber's
+  channels under a different lock than the one senders hold, so a pending notification could
+  `panic: send on closed channel`; and sends blocked once a buffer of 100 was full, which happened
+  for the custom source manager (it never reads "added"/"removed"), so it stopped hearing about
+  changes. Channels are now closed under the senders' lock, and sends never block (a signal
+  already waiting means listeners will read the bank again anyway).
+- **Tests:** `TestManagerLookupsDuringReloadNeverMiss` (customsource) and
+  `TestBankUnsubscribeWithFullBuffersDoesNotPanic`, `TestBankNotifiesCustomSourceChangesAfterManyChanges`
+  (extension) fail on the old code every time; `go test -race -count=500 -run
+  TestWatchPartyCustomSourceTranslation ./internal/nakama/` passes.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
