@@ -24,10 +24,7 @@ both are released together.
   1.x: extensions declare semver constraints against it, Nakama and the config migrations
   compare it, and the TV app refuses servers whose `version` is below 3.8.0
   ("Server update required"). A test (`internal/constants/version_test.go`) locks both.
-- `CHANGELOG.md` is Seanime's changelog: the web interface shows its entries by Seanime
-  version, so Garceslab Anime's release notes live on
-  [GitHub Releases](https://github.com/YTvictorworld/garceslab-anime-server/releases)
-  instead.
+- `CHANGELOG.md` starts with Garceslab Anime's own sections (`## Garceslab Anime vX.Y.Z`), followed by Seanime's history under "Before the fork". Our headings must never be a bare version (`## v1.1.0`): the web interface reads the entries whose heading is a Seanime version and would mix them up. The same text is used for the GitHub Release notes.
 
 ## Who and when
 

@@ -2,6 +2,57 @@
 
 All notable changes to this project will be documented in this file.
 
+## Garceslab Anime v1.1.0
+
+- ⚡️ TorBox: Releases TorBox doesn't have yet can be played; they are added and downloaded first #75
+- ⚡️ TorBox: Streams start sooner on the first play of an episode #46
+- ⚡️ Auto-select: Finds releases with your subtitle language from hints in the release name, even before TorBox has them ready #55
+- ⚡️ Auto-select: New per-profile setting "When my subtitle language is only in a release that isn't ready yet" (start instantly with another release, or wait for it) #55
+- ⚡️ Auto-select: Subtitle checks of slow releases run side by side, so the language is known in about half the time #71
+- ⚡️ Web player: Spanish first in the default subtitle languages (Latin American Spanish, any Spanish, then English) #25
+- ⚡️ Profiles: The TV's time zone choice is kept with each profile #53
+- ⚡️ TV updates: New Settings → TV updates tab to install TV app updates through an optional self-hosted updater #23
+- 🦺 Auto-select: Prefers releases that really have subtitles in your first language over ones with only English #45
+- 🦺 Auto-select: Fixed "no file found" for season-named and single-file releases of long shows like Bleach #37
+- 🦺 Auto-select: Never picks a file from another season for long shows numbered by episode #39
+- 🦺 Plugins: List changes made during TV playback are saved to the profile that is watching #27
+- 🦺 Custom sources: Anime no longer go missing while extensions reload #73
+- 🦺 Torrent Search: Searches no longer break while providers reload #59
+- 🦺 AniList: List updates no longer clash with the list refresh #61
+- 🦺 Plugins: Fixed plugins failing to load when they start a timer while loading #63
+- 🦺 Extensions: Fixed extensions that use the internet failing now and then #65
+- 🦺 Playlists: Playlists and plugins get the right state when an episode finishes #67
+- 🦺 Library: Scans keep each file's details separate #57
+- 🔒 Privacy: Logs and errors no longer include the private links of your streaming addons #80
+- ⬆️ Updated Go dependencies #35
+- 🏗️ Auto-select: Subtitle checks record each track's format, with a report command for the maintainer #33
+- 🏗️ CI: Every pull request is checked with the race detector, plus a weekly deeper run #69
+- 📝 Contributing: Squash-merge policy, checked and plain-language PR titles, sub-issues for partial work #22 #30 #50
+
+## Garceslab Anime v1.0.0
+
+- 🎉 First release of Garceslab Anime, a self-hosted server and web app made to work with LG webOS TVs, based on Seanime v3.10.5
+- ⚡️ Profiles: Local "Who's watching?" profiles without an AniList account, each with its own list, progress, Continue watching, history, settings and player preferences
+- ⚡️ Profiles: Avatars from a free-licensed catalog and an optional PIN per profile
+- ⚡️ Profiles: Import a public or private AniList list, and export or import any profile as JSON
+- ⚡️ Profiles: Favourites, full entry editor, custom lists and stats computed locally
+- ⚡️ Profiles: Settings → Profiles with a 30-day trash and a Recent changes log
+- ⚡️ Streaming: Up to three devices can watch different TorBox episodes at once, each with its own profile
+- ⚡️ Streaming: Settings → Profiles → Now watching shows who is watching and can stop a session
+- ⚡️ Auto-select: Reads the subtitle tracks of cached releases and prefers one with your profile's subtitle language
+- ⚡️ Search: Suggestions as you type from a local title index ("ble" → Bleach)
+- ⚡️ Episodes: CANON / FILLER / RECAP / MIX tags on episode cards, Continue watching and the player
+- 💄 UI: Lilac Garceslab Anime look and logo, Releasing badge on airing anime, favourites in My lists
+- 🦺 webOS: Streams requested without a Range header (as the TV's player does) are served correctly
+- 🦺 Playback: No crash when no desktop media player is installed
+- 🔧 Updater: Never replaced by a Seanime release; Seanime's announcements are off
+- ⬆️ Updated Go dependencies
+- 🏗️ Releases: Own version number, Docker image on GHCR and a release workflow
+
+## Before the fork
+
+Everything below is Seanime's own changelog, up to v3.10.5, the version Garceslab Anime is based on.
+
 ## v3.10.5
 
 - ⚡️ Mobile: Record crash reports and startup failures
