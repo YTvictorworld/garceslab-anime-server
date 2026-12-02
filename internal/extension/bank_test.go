@@ -1,6 +1,7 @@
 package extension
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -69,4 +70,34 @@ func TestBankNotifiesCustomSourceChangesAfterManyChanges(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("custom source change was not delivered after many earlier changes")
 	}
+}
+
+// Verifies who is told about a change (#72): the subscribers there are when Set or Delete
+// returns, and not one that subscribes afterwards. Set used to notify from a goroutine, so a
+// subscriber created right after it (a new custom source manager, a torrent repository) was told
+// about a change it had already seen and reloaded for nothing, emptying its lists or caches
+// while they were in use.
+func TestBankNotifiesOnlyCurrentSubscribers(t *testing.T) {
+	bank := NewUnifiedBank()
+	before := bank.Subscribe("before")
+	t.Cleanup(func() { bank.Unsubscribe("before") })
+
+	for i := range 20 {
+		bank.Set(fmt.Sprintf("ext-%d", i), newBankTestCustomSource(fmt.Sprintf("ext-%d", i)))
+	}
+	// Already signalled when Set returns.
+	require.Len(t, before.customSourcesChangedCh, 20)
+	require.Len(t, before.extensionAddedCh, 20)
+
+	after := bank.Subscribe("after")
+	t.Cleanup(func() { bank.Unsubscribe("after") })
+	// Nothing can arrive later for changes made before it subscribed. (Checked over a short
+	// window: on the old code the pending notifications show up within microseconds.)
+	require.Never(t, func() bool {
+		return len(after.customSourcesChangedCh) > 0 || len(after.extensionAddedCh) > 0
+	}, 100*time.Millisecond, time.Millisecond)
+
+	bank.Delete("ext-0")
+	require.Len(t, after.extensionRemovedCh, 1)
+	require.Len(t, after.customSourcesChangedCh, 1)
 }

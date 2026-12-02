@@ -97,13 +97,9 @@ func (b *UnifiedBank) Set(id string, ext BaseExtension) {
 	b.extensions.Set(id, ext)
 
 	// Notify listeners that an extension has been added
-
-	go func() {
-		b.subscribers.Range(func(id string, sub *BankSubscriber) bool {
-			sub.notify(sub.extensionAddedCh, ext.GetType() == TypeCustomSource)
-			return true
-		})
-	}()
+	b.notifyAll(func(sub *BankSubscriber) {
+		sub.notify(sub.extensionAddedCh, ext.GetType() == TypeCustomSource)
+	})
 }
 
 func (b *UnifiedBank) Get(id string) (BaseExtension, bool) {
@@ -121,12 +117,23 @@ func (b *UnifiedBank) Delete(id string) {
 	b.extensions.Delete(id)
 
 	// Notify listeners that an extension has been removed
-	go func() {
-		b.subscribers.Range(func(id string, sub *BankSubscriber) bool {
-			sub.notify(sub.extensionRemovedCh, ext.GetType() == TypeCustomSource)
-			return true
-		})
-	}()
+	b.notifyAll(func(sub *BankSubscriber) {
+		sub.notify(sub.extensionRemovedCh, ext.GetType() == TypeCustomSource)
+	})
+}
+
+// notifyAll signals the subscribers there are now, before returning.
+//
+// Garceslab Anime: Set and Delete notified from a goroutine, which could run after a newer
+// subscriber had joined. That subscriber already saw the change when it read the bank, but was
+// told about it again and reloaded for nothing (the custom source manager emptied its list, the
+// torrent repository dropped its search caches; #72). notify never blocks, so the goroutine
+// isn't needed.
+func (b *UnifiedBank) notifyAll(f func(sub *BankSubscriber)) {
+	b.subscribers.Range(func(_ string, sub *BankSubscriber) bool {
+		f(sub)
+		return true
+	})
 }
 
 // notify signals a change on ch and, for a custom source, on customSourcesChangedCh.

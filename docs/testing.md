@@ -123,16 +123,26 @@ source manager didn't find an extension that was installed.
   see a whole list, old or new. Pattern: **don't empty a shared lookup and refill it** while
   others read it; build the new one aside and swap it in. (Clearing in place is fine for a cache,
   where a miss only costs a refetch, as in #58; it isn't for a list of what is installed.)
-- **Bank notifications** (`internal/extension/bank.go`): `Unsubscribe` closed a subscriber's
-  channels under a different lock than the one senders hold, so a pending notification could
-  `panic: send on closed channel`; and sends blocked once a buffer of 100 was full, which happened
-  for the custom source manager (it never reads "added"/"removed"), so it stopped hearing about
-  changes. Channels are now closed under the senders' lock, and sends never block (a signal
-  already waiting means listeners will read the bank again anyway).
+- **Bank notifications** (`internal/extension/bank.go`):
+  - `Set` and `Delete` notified from a goroutine, which could run after a newer subscriber had
+    joined: that subscriber was told about a change it had already seen and reloaded for nothing.
+    That is what started the reload in the watch party test, and it also made
+    `TestSearchAnimeAppliesSearchHookBeforeCaching` / `TestSearchAnimeFreshUpdatesCache` fail
+    now and then (the torrent repository dropped its search cache between two searches, so the
+    provider was asked twice). Subscribers are now notified before `Set`/`Delete` return, so only
+    the subscribers present at the change hear about it. **Pattern:** a test that builds a bank and
+    then a listener must not get notifications for changes made before the listener existed.
+  - `Unsubscribe` closed a subscriber's channels under a different lock than the one senders
+    hold, so a pending notification could `panic: send on closed channel`.
+  - Sends blocked once a buffer of 100 was full, which happened for the custom source manager
+    (it never reads "added"/"removed"), so it stopped hearing about changes.
+  Channels are now closed under the senders' lock, and sends never block (a signal already
+  waiting means listeners will read the bank again anyway).
 - **Tests:** `TestManagerLookupsDuringReloadNeverMiss` (customsource) and
-  `TestBankUnsubscribeWithFullBuffersDoesNotPanic`, `TestBankNotifiesCustomSourceChangesAfterManyChanges`
-  (extension) fail on the old code every time; `go test -race -count=500 -run
-  TestWatchPartyCustomSourceTranslation ./internal/nakama/` passes.
+  `TestBankNotifiesOnlyCurrentSubscribers`, `TestBankUnsubscribeWithFullBuffersDoesNotPanic`,
+  `TestBankNotifiesCustomSourceChangesAfterManyChanges` (extension) fail on the old code every
+  time; `go test -race -count=500 -run TestWatchPartyCustomSourceTranslation ./internal/nakama/`
+  and `go test -cpu=1,2,4 -count=300 ./internal/torrents/torrent/` pass.
 
 ## Race detector in CI
 
