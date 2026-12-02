@@ -503,3 +503,14 @@ AniList account, several playbacks at the same time) will be listed here as they
   chosen index), and its error log names the release instead of the provider's link. See
   `docs/debrid-stream-start.md`; tests in `client/pending_files_test.go`,
   `torbox/pending_files_test.go`, `autoselect/language_hints_test.go`.
+
+## 2026-12 (provider links out of the logs, #79)
+
+- **Logs name the release, not the provider's link** (`internal/debrid/client/finder.go`,
+  `internal/torrentstream/finder.go`, `internal/torrents/autoselect/file_selection.go`): the
+  "Analyzing torrent from <link>" debug line, the "Error scraping magnet link" and "Error adding
+  torrent" lines, and the "could not get magnet link from <link>" error (also shown to the user)
+  printed the release's provider link. For a streaming addon that is its playback URL, which can
+  carry the user's private addon configuration. They now print the release's name. See
+  `docs/debrid-stream-start.md`; tests in `client/provider_link_logs_test.go`,
+  `torrentstream/provider_link_logs_test.go`, `autoselect/provider_link_logs_test.go`.

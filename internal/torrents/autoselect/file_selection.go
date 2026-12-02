@@ -111,18 +111,19 @@ func (s *AutoSelect) selectFileFromTorrentClient(
 	s.logger.Trace().Msgf("autoselect: Getting torrent magnet")
 	magnet, err := providerExt.GetProvider().GetTorrentMagnetLink(t)
 	if err != nil {
-		s.logger.Warn().Err(err).Msgf("autoselect: Error scraping magnet link for %s", t.Link)
+		// Garceslab Anime: name the release, not the provider's link (it can hold private config, #79).
+		s.logger.Warn().Err(err).Msgf("autoselect: Error scraping magnet link for %q", t.Name)
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	s.logger.Debug().Msgf("autoselect: Adding torrent %s from magnet", t.Link)
+	s.logger.Debug().Msgf("autoselect: Adding torrent %q from magnet", t.Name)
 
 	addedTorrent, err := client.AddTorrent(ctx, magnet)
 	if err != nil {
-		s.logger.Warn().Err(err).Msgf("autoselect: Error adding torrent %s", t.Link)
+		s.logger.Warn().Err(err).Msgf("autoselect: Error adding torrent %q", t.Name)
 		return nil, err
 	}
 

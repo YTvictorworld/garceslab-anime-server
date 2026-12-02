@@ -96,18 +96,19 @@ func (r *Repository) findBestTorrent(ctx context.Context, media *anilist.Complet
 // findBestTorrentFromManualSelection is like findBestTorrent but no need to search for the best torrent first
 func (r *Repository) findBestTorrentFromManualSelection(ctx context.Context, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, aniDbEpisode string, chosenFileIndex *int) (*playbackTorrent, error) {
 
-	r.logger.Debug().Msgf("torrentstream: Analyzing torrent from %s for %s", t.Link, media.GetTitleSafe())
+	// Garceslab Anime: name the release, not the provider's link (it can hold private config, #79).
+	r.logger.Debug().Msgf("torrentstream: Analyzing torrent %q for %s", t.Name, media.GetTitleSafe())
 
 	// First, add the torrent
 	magnet, err := r.torrentRepository.ResolveMagnetLink(t)
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("torrentstream: Error scraping magnet link for %s", t.Link)
-		return nil, fmt.Errorf("could not get magnet link from %s", t.Link)
+		r.logger.Error().Err(err).Msgf("torrentstream: Error scraping magnet link for %q", t.Name)
+		return nil, fmt.Errorf("could not get magnet link of %q", t.Name)
 	}
 	t.MagnetLink = magnet
 	selectedTorrent, err := r.client.AddTorrent(ctx, magnet)
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("torrentstream: Error adding torrent %s", t.Link)
+		r.logger.Error().Err(err).Msgf("torrentstream: Error adding torrent %q", t.Name)
 		return nil, err
 	}
 

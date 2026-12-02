@@ -140,7 +140,8 @@ func analysisPath(res *autoselect.Result) string {
 // findBestTorrentFromManualSelection is like findBestTorrent but for a pre-selected torrent
 func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, chosenFileIndex *int) (ret *playbackTorrent, err error) {
 
-	r.logger.Debug().Msgf("debridstream: Analyzing torrent from %s for %s", t.Link, media.GetTitleSafe())
+	// Garceslab Anime: name the release, not the provider's link (it can hold private config, #79).
+	r.logger.Debug().Msgf("debridstream: Analyzing torrent %q for %s", t.Name, media.GetTitleSafe())
 
 	// Check if the torrent is cached
 	if t.InfoHash != "" {
@@ -154,8 +155,8 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 	// Get the magnet link
 	magnet, err := r.torrentRepository.ResolveMagnetLink(t)
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("debridstream: Error scraping magnet link for %s", t.Link)
-		return nil, fmt.Errorf("could not get magnet link from %s", t.Link)
+		r.logger.Error().Err(err).Msgf("debridstream: Error scraping magnet link for %q", t.Name)
+		return nil, fmt.Errorf("could not get magnet link of %q", t.Name)
 	}
 
 	// Set the magnet link
