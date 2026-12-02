@@ -18,7 +18,8 @@ pick a release without subtitles in your language. Garceslab Anime checks.
    preferred language, up to 2 more are checked ([Limits](#limits)).
 3. Among candidates with the **same resolution**, it prefers the highest-ranked one that has a
    preferred dub language, else a usable subtitle track (see below) in a preferred subtitle
-   language. A candidate whose header couldn't be read counts by its name's hint. Otherwise
+   language. A candidate whose header couldn't be read counts by its name's hint, else by its
+   source ([When a file can't be read in time](#when-a-file-cant-be-read-in-time)). Otherwise
    the name-based choice stays.
 4. An **uncached** release (not ready on TorBox, so it can't be probed) counts by its name.
    When it has a better language than every cached candidate, the profile's setting decides
@@ -72,6 +73,20 @@ uncached releases that count by name:
 INF autoselect > Track check summary: [A] …: eng subs; [B] …: timed out; [kotopi] …: spa subs by name, not cached checked=3 timedOut=1 uncachedWithLanguage=1 ms=7210
 ```
 
+A release whose tracks couldn't be read says **why**: which step it was in and for how long
+(`timed out after 8.0s getting a link from TorBox`, `cut off by the time budget after 2.4s
+reading the file header`, `failed after 0.4s finding the episode file`), then what its name or
+source promises (see [When a file can't be read in time](#when-a-file-cant-be-read-in-time)):
+
+```
+INF autoselect > Track check summary: [DKB] …: timed out after 8.0s getting a link from TorBox; Show.S01E09.1080p.CR.WEB-DL…-VARYG.mkv: timed out after 8.0s getting a link from TorBox, spa subs likely (CR release) checked=2 timedOut=2 cutOff=0 uncachedWithLanguage=0 ms=9010
+INF autoselect > Picked Show.S01E09.1080p.CR.WEB-DL…-VARYG.mkv (spa subs likely (CR release)) over [DKB] … (unknown: timed out after 8.0s getting a link from TorBox); no checked candidate has spa subs (2 checked)
+```
+
+`timedOut` counts candidates stopped by their own 8 s limit, `cutOff` those stopped by the
+time budget. Each probe line (`trackprobe > Subtitle tracks`) also has its duration (`ms`), and
+the DEBUG line `Could not read the tracks of a candidate` has the step (`step`) and `ms`.
+
 In parentheses after a release: its subtitle languages, a language whose tracks all don't
 count marked with why (`pgs`, `vobsub`, `forced`, `signs`); `no subs`, `not mkv` or
 `unknown` (the probe failed).
@@ -119,6 +134,25 @@ How a hint is used:
   header couldn't be read (timeout, error, not MKV) counts by its hint; at the same language
   a confirmed release beats one only promised by its name.
 - **Uncached releases** count by their hint only.
+
+## When a file can't be read in time
+
+A cached candidate that was checked but whose header couldn't be read (its own limit, the
+time budget, an error) counts, in this order, by:
+
+1. a language in its **name** ([Language hints](#language-hints-in-release-names)), as before;
+2. its **source**: a `CR`/`Crunchyroll`, `DSNP` or `NF`/`Netflix` **WEB** release (`WEB-DL`,
+   `WEBRip`) counts as "Spanish, English, Portuguese, French and German subtitles likely"
+   (`spa subs likely (CR release)`). In the production probe cache (December 2026) every CR
+   (16) and DSNP (4) WEB file had Spanish and English text tracks. Sources that vary or lacked
+   Spanish there get no guess: AMZN (*Nia Liston*: no Spanish), BILI/Bilibili (English,
+   Indonesian, Thai, Chinese), ADN, HIDIVE (English only);
+3. a **multi-subtitle name** (`MultiSub`, `Multi-Subs`, `MSubs`; not `Multi-Audio`): only a
+   tie-break between candidates that are both unknown, as it doesn't say which languages.
+
+At the same language, real tracks beat a name hint, which beats a source guess. A guess is
+never used for a release whose tracks were read (they always win), for one that wasn't
+checked, nor for an uncached one (those count by their name only).
 
 ## Releases that aren't ready yet
 
@@ -236,16 +270,26 @@ entries are counted too (a file in a torrent never changes).
 
 ## Limits
 
-- At most 2 MiB per file. Each candidate (its file, link and header) has **3.5 s**, so one slow
-  file host can't spend the whole budget (in production, one ToonsHub host used the last 4 s of
-  the 10 s, and the search stopped after 3 of 4 candidates).
+- At most 2 MiB per file. Each candidate (its file, link and header) has **8 s**.
+- **Side by side when slow** (#70): checking a TorBox candidate that isn't in the account yet
+  is a chain of API calls (list the account, add the torrent with `add_only_if_cached`, wait
+  until it's ready, ask for a link, 2–3 Range requests), which took 3–5 s in production
+  (adding a torrent 0.6–5.1 s, a link 0.4–2.8 s). Checked one after another with 3.5 s each,
+  about half were cut off just before the end and the 10 s budget fitted fewer than 3, so in
+  the worst case nothing was learnt. Now, when a candidate has run for **1 s** without an
+  answer, the next one starts next to it, up to **3 at once**; the next one also starts as
+  soon as the running ones are done. Fast candidates (cache hits, quick hosts) still run one
+  after another, so nothing more is asked of TorBox than before when the answer comes quickly.
+  When a candidate has the first preferred language and every candidate ranked above it is
+  done, the others are stopped (`not needed (stopped)` in the summary) and their probe torrents
+  removed.
 - **10 s** for the first 4 candidates: no candidate starts after it, and none runs past it.
 - **Extension:** while no candidate has the **first** preferred language (Spanish) and the 10 s
   aren't spent, up to 2 more candidates (6 in all) are checked, and nothing runs past 15 s.
   When Spanish is found, probing stops; when the first 4 already took 10 s, there's no
   extension. One INFO line says when it starts.
-- Link requests at least 500 ms apart; a 429 from the debrid service or the file host stops
-  probing.
+- Link requests at least 500 ms apart, also for candidates that run side by side; a 429 from
+  the debrid service or the file host stops probing (and the candidates still running).
 - Results are cached per (provider, info hash, file path) in `<data dir>/track-probe` for 180
   days, one JSON file per file, named by a hash of the key.
 
@@ -344,7 +388,8 @@ Each rejected file logs one INFO line:
 `stats.go` report, run from `main.go`), `internal/torrents/autoselect/track_select.go`
 (the choice), `internal/torrents/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/debrid/torbox/cached_link.go` (links to cached files),
 `internal/debrid/client/track_probe.go` (wiring), `internal/torrents/autoselect/language_hints.go`
-(name hints, ranking), `internal/debrid/client/language_wait.go` (wait limit and fallback).
+(name hints, ranking), `internal/torrents/autoselect/source_guess.go` (source guess),
+`internal/debrid/client/language_wait.go` (wait limit and fallback).
 Tests:
 
 ```sh
@@ -356,6 +401,11 @@ uncached kotopi against a cached VARYG under both settings, a probe overriding a
 per-candidate limit with one slow host, the extension, a lower resolution never winning, and
 the production Nia Liston ep 9 candidate list; `client/language_wait_test.go` covers the
 wait's stall, limit, success and the fallback's status texts with a fake provider.
+
+`track_parallel_test.go` covers the checks side by side (#70): the production *Nia Liston*
+ep 9 case with three slow links (fails when they run one after another), fast candidates
+staying one at a time, the limit of 3 at once, stopping the others once Spanish is found, the
+time budget's cut-offs in the log, and the source guess and multi-subtitle tie-break.
 
 `debrid_file_fallback_test.go` covers the episode-file rules with synthetic file names (the
 production Bleach case, extras, season packs with and without metadata, ambiguous and
