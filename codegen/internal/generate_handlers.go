@@ -45,11 +45,41 @@ type (
 	}
 )
 
-func GenerateHandlers(dir string, outDir string) {
+// GenerateHandlers reads the route handlers of every folder in dirs (see HandlerDirs) and writes
+// handlers.json to outDir.
+func GenerateHandlers(dirs []string, outDir string) {
 
 	handlers := make([]*RouteHandler, 0)
 
-	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
+	// The web groups endpoints by file name (API_ENDPOINTS.<FILE NAME>), so two files with routes
+	// and the same name in different folders would be merged into one group without notice.
+	routeFileDirs := make(map[string]string)
+
+	for _, dir := range dirs {
+		if err := generateHandlersFromDir(dir, &handlers, routeFileDirs); err != nil {
+			panic(err)
+		}
+	}
+
+	// Write structs to file
+	_ = os.MkdirAll(outDir, os.ModePerm)
+	file, err := os.Create(outDir + "/handlers.json")
+	if err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(handlers); err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
+}
+
+func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFileDirs map[string]string) error {
+	return filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -64,6 +94,17 @@ func GenerateHandlers(dir string, outDir string) {
 		file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
 		if err != nil {
 			return err
+		}
+
+		// Resolves the names of imported internal/modules packages (type_prefixes.go). Outside
+		// internal/modules, unqualified types keep the "handlers" package, as before.
+		scope, err := newFileScope(path, file)
+		if err != nil {
+			return err
+		}
+		ownPackage := "handlers"
+		if strings.HasPrefix(scope.key, "modules/") {
+			ownPackage = scope.key
 		}
 
 		for _, decl := range file.Decls {
@@ -134,7 +175,7 @@ func GenerateHandlers(dir string, outDir string) {
 				}
 
 				if strings.HasPrefix(cmt, "@returns") {
-					returns = strings.TrimSpace(strings.TrimPrefix(cmt, "@returns"))
+					returns = scope.qualifyTypeString(strings.TrimSpace(strings.TrimPrefix(cmt, "@returns")))
 				}
 			}
 
@@ -212,15 +253,15 @@ func GenerateHandlers(dir string, outDir string) {
 
 						goType := fieldTypeString(fieldType)
 						goTypeUnformatted := fieldTypeUnformattedString(fieldType)
-						packageName := "handlers"
+						packageName := ownPackage
 						if strings.Contains(goTypeUnformatted, ".") {
 							parts := strings.Split(goTypeUnformatted, ".")
-							packageName = parts[0]
+							packageName = scope.resolve(parts[0])
 						}
 
 						tsType := fieldTypeToTypescriptType(fieldType, packageName)
 
-						usedStructType := goTypeUnformatted
+						usedStructType := scope.qualifyTypeString(goTypeUnformatted)
 						switch goTypeUnformatted {
 						case "string", "int", "int64", "float64", "float32", "bool", "nil", "uint", "uint64", "uint32", "uint16", "uint8", "byte", "rune", "[]byte", "interface{}", "error":
 							usedStructType = ""
@@ -278,31 +319,19 @@ func GenerateHandlers(dir string, outDir string) {
 				},
 			}
 
-			handlers = append(handlers, routeHandler)
+			*handlersOut = append(*handlersOut, routeHandler)
+
+			if len(methods) > 0 {
+				fileDir := filepath.Dir(filep)
+				if other, ok := routeFileDirs[filename]; ok && other != fileDir {
+					return fmt.Errorf("codegen: route handler files %s/%s and %s/%s have the same name; the web groups endpoints by file name, so rename one (see docs/codegen.md)",
+						other, filename, fileDir, filename)
+				}
+				routeFileDirs[filename] = fileDir
+			}
 
 		}
 
 		return nil
 	})
-	if err != nil {
-		panic(err)
-	}
-
-	// Write structs to file
-	_ = os.MkdirAll(outDir, os.ModePerm)
-	file, err := os.Create(outDir + "/handlers.json")
-	if err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	encoder.SetIndent("", "  ")
-	if err := encoder.Encode(handlers); err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-
-	return
 }

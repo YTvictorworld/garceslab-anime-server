@@ -36,6 +36,11 @@ jobs:
         run: |
           bash scripts/modifications-index_test.sh
           bash scripts/modifications-index.sh --check
+      # Stable codegen: the committed API types of the web and the TV (and codegen's JSON files)
+      # must be exactly what codegen produces from the Go code. Go only, a few seconds; see
+      # docs/codegen.md.
+      - name: Stable codegen (codegen-check.sh)
+        run: bash scripts/codegen-check.sh
       - name: go vet
         # Seanime v3.10.5 already fails three vet checks (assign, copylocks, defers) in
         # code that hasn't been changed here (to fix later). Everything else is checked.

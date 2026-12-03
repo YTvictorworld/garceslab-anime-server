@@ -1,0 +1,280 @@
+package codegen
+
+import (
+	"bufio"
+	"fmt"
+	"go/ast"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// How codegen names the TypeScript types (see docs/codegen.md)
+//
+// Every exported Go type becomes a TypeScript type named <prefix><TypeName>, e.g.
+// anilist.BaseAnime -> AL_BaseAnime. The web interface and the TV app use these names, so they
+// must not change when Go code moves to another folder.
+//
+// The prefix is chosen from the package's import path:
+//
+//   - Packages under seanime/internal/modules/<module>/... (the new layout) take the prefix of
+//     the longest matching row of moduleTypePrefixes below. Package names there repeat in every
+//     module (domain, contracts, webapi...), so the package name can't be used. A module without
+//     a row is an error, never a silent "" prefix.
+//   - Every other package keeps the old rule: the prefix comes from its package name in
+//     typePrefixesByPackage (generate_structs.go), "" when it isn't listed. This table is frozen:
+//     it only shrinks as packages move into internal/modules.
+
+// goModulePath is the module name in go.mod.
+const goModulePath = "seanime"
+
+// modulesImportPath is the folder of the new modules (internal/modules/<module>).
+const modulesImportPath = goModulePath + "/internal/modules"
+
+// typePrefixRule maps an import path prefix to a TypeScript type prefix.
+type typePrefixRule struct {
+	// ImportPath matches this package and every package below it.
+	ImportPath string
+	// TSPrefix is put before every type name of the matching packages. When a module takes over a
+	// package that already has a prefix, use that same prefix so the generated names don't change.
+	TSPrefix string
+}
+
+// moduleTypePrefixes has one row per module in internal/modules. To add a module, add a row
+// with its import path and a prefix no other row uses (TestModuleTypePrefixesAreUnique checks
+// it). A longer row can give one sub-package its own prefix, e.g. a package moved from elsewhere
+// that must keep its old names.
+var moduleTypePrefixes = []typePrefixRule{
+	// Rows are ready for the first migrations, with the prefixes these packages have today.
+	{ImportPath: modulesImportPath + "/episodetags", TSPrefix: "EpisodeTags_"},
+	{ImportPath: modulesImportPath + "/titleindex", TSPrefix: "TitleIndex_"},
+	{ImportPath: modulesImportPath + "/tvupdates", TSPrefix: "TVUpdates_"},
+}
+
+// isModuleImportPath reports whether the package is inside internal/modules/<module>.
+func isModuleImportPath(importPath string) bool {
+	return strings.HasPrefix(importPath, modulesImportPath+"/")
+}
+
+// tsPrefixForPackage returns the TypeScript prefix of the types of the package at importPath,
+// whose package clause is pkgName.
+func tsPrefixForPackage(importPath string, pkgName string) (string, error) {
+	if !isModuleImportPath(importPath) {
+		return typePrefixesByPackage[pkgName], nil
+	}
+	if strings.Contains(importPath, ".") {
+		// Type references are written "package.Type"; a dot in the path would split them wrong.
+		return "", fmt.Errorf("codegen: package %q: folders under internal/modules can't contain a dot", importPath)
+	}
+	best := -1
+	for i, rule := range moduleTypePrefixes {
+		if importPath != rule.ImportPath && !strings.HasPrefix(importPath, rule.ImportPath+"/") {
+			continue
+		}
+		if best == -1 || len(rule.ImportPath) > len(moduleTypePrefixes[best].ImportPath) {
+			best = i
+		}
+	}
+	if best == -1 {
+		module := strings.SplitN(strings.TrimPrefix(importPath, modulesImportPath+"/"), "/", 2)[0]
+		return "", fmt.Errorf("codegen: no TypeScript type prefix for package %q: add a row for %q to moduleTypePrefixes in codegen/internal/type_prefixes.go (see docs/codegen.md)",
+			importPath, modulesImportPath+"/"+module)
+	}
+	return moduleTypePrefixes[best].TSPrefix, nil
+}
+
+// packageKey is how codegen names a package in its JSON files ("package" and "pkg.Type"
+// references). It must be unique per package: outside internal/modules it is the package name,
+// as before; inside it is the path below internal/ (e.g. "modules/episodetags/domain"), which
+// can't clash with a package name because it has a slash.
+func packageKey(importPath string, pkgName string) string {
+	if isModuleImportPath(importPath) {
+		return strings.TrimPrefix(importPath, goModulePath+"/internal/")
+	}
+	return pkgName
+}
+
+// getTypePrefix returns the TypeScript prefix for a package key (see packageKey).
+func getTypePrefix(key string) string {
+	if strings.HasPrefix(key, "modules/") {
+		prefix, err := tsPrefixForPackage(goModulePath+"/internal/"+key, path.Base(key))
+		if err != nil {
+			// Keys of module packages are only made by newFileScope, which checks the path first.
+			panic(err)
+		}
+		return prefix
+	}
+	return typePrefixesByPackage[key]
+}
+
+// fileScope resolves the package names written in one Go file to package keys.
+type fileScope struct {
+	// key is the package key of the file's own package.
+	key string
+	// moduleImports maps the name a file uses for an imported internal/modules package to its
+	// key. Other imports aren't listed: they keep resolving by their name, as before.
+	moduleImports map[string]string
+}
+
+// legacyScope is the scope used where no file is known: the package name is the key.
+func legacyScope(pkgName string) *fileScope {
+	return &fileScope{key: pkgName}
+}
+
+// newFileScope builds the scope of a parsed Go file at filePath. It fails when the file's
+// package or one of its imports is in a module without a prefix row.
+func newFileScope(filePath string, file *ast.File) (*fileScope, error) {
+	importPath, err := importPathOfDir(filepath.Dir(filePath))
+	if err != nil {
+		return nil, err
+	}
+	pkgName := file.Name.Name
+	if _, err := tsPrefixForPackage(importPath, pkgName); err != nil {
+		return nil, fmt.Errorf("%s: %w", filePath, err)
+	}
+	scope := &fileScope{key: packageKey(importPath, pkgName)}
+	for _, imp := range file.Imports {
+		impPath, err := strconv.Unquote(imp.Path.Value)
+		if err != nil || !isModuleImportPath(impPath) {
+			continue
+		}
+		name := path.Base(impPath) // the layout's package names match their folder names
+		if imp.Name != nil {
+			name = imp.Name.Name
+		}
+		if name == "_" || name == "." {
+			continue
+		}
+		if _, err := tsPrefixForPackage(impPath, path.Base(impPath)); err != nil {
+			return nil, fmt.Errorf("%s: %w", filePath, err)
+		}
+		if scope.moduleImports == nil {
+			scope.moduleImports = make(map[string]string)
+		}
+		scope.moduleImports[name] = packageKey(impPath, path.Base(impPath))
+	}
+	return scope, nil
+}
+
+// resolve turns the package name written before a dot ("contracts" in contracts.Job) into a
+// package key. Names that aren't internal/modules imports are returned as they are.
+func (s *fileScope) resolve(name string) string {
+	if key, ok := s.moduleImports[name]; ok {
+		return key
+	}
+	return name
+}
+
+// usedStructType returns the "pkgKey.Type" a type expression refers to, and the package key.
+// e.g. []*models.User -> "models.User", "models"; User in package anime -> "anime.User", "anime".
+func (s *fileScope) usedStructType(expr ast.Expr) (string, string) {
+	usedStructType := fieldTypeToUsedStructType(expr)
+
+	switch usedStructType {
+	case "string", "bool", "byte", "uint", "uint8", "uint16", "uint32", "uint64", "int", "int8", "int16", "int32", "int64", "float", "float32", "float64":
+		return "", ""
+	case "__STRUCT__":
+		return "", ""
+	}
+
+	if usedStructType != "" && !strings.Contains(usedStructType, ".") {
+		usedStructType = s.key + "." + usedStructType
+	} else if i := strings.Index(usedStructType, "."); i >= 0 {
+		// Nested types keep a "[]" or "map[K]" before the package name ([][]domain.Job ->
+		// "[]domain.Job"). For packages outside internal/modules that stays as before; for a
+		// module it is dropped, so the type gets its module's prefix and can be looked up.
+		qualifier := usedStructType[:i]
+		name := qualifier[strings.LastIndexAny(qualifier, "[]*")+1:]
+		if key, ok := s.moduleImports[name]; ok {
+			return key + usedStructType[i:], key
+		}
+	}
+
+	// Package keys have no dots (tsPrefixForPackage refuses them), so this is the whole key.
+	pkgName := strings.Split(usedStructType, ".")[0]
+
+	return usedStructType, pkgName
+}
+
+var qualifiedNameRe = regexp.MustCompile(`(^|[^A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)\.`)
+
+// qualifyTypeString rewrites the package names of a written Go type ("[]contracts.Job", from an
+// @returns comment) into package keys. Without internal/modules imports it changes nothing.
+func (s *fileScope) qualifyTypeString(goType string) string {
+	if len(s.moduleImports) == 0 {
+		return goType
+	}
+	return qualifiedNameRe.ReplaceAllStringFunc(goType, func(m string) string {
+		sub := qualifiedNameRe.FindStringSubmatch(m)
+		return sub[1] + s.resolve(sub[2]) + "."
+	})
+}
+
+// importPathCache maps an absolute directory to its Go import path.
+var importPathCache = map[string]string{}
+
+// importPathOfDir returns the Go import path of the package in dir, from the nearest go.mod.
+func importPathOfDir(dir string) (string, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	if p, ok := importPathCache[abs]; ok {
+		return p, nil
+	}
+	for root := abs; ; {
+		modulePath, err := readModulePath(filepath.Join(root, "go.mod"))
+		if err == nil {
+			rel, err := filepath.Rel(root, abs)
+			if err != nil {
+				return "", err
+			}
+			p := path.Join(modulePath, filepath.ToSlash(rel))
+			importPathCache[abs] = p
+			return p, nil
+		}
+		if !os.IsNotExist(err) {
+			return "", err
+		}
+		parent := filepath.Dir(root)
+		if parent == root {
+			return "", fmt.Errorf("codegen: no go.mod above %s", abs)
+		}
+		root = parent
+	}
+}
+
+func readModulePath(goModPath string) (string, error) {
+	f, err := os.Open(goModPath)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if rest, ok := strings.CutPrefix(line, "module "); ok {
+			return strings.Trim(strings.TrimSpace(rest), `"`), nil
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return "", err
+	}
+	return "", fmt.Errorf("codegen: no module line in %s", goModPath)
+}
+
+// HandlerDirs returns the folders with route handlers: internalDir/handlers and every
+// internalDir/modules/<module>/webapi, in a stable order. A missing internal/modules is fine.
+func HandlerDirs(internalDir string) []string {
+	dirs := []string{filepath.Join(internalDir, "handlers")}
+	webapis, _ := filepath.Glob(filepath.Join(internalDir, "modules", "*", "webapi"))
+	for _, dir := range webapis { // Glob returns them sorted
+		if info, err := os.Stat(dir); err == nil && info.IsDir() {
+			dirs = append(dirs, dir)
+		}
+	}
+	return dirs
+}

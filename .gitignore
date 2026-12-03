@@ -85,6 +85,7 @@ internal/extension_repo/goja_plugin_test
 *.sh
 !branding/export.sh
 !scripts/check.sh
+!scripts/codegen-check.sh
 !scripts/modifications-index.sh
 !scripts/modifications-index_test.sh
 !.github/scripts/*.sh

@@ -8,3 +8,5 @@ Run after adding/removing/updating:
 Code is generated in the `./codegen` directory and in `../seanime-web/src/api/generated`.
 
 Make sure the web codebase is up-to-date after running this script.
+
+How type names are chosen, adding a module and the CI check: [docs/codegen.md](../docs/codegen.md).

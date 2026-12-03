@@ -29,7 +29,8 @@ func main() {
 	flag.Parse()
 
 	if !skipHandlers {
-		codegen.GenerateHandlers("../internal/handlers", "./generated")
+		// internal/handlers and every internal/modules/<module>/webapi (see docs/codegen.md)
+		codegen.GenerateHandlers(codegen.HandlerDirs("../internal"), "./generated")
 	}
 
 	if !skipStructs {

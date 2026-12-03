@@ -30283,6 +30283,15 @@
         "comments": []
       },
       {
+        "name": "relayedMedia",
+        "jsonName": "relayedMedia",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "lanePlatformRef",
         "jsonName": "lanePlatformRef",
         "goType": "",
@@ -30402,26 +30411,13 @@
         "comments": []
       },
       {
-        "name": "customSources",
-        "jsonName": "customSources",
+        "name": "sources",
+        "jsonName": "sources",
         "goType": "",
         "typescriptType": "any",
-        "required": false,
+        "required": true,
         "public": false,
-        "comments": [
-          " key is extension identifier"
-        ]
-      },
-      {
-        "name": "customSourcesById",
-        "jsonName": "customSourcesById",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": [
-          " key is extension ID"
-        ]
+        "comments": []
       },
       {
         "name": "closedCh",
@@ -35346,6 +35342,15 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "findBest",
+        "jsonName": "findBest",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -36922,6 +36927,28 @@
         "typescriptType": "Logger",
         "usedTypescriptType": "Logger",
         "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileListsOnce",
+        "jsonName": "fileListsOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileListsCache",
+        "jsonName": "fileListsCache",
+        "goType": "fileListCache",
+        "typescriptType": "fileListCache",
+        "usedTypescriptType": "fileListCache",
+        "usedStructName": "torbox.fileListCache",
         "required": false,
         "public": false,
         "comments": []
@@ -43389,6 +43416,33 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Indexer",
+        "jsonName": "indexer",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "network",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DurationMs",
+        "jsonName": "durationMs",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -46247,6 +46301,37 @@
         "goType": "string",
         "typescriptType": "string",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "respMu",
+        "jsonName": "respMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closeOnce",
+        "jsonName": "closeOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
         "public": false,
         "comments": []
       }
@@ -49407,6 +49492,23 @@
   {
     "filepath": "../internal/library/anime/autoselect_types.go",
     "filename": "autoselect_types.go",
+    "name": "AutoSelectUncachedLanguage",
+    "formattedName": "Anime_AutoSelectUncachedLanguage",
+    "package": "anime",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"instant\"",
+        "\"wait\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/library/anime/autoselect_types.go",
+    "filename": "autoselect_types.go",
     "name": "AutoSelectProfile",
     "formattedName": "Anime_AutoSelectProfile",
     "package": "anime",
@@ -49597,6 +49699,17 @@
         "jsonName": "maxSize",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UncachedLanguage",
+        "jsonName": "uncachedLanguage",
+        "goType": "AutoSelectUncachedLanguage",
+        "typescriptType": "Anime_AutoSelectUncachedLanguage",
+        "usedTypescriptType": "Anime_AutoSelectUncachedLanguage",
+        "usedStructName": "anime.AutoSelectUncachedLanguage",
         "required": false,
         "public": true,
         "comments": []
@@ -58688,6 +58801,17 @@
     "formattedName": "Summary_ScanSummaryLogger",
     "package": "summary",
     "fields": [
+      {
+        "name": "logsMu",
+        "jsonName": "logsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
       {
         "name": "Logs",
         "jsonName": "Logs",
@@ -79981,14 +80105,13 @@
       {
         "name": "lastCollectionUpdate",
         "jsonName": "lastCollectionUpdate",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
+        "goType": "atomic.Int64",
+        "typescriptType": "Int64",
+        "usedTypescriptType": "Int64",
+        "usedStructName": "atomic.Int64",
         "required": false,
         "public": false,
-        "comments": [
-          " When collections were last fetched"
-        ]
+        "comments": []
       },
       {
         "name": "logoutFunc",
@@ -90081,6 +90204,107 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/profiles/attribution.go",
+    "filename": "attribution.go",
+    "name": "PlaybackClaim",
+    "formattedName": "PlaybackClaim",
+    "package": "profiles",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "MediaID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "Source",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackClaim is one playback in progress."
+    ]
+  },
+  {
+    "filepath": "../internal/profiles/attribution.go",
+    "filename": "attribution.go",
+    "name": "AttributionReason",
+    "formattedName": "AttributionReason",
+    "package": "profiles",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"playback\"",
+        "\"no-playback\"",
+        "\"ambiguous\"",
+        "\"guest-playback\""
+      ]
+    },
+    "comments": [
+      " AttributionReason says how a call was attributed, or why it was not."
+    ]
+  },
+  {
+    "filepath": "../internal/profiles/attribution.go",
+    "filename": "attribution.go",
+    "name": "Attribution",
+    "formattedName": "Attribution",
+    "package": "profiles",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "AttributionReason",
+        "typescriptType": "AttributionReason",
+        "usedTypescriptType": "AttributionReason",
+        "usedStructName": "profiles.AttributionReason",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Candidates",
+        "jsonName": "Candidates",
+        "goType": "[]int64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Attribution is the result of AttributePlayback."
+    ]
   },
   {
     "filepath": "../internal/profiles/avatars/avatars.go",
@@ -102636,6 +102860,46 @@
         "comments": [
           " The original torrent object"
         ]
+      },
+      {
+        "name": "Timings",
+        "jsonName": "Timings",
+        "goType": "StepTimings",
+        "typescriptType": "StepTimings",
+        "usedTypescriptType": "StepTimings",
+        "usedStructName": "autoselect.StepTimings",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Fallback",
+        "jsonName": "Fallback",
+        "goType": "Result",
+        "typescriptType": "Result",
+        "usedTypescriptType": "Result",
+        "usedStructName": "autoselect.Result",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WaitLanguage",
+        "jsonName": "WaitLanguage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileListPending",
+        "jsonName": "FileListPending",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -102895,6 +103159,83 @@
     ]
   },
   {
+    "filepath": "../internal/torrents/autoselect/timings.go",
+    "filename": "timings.go",
+    "name": "StepTimings",
+    "formattedName": "StepTimings",
+    "package": "autoselect",
+    "fields": [
+      {
+        "name": "Search",
+        "jsonName": "Search",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": [
+          " provider search"
+        ]
+      },
+      {
+        "name": "Rank",
+        "jsonName": "Rank",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": [
+          " filter and sort, including the debrid cache check"
+        ]
+      },
+      {
+        "name": "FileList",
+        "jsonName": "FileList",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": [
+          " debrid file lists of the candidates (GetTorrentInfo)"
+        ]
+      },
+      {
+        "name": "Analyze",
+        "jsonName": "Analyze",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": [
+          " matching the episode file in those lists"
+        ]
+      },
+      {
+        "name": "Probe",
+        "jsonName": "Probe",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": [
+          " subtitle-aware step (track probe), 0 when off"
+        ]
+      }
+    ],
+    "comments": [
+      " StepTimings are the durations of an auto-select's steps."
+    ]
+  },
+  {
     "filepath": "../internal/torrents/autoselect/track_select.go",
     "filename": "track_select.go",
     "name": "TrackPreference",
@@ -103029,6 +103370,55 @@
         "comments": []
       },
       {
+        "name": "Stagger",
+        "jsonName": "Stagger",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Parallel",
+        "jsonName": "Parallel",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtraCandidates",
+        "jsonName": "ExtraCandidates",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtraBudget",
+        "jsonName": "ExtraBudget",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WaitForLanguage",
+        "jsonName": "WaitForLanguage",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Probe",
         "jsonName": "Probe",
         "goType": "",
@@ -103052,6 +103442,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "identity",
+        "jsonName": "identity",
+        "goType": "identityCheck",
+        "typescriptType": "identityCheck",
+        "usedTypescriptType": "identityCheck",
+        "usedStructName": "autoselect.identityCheck",
+        "required": false,
         "public": false,
         "comments": []
       }
@@ -103596,6 +103997,27 @@
     ]
   },
   {
+    "filepath": "../internal/torrents/trackprobe/codec.go",
+    "filename": "codec.go",
+    "name": "Kind",
+    "formattedName": "Kind",
+    "package": "trackprobe",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"text\"",
+        "\"image\"",
+        "\"unknown\""
+      ]
+    },
+    "comments": [
+      " Kind tells whether a subtitle track is text (can be read and machine",
+      " translated as is) or images (would need OCR first)."
+    ]
+  },
+  {
     "filepath": "../internal/torrents/trackprobe/probe.go",
     "filename": "probe.go",
     "name": "Track",
@@ -103627,6 +104049,35 @@
         "jsonName": "forced",
         "goType": "bool",
         "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Number",
+        "jsonName": "number",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecID",
+        "jsonName": "codecId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "Kind",
+        "typescriptType": "Kind",
+        "usedTypescriptType": "Kind",
+        "usedStructName": "trackprobe.Kind",
         "required": false,
         "public": true,
         "comments": []
@@ -103669,6 +104120,33 @@
         "goType": "bool",
         "typescriptType": "boolean",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DurationMs",
+        "jsonName": "durationMs",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DurationUnknown",
+        "jsonName": "",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecsUnknown",
+        "jsonName": "",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       }
@@ -103736,6 +104214,225 @@
         "goType": "int64",
         "typescriptType": "number",
         "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/torrents/trackprobe/stats.go",
+    "filename": "stats.go",
+    "name": "CodecCount",
+    "formattedName": "CodecCount",
+    "package": "trackprobe",
+    "fields": [
+      {
+        "name": "Tracks",
+        "jsonName": "tracks",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/torrents/trackprobe/stats.go",
+    "filename": "stats.go",
+    "name": "ProbedFile",
+    "formattedName": "ProbedFile",
+    "package": "trackprobe",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "infoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "File",
+        "jsonName": "file",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "subtitles",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " CodecSummary"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/torrents/trackprobe/stats.go",
+    "filename": "stats.go",
+    "name": "CacheStats",
+    "formattedName": "CacheStats",
+    "package": "trackprobe",
+    "fields": [
+      {
+        "name": "Dir",
+        "jsonName": "dir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Unreadable",
+        "jsonName": "unreadable",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NotMatroska",
+        "jsonName": "notMatroska",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WithText",
+        "jsonName": "withText",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " at least one text subtitle track"
+        ]
+      },
+      {
+        "name": "ImageOnly",
+        "jsonName": "imageOnly",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " subtitles, all of them images"
+        ]
+      },
+      {
+        "name": "NoSubtitles",
+        "jsonName": "noSubtitles",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " no subtitle track"
+        ]
+      },
+      {
+        "name": "UnknownCodec",
+        "jsonName": "unknownCodec",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " subtitles, none text, some of unknown kind"
+        ]
+      },
+      {
+        "name": "CodecNotRecorded",
+        "jsonName": "codecNotRecorded",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleCodecs",
+        "jsonName": "subtitleCodecs",
+        "goType": "map[string]CodecCount",
+        "typescriptType": "Record\u003cstring, CodecCount\u003e",
+        "usedTypescriptType": "CodecCount",
+        "usedStructName": "trackprobe.CodecCount",
+        "required": false,
+        "public": true,
+        "comments": [
+          " by CodecID (\"\" = missing)"
+        ]
+      },
+      {
+        "name": "AudioCodecs",
+        "jsonName": "audioCodecs",
+        "goType": "map[string]CodecCount",
+        "typescriptType": "Record\u003cstring, CodecCount\u003e",
+        "usedTypescriptType": "CodecCount",
+        "usedStructName": "trackprobe.CodecCount",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LanguageKinds",
+        "jsonName": "languageKinds",
+        "goType": "map[string]map[Kind]int",
+        "typescriptType": "Record\u003cstring, Record\u003cKind, number\u003e\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ImageOnlyFiles",
+        "jsonName": "imageOnlyFiles",
+        "goType": "[]ProbedFile",
+        "typescriptType": "Array\u003cProbedFile\u003e",
+        "usedTypescriptType": "ProbedFile",
+        "usedStructName": "trackprobe.ProbedFile",
+        "required": false,
         "public": true,
         "comments": []
       }

@@ -53,6 +53,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### ci-and-releases
 
+- [2026-12 · Generated API types that don't depend on where the code is, and a CI check that they are committed (#92)](modifications/ci-and-releases/2026-12-stable-codegen-92.md)
 - [2026-11 · Documentation and contribution rules](modifications/ci-and-releases/2026-11-docs-and-contribution-rules.md)
 - [2026-11 · Own version number and release workflow](modifications/ci-and-releases/2026-11-versioning-and-releases.md)
 
