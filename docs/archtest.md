@@ -38,7 +38,7 @@ Each rule has an id that appears in the failure message and in the exceptions li
 | Id | Rule | Example of what fails |
 |---|---|---|
 | `domain-imports` | `modules/*/domain` imports only the standard library (without `net`, `os`, `database/*`, `syscall`; `net/url` and `net/netip` are fine) and its own `domain` | `domain` importing GORM, Echo, `net/http`, zerolog or `internal/hook` |
-| `contracts-imports` | `modules/*/contracts` imports only the standard library and its own `domain` (and its own `contracts` subfolders) | a `contracts` that imports `application` and makes a cycle |
+| `contracts-imports` | `modules/*/contracts` imports the standard library, third-party packages (except Echo; GORM has its own rule), its own `domain` and `contracts` subfolders, and **other modules' `contracts`** (only those: never their root, `domain`, `application`, `infrastructure` or `webapi`, nor legacy `internal/...` code) | a `contracts` that imports `application` and makes a cycle, or one that imports Echo |
 | `application-imports` | `modules/*/application` doesn't import its own `infrastructure` or `webapi`, nor Echo, nor GORM | a use case that builds an `echo.Context` |
 | `webapi-imports` | `modules/*/webapi` doesn't import its own `infrastructure` | a handler that opens the database directly |
 | `cross-module` | from another module, or from any code outside the module (legacy code and `internal/host` included), only `modules/<m>/contracts` may be imported | `playback` importing `subtranslate/application`, or `library/infrastructure/sqlite/models` |

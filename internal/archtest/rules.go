@@ -234,8 +234,12 @@ func importViolations(dir string, a location, imp string) []violation {
 				add(ruleDomain, what, fmt.Sprintf("modules/%s/domain imports %q; domain only imports the standard library (no network, disk or database) and its own domain", a.name, imp))
 			}
 		case "contracts":
-			if !isStdlib(imp) && !(sameModule && (b.layer == "domain" || b.layer == "contracts")) {
-				add(ruleContracts, what, fmt.Sprintf("modules/%s/contracts imports %q; contracts only imports the standard library and its own domain", a.name, imp))
+			// Allowed: the standard library, third-party packages except the HTTP framework
+			// (GORM has its own rule), its own domain and contracts, and other modules' contracts.
+			ownOrContracts := sameModule && (b.layer == "domain" || b.layer == "contracts") ||
+				b.area == areaModule && b.layer == "contracts"
+			if isEcho(imp) || (internal && !ownOrContracts) {
+				add(ruleContracts, what, fmt.Sprintf("modules/%s/contracts imports %q; contracts imports the standard library, third-party packages (not Echo or GORM), its own domain and other modules' contracts", a.name, imp))
 			}
 		case "application":
 			switch {
