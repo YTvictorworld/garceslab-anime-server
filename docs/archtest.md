@@ -1,0 +1,123 @@
+# Architecture test (`internal/archtest`)
+
+The server is moving, step by step, to modules with layers (`internal/modules/<module>/…`), one
+composition root (`internal/host`), shared technical code (`internal/shared`) and parked
+features (`internal/parked`). `internal/archtest` is a normal Go test that fails when code breaks
+the rules of that layout. It runs with every `go test ./...`: in `scripts/check.sh`, and in CI's
+"Go (vet, test, govulncheck)" job and race detector job.
+
+```sh
+go test ./internal/archtest/          # or: scripts/check.sh ./internal/archtest/...
+go test -v -run TestArchitecture ./internal/archtest/   # also prints warnings (long files)
+```
+
+Nothing in it changes how the app behaves.
+
+## The layout it checks
+
+```
+internal/modules/<m>/
+├── module.go          wiring: New(deps), Routes, Start/Stop, Service(); only internal/host imports it
+├── contracts/         what other modules and the API may use (interfaces, structs, events, errors)
+├── domain/            rules and entities, no I/O
+├── application/       use cases; ports.go declares what they need
+├── infrastructure/    adapters: SQLite (GORM), HTTP clients, …; the module's tables live here
+└── webapi/            Echo handlers
+internal/host/         composition root: the only place that wires modules (and the bridge to core.App)
+internal/shared/       technical code shared by everyone, no business rules (sqlitex, httpx, …)
+internal/parked/<x>/   parked features, outside the normal build (<x>/models stays in it)
+```
+
+A small module may be flat (`module.go`, `service.go`, `contracts/`, `webapi/`). Other folders
+inside a module (for example `eval/`) get the rules between modules but no layer rules.
+
+## The rules
+
+Each rule has an id that appears in the failure message and in the exceptions list.
+
+| Id | Rule | Example of what fails |
+|---|---|---|
+| `domain-imports` | `modules/*/domain` imports only the standard library (without `net`, `os`, `database/*`, `syscall`; `net/url` and `net/netip` are fine) and its own `domain` | `domain` importing GORM, Echo, `net/http`, zerolog or `internal/hook` |
+| `contracts-imports` | `modules/*/contracts` imports only the standard library and its own `domain` (and its own `contracts` subfolders) | a `contracts` that imports `application` and makes a cycle |
+| `application-imports` | `modules/*/application` doesn't import its own `infrastructure` or `webapi`, nor Echo, nor GORM | a use case that builds an `echo.Context` |
+| `webapi-imports` | `modules/*/webapi` doesn't import its own `infrastructure` | a handler that opens the database directly |
+| `cross-module` | from another module, or from any code outside the module (legacy code and `internal/host` included), only `modules/<m>/contracts` may be imported | `playback` importing `subtranslate/application`, or `library/infrastructure/sqlite/models` |
+| `module-root` | only `internal/host` imports a module's root (`module.go`) | another module calling `subtranslate.New(...)` |
+| `parked` | only `internal/host` (and other parked code) imports `internal/parked/...` | a handler that calls Nakama directly |
+| `core` | nothing new imports `internal/core` (`*core.App`); `internal/host` may, as the bridge | a new module that asks for `*core.App` |
+| `shared-imports` | `internal/shared` doesn't import `internal/modules` | `shared/httpx` that knows about profiles |
+| `gorm` | GORM (`gorm.io/...`) and its SQLite driver (`github.com/glebarez/sqlite`) only in `modules/*/infrastructure/...`, `internal/shared/sqlitex` and `internal/parked/*/models` | a `webapi` or an `application` with `*gorm.DB` |
+| `gorm-types` | `application/` and `contracts/` have no struct fields with a `gorm:"…"` tag (GORM models stay in `infrastructure`) | a port that returns a GORM model |
+| `sql-tables` | best effort: an SQL string in `modules/X` doesn't name a table owned by someone else ([table_owners.txt](../internal/archtest/table_owners.txt)) | `"SELECT … FROM list_entries …"` in `playback` |
+| `globals` | no package-level variables in `internal/modules`; `_` checks, sentinel errors (`Err…`, `err…`) and `//go:embed` are fine | `var cache = map[string]int{}` |
+| `file-size` | no `.go` file in `internal/modules` has more than 800 lines (a warning from 500); generated files don't count | |
+
+Details:
+
+- **Test files** (`*_test.go`) are not checked against the import, GORM and globals rules: tests
+  may import testify, fakes or anything they need. The size rule applies to them.
+- **Build tags don't hide anything.** The test reads the source files directly, so files behind
+  `//go:build garceslab_full` or an OS tag are checked too. Files marked `//go:build ignore`,
+  `testdata/`, `node_modules/` and folders starting with `.` or `_` are skipped, like the go tool
+  does.
+- **Data ownership** (PLAN §4.7 bis): only the owner's `infrastructure` reads or writes a table.
+  The import rules cover the GORM models (another module's `infrastructure` can't be imported).
+  The SQL rule reads string literals after `FROM`, `INTO`, `UPDATE`, `JOIN` and `TABLE` (upper
+  case, as SQL is written here). It can't see SQL built from pieces, so it is a second net, not
+  the main one. `REFERENCES` is not checked: `profiles.db` keeps its `ON DELETE CASCADE`
+  foreign keys to `profiles` (the one documented exception).
+- **Why a test and not `depguard` or `go-arch-lint`:** `golangci-lint` doesn't run in CI, and a
+  plain Go test needs nothing installed, explains failures in our words and knows the "the list
+  only shrinks" rule. It uses only the standard library.
+
+## When the test fails
+
+The message names the rule, the file and what to do, for example:
+
+```
+[cross-module] internal/modules/playback/application/start.go: internal/modules/playback/application
+imports internal/modules/library/infrastructure/sqlite/models; from another module (or from outside)
+only modules/library/contracts may be imported; its tables and models belong to library: ask it
+through its contracts
+```
+
+Fix the code: add what you need to the other module's `contracts` (a method or an event), declare
+a port in your `application/ports.go` and let `internal/host` pass an adapter. Don't add the
+violation to the exceptions list.
+
+## Inherited exceptions (`legacy_allowlist.txt`)
+
+Code that already broke a rule when the test was added is listed in
+[internal/archtest/legacy_allowlist.txt](../internal/archtest/legacy_allowlist.txt), one
+`<rule> <folder> <import>` per line, sorted. On the first version it has **26 entries**:
+
+- `core` (4): `internal/cron`, `internal/handlers`, `internal/server` and `mobile` import
+  `internal/core`;
+- `gorm` (22): `internal/database/db`, `internal/database/db_bridge`, `internal/handlers`,
+  `internal/local`, `internal/plugin` and the `internal/profiles` packages use GORM or its
+  SQLite driver.
+
+**The list can only shrink:**
+
+- when an entry no longer breaks its rule (the code was fixed or moved), the test fails until the
+  line is deleted;
+- on a pull request, `scripts/archtest-allowlist-check.sh` (CI step "Architecture exceptions only
+  shrink") fails if the list has an entry the base branch doesn't have. A package that moves
+  doesn't keep its exceptions: code that moves into the new layout follows the rules;
+- `internal/modules`, `internal/shared` and `internal/host` can't be listed: they are born
+  following the rules.
+
+The refactor empties the list as legacy code moves into modules (PLAN step S-19).
+
+```sh
+bash scripts/archtest-allowlist-check.sh origin/main    # compare with the base branch locally
+bash scripts/archtest-allowlist-check_test.sh           # the script's own tests
+```
+
+## Changing the rules or the table owners
+
+- The rules are in `internal/archtest/rules.go`. Each rule has a case in `rules_test.go` that
+  builds a small fake repository with one file that breaks it and checks the exact violations;
+  `cleanTree` there follows every rule and must stay without violations. A new rule needs both.
+- `table_owners.txt` is the table → owner map (`<database file> <table> <owner>`). When a module
+  adds a table, add its line in the same pull request.
