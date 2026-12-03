@@ -29,6 +29,7 @@ Start with [docs/README.md](docs/README.md): it links every feature doc.
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`) |
 | Web interface | `seanime-web/src/` |
 | Generated API types (web and TV) | `codegen/` (run it after changing handlers; CI checks the committed files, see `docs/codegen.md`) |
+| Module rules (architecture test) | `internal/archtest/` (part of `go test ./...`; never add to `legacy_allowlist.txt`, see `docs/archtest.md`) |
 | Docs | `docs/` (index: `docs/README.md`) |
 
 ## The workflow you must follow
