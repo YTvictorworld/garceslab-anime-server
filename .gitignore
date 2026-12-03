@@ -84,6 +84,8 @@ internal/extension_repo/goja_plugin_test
 
 *.sh
 !branding/export.sh
+!scripts/archtest-allowlist-check.sh
+!scripts/archtest-allowlist-check_test.sh
 !scripts/check.sh
 !scripts/codegen-check.sh
 !scripts/modifications-index.sh
