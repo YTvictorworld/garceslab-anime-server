@@ -41,13 +41,14 @@ links=0
 
 # Prints "line<TAB>target" for every link of a Markdown file.
 extract_links() {
+  # Only POSIX awk regular expressions (no {m,n}): CI's awk is mawk.
   awk '
     function emit(t) { if (t != "") printf "%d\t%s\n", NR, t }
     {
       line = $0
       sub(/\r$/, "", line)
       # Fenced code blocks (``` or ~~~, up to three spaces of indent).
-      if (match(line, /^ {0,3}(```+|~~~+)/)) {
+      if (match(line, /^ ? ? ?(```|~~~)/)) {
         f = substr(line, RSTART, RLENGTH); gsub(/ /, "", f); f = substr(f, 1, 3)
         if (fence == "") { fence = f; next }
         if (f == fence) { fence = ""; next }
@@ -55,9 +56,9 @@ extract_links() {
       if (fence != "") next
       # Inline code: drop `...` spans.
       gsub(/`[^`]*`/, "", line)
-      # Reference definitions: [name]: target
-      if (match(line, /^ {0,3}\[[^]]+\]:[ \t]+[^ \t]+/)) {
-        d = substr(line, RSTART, RLENGTH); sub(/^ {0,3}\[[^]]+\]:[ \t]+/, "", d)
+      # Reference definitions: [name]: target (not footnotes, [^1]: text)
+      if (match(line, /^ ? ? ?\[[^]^][^]]*\]:[ \t]+[^ \t]+/)) {
+        d = substr(line, RSTART, RLENGTH); sub(/^ ? ? ?\[[^]]+\]:[ \t]+/, "", d)
         sub(/^</, "", d); sub(/>$/, "", d)
         emit(d)
       }
@@ -97,6 +98,9 @@ check() {
 
 while IFS= read -r md; do
   dir="$(dirname "$md")"
+  # A command substitution, so that an awk error stops the script instead of finding no links.
+  found="$(extract_links "$md")"
+  [ -n "$found" ] || continue
   while IFS=$'\t' read -r n target; do
     case "$target" in
       \#* | *://* | mailto:* | tel:* | data:*) continue ;;
@@ -110,7 +114,7 @@ while IFS= read -r md; do
     else
       check "$md" "$n" "$target" "$dir/$path"
     fi
-  done < <(extract_links "$md")
+  done <<<"$found"
 done < <(files '*.md')
 
 # docs/<page>.md paths named anywhere (code comments, scripts, workflows, Markdown text). The

@@ -89,6 +89,10 @@ setup reference
 printf '[gone]: ../gone.md\n' >>"$root/docs/topic/page.md"
 expect 1 "a missing reference definition fails" "broken link to ../gone.md"
 
+setup footnote
+printf 'Text.[^1]\n\n[^1]: Not a link target.\n' >>"$root/docs/topic/page.md"
+expect 0 "a footnote is not a reference definition" "All 11 relative links"
+
 setup rootrelative
 printf '[gone](/GONE)\n' >>"$root/README.md"
 expect 1 "a missing root-relative link fails" "README.md:10: broken link to /GONE (GONE doesn't exist)"
