@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 - ⚡️ Web player: Spanish first in the default subtitle languages (Latin American Spanish, any Spanish, then English) #25
 - ⚡️ Profiles: The TV's time zone choice is kept with each profile #53
 - ⚡️ TV updates: New Settings → TV updates tab to install TV app updates through an optional self-hosted updater #23
+- 🦺 Auto-select: Never plays a same-named live action (like the Netflix Yu Yu Hakusho) or the other version of a remade anime instead of the anime you picked #84
+- 🦺 Auto-select: Keeps checking a release when TorBox needs a moment to list it, instead of giving up #87
 - 🦺 Auto-select: Prefers releases that really have subtitles in your first language over ones with only English #45
 - 🦺 Auto-select: Fixed "no file found" for season-named and single-file releases of long shows like Bleach #37
 - 🦺 Auto-select: Never picks a file from another season for long shows numbered by episode #39
