@@ -1,5 +1,5 @@
 // Package tvupdates is Garceslab Anime's proxy to an optional, self-hosted TV
-// app updater (docs/tv-updates.md, issue #18).
+// app updater (docs/features/tv-updates.md, issue #18).
 //
 // The updater is a separate service that downloads new builds of the TV app,
 // keeps one "pending" and installs it on the TV only when someone confirms. The

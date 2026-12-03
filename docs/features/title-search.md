@@ -1,10 +1,11 @@
 # Search as you type (title index)
+<!-- summary: Search as you type with the local title index (anime-offline-database, ODbL) -->
 
 AniList's search matches whole words, so "ble" doesn't find Bleach. Garceslab Anime keeps a
 small **local title index** so the web and the TV can suggest anime from the first letters of
 any title or synonym.
 
-<img src="images/web-search-typeahead.webp" alt="Web search with suggestions while typing" width="800"/>
+<img src="../images/web-search-typeahead.webp" alt="Web search with suggestions while typing" width="800"/>
 
 ## How it works
 
@@ -29,7 +30,7 @@ any title or synonym.
 ## Attribution
 
 The database is © manami-project and contributors under the Open Database License; the
-attribution is in the [README](../README.md#credits--license) and [NOTICE](../NOTICE).
+attribution is in the [README](../../README.md#credits--license) and [NOTICE](../../NOTICE).
 
 ## Code and tests
 

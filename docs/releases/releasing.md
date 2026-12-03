@@ -1,4 +1,5 @@
 # Releasing
+<!-- summary: Versions (1.0.0 onwards, server and TV together), cutting a release with the workflow, verifying it, rolling back -->
 
 How Garceslab Anime is versioned and how a release is cut. The TV app's side is in the TV
 repository's [docs/releasing.md](https://github.com/YTvictorworld/garceslab-anime-tv/blob/main/docs/releasing.md);
@@ -16,7 +17,7 @@ both are released together.
   goes with TV `v1.0.0`. If only one of them changed, both still get the new version, so the
   pair to install is always obvious.
 - In the server, the version is `GarceslabVersion` in
-  [`internal/constants/constants.go`](../internal/constants/constants.go). It is shown as
+  [`internal/constants/constants.go`](../../internal/constants/constants.go). It is shown as
   `garceslabVersion` in the status response (`GET /api/v1/status`), logged at startup
   ("Garceslab Anime 1.0.0 (based on Seanime 3.10.5-…)") and set as the image's
   `org.opencontainers.image.version` label.
@@ -31,7 +32,7 @@ both are released together.
 - Only the **maintainer** cuts releases (the workflow needs write access to the repository).
 - Only **after the full TV test**: the exact `main` commits of both repositories have been
   built and tested together on a real LG TV (install the `.ipk` built from TV `main`, run the
-  image built from server `main`, go through the features in [README.md](README.md)).
+  image built from server `main`, go through the features in [README.md](../README.md)).
 - Both repositories, same version, one after the other: **server first**, then the TV app.
 
 ## Cutting a release
@@ -58,10 +59,10 @@ gh run watch -R YTvictorworld/garceslab-anime-server
 
 ## What the workflow does
 
-[`.github/workflows/release.yml`](../.github/workflows/release.yml), job by job:
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml), job by job:
 
 1. **Check the request** (read-only): runs the tests of the release rules, then
-   [`.github/scripts/release-check.sh`](../.github/scripts/release-check.sh). It **fails
+   [`.github/scripts/release-check.sh`](../../.github/scripts/release-check.sh). It **fails
    with a message** (shown as an error annotation on the run) when:
    - *confirm* is not exactly `publish`;
    - it runs on a branch other than `main`, or on a tag that isn't `vX.Y.Z`;

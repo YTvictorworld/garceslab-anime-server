@@ -26,7 +26,7 @@ func TestArchitecture(t *testing.T) {
 	}
 	unexpected, stale := applyAllowlist(violations, allow)
 	for _, v := range unexpected {
-		t.Errorf("%s\n    (see docs/archtest.md; don't add it to legacy_allowlist.txt: the list only shrinks)", v)
+		t.Errorf("%s\n    (see docs/architecture/archtest.md; don't add it to legacy_allowlist.txt: the list only shrinks)", v)
 	}
 	for _, s := range stale {
 		t.Errorf("legacy_allowlist.txt: %s no longer breaks its rule: delete the line (the list only shrinks)", s)

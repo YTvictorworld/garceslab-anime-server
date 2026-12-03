@@ -1,7 +1,7 @@
 package handlers
 
 // Garceslab Anime phase 2: viewer sessions (internal/profiles/sessions,
-// docs/phase2-direct-play.md). Up to SEANIME_MAX_VIEWERS (3) devices play a
+// docs/features/phase2-direct-play.md). Up to SEANIME_MAX_VIEWERS (3) devices play a
 // debrid link directly at the same time, each in its own session; the relayed
 // playbacks (web browser, torrent streams, library files, transcoding) keep the
 // single playback lane of phase 1, which takes one of the slots too.

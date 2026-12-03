@@ -370,7 +370,7 @@ func checkTypescriptNamesAreUnique(structs map[string]*GoStruct) error {
 	for _, key := range keys {
 		name := structs[key].FormattedName
 		if other, ok := byName[name]; ok {
-			return fmt.Errorf("codegen: %s and %s both become the TypeScript type %s; give their packages different prefixes (see docs/codegen.md)", other, key, name)
+			return fmt.Errorf("codegen: %s and %s both become the TypeScript type %s; give their packages different prefixes (see docs/development/codegen.md)", other, key, name)
 		}
 		byName[name] = key
 	}

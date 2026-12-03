@@ -1,7 +1,7 @@
 # Track probe records subtitle codecs (#32)
 
 Date: 2026-11
-Files: `internal/torrents/trackprobe/probe.go`, `internal/torrents/autoselect/track_select.go`, `main.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/trackprobe/probe.go`, `internal/torrents/autoselect/track_select.go`, `main.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-11 (track probe: subtitle codecs, #32)
 
@@ -16,5 +16,5 @@ Files: `internal/torrents/trackprobe/probe.go`, `internal/torrents/autoselect/tr
   `trackprobe > Subtitle tracks file=… tracks="en:ass, fr:pgs" audio=…` (file name only, no link).
 - **Report** (`main.go`, new `trackprobe/stats.go`): `seanime trackprobe-stats [--json]` prints a
   read-only summary of the cache directory instead of starting the server. See
-  `docs/subtitle-autoselect.md`. Tests in `trackprobe/codec_test.go` (synthetic MKV headers)
-  and `autoselect/track_select_test.go`.
+  `docs/features/subtitle-autoselect.md`. Tests in `trackprobe/codec_test.go` (synthetic MKV
+  headers) and `autoselect/track_select_test.go`.

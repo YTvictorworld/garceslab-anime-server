@@ -21,7 +21,7 @@ import {
 import React from "react"
 
 /**
- * Garceslab Anime: Settings → TV updates (docs/tv-updates.md). The updater's
+ * Garceslab Anime: Settings → TV updates (docs/features/tv-updates.md). The updater's
  * URL and token are saved on the server; the token is never shown again. The
  * status card appears only when an updater is configured.
  */

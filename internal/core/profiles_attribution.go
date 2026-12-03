@@ -1,7 +1,7 @@
 package core
 
 // Garceslab Anime: playback attribution for code without a request context
-// (plugins and their hooks). See docs/profiles-extensions.md.
+// (plugins and their hooks). See docs/features/profiles-extensions.md.
 
 import (
 	"context"

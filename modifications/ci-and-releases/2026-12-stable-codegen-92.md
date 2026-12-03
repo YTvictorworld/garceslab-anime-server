@@ -1,7 +1,7 @@
 # Generated API types that don't depend on where the code is, and a CI check that they are committed (#92)
 
 Date: 2026-12
-Files: `codegen/main.go`, `codegen/generated/`, `seanime-web/src/api/generated/`, `codegen/internal/type_prefixes.go`, `codegen/internal/generate_handlers.go`, `codegen/internal/generate_structs.go`, `codegen/internal/generate_types.go`, `codegen/README.md`, `scripts/codegen-check.sh`, `.github/workflows/ci.yml`, `docs/codegen.md`
+Files: `codegen/main.go`, `codegen/generated/`, `seanime-web/src/api/generated/`, `codegen/internal/type_prefixes.go`, `codegen/internal/generate_handlers.go`, `codegen/internal/generate_structs.go`, `codegen/internal/generate_types.go`, `codegen/README.md`, `scripts/codegen-check.sh`, `.github/workflows/ci.yml`, `docs/development/codegen.md`
 
 ## 2026-12 (stable codegen, #92)
 
@@ -18,4 +18,5 @@ Files: `codegen/main.go`, `codegen/generated/`, `seanime-web/src/api/generated/`
 - **Stable codegen in CI** (`scripts/codegen-check.sh`, `.github/workflows/ci.yml`): the Go job
   runs codegen and fails if the committed generated files differ from what it produces. Files
   that earlier changes hadn't regenerated were committed. See
-  [docs/codegen.md](../../docs/codegen.md); tests in `codegen/internal/type_prefixes_test.go`.
+  [docs/development/codegen.md](../../docs/development/codegen.md); tests in
+  `codegen/internal/type_prefixes_test.go`.

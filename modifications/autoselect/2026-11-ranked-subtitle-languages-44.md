@@ -1,7 +1,7 @@
 # Subtitle-language decision follows the probed tracks (#44)
 
 Date: 2026-11
-Files: `internal/torrents/autoselect/track_select.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/autoselect/track_select.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-11 (auto-select: the subtitle-language decision follows the probed tracks, #44)
 
@@ -17,5 +17,5 @@ Files: `internal/torrents/autoselect/track_select.go`, `docs/subtitle-autoselect
   track counts only if the TV can show it in direct play (ASS/SSA, SRT, WebVTT); image tracks
   (PGS, VobSub, DVB) no longer count. Tracks of v1 cache entries (no codec) count as before.
   The release description in the log marks languages that don't count (`spa(pgs)`,
-  `spa(forced)`, `spa(signs)`). See `docs/subtitle-autoselect.md`; tests in
+  `spa(forced)`, `spa(signs)`). See `docs/features/subtitle-autoselect.md`; tests in
   `autoselect/track_decision_test.go` and `trackprobe/codec_test.go`.

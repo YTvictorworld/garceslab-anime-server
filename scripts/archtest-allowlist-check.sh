@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The inherited exceptions of the architecture test can only shrink (PLAN §7.1, docs/archtest.md):
+# The inherited exceptions of the architecture test can only shrink (PLAN §7.1, docs/architecture/archtest.md):
 # fails if internal/archtest/legacy_allowlist.txt has an entry that the base branch's copy
 # doesn't have. Comments, blank lines and spacing don't count; removed entries are welcome.
 #
@@ -44,7 +44,7 @@ removed=$(LC_ALL=C comm -23 <(printf '%s\n' "$old") <(printf '%s\n' "$new") | gr
 if [ -n "$added" ]; then
     echo "::error::$list only shrinks, but this change adds:" >&2
     printf '%s\n' "$added" | sed 's/^/    /' >&2
-    echo "New code must follow the rules instead (see docs/archtest.md). Code that moves keeps no exception: fix it while moving it." >&2
+    echo "New code must follow the rules instead (see docs/architecture/archtest.md). Code that moves keeps no exception: fix it while moving it." >&2
     exit 1
 fi
 count() { if [ -z "$1" ]; then echo 0; else printf '%s\n' "$1" | wc -l | tr -d ' '; fi; }

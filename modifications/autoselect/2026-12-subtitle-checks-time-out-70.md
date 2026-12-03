@@ -1,7 +1,7 @@
 # Subtitle checks that time out (#70)
 
 Date: 2026-12
-Files: `internal/torrents/autoselect/track_select.go`, `internal/torrents/autoselect/source_guess.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/autoselect/track_select.go`, `internal/torrents/autoselect/source_guess.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-12 (auto-select: subtitle checks that time out, #70)
 
@@ -19,5 +19,5 @@ Files: `internal/torrents/autoselect/track_select.go`, `internal/torrents/autose
   name breaks ties among unknowns. Tracks beat a name hint, which beats a source guess.
 - **Logs**: the summary and the decision line say why a candidate is unknown (step and time:
   `timed out after 8.0s getting a link from TorBox`, `cut off by the time budget …`), the
-  summary counts `cutOff`, each probe line has its `ms`. See `docs/subtitle-autoselect.md`;
+  summary counts `cutOff`, each probe line has its `ms`. See `docs/features/subtitle-autoselect.md`;
   tests in `autoselect/track_parallel_test.go`.

@@ -1,12 +1,14 @@
 # Go tests
+<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, the playlist / media player flake (#10), custom sources during an extension reload (#72) -->
 
 How the Go test suite runs, which tests are skipped, and how to keep new tests deterministic.
-Running the checks themselves is described in [CONTRIBUTING.md](../CONTRIBUTING.md#running-the-checks).
+Running the checks themselves is described in
+[CONTRIBUTING.md](../../CONTRIBUTING.md#running-the-checks).
 
 ## Known-failing tests
 
 `scripts/check.sh` (and CI) skips the tests listed in
-[`.github/scripts/known-failing-go-tests.txt`](../.github/scripts/known-failing-go-tests.txt). They
+[`.github/scripts/known-failing-go-tests.txt`](../../.github/scripts/known-failing-go-tests.txt). They
 already fail on a clean Seanime v3.10.5 checkout, mostly because they need fixtures Seanime keeps out of
 git or a desktop session. When you fix one, remove it from the list in the same pull request.
 

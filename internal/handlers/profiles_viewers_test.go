@@ -1,6 +1,6 @@
 package handlers
 
-// Phase 2 (docs/phase2-direct-play.md): three profiles on three devices start
+// Phase 2 (docs/features/phase2-direct-play.md): three profiles on three devices start
 // direct debrid streams through the HTTP routes at the same time; a fourth gets
 // LANES_FULL; events, cancellation and manual tracking stay per client. The
 // debrid provider is a fake: no debrid service is called.

@@ -6,7 +6,7 @@ package autoselect
 // the AniDB episode whatever its season, as long as the number is within the entry's episode
 // count. For an entry with absolute numbering (Bleach 1–366, where 98 is S05E07 in the episode
 // metadata), "Bleach - S05E07" then becomes AniDB episode "7" and could be selected as episode 7.
-// The guard rejects such files. See docs/subtitle-autoselect.md ("Finding the episode file").
+// The guard rejects such files. See docs/features/subtitle-autoselect.md ("Finding the episode file").
 
 import (
 	"fmt"

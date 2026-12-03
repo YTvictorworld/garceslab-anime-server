@@ -1,7 +1,7 @@
 # Auto-select skips files of another season (#38)
 
 Date: 2026-11
-Files: `internal/torrents/autoselect/file_selection.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/autoselect/file_selection.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-11 (auto-select: files of another season for absolutely-numbered episodes, #38)
 
@@ -15,4 +15,4 @@ Files: `internal/torrents/autoselect/file_selection.go`, `docs/subtitle-autosele
   mapping is complete and unique. One INFO line names the file, episode, expected and found
   season/episode. Per-season entries, files without a season, season-1 files and media without
   metadata behave as before. The analyzer itself is unchanged. See
-  `docs/subtitle-autoselect.md`; tests in `autoselect/season_guard_test.go`.
+  `docs/features/subtitle-autoselect.md`; tests in `autoselect/season_guard_test.go`.

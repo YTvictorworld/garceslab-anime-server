@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stable codegen: runs codegen (codegen/main.go) and fails if that changes any file, i.e. if the
 # generated files committed in git (the web's and the TV's API types, codegen/generated/*.json,
-# internal/events/endpoints.go, ...) are not what the Go code produces. See docs/codegen.md.
+# internal/events/endpoints.go, ...) are not what the Go code produces. See docs/development/codegen.md.
 #
 # Usage: scripts/codegen-check.sh      (needs Go and git; no network once modules are cached)
 #
@@ -27,7 +27,7 @@ after=$(tree_state | git hash-object --stdin)
 
 if [ "$before" != "$after" ]; then
     echo "::error::codegen changed files: the committed generated files are out of date." >&2
-    echo "Run 'cd codegen && go run main.go' and commit the result (see docs/codegen.md)." >&2
+    echo "Run 'cd codegen && go run main.go' and commit the result (see docs/development/codegen.md)." >&2
     # In CI the tree starts clean, so "after" lists what codegen changed. Locally, a file edited
     # by hand that codegen put back shows up only in "before".
     echo "Changed files before codegen:" >&2

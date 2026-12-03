@@ -1,7 +1,7 @@
 # Debrid auto-select: single-file and season-named releases (#36)
 
 Date: 2026-11
-Files: `internal/torrents/autoselect/file_selection.go`, `internal/torrents/analyzer/analyzer.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/autoselect/file_selection.go`, `internal/torrents/analyzer/analyzer.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-11 (debrid auto-select: single-file and season-named releases, #36)
 
@@ -15,4 +15,4 @@ Files: `internal/torrents/autoselect/file_selection.go`, `internal/torrents/anal
   The debrid file index and path are taken as before.
 - **Analyzer** (`internal/torrents/analyzer/analyzer.go`): `newVideoFiles` is exported as
   `NewVideoFiles` (behaviour unchanged) for the auto-select tests. See
-  `docs/subtitle-autoselect.md`; tests in `autoselect/debrid_file_fallback_test.go`.
+  `docs/features/subtitle-autoselect.md`; tests in `autoselect/debrid_file_fallback_test.go`.

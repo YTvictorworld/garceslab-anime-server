@@ -6,9 +6,10 @@
 # Format: <database file> <table> <owner>
 #   owner: a module name (internal/modules/<owner>) or parked/<feature> (internal/parked/<feature>)
 #
-# The map is the plan's proposal; S-03 confirms it in docs/architecture.md. Table names are the
-# real ones: GORM's default names for the models in internal/database/models and
-# internal/local, and the CREATE TABLE names of internal/profiles/store/migrations.go.
+# The map is the plan's proposal; S-03 confirms it in the architecture docs (docs/architecture/).
+# Table names are the real ones: GORM's default names for the models in
+# internal/database/models and internal/local, and the CREATE TABLE names of
+# internal/profiles/store/migrations.go.
 #
 # Known exception (not a table owner): list_entries, watch_history, episode_progress,
 # favourites, custom_lists, activity_log and profile_settings keep their

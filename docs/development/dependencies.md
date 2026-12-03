@@ -1,18 +1,19 @@
 # Dependencies and updates
+<!-- summary: Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests -->
 
 Go modules (`go.mod`), the web interface's npm packages (`seanime-web/package.json`), GitHub
 Actions and the Docker base images are kept up to date by Dependabot
-([`.github/dependabot.yml`](../.github/dependabot.yml)), once a week:
+([`.github/dependabot.yml`](../../.github/dependabot.yml)), once a week:
 
 - Minor and patch updates of each ecosystem come grouped in one pull request
   (`go-minor-patch`, `npm-minor-patch`). Major updates come one per pull request.
 - A Dependabot pull request follows the same rules as any other (CI green, see
-  [CONTRIBUTING.md](../CONTRIBUTING.md)). When an update needs code changes, it gets an issue
+  [CONTRIBUTING.md](../../CONTRIBUTING.md)). When an update needs code changes, it gets an issue
   and a pull request of its own that carries the update and the changes, and the Dependabot
   pull request is closed as superseded.
 - Dependabot's titles (`chore(deps): bump …`) are already Conventional Commits, which the
   *PR ready* check requires because the title becomes the squash commit on `main`
-  ([Merging](../CONTRIBUTING.md#merging-squash-only)).
+  ([Merging](../../CONTRIBUTING.md#merging-squash-only)).
 - Go modules below 1.0 (`v0.x`) can break their API in a "minor" update, so the minor group
   can need code changes too. chromedp is the example below.
 
@@ -20,14 +21,14 @@ Actions and the Docker base images are kept up to date by Dependabot
 
 [chromedp](https://github.com/chromedp/chromedp) drives a headless Chrome/Chromium. Only the
 extension (goja plugin) API uses it: the `ChromeDP` global that extensions call, in
-[`internal/goja/goja_bindings/chromedp.go`](../internal/goja/goja_bindings/chromedp.go).
+[`internal/goja/goja_bindings/chromedp.go`](../../internal/goja/goja_bindings/chromedp.go).
 The server itself never starts a browser. An extension that uses `ChromeDP` needs Chrome or
 Chromium on the machine that runs the server. The Docker image doesn't include one.
 
 ### v0.16 to v0.24 (2026-11)
 
 chromedp v0.24.0 (with `github.com/chromedp/cdproto` v0.160.8) rewrote its Go API
-(upstream's `docs/MIGRATION.md` lists every change):
+(chromedp's own migration guide, `MIGRATION.md` in its repository, lists every change):
 
 | v0.16 | v0.24 |
 |---|---|

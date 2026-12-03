@@ -1,5 +1,5 @@
 /**
- * Garceslab Anime: TV app updates (docs/tv-updates.md). The server passes the
+ * Garceslab Anime: TV app updates (docs/features/tv-updates.md). The server passes the
  * updater's GET /status through unchanged, so its shape is typed here and every
  * field is treated as optional: another self-hosted updater may send less.
  */

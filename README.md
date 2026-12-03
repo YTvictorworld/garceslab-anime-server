@@ -70,7 +70,7 @@ plus:
 
 <img src="docs/images/web-settings-profiles.webp" alt="Settings → Profiles with Recent changes" width="800"/>
 
-More: [docs/profiles.md](docs/profiles.md).
+More: [docs/features/profiles.md](docs/features/profiles.md).
 
 ### Up to three viewers at once
 
@@ -79,13 +79,14 @@ its own profile and progress. The server only hands out the stream link; the TV 
 directly and reads the subtitles from the MKV itself. If direct play fails, the TV retries three
 times with a fresh link before relaying the stream through the server. **Settings → Profiles →
 Now watching** shows who is watching and can stop a session. More:
-[docs/phase2-direct-play.md](docs/phase2-direct-play.md).
+[docs/features/phase2-direct-play.md](docs/features/phase2-direct-play.md).
 
 ### Subtitle-aware auto-select
 
 Release names rarely say which subtitle languages a file has. For debrid streams, auto-select
 reads the MKV headers of a few cached candidates and prefers one with a full subtitle track in
-the **profile's subtitle language**. More: [docs/subtitle-autoselect.md](docs/subtitle-autoselect.md).
+the **profile's subtitle language**. More:
+[docs/features/subtitle-autoselect.md](docs/features/subtitle-autoselect.md).
 
 It also reads hints in the release names, so it finds a release with your language **even when
 TorBox doesn't have it ready yet** (common with a brand-new episode). A per-profile setting
@@ -101,7 +102,7 @@ first and then play.
 
 A **local title index** (built from manami-project's anime-offline-database, ODbL) suggests anime
 from the first letters of any title or synonym ("ble" → Bleach), which AniList's search can't do.
-More: [docs/title-search.md](docs/title-search.md).
+More: [docs/features/title-search.md](docs/features/title-search.md).
 
 ### Episode tags: CANON / FILLER / RECAP / MIX
 
@@ -110,7 +111,7 @@ More: [docs/title-search.md](docs/title-search.md).
 Episode cards show whether an episode is canon, filler, recap or mixed, from MyAnimeList data
 read through Tenrai, jikan-edge and Jikan (with failover). The tags also appear on "Continue
 watching" and in the player, and the TV can **skip filler and recaps**. More:
-[docs/episode-tags.md](docs/episode-tags.md).
+[docs/features/episode-tags.md](docs/features/episode-tags.md).
 
 ### And also
 
@@ -152,8 +153,9 @@ is ready.
 ## Install
 
 Run the server with **Docker Compose**: the
-[self-hosting guide](docs/self-hosting-webos.md) covers the compose file, the server password,
-installing the TV app, the first run, profiles, PINs and the optional AniList import.
+[self-hosting guide](docs/getting-started/self-hosting-webos.md) covers the compose file, the
+server password, installing the TV app, the first run, profiles, PINs and the optional AniList
+import.
 
 - **Server image:** build it from this repository (`docker build -t garceslab-anime-server .`).
   Prebuilt images on `ghcr.io/ytvictorworld/garceslab-anime-server` are *coming with 1.0*.
@@ -205,7 +207,8 @@ Episode tags (CANON / FILLER / RECAP on episode cards) use [MyAnimeList](https:/
 episode data, read through the Jikan-compatible APIs [Tenrai](https://tenrai.org),
 [jikan-edge](https://jikan.lucashdo.com) and [Jikan](https://jikan.moe). The data belongs to
 MyAnimeList; this project is not affiliated with MyAnimeList or with these APIs. See
-[docs/episode-tags.md](docs/episode-tags.md) for how it is fetched, cached and configured.
+[docs/features/episode-tags.md](docs/features/episode-tags.md) for how it is fetched, cached and
+configured.
 
 Anime titles, covers and banners shown in the screenshots come from AniList's public data, as in
 Seanime; they belong to their respective owners.
