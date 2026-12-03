@@ -18,7 +18,9 @@ pick a release without subtitles in your language. Garceslab Anime checks.
    attachments and clusters are skipped) of up to `SEANIME_AUTOSELECT_PROBE_TOP` (default 4)
    **cached** candidates over HTTP Range, those whose name hints at a preferred language
    first. TorBox gives a link to one file of a cached torrent (`add_only_if_cached`, never a
-   download), which is removed again unless it is the pick. While no candidate has the first
+   download), which is removed again unless it is the pick. Right after adding it, TorBox
+   can answer "not found" for a moment; that counts as "not listed yet" and is polled again,
+   up to 6 times every 0.5 s (#85). While no candidate has the first
    preferred language, up to 2 more are checked ([Limits](#limits)).
 3. Among candidates with the **same resolution**, it prefers the highest-ranked one that has a
    preferred dub language, else a usable subtitle track (see below) in a preferred subtitle

@@ -28,6 +28,11 @@ type fakeTorBox struct {
 	deleted   []int
 	nextID    int
 	onlyCache []string
+	// notFound makes mylist?id= answer 404 ITEM_NOT_FOUND this many times,
+	// as TorBox does for a moment right after createtorrent.
+	notFound int
+	idPolls  int
+	idStatus int // when set, mylist?id= answers this HTTP status
 }
 
 func (f *fakeTorBox) handler(t *testing.T) http.Handler {
@@ -44,6 +49,17 @@ func (f *fakeTorBox) handler(t *testing.T) http.Handler {
 		switch r.URL.Path {
 		case "/torrents/mylist":
 			if id := r.URL.Query().Get("id"); id != "" {
+				f.idPolls++
+				if f.idStatus != 0 {
+					http.Error(w, "boom", f.idStatus)
+					return
+				}
+				if f.notFound > 0 {
+					f.notFound--
+					w.WriteHeader(http.StatusNotFound)
+					_ = json.NewEncoder(w).Encode(map[string]any{"success": false, "error": "ITEM_NOT_FOUND", "detail": "No torrents found for this user."})
+					return
+				}
 				for _, tr := range f.list {
 					if jsonInt(tr["id"]) == atoi(id) {
 						ok(tr)
@@ -187,4 +203,44 @@ func TestCachedFileLink_ErrorsHaveNoToken(t *testing.T) {
 	require.Error(t, err)
 	assert.NotContains(t, err.Error(), "supersecret")
 	assert.NotContains(t, err.Error(), "/torrents/") // the host may appear, the request URL not
+}
+
+// TorBox can answer 404 ITEM_NOT_FOUND right after createtorrent (#85): the
+// link must still come once the torrent shows up, instead of failing at once.
+func TestCachedFileLink_NotListedYetIsRetried(t *testing.T) {
+	f := &fakeTorBox{cached: map[string]bool{"abc": true}, notFound: 2}
+	tb := newTestTorBox(t, f)
+	link, err := tb.CachedFileLink(context.Background(), debrid.CachedFileLinkOptions{InfoHash: "abc", FileId: "ep01.mkv"})
+	require.NoError(t, err)
+	assert.Equal(t, "https://cdn.example/dl/ep01.mkv?token=signed", link.URL)
+	assert.Equal(t, 3, f.idPolls)
+}
+
+// Still 404 after every poll: a clear error, and the torrent added for the
+// probe is removed again.
+func TestCachedFileLink_NeverListedFailsAndCleansUp(t *testing.T) {
+	f := &fakeTorBox{cached: map[string]bool{"abc": true}, notFound: 100}
+	tb := newTestTorBox(t, f)
+	_, err := tb.CachedFileLink(context.Background(), debrid.CachedFileLinkOptions{InfoHash: "abc", FileId: "ep01.mkv"})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "code 404")
+	assert.Equal(t, readyPolls, f.idPolls)
+	assert.Eventually(t, func() bool { return f.deletedIDs() == "1" }, time.Second, 10*time.Millisecond)
+}
+
+// Other HTTP errors still fail at once (no pointless polling).
+func TestCachedFileLink_OtherErrorsAreNotRetried(t *testing.T) {
+	f := &fakeTorBox{cached: map[string]bool{"abc": true}, idStatus: http.StatusInternalServerError}
+	tb := newTestTorBox(t, f)
+	_, err := tb.CachedFileLink(context.Background(), debrid.CachedFileLinkOptions{InfoHash: "abc", FileId: "ep01.mkv"})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "code 500")
+	assert.Equal(t, 1, f.idPolls)
+}
+
+func TestStatusError_KeepsTheOldMessage(t *testing.T) {
+	err := error(&statusError{code: 404, body: `{"detail":"x"}`})
+	assert.Equal(t, `request failed: code 404, body: {"detail":"x"}`, err.Error())
+	assert.True(t, isNotFound(err))
+	assert.False(t, isNotFound(&statusError{code: 500}))
 }

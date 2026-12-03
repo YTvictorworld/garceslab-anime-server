@@ -155,7 +155,8 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 	}
 	if resp.StatusCode >= 400 {
 		bodyB, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("request failed: code %d, body: %s", resp.StatusCode, string(bodyB))
+		// Garceslab Anime: typed, so callers can tell a 404 apart (same message as before).
+		return nil, &statusError{code: resp.StatusCode, body: string(bodyB)}
 	}
 
 	bodyB, err := io.ReadAll(resp.Body)
