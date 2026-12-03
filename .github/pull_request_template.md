@@ -34,4 +34,4 @@ Commands you ran, and what you checked by hand.
 - [ ] UI changes: BEFORE and AFTER screenshots attached (TV at 1920×1080), and saved in `docs/images/` if they document a feature.
 - [ ] Docs updated in `./docs` (and the index in `docs/README.md` for a new doc).
 - [ ] No secrets or private data (IPs, server URLs, tokens, emails, real names) in code, commits or screenshots.
-- [ ] `MODIFICATIONS.md` updated if the change modifies code that comes from Seanime.
+- [ ] Changes to code that comes from Seanime: a new file in `modifications/<topic>/` and `scripts/modifications-index.sh` run (see `modifications/README.md`).

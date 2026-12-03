@@ -59,6 +59,7 @@ RUN apk add --no-cache ca-certificates tzdata curl ffmpeg \
 
 COPY --from=server /out/seanime /app/seanime
 COPY LICENSE NOTICE MODIFICATIONS.md /app/
+COPY modifications /app/modifications
 
 ENV HOME=/home/seanime
 WORKDIR /app

@@ -10,7 +10,9 @@ self-hosted anime media server in Go with a React web interface (`seanime-web/`)
 profiles, up to three viewers at once with direct play on LG webOS TVs, subtitle-aware
 auto-select, a local title index, episode tags and more. The TV app is a separate repository
 (`garceslab-anime-tv`, derived from Seanime Tenji). The code is **not our property**: keep every
-copyright and license notice, and log meaningful changes to Seanime code in `MODIFICATIONS.md`.
+copyright and license notice, and log meaningful changes to Seanime code: one new file per change
+in `modifications/<topic>/<YYYY-MM>-<slug>.md`, then run `scripts/modifications-index.sh` to
+update the list in `MODIFICATIONS.md` (rules and template: `modifications/README.md`).
 
 Start with [docs/README.md](docs/README.md): it links every feature doc.
 
@@ -89,6 +91,9 @@ bash .github/scripts/pr-ready_test.sh
 
 # The release rules (when .github/workflows/release.yml or release-check.sh changed)
 bash .github/scripts/release-check_test.sh
+
+# The modifications index (when modifications/ or MODIFICATIONS.md changed; CI runs --check)
+scripts/modifications-index.sh --check
 ```
 
 Tests in `.github/scripts/known-failing-go-tests.txt` already fail on a clean Seanime v3.10.5

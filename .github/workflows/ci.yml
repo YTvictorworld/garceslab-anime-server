@@ -30,6 +30,12 @@ jobs:
       # The rules of the manual release workflow (release.yml), see docs/releasing.md.
       - name: Release rules (release-check_test.sh)
         run: bash .github/scripts/release-check_test.sh
+      # One file per change in modifications/ and the generated index in MODIFICATIONS.md
+      # (GPL-3.0 section 5a), see modifications/README.md.
+      - name: Modifications index (modifications-index.sh --check)
+        run: |
+          bash scripts/modifications-index_test.sh
+          bash scripts/modifications-index.sh --check
       - name: go vet
         # Seanime v3.10.5 already fails three vet checks (assign, copylocks, defers) in
         # code that hasn't been changed here (to fix later). Everything else is checked.
