@@ -27,13 +27,20 @@ type Cache struct {
 //
 //   - v1 (no "version" field): languages, name and forced flag per track.
 //   - v2: also the track number, CodecID and subtitle kind.
+//   - v3 (Garceslab Anime): also the file's duration (DurationMs, 0 = the
+//     header has none).
 //
 // A v1 entry is still returned by Get, as it was: auto-select only needs the
 // languages, and reading the header again would cost a debrid link and Range
 // requests for nothing. It comes back with Tracks.CodecsUnknown set, so a
 // caller that needs codecs (subtitle translation) can probe the file again
 // and Put the v2 result over it. v1 entries also expire after the TTL.
-const CacheVersion = 2
+//
+// v1 and v2 entries come back with Tracks.DurationUnknown set: they never
+// looked for the duration. Auto-select's "same work?" check probes such a file
+// again when it needs its length and Puts the v3 result over it; everything
+// else reads them as before.
+const CacheVersion = 3
 
 type cacheEntry struct {
 	Version  int     `json:"version,omitempty"` // 0 = v1
@@ -91,6 +98,7 @@ func (c *Cache) Get(key string) (*Tracks, bool) {
 	// v1 entries have no codecs. An entry newer than this build (after a
 	// downgrade) is read with the fields this build knows.
 	e.Tracks.CodecsUnknown = e.version() < 2
+	e.Tracks.DurationUnknown = e.version() < 3
 	return e.Tracks, true
 }
 
@@ -105,9 +113,13 @@ func (c *Cache) Put(key string, tracks *Tracks) error {
 		return err
 	}
 	version := CacheVersion
-	if tracks.CodecsUnknown {
+	switch {
+	case tracks.CodecsUnknown:
 		// Tracks that came from a v1 entry must not be passed off as v2.
 		version = 1
+	case tracks.DurationUnknown:
+		// Nor tracks from a v2 entry as v3 (their duration was never read).
+		version = 2
 	}
 	b, err := json.Marshal(cacheEntry{Version: version, Key: key, ProbedAt: c.now().Unix(), Tracks: tracks})
 	if err != nil {

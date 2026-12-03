@@ -130,6 +130,8 @@ type (
 
 		// resolve finds the episode file of a candidate (tests).
 		resolve func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error)
+		// identity is the search's "same work?" check (identity.go), set by FindBestTorrent.
+		identity *identityCheck
 	}
 
 	// FindOption is an optional argument of FindBestTorrent.
@@ -355,6 +357,45 @@ type probedCandidate struct {
 	maybe   bool       // multi-subtitle name, checked but not read: a tie-break only
 	score   trackScore // what counts: the tracks, else the name, else the source
 	link    *debrid.CachedFileLink
+	// Garceslab Anime: the "same work?" verdict (identity.go) and its tier (3 confirmed or still
+	// checkable, 2 unknown, 1 suspicious, 0 another work: never picked).
+	ident    identity
+	identWhy string
+	tier     int
+}
+
+// judge sets the candidate's "same work?" verdict. A cached candidate whose length can still be
+// read counts as confirmed until it is read (it is checked before it is picked). Unknown ones
+// rank below confirmed ones only when the results show another work (or for a movie).
+func (pc *probedCandidate) judge(c *identityCheck) {
+	if !c.active() {
+		pc.ident, pc.identWhy, pc.tier = identityUnknown, "", 2
+		return
+	}
+	pc.ident, pc.identWhy = c.verdict(pc.torrent)
+	pc.tier = tierOf(pc.ident, pc.checkable(c))
+	if pc.tier == 2 && !c.ref.movie && !c.isContested() {
+		// Nothing in the results points to another work: an unknown series release is as good
+		// as a confirmed one (a header that timed out isn't held against it, #70). A movie
+		// always prefers the releases with its year.
+		pc.tier = 3
+	}
+}
+
+// checkable tells whether the candidate's length can still be read before it is picked.
+func (pc *probedCandidate) checkable(c *identityCheck) bool {
+	return pc.cached && c.needsLength(pc.torrent.InfoHash) && c.timeLeft() > 0
+}
+
+// sameWork tells whether the candidate's language may end the search: it is confirmed as the
+// requested work (or nothing can be checked).
+func (pc *probedCandidate) sameWork(c *identityCheck) bool {
+	return !pc.rejected() && (pc.ident == identityConfirmed || !c.lengthCheck())
+}
+
+// rejected tells whether the candidate is another work.
+func (pc *probedCandidate) rejected() bool {
+	return pc.ident == identityRejected
 }
 
 // unread tells whether the candidate's episode file was found but its tracks
@@ -406,6 +447,10 @@ func (pc *probedCandidate) settle(p TrackPreference) {
 // equal (an unread multi-subtitle release goes first among them), so the
 // name-based choice stays unless a candidate is strictly better.
 func better(a, b *probedCandidate) bool {
+	// Garceslab Anime: the same work first (identity.go), then the language.
+	if a.tier != b.tier {
+		return a.tier > b.tier
+	}
 	av, bv := max(a.score.value, 0), max(b.score.value, 0)
 	if av != bv {
 		return av > bv
@@ -474,6 +519,7 @@ func (s *AutoSelect) preferTracks(
 		return chosen
 	}
 	pref := o.Preference
+	idc := o.identity
 	winner := chosen.OriginalTorrent
 	winnerHint := pref.hintScore(winner.Name)
 	if !cached[winner.InfoHash] && winnerHint.value <= 0 {
@@ -541,23 +587,7 @@ func (s *AutoSelect) preferTracks(
 	extraBudget := durationOr(o.ExtraBudget, DefaultProbeExtraBudget)
 	perCandidate := durationOr(o.PerCandidate, DefaultProbePerCandidate)
 	pace := durationOr(o.Pace, DefaultProbePace)
-	probe := o.Probe
-	if probe == nil {
-		probe = func(ctx context.Context, link string) (*trackprobe.Tracks, error) {
-			tr, _, err := trackprobe.ProbeURL(ctx, link, trackprobe.Options{})
-			return tr, err
-		}
-	}
-	resolve := o.resolve
-	if resolve == nil {
-		resolve = func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error) {
-			ext, ok := s.torrentRepository.GetAnimeProviderExtension(t.Provider)
-			if !ok {
-				return nil, fmt.Errorf("provider not found")
-			}
-			return s.selectFileFromDebrid(ctx, media, episodeNumber, t, ext, debridClient)
-		}
-	}
+	probe, resolve := s.probeFuncs(media, episodeNumber, o, debridClient)
 
 	// The base budget bounds the first topN candidates; the extension (only
 	// while nothing has the first preferred language) may start before the
@@ -602,7 +632,7 @@ func (s *AutoSelect) preferTracks(
 	// language in its tracks.
 	hasTop := func() bool {
 		for i := 0; i < started; i++ {
-			if finished[i] && list[i].confirmed() && list[i].score.value >= top.value {
+			if finished[i] && list[i].confirmed() && list[i].score.value >= top.value && list[i].sameWork(idc) {
 				return true
 			}
 		}
@@ -698,6 +728,7 @@ func (s *AutoSelect) preferTracks(
 				continue
 			}
 			pc.settle(pref)
+			pc.judge(idc)
 			if r.i > 0 {
 				s.updateCandidateStatus(ctx, t.Name, "waiting")
 			}
@@ -714,7 +745,7 @@ func (s *AutoSelect) preferTracks(
 				if !finished[k] {
 					break
 				}
-				if list[k].confirmed() && list[k].score.value >= top.value {
+				if list[k].confirmed() && list[k].score.value >= top.value && list[k].sameWork(idc) {
 					found = true
 				}
 			}
@@ -730,6 +761,9 @@ func (s *AutoSelect) preferTracks(
 		}
 	}
 	reached := started
+	if stopReason == "rate limited" {
+		idc.stopProbes() // no more header reads for the "same work?" check either
+	}
 	// Every candidate's score (settle is idempotent): the tracks when read,
 	// else the name (also for those not reached, and for uncached ones).
 	for _, pc := range list {
@@ -737,6 +771,14 @@ func (s *AutoSelect) preferTracks(
 	}
 	for _, pc := range uncached {
 		pc.settle(pref)
+	}
+	// Garceslab Anime: the "same work?" verdicts, now that every length read is known (a misfit
+	// of a first episode only rejects when another release fits).
+	for _, pc := range list {
+		pc.judge(idc)
+	}
+	for _, pc := range uncached {
+		pc.judge(idc)
 	}
 
 	// The best instantly available candidate (cached; resolved when it wasn't
@@ -752,9 +794,13 @@ func (s *AutoSelect) preferTracks(
 		}
 		return 0
 	})
-	for _, pc := range pool {
+	for i := 0; i < len(pool); i++ {
+		pc := pool[i]
+		if pc.rejected() {
+			continue // another work: never picked, whatever its language (identity.go)
+		}
 		if pc.res == nil {
-			if pc.score.value <= 0 {
+			if pc.score.value <= 0 && !first.rejected() {
 				continue // not reached and nothing promised: never better than the choice
 			}
 			rctx, rcancel := context.WithTimeout(ctx, min(perCandidate, lateResolveTimeout))
@@ -765,11 +811,37 @@ func (s *AutoSelect) preferTracks(
 			}
 			pc.res = r
 		}
+		if pc.checkable(idc) {
+			// Garceslab Anime: a candidate whose length wasn't read is checked before it is
+			// picked, within the budget; then every verdict and the order are redone.
+			s.checkLength(ctx, pc, o, probe, resolve, gate, perCandidate)
+			for _, other := range pool {
+				other.settle(pref)
+				other.judge(idc)
+			}
+			slices.SortStableFunc(pool, func(a, b *probedCandidate) int {
+				if better(a, b) {
+					return -1
+				}
+				if better(b, a) {
+					return 1
+				}
+				return 0
+			})
+			i = -1
+			continue
+		}
 		instant = pc
 		break
 	}
 	var waiting *probedCandidate
 	for _, pc := range uncached {
+		// An uncached release can't be checked before it is downloaded: it is only waited for
+		// when nothing in the results points to another work with the same name, or when its
+		// source or name confirms it (identity.go).
+		if pc.rejected() || pc.ident == identitySuspicious || (idc.isContested() && pc.ident != identityConfirmed) {
+			continue
+		}
 		if waiting == nil || better(pc, waiting) {
 			waiting = pc
 		}
@@ -781,6 +853,13 @@ func (s *AutoSelect) preferTracks(
 	result, picked := chosen, first
 	if instant != nil {
 		result, picked = instant.res, instant
+	} else if first.rejected() {
+		// The name-based choice is another work and no checked candidate is left: the final
+		// check (verifyPick) looks further down the list.
+		s.logger.Info().Msgf("autoselect: %s is another work (%s), looking for another release", winner.Name, first.identWhy)
+		s.releaseLinks(list, nil)
+		s.updateCandidateStatus(ctx, winner.Name, "skipped")
+		return chosen
 	}
 	baseline := 0
 	if instant != nil {
@@ -858,6 +937,58 @@ func (s *AutoSelect) preferTracks(
 	return result
 }
 
+// probeFuncs returns the header reader and the episode-file finder of the options (the defaults
+// unless a test set them).
+func (s *AutoSelect) probeFuncs(media *anilist.CompleteAnime, episodeNumber int, o *TrackProbeOptions, debridClient debrid.Provider) (
+	func(ctx context.Context, link string) (*trackprobe.Tracks, error),
+	func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error),
+) {
+	probe := o.Probe
+	if probe == nil {
+		probe = func(ctx context.Context, link string) (*trackprobe.Tracks, error) {
+			tr, _, err := trackprobe.ProbeURL(ctx, link, trackprobe.Options{})
+			return tr, err
+		}
+	}
+	resolve := o.resolve
+	if resolve == nil {
+		resolve = func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error) {
+			ext, ok := s.torrentRepository.GetAnimeProviderExtension(t.Provider)
+			if !ok {
+				return nil, fmt.Errorf("provider not found")
+			}
+			return s.selectFileFromDebrid(ctx, media, episodeNumber, t, ext, debridClient)
+		}
+	}
+	return probe, resolve
+}
+
+// checkLength reads a candidate's header for its length before it is picked (Garceslab Anime,
+// identity.go), within what is left of the probe budget. Afterwards the candidate's length is
+// known or marked as unreadable, so it is never checked twice.
+func (s *AutoSelect) checkLength(
+	ctx context.Context,
+	pc *probedCandidate,
+	o *TrackProbeOptions,
+	probe func(ctx context.Context, link string) (*trackprobe.Tracks, error),
+	resolve func(context.Context, *hibiketorrent.AnimeTorrent) (*Result, error),
+	gate *paceGate,
+	perCandidate time.Duration,
+) {
+	idc := o.identity
+	if left := idc.timeLeft(); left > 0 {
+		cctx, cancel := context.WithTimeout(ctx, min(perCandidate, left))
+		stop := s.probeCandidate(ctx, cctx, cctx, pc, o, probe, resolve, gate)
+		cancel()
+		if stop == "rate limited" || isRateLimited(pc.err) {
+			idc.stopProbes()
+		}
+	}
+	if idc.needsLength(pc.torrent.InfoHash) {
+		idc.noteProbeFailed(pc.torrent.InfoHash)
+	}
+}
+
 // probeCandidate finds the file of a candidate and reads its tracks (from the
 // cache when it can). It returns "rate limited" when probing must end. It runs
 // in its own goroutine and only writes pc (read once its result is in).
@@ -905,14 +1036,29 @@ func (s *AutoSelect) probeCandidate(
 
 	filePath := debridFilePath(pc.res)
 	key := trackprobe.Key(o.ProviderID, t.InfoHash, filePath)
-	if tr, ok := o.Cache.Get(key); ok {
+	idc := o.identity
+	if tr, ok := o.Cache.Get(key); ok && !(tr.DurationUnknown && !tr.NotMatroska && idc.lengthCheck()) {
 		pc.tracks, pc.probed = tr, true
+		if tr.NotMatroska || tr.DurationUnknown {
+			idc.noteProbeFailed(t.InfoHash)
+		} else {
+			idc.noteProbe(t.InfoHash, tr.DurationMs)
+		}
 		return ""
 	}
+	// Garceslab Anime: an entry older than v3 has no length; when the "same work?" check needs
+	// it, the header is read again and the v3 result replaces the entry.
 	if !strings.EqualFold(path.Ext(filePath), ".mkv") {
 		pc.tracks, pc.probed = &trackprobe.Tracks{NotMatroska: true}, true
+		idc.noteProbeFailed(t.InfoHash)
 		return ""
 	}
+	defer func() {
+		// A probe cancelled because another candidate already won wasn't a real try.
+		if pc.err != nil && !errors.Is(pc.err, context.Canceled) {
+			idc.noteProbeFailed(t.InfoHash)
+		}
+	}()
 	// Link requests at least pace apart, also when candidates run side by side.
 	pc.stage = "waiting for its turn"
 	if err := gate.wait(cctx); err != nil {
@@ -930,6 +1076,11 @@ func (s *AutoSelect) probeCandidate(
 		return ""
 	}
 	pc.probed = true
+	if pc.tracks.NotMatroska {
+		idc.noteProbeFailed(t.InfoHash)
+	} else {
+		idc.noteProbe(t.InfoHash, pc.tracks.DurationMs)
+	}
 	if !pc.tracks.NotMatroska {
 		// One line per probe (cache hits don't log): the file name only,
 		// never the link (debrid links carry tokens).
@@ -937,6 +1088,7 @@ func (s *AutoSelect) probeCandidate(
 			Str("file", path.Base(filePath)).
 			Str("tracks", trackprobe.CodecSummary(pc.tracks.Subtitles)).
 			Str("audio", trackprobe.CodecSummary(pc.tracks.Audio)).
+			Int64("lengthMs", pc.tracks.DurationMs).
 			Int64("ms", time.Since(began).Milliseconds()).
 			Msg("trackprobe > Subtitle tracks")
 	}
@@ -1029,6 +1181,8 @@ func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elaps
 	for _, pc := range checked {
 		state := pc.score.label()
 		switch {
+		case pc.rejected():
+			state = "another work: " + pc.identWhy
 		case pc.confirmed() && pc.score.value <= 0:
 			state = "none preferred"
 		case pc.stopped:

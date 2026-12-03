@@ -284,6 +284,28 @@ func (s *AutoSelect) FindBestTorrent(
 		}
 	}
 	torrents = s.filterAndSort(ctx, torrents, profile, postSearchSort)
+
+	// Garceslab Anime: "is it the same work?" (identity.go). Releases of another work with the
+	// same name (a live action) are dropped before anything else, and confirmed releases rank
+	// above unknown ones, which rank above suspicious ones.
+	idc := newIdentityCheck(newWorkRef(media, episodeNumber), func() map[int]bool {
+		meta, _ := s.fetchEpisodeMetadata(media)
+		return seasonSizesFrom(meta)
+	})
+	idc.franchise = func() (*franchise, error) { return s.loadFranchise(ctx, media) }
+	idc.logger = s.logger
+	idc.noteProvider(torrents)
+	canProbe := mode == SelectionModeDebrid && cfg.trackProbe != nil && cfg.trackProbe.Linker != nil
+	if canProbe {
+		cfg.trackProbe.identity = idc
+	}
+	if len(torrents) > 0 {
+		torrents = s.rankByIdentity(ctx, idc, torrents, cached, canProbe)
+		if len(torrents) == 0 {
+			s.logger.Warn().Msgf("autoselect: Every release found for %s is another work", media.GetTitleSafe())
+			return nil, ErrOnlyOtherWorks
+		}
+	}
 	timings.Rank = time.Since(stepStart)
 
 	// 3. Select file (iterate top 3)
@@ -297,11 +319,18 @@ func (s *AutoSelect) FindBestTorrent(
 	timings.FileList = time.Duration(timer.fileList.Load())
 	timings.Analyze = time.Duration(timer.analyze.Load())
 
-	// 4. Garceslab Anime: prefer a cached release that has the profile's subtitle/dub language
-	if mode == SelectionModeDebrid && cfg.trackProbe != nil {
+	// 4. Garceslab Anime: prefer a cached release that has the profile's subtitle/dub language,
+	// then make sure the pick is the requested work (identity.go). Both share the probe budget.
+	if canProbe {
 		stepStart = time.Now()
-		res = s.preferTracks(ctx, media, episodeNumber, torrents, res, cached, cfg.trackProbe, debridClient)
+		o := cfg.trackProbe
+		idc.deadline = stepStart.Add(durationOr(o.Budget, DefaultProbeBudget) + durationOr(o.ExtraBudget, DefaultProbeExtraBudget))
+		res = s.preferTracks(ctx, media, episodeNumber, torrents, res, cached, o, debridClient)
+		res, err = s.verifyPick(ctx, media, episodeNumber, torrents, res, cached, o, debridClient)
 		timings.Probe = time.Since(stepStart)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if res != nil {

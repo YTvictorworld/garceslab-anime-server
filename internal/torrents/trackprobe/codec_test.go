@@ -229,19 +229,61 @@ func TestCache_V1EntryKeptWithCodecsUnknown(t *testing.T) {
 	assert.Equal(t, uint64(3), got.Subtitles[0].Number)
 }
 
-func TestCache_V2RoundTrip(t *testing.T) {
+func TestCache_V3RoundTrip(t *testing.T) {
 	c := NewCache(t.TempDir(), time.Hour)
 	key := Key("torbox", "abc", "/Show/Show - 01.mkv")
 	tr := probeSyn(t, synVideo, synAudio, sub(3, "S_HDMV/PGS", "eng"), sub(4, "", "spa"))
+	tr.DurationMs = 1_420_000
 	require.NoError(t, c.Put(key, tr))
 	got, ok := c.Get(key)
 	require.True(t, ok)
 	assert.Equal(t, views(tr.Subtitles), views(got.Subtitles))
 	assert.Equal(t, tr.Audio, got.Audio)
+	assert.Equal(t, int64(1_420_000), got.DurationMs)
+	assert.False(t, got.DurationUnknown)
+	assert.False(t, got.CodecsUnknown)
 	raw, err := os.ReadFile(c.path(key))
 	require.NoError(t, err)
-	assert.Contains(t, string(raw), `"version":2`)
+	assert.Contains(t, string(raw), `"version":3`)
+	assert.Contains(t, string(raw), `"durationMs":1420000`)
 	assert.NotContains(t, string(raw), "CodecsUnknown")
+	assert.NotContains(t, string(raw), "DurationUnknown")
+}
+
+// A v2 entry (cache before the "same work?" check) is still a hit, with its codecs, and says its
+// length is unknown; writing it back keeps it v2, a new probe makes it v3.
+func TestCache_V2EntryKeptWithDurationUnknown(t *testing.T) {
+	c := NewCache(t.TempDir(), time.Hour)
+	key := Key("torbox", "abc", "/Show/Show - 01.mkv")
+	writeRawEntry(t, c, key, fmt.Sprintf(`{"version":2,"key":%q,"probedAt":%d,"tracks":{"audio":[{"languages":["ja"],"number":2,"codecId":"A_AAC"}],`+
+		`"subtitles":[{"languages":["es"],"number":3,"codecId":"S_TEXT/ASS","kind":"text"}]}}`, key, time.Now().Unix()))
+
+	got, ok := c.Get(key)
+	require.True(t, ok)
+	assert.True(t, got.DurationUnknown)
+	assert.False(t, got.CodecsUnknown)
+	assert.Zero(t, got.DurationMs)
+	assert.Equal(t, "S_TEXT/ASS", got.Subtitles[0].CodecID)
+
+	require.NoError(t, c.Put(key, got))
+	assert.Equal(t, 2, readEntry(t, c, key).version(), "must not pass for v3")
+
+	fresh := probeSyn(t, synVideo, synAudio, sub(3, "S_TEXT/ASS", "spa"))
+	fresh.DurationMs = 3_000_000
+	require.NoError(t, c.Put(key, fresh))
+	assert.Equal(t, CacheVersion, readEntry(t, c, key).version())
+	got, ok = c.Get(key)
+	require.True(t, ok)
+	assert.False(t, got.DurationUnknown)
+	assert.Equal(t, int64(3_000_000), got.DurationMs)
+
+	// v1 entries are both: no codecs, no length.
+	v1 := Key("torbox", "old", "/Show/old.mkv")
+	writeRawEntry(t, c, v1, fmt.Sprintf(v1Entry, v1, time.Now().Unix()))
+	got, ok = c.Get(v1)
+	require.True(t, ok)
+	assert.True(t, got.CodecsUnknown)
+	assert.True(t, got.DurationUnknown)
 }
 
 func readEntry(t *testing.T, c *Cache, key string) cacheEntry {

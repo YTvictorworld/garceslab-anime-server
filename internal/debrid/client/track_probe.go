@@ -68,8 +68,8 @@ func trackPreference(ctx context.Context, profile *anime.AutoSelectProfile) auto
 }
 
 // trackProbeOptions returns the subtitle-aware options for this provider, or
-// nil when it's off, there is no preference or the provider can't hand out
-// links to cached files.
+// nil when it's off or the provider can't hand out links to cached files.
+// Without a language preference only the "same work?" check uses them.
 func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Provider, profile *anime.AutoSelectProfile, onProgress func(string)) *autoselect.TrackProbeOptions {
 	topN := probeTopN()
 	if topN == 0 {
@@ -81,8 +81,9 @@ func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Prov
 	}
 	pref := trackPreference(ctx, profile)
 	if pref.IsEmpty() {
-		r.logger.Debug().Msg("debridstream: No subtitle or dub language preference, not checking tracks")
-		return nil
+		// Garceslab Anime: no language to look for, but the "same work?" check still reads the
+		// pick's length (autoselect/identity.go), so the options are returned anyway.
+		r.logger.Debug().Msg("debridstream: No subtitle or dub language preference, not checking subtitle tracks")
 	}
 	return &autoselect.TrackProbeOptions{
 		Preference: pref,

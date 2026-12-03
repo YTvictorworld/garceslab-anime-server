@@ -166,6 +166,14 @@ type (
 		// Set this to true if you can confirm that the torrent matches the anime the user is searching for.
 		// e.g. If the torrent was found using the AniDB anime or episode ID
 		Confirmed bool `json:"confirmed"`
+		// Garceslab Anime: where the release comes from, for auto-select's "same work?" check
+		// (docs/subtitle-autoselect.md). All optional; extensions that don't set them work as before.
+		// Indexer is the site the release was found on ("NyaaSi", "nekoBT", "1337x").
+		Indexer string `json:"indexer,omitempty"`
+		// Network is the streaming service the video was taken from ("Crunchyroll").
+		Network string `json:"network,omitempty"`
+		// DurationMs is the video's length in milliseconds, when the source knows it.
+		DurationMs int64 `json:"durationMs,omitempty"`
 	}
 
 	AnimeTorrentFile struct {

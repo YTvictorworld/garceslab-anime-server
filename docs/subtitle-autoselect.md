@@ -5,6 +5,10 @@ pick a release without subtitles in your language. Garceslab Anime checks.
 
 ## How it works
 
+0. Before any language counts, auto-select checks that each release is **the same work** as
+   the anime you asked for, not a live action or another show with the same name
+   ([Is it the same work?](#is-it-the-same-work)). A release of another work is never
+   auto-picked, whatever its subtitles.
 1. Auto-select ranks the releases by name as before (resolution, release group, filters and
    scores of the profile's auto-select settings, cached releases first). A release whose
    **name** says it has a preferred subtitle language ("sub. español", see
@@ -98,6 +102,137 @@ Spanish).
 
 While it checks, the requesting device (only that one) shows "Checking subtitle languages…
 (2/4)". The decision is logged at INFO level without links.
+
+## Is it the same work?
+
+Providers match releases by **title and SxxEyy**, and the names rarely carry a year. A search
+for *Yu Yu Hakusho* (AniList 392: 1992, 112 episodes of 24 min; AIOStreams → Comet, IMDb
+tt0185133) also returns the **2023 Netflix live action** of the same name (5 episodes of
+~50 min). On 2026-11-29 the live-action episode
+`Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.h265.10bit.SubS-Me7alh.mkv` had Spanish subtitles,
+the anime releases didn't, and the TV played live-action actors. For episode 3 the only 1080p
+release was the live action. The same can happen with *One Piece* (2023), *Cowboy Bebop*
+(2021), *Bleach* (2018), *Fullmetal Alchemist* (2017), *Ghost in the Shell* (2017), …
+
+So every auto-select (debrid and torrent, including "Wait for the release with my language")
+gives each release one of four verdicts, **before** the language preferences:
+
+| Verdict | Means | Ranking |
+|---|---|---|
+| another work | rejected | never auto-picked |
+| suspicious | a sign of another work | below every other release; picked only when nothing else is left |
+| unknown | nothing tells | as before |
+| same work | confirmed | above unknown ones when the results show another work (always for a movie) |
+
+The layers, in this order (a rejection wins over a confirmation, except as noted):
+
+1. **Source.** An anime-only provider or indexer confirms: Seanime's `nyaa`, `animetosho`,
+   `seadex` providers, and the indexers Nyaa / NyaaSi, nekoBT, AnimeTosho, AniDex, TokyoTosho,
+   AnimeBytes, SeaDex, ACG.RIP. So does an anime streaming service: Crunchyroll, HIDIVE,
+   Funimation, Wakanim, ADN, AnimeLab, from the provider's `network` field or from a **WEB**
+   release name (`CR WEB-DL`, `HIDI`, `FUNi`). Netflix, Amazon and Disney+ carry live action too,
+   so `NF`/`AMZN`/`DSNP` don't confirm. General trackers (1337x, TorrentGalaxy, ilCorSaRoNeRo,
+   MagnetDL, Knaben without another hint) are "unknown" and must pass the other checks. Nyaa has
+   a "Live Action" category, but AIOStreams doesn't pass the category, so it can't be used.
+2. **Name.** A live-action word rejects: `Live Action`, `Live-Action`, `LiveAction`, `JDrama`,
+   `Dorama`, `(Drama)`. Most live-action names don't say it, so this only ever rejects. A
+   **year** in the title part of the name (before `SxxEyy`, `E01`, `1080p`; years that are
+   part of the anime's own titles don't count) is compared with AniList's dates:
+   - the entry's own start year ±1 → confirms (`Yu Yu Hakusho (1992)`);
+   - **movie**: any other year → rejects (`Fullmetal.Alchemist.2017` for the 2011 film);
+   - **series**: a year **inside its run** (start-1 … end+1, or next year while it airs)
+     says nothing; a year **after its run** rejects: a later remake or live action of a
+     finished anime (`Hunter x Hunter (2011)` for the 1999–2001 series, `Yu.Yu.Hakusho.2023`
+     for the 1992–1995 one). A year **before its start** needs AniList's relations, because
+     Sonarr/TVDB names carry the franchise's first year (`Spy x Family (2022) - S03E01` for
+     Season 3, 2025; `Bleach (2004) - S17E14` for Thousand-Year Blood War, 2024) but remakes
+     are anime too, from the same sites and with the same episode length (`Hunter x Hunter
+     (1999)` for the 2011 series, `Fullmetal Alchemist (2003)` for Brotherhood, Fruits Basket
+     2001/2019, Shaman King 2001/2021, Urusei Yatsura 1981/2022, Dragon Quest: Dai 1991/2020,
+     Hellsing/Hellsing Ultimate). So an earlier year is **accepted only when it is the start
+     year (±1) of an entry reachable through PREQUEL/PARENT relations**, and rejected otherwise
+     (the log names the ALTERNATIVE entry it matches, "another version of this anime"). The
+     relations are loaded from AniList only when a name has such a year: the media's own
+     relations come with it, each earlier season is one request, within **3 s**, cached for 24
+     hours. When they can't be loaded (error, timeout), earlier years are accepted as before
+     and one INFO line says so.
+
+   A year rejection **overrides the source**: a release from Nyaa with the year of another
+   version is another work. Rejections (live-action words, year, length) always come before
+   the confirmations (source, year).
+
+   A live action that came out while the anime still airs (One Piece 2023 vs the 1999 anime)
+   passes the year rule; the length check catches it.
+3. **Length** (series only: TV, TV_SHORT, ONA, OVA). The episode file's length, from the
+   provider (AIOStreams' `duration`) or from the MKV header (the Segment Info's `Duration`,
+   read by the same probe as the tracks), against AniList's episode length, **±35 %**:
+   anime episodes are 23–25 min for AniList's "24", edits and ONA/OVA averages vary up to
+   ~25 %, and a same-named live action runs about twice as long (24 min → 15.6–32.4 min
+   accepted). A fit confirms, a misfit rejects, with one exception: the **first and last
+   episodes** are often double-length (premieres, finales), so there a misfit only rejects
+   when another release of the same episode fits, and never one from an anime-only source.
+   **Movies skip this layer**: an anime film (~100 min) and its live-action film (~110 min)
+   overlap; for a movie the year is the signal, and a movie release without a year ranks
+   below one whose year matches.
+4. **Pack range** (series only). A pack from episode 1 to N (`S01e01-05`) of a **finished**
+   show with more than N episodes, where no season of the episode metadata has N episodes,
+   is **suspicious**: Yu Yu Hakusho has 112 episodes in seasons of 25, 41, 28 and 18, so a
+   5-episode season is the live action. Partial batches exist (the first 6 episodes of a
+   12-episode show) and an airing show's packs are always partial, so this never rejects and
+   never applies to an airing show.
+
+Then the language preferences decide among what's left, as described above.
+
+**Unknown length.** A release that wasn't read (not cached, MP4, the header timed out, no
+`Duration` in it) is neither rejected nor confirmed by its length. To keep an unread live
+action from winning just because the anime releases weren't read either, the **pick** is
+checked before it is used: when its length is unknown and it is cached, its header is read
+first (within the same time budget as the subtitle step, 10 s + 5 s). A cached candidate
+whose length can still be read ranks like a confirmed one until it is read. If the pick turns
+out to be another work, the next release of the list that isn't is used (up to 4 tried; the
+list is ordered same work, unknown, suspicious). Uncached releases can't be read before they
+are downloaded: one is only **waited for** ("Wait for the release with my language") when
+nothing in the results points to another work, or when its source or year confirms it.
+
+**Nothing left.** When every release found is another work, nothing is played and the TV
+says: *"only videos of a different show with the same name were found (for example a
+live-action series), so nothing was played. Choose a release by hand"*.
+
+**Manual pick.** Choosing a release by hand is never checked: you chose it.
+
+**What it still can't tell apart:** a live action released while the anime still airs when
+its length can't be read (One Piece 2023 with the probe step off or a header that can't be
+read); an older version named with the year of a later season of the remake's franchise, or any
+earlier year when AniList's relations can't be loaded (then earlier years are accepted);
+releases of another version **without a year** (only the length could tell, and remakes have
+the same length); a live action with the **same year** (rare: remakes come
+later), the **same length** (a 24-min live action of a 24-min anime) and **no year** in the
+name, from a general tracker, whose header can't be read; and a mid-season episode that is
+really double-length (rejected when its length is read). When AniList's episode length is
+wrong for a show (it is an average for ONAs with uneven episodes), every release can be
+rejected: the TV then shows the message above and a manual pick still works.
+
+**Data from the provider.** The AIOStreams extension (`aiostreams-torrent-provider` 0.10.3)
+gets `indexer`, `parsedFile.network` and `duration` (ms) from AIOStreams' `/api/v1/search`
+but drops them; the server reads them from three optional fields of the torrent result,
+`indexer`, `network` and `durationMs`. Until the extension sets them, the check uses the
+name, the year, the MKV header and the pack range. The extension change is three lines in
+`toAnimeTorrent`:
+
+```js
+indexer: result.indexer ?? void 0,
+network: result.parsedFile?.network ?? void 0,
+durationMs: typeof result.duration === "number" && result.duration > 0 ? Math.round(result.duration) : void 0
+```
+
+The extension is installed by hand on the server (it isn't part of this repository), so this
+step is done by the server's admin; without it nothing breaks.
+
+**Logs.** One INFO line lists the releases rejected or found suspicious by name
+(`Same-work check: <name>: another work (year 2023 in the name, the anime is from 1992)`), the
+track check summary says `another work: 50 min, the anime's episodes are 24 min`, and a
+replaced pick says `Picked <name> instead of <name>, which is another show with the same name
+(…)`. Names only, never links.
 
 ## Language hints in release names
 
@@ -299,16 +434,23 @@ entries are counted too (a file in a torrent never changes).
 |---|---|
 | v1 (no `version` field) | languages, name, forced flag |
 | v2 (`"version": 2`) | also `number`, `codecId` and, for subtitles, `kind` |
+| v3 (`"version": 3`) | also the file's length, `durationMs` (from the Segment Info; absent when the header has none) |
 
 A **v1 entry is kept**: auto-select still reads it as a hit and decides as before codecs were
 recorded (any full track in a preferred language counts, whatever its codec), so
 no file is probed again (that would cost a debrid link and Range requests for languages it
 already has). `Cache.Get` returns it with `Tracks.CodecsUnknown` set, so a future caller that
 needs codecs (subtitle translation) can probe that file again and store a v2 entry over it.
-Every new probe writes v2, and v1 entries also expire after 180 days. The report counts v1
+Every new probe writes v3, and v1 entries also expire after 180 days. The report counts v1
 entries with subtitles as "codec not recorded"; to collect codecs for them sooner, delete
 those entries (or the whole `track-probe` directory) and they are probed on the next
 auto-select.
+
+A **v1 or v2 entry has no length**: `Cache.Get` returns it with `Tracks.DurationUnknown` set.
+Everything else reads it as before; only the [same-work check](#is-it-the-same-work), when it
+needs that file's length, reads the header again and stores a v3 entry over it (the
+live-action episode of the 2026-11-29 bug is such a v2 entry). A v3 entry without
+`durationMs` is not read again: its header simply has no length.
 - Torrent streams are not probed (that would need data from peers).
 
 ## Finding the episode file
@@ -389,6 +531,8 @@ Each rejected file logs one INFO line:
 (the choice), `internal/torrents/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/debrid/torbox/cached_link.go` (links to cached files),
 `internal/debrid/client/track_probe.go` (wiring), `internal/torrents/autoselect/language_hints.go`
 (name hints, ranking), `internal/torrents/autoselect/source_guess.go` (source guess),
+`internal/torrents/autoselect/identity.go` (the same-work check), `identity_franchise.go`
+(franchise years from AniList's relations),
 `internal/debrid/client/language_wait.go` (wait limit and fallback).
 Tests:
 
@@ -406,6 +550,20 @@ wait's stall, limit, success and the fallback's status texts with a fake provide
 ep 9 case with three slow links (fails when they run one after another), fast candidates
 staying one at a time, the limit of 3 at once, stopping the others once Spanish is found, the
 time budget's cut-offs in the log, and the source guess and multi-subtitle tie-break.
+
+`identity_franchise_test.go` covers remakes (Hunter x Hunter 2011 vs 1999, Fullmetal Alchemist:
+Brotherhood vs 2003, Hellsing Ultimate vs 2001; also end to end with Spanish subtitles on the
+old version), franchise years through the prequel chain (Spy x Family S3 with 2022, Bleach TYBW
+part 3 with 2004), the year beating a Nyaa source, relations that can't be loaded (error,
+timeout, a broken chain) and the cache. `identity_test.go` covers the same-work check: the verdicts of the bug report's real release
+names (Yu Yu Hakusho), sources, live-action words, years (One Piece 2023, *Fullmetal Alchemist:
+The Sacred Star of Milos* 2011 vs the 2017 film, *Ghost in the Shell* 1995 vs 2017, a later
+season named with the franchise year), lengths (24 vs 50 min, ±35 %, unknown, long first and
+last episodes) and packs; and, end to end through `FindBestTorrent` with fake TorBox and fake
+headers, Yu Yu Hakusho episodes 1 and 3 (with and without a language preference and the
+language wait: never the live action), a v2 cache entry read again for its length, One Piece,
+movies, the "nothing left" error, the suspicious pack as last resort and a normal show
+unchanged.
 
 `debrid_file_fallback_test.go` covers the episode-file rules with synthetic file names (the
 production Bleach case, extras, season packs with and without metadata, ambiguous and

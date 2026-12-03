@@ -3,8 +3,10 @@ package trackprobe
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -110,6 +112,78 @@ func TestProbeURL_MultiSub(t *testing.T) {
 	assert.LessOrEqual(t, stats.Bytes, DefaultMaxBytes)
 	assert.LessOrEqual(t, srv.bytes.Load(), DefaultMaxBytes)
 	assert.Equal(t, "en, es, pt, fr, de, it, ar, ru", LanguageSummary(tr.Subtitles))
+}
+
+// The Segment Info's duration comes with the tracks (the fixtures are 1 s long, multisub.mkv
+// from the TV repo 10 s).
+func TestProbeURL_Duration(t *testing.T) {
+	for name, wantMs := range map[string]float64{"eng-fre.mkv": 1000, "spa-dub.mkv": 1000, "multisub.mkv": 10000} {
+		srv := serveFixture(t, name)
+		tr, _, err := ProbeURL(context.Background(), srv.URL+"/"+name, Options{})
+		require.NoError(t, err, name)
+		assert.InDelta(t, wantMs, tr.DurationMs, 200, name)
+	}
+}
+
+func TestSegmentInfoDuration(t *testing.T) {
+	f64 := func(v float64) []byte {
+		b := make([]byte, 8)
+		binary.BigEndian.PutUint64(b, math.Float64bits(v))
+		return b
+	}
+	f32 := func(v float32) []byte {
+		b := make([]byte, 4)
+		binary.BigEndian.PutUint32(b, math.Float32bits(v))
+		return b
+	}
+	scale := func(ns uint32) []byte {
+		return element([]byte{0x2A, 0xD7, 0xB1}, []byte{byte(ns >> 24), byte(ns >> 16), byte(ns >> 8), byte(ns)})
+	}
+	dur := func(b []byte) []byte { return element([]byte{0x44, 0x89}, b) }
+	title := element([]byte{0x7B, 0xA9}, []byte("Episode 1"))
+
+	assert.Equal(t, int64(1_440_000), segmentInfoDuration(append(scale(1_000_000), dur(f64(1_440_000))...)), "24 min, default scale")
+	assert.Equal(t, int64(1_440_000), segmentInfoDuration(append(title, dur(f32(1_440_000))...)), "float32, no scale: 1 ms")
+	assert.Equal(t, int64(3_000_000), segmentInfoDuration(append(scale(100_000), dur(f64(30_000_000))...)), "scale of 0.1 ms")
+	assert.Zero(t, segmentInfoDuration(title), "no Duration element")
+	assert.Zero(t, segmentInfoDuration(dur(f64(math.NaN()))))
+	assert.Zero(t, segmentInfoDuration(dur(f64(-5))))
+}
+
+// Info listed in the SeekHead but skipped by the jump to Tracks is read where the SeekHead says.
+func TestProbeReader_InfoBehindSeekHeadJump(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("testdata", "spa-signs.mkv"))
+	require.NoError(t, err)
+	ebml, tracksRaw := splitFixture(t, data)
+	f64 := make([]byte, 8)
+	binary.BigEndian.PutUint64(f64, math.Float64bits(1_440_000))
+	info := element([]byte{0x15, 0x49, 0xA9, 0x66}, element([]byte{0x44, 0x89}, f64))
+	cluster := element([]byte{0x1F, 0x43, 0xB6, 0x75}, make([]byte, 300<<10))
+	seekEntry := func(id []byte, pos int) []byte {
+		return element([]byte{0x4D, 0xBB}, append(
+			element([]byte{0x53, 0xAB}, id),
+			element([]byte{0x53, 0xAC}, []byte{byte(pos >> 24), byte(pos >> 16), byte(pos >> 8), byte(pos)})...))
+	}
+	tracksID, infoID := []byte{0x16, 0x54, 0xAE, 0x6B}, []byte{0x15, 0x49, 0xA9, 0x66}
+	seekHeadLen := len(element([]byte{0x11, 0x4D, 0x9B, 0x74}, append(seekEntry(tracksID, 0), seekEntry(infoID, 0)...)))
+	// Layout: SeekHead, Cluster, Tracks, Info (Info after Tracks: only the SeekHead finds it).
+	tracksPos := seekHeadLen + len(cluster)
+	infoPos := tracksPos + len(tracksRaw)
+	seekHead := element([]byte{0x11, 0x4D, 0x9B, 0x74}, append(seekEntry(tracksID, tracksPos), seekEntry(infoID, infoPos)...))
+	require.Len(t, seekHead, seekHeadLen)
+
+	var file bytes.Buffer
+	file.Write(ebml)
+	file.Write([]byte{0x18, 0x53, 0x80, 0x67, 0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF})
+	file.Write(seekHead)
+	file.Write(cluster)
+	file.Write(tracksRaw)
+	file.Write(info)
+
+	tr, err := ProbeReader(bytes.NewReader(file.Bytes()))
+	require.NoError(t, err)
+	assert.Equal(t, int64(1_440_000), tr.DurationMs)
+	assert.NotEmpty(t, tr.Subtitles)
 }
 
 func TestProbeURL_SkipsAttachments(t *testing.T) {
