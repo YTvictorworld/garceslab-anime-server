@@ -1,7 +1,7 @@
 # Go dependency updates and chromedp v0.24
 
 Date: 2026-11
-Files: `go.mod`, `go.sum`, `internal/goja/goja_bindings/chromedp.go`, `docs/dependencies.md`
+Files: `go.mod`, `go.sum`, `internal/goja/goja_bindings/chromedp.go`, `docs/development/dependencies.md`
 
 ## 2026-11 (Go dependency updates, chromedp v0.24)
 
@@ -14,4 +14,4 @@ Files: `go.mod`, `go.sum`, `internal/goja/goja_bindings/chromedp.go`, `docs/depe
   extensions use is unchanged. Tests: `chromedp_surface_test.go` (no browser),
   `chromedp_values_test.go` (real browser); the existing browser tests can run with
   `GARCESLAB_CHROMEDP_TESTS=1`, and three of them that had bugs in the test code (and an
-  unconditional skip of the screenshot test) were fixed. See `docs/dependencies.md`.
+  unconditional skip of the screenshot test) were fixed. See `docs/development/dependencies.md`.

@@ -12,7 +12,7 @@ import (
 )
 
 // The rules, by the id used in messages and in legacy_allowlist.txt. PLAN §7.1 and
-// docs/archtest.md explain each one.
+// docs/architecture/archtest.md explain each one.
 const (
 	ruleDomain      = "domain-imports"
 	ruleContracts   = "contracts-imports"

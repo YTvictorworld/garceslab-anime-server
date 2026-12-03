@@ -1,4 +1,5 @@
 # Profiles and extensions (plugins)
+<!-- summary: Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles -->
 
 Extensions are global: one installed plugin serves every profile. Their code runs on the
 server without a request, so it has no profile of its own. This page explains which

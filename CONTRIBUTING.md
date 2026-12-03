@@ -25,7 +25,8 @@ The TV app has its own repository and guide:
    - a **bug fix** includes a test that **fails before the fix and passes after** it;
    - a **feature** includes tests that **lock its behaviour**.
 4. **Every PR documents what it changes in [`./docs`](docs/README.md)**: a new doc or an update
-   to an existing one (and a line in the [docs index](docs/README.md) for a new doc).
+   to an existing one. A new page gets a two-line header, and the [docs index](docs/README.md)
+   is generated from it ([Docs pages](#docs-pages)).
 5. **A PR is "ready" only when every check below passes.** If even one is failing or missing,
    the title starts with **`(WIP)`** and the PR stays a **draft**.
 6. **The PR title is a Conventional Commit** (`type(scope): description`). PRs are
@@ -94,7 +95,7 @@ CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also with the 
 ```
 
 CI also runs every test with the race detector (`go test -race`, the **Go (race detector)** job);
-see [docs/testing.md](docs/testing.md#race-detector-in-ci).
+see [docs/development/testing.md](docs/development/testing.md#race-detector-in-ci).
 
 Without Go, run it in the official image (Go 1.27.1, the version in `go.mod`):
 
@@ -121,16 +122,42 @@ npm run build     # typecheck + production build
 
 - Docker image: `docker build -t garceslab-anime-server .`
 - Viewer sessions end to end (throwaway server, no real debrid account): see
-  [docs/phase2-direct-play.md](docs/phase2-direct-play.md#tests).
+  [docs/features/phase2-direct-play.md](docs/features/phase2-direct-play.md#tests).
 - From source with the web UI: [DEVELOPMENT_AND_BUILD.md](DEVELOPMENT_AND_BUILD.md) (build
   `seanime-web`, copy `seanime-web/out` to `web/`, then `go build`).
 - API types for the web UI and the TV app are generated from the Go handlers (`codegen/`). Run it
   after changing a handler or a type it returns, and commit the result: CI fails when the
-  committed files are out of date (`scripts/codegen-check.sh`, see [docs/codegen.md](docs/codegen.md)).
+  committed files are out of date (`scripts/codegen-check.sh`, see
+  [docs/development/codegen.md](docs/development/codegen.md)).
 - The architecture test (`internal/archtest`, part of `go test ./...`) fails when code breaks the
   module rules: layers inside `internal/modules`, modules talking only through `contracts`, GORM
   only in `infrastructure`, nothing new on `internal/core`. Its list of inherited exceptions only
-  shrinks; see [docs/archtest.md](docs/archtest.md).
+  shrinks; see [docs/architecture/archtest.md](docs/architecture/archtest.md).
+
+## Docs pages
+
+Pages live in topic folders, `docs/<topic>/<page>.md` (for example `docs/features/profiles.md`),
+with English file names in lower case with hyphens; screenshots go in `docs/images/`. Each page
+starts with a two-line header, the title and a one-line summary:
+
+```markdown
+# Episode tags: CANON / FILLER / RECAP / MIX
+<!-- summary: CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching -->
+```
+
+The tables in [docs/README.md](docs/README.md) are generated from these headers, one per topic
+folder; don't edit them by hand. After adding, moving or retitling a page:
+
+```sh
+scripts/docs-index.sh           # rewrites the tables in docs/README.md
+scripts/docs-index.sh --check   # what CI runs: fails if a table is stale or a header is missing
+scripts/links-check.sh          # what CI runs: fails on a link or docs/ path that points nowhere
+```
+
+`links-check.sh` checks every Markdown file of the repository (links, images, `src=`/`href=`)
+and every `docs/...md` path named in code, scripts and workflows, so a moved page fails CI until
+each link to it is fixed. The scripts' own tests: `bash scripts/docs-index_test.sh` and
+`bash scripts/links-check_test.sh`.
 
 ## Screenshots
 

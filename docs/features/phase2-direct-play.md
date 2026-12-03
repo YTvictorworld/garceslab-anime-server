@@ -1,4 +1,5 @@
 # Phase 2: up to three people watching at once (direct play)
+<!-- summary: Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests -->
 
 Phase 2 lets up to three devices watch different debrid (TorBox) episodes at the same
 time, each with its own profile and progress. It uses the **direct play** design that
@@ -19,7 +20,8 @@ no per-viewer directstream, videocore or mediacore "lane" on the server.
    that client only.
 4. The link goes to that client only (`external-player-open-url`), and is never logged.
 5. The TV's `<video>` plays the link; it reads the MKV's subtitles itself with paced,
-   coalesced HTTP Range reads (see the TV repo's `docs/direct-play.md`).
+   coalesced HTTP Range reads (see the TV repo's
+   [docs/direct-play.md](https://github.com/YTvictorworld/garceslab-anime-tv/blob/main/docs/direct-play.md)).
 6. The player starts manual tracking (`POST /playback-manager/manual-tracking/start`): the
    session becomes *playing* and the anime is marked as watching for the profile (native
    auto-watching). Progress is saved per profile by the TV's own requests (continuity

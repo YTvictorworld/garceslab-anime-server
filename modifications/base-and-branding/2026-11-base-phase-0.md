@@ -1,7 +1,7 @@
 # Base fork: direct streams without Range, updater off, branding and project files
 
 Date: 2026-11
-Files: `internal/directstream/httpstream.go`, `internal/updater`, `internal/handlers/releases.go`, `branding/logo.svg`, `branding/export.sh`, `NOTICE`, `README.md`, `CONTRIBUTING.md`, `Dockerfile`, `.dockerignore`, `.github/`, `.github/workflows`
+Files: `internal/directstream/httpstream.go`, `internal/updater`, `internal/handlers/releases.go`, `branding/logo.svg`, `branding/export.sh`, `MODIFICATIONS.md`, `NOTICE`, `README.md`, `CONTRIBUTING.md`, `Dockerfile`, `.dockerignore`, `.github/`, `.github/workflows`
 
 ## 2026-11 (base, phase 0)
 
@@ -20,12 +20,13 @@ Files: `internal/directstream/httpstream.go`, `internal/updater`, `internal/hand
   page credits Seanime by 5rahim.
 - **Links:** the changelog and API docs the server downloads, the Discord Rich Presence button
   and the updater's GitHub fallback point to this repository instead of Seanime's.
-- **Project files:** this file, `NOTICE`, a new `README.md` and `CONTRIBUTING.md`, issue and
-  pull request templates (Seanime's `FUNDING.yml` and issue templates removed), a
-  `Dockerfile` and `.dockerignore` (rootless image), GitHub Actions CI and Dependabot
-  (`.github/`). Seanime's own release and Electron workflows were removed from
-  `.github/workflows` because they publish Seanime-named builds; they remain in Seanime's
-  repository.
+- **Project files:** `MODIFICATIONS.md` (the notice of modifications), `NOTICE`, a new
+  `README.md` and `CONTRIBUTING.md`, issue and pull request templates (Seanime's `FUNDING.yml`
+  and issue templates removed), a `Dockerfile` and `.dockerignore` (rootless image), GitHub
+  Actions CI and Dependabot (`.github/`). Seanime's own release and Electron workflows were
+  removed from `.github/workflows` because they publish Seanime-named builds; they remain in
+  Seanime's repository.
 
-Nothing else differs from Seanime v3.10.5 yet. Planned changes (local profiles without an
-AniList account, several playbacks at the same time) will be listed here as they land.
+Nothing else differed from Seanime v3.10.5 at this point. Every later change (local profiles
+without an AniList account, several playbacks at the same time, and the rest) has its own file
+in `modifications/`, listed in `MODIFICATIONS.md`.

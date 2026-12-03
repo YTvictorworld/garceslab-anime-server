@@ -1,4 +1,4 @@
-// Package sessions keeps the viewer sessions of phase 2 (docs/phase2-direct-play.md):
+// Package sessions keeps the viewer sessions of phase 2 (docs/features/phase2-direct-play.md):
 // up to Max people watching at the same time, one session per client, each
 // playing a debrid link directly on its device (the server only resolves the
 // link). A session holds one "viewing slot"; a new one gets LANES_FULL when

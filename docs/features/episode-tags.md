@@ -1,9 +1,10 @@
 # Episode tags: CANON / FILLER / RECAP / MIX
+<!-- summary: CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching -->
 
 Episode cards can show whether an episode is **canon**, **filler**, **recap** or **mixed**
 (part canon, part filler), so long shows can be watched without the filler.
 
-<img src="images/web-episode-tags.webp" alt="Episode cards with FILLER, RECAP and CANON tags on the web" width="800"/>
+<img src="../images/web-episode-tags.webp" alt="Episode cards with FILLER, RECAP and CANON tags on the web" width="800"/>
 
 ## Where they show
 

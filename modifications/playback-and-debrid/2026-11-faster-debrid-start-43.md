@@ -1,7 +1,7 @@
 # Faster debrid stream start (#43)
 
 Date: 2026-11
-Files: `internal/debrid/torbox/torbox.go`, `internal/torrents/analyzer/analyzer.go`, `internal/debrid/client/stream.go`, `internal/torrents/autoselect/autoselect.go`, `docs/debrid-stream-start.md`
+Files: `internal/debrid/torbox/torbox.go`, `internal/torrents/analyzer/analyzer.go`, `internal/debrid/client/stream.go`, `internal/torrents/autoselect/autoselect.go`, `docs/architecture/debrid-stream-start.md`
 
 ## 2026-11 (faster debrid stream start, #43)
 
@@ -23,6 +23,6 @@ Files: `internal/debrid/torbox/torbox.go`, `internal/torrents/analyzer/analyzer.
   `internal/torrents/autoselect/autoselect.go`, `file_selection.go`, new `timings.go`): one INFO
   line per debrid stream start with each step's duration (search, cache check, file list,
   analyze, probe, add, link, total), no names or links. The auto-select status shows the
-  selected file's base name. See `docs/debrid-stream-start.md`; tests in
+  selected file's base name. See `docs/architecture/debrid-stream-start.md`; tests in
   `torbox/file_list_test.go`, `analyzer/force_match_test.go`,
   `autoselect/debrid_fast_start_test.go`, `client/start_timings_test.go`.

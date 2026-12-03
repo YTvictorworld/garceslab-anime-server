@@ -1,4 +1,4 @@
-# Inherited exceptions of the architecture test (PLAN §7.1, docs/archtest.md).
+# Inherited exceptions of the architecture test (PLAN §7.1, docs/architecture/archtest.md).
 #
 # Code that already broke a rule when archtest was added (S-05). The list can only shrink:
 #   - when a line no longer breaks its rule, the test fails until the line is deleted;

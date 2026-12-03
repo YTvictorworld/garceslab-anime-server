@@ -1,12 +1,13 @@
 # Profiles
+<!-- summary: "Who's watching?", avatars, PINs, per-profile data and player preferences, AniList import and JSON export, Recent changes -->
 
 Garceslab Anime replaces Seanime's single AniList account with **local profiles**, like a
 streaming service: everyone in the house picks their own profile on launch, and each profile
 keeps its own data on your server. No profile needs an AniList account.
 
 <p>
-<img src="images/web-whos-watching.webp" alt="Who's watching? on the web" width="49%"/>
-<img src="images/tv-whos-watching.webp" alt="Who's watching? on the TV" width="49%"/>
+<img src="../images/web-whos-watching.webp" alt="Who's watching? on the web" width="49%"/>
+<img src="../images/tv-whos-watching.webp" alt="Who's watching? on the TV" width="49%"/>
 </p>
 
 ## Who's watching?
@@ -23,7 +24,7 @@ keeps its own data on your server. No profile needs an AniList account.
   `?profile=` on the websocket). Sessions last at most 24 hours and end when the PIN changes
   or the profile is deleted.
 
-<img src="images/web-create-profile.webp" alt="Create your profile with the avatar catalog" width="700"/>
+<img src="../images/web-create-profile.webp" alt="Create your profile with the avatar catalog" width="700"/>
 
 ## Avatars
 
@@ -75,7 +76,7 @@ the new default **once**:
 - Any other value (`en,eng`, `jpn`, `spa,es`...) is never touched; it only gets the marker.
 
 The TV app has the same default and the same rule for its own section; see the TV repository's
-`docs/subtitles.md`.
+[docs/subtitles.md](https://github.com/YTvictorworld/garceslab-anime-tv/blob/main/docs/subtitles.md).
 
 Details of favourites, the entry editor, custom lists and stats:
 [profiles-phase3.md](profiles-phase3.md).
@@ -107,11 +108,11 @@ imported into or exported which profile, and who changed a PIN, with the time
 (`profile_audit` table, `GET /api/v1/profiles/audit`). The same page has **Now watching**
 (see [phase2-direct-play.md](phase2-direct-play.md)).
 
-<img src="images/web-settings-profiles.webp" alt="Settings → Profiles with Recent changes" width="800"/>
+<img src="../images/web-settings-profiles.webp" alt="Settings → Profiles with Recent changes" width="800"/>
 
 ## Where it lives in the code
 
 `internal/profiles/` (store, service, PINs, tokens, middleware, sessions, importer, local
 platform, avatars) and `internal/handlers/profiles*.go`. Every place where profiles touch
-Seanime code is listed in [internal/profiles/HOOKS.md](../internal/profiles/HOOKS.md). Tests sit
+Seanime code is listed in [internal/profiles/HOOKS.md](../../internal/profiles/HOOKS.md). Tests sit
 next to each package (`go test ./internal/profiles/...`).

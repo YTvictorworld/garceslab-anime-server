@@ -1,4 +1,5 @@
 # Codegen: the generated API types
+<!-- summary: The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, the "Stable codegen" CI check -->
 
 The web interface and the TV app don't write the server's API types by hand. `codegen/` reads the
 Go code and writes them. If a generated type name changes, code that uses the old name stops

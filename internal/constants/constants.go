@@ -8,7 +8,7 @@ import (
 // GarceslabVersion is Garceslab Anime's own version (semver). Releases are tagged
 // v<GarceslabVersion>, and the server and the TV app are released together with the
 // same version; the release workflow refuses a tag that doesn't match it
-// (docs/releasing.md).
+// (docs/releases/releasing.md).
 //
 // Version below stays Seanime's: extensions check it against their semver
 // constraints, Nakama, config migrations and the TV app (MIN_SERVER_VERSION 3.8.0)

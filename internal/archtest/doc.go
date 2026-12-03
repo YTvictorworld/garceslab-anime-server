@@ -1,5 +1,5 @@
 // Package archtest is the architecture test: it reads the imports and some of the code of every
-// Go package in the repository and fails when a module rule is broken (see docs/archtest.md).
+// Go package in the repository and fails when a module rule is broken (see docs/architecture/archtest.md).
 //
 // The rules are about where code lives:
 //

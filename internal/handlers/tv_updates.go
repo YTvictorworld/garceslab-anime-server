@@ -1,7 +1,7 @@
 package handlers
 
 // Garceslab Anime: proxy to an optional, self-hosted TV app updater
-// (internal/tvupdates, docs/tv-updates.md). The TV app and the web interface
+// (internal/tvupdates, docs/features/tv-updates.md). The TV app and the web interface
 // ask this server; only the server knows the updater's URL and token.
 
 import (
@@ -146,7 +146,7 @@ func (h *Handler) HandleSaveTvUpdatesSettings(c echo.Context) error {
 //     device holds it, so any playback through the server counts.
 //
 // Without profiles there are no viewer sessions or lane, so the server has no
-// signal and doesn't refuse (docs/tv-updates.md).
+// signal and doesn't refuse (docs/features/tv-updates.md).
 func (h *Handler) tvPlaybackActive() error {
 	if h.App == nil {
 		return nil

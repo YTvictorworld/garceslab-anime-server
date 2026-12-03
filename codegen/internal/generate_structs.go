@@ -54,7 +54,7 @@ type GoStructField struct {
 
 // typePrefixesByPackage gives the TypeScript prefix of packages OUTSIDE internal/modules, by
 // package name ("" when not listed). It is frozen: packages in internal/modules use
-// moduleTypePrefixes (type_prefixes.go) instead. See docs/codegen.md.
+// moduleTypePrefixes (type_prefixes.go) instead. See docs/development/codegen.md.
 var typePrefixesByPackage = map[string]string{
 	"anilist":                "AL_",
 	"auto_downloader":        "AutoDownloader_",
