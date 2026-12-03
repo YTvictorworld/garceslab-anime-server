@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"mime/multipart"
+	"net/http"
 	"net/url"
 	"seanime/internal/debrid/debrid"
 	"strconv"
@@ -23,8 +24,30 @@ import (
 var _ debrid.CachedFileLinker = (*TorBox)(nil)
 
 // readyPolls is how many times a just-added cached torrent is checked before
-// giving up (TorBox usually marks it ready at once).
-const readyPolls = 3
+// giving up (TorBox usually marks it ready at once). Right after createtorrent,
+// TorBox can also answer 404 ITEM_NOT_FOUND for a moment: that counts as "not
+// visible yet", not as a failure (#85).
+const (
+	readyPolls        = 6
+	readyPollInterval = 500 * time.Millisecond
+)
+
+// statusError is an HTTP error answer from TorBox. Its message is the one
+// doQueryCtx always returned, so logs don't change.
+type statusError struct {
+	code int
+	body string
+}
+
+func (e *statusError) Error() string {
+	return fmt.Sprintf("request failed: code %d, body: %s", e.code, e.body)
+}
+
+// isNotFound tells whether TorBox answered 404 (e.g. ITEM_NOT_FOUND).
+func isNotFound(err error) bool {
+	var se *statusError
+	return errors.As(err, &se) && se.code == http.StatusNotFound
+}
 
 func (t *TorBox) CachedFileLink(ctx context.Context, opts debrid.CachedFileLinkOptions) (*debrid.CachedFileLink, error) {
 	if opts.InfoHash == "" || opts.FileId == "" {
@@ -133,18 +156,24 @@ func (t *TorBox) findOrAddCached(ctx context.Context, opts debrid.CachedFileLink
 }
 
 func (t *TorBox) waitReady(ctx context.Context, id int) (*Torrent, error) {
+	var lastErr error
 	for i := 0; i < readyPolls; i++ {
 		if i > 0 {
 			select {
 			case <-ctx.Done():
 				return nil, ctx.Err()
-			case <-time.After(600 * time.Millisecond):
+			case <-time.After(readyPollInterval):
 			}
 		}
 		resp, err := t.doQueryCtx(ctx, "GET", t.baseUrl+fmt.Sprintf("/torrents/mylist?bypass_cache=true&id=%d", id), nil, "application/json")
 		if err != nil {
+			if isNotFound(err) {
+				lastErr = cleanErr(err)
+				continue // just added: TorBox doesn't list it yet
+			}
 			return nil, cleanErr(err)
 		}
+		lastErr = nil
 		var tr Torrent
 		b, _ := json.Marshal(resp.Data)
 		if err := json.Unmarshal(b, &tr); err != nil {
@@ -153,6 +182,9 @@ func (t *TorBox) waitReady(ctx context.Context, id int) (*Torrent, error) {
 		if tr.DownloadPresent || tr.DownloadFinished {
 			return &tr, nil
 		}
+	}
+	if lastErr != nil {
+		return nil, lastErr // still not listed after every poll
 	}
 	return nil, debrid.ErrNotCached
 }
