@@ -35,6 +35,7 @@ It is published only for self-hosting with LG webOS TVs: there is no hosted serv
 |---|---|
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, squash merges and Conventional Commit PR titles that users understand, running the checks |
 | [../AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, commands, checks, screenshots, privacy |
+| [codegen.md](codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, the "Stable codegen" CI check |
 | [testing.md](testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, the playlist / media player flake (#10), custom sources during an extension reload (#72) |
 | [releasing.md](releasing.md) | Versions (1.0.0 onwards, server and TV together), cutting a release with the workflow, verifying it, rolling back |
 | [../DEVELOPMENT_AND_BUILD.md](../DEVELOPMENT_AND_BUILD.md) | Building from source (inherited from Seanime) |

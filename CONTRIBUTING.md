@@ -124,7 +124,9 @@ npm run build     # typecheck + production build
   [docs/phase2-direct-play.md](docs/phase2-direct-play.md#tests).
 - From source with the web UI: [DEVELOPMENT_AND_BUILD.md](DEVELOPMENT_AND_BUILD.md) (build
   `seanime-web`, copy `seanime-web/out` to `web/`, then `go build`).
-- API types for the web UI and the TV app are generated from the Go handlers (`codegen/`).
+- API types for the web UI and the TV app are generated from the Go handlers (`codegen/`). Run it
+  after changing a handler or a type it returns, and commit the result: CI fails when the
+  committed files are out of date (`scripts/codegen-check.sh`, see [docs/codegen.md](docs/codegen.md)).
 
 ## Screenshots
 

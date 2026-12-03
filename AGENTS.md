@@ -28,7 +28,7 @@ Start with [docs/README.md](docs/README.md): it links every feature doc.
 | Episode tags | `internal/episodetags/`, `internal/handlers/anime_episode_tags.go` |
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`) |
 | Web interface | `seanime-web/src/` |
-| Generated API types (web and TV) | `codegen/` (run it after changing handlers) |
+| Generated API types (web and TV) | `codegen/` (run it after changing handlers; CI checks the committed files, see `docs/codegen.md`) |
 | Docs | `docs/` (index: `docs/README.md`) |
 
 ## The workflow you must follow
