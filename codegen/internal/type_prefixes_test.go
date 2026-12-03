@@ -316,3 +316,25 @@ func TestCheckTypescriptNamesAreUnique(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "modules/a/domain.Job and profiles.Job both become the TypeScript type Job")
 }
+
+// Self-review regression: a nested slice or map of a module type kept "[]" in the package
+// name, so the type lost its module prefix without any error.
+func TestGetGoStructsFromFile_NestedModuleTypesKeepTheirPrefix(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/modules/titleindex/domain/job.go": "package domain\n\ntype Job struct{}\n",
+		"internal/modules/titleindex/contracts/grid.go": `package contracts
+
+import "seanime/internal/modules/titleindex/domain"
+
+type Grid struct {
+	Rows  [][]domain.Job ` + "`json:\"rows\"`" + `
+	ByDay map[string][]*domain.Job ` + "`json:\"byDay\"`" + `
+}
+`,
+	})
+	s := structsOf(t, filepath.Join(root, "internal/modules/titleindex/contracts/grid.go"))
+	require.Equal(t, "Array<Array<TitleIndex_Job>>", s[0].Fields[0].TypescriptType)
+	require.Equal(t, "modules/titleindex/domain.Job", s[0].Fields[0].UsedStructType)
+	require.Equal(t, "Record<string, Array<TitleIndex_Job>>", s[0].Fields[1].TypescriptType)
+	require.Equal(t, "modules/titleindex/domain.Job", s[0].Fields[1].UsedStructType)
+}

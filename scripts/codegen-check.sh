@@ -17,13 +17,13 @@ tree_state() {
     git diff HEAD --no-ext-diff --binary
 }
 
-before=$(tree_state | sha256sum)
+before=$(tree_state | git hash-object --stdin)
 status_before=$(git status --short --untracked-files=all)
 
 echo "==> codegen (cd codegen && go run main.go)"
 (cd codegen && go run main.go >/dev/null)
 
-after=$(tree_state | sha256sum)
+after=$(tree_state | git hash-object --stdin)
 
 if [ "$before" != "$after" ]; then
     echo "::error::codegen changed files: the committed generated files are out of date." >&2

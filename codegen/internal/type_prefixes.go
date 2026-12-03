@@ -183,7 +183,14 @@ func (s *fileScope) usedStructType(expr ast.Expr) (string, string) {
 	if usedStructType != "" && !strings.Contains(usedStructType, ".") {
 		usedStructType = s.key + "." + usedStructType
 	} else if i := strings.Index(usedStructType, "."); i >= 0 {
-		usedStructType = s.resolve(usedStructType[:i]) + usedStructType[i:]
+		// Nested types keep a "[]" or "map[K]" before the package name ([][]domain.Job ->
+		// "[]domain.Job"). For packages outside internal/modules that stays as before; for a
+		// module it is dropped, so the type gets its module's prefix and can be looked up.
+		qualifier := usedStructType[:i]
+		name := qualifier[strings.LastIndexAny(qualifier, "[]*")+1:]
+		if key, ok := s.moduleImports[name]; ok {
+			return key + usedStructType[i:], key
+		}
 	}
 
 	// Package keys have no dots (tsPrefixForPackage refuses them), so this is the whole key.
