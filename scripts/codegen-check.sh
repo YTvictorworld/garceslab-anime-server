@@ -18,6 +18,7 @@ tree_state() {
 }
 
 before=$(tree_state | sha256sum)
+status_before=$(git status --short --untracked-files=all)
 
 echo "==> codegen (cd codegen && go run main.go)"
 (cd codegen && go run main.go >/dev/null)
@@ -27,7 +28,12 @@ after=$(tree_state | sha256sum)
 if [ "$before" != "$after" ]; then
     echo "::error::codegen changed files: the committed generated files are out of date." >&2
     echo "Run 'cd codegen && go run main.go' and commit the result (see docs/codegen.md)." >&2
-    git status --short >&2
+    # In CI the tree starts clean, so "after" lists what codegen changed. Locally, a file edited
+    # by hand that codegen put back shows up only in "before".
+    echo "Changed files before codegen:" >&2
+    echo "${status_before:-  (none)}" >&2
+    echo "Changed files after codegen:" >&2
+    git status --short --untracked-files=all >&2
     git --no-pager diff --stat >&2
     # The first lines of the diff (head may cut git off; that's fine).
     { git --no-pager diff | head -n 200 >&2; } || true
