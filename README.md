@@ -172,7 +172,8 @@ The container runs as the unprivileged user `seanime` (uid 1000) and keeps its d
   test.
 - [DEVELOPMENT_AND_BUILD.md](DEVELOPMENT_AND_BUILD.md): building from source (inherited from
   Seanime).
-- [MODIFICATIONS.md](MODIFICATIONS.md): every change compared with Seanime, with dates.
+- [MODIFICATIONS.md](MODIFICATIONS.md): every change compared with Seanime, with dates (one file
+  per change in [modifications/](modifications/), grouped by topic).
 
 ## Credits & License
 
@@ -215,7 +216,8 @@ full git history is kept, so every upstream commit keeps its author.
 
 The modifications made by the Garceslab Anime contributors are distributed under the same
 license, the [GNU General Public License v3.0](LICENSE), with no additional restrictions. The
-modifications and their dates are listed in [MODIFICATIONS.md](MODIFICATIONS.md); see also
+modifications and their dates are listed in [MODIFICATIONS.md](MODIFICATIONS.md) (one file per
+change in [modifications/](modifications/)); see also
 [NOTICE](NOTICE).
 
 "Seanime" and "Seanime Tenji", and their logos, belong to their respective owners and are used

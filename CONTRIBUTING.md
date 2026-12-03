@@ -57,7 +57,8 @@ it and tick it.
 - [ ] **Docs** updated in `./docs`.
 - [ ] **No secrets or private data** (IP addresses, server URLs, tokens, passwords, emails,
       real names) in code, commits or images.
-- [ ] `MODIFICATIONS.md` updated if the change modifies code that comes from Seanime.
+- [ ] Changes to code that comes from Seanime: a new file in `modifications/<topic>/` and
+      `scripts/modifications-index.sh` run (see [modifications/README.md](modifications/README.md)).
 
 ### The "(WIP)" check
 
@@ -206,7 +207,9 @@ reviewer.
 
 Garceslab Anime is derived from Seanime (© 5rahim and contributors) and is not our property.
 Keep every existing copyright and license notice. Code that comes from Seanime and is changed in
-a meaningful way gets an entry in [MODIFICATIONS.md](MODIFICATIONS.md) (GPL-3.0 section 5a).
+a meaningful way gets an entry (GPL-3.0 section 5a): a new file in `modifications/<topic>/`, listed
+in [MODIFICATIONS.md](MODIFICATIONS.md) by `scripts/modifications-index.sh`. The template and the
+naming rules are in [modifications/README.md](modifications/README.md).
 By contributing you agree that your contribution is licensed under the GPL-3.0, like the rest
 of the project.
 

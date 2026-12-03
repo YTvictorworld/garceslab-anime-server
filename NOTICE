@@ -12,8 +12,9 @@ Modifications Copyright (C) 2026 the Garceslab Anime contributors.
 
 Seanime and these modifications are distributed under the GNU General Public
 License, version 3 (see LICENSE), with no additional restrictions. The
-modifications and their dates are listed in MODIFICATIONS.md (GPL-3.0,
-section 5a); the complete history is in the git log.
+modifications and their dates are listed in MODIFICATIONS.md, one file per
+change in the modifications/ folder (GPL-3.0, section 5a); the complete
+history is in the git log.
 
 The companion TV app (https://github.com/YTvictorworld/garceslab-anime-tv) is
 derived from Seanime Tenji by AlkindiX (https://github.com/AlkindiX/seanime-tv),
