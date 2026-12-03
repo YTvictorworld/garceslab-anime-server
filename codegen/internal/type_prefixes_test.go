@@ -1,0 +1,318 @@
+package codegen
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+)
+
+// Packages that exist today keep the prefix they had when it was chosen by package name only.
+func TestTSPrefixForPackage_TodayPathsKeepTheirPrefix(t *testing.T) {
+	cases := []struct {
+		importPath, pkgName, want string
+	}{
+		{"seanime/internal/api/anilist", "anilist", "AL_"},
+		{"seanime/internal/database/models", "models", "Models_"},
+		{"seanime/internal/debrid/client", "debrid_client", "DebridClient_"},
+		{"seanime/internal/debrid/debrid", "debrid", "Debrid_"},
+		{"seanime/internal/extension/hibike/torrent", "hibiketorrent", "HibikeTorrent_"},
+		{"seanime/internal/episodetags", "episodetags", "EpisodeTags_"},
+		{"seanime/internal/titleindex", "titleindex", "TitleIndex_"},
+		{"seanime/internal/tvupdates", "tvupdates", "TVUpdates_"},
+		{"seanime/internal/plugin/ui", "plugin_ui", "PluginUI_"},
+		{"seanime/internal/handlers", "handlers", ""},
+		{"seanime/internal/profiles", "profiles", ""},
+		{"seanime/internal/core", "core", "INTERNAL_"},
+		// A folder that merely starts with "modules" is not internal/modules.
+		{"seanime/internal/modulesx/foo", "foo", ""},
+	}
+	for _, c := range cases {
+		got, err := tsPrefixForPackage(c.importPath, c.pkgName)
+		require.NoError(t, err, c.importPath)
+		require.Equal(t, c.want, got, c.importPath)
+		require.Equal(t, c.pkgName, packageKey(c.importPath, c.pkgName), "the JSON key stays the package name")
+	}
+}
+
+// Every package under internal/ today resolves without error and keeps its package name as key,
+// so public_structs.json and the TypeScript names can't change because of the path rule.
+func TestNewFileScope_EveryPackageTodayIsUnchanged(t *testing.T) {
+	err := filepath.Walk(filepath.Join("..", "..", "internal"), func(path string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
+			return err
+		}
+		if strings.Contains(filepath.ToSlash(path), "/internal/modules/") {
+			return nil // the new layout is covered by the tests below
+		}
+		structs, err := getGoStructsFromFile(path, info)
+		require.NoError(t, err, path)
+		for _, s := range structs {
+			require.Equal(t, typePrefixesByPackage[s.Package]+s.Name, s.FormattedName, path)
+			require.NotContains(t, s.Package, "/", path)
+		}
+		return nil
+	})
+	require.NoError(t, err)
+}
+
+func TestModuleTypePrefixesAreUnique(t *testing.T) {
+	paths := map[string]bool{}
+	modulePrefixes := map[string]string{}
+	for _, rule := range moduleTypePrefixes {
+		require.True(t, isModuleImportPath(rule.ImportPath), "%s is not under %s", rule.ImportPath, modulesImportPath)
+		require.NotContains(t, rule.ImportPath, ".", rule.ImportPath)
+		require.False(t, strings.HasSuffix(rule.ImportPath, "/"), rule.ImportPath)
+		require.False(t, paths[rule.ImportPath], "duplicate row %s", rule.ImportPath)
+		paths[rule.ImportPath] = true
+
+		// One row per module (internal/modules/<module>) with its own non-empty prefix. Deeper
+		// rows may reuse an old prefix (or "") to keep a moved package's names.
+		if strings.Count(strings.TrimPrefix(rule.ImportPath, modulesImportPath+"/"), "/") == 0 {
+			require.NotEmpty(t, rule.TSPrefix, rule.ImportPath)
+			other, dup := modulePrefixes[rule.TSPrefix]
+			require.False(t, dup, "%s and %s share the prefix %q", other, rule.ImportPath, rule.TSPrefix)
+			modulePrefixes[rule.TSPrefix] = rule.ImportPath
+		}
+	}
+}
+
+func TestTSPrefixForPackage_ModulesByPathNotByName(t *testing.T) {
+	// Same package names, two modules: different prefixes and different keys.
+	for _, layer := range []string{"domain", "contracts", "webapi", "application", "infrastructure/sqlite"} {
+		pkg := filepath.Base(layer)
+		a, err := tsPrefixForPackage(modulesImportPath+"/episodetags/"+layer, pkg)
+		require.NoError(t, err)
+		b, err := tsPrefixForPackage(modulesImportPath+"/titleindex/"+layer, pkg)
+		require.NoError(t, err)
+		require.Equal(t, "EpisodeTags_", a)
+		require.Equal(t, "TitleIndex_", b)
+		require.NotEqual(t, packageKey(modulesImportPath+"/episodetags/"+layer, pkg), packageKey(modulesImportPath+"/titleindex/"+layer, pkg))
+	}
+	// The module root (module.go) too.
+	got, err := tsPrefixForPackage(modulesImportPath+"/tvupdates", "tvupdates")
+	require.NoError(t, err)
+	require.Equal(t, "TVUpdates_", got)
+	require.Equal(t, "modules/tvupdates/domain", packageKey(modulesImportPath+"/tvupdates/domain", "domain"))
+}
+
+func TestTSPrefixForPackage_LongestRowWins(t *testing.T) {
+	old := moduleTypePrefixes
+	t.Cleanup(func() { moduleTypePrefixes = old })
+	moduleTypePrefixes = []typePrefixRule{
+		{ImportPath: modulesImportPath + "/playback", TSPrefix: "Playback_"},
+		{ImportPath: modulesImportPath + "/playback/infrastructure/directstream", TSPrefix: "Directstream_"},
+	}
+	got, err := tsPrefixForPackage(modulesImportPath+"/playback/infrastructure/directstream", "directstream")
+	require.NoError(t, err)
+	require.Equal(t, "Directstream_", got)
+	got, err = tsPrefixForPackage(modulesImportPath+"/playback/domain", "domain")
+	require.NoError(t, err)
+	require.Equal(t, "Playback_", got)
+	// "playbackx" is another module, not a sub-folder of "playback".
+	_, err = tsPrefixForPackage(modulesImportPath+"/playbackx/domain", "domain")
+	require.Error(t, err)
+}
+
+func TestTSPrefixForPackage_UnknownModuleIsAnError(t *testing.T) {
+	_, err := tsPrefixForPackage(modulesImportPath+"/nosuchmodule/domain", "domain")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), `"seanime/internal/modules/nosuchmodule"`)
+	require.Contains(t, err.Error(), "moduleTypePrefixes")
+
+	_, err = tsPrefixForPackage(modulesImportPath+"/episodetags/v1.2/domain", "domain")
+	require.Error(t, err, "a dot would break pkg.Type references")
+}
+
+// writeFiles creates a throwaway module "seanime" with the given files.
+func writeFiles(t *testing.T, files map[string]string) string {
+	t.Helper()
+	root := t.TempDir()
+	files["go.mod"] = "module seanime\n\ngo 1.27\n"
+	for name, content := range files {
+		p := filepath.Join(root, filepath.FromSlash(name))
+		require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o755))
+		require.NoError(t, os.WriteFile(p, []byte(content), 0o644))
+	}
+	return root
+}
+
+func structsOf(t *testing.T, path string) []*GoStruct {
+	t.Helper()
+	info, err := os.Stat(path)
+	require.NoError(t, err)
+	structs, err := getGoStructsFromFile(path, info)
+	require.NoError(t, err)
+	return structs
+}
+
+func TestGetGoStructsFromFile_ModulesWithTheSamePackageName(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/modules/episodetags/domain/job.go": "package domain\n\ntype Job struct {\n\tID string `json:\"id\"`\n}\n",
+		"internal/modules/titleindex/domain/job.go":  "package domain\n\ntype Job struct {\n\tID string `json:\"id\"`\n}\n",
+		"internal/modules/titleindex/contracts/status.go": `package contracts
+
+import (
+	"seanime/internal/database/models"
+	tidomain "seanime/internal/modules/titleindex/domain"
+	"seanime/internal/modules/episodetags/domain"
+)
+
+type Status struct {
+	Current *tidomain.Job ` + "`json:\"current\"`" + `
+	Tags []domain.Job ` + "`json:\"tags\"`" + `
+	Settings *models.Settings ` + "`json:\"settings\"`" + `
+	Own Kind ` + "`json:\"own\"`" + `
+}
+
+type Kind string
+`,
+	})
+
+	a := structsOf(t, filepath.Join(root, "internal/modules/episodetags/domain/job.go"))
+	b := structsOf(t, filepath.Join(root, "internal/modules/titleindex/domain/job.go"))
+	require.Equal(t, "EpisodeTags_Job", a[0].FormattedName)
+	require.Equal(t, "TitleIndex_Job", b[0].FormattedName)
+	require.Equal(t, "modules/episodetags/domain", a[0].Package)
+	require.Equal(t, "modules/titleindex/domain", b[0].Package)
+
+	// References go to the right module, through an alias or the folder name.
+	c := structsOf(t, filepath.Join(root, "internal/modules/titleindex/contracts/status.go"))
+	fields := map[string]*GoStructField{}
+	for _, f := range c[0].Fields {
+		fields[f.Name] = f
+	}
+	require.Equal(t, "TitleIndex_Status", c[0].FormattedName)
+	require.Equal(t, "modules/titleindex/domain.Job", fields["Current"].UsedStructType)
+	require.Equal(t, "TitleIndex_Job", fields["Current"].TypescriptType)
+	require.Equal(t, "modules/episodetags/domain.Job", fields["Tags"].UsedStructType)
+	require.Equal(t, "Array<EpisodeTags_Job>", fields["Tags"].TypescriptType)
+	// Packages outside internal/modules still resolve by name.
+	require.Equal(t, "models.Settings", fields["Settings"].UsedStructType)
+	require.Equal(t, "Models_Settings", fields["Settings"].TypescriptType)
+	// Unqualified types are the file's own package.
+	require.Equal(t, "modules/titleindex/contracts.Kind", fields["Own"].UsedStructType)
+	require.Equal(t, "TitleIndex_Kind", fields["Own"].TypescriptType)
+}
+
+func TestGetGoStructsFromFile_UnknownModuleIsAnError(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/modules/newthing/domain/a.go": "package domain\n\ntype A struct{}\n",
+		"internal/legacy/b.go":                  "package legacy\n\nimport \"seanime/internal/modules/newthing/contracts\"\n\ntype B struct {\n\tX contracts.X\n}\n",
+	})
+	for _, f := range []string{"internal/modules/newthing/domain/a.go", "internal/legacy/b.go"} {
+		path := filepath.Join(root, f)
+		info, err := os.Stat(path)
+		require.NoError(t, err)
+		_, err = getGoStructsFromFile(path, info)
+		require.Error(t, err, f)
+		require.Contains(t, err.Error(), `add a row for "seanime/internal/modules/newthing"`, f)
+	}
+}
+
+func TestHandlerDirs(t *testing.T) {
+	root := writeFiles(t, map[string]string{"internal/handlers/a.go": "package handlers\n"})
+	internal := filepath.Join(root, "internal")
+	// No internal/modules yet: only internal/handlers.
+	require.Equal(t, []string{filepath.Join(internal, "handlers")}, HandlerDirs(internal))
+
+	for _, d := range []string{"modules/titleindex/webapi", "modules/episodetags/webapi", "modules/tvupdates/domain"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(internal, d), 0o755))
+	}
+	require.Equal(t, []string{
+		filepath.Join(internal, "handlers"),
+		filepath.Join(internal, "modules/episodetags/webapi"),
+		filepath.Join(internal, "modules/titleindex/webapi"),
+	}, HandlerDirs(internal))
+}
+
+const webapiFile = `package webapi
+
+import (
+	"seanime/internal/modules/titleindex/contracts"
+)
+
+// HandleGetIndexStatus
+//
+//	@summary returns the status.
+//	@route /api/v1/title-index/status [GET]
+//	@returns contracts.Status
+func (h *Handlers) HandleGetIndexStatus() error {
+	type body struct {
+		Filter contracts.Filter ` + "`json:\"filter\"`" + `
+		Kind   Kind             ` + "`json:\"kind\"`" + `
+	}
+	return nil
+}
+`
+
+func TestGenerateHandlers_ModuleWebapi(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/handlers/search.go": `package handlers
+
+// HandleSearch
+//
+//	@summary searches.
+//	@route /api/v1/search [POST]
+//	@returns []anilist.BaseAnime
+func (h *Handler) HandleSearch() error {
+	type body struct {
+		Query string ` + "`json:\"query\"`" + `
+		Media *anilist.BaseAnime ` + "`json:\"media\"`" + `
+	}
+	return nil
+}
+`,
+		"internal/modules/titleindex/webapi/title_index.go": webapiFile,
+	})
+	out := filepath.Join(root, "generated")
+	GenerateHandlers(HandlerDirs(filepath.Join(root, "internal")), out)
+
+	handlers := LoadHandlers(filepath.Join(out, "handlers.json"))
+	require.Len(t, handlers, 2)
+
+	legacy := handlers[0]
+	require.Equal(t, "HandleSearch", legacy.Name)
+	require.Equal(t, "[]anilist.BaseAnime", legacy.Api.Returns)
+	require.Equal(t, "Array<AL_BaseAnime>", legacy.Api.ReturnTypescriptType)
+	require.Equal(t, "anilist.BaseAnime", legacy.Api.BodyFields[1].UsedStructType)
+	require.Equal(t, "AL_BaseAnime", legacy.Api.BodyFields[1].TypescriptType)
+
+	mod := handlers[1]
+	require.Equal(t, "HandleGetIndexStatus", mod.Name)
+	require.Equal(t, "title_index.go", mod.Filename)
+	require.Equal(t, "modules/titleindex/contracts.Status", mod.Api.ReturnGoType)
+	require.Equal(t, "TitleIndex_Status", mod.Api.ReturnTypescriptType)
+	require.Equal(t, "modules/titleindex/contracts.Filter", mod.Api.BodyFields[0].UsedStructType)
+	require.Equal(t, "TitleIndex_Filter", mod.Api.BodyFields[0].TypescriptType)
+	require.Equal(t, "TitleIndex_Kind", mod.Api.BodyFields[1].TypescriptType)
+}
+
+func TestGenerateHandlers_SameRouteFileNameInTwoFoldersIsAnError(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/handlers/title_index.go":                  strings.Replace(webapiFile, "package webapi", "package handlers", 1),
+		"internal/modules/titleindex/webapi/title_index.go": webapiFile,
+	})
+	handlers := []*RouteHandler{}
+	seen := map[string]string{}
+	internal := filepath.Join(root, "internal")
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "handlers"), &handlers, seen))
+	err := generateHandlersFromDir(filepath.Join(internal, "modules/titleindex/webapi"), &handlers, seen)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "same name")
+}
+
+func TestCheckTypescriptNamesAreUnique(t *testing.T) {
+	require.NoError(t, checkTypescriptNamesAreUnique(map[string]*GoStruct{
+		"modules/a/domain.Job": {Package: "modules/a/domain", Name: "Job", FormattedName: "A_Job"},
+		"modules/b/domain.Job": {Package: "modules/b/domain", Name: "Job", FormattedName: "B_Job"},
+	}))
+	err := checkTypescriptNamesAreUnique(map[string]*GoStruct{
+		"modules/a/domain.Job": {Package: "modules/a/domain", Name: "Job", FormattedName: "Job"},
+		"profiles.Job":         {Package: "profiles", Name: "Job", FormattedName: "Job"},
+	})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "modules/a/domain.Job and profiles.Job both become the TypeScript type Job")
+}

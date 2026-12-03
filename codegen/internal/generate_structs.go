@@ -52,6 +52,9 @@ type GoStructField struct {
 	Comments []string `json:"comments"`
 }
 
+// typePrefixesByPackage gives the TypeScript prefix of packages OUTSIDE internal/modules, by
+// package name ("" when not listed). It is frozen: packages in internal/modules use
+// moduleTypePrefixes (type_prefixes.go) instead. See docs/codegen.md.
 var typePrefixesByPackage = map[string]string{
 	"anilist":                "AL_",
 	"auto_downloader":        "AutoDownloader_",
@@ -132,13 +135,6 @@ var typePrefixesByPackage = map[string]string{
 	"plugin_ui":          "PluginUI_",
 }
 
-func getTypePrefix(packageName string) string {
-	if prefix, ok := typePrefixesByPackage[packageName]; ok {
-		return prefix
-	}
-	return ""
-}
-
 func ExtractStructs(dir string, outDir string) {
 
 	structs := make([]*GoStruct, 0)
@@ -157,8 +153,9 @@ func ExtractStructs(dir string, outDir string) {
 		return nil
 	})
 	if err != nil {
-		fmt.Println("Error:", err)
-		return
+		// Fail the run: printing and going on would leave the old public_structs.json in place
+		// for the next steps (e.g. a module without a prefix row, see type_prefixes.go).
+		panic(err)
 	}
 
 	// Write structs to file
@@ -187,7 +184,11 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 	if err != nil {
 		return nil, err
 	}
-	packageName := file.Name.Name
+	// The package key and the names of imported internal/modules packages (type_prefixes.go)
+	scope, err := newFileScope(path, file)
+	if err != nil {
+		return nil, err
+	}
 
 	// Extract public structs
 	for _, decl := range file.Decls {
@@ -218,7 +219,7 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 				if alias.Name == typeSpec.Name.Name {
 					continue
 				}
-				goStruct := goStructFromAlias(path, info, genDecl, typeSpec, packageName, alias, file)
+				goStruct := goStructFromAlias(path, info, genDecl, typeSpec, scope, alias, file)
 				structs = append(structs, goStruct)
 				continue
 			}
@@ -236,7 +237,7 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 						subStructType, ok := field.Type.(*ast.StructType)
 						if ok {
 							name := fmt.Sprintf("%s_%s", typeSpec.Name.Name, field.Names[0].Name)
-							subStruct := goStructFromStruct(path, info, genDecl, name, packageName, subStructType)
+							subStruct := goStructFromStruct(path, info, genDecl, name, scope, subStructType)
 							subStructs = append(subStructs, subStruct)
 							continue
 						}
@@ -244,7 +245,7 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 					}
 				}
 
-				goStruct := goStructFromStruct(path, info, genDecl, typeSpec.Name.Name, packageName, structType)
+				goStruct := goStructFromStruct(path, info, genDecl, typeSpec.Name.Name, scope, structType)
 
 				// Replace struct fields with sub structs
 				for _, field := range goStruct.Fields {
@@ -271,12 +272,12 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 					Filepath:      path,
 					Filename:      info.Name(),
 					Name:          typeSpec.Name.Name,
-					FormattedName: getTypePrefix(packageName) + typeSpec.Name.Name,
-					Package:       packageName,
+					FormattedName: getTypePrefix(scope.key) + typeSpec.Name.Name,
+					Package:       scope.key,
 					Fields:        make([]*GoStructField, 0),
 				}
 
-				usedStructType, usedStructPkgName := getUsedStructType(mapType, packageName)
+				usedStructType, usedStructPkgName := scope.usedStructType(mapType)
 
 				goStruct.AliasOf = &GoAlias{
 					GoType:         fieldTypeString(mapType),
@@ -294,12 +295,12 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 					Filepath:      path,
 					Filename:      info.Name(),
 					Name:          typeSpec.Name.Name,
-					FormattedName: getTypePrefix(packageName) + typeSpec.Name.Name,
-					Package:       packageName,
+					FormattedName: getTypePrefix(scope.key) + typeSpec.Name.Name,
+					Package:       scope.key,
 					Fields:        make([]*GoStructField, 0),
 				}
 
-				usedStructType, usedStructPkgName := getUsedStructType(sliceType, packageName)
+				usedStructType, usedStructPkgName := scope.usedStructType(sliceType)
 
 				goStruct.AliasOf = &GoAlias{
 					GoType:         fieldTypeString(sliceType),
@@ -324,7 +325,7 @@ func getGoStructsFromFile(path string, info os.FileInfo) (structs []*GoStruct, e
 //		ID   int    `json:"id"`
 //		Name string `json:"name"`
 //	}
-func goStructFromStruct(path string, info os.FileInfo, genDecl *ast.GenDecl, name string, packageName string, structType *ast.StructType) *GoStruct {
+func goStructFromStruct(path string, info os.FileInfo, genDecl *ast.GenDecl, name string, scope *fileScope, structType *ast.StructType) *GoStruct {
 	// Get comments
 	comments := make([]string, 0)
 	if genDecl.Doc != nil && genDecl.Doc.List != nil && len(genDecl.Doc.List) > 0 {
@@ -337,8 +338,8 @@ func goStructFromStruct(path string, info os.FileInfo, genDecl *ast.GenDecl, nam
 		Filepath:            filepath.ToSlash(path),
 		Filename:            info.Name(),
 		Name:                name,
-		FormattedName:       getTypePrefix(packageName) + name,
-		Package:             packageName,
+		FormattedName:       getTypePrefix(scope.key) + name,
+		Package:             scope.key,
 		Fields:              make([]*GoStructField, 0),
 		EmbeddedStructTypes: make([]string, 0),
 		Comments:            comments,
@@ -350,7 +351,7 @@ func goStructFromStruct(path string, info os.FileInfo, genDecl *ast.GenDecl, nam
 			if len(field.Names) == 0 {
 				switch field.Type.(type) {
 				case *ast.Ident, *ast.StarExpr, *ast.SelectorExpr:
-					usedStructType, _ := getUsedStructType(field.Type, packageName)
+					usedStructType, _ := scope.usedStructType(field.Type)
 					goStruct.EmbeddedStructTypes = append(goStruct.EmbeddedStructTypes, usedStructType)
 				}
 			}
@@ -381,7 +382,7 @@ func goStructFromStruct(path string, info os.FileInfo, genDecl *ast.GenDecl, nam
 		}
 		fieldName := field.Names[0].Name
 
-		usedStructType, usedStructPkgName := getUsedStructType(field.Type, packageName)
+		usedStructType, usedStructPkgName := scope.usedStructType(field.Type)
 
 		tsType := fieldTypeToTypescriptType(field.Type, usedStructPkgName)
 
@@ -424,7 +425,7 @@ func goStructFromStruct(path string, info os.FileInfo, genDecl *ast.GenDecl, nam
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-func goStructFromAlias(path string, info os.FileInfo, genDecl *ast.GenDecl, typeSpec *ast.TypeSpec, packageName string, alias *ast.Ident, file *ast.File) *GoStruct {
+func goStructFromAlias(path string, info os.FileInfo, genDecl *ast.GenDecl, typeSpec *ast.TypeSpec, scope *fileScope, alias *ast.Ident, file *ast.File) *GoStruct {
 	// Get comments
 	comments := make([]string, 0)
 	if genDecl.Doc != nil && genDecl.Doc.List != nil && len(genDecl.Doc.List) > 0 {
@@ -433,15 +434,15 @@ func goStructFromAlias(path string, info os.FileInfo, genDecl *ast.GenDecl, type
 		}
 	}
 
-	usedStructType, usedStructPkgName := getUsedStructType(typeSpec.Type, packageName)
+	usedStructType, usedStructPkgName := scope.usedStructType(typeSpec.Type)
 	tsType := fieldTypeToTypescriptType(typeSpec.Type, usedStructPkgName)
 
 	goStruct := &GoStruct{
 		Filepath:      filepath.ToSlash(path),
 		Filename:      info.Name(),
 		Name:          typeSpec.Name.Name,
-		Package:       packageName,
-		FormattedName: getTypePrefix(packageName) + typeSpec.Name.Name,
+		Package:       scope.key,
+		FormattedName: getTypePrefix(scope.key) + typeSpec.Name.Name,
 		Fields:        make([]*GoStructField, 0),
 		Comments:      comments,
 		AliasOf: &GoAlias{
@@ -482,26 +483,12 @@ func goStructFromAlias(path string, info os.FileInfo, genDecl *ast.GenDecl, type
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// getUsedStructType returns the used struct type for a given type declaration.
+// getUsedStructType returns the used struct type for a given type declaration in a package
+// whose key is packageName (no file scope: imports of internal/modules aren't resolved).
 // For example, if the type declaration is `map[string]models.User`, the used struct type is `models.User`.
 // If the type declaration is `[]User`, the used struct type is `{packageName}.User`.
 func getUsedStructType(expr ast.Expr, packageName string) (string, string) {
-	usedStructType := fieldTypeToUsedStructType(expr)
-
-	switch usedStructType {
-	case "string", "bool", "byte", "uint", "uint8", "uint16", "uint32", "uint64", "int", "int8", "int16", "int32", "int64", "float", "float32", "float64":
-		return "", ""
-	case "__STRUCT__":
-		return "", ""
-	}
-
-	if usedStructType != "__STRUCT__" && usedStructType != "" && !strings.Contains(usedStructType, ".") {
-		usedStructType = packageName + "." + usedStructType
-	}
-
-	pkgName := strings.Split(usedStructType, ".")[0]
-
-	return usedStructType, pkgName
+	return legacyScope(packageName).usedStructType(expr)
 }
 
 // fieldTypeString returns the field type as a string.

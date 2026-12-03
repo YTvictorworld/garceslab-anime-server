@@ -170,6 +170,9 @@ func GenerateTypescriptFile(docsFilePath string, publicStructsFilePath string, o
 	if !ok {
 		panic("Failed to get referenced structs")
 	}
+	if err := checkTypescriptNamesAreUnique(referencedStructs); err != nil {
+		panic(err)
+	}
 
 	// Keep track of written Typescript types
 	// This is to avoid name collisions
@@ -353,3 +356,23 @@ func getUnformattedGoType(goType string) string {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// checkTypescriptNamesAreUnique fails when two Go types would be written to types.ts with the
+// same TypeScript name (e.g. two modules sharing a prefix), instead of writing both and letting
+// one silently shadow the other for the web and the TV.
+func checkTypescriptNamesAreUnique(structs map[string]*GoStruct) error {
+	keys := make([]string, 0, len(structs))
+	for key := range structs {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	byName := make(map[string]string, len(structs))
+	for _, key := range keys {
+		name := structs[key].FormattedName
+		if other, ok := byName[name]; ok {
+			return fmt.Errorf("codegen: %s and %s both become the TypeScript type %s; give their packages different prefixes (see docs/codegen.md)", other, key, name)
+		}
+		byName[name] = key
+	}
+	return nil
+}
