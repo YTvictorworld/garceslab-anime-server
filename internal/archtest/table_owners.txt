@@ -1,0 +1,76 @@
+# Which module owns each database table (PLAN §4.7 bis). Only the owner's infrastructure reads
+# or writes a table; other modules ask the owner through its contracts. archtest's best-effort
+# SQL rule (sql-tables) reads this file: an SQL string in internal/modules/<m> that names a
+# table owned by someone else fails the test.
+#
+# Format: <database file> <table> <owner>
+#   owner: a module name (internal/modules/<owner>) or parked/<feature> (internal/parked/<feature>)
+#
+# The map is the plan's proposal; S-03 confirms it in docs/architecture.md. Table names are the
+# real ones: GORM's default names for the models in internal/database/models and
+# internal/local, and the CREATE TABLE names of internal/profiles/store/migrations.go.
+#
+# Known exception (not a table owner): list_entries, watch_history, episode_progress,
+# favourites, custom_lists, activity_log and profile_settings keep their
+# "REFERENCES profiles(id) ON DELETE CASCADE". The rule doesn't look at REFERENCES.
+
+# seanime.db (internal/database/db, AutoMigrate)
+seanime.db accounts catalog
+seanime.db auto_downloader_items parked/autodownloader
+seanime.db auto_downloader_profiles parked/autodownloader
+seanime.db auto_downloader_rules parked/autodownloader
+seanime.db auto_select_profiles releases
+seanime.db chapter_download_queue_items parked/manga
+seanime.db custom_source_collections catalog
+seanime.db custom_source_identifiers catalog
+seanime.db debrid_settings debrid
+seanime.db debrid_torrent_items debrid
+seanime.db debrid_transfer_hashes debrid
+seanime.db dummy_debrid_settings debrid
+seanime.db local_files parked/scanner
+seanime.db local_torrents parked/torrentclients
+seanime.db mals catalog
+seanime.db manga_mappings parked/manga
+seanime.db media_fillers catalog
+seanime.db media_metadata_parents catalog
+seanime.db mediastream_settings parked/mediastream
+seanime.db onlinestream_mappings parked/onlinestream
+seanime.db playlist_entries library
+seanime.db playlists library
+seanime.db plugin_data extensions
+seanime.db scan_summaries parked/scanner
+seanime.db settings settings
+seanime.db shelved_local_files parked/scanner
+seanime.db silenced_media_entries library
+seanime.db themes settings
+seanime.db torrentstream_histories parked/torrentstream
+seanime.db torrentstream_settings parked/torrentstream
+
+# local.db, the offline mode (internal/local/database.go, AutoMigrate)
+local.db anime_snapshots parked/offline
+local.db local_collections parked/offline
+local.db manga_snapshots parked/offline
+local.db settings parked/offline
+local.db simulated_collections parked/offline
+local.db tracked_media parked/offline
+
+# profiles.db (internal/profiles/store/migrations.go)
+profiles.db activity_log library
+profiles.db custom_list_items library
+profiles.db custom_lists library
+profiles.db episode_progress library
+profiles.db favourites library
+profiles.db list_entries library
+profiles.db media_snapshots catalog
+profiles.db profile_audit profiles
+profiles.db profile_audit_p4 profiles
+profiles.db profile_autoselect releases
+profiles.db profile_devices profiles
+profiles.db profile_settings profiles
+profiles.db profile_theme profiles
+profiles.db profiles profiles
+profiles.db profiles_meta profiles
+profiles.db profiles_schema_version profiles
+profiles.db watch_history library
+
+# subtranslate.db (new, PLAN §4.7 bis): subtitle_jobs and the rest arrive with the module.

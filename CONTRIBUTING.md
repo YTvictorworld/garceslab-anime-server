@@ -127,6 +127,10 @@ npm run build     # typecheck + production build
 - API types for the web UI and the TV app are generated from the Go handlers (`codegen/`). Run it
   after changing a handler or a type it returns, and commit the result: CI fails when the
   committed files are out of date (`scripts/codegen-check.sh`, see [docs/codegen.md](docs/codegen.md)).
+- The architecture test (`internal/archtest`, part of `go test ./...`) fails when code breaks the
+  module rules: layers inside `internal/modules`, modules talking only through `contracts`, GORM
+  only in `infrastructure`, nothing new on `internal/core`. Its list of inherited exceptions only
+  shrinks; see [docs/archtest.md](docs/archtest.md).
 
 ## Screenshots
 

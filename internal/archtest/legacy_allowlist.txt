@@ -1,0 +1,42 @@
+# Inherited exceptions of the architecture test (PLAN §7.1, docs/archtest.md).
+#
+# Code that already broke a rule when archtest was added (S-05). The list can only shrink:
+#   - when a line no longer breaks its rule, the test fails until the line is deleted;
+#   - scripts/archtest-allowlist-check.sh fails a pull request that adds a line;
+#   - folders that are born following the rules (internal/modules, internal/shared,
+#     internal/host) can't be listed.
+# The refactor removes these lines as legacy code moves into modules (S-19: the list is empty).
+#
+# Format: <rule> <folder> <import>, sorted (LC_ALL=C sort), one per line.
+#   core: the folder imports internal/core (*core.App); new code gets its dependencies from
+#         internal/host.
+#   gorm: the folder uses GORM or its SQLite driver; after the refactor only
+#         internal/modules/<m>/infrastructure, internal/shared/sqlitex and
+#         internal/parked/<x>/models do.
+
+core internal/cron internal/core
+core internal/handlers internal/core
+core internal/server internal/core
+core mobile internal/core
+gorm internal/database/db github.com/glebarez/sqlite
+gorm internal/database/db gorm.io/gorm
+gorm internal/database/db gorm.io/gorm/clause
+gorm internal/database/db gorm.io/gorm/logger
+gorm internal/database/db_bridge gorm.io/gorm
+gorm internal/handlers gorm.io/gorm
+gorm internal/local github.com/glebarez/sqlite
+gorm internal/local gorm.io/gorm
+gorm internal/local gorm.io/gorm/logger
+gorm internal/plugin gorm.io/gorm
+gorm internal/profiles gorm.io/gorm
+gorm internal/profiles/history gorm.io/gorm
+gorm internal/profiles/history gorm.io/gorm/clause
+gorm internal/profiles/importer gorm.io/gorm
+gorm internal/profiles/localplatform gorm.io/gorm
+gorm internal/profiles/metadata gorm.io/gorm
+gorm internal/profiles/metadata gorm.io/gorm/clause
+gorm internal/profiles/router gorm.io/gorm
+gorm internal/profiles/settings gorm.io/gorm
+gorm internal/profiles/store github.com/glebarez/sqlite
+gorm internal/profiles/store gorm.io/gorm
+gorm internal/profiles/store gorm.io/gorm/logger

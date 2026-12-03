@@ -41,6 +41,18 @@ jobs:
       # docs/codegen.md.
       - name: Stable codegen (codegen-check.sh)
         run: bash scripts/codegen-check.sh
+      # The architecture test (internal/archtest) runs in "go test" below. Its list of inherited
+      # exceptions can only shrink: on a pull request, no entry may be added compared with the
+      # base branch. See docs/archtest.md.
+      - name: Architecture exceptions only shrink (archtest-allowlist-check.sh)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          bash scripts/archtest-allowlist-check_test.sh
+          if [ -n "$BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            bash scripts/archtest-allowlist-check.sh FETCH_HEAD
+          fi
       - name: go vet
         # Seanime v3.10.5 already fails three vet checks (assign, copylocks, defers) in
         # code that hasn't been changed here (to fix later). Everything else is checked.
