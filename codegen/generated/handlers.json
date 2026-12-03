@@ -11451,6 +11451,163 @@
     }
   },
   {
+    "name": "pluginVM",
+    "trimmedName": "pluginVM",
+    "comments": [
+      "pluginVM is a plugin runtime with $anilist bound to the app's platform, like",
+      "an installed plugin with the \"anilist\" permission.",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_plugin_attribution_test.go",
+    "filename": "profiles_plugin_attribution_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "pluginMarkWatching",
+    "trimmedName": "pluginMarkWatching",
+    "comments": [
+      "pluginMarkWatching is what the auto-watching plugin does when an episode",
+      "starts: $anilist.updateEntry(mediaId, \"CURRENT\", 0, progress).",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_plugin_attribution_test.go",
+    "filename": "profiles_plugin_attribution_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "pluginCollectionIDs",
+    "trimmedName": "pluginCollectionIDs",
+    "comments": [
+      "pluginCollectionIDs is $anilist.getAnimeCollection(true) as the plugin reads it.",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_plugin_attribution_test.go",
+    "filename": "profiles_plugin_attribution_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "listOf",
+    "trimmedName": "listOf",
+    "comments": [
+      "listOf returns the media ids and progress of a profile's list.",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_plugin_attribution_test.go",
+    "filename": "profiles_plugin_attribution_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "startDirectAndWait",
+    "trimmedName": "startDirectAndWait",
+    "comments": [
+      "startDirectAndWait starts a direct debrid stream (externalPlayerLink, like the",
+      "TV) and waits for the link to reach the client: that is when the",
+      "onDebridSendStreamToMediaPlayer hook runs and the plugin writes.",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_plugin_attribution_test.go",
+    "filename": "profiles_plugin_attribution_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "TestPluginListWriteDuringDirectPlayGoesToThePlaybackProfile",
+    "trimmedName": "TestPluginListWriteDuringDirectPlayGoesToThePlaybackProfile",
+    "comments": [
+      "Regression test for #26 (the production path: a direct debrid stream of the",
+      "TV, externalPlayerLink). Fails on main with \"PROFILE_REQUIRED: no profile",
+      "selected, the change was not saved\".",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_plugin_attribution_test.go",
+    "filename": "profiles_plugin_attribution_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "useFreshAuthFailureLimits",
+    "trimmedName": "useFreshAuthFailureLimits",
+    "comments": [
+      "useFreshAuthFailureLimits starts the test with an empty failed-login rate limiter. The limiter",
+      "is a package global keyed by client IP, and every test request comes from the same address, so",
+      "without this the failed logins of earlier tests (or of earlier runs with -count=N) add up and",
+      "a test that expects 401 gets 429 once there were 10 of them. The store is cleared under its",
+      "own lock rather than replaced, so a request still in flight can't race with the reset.",
+      ""
+    ],
+    "filepath": "internal/handlers/profiles_test.go",
+    "filename": "profiles_test.go",
+    "api": {
+      "summary": "",
+      "descriptions": [],
+      "endpoint": "",
+      "methods": null,
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
     "name": "call",
     "trimmedName": "call",
     "comments": [

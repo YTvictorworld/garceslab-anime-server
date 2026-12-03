@@ -3295,6 +3295,9 @@ export type HibikeTorrent_AnimeTorrent = {
     releaseGroup?: string
     isBestRelease: boolean
     confirmed: boolean
+    indexer?: string
+    network?: string
+    durationMs?: number
 }
 
 /**
