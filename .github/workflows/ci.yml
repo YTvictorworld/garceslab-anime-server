@@ -27,7 +27,7 @@ jobs:
         run: mkdir -p web && echo ok > web/placeholder.txt
       - name: Avatar catalog (licence, source, files)
         run: go run .github/scripts/check-avatars.go
-      # The rules of the manual release workflow (release.yml), see docs/releasing.md.
+      # The rules of the manual release workflow (release.yml), see docs/releases/releasing.md.
       - name: Release rules (release-check_test.sh)
         run: bash .github/scripts/release-check_test.sh
       # One file per change in modifications/ and the generated index in MODIFICATIONS.md
@@ -36,14 +36,23 @@ jobs:
         run: |
           bash scripts/modifications-index_test.sh
           bash scripts/modifications-index.sh --check
+      # The page lists in docs/README.md are generated from each page's header, and every
+      # relative Markdown link and docs/ path must point to a file that exists (so moving a
+      # page can't silently break links). See docs/README.md ("Adding or moving a page").
+      - name: Docs index and links (docs-index.sh --check, links-check.sh)
+        run: |
+          bash scripts/docs-index_test.sh
+          bash scripts/docs-index.sh --check
+          bash scripts/links-check_test.sh
+          bash scripts/links-check.sh
       # Stable codegen: the committed API types of the web and the TV (and codegen's JSON files)
       # must be exactly what codegen produces from the Go code. Go only, a few seconds; see
-      # docs/codegen.md.
+      # docs/development/codegen.md.
       - name: Stable codegen (codegen-check.sh)
         run: bash scripts/codegen-check.sh
       # The architecture test (internal/archtest) runs in "go test" below. Its list of inherited
       # exceptions can only shrink: on a pull request, no entry may be added compared with the
-      # base branch. See docs/archtest.md.
+      # base branch. See docs/architecture/archtest.md.
       - name: Architecture exceptions only shrink (archtest-allowlist-check.sh)
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -81,7 +90,7 @@ jobs:
         run: mkdir -p web && echo ok > web/placeholder.txt
       - name: go test -race
         # Every test runs with the race detector, so a new data race fails the PR (see
-        # docs/testing.md). Same skip list as "go test", plus TestDatabaseCleanupManager: a
+        # docs/development/testing.md). Same skip list as "go test", plus TestDatabaseCleanupManager: a
         # disk stress test that writes several GB and takes over 10 minutes with -race. It
         # still runs in the "go test" step above and with -race in the weekly race-weekly.yml.
         run: |

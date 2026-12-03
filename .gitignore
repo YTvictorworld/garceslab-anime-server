@@ -88,6 +88,10 @@ internal/extension_repo/goja_plugin_test
 !scripts/archtest-allowlist-check_test.sh
 !scripts/check.sh
 !scripts/codegen-check.sh
+!scripts/docs-index.sh
+!scripts/docs-index_test.sh
+!scripts/links-check.sh
+!scripts/links-check_test.sh
 !scripts/modifications-index.sh
 !scripts/modifications-index_test.sh
 !.github/scripts/*.sh
