@@ -8,50 +8,112 @@ Garceslab Anime is derived from Seanime (© 5rahim and contributors) and Seanime
 and contributors), under the GPL-3.0; see [Credits & License](../README.md#credits--license).
 It is published only for self-hosting with LG webOS TVs: there is no hosted service.
 
-## Setting it up
+The pages are grouped by topic, one folder per topic. The tables below are generated from each
+page's header ([Adding or moving a page](#adding-or-moving-a-page)); don't edit them by hand.
 
-| Doc | What it covers |
+## Getting started
+
+Setting up the server and the TV app.
+
+<!-- BEGIN GENERATED INDEX: getting-started -->
+
+| Page | What it covers |
 |---|---|
-| [self-hosting-webos.md](self-hosting-webos.md) | Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting |
-| [configuration.md](configuration.md) | Every environment variable Garceslab Anime adds, with defaults |
+| [Configuration](getting-started/configuration.md) | Every environment variable Garceslab Anime adds, with defaults |
+| [Self-hosting Garceslab Anime with an LG webOS TV](getting-started/self-hosting-webos.md) | Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting |
+
+<!-- END GENERATED INDEX: getting-started -->
 
 ## Features
 
-| Doc | What it covers |
+What Garceslab Anime adds to Seanime, and how each feature behaves.
+
+<!-- BEGIN GENERATED INDEX: features -->
+
+| Page | What it covers |
 |---|---|
-| [profiles.md](profiles.md) | "Who's watching?", avatars, PINs, per-profile data and player preferences, AniList import and JSON export, Recent changes |
-| [profiles-phase3.md](profiles-phase3.md) | Favourites, entry editor, custom lists, stats, private import: endpoints and export format |
-| [profiles-extensions.md](profiles-extensions.md) | Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles |
-| [phase2-direct-play.md](phase2-direct-play.md) | Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests |
-| [subtitle-autoselect.md](subtitle-autoselect.md) | Auto-select that never plays another show with the same name (a live action) and prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
-| [debrid-stream-start.md](debrid-stream-start.md) | What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line |
-| [title-search.md](title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
-| [episode-tags.md](episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
-| [tv-updates.md](tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
+| [Episode tags: CANON / FILLER / RECAP / MIX](features/episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
+| [Phase 2: up to three people watching at once (direct play)](features/phase2-direct-play.md) | Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests |
+| [Profiles and extensions (plugins)](features/profiles-extensions.md) | Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles |
+| [Profiles, phase 3: AniList-like features](features/profiles-phase3.md) | Favourites, entry editor, custom lists, stats, private import: endpoints and export format |
+| [Profiles](features/profiles.md) | "Who's watching?", avatars, PINs, per-profile data and player preferences, AniList import and JSON export, Recent changes |
+| [Subtitle-aware auto-select](features/subtitle-autoselect.md) | Auto-select that never plays another show with the same name (a live action) and prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
+| [Search as you type (title index)](features/title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
+| [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
 
-## Developing
+<!-- END GENERATED INDEX: features -->
 
-| Doc | What it covers |
+## Architecture
+
+How the server is put together, and the rules CI checks about it.
+
+<!-- BEGIN GENERATED INDEX: architecture -->
+
+| Page | What it covers |
 |---|---|
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, squash merges and Conventional Commit PR titles that users understand, running the checks |
-| [../AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, commands, checks, screenshots, privacy |
-| [codegen.md](codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, the "Stable codegen" CI check |
-| [archtest.md](archtest.md) | The architecture test: the module rules CI checks (layers, contracts between modules, who uses the database), the inherited exceptions that can only shrink, what to do when it fails |
-| [testing.md](testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, the playlist / media player flake (#10), custom sources during an extension reload (#72) |
-| [releasing.md](releasing.md) | Versions (1.0.0 onwards, server and TV together), cutting a release with the workflow, verifying it, rolling back |
-| [../DEVELOPMENT_AND_BUILD.md](../DEVELOPMENT_AND_BUILD.md) | Building from source (inherited from Seanime) |
-| [../internal/profiles/HOOKS.md](../internal/profiles/HOOKS.md) | Every place where the profiles feature touches Seanime code |
-| [dependencies.md](dependencies.md) | Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests |
-| [../MODIFICATIONS.md](../MODIFICATIONS.md) | Every change compared with Seanime v3.10.5, with dates (GPL-3.0 §5a): an index of [../modifications/](../modifications/), one file per change grouped by topic ([how to add one](../modifications/README.md)) |
-| [../NOTICE](../NOTICE) | Copyright, licences and third-party data |
+| [Architecture test (`internal/archtest`)](architecture/archtest.md) | The architecture test: the module rules CI checks (layers, contracts between modules, who uses the database), the inherited exceptions that can only shrink, what to do when it fails |
+| [Debrid stream start: steps and timings](architecture/debrid-stream-start.md) | What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line |
 
-Screenshots used by the docs are in [images/](images/). They come from test setups with made-up
-profiles; anime titles and art are AniList's public data.
+<!-- END GENERATED INDEX: architecture -->
+
+## Development
+
+Working on the code: generated types, tests and dependencies.
+
+<!-- BEGIN GENERATED INDEX: development -->
+
+| Page | What it covers |
+|---|---|
+| [Codegen: the generated API types](development/codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, the "Stable codegen" CI check |
+| [Dependencies and updates](development/dependencies.md) | Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests |
+| [Go tests](development/testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, the playlist / media player flake (#10), custom sources during an extension reload (#72) |
+
+<!-- END GENERATED INDEX: development -->
+
+Outside this folder:
+
+| Page | What it covers |
+|---|---|
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, squash merges and Conventional Commit PR titles that users understand, running the checks |
+| [AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, commands, checks, screenshots, privacy |
+| [DEVELOPMENT_AND_BUILD.md](../DEVELOPMENT_AND_BUILD.md) | Building from source (inherited from Seanime) |
+| [internal/profiles/HOOKS.md](../internal/profiles/HOOKS.md) | Every place where the profiles feature touches Seanime code |
+| [MODIFICATIONS.md](../MODIFICATIONS.md) | Every change compared with Seanime v3.10.5, with dates (GPL-3.0 §5a): an index of [modifications/](../modifications/), one file per change grouped by topic ([how to add one](../modifications/README.md)) |
+| [NOTICE](../NOTICE) | Copyright, licences and third-party data |
+
+## Releases
+
+Versions and how a release is cut.
+
+<!-- BEGIN GENERATED INDEX: releases -->
+
+| Page | What it covers |
+|---|---|
+| [Releasing](releases/releasing.md) | Versions (1.0.0 onwards, server and TV together), cutting a release with the workflow, verifying it, rolling back |
+
+<!-- END GENERATED INDEX: releases -->
+
+## Adding or moving a page
+
+- A page goes in the topic folder that fits it, `docs/<topic>/<page>.md`, with an English file
+  name in lower case with hyphens. A new topic is a new folder plus a section here with its two
+  `GENERATED INDEX` marker lines.
+- It starts with a two-line header, the title and a one-line summary for the tables above:
+
+  ```markdown
+  # Episode tags: CANON / FILLER / RECAP / MIX
+  <!-- summary: CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching -->
+  ```
+
+- Screenshots go in [images/](images/), linked from a page as `../images/<name>.webp`. They come
+  from test setups with made-up profiles; anime titles and art are AniList's public data.
+- Then run `scripts/docs-index.sh` (rewrites the tables) and `scripts/links-check.sh` (finds
+  links and `docs/...` paths that point nowhere, for example after moving a page). CI runs both.
 
 ## Roadmap
 
 - **1.0 release:** prebuilt server images on GHCR and the `.ipk` on the TV repository's
-  GitHub Releases, each built from a git tag ([how](releasing.md)).
+  GitHub Releases, each built from a git tag ([how](releases/releasing.md)).
 - **Self-hosted subtitle translation (planned):** an optional service that runs on your own
   server and translates a release's subtitles into the profile's language when no release has
   them, so nothing is sent to a third-party translation service. It is not designed in detail

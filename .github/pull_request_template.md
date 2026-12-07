@@ -32,6 +32,6 @@ Commands you ran, and what you checked by hand.
 - [ ] Go: `scripts/check.sh` passes (`go build ./...`, `go vet`, `go test` on the touched packages and the whole regression suite).
 - [ ] Web (if `seanime-web` changed): `npm test` and `npm run build` pass.
 - [ ] UI changes: BEFORE and AFTER screenshots attached (TV at 1920×1080), and saved in `docs/images/` if they document a feature.
-- [ ] Docs updated in `./docs` (and the index in `docs/README.md` for a new doc).
+- [ ] Docs updated in `./docs` (a new page: its two-line header and `scripts/docs-index.sh` run; see "Docs pages" in CONTRIBUTING.md).
 - [ ] No secrets or private data (IPs, server URLs, tokens, emails, real names) in code, commits or screenshots.
 - [ ] Changes to code that comes from Seanime: a new file in `modifications/<topic>/` and `scripts/modifications-index.sh` run (see `modifications/README.md`).

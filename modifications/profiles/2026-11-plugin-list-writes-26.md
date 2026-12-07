@@ -1,7 +1,7 @@
 # Plugin list writes act for the profile of the playback (#26)
 
 Date: 2026-11
-Files: `internal/plugin/profiles.go`, `internal/plugin/anilist.go`, `internal/plugin/anime.go`, `internal/core/profiles.go`, `internal/core/modules.go`, `internal/core/profiles_attribution.go`, `internal/profiles/attribution.go`, `docs/profiles-extensions.md`
+Files: `internal/plugin/profiles.go`, `internal/plugin/anilist.go`, `internal/plugin/anime.go`, `internal/core/profiles.go`, `internal/core/modules.go`, `internal/core/profiles_attribution.go`, `internal/profiles/attribution.go`, `docs/features/profiles-extensions.md`
 
 ## 2026-11 (plugin list writes during direct play, #26)
 
@@ -17,4 +17,4 @@ Files: `internal/plugin/profiles.go`, `internal/plugin/anilist.go`, `internal/pl
   with `PROFILE_REQUIRED`, and during a relayed playback of another profile they went to that
   profile. Without exactly one owner (no playback, a guest, two profiles) writes are still
   refused, with a log line naming the extension and the reason. See
-  `docs/profiles-extensions.md`.
+  `docs/features/profiles-extensions.md`.

@@ -608,7 +608,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// Garceslab Anime: episode tags (fetched in the background on first request)
 	app.initEpisodeTags()
 
-	// Garceslab Anime: optional TV app updater (docs/tv-updates.md)
+	// Garceslab Anime: optional TV app updater (docs/features/tv-updates.md)
 	app.initTVUpdates()
 
 	return app

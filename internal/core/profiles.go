@@ -482,7 +482,7 @@ func (a *App) markProfileWatchingOnStart(ctx context.Context, mediaID int, episo
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-// Phase 2: viewer sessions (internal/profiles/sessions, docs/phase2-direct-play.md)
+// Phase 2: viewer sessions (internal/profiles/sessions, docs/features/phase2-direct-play.md)
 
 func newViewerSessions(ws events.WSEventManagerInterface) *sessions.Registry {
 	opts := sessions.OptionsFromEnv()

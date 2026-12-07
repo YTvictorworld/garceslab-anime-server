@@ -1,4 +1,5 @@
 # Self-hosting Garceslab Anime with an LG webOS TV
+<!-- summary: Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting -->
 
 This guide sets up the Garceslab Anime server with Docker Compose, installs the TV app on an LG
 TV with **webOS 23** (other webOS versions from 6.0 should work but are not tested), and walks
@@ -8,13 +9,13 @@ through the first run: profiles, PINs and the optional AniList import.
 > © 5rahim and contributors) and Seanime Tenji (TV app, © AlkindiX and contributors, based on
 > Seanime Tenji by 5rahim). This code is not our property: their authors keep their copyright,
 > and this project only adds modifications under the same GPL-3.0 license. See
-> [Credits & License](../README.md#credits--license).
+> [Credits & License](../../README.md#credits--license).
 
 > [!IMPORTANT]
 > Garceslab Anime does not provide, host or distribute any media content. You run everything on
 > your own hardware and are responsible for obtaining media legally.
 
-<img src="images/web-whos-watching.webp" alt="Who's watching? in the web interface" width="700"/>
+<img src="../images/web-whos-watching.webp" alt="Who's watching? in the web interface" width="700"/>
 
 ## What you need
 
@@ -140,7 +141,7 @@ When the server has no profiles yet, both the web interface and the TV start wit
    (CC0 or CC BY with credit); there are no uploads.
 3. Optionally add a **PIN** and import an AniList list (see below).
 
-<img src="images/tv-create-profile.webp" alt="Choosing an avatar while creating a profile on the TV" width="800"/>
+<img src="../images/tv-create-profile.webp" alt="Choosing an avatar while creating a profile on the TV" width="800"/>
 
 ### Who's watching?
 
@@ -157,7 +158,7 @@ avatar or colour, set or remove a PIN, export and import, and restore a deleted 
 the trash within 30 days. **Recent changes** on that page lists who created, renamed, deleted,
 restored, imported into or exported which profile, and who changed a PIN, and when.
 
-<img src="images/web-settings-profiles.webp" alt="Settings → Profiles with Recent changes" width="800"/>
+<img src="../images/web-settings-profiles.webp" alt="Settings → Profiles with Recent changes" width="800"/>
 
 ### PINs
 
@@ -188,7 +189,7 @@ transcoding turned on in **Settings → Media streaming**. See the TV app's
 [docs](https://github.com/YTvictorworld/garceslab-anime-tv/tree/main/docs) for direct play,
 supported formats and remote shortcuts. Up to three devices can watch at once; **Settings →
 Profiles → Now watching** on the web shows who and can stop a session (see
-[phase2-direct-play.md](phase2-direct-play.md)).
+[phase2-direct-play.md](../features/phase2-direct-play.md)).
 
 ## Troubleshooting
 

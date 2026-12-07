@@ -1,4 +1,5 @@
 # Subtitle-aware auto-select
+<!-- summary: Auto-select that never plays another show with the same name (a live action) and prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report -->
 
 Debrid release names rarely say which subtitle languages a file has, so "auto-select" could
 pick a release without subtitles in your language. Garceslab Anime checks.
@@ -300,12 +301,12 @@ Settings → auto-select → Special Preferences; per profile, `uncachedLanguage
 auto-select profile) decides what happens when an uncached release (same resolution as the
 name-based choice) has a better subtitle language than every cached one:
 
-![The setting in the web auto-select settings](images/autoselect-uncached-language-setting.webp)
+![The setting in the web auto-select settings](../images/autoselect-uncached-language-setting.webp)
 
 | Option | What happens |
 |---|---|
 | **Start instantly with another release** (default, `instant`) | The best cached release for the highest preferred language available starts right away (Spanish, else English, …, else the name-based choice). One INFO line says why, and the TV shows "Spanish not ready yet, playing with English" for a moment. |
-| **Wait for the release with my language** (`wait`) | The uncached release is picked. TorBox downloads it while the TV shows "Waiting for TorBox to prepare the Spanish release… 37%". If it isn't ready within `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min), or its progress doesn't move for 45 s, the best cached release starts instead and the reason is logged. When TorBox can't read the release's file list before it is added (common for a fresh release), it is added first and the TV shows "Waiting for TorBox to find the release's files…"; that time isn't counted as a stall ([debrid-stream-start.md](debrid-stream-start.md#releases-whose-file-list-torbox-cant-read-yet-74)). |
+| **Wait for the release with my language** (`wait`) | The uncached release is picked. TorBox downloads it while the TV shows "Waiting for TorBox to prepare the Spanish release… 37%". If it isn't ready within `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min), or its progress doesn't move for 45 s, the best cached release starts instead and the reason is logged. When TorBox can't read the release's file list before it is added (common for a fresh release), it is added first and the TV shows "Waiting for TorBox to find the release's files…"; that time isn't counted as a stall ([debrid-stream-start.md](../architecture/debrid-stream-start.md#releases-whose-file-list-torbox-cant-read-yet-74)). |
 
 **Why "start instantly" is the default:** pressing play should start playback in seconds.
 How long a download takes depends on the swarm (a fresh fansub may have few seeders), and
@@ -458,7 +459,8 @@ live-action episode of the 2026-11-29 bug is such a v2 entry). A v3 entry withou
 ## Finding the episode file
 
 The candidates' file lists come from TorBox's cache check, and the analyzer no longer fetches
-the AniList relation tree for them; see [debrid-stream-start.md](debrid-stream-start.md) (#43).
+the AniList relation tree for them; see
+[debrid-stream-start.md](../architecture/debrid-stream-start.md) (#43).
 A debrid file's ID is its path in the torrent.
 
 Before any probing, auto-select must find the file of the requested episode in each candidate

@@ -1,6 +1,6 @@
 //go:build e2e
 
-// Package phase2 is an end-to-end check of phase 2 (docs/phase2-direct-play.md)
+// Package phase2 is an end-to-end check of phase 2 (docs/features/phase2-direct-play.md)
 // against a running server binary: four fake devices (websocket + HTTP), each
 // with its own profile, start debrid streams at the same time on the Dummy
 // Debrid provider (a local file served by the server itself; no debrid service

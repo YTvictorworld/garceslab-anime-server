@@ -5,7 +5,7 @@ package autoselect
 //
 // The analyzer reads "Show.S05E07..." as season 5 / episode 7 and gives it AniDB episode "7".
 // For an AniList entry with absolute numbering (Bleach 1–366), episode 98 then never matches,
-// although the release is that episode. See docs/subtitle-autoselect.md
+// although the release is that episode. See docs/features/subtitle-autoselect.md
 // ("Finding the episode file").
 
 import (

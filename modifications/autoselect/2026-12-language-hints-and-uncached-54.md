@@ -1,7 +1,7 @@
 # Subtitle languages in release names and uncached releases (#54)
 
 Date: 2026-12
-Files: `internal/torrents/autoselect/language_hints.go`, `internal/library/anime/autoselect_types.go`, `internal/debrid/client/track_probe.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/autoselect/language_hints.go`, `internal/library/anime/autoselect_types.go`, `internal/debrid/client/track_probe.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-12 (auto-select: subtitle languages in release names and releases that aren't cached yet, #54)
 
@@ -25,5 +25,5 @@ Files: `internal/torrents/autoselect/language_hints.go`, `internal/library/anime
   default 3 min), a 45 s stall limit, a "Waiting for TorBox to prepare the Spanish release…"
   status and a fallback to the best cached release. Before, an uncached name-based choice
   waited without a limit and uncached releases were never chosen for their language. See
-  `docs/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
+  `docs/features/subtitle-autoselect.md`; tests in `autoselect/language_hints_test.go` and
   `client/language_wait_test.go`.

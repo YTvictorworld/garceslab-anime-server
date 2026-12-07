@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// How codegen names the TypeScript types (see docs/codegen.md)
+// How codegen names the TypeScript types (see docs/development/codegen.md)
 //
 // Every exported Go type becomes a TypeScript type named <prefix><TypeName>, e.g.
 // anilist.BaseAnime -> AL_BaseAnime. The web interface and the TV app use these names, so they
@@ -80,7 +80,7 @@ func tsPrefixForPackage(importPath string, pkgName string) (string, error) {
 	}
 	if best == -1 {
 		module := strings.SplitN(strings.TrimPrefix(importPath, modulesImportPath+"/"), "/", 2)[0]
-		return "", fmt.Errorf("codegen: no TypeScript type prefix for package %q: add a row for %q to moduleTypePrefixes in codegen/internal/type_prefixes.go (see docs/codegen.md)",
+		return "", fmt.Errorf("codegen: no TypeScript type prefix for package %q: add a row for %q to moduleTypePrefixes in codegen/internal/type_prefixes.go (see docs/development/codegen.md)",
 			importPath, modulesImportPath+"/"+module)
 	}
 	return moduleTypePrefixes[best].TSPrefix, nil

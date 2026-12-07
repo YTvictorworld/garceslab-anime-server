@@ -1,5 +1,5 @@
 # Publishes a release: the multi-arch image on GHCR and a GitHub Release that links the
-# exact source (GPL-3.0 section 6). Manual only; how and when: docs/releasing.md.
+# exact source (GPL-3.0 section 6). Manual only; how and when: docs/releases/releasing.md.
 #
 #   - From main (the usual way): Run workflow -> branch main, version = X.Y.Z,
 #     confirm = publish. Checks that vX.Y.Z doesn't exist and equals

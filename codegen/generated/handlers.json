@@ -14595,7 +14595,7 @@
       "    device holds it, so any playback through the server counts.",
       "",
       "Without profiles there are no viewer sessions or lane, so the server has no",
-      "signal and doesn't refuse (docs/tv-updates.md).",
+      "signal and doesn't refuse (docs/features/tv-updates.md).",
       ""
     ],
     "filepath": "internal/handlers/tv_updates.go",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Decides whether the release workflow (.github/workflows/release.yml) may publish, and
 # what. It never skips quietly: anything wrong stops the run with a message that says
-# how to run it correctly (see docs/releasing.md).
+# how to run it correctly (see docs/releases/releasing.md).
 #
 # Two ways to release:
 #   - from main: "Run workflow" on main with version = X.Y.Z and confirm = publish. The tag
@@ -69,7 +69,7 @@ input="${input#v}"
 # 1. Explicit confirmation (a pushed tag is its own confirmation).
 if [ "$event" != push ] && [ "$confirm" != publish ]; then
     fail "The confirm input is \"$confirm\", not \"publish\".
-Run the workflow again from main with version = X.Y.Z (e.g. 1.0.0) and confirm = publish (see docs/releasing.md)."
+Run the workflow again from main with version = X.Y.Z (e.g. 1.0.0) and confirm = publish (see docs/releases/releasing.md)."
 fi
 
 # 2. Where it runs: main (creates the tag) or an existing vX.Y.Z tag.
@@ -113,7 +113,7 @@ if [ -z "$source_version" ]; then
 fi
 if [ "$source_version" != "$version" ]; then
     fail "Version $version doesn't match $SOURCE_VERSION_FILE ($source_version).
-Bump the version in a pull request first, merge it, then release (see docs/releasing.md)."
+Bump the version in a pull request first, merge it, then release (see docs/releases/releasing.md)."
 fi
 
 if [ "$create_tag" = true ] && tag_exists "$tag"; then

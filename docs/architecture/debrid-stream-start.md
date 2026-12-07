@@ -1,4 +1,5 @@
 # Debrid stream start: steps and timings
+<!-- summary: What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line -->
 
 What happens between pressing play on a debrid (TorBox) episode and the TV getting the stream
 link, how long each step should take, and the log line that shows it. Background: issue #43,
@@ -12,7 +13,7 @@ where a first play of *Dragon Ball Super* took about 48 s.
 | cache check | one batched TorBox `checkcached` call for every search result, **with file lists** | < 1 s |
 | file list | the file list of each candidate, from the cache check's answer (in memory) | ~0 ms |
 | analyze | parsing the file names and picking the episode's file (#37 rules, #39 season guard) | < 0.5 s |
-| probe | subtitle-aware step: reading the MKV header of up to 4 cached candidates, up to 8 s each, a slow one side by side with the next ([subtitle-autoselect.md](subtitle-autoselect.md#limits)) | 2–5 s, at most 10 s (15 s when nothing has the first preferred language) |
+| probe | subtitle-aware step: reading the MKV header of up to 4 cached candidates, up to 8 s each, a slow one side by side with the next ([subtitle-autoselect.md](../features/subtitle-autoselect.md#limits)) | 2–5 s, at most 10 s (15 s when nothing has the first preferred language) |
 | add | adding the chosen torrent to the TorBox account (already there when the probe kept it) | < 1 s |
 | link | waiting until TorBox marks it ready, then the download link | 1–2 s for a cached torrent |
 
@@ -31,7 +32,7 @@ link step then shows "Waiting for TorBox to prepare the Spanish release… N%" a
 after `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min) or 45 s without progress: it adds the
 fallback, streams it ("Spanish release not ready, starting another release…") and logs why.
 The `linkMs` of the timing line then includes the wait. Details:
-[subtitle-autoselect.md](subtitle-autoselect.md#releases-that-arent-ready-yet).
+[subtitle-autoselect.md](../features/subtitle-autoselect.md#releases-that-arent-ready-yet).
 
 ## Where the time went before (#43)
 

@@ -14,7 +14,7 @@ copyright and license notice, and log meaningful changes to Seanime code: one ne
 in `modifications/<topic>/<YYYY-MM>-<slug>.md`, then run `scripts/modifications-index.sh` to
 update the list in `MODIFICATIONS.md` (rules and template: `modifications/README.md`).
 
-Start with [docs/README.md](docs/README.md): it links every feature doc.
+Start with [docs/README.md](docs/README.md): it lists every doc, grouped by topic.
 
 ## Where things are
 
@@ -28,9 +28,9 @@ Start with [docs/README.md](docs/README.md): it links every feature doc.
 | Episode tags | `internal/episodetags/`, `internal/handlers/anime_episode_tags.go` |
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`) |
 | Web interface | `seanime-web/src/` |
-| Generated API types (web and TV) | `codegen/` (run it after changing handlers; CI checks the committed files, see `docs/codegen.md`) |
-| Module rules (architecture test) | `internal/archtest/` (part of `go test ./...`; never add to `legacy_allowlist.txt`, see `docs/archtest.md`) |
-| Docs | `docs/` (index: `docs/README.md`) |
+| Generated API types (web and TV) | `codegen/` (run it after changing handlers; CI checks the committed files, see `docs/development/codegen.md`) |
+| Module rules (architecture test) | `internal/archtest/` (part of `go test ./...`; never add to `legacy_allowlist.txt`, see `docs/architecture/archtest.md`) |
+| Docs | `docs/<topic>/<page>.md`, screenshots in `docs/images/` (index: `docs/README.md`, generated) |
 
 ## The workflow you must follow
 
@@ -44,7 +44,11 @@ Start with [docs/README.md](docs/README.md): it links every feature doc.
 
 2. **Tests in every PR, including regression tests.** A bug fix adds a test that fails before
    the fix and passes after it (run it both ways). A feature adds tests that lock its behaviour.
-3. **Docs in every PR**, in `./docs` (new doc → add it to `docs/README.md`).
+3. **Docs in every PR**, in `./docs`. A page lives in a topic folder, `docs/<topic>/<page>.md`
+   (English, lower case with hyphens), and starts with a two-line header: `# <Title>`, then
+   `<!-- summary: <one line> -->`. The tables in `docs/README.md` are generated from it: run
+   `scripts/docs-index.sh` after adding, moving or retitling a page, and `scripts/links-check.sh`
+   to find the links that the move broke (details in `docs/README.md`, "Adding or moving a page").
 4. **The "(WIP)" rule.** Open the PR as a **draft** with a title starting with `(WIP)`. Only when
    every item of the checklist in `.github/pull_request_template.md` is ticked and every CI job
    is green may you remove `(WIP)` and mark it ready. The `PR ready (WIP rule)` workflow
@@ -95,6 +99,10 @@ bash .github/scripts/release-check_test.sh
 
 # The modifications index (when modifications/ or MODIFICATIONS.md changed; CI runs --check)
 scripts/modifications-index.sh --check
+
+# The docs index and the links (when a doc or a link changed; CI runs both)
+scripts/docs-index.sh --check
+scripts/links-check.sh
 ```
 
 Tests in `.github/scripts/known-failing-go-tests.txt` already fail on a clean Seanime v3.10.5

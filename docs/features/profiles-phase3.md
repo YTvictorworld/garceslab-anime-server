@@ -1,4 +1,5 @@
 # Profiles, phase 3: AniList-like features
+<!-- summary: Favourites, entry editor, custom lists, stats, private import: endpoints and export format -->
 
 Everything here is stored per profile in `profiles.db`; AniList is only used
 anonymously, except for the optional one-time token import.

@@ -1,7 +1,7 @@
 # Profiles phase 4: player preferences, more avatars, change log, polish
 
 Date: 2026-11
-Files: `internal/profiles/settings/player.go`, `internal/handlers/profiles_player.go`, `internal/profiles/avatars`, `.github/scripts/check-avatars.go`, `internal/profiles/store/migrations.go`, `internal/handlers/profiles_audit.go`, `internal/constants`, `internal/updater/announcement.go`, `seanime-web/public/luffy-01.png`, `docs/self-hosting-webos.md`
+Files: `internal/profiles/settings/player.go`, `internal/handlers/profiles_player.go`, `internal/profiles/avatars`, `.github/scripts/check-avatars.go`, `internal/profiles/store/migrations.go`, `internal/handlers/profiles_audit.go`, `internal/constants`, `internal/updater/announcement.go`, `seanime-web/public/luffy-01.png`, `docs/getting-started/self-hosting-webos.md`
 
 ## 2026-11 (profiles, phase 4: polish)
 
@@ -26,5 +26,5 @@ Files: `internal/profiles/settings/player.go`, `internal/handlers/profiles_playe
   logo in the error and "no results" illustrations.
 - **Branding:** user-facing web texts say "Garceslab Anime" instead of "Seanime" (credits,
   identifiers, storage keys and references to upstream services unchanged).
-- **Docs:** `docs/self-hosting-webos.md` (Docker Compose, TV app, first run, profiles, PINs,
-  optional AniList).
+- **Docs:** `docs/getting-started/self-hosting-webos.md` (Docker Compose, TV app, first run,
+  profiles, PINs, optional AniList).

@@ -1,7 +1,7 @@
 # Never the live action instead of the anime (#84)
 
 Date: 2026-12
-Files: `internal/torrents/autoselect/identity.go`, `internal/debrid/client/track_probe.go`, `internal/extension/hibike/torrent/types.go`, `internal/torrents/trackprobe/probe.go`, `internal/torrents/autoselect/identity_franchise.go`, `docs/subtitle-autoselect.md`
+Files: `internal/torrents/autoselect/identity.go`, `internal/debrid/client/track_probe.go`, `internal/extension/hibike/torrent/types.go`, `internal/torrents/trackprobe/probe.go`, `internal/torrents/autoselect/identity_franchise.go`, `docs/features/subtitle-autoselect.md`
 
 ## 2026-12 (auto-select: never the live action instead of the anime)
 
@@ -28,5 +28,5 @@ Files: `internal/torrents/autoselect/identity.go`, `internal/debrid/client/track
   entry reachable through AniList PREQUEL/PARENT relations (loaded through the AniList client,
   3 s limit, cached 24 h); otherwise it is another version (a remake's original). Without the
   relations, earlier years are accepted.
-- See `docs/subtitle-autoselect.md` ("Is it the same work?"); tests in
+- See `docs/features/subtitle-autoselect.md` ("Is it the same work?"); tests in
   `autoselect/identity_test.go`, `autoselect/identity_franchise_test.go`, `trackprobe/probe_test.go`, `trackprobe/codec_test.go`.

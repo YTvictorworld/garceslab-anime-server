@@ -18,7 +18,7 @@ import (
 // requireChrome skips a test that starts a real Chrome/Chromium unless live tests are on
 // (flags.enable_live_tests in test/config.toml) or GARCESLAB_CHROMEDP_TESTS=1 is set. The
 // env var runs only the browser tests, without the other live tests (AniList, torrents...).
-// See docs/dependencies.md ("chromedp").
+// See docs/development/dependencies.md ("chromedp").
 func requireChrome(t *testing.T) {
 	t.Helper()
 	if os.Getenv("GARCESLAB_CHROMEDP_TESTS") == "1" {

@@ -1,6 +1,6 @@
 package handlers
 
-// TV app updates (docs/tv-updates.md, issue #18): the /api/v1/tv-updates routes
+// TV app updates (docs/features/tv-updates.md, issue #18): the /api/v1/tv-updates routes
 // against a fake updater (httptest), the playback refusal and the token, which
 // must never reach a client or the logs.
 

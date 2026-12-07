@@ -1,4 +1,5 @@
 # Architecture test (`internal/archtest`)
+<!-- summary: The architecture test: the module rules CI checks (layers, contracts between modules, who uses the database), the inherited exceptions that can only shrink, what to do when it fails -->
 
 The server is moving, step by step, to modules with layers (`internal/modules/<module>/…`), one
 composition root (`internal/host`), shared technical code (`internal/shared`) and parked
@@ -48,7 +49,7 @@ Each rule has an id that appears in the failure message and in the exceptions li
 | `shared-imports` | `internal/shared` doesn't import `internal/modules` | `shared/httpx` that knows about profiles |
 | `gorm` | GORM (`gorm.io/...`) and its SQLite driver (`github.com/glebarez/sqlite`) only in `modules/*/infrastructure/...`, `internal/shared/sqlitex` and `internal/parked/*/models` | a `webapi` or an `application` with `*gorm.DB` |
 | `gorm-types` | `application/` and `contracts/` have no struct fields with a `gorm:"…"` tag (GORM models stay in `infrastructure`) | a port that returns a GORM model |
-| `sql-tables` | best effort: an SQL string in `modules/X` doesn't name a table owned by someone else ([table_owners.txt](../internal/archtest/table_owners.txt)) | `"SELECT … FROM list_entries …"` in `playback` |
+| `sql-tables` | best effort: an SQL string in `modules/X` doesn't name a table owned by someone else ([table_owners.txt](../../internal/archtest/table_owners.txt)) | `"SELECT … FROM list_entries …"` in `playback` |
 | `globals` | no package-level variables in `internal/modules`; `_` checks, sentinel errors (`Err…`, `err…`) and `//go:embed` are fine | `var cache = map[string]int{}` |
 | `file-size` | no `.go` file in `internal/modules` has more than 800 lines (a warning from 500); generated files don't count | |
 
@@ -88,7 +89,7 @@ violation to the exceptions list.
 ## Inherited exceptions (`legacy_allowlist.txt`)
 
 Code that already broke a rule when the test was added is listed in
-[internal/archtest/legacy_allowlist.txt](../internal/archtest/legacy_allowlist.txt), one
+[internal/archtest/legacy_allowlist.txt](../../internal/archtest/legacy_allowlist.txt), one
 `<rule> <folder> <import>` per line, sorted. On the first version it has **26 entries**:
 
 - `core` (4): `internal/cron`, `internal/handlers`, `internal/server` and `mobile` import

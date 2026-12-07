@@ -27,7 +27,7 @@ package autoselect
 // Rejection signals win over a trusted source, except the length: a long first or last episode
 // from an anime-only source is a double-length premiere, not another show.
 //
-// See docs/subtitle-autoselect.md ("Is it the same work?").
+// See docs/features/subtitle-autoselect.md ("Is it the same work?").
 
 import (
 	"context"

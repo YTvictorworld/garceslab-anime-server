@@ -1,7 +1,7 @@
 # Releases TorBox hasn't cached yet (#74)
 
 Date: 2026-12
-Files: `internal/debrid/client/finder.go`, `internal/debrid/debrid/pending_files.go`, `internal/debrid/torbox/torbox.go`, `internal/torrents/autoselect/autoselect.go`, `docs/debrid-stream-start.md`
+Files: `internal/debrid/client/finder.go`, `internal/debrid/debrid/pending_files.go`, `internal/debrid/torbox/torbox.go`, `internal/torrents/autoselect/autoselect.go`, `docs/architecture/debrid-stream-start.md`
 
 ## 2026-12 (debrid: releases TorBox hasn't cached yet, #74)
 
@@ -16,5 +16,5 @@ Files: `internal/debrid/client/finder.go`, `internal/debrid/debrid/pending_files
   for the release with my language", where it no longer drops the waited-for release). The
   manual pick's file choice moved to `chooseManualFile` unchanged (plus a bounds check on a
   chosen index), and its error log names the release instead of the provider's link. See
-  `docs/debrid-stream-start.md`; tests in `client/pending_files_test.go`,
+  `docs/architecture/debrid-stream-start.md`; tests in `client/pending_files_test.go`,
   `torbox/pending_files_test.go`, `autoselect/language_hints_test.go`.

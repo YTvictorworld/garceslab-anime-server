@@ -324,7 +324,7 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 			if len(methods) > 0 {
 				fileDir := filepath.Dir(filep)
 				if other, ok := routeFileDirs[filename]; ok && other != fileDir {
-					return fmt.Errorf("codegen: route handler files %s/%s and %s/%s have the same name; the web groups endpoints by file name, so rename one (see docs/codegen.md)",
+					return fmt.Errorf("codegen: route handler files %s/%s and %s/%s have the same name; the web groups endpoints by file name, so rename one (see docs/development/codegen.md)",
 						other, filename, fileDir, filename)
 				}
 				routeFileDirs[filename] = fileDir

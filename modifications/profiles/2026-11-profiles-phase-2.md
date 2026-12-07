@@ -1,7 +1,7 @@
 # Profiles phase 2: up to three people watching at once
 
 Date: 2026-11
-Files: `internal/debrid/client/stream.go`, `internal/torrents/autoselect`, `internal/profiles/sessions`, `internal/handlers/profiles_viewers.go`, `internal/core/profiles.go`, `internal/profiles/sessions/sessions_test.go`, `internal/debrid/client/stream_sessions_test.go`, `internal/handlers/profiles_viewers_test.go`, `scripts/e2e-phase2.sh`, `internal/e2e/phase2`, `docs/phase2-direct-play.md`
+Files: `internal/debrid/client/stream.go`, `internal/torrents/autoselect`, `internal/profiles/sessions`, `internal/handlers/profiles_viewers.go`, `internal/core/profiles.go`, `internal/profiles/sessions/sessions_test.go`, `internal/debrid/client/stream_sessions_test.go`, `internal/handlers/profiles_viewers_test.go`, `scripts/e2e-phase2.sh`, `internal/e2e/phase2`, `docs/features/phase2-direct-play.md`
 
 ## 2026-11 (profiles, phase 2: up to three people watching at once)
 
@@ -26,4 +26,4 @@ Files: `internal/debrid/client/stream.go`, `internal/torrents/autoselect`, `inte
 - **Tests and docs:** `internal/profiles/sessions/sessions_test.go`,
   `internal/debrid/client/stream_sessions_test.go`, `internal/handlers/profiles_viewers_test.go`,
   an end-to-end check against a throwaway server (`scripts/e2e-phase2.sh`,
-  `internal/e2e/phase2`), and `docs/phase2-direct-play.md`.
+  `internal/e2e/phase2`), and `docs/features/phase2-direct-play.md`.

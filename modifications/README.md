@@ -40,19 +40,20 @@ A new topic is fine when none of these fits: create the folder (a-z, 0-9 and hyp
 # <What changed, in a few words> (#N)
 
 Date: YYYY-MM
-Files: `internal/<package>/<file>.go`, `docs/<doc>.md`
+Files: `internal/<package>/<file>.go`, `docs/<topic>/<page>.md`
 
 ## YYYY-MM (<short heading>, #N)
 
 - **<What changed>** (`internal/<package>/<file>.go`): what Seanime did before, what it does
-  now, and why. Name the tests and the doc. See `docs/<doc>.md`; tests in `<file>_test.go`.
+  now, and why. Name the tests and the doc. See `docs/<topic>/<page>.md`; tests in
+  `<file>_test.go`.
 ```
 
 - The first line is the title. Leave out ` (#N)` when there is no issue or PR number.
 - `Date:` is the month of the change and must match the file name.
 - `Files:` lists the code paths the change touches (folders are fine for a whole package).
 - Everything from the `## ` heading down is the description. Links are relative to this file,
-  so a doc is `../../docs/<doc>.md`.
+  so a doc is `../../docs/<topic>/<page>.md`.
 
 ## Regenerating the index
 

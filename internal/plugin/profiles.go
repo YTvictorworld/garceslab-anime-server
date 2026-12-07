@@ -2,7 +2,7 @@ package plugin
 
 // Garceslab Anime (profiles-hook): plugins are global and act on behalf of the
 // profile that owns the playback they react to (see internal/profiles/HOOKS.md
-// and docs/profiles-extensions.md). They have no request context, so core
+// and docs/features/profiles-extensions.md). They have no request context, so core
 // resolves the profile from the playbacks in progress: the viewer sessions
 // (direct play, e.g. the TV) and the relayed playback lane. Without exactly one
 // owner, reads are anonymous/empty and list writes fail with PROFILE_REQUIRED.

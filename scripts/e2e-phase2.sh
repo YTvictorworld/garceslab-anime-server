@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Phase 2 end-to-end check (docs/phase2-direct-play.md): builds the server,
+# Phase 2 end-to-end check (docs/features/phase2-direct-play.md): builds the server,
 # starts a throwaway instance on a free port with its own data directory and
 # the Dummy Debrid provider, runs internal/e2e/phase2 (four fake devices over
 # websocket + HTTP) against it, then stops it. No debrid service is called;

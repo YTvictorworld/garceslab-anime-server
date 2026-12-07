@@ -1,7 +1,7 @@
 # Proxy to an optional TV app updater
 
 Date: 2026-11
-Files: `internal/tvupdates`, `internal/core/tv_updates.go`, `internal/handlers/tv_updates.go`, `internal/core/app.go`, `internal/handlers/routes.go`, `seanime-web/src/app/(main)/settings/page.tsx`, `codegen/`, `codegen/internal/generate_structs.go`, `docs/tv-updates.md`
+Files: `internal/tvupdates`, `internal/core/tv_updates.go`, `internal/handlers/tv_updates.go`, `internal/core/app.go`, `internal/handlers/routes.go`, `seanime-web/src/app/(main)/settings/page.tsx`, `codegen/`, `codegen/internal/generate_structs.go`, `docs/features/tv-updates.md`
 
 ## 2026-11 (TV app updates)
 
@@ -15,4 +15,4 @@ Files: `internal/tvupdates`, `internal/core/tv_updates.go`, `internal/handlers/t
 - **Web:** a "TV updates" tab in Settings (`seanime-web/src/app/(main)/settings/page.tsx`, new
   `_containers/tv-updates-settings.tsx`, `src/api/hooks/tv_updates.hooks.ts`,
   `src/lib/tv-updates/`); generated API types updated (`codegen/`, with the `tvupdates` package
-  prefix in `codegen/internal/generate_structs.go`). See `docs/tv-updates.md`.
+  prefix in `codegen/internal/generate_structs.go`). See `docs/features/tv-updates.md`.
