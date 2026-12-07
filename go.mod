@@ -11,13 +11,13 @@ require (
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/adrg/strutil v0.3.1
-	github.com/anacrolix/generics v0.2.0
-	github.com/anacrolix/log v0.17.1-0.20251118025802-918f1157b7bb
+	github.com/anacrolix/generics v0.3.0
+	github.com/anacrolix/log v0.18.0
 	github.com/anacrolix/torrent v1.61.0
 	github.com/bmatcuk/doublestar/v4 v4.10.7
-	github.com/charmbracelet/lipgloss v1.1.0
-	github.com/chromedp/cdproto v0.160.12
-	github.com/chromedp/chromedp v0.24.0
+	github.com/charmbracelet/lipgloss v1.1.1
+	github.com/chromedp/cdproto v0.161.1
+	github.com/chromedp/chromedp v0.24.3
 	github.com/cli/browser v1.3.0
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
 	github.com/dop251/goja v0.0.0-20260216154549-8b74ce4618c5
@@ -33,7 +33,7 @@ require (
 	github.com/google/go-querystring v1.2.0
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
-	github.com/gqlgo/gqlgenc v0.47.0
+	github.com/gqlgo/gqlgenc v0.50.0
 	github.com/hekmon/transmissionrpc/v3 v3.1.0
 	github.com/huin/goupnp v1.3.1
 	github.com/imroc/req/v3 v3.61.0
