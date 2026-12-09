@@ -74,6 +74,8 @@ arrows point inwards:
   [internal/archtest/table_owners.txt](../../internal/archtest/table_owners.txt). The database
   files don't change: ownership is per table, not per file. The one documented exception is the
   `ON DELETE CASCADE` foreign keys to `profiles` in `profiles.db`.
+  The map was confirmed in step S-03: a table of a parked feature belongs to `parked/<feature>`,
+  and `mediastream_settings` belongs to `playback`, because `mediastream` is not parked.
 - **Logs never print provider URLs**: they may carry credentials.
 
 `internal/archtest` checks these rules on every `go test ./...`. Code that broke them before the
@@ -86,7 +88,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 
 | Stage | Steps | Status |
 |---|---|---|
-| Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | S-01a (#91) and S-01b (#97) done; S-02 is #103; S-03 next |
+| Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | S-01a (#91), S-01b (#97) and S-02 (#104) done; S-03 is #105 |
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | |
@@ -97,6 +99,10 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 
 The new subtitle translation features (S-11) come after the refactor, as the first new work in
 the new layout.
+
+How much of each package the tests covered before the moves started is in the
+[test coverage baseline](coverage-baseline.md): a reference picture, not a CI check. Before a step
+moves a package with little or no coverage, add tests that lock what it does.
 
 ## Parking a feature
 

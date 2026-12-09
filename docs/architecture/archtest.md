@@ -126,3 +126,8 @@ bash scripts/archtest-allowlist-check_test.sh           # the script's own tests
   `cleanTree` there follows every rule and must stay without violations. A new rule needs both.
 - `table_owners.txt` is the table → owner map (`<database file> <table> <owner>`). When a module
   adds a table, add its line in the same pull request.
+- `TestTableOwnersFollowParkingDecision` locks the maintainer's parking decision in that map:
+  a feature that is not parked (`mediastream`, `directstream`, `nativeplayer`, `videocore`,
+  `mkvparser`, `matroska`, `continuity`, `customsource`) never owns a table as `parked/<feature>`,
+  and `mediastream_settings` belongs to `playback`. If the decision changes, change the test with
+  it.
