@@ -1,5 +1,5 @@
 # Go tests
-<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, the playlist / media player flake (#10), custom sources during an extension reload (#72) -->
+<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup and settings, the playlist / media player flake (#10), custom sources during an extension reload (#72) -->
 
 How the Go test suite runs, which tests are skipped, and how to keep new tests deterministic.
 Running the checks themselves is described in
@@ -76,6 +76,37 @@ Races fixed so far, and the pattern to avoid:
   state.
 - **Test the "not configured" path.** A dependency that is optional on a real server (a media player,
   a debrid provider, AniList) needs a test where it is missing.
+
+## Characterization tests of startup and the settings (#110)
+
+Before refactor step S-07 replaces the settings global, these tests lock what startup and saving
+the settings do today, right or wrong (`internal/core` has no tests of its own). When one of them
+has to change, the behaviour changed: say so in the pull request.
+
+- `internal/database/db/settings_characterization_test.go`: the settings cache. With an empty
+  database, `GetSettings` returns empty settings (ID 0, no sections), caches them and writes
+  nothing; `UpsertSettings` caches the caller's own value (the same pointer); while the cache is
+  full the database is never read; a restart reads the row once; a failed save keeps the cache;
+  every reader shares one value, so changing it in place changes it for everyone.
+- `internal/local/settings_characterization_test.go`: the offline-mode settings are never cached.
+- `internal/host/settings_characterization_test.go`, with the real startup in a child process
+  (like the smoke test, so no global leaks between runs):
+  - `TestSettingsAfterStartupAndSave` reports what `core.NewApp` leaves in the cache and in
+    `core.App.Settings` (the same value), what a save changes before and after
+    `InitOrRefreshModules`, and which modules are built again on every refresh (the media player
+    and torrent client modules) or kept (playback manager, auto scanner), on an empty data folder
+    and after a restart with saved settings;
+  - `TestSettingsSavedThroughTheAPI` saves as the web does (`POST /api/v1/start`,
+    `PATCH /api/v1/settings`, `PATCH /api/v1/settings/path`) and checks the answer, the `settings`
+    websocket event, the next `GET /api/v1/settings`, how many times the modules are refreshed,
+    and what a restart reads back.
+
+Saving the settings on a running server makes four **data races in legacy code** that existed
+before these tests (#109: auto scanner, auto-downloader, Discord presence, torrent streaming).
+The two `internal/host` tests run the server with `GORACE=log_path=…` and read its race reports:
+the races of #109 are listed in `knownRaces` (matched by the functions of both accesses) and
+tolerated, **any other race fails the test**. An entry is only added with an issue that
+reproduces it, and the fix deletes it.
 
 ## Playlists without a desktop media player (#10)
 
