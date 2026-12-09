@@ -53,6 +53,7 @@ How the server is put together, and the rules CI checks about it.
 |---|---|
 | [Architecture test (`internal/archtest`)](architecture/archtest.md) | The architecture test: the module rules CI checks (layers, contracts between modules, who uses the database), the inherited exceptions that can only shrink, what to do when it fails |
 | [Debrid stream start: steps and timings](architecture/debrid-stream-start.md) | What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line |
+| [Architecture overview and the refactor plan](architecture/overview.md) | Where the server is going: modules with layers and contracts, the dependency rule, the order of the refactor steps, how unused features are parked and which ones are |
 
 <!-- END GENERATED INDEX: architecture -->
 
@@ -74,8 +75,8 @@ Outside this folder:
 
 | Page | What it covers |
 |---|---|
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, squash merges and Conventional Commit PR titles that users understand, running the checks |
-| [AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, commands, checks, screenshots, privacy |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, self-review before pushing, where code goes (modules, contracts, parking), squash merges and Conventional Commit PR titles that users understand, running the checks |
+| [AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, refactor rules, self-review, commands, checks, screenshots, privacy |
 | [DEVELOPMENT_AND_BUILD.md](../DEVELOPMENT_AND_BUILD.md) | Building from source (inherited from Seanime) |
 | [internal/profiles/HOOKS.md](../internal/profiles/HOOKS.md) | Every place where the profiles feature touches Seanime code |
 | [MODIFICATIONS.md](../MODIFICATIONS.md) | Every change compared with Seanime v3.10.5, with dates (GPL-3.0 §5a): an index of [modifications/](../modifications/), one file per change grouped by topic ([how to add one](../modifications/README.md)) |

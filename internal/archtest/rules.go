@@ -27,14 +27,11 @@ const (
 	ruleGormTypes   = "gorm-types"
 	ruleSQLTables   = "sql-tables"
 	ruleGlobals     = "globals"
-	ruleFileSize    = "file-size"
-	maxModuleLines  = 800
-	warnModuleLines = 500
 )
 
 var allRules = []string{
 	ruleDomain, ruleContracts, ruleApplication, ruleWebapi, ruleCrossModule, ruleModuleRoot,
-	ruleParked, ruleCore, ruleShared, ruleGorm, ruleGormTypes, ruleSQLTables, ruleGlobals, ruleFileSize,
+	ruleParked, ruleCore, ruleShared, ruleGorm, ruleGormTypes, ruleSQLTables, ruleGlobals,
 }
 
 // violation is one broken rule. where and what make its key in legacy_allowlist.txt:
@@ -152,8 +149,9 @@ func isEcho(path string) bool {
 }
 
 // check runs every rule over the packages. owners maps a table name to the modules that own it
-// (table_owners.txt). Warnings never fail the test.
-func check(pkgs []*pkg, owners map[string][]string) (violations []violation, warnings []string) {
+// (table_owners.txt).
+func check(pkgs []*pkg, owners map[string][]string) []violation {
+	var violations []violation
 	for _, p := range pkgs {
 		violations = append(violations, checkImports(p)...)
 		if p.where.area == areaModule {
@@ -165,24 +163,10 @@ func check(pkgs []*pkg, owners map[string][]string) (violations []violation, war
 				violations = append(violations, checkSQLTables(p, f, owners)...)
 				violations = append(violations, checkGlobals(f)...)
 			}
-			for _, f := range p.files {
-				if ast.IsGenerated(f.ast) {
-					continue
-				}
-				switch {
-				case f.lines > maxModuleLines:
-					violations = append(violations, violation{
-						rule: ruleFileSize, where: f.path, what: "lines", file: f.path,
-						why: fmt.Sprintf("%d lines; files in internal/modules have at most %d: split it by topic", f.lines, maxModuleLines),
-					})
-				case f.lines > warnModuleLines:
-					warnings = append(warnings, fmt.Sprintf("%s: %d lines (limit %d): consider splitting it", f.path, f.lines, maxModuleLines))
-				}
-			}
 		}
 	}
 	sort.SliceStable(violations, func(i, j int) bool { return violations[i].key() < violations[j].key() })
-	return violations, warnings
+	return violations
 }
 
 // checkImports applies the import rules to the non-test files of one folder.

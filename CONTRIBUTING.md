@@ -33,6 +33,10 @@ The TV app has its own repository and guide:
    **squash-merged**, and the title becomes the commit on `main` ([Merging](#merging-squash-only)).
    Its description says, in everyday words, what people using the app notice
    ([Titles people understand](#titles-people-understand)).
+7. **Review your own diff before you push**, and say what you found in the PR's "Self-review"
+   section ([Self-review before you push](#self-review-before-you-push)).
+8. **New code goes in a module, and modules talk only through their `contracts`**
+   ([Where code goes](#where-code-goes)). A refactor PR changes no behaviour.
 
 ## When a PR is ready
 
@@ -60,6 +64,8 @@ it and tick it.
       real names) in code, commits or images.
 - [ ] Changes to code that comes from Seanime: a new file in `modifications/<topic>/` and
       `scripts/modifications-index.sh` run (see [modifications/README.md](modifications/README.md)).
+- [ ] **Self-review done** (see the Self-review section of the PR): you reviewed your own diff
+      before pushing ([Self-review before you push](#self-review-before-you-push)).
 
 ### The "(WIP)" check
 
@@ -70,13 +76,32 @@ with `(WIP)` and any of these is true, it fails and labels the PR `wip`:
 - no linked issue in the description (`Closes|Fixes|Resolves #N`);
 - the title is not a Conventional Commit (`type(scope): description`, see
   [Merging](#merging-squash-only)), or has `(WIP)` anywhere but at the start;
-- a checklist box is not ticked;
+- a checklist box is not ticked, or the "Self-review done" box or the "Self-review" section is
+  missing, or the section is left as the template has it;
 - a required CI job (Go, Web, Secrets, Docker image) failed or hasn't finished.
 
 With a `(WIP)` title it passes and lists what is still missing. When everything is green,
 remove `(WIP)` and mark the PR ready for review. The rule itself is in
 [`.github/scripts/pr-ready.sh`](.github/scripts/pr-ready.sh), with tests in
 `pr-ready_test.sh` (`bash .github/scripts/pr-ready_test.sh`).
+
+### Self-review before you push
+
+Before you push to a PR, review your own change (the diff against the base branch) looking for
+bugs. This applies to people and to AI agents alike; agents often suspect bugs that aren't real,
+and this is how we keep both the real fixes and the false alarms visible. Then:
+
+1. **Check that each suspected bug is real by reproducing it**: best with a test that fails; if
+   that isn't possible, with a run or a concrete command.
+2. **Fix the real ones**, each with its regression test (the one that failed before and passes
+   after).
+3. **Dismiss the ones you couldn't reproduce**, and say so in a few words in the PR description.
+4. **Don't push anything** until the review is done and the tests pass, judging by the command's
+   **real exit code** (not a summary or a cut-off output).
+
+The PR description has a **"Self-review"** section with three parts: what you found, what you
+reproduced and fixed, and what you dismissed and why. "Nothing found" is a valid answer; an
+empty section is not.
 
 ## Running the checks
 
@@ -133,6 +158,70 @@ npm run build     # typecheck + production build
   module rules: layers inside `internal/modules`, modules talking only through `contracts`, GORM
   only in `infrastructure`, nothing new on `internal/core`. Its list of inherited exceptions only
   shrinks; see [docs/architecture/archtest.md](docs/architecture/archtest.md).
+
+## Where code goes
+
+The server is moving, step by step, from Seanime's layout (one big `core.App`, every handler in
+`internal/handlers`) to **modules**. The [architecture overview](docs/architecture/overview.md)
+has the target layout, the order of the steps and what is parked; this section has the rules you
+need while writing code.
+
+- **A feature of the product is a module**: `internal/modules/<module>/`, with everything it
+  needs, from its rules to its HTTP endpoints. Inside it, layers, created only when they have
+  something in them:
+  - `contracts/`: what other modules and the API may use (small interfaces, structs, events,
+    errors);
+  - `domain/`: rules and entities, testable without network or disk;
+  - `application/`: use cases; `application/ports.go` declares what they need from outside;
+  - `infrastructure/`: adapters (SQLite through GORM, HTTP clients, …); the module's tables live
+    here;
+  - `webapi/`: thin Echo handlers;
+  - `module.go`: wiring (`New(deps)`, routes, start and stop).
+
+  A small module may stay flat (`module.go`, `service.go`, `contracts/`, `webapi/`).
+- **`internal/host`** is the only place that wires modules together. **`internal/shared`** holds
+  technical code with no business rules (logging, HTTP helpers, SQLite, the event bus).
+- **Legacy code** (`internal/core`, `internal/handlers`, the other Seanime packages) shrinks as
+  modules move out. Fixing a bug there is fine; new features go in a module, and nothing new
+  may use `*core.App`. Until `internal/host` exists (refactor step S-06), legacy code can't wire
+  a module (only `internal/host` may import a module's root), so ask the maintainer before
+  starting a new feature.
+
+### The dependency rule
+
+**A module uses another module only through its `contracts` package.** It never imports another
+module's `domain`, `application`, `infrastructure`, `webapi` or root (`module.go`), and never
+reads or writes another module's tables: it asks the owner through its `contracts` (a method or
+an event). Inside a module the arrows point inwards: `webapi` and `infrastructure` →
+`application` → `domain`. The architecture test (`internal/archtest`, part of `go test ./...`)
+checks all of this and fails CI when a rule is broken; the rules, their ids and what to do when
+it fails are in [docs/architecture/archtest.md](docs/architecture/archtest.md).
+
+### Refactor pull requests change no behaviour
+
+A refactor PR (`refactor(...)`) moves or reshapes code and nothing else: **no new features and no
+changes in what the app does**. A bug found on the way gets its own issue and its own `fix` PR.
+The generated API types stay the same (the "Stable codegen" check), so the web and the TV app
+don't notice. **Move files with `git mv` and change little in the same PR; any rewrite goes in a
+separate PR.** PRs are squash-merged, so separate commits inside one PR don't help: Git follows a
+moved file only when most of it is unchanged in the squashed commit (`git log --follow` keeps the
+history of a file with 15 % of its lines changed, and loses it at 60 %).
+
+### A file does one thing
+
+**A file does one thing; if it does several, split it.** There is no line limit and no automatic
+check: this is a style guideline, and the reviewer judges it.
+
+### Parking a feature
+
+A Seanime feature this project doesn't use is **parked**, not kept running: it becomes a
+switched-off skeleton in `internal/parked/<feature>/` with its `contracts/`, an implementation
+that answers "this feature is parked", its HTTP routes answering `501 feature_parked` (so the
+generated types don't change), its database models (so existing databases still open) and a
+`README.md` with what it did, a **TODO list** to bring it back in the new layout, and links to
+the old code under the git tag `before-parking`. The old implementation is deleted. What is
+parked, and the details, are in the
+[architecture overview](docs/architecture/overview.md#parking-a-feature).
 
 ## Docs pages
 

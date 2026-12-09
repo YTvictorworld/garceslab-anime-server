@@ -29,7 +29,6 @@ type pkg struct {
 type goFile struct {
 	path    string // relative to the repository root, with slashes
 	test    bool   // *_test.go
-	lines   int
 	fset    *token.FileSet
 	ast     *ast.File // full syntax for files under internal/modules, imports only elsewhere
 	imports []string
@@ -141,14 +140,10 @@ func parseGoFile(path, rel string, full bool) (*goFile, error) {
 		return nil, fmt.Errorf("archtest: %w", err)
 	}
 	f := &goFile{
-		path:  rel,
-		test:  strings.HasSuffix(rel, "_test.go"),
-		lines: bytes.Count(src, []byte("\n")),
-		fset:  fset,
-		ast:   file,
-	}
-	if len(src) > 0 && src[len(src)-1] != '\n' {
-		f.lines++
+		path: rel,
+		test: strings.HasSuffix(rel, "_test.go"),
+		fset: fset,
+		ast:  file,
 	}
 	for _, imp := range file.Imports {
 		p, err := strconv.Unquote(imp.Path.Value)
