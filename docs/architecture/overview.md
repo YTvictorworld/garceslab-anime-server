@@ -105,6 +105,9 @@ middleware, **the modules' `Start`** (in list order), the HTTP server and the cr
 - `internal/host/run_test.go` is the startup smoke test: it starts the real server on an empty
   data folder, checks that `/api/v1/status` answers, sends SIGTERM and checks the exit code and
   the log file. It runs in `go test ./...` and in the race job.
+- `internal/host/settings_characterization_test.go` locks what startup and saving the settings do
+  today (what is cached, which modules are built again, what the API and the websocket show),
+  before S-07 changes how the settings are kept ([Go tests](../development/testing.md#characterization-tests-of-startup-and-the-settings-110)).
 
 ## The order of the steps
 

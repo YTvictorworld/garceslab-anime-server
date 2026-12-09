@@ -27,6 +27,9 @@ import (
 const smokeChildEnv = "GARCESLAB_HOST_SMOKE_CHILD"
 
 func TestMain(m *testing.M) {
+	if os.Getenv(settingsProbeChildEnv) == "1" {
+		runSettingsProbe() // exits
+	}
 	if os.Getenv(smokeChildEnv) == "1" {
 		Run(embed.FS{}, nil) // returns only in update mode, which the test doesn't use
 		os.Exit(3)
