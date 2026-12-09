@@ -97,7 +97,8 @@ is in [docs/architecture/overview.md](docs/architecture/overview.md). In short:
   `infrastructure` touches its tables. `internal/archtest` fails CI otherwise; never add a line to
   `legacy_allowlist.txt` (see [docs/architecture/archtest.md](docs/architecture/archtest.md)).
 - **A refactor PR adds no features and changes no behaviour**: a bug found on the way gets its
-  own issue and `fix` PR. The generated API types must not change.
+  own issue and `fix` PR. The generated API types must not change. Move files with `git mv` and
+  change little; any rewrite goes in a separate PR (squash merges would lose the file's history).
 - **A file does one thing; if it does several, split it.** There is no line limit.
 - **Unused features are parked** as switched-off skeletons with a `README.md` TODO list; the old
   code is deleted and stays under the git tag `before-parking`

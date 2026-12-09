@@ -202,8 +202,10 @@ it fails are in [docs/architecture/archtest.md](docs/architecture/archtest.md).
 A refactor PR (`refactor(...)`) moves or reshapes code and nothing else: **no new features and no
 changes in what the app does**. A bug found on the way gets its own issue and its own `fix` PR.
 The generated API types stay the same (the "Stable codegen" check), so the web and the TV app
-don't notice. When moving files, commit the `git mv` first and the import changes after it, so
-history and `git blame` follow the file.
+don't notice. **Move files with `git mv` and change little in the same PR; any rewrite goes in a
+separate PR.** PRs are squash-merged, so separate commits inside one PR don't help: Git follows a
+moved file only when most of it is unchanged in the squashed commit (`git log --follow` keeps the
+history of a file with 15 % of its lines changed, and loses it at 60 %).
 
 ### A file does one thing
 
