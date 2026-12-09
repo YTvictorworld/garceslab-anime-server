@@ -265,7 +265,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	// Initialize database connection
-	database, err := db.NewDatabase(cfg.Data.AppDataDir, cfg.Database.Name, logger)
+	database, err := db.NewDatabaseWithSettingsStore(cfg.Data.AppDataDir, cfg.Database.Name, logger, configOpts.Settings.App)
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize database")
 	}
@@ -372,6 +372,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		WSEventManager:      wsEventManager,
 		IsOffline:           cfg.Server.Offline,
 		AnilistPlatformRef:  activePlatformRef,
+		SettingsStore:       configOpts.Settings.Offline,
 	})
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize sync manager")

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/database/models"
+	sharedsettings "seanime/internal/shared/settings"
 	"time"
 
 	"github.com/glebarez/sqlite"
@@ -19,13 +20,26 @@ type Database struct {
 	Logger           *zerolog.Logger
 	CurrMediaFillers mo.Option[map[int]*MediaFillerItem]
 	cleanupManager   *CleanupManager
+	// settings caches the app settings (GetSettings, UpsertSettings); see settings.go.
+	settings *sharedsettings.Store[models.Settings]
 }
 
 func (db *Database) Gorm() *gorm.DB {
 	return db.gormdb
 }
 
+// NewDatabase opens the database with its own, empty settings cache (tests and tools).
 func NewDatabase(appDataDir, dbName string, logger *zerolog.Logger) (*Database, error) {
+	return NewDatabaseWithSettingsStore(appDataDir, dbName, logger, nil)
+}
+
+// NewDatabaseWithSettingsStore opens the database and keeps the app settings in settingsStore,
+// the store internal/host created for the server (refactor step S-07). A nil store means a new,
+// empty one.
+func NewDatabaseWithSettingsStore(appDataDir, dbName string, logger *zerolog.Logger, settingsStore *sharedsettings.Store[models.Settings]) (*Database, error) {
+	if settingsStore == nil {
+		settingsStore = sharedsettings.NewStore[models.Settings]()
+	}
 
 	// Set the SQLite database path
 	var sqlitePath string
@@ -75,6 +89,7 @@ func NewDatabase(appDataDir, dbName string, logger *zerolog.Logger) (*Database, 
 		gormdb:           db,
 		Logger:           logger,
 		CurrMediaFillers: mo.None[map[int]*MediaFillerItem](),
+		settings:         settingsStore,
 	}
 
 	// Initialize cleanup manager

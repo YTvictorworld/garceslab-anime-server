@@ -19,12 +19,10 @@ import (
 func newAppSettingsTestContext(t *testing.T, actions SettingsActions) (*AppContextImpl, *databasepkg.Database, *events.MockWSEventManager) {
 	t.Helper()
 
-	databasepkg.CurrSettings = nil
 	databasepkg.CurrMediastreamSettings = nil
 	databasepkg.CurrTorrentstreamSettings = nil
 	databasepkg.CurrentDebridSettings = nil
 	t.Cleanup(func() {
-		databasepkg.CurrSettings = nil
 		databasepkg.CurrMediastreamSettings = nil
 		databasepkg.CurrTorrentstreamSettings = nil
 		databasepkg.CurrentDebridSettings = nil

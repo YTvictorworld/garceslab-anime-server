@@ -184,8 +184,9 @@ need while writing code.
   `internal/host/module.go`) that you add to the list in `internal/host/modules.go`. Its routes
   go under `/api/v1` with the same middleware as the legacy ones. **`internal/shared`** holds
   technical code with no business rules: `httpx` (the API's JSON answers), `logging` (a logger
-  per module, `RedactURL` for provider links) and `eventbus` (events between modules, with the
-  delivery rules in its `doc.go`); SQLite helpers and others come later.
+  per module, `RedactURL` for provider links), `eventbus` (events between modules, with the
+  delivery rules in its `doc.go`) and `settings` (the store that keeps the current settings,
+  created by `internal/host` and passed in, never a global); SQLite helpers and others come later.
 - **Legacy code** (`internal/core`, `internal/handlers`, the other Seanime packages) shrinks as
   modules move out. Fixing a bug there is fine; new features go in a module, and nothing new
   may use `*core.App`.

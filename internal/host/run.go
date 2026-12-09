@@ -24,6 +24,7 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 	app := core.NewApp(&core.ConfigOptions{
 		Flags:        flags,
 		EmbeddedLogo: embeddedLogo,
+		Settings:     newSettingsStores(),
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

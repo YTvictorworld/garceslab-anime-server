@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/security"
 	"seanime/internal/testutil"
@@ -35,10 +34,8 @@ func TestHandleVideoCoreSaveScreenshotRejectsPathFilename(t *testing.T) {
 }
 
 func TestHandleVideoCoreSaveScreenshot(t *testing.T) {
-	prev := db.CurrSettings
 	security.SetSecureMode("")
 	t.Cleanup(func() {
-		db.CurrSettings = prev
 		security.SetSecureMode("")
 	})
 	env := testutil.NewTestEnv(t)

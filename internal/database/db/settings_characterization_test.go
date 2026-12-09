@@ -13,34 +13,26 @@ import (
 // what GetSettings and UpsertSettings do today, right or wrong, so that replacing the cache keeps
 // it. They are not a specification: when one of them has to change, the behaviour changed.
 
-// newSettingsTestDatabase opens an empty database in a temporary folder, with an empty
+// newSettingsTestDatabase opens an empty database in a temporary folder, with its own empty
 // settings cache.
 func newSettingsTestDatabase(t *testing.T) *Database {
 	t.Helper()
-	isolateSettingsCache(t)
 	database, err := NewDatabase(t.TempDir(), "settings_test", util.NewLogger())
 	require.NoError(t, err)
 	return database
 }
 
-// isolateSettingsCache empties the settings cache for this test and afterwards.
-func isolateSettingsCache(t *testing.T) {
-	t.Helper()
-	CurrSettings = nil
-	t.Cleanup(func() { CurrSettings = nil })
-}
-
 // forgetCachedSettings empties the settings cache, as a restart of the server does: the next
 // GetSettings reads the database.
-func forgetCachedSettings(t *testing.T, _ *Database) {
+func forgetCachedSettings(t *testing.T, database *Database) {
 	t.Helper()
-	CurrSettings = nil
+	database.SettingsStore().Set(nil)
 }
 
 // cachedSettings is what the cache holds now.
-func cachedSettings(t *testing.T, _ *Database) *models.Settings {
+func cachedSettings(t *testing.T, database *Database) *models.Settings {
 	t.Helper()
-	return CurrSettings
+	return database.SettingsStore().Get()
 }
 
 func countSettingsRows(t *testing.T, database *Database) int64 {

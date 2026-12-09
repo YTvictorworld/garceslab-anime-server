@@ -59,9 +59,15 @@ type settingsProbeFacts struct {
 	AutoScannerReplaced             bool `json:"autoScannerReplaced"`
 }
 
-// cachedAppSettings is the value the app's settings cache holds now.
-func cachedAppSettings(_ *core.App) *models.Settings {
-	return db.CurrSettings
+// cachedAppSettings is the value the app's settings cache holds now. The legacy bridge
+// db.CurrSettings must read the same store: the probe stops if it doesn't.
+func cachedAppSettings(app *core.App) *models.Settings {
+	cached := app.Database.SettingsStore().Get()
+	if bridge := db.CurrSettings(); bridge != cached {
+		fmt.Printf("db.CurrSettings() = %p, the app database's store holds %p\n", bridge, cached)
+		os.Exit(5)
+	}
+	return cached
 }
 
 // probeSettings is the value the probe saves; libraryDir is a real folder.

@@ -15,17 +15,15 @@ import (
 func newLocalSettingsTestDatabase(t *testing.T) *Database {
 	t.Helper()
 	t.Setenv("TEST_ENV", "")
-	t.Cleanup(func() { CurrSettings = nil })
-	CurrSettings = nil
-	ldb, err := newLocalSyncDatabase(t.TempDir(), "local_settings_test", util.NewLogger())
+	ldb, err := newLocalSyncDatabase(t.TempDir(), "local_settings_test", util.NewLogger(), nil)
 	require.NoError(t, err)
 	return ldb
 }
 
 // cachedLocalSettings is what the cache holds now.
-func cachedLocalSettings(t *testing.T, _ *Database) *Settings {
+func cachedLocalSettings(t *testing.T, ldb *Database) *Settings {
 	t.Helper()
-	return CurrSettings
+	return ldb.settings.Get()
 }
 
 func countLocalSettingsRows(t *testing.T, ldb *Database) int64 {

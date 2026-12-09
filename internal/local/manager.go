@@ -13,6 +13,7 @@ import (
 	"seanime/internal/library/anime"
 	"seanime/internal/manga"
 	"seanime/internal/platforms/platform"
+	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"
@@ -141,6 +142,9 @@ type (
 		WSEventManager      events.WSEventManagerInterface
 		AnilistPlatformRef  *util.Ref[platform.Platform]
 		IsOffline           bool
+		// SettingsStore caches the offline-mode settings: the store internal/host created
+		// (refactor step S-07); nil means a new one.
+		SettingsStore *sharedsettings.Store[Settings]
 	}
 )
 
@@ -148,7 +152,7 @@ func NewManager(opts *NewManagerOptions) (Manager, error) {
 
 	_ = os.MkdirAll(opts.LocalDir, os.ModePerm)
 
-	localDb, err := newLocalSyncDatabase(opts.LocalDir, "local", opts.Logger)
+	localDb, err := newLocalSyncDatabase(opts.LocalDir, "local", opts.Logger, opts.SettingsStore)
 	if err != nil {
 		return nil, err
 	}

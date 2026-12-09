@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	sharedsettings "seanime/internal/shared/settings"
 	"time"
 
 	"github.com/glebarez/sqlite"
@@ -16,9 +17,16 @@ import (
 type Database struct {
 	gormdb *gorm.DB
 	logger *zerolog.Logger
+	// settings caches the offline-mode settings; see database_helpers.go.
+	settings *sharedsettings.Store[Settings]
 }
 
-func newLocalSyncDatabase(appDataDir, dbName string, logger *zerolog.Logger) (*Database, error) {
+// newLocalSyncDatabase opens the offline-mode database. settingsStore is the store
+// internal/host created (refactor step S-07); nil means a new, empty one.
+func newLocalSyncDatabase(appDataDir, dbName string, logger *zerolog.Logger, settingsStore *sharedsettings.Store[Settings]) (*Database, error) {
+	if settingsStore == nil {
+		settingsStore = sharedsettings.NewStore[Settings]()
+	}
 
 	// Set the SQLite database path
 	var sqlitePath string
@@ -55,8 +63,9 @@ func newLocalSyncDatabase(appDataDir, dbName string, logger *zerolog.Logger) (*D
 	logger.Info().Str("name", fmt.Sprintf("%s.db", dbName)).Msg("local platform: Database instantiated")
 
 	return &Database{
-		gormdb: db,
-		logger: logger,
+		gormdb:   db,
+		logger:   logger,
+		settings: settingsStore,
 	}, nil
 }
 

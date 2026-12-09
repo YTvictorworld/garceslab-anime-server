@@ -45,7 +45,9 @@ and `playback` are set when they move.
   `infrastructure/` when there is more than one external technology.
 - **`core.App` and `internal/handlers` empty out** field by field and file by file; a temporary
   bridge in `internal/host` serves old code while it still needs a moved module. Global state
-  (`db.CurrSettings`, the hook manager) is replaced by values passed in, the riskiest ones last.
+  is replaced by values passed in, the riskiest ones last: the settings cache first (S-07, see
+  [How the settings are read](#how-the-settings-are-read)), the hook manager and the plugin
+  context at the end.
 - **The Go module name (`seanime`) doesn't change**, and neither do the generated TypeScript type
   names: the web and the TV app don't notice a move (see [codegen](../development/codegen.md)).
 
@@ -109,6 +111,33 @@ middleware, **the modules' `Start`** (in list order), the HTTP server and the cr
   today (what is cached, which modules are built again, what the API and the websocket show),
   before S-07 changes how the settings are kept ([Go tests](../development/testing.md#characterization-tests-of-startup-and-the-settings-110)).
 
+## How the settings are read
+
+The app settings (the `settings` table of `seanime.db`: library, media player, torrent clients,
+AniList, …) are cached in memory, because almost every request reads them. Since S-07 the cache
+is a **store** (`internal/shared/settings.Store`, the value behind an `atomic.Pointer`) instead
+of the package variable `db.CurrSettings`, which was read and written without a lock (a data
+race between a save and the readers).
+
+- `internal/host` creates the stores at startup (`newSettingsStores` in `legacy.go`) and passes
+  them to `core.NewApp` (`ConfigOptions.Settings`), which gives them to the app database
+  (`db.NewDatabaseWithSettingsStore`) and to the offline-mode database (`local.NewManager`).
+  A database opened without one (tests, tools) gets its own, so tests never share a cache.
+- **Reading is unchanged:** `Database.GetSettings` answers from the store; if it is empty it
+  reads row 1 once (an empty database gives empty settings, ID 0) and stores it.
+  `Database.UpsertSettings` saves the row, then stores the caller's value: every later reader gets
+  it, `core.App.Settings` and the modules get it when `InitOrRefreshModules` runs (every settings
+  handler calls it right after saving). The offline-mode settings are still never cached.
+- **The bridge:** `db.CurrSettings()` and `local.CurrSettings()` (functions now, deprecated) read
+  the stores `internal/host` created, for code that has no `*Database`. Nothing in the server
+  uses them today; they go away in S-19.
+- **Still to do** (not part of S-07): the other caches next to it (`CurrMediastreamSettings`,
+  `CurrTorrentstreamSettings`, `CurrentDebridSettings`, `CurrentDummyDebridSettings`) are still
+  package variables; legacy code still changes the settings value it got in place before saving
+  (the store can't prevent that race: the rule is to build a new value and save it); and each
+  module will read only its own section through a small interface when it moves (PLAN §4.7 bis).
+  The races that saving the settings causes in legacy modules are #109.
+
 ## The order of the steps
 
 Every step is a sub-issue of #51 and a small pull request that keeps `main` green and changes
@@ -118,7 +147,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 |---|---|---|
 | Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | done (#91, #97, #104, #106) |
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
-| Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 is #107 ([startup](#startup-and-the-module-lifecycle)) |
+| Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | |
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | |
 | Parking | S-16 one pull request per parked feature (below) | |

@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	database "seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/extension"
@@ -23,11 +22,6 @@ import (
 
 func newSecureTestCtx(t *testing.T) (*AppContextImpl, *events.MockWSEventManager) {
 	t.Helper()
-
-	database.CurrSettings = nil
-	t.Cleanup(func() {
-		database.CurrSettings = nil
-	})
 
 	logger := util.NewLogger()
 	env := testutil.NewTestEnv(t)
