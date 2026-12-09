@@ -49040,6 +49040,41 @@
     ]
   },
   {
+    "filepath": "../internal/host/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "host",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what host hands every module. It grows as modules need more (settings, databases,",
+      " other modules' contracts), always as values passed in, never as globals."
+    ]
+  },
+  {
     "filepath": "../internal/library/anime/autodownloader_types.go",
     "filename": "autodownloader_types.go",
     "name": "AutoDownloaderRuleTitleComparisonType",
@@ -95832,6 +95867,205 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/shared/eventbus/bus.go",
+    "filename": "bus.go",
+    "name": "Policy",
+    "formattedName": "Policy",
+    "package": "eventbus",
+    "fields": [],
+    "aliasOf": {
+      "goType": "int",
+      "typescriptType": "number",
+      "declaredValues": []
+    },
+    "comments": [
+      " Policy says what happens when a subscription's buffer is full (see the package doc)."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/eventbus/bus.go",
+    "filename": "bus.go",
+    "name": "Topic",
+    "formattedName": "Topic",
+    "package": "eventbus",
+    "fields": [
+      {
+        "name": "name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Topic names a kind of event and its Go type. Declare one per event, next to the event type in",
+      " the publisher's contracts package:",
+      "",
+      "\tvar StreamReady = eventbus.NewTopic[StreamReadyEvent](\"playback.stream-ready\")"
+    ]
+  },
+  {
+    "filepath": "../internal/shared/eventbus/bus.go",
+    "filename": "bus.go",
+    "name": "Bus",
+    "formattedName": "Bus",
+    "package": "eventbus",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "subs",
+        "jsonName": "subs",
+        "goType": "map[key]map[subscription]__STRUCT__",
+        "typescriptType": "Record\u003ckey, Record\u003csubscription, { }\u003e\u003e",
+        "usedTypescriptType": "{ }",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Bus delivers events between modules. The zero value is not usable; call New."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/eventbus/bus.go",
+    "filename": "bus.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "eventbus",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Policy",
+        "jsonName": "Policy",
+        "goType": "Policy",
+        "typescriptType": "Policy",
+        "usedTypescriptType": "Policy",
+        "usedStructName": "eventbus.Policy",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Buffer",
+        "jsonName": "Buffer",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configure a subscription."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/eventbus/bus.go",
+    "filename": "bus.go",
+    "name": "Subscription",
+    "formattedName": "Subscription",
+    "package": "eventbus",
+    "fields": [
+      {
+        "name": "s",
+        "jsonName": "s",
+        "goType": "subscription",
+        "typescriptType": "subscription",
+        "usedTypescriptType": "subscription",
+        "usedStructName": "eventbus.subscription",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ch",
+        "jsonName": "ch",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Subscription receives the events of one topic."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/httpx/response.go",
+    "filename": "response.go",
+    "name": "Response",
+    "formattedName": "Response",
+    "package": "httpx",
+    "fields": [
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Data",
+        "jsonName": "data",
+        "goType": "R",
+        "typescriptType": "R",
+        "usedTypescriptType": "R",
+        "usedStructName": "httpx.R",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Response is the body of every API answer: {\"data\": …} on success, {\"error\": \"…\"} on failure.",
+      " The web and the TV read this shape, so it must not change."
+    ]
   },
   {
     "filepath": "../internal/testmocks/fake_manga_provider.go",

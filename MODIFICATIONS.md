@@ -29,6 +29,10 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 <!-- BEGIN GENERATED INDEX -->
 
+### architecture
+
+- [2026-12 · The server starts through internal/host, with shared HTTP, logging and event bus packages (#107)](modifications/architecture/2026-12-host-and-shared-skeleton-107.md)
+
 ### autoselect
 
 - [2026-12 · Subtitle languages in release names and uncached releases (#54)](modifications/autoselect/2026-12-language-hints-and-uncached-54.md)

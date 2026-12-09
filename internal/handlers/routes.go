@@ -22,6 +22,14 @@ type Handler struct {
 }
 
 func InitRoutes(app *core.App, e *echo.Echo) {
+	InitRoutesWithModules(app, e, nil)
+}
+
+func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *echo.Group)) {
+	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, mountModules(v1). internal/host
+	// passes the routes of the modules (internal/modules/<m>), which get the same /api/v1 group
+	// with the same middleware (server password, profiles, features) as the routes below. (No
+	// doc comment on purpose: codegen reads every commented function here as an API endpoint.)
 	h := &Handler{App: app}
 
 	e.Use(h.trustedLocalRequestMiddleware)
@@ -624,6 +632,9 @@ func InitRoutes(app *core.App, e *echo.Echo) {
 	v1CustomSource.POST("/provider/list/anime", h.HandleCustomSourceListAnime)
 	v1CustomSource.POST("/provider/list/manga", h.HandleCustomSourceListManga)
 
+	if mountModules != nil {
+		mountModules(v1)
+	}
 }
 
 func (h *Handler) JSON(c echo.Context, code int, i interface{}) error {

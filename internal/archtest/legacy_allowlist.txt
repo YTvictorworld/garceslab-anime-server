@@ -16,7 +16,6 @@
 
 core internal/cron internal/core
 core internal/handlers internal/core
-core internal/server internal/core
 core mobile internal/core
 gorm internal/database/db github.com/glebarez/sqlite
 gorm internal/database/db gorm.io/gorm

@@ -1,0 +1,101 @@
+package host
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"seanime/internal/core"
+	"seanime/internal/shared/eventbus"
+	"time"
+
+	"github.com/labstack/echo/v4"
+	"github.com/rs/zerolog"
+)
+
+// stopTimeout bounds how long the modules may take to stop.
+const stopTimeout = 10 * time.Second
+
+// moduleSet is the running modules and the bus they share.
+type moduleSet struct {
+	logger  zerolog.Logger
+	bus     *eventbus.Bus
+	modules []Module
+	started []Module
+}
+
+// newModuleSet builds the event bus and the active modules from core.App. A broken module list
+// (two modules with the same name, an empty name) is a programming error and stops the server.
+func newModuleSet(app *core.App) *moduleSet {
+	bus := eventbus.New(*app.Logger)
+	set, err := buildModuleSet(*app.Logger, bus, activeModules(legacyDeps(app, bus)))
+	if err != nil {
+		app.Logger.Fatal().Err(err).Msg("host: Invalid module list")
+	}
+	return set
+}
+
+// buildModuleSet checks the list: every module has a name and no two share one.
+func buildModuleSet(logger zerolog.Logger, bus *eventbus.Bus, modules []Module) (*moduleSet, error) {
+	seen := make(map[string]bool, len(modules))
+	for i, m := range modules {
+		if m == nil {
+			return nil, fmt.Errorf("module %d is nil", i)
+		}
+		name := m.Name()
+		if name == "" {
+			return nil, fmt.Errorf("module %d has no name", i)
+		}
+		if seen[name] {
+			return nil, fmt.Errorf("two modules are called %q", name)
+		}
+		seen[name] = true
+	}
+	return &moduleSet{logger: logger, bus: bus, modules: modules}, nil
+}
+
+// routes adds every module's routes to the /api/v1 group, in list order.
+func (s *moduleSet) routes(v1 *echo.Group) {
+	for _, m := range s.modules {
+		m.Routes(v1)
+	}
+}
+
+// start starts the modules in list order. If one fails, the ones already started are stopped
+// (in reverse order) and the error says which module failed.
+func (s *moduleSet) start(ctx context.Context) error {
+	for _, m := range s.modules {
+		if err := m.Start(ctx); err != nil {
+			stopErr := s.stop()
+			return errors.Join(fmt.Errorf("module %s: start: %w", m.Name(), err), stopErr)
+		}
+		s.started = append(s.started, m)
+		s.logger.Info().Str("module", m.Name()).Msg("host: Module started")
+	}
+	return nil
+}
+
+// startOrExit starts the modules; a module that can't start stops the server, as a database
+// that can't open does in core.NewApp.
+func (s *moduleSet) startOrExit() {
+	if err := s.start(context.Background()); err != nil {
+		s.logger.Fatal().Err(err).Msg("host: Could not start the modules")
+	}
+}
+
+// stop stops the started modules in reverse start order, then closes the event bus. Every
+// module gets its Stop even if another one fails; the errors are logged and returned together.
+func (s *moduleSet) stop() error {
+	ctx, cancel := context.WithTimeout(context.Background(), stopTimeout)
+	defer cancel()
+	var errs []error
+	for i := len(s.started) - 1; i >= 0; i-- {
+		m := s.started[i]
+		if err := m.Stop(ctx); err != nil {
+			s.logger.Error().Err(err).Str("module", m.Name()).Msg("host: Module did not stop cleanly")
+			errs = append(errs, fmt.Errorf("module %s: stop: %w", m.Name(), err))
+		}
+	}
+	s.started = nil
+	s.bus.Close()
+	return errors.Join(errs...)
+}

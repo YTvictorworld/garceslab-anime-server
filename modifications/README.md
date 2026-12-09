@@ -13,6 +13,7 @@ modifications/<topic>/<YYYY-MM>-<slug>.md
 
 | Topic folder | What goes there |
 |---|---|
+| `architecture/` | The refactor into modules: startup (`internal/host`), shared technical packages, code moved into `internal/modules` |
 | `autoselect/` | Choosing the release and the file to play: subtitle languages, track probe, seasons, live action |
 | `base-and-branding/` | The fork's base: branding, links, the disabled updater, project files |
 | `catalog/` | Finding anime: search suggestions, episode tags, custom sources |

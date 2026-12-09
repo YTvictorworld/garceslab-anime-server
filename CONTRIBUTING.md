@@ -179,13 +179,16 @@ need while writing code.
   - `module.go`: wiring (`New(deps)`, routes, start and stop).
 
   A small module may stay flat (`module.go`, `service.go`, `contracts/`, `webapi/`).
-- **`internal/host`** is the only place that wires modules together. **`internal/shared`** holds
-  technical code with no business rules (logging, HTTP helpers, SQLite, the event bus).
+- **`internal/host`** is the only place that wires modules together: `main.go` calls `host.Run`,
+  and a module's `New(deps)` returns a `host.Module` (`Name`, `Routes`, `Start`, `Stop`, in
+  `internal/host/module.go`) that you add to the list in `internal/host/modules.go`. Its routes
+  go under `/api/v1` with the same middleware as the legacy ones. **`internal/shared`** holds
+  technical code with no business rules: `httpx` (the API's JSON answers), `logging` (a logger
+  per module, `RedactURL` for provider links) and `eventbus` (events between modules, with the
+  delivery rules in its `doc.go`); SQLite helpers and others come later.
 - **Legacy code** (`internal/core`, `internal/handlers`, the other Seanime packages) shrinks as
   modules move out. Fixing a bug there is fine; new features go in a module, and nothing new
-  may use `*core.App`. Until `internal/host` exists (refactor step S-06), legacy code can't wire
-  a module (only `internal/host` may import a module's root), so ask the maintainer before
-  starting a new feature.
+  may use `*core.App`.
 
 ### The dependency rule
 
