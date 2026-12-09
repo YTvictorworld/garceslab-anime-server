@@ -302,8 +302,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	// Anime
 	//
 	v1.GET("/anime/episode-collection/:id", h.HandleGetAnimeEpisodeCollection)
-	// Garceslab Anime: canon/filler/recap tags from MyAnimeList data (public, no user data)
-	v1.GET("/anime/episode-tags/:id", h.HandleGetAnimeEpisodeTags)
+	// Garceslab Anime: GET /anime/episode-tags/:id moved to internal/modules/episodetags (S-08)
 
 	//
 	// Torrent / Torrent Client

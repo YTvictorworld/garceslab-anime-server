@@ -27,10 +27,28 @@ type Module interface {
 }
 
 // Deps is what host hands every module. It grows as modules need more (settings, databases,
-// other modules' contracts), always as values passed in, never as globals.
+// other modules' contracts), always as values passed in, never as globals. activeModules
+// (modules.go) gives each module only the fields it uses, in the module's own Deps.
 type Deps struct {
 	// Logger is the server's logger; a module adds its name with logging.ForModule.
 	Logger zerolog.Logger
 	// Bus carries the events between modules (see internal/shared/eventbus).
 	Bus *eventbus.Bus
+	// DataDir is the server's data folder (the -datadir flag, SEANIME_DATA_DIR or the default).
+	// A module keeps its files in a subfolder.
+	DataDir string
+	// IsOffline reports whether the server is in offline mode; it can change while it runs.
+	IsOffline func() bool
+	// Catalog answers what the catalog knows about an anime. Until the catalog module exists
+	// (refactor step S-17), legacy.go reads it from core.App's AniList platform.
+	Catalog Catalog
+}
+
+// Catalog is the stand-in for the contracts of the future catalog module (PLAN §4.7 bis: a
+// module asks the owner of the data through its contracts). Modules declare the same method in
+// their own ports (e.g. episodetags' application.Catalog), so they don't import host.
+type Catalog interface {
+	// MalID returns the MyAnimeList id of an AniList anime (0 when it has none or isn't found)
+	// and its AniList status ("RELEASING", "FINISHED", ...; "" when unknown).
+	MalID(ctx context.Context, mediaID int) (malID int, status string, err error)
 }

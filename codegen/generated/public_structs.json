@@ -29231,17 +29231,6 @@
         "comments": []
       },
       {
-        "name": "EpisodeTags",
-        "jsonName": "EpisodeTags",
-        "goType": "episodetags.Manager",
-        "typescriptType": "EpisodeTags_Manager",
-        "usedTypescriptType": "EpisodeTags_Manager",
-        "usedStructName": "episodetags.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "TVUpdates",
         "jsonName": "TVUpdates",
         "goType": "tvupdates.Service",
@@ -40373,513 +40362,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/episodetags/manager.go",
-    "filename": "manager.go",
-    "name": "Options",
-    "formattedName": "EpisodeTags_Options",
-    "package": "episodetags",
-    "fields": [
-      {
-        "name": "Dir",
-        "jsonName": "Dir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Providers",
-        "jsonName": "Providers",
-        "goType": "[]Provider",
-        "typescriptType": "Array\u003cEpisodeTags_Provider\u003e",
-        "usedTypescriptType": "EpisodeTags_Provider",
-        "usedStructName": "episodetags.Provider",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOffline",
-        "jsonName": "IsOffline",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HTTPClient",
-        "jsonName": "HTTPClient",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FinishedTTL",
-        "jsonName": "FinishedTTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AiringTTL",
-        "jsonName": "AiringTTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NotFoundTTL",
-        "jsonName": "NotFoundTTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RetryAfterFailure",
-        "jsonName": "RetryAfterFailure",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Options configures a Manager."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/manager.go",
-    "filename": "manager.go",
-    "name": "Manager",
-    "formattedName": "EpisodeTags_Manager",
-    "package": "episodetags",
-    "fields": [
-      {
-        "name": "opts",
-        "jsonName": "opts",
-        "goType": "Options",
-        "typescriptType": "EpisodeTags_Options",
-        "usedTypescriptType": "EpisodeTags_Options",
-        "usedStructName": "episodetags.Options",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "pool",
-        "jsonName": "pool",
-        "goType": "pool",
-        "typescriptType": "EpisodeTags_pool",
-        "usedTypescriptType": "EpisodeTags_pool",
-        "usedStructName": "episodetags.pool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "entries",
-        "jsonName": "entries",
-        "goType": "map[int]Entry",
-        "typescriptType": "Record\u003cnumber, EpisodeTags_Entry\u003e",
-        "usedTypescriptType": "EpisodeTags_Entry",
-        "usedStructName": "episodetags.Entry",
-        "required": false,
-        "public": false,
-        "comments": [
-          " loaded from disk on first use"
-        ]
-      },
-      {
-        "name": "queued",
-        "jsonName": "queued",
-        "goType": "map[int]bool",
-        "typescriptType": "Record\u003cnumber, boolean\u003e",
-        "required": false,
-        "public": false,
-        "comments": [
-          " queued or being fetched"
-        ]
-      },
-      {
-        "name": "failedAt",
-        "jsonName": "failedAt",
-        "goType": "map[int]time.Time",
-        "typescriptType": "Record\u003cnumber, string\u003e",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "queue",
-        "jsonName": "queue",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "done",
-        "jsonName": "done",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Manager serves episode tags from the disk cache and fetches missing or stale",
-      " ones in the background, one anime at a time, through the provider pool."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/pool.go",
-    "filename": "pool.go",
-    "name": "ProviderStatus",
-    "formattedName": "EpisodeTags_ProviderStatus",
-    "package": "episodetags",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "Name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CooldownUntil",
-        "jsonName": "CooldownUntil",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Failures",
-        "jsonName": "Failures",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProviderStatus is a provider's rotation state (for logs and tests)."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/provider.go",
-    "filename": "provider.go",
-    "name": "Format",
-    "formattedName": "EpisodeTags_Format",
-    "package": "episodetags",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"jikan4\"",
-        "\"edge\""
-      ]
-    },
-    "comments": [
-      " Format is a provider's response shape."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/provider.go",
-    "filename": "provider.go",
-    "name": "Provider",
-    "formattedName": "EpisodeTags_Provider",
-    "package": "episodetags",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "Name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BaseURL",
-        "jsonName": "BaseURL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Format",
-        "jsonName": "Format",
-        "goType": "Format",
-        "typescriptType": "EpisodeTags_Format",
-        "usedTypescriptType": "EpisodeTags_Format",
-        "usedStructName": "episodetags.Format",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MinInterval",
-        "jsonName": "MinInterval",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Provider is one Jikan-compatible API."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/tags.go",
-    "filename": "tags.go",
-    "name": "Kind",
-    "formattedName": "EpisodeTags_Kind",
-    "package": "episodetags",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"canon\"",
-        "\"filler\"",
-        "\"recap\"",
-        "\"mixed\""
-      ]
-    },
-    "comments": [
-      " Kind is what an episode is."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/tags.go",
-    "filename": "tags.go",
-    "name": "Status",
-    "formattedName": "EpisodeTags_Status",
-    "package": "episodetags",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"ready\"",
-        "\"pending\"",
-        "\"unavailable\""
-      ]
-    },
-    "comments": [
-      " Status says whether a Response has data."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/tags.go",
-    "filename": "tags.go",
-    "name": "Response",
-    "formattedName": "EpisodeTags_Response",
-    "package": "episodetags",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "Status",
-        "typescriptType": "EpisodeTags_Status",
-        "usedTypescriptType": "EpisodeTags_Status",
-        "usedStructName": "episodetags.Status",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MalID",
-        "jsonName": "malId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episodes",
-        "jsonName": "episodes",
-        "goType": "map[string]Kind",
-        "typescriptType": "Record\u003cstring, EpisodeTags_Kind\u003e",
-        "usedTypescriptType": "EpisodeTags_Kind",
-        "usedStructName": "episodetags.Kind",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HasNonCanon",
-        "jsonName": "hasNonCanon",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FetchedAt",
-        "jsonName": "fetchedAt",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Source",
-        "jsonName": "source",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Response is what GET /api/v1/anime/episode-tags/{id} returns."
-    ]
-  },
-  {
-    "filepath": "../internal/episodetags/tags.go",
-    "filename": "tags.go",
-    "name": "Entry",
-    "formattedName": "EpisodeTags_Entry",
-    "package": "episodetags",
-    "fields": [
-      {
-        "name": "MalID",
-        "jsonName": "malId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FetchedAt",
-        "jsonName": "fetchedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Source",
-        "jsonName": "source",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NotFound",
-        "jsonName": "notFound",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episodes",
-        "jsonName": "episodes",
-        "goType": "map[int]Kind",
-        "typescriptType": "Record\u003cnumber, EpisodeTags_Kind\u003e",
-        "usedTypescriptType": "EpisodeTags_Kind",
-        "usedStructName": "episodetags.Kind",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Entry is the cached data for one MAL anime."
-    ]
-  },
-  {
     "filepath": "../internal/events/events.go",
     "filename": "events.go",
     "name": "WebsocketClientEventType",
@@ -49122,11 +48604,41 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsOffline",
+        "jsonName": "IsOffline",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "host.Catalog",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " Deps is what host hands every module. It grows as modules need more (settings, databases,",
-      " other modules' contracts), always as values passed in, never as globals."
+      " other modules' contracts), always as values passed in, never as globals. activeModules",
+      " (modules.go) gives each module only the fields it uses, in the module's own Deps."
     ]
   },
   {
@@ -73310,6 +72822,782 @@
     ],
     "comments": [
       " Tracks element and its children"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/application/manager.go",
+    "filename": "manager.go",
+    "name": "Options",
+    "formattedName": "EpisodeTags_Options",
+    "package": "modules/episodetags/application",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Fetcher",
+        "jsonName": "Fetcher",
+        "goType": "Fetcher",
+        "typescriptType": "EpisodeTags_Fetcher",
+        "usedTypescriptType": "EpisodeTags_Fetcher",
+        "usedStructName": "modules/episodetags/application.Fetcher",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cache",
+        "jsonName": "Cache",
+        "goType": "Cache",
+        "typescriptType": "EpisodeTags_Cache",
+        "usedTypescriptType": "EpisodeTags_Cache",
+        "usedStructName": "modules/episodetags/application.Cache",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsOffline",
+        "jsonName": "IsOffline",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FinishedTTL",
+        "jsonName": "FinishedTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AiringTTL",
+        "jsonName": "AiringTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NotFoundTTL",
+        "jsonName": "NotFoundTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RetryAfterFailure",
+        "jsonName": "RetryAfterFailure",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configures a Manager."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/application/manager.go",
+    "filename": "manager.go",
+    "name": "Manager",
+    "formattedName": "EpisodeTags_Manager",
+    "package": "modules/episodetags/application",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "EpisodeTags_Options",
+        "usedTypescriptType": "EpisodeTags_Options",
+        "usedStructName": "modules/episodetags/application.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "entries",
+        "jsonName": "entries",
+        "goType": "map[int]domain.Entry",
+        "typescriptType": "Record\u003cnumber, EpisodeTags_Entry\u003e",
+        "usedTypescriptType": "EpisodeTags_Entry",
+        "usedStructName": "modules/episodetags/domain.Entry",
+        "required": false,
+        "public": false,
+        "comments": [
+          " loaded from the cache on first use"
+        ]
+      },
+      {
+        "name": "queued",
+        "jsonName": "queued",
+        "goType": "map[int]bool",
+        "typescriptType": "Record\u003cnumber, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": [
+          " queued or being fetched"
+        ]
+      },
+      {
+        "name": "failedAt",
+        "jsonName": "failedAt",
+        "goType": "map[int]time.Time",
+        "typescriptType": "Record\u003cnumber, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "queue",
+        "jsonName": "queue",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Manager serves episode tags from the disk cache and fetches missing or stale",
+      " ones in the background, one anime at a time, through the Fetcher."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/application/service.go",
+    "filename": "service.go",
+    "name": "Service",
+    "formattedName": "EpisodeTags_Service",
+    "package": "modules/episodetags/application",
+    "fields": [
+      {
+        "name": "catalog",
+        "jsonName": "catalog",
+        "goType": "Catalog",
+        "typescriptType": "EpisodeTags_Catalog",
+        "usedTypescriptType": "EpisodeTags_Catalog",
+        "usedStructName": "modules/episodetags/application.Catalog",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "manager",
+        "jsonName": "manager",
+        "goType": "Manager",
+        "typescriptType": "EpisodeTags_Manager",
+        "usedTypescriptType": "EpisodeTags_Manager",
+        "usedStructName": "modules/episodetags/application.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Service answers the tags of an AniList anime: it asks the catalog for the anime's",
+      " MyAnimeList id and status, then the Manager for the tags."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Status",
+    "formattedName": "EpisodeTags_Status",
+    "package": "modules/episodetags/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"ready\"",
+        "\"pending\"",
+        "\"unavailable\""
+      ]
+    },
+    "comments": [
+      " Status says whether a Response has data."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Response",
+    "formattedName": "EpisodeTags_Response",
+    "package": "modules/episodetags/contracts",
+    "fields": [
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "Status",
+        "typescriptType": "EpisodeTags_Status",
+        "usedTypescriptType": "EpisodeTags_Status",
+        "usedStructName": "modules/episodetags/contracts.Status",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MalID",
+        "jsonName": "malId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episodes",
+        "jsonName": "episodes",
+        "goType": "map[string]domain.Kind",
+        "typescriptType": "Record\u003cstring, EpisodeTags_Kind\u003e",
+        "usedTypescriptType": "EpisodeTags_Kind",
+        "usedStructName": "modules/episodetags/domain.Kind",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HasNonCanon",
+        "jsonName": "hasNonCanon",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FetchedAt",
+        "jsonName": "fetchedAt",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "source",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Response is what GET /api/v1/anime/episode-tags/{id} returns."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/domain/tags.go",
+    "filename": "tags.go",
+    "name": "Kind",
+    "formattedName": "EpisodeTags_Kind",
+    "package": "modules/episodetags/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"canon\"",
+        "\"filler\"",
+        "\"recap\"",
+        "\"mixed\""
+      ]
+    },
+    "comments": [
+      " Kind is what an episode is."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/domain/tags.go",
+    "filename": "tags.go",
+    "name": "Entry",
+    "formattedName": "EpisodeTags_Entry",
+    "package": "modules/episodetags/domain",
+    "fields": [
+      {
+        "name": "MalID",
+        "jsonName": "malId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FetchedAt",
+        "jsonName": "fetchedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "source",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NotFound",
+        "jsonName": "notFound",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episodes",
+        "jsonName": "episodes",
+        "goType": "map[int]Kind",
+        "typescriptType": "Record\u003cnumber, EpisodeTags_Kind\u003e",
+        "usedTypescriptType": "EpisodeTags_Kind",
+        "usedStructName": "modules/episodetags/domain.Kind",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Entry is the cached data for one MAL anime."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/infrastructure/filecache/filecache.go",
+    "filename": "filecache.go",
+    "name": "Cache",
+    "formattedName": "EpisodeTags_Cache",
+    "package": "modules/episodetags/infrastructure/filecache",
+    "fields": [
+      {
+        "name": "dir",
+        "jsonName": "dir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Cache is a folder of cached tags. It doesn't lock: the application's Manager calls it under",
+      " its own lock."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/infrastructure/jikan/pool.go",
+    "filename": "pool.go",
+    "name": "Pool",
+    "formattedName": "EpisodeTags_Pool",
+    "package": "modules/episodetags/infrastructure/jikan",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": [
+          " guards the states; requests themselves are serialized by the caller"
+        ]
+      },
+      {
+        "name": "providers",
+        "jsonName": "providers",
+        "goType": "[]providerState",
+        "typescriptType": "Array\u003cEpisodeTags_providerState\u003e",
+        "usedTypescriptType": "EpisodeTags_providerState",
+        "usedStructName": "modules/episodetags/infrastructure/jikan.providerState",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "baseCooldown",
+        "jsonName": "baseCooldown",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "maxCooldown",
+        "jsonName": "maxCooldown",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "maxWait",
+        "jsonName": "maxWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sleep",
+        "jsonName": "sleep",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Pool sends requests one at a time, to the first provider in order that isn't",
+      " resting, and moves on to the next one when a provider is rate limited (429),",
+      " erroring (5xx, bad body) or unreachable. Callers never see a rate limit: a",
+      " page either comes back from some provider or the fetch fails as a whole."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/infrastructure/jikan/pool.go",
+    "filename": "pool.go",
+    "name": "ProviderStatus",
+    "formattedName": "EpisodeTags_ProviderStatus",
+    "package": "modules/episodetags/infrastructure/jikan",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CooldownUntil",
+        "jsonName": "CooldownUntil",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Failures",
+        "jsonName": "Failures",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProviderStatus is a provider's rotation state (for logs and tests)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/infrastructure/jikan/provider.go",
+    "filename": "provider.go",
+    "name": "Format",
+    "formattedName": "EpisodeTags_Format",
+    "package": "modules/episodetags/infrastructure/jikan",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"jikan4\"",
+        "\"edge\""
+      ]
+    },
+    "comments": [
+      " Format is a provider's response shape."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/infrastructure/jikan/provider.go",
+    "filename": "provider.go",
+    "name": "Provider",
+    "formattedName": "EpisodeTags_Provider",
+    "package": "modules/episodetags/infrastructure/jikan",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BaseURL",
+        "jsonName": "BaseURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Format",
+        "jsonName": "Format",
+        "goType": "Format",
+        "typescriptType": "EpisodeTags_Format",
+        "usedTypescriptType": "EpisodeTags_Format",
+        "usedStructName": "modules/episodetags/infrastructure/jikan.Format",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MinInterval",
+        "jsonName": "MinInterval",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Provider is one Jikan-compatible API."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "EpisodeTags_Deps",
+    "package": "modules/episodetags",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsOffline",
+        "jsonName": "IsOffline",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "application.Catalog",
+        "typescriptType": "EpisodeTags_Catalog",
+        "usedTypescriptType": "EpisodeTags_Catalog",
+        "usedStructName": "modules/episodetags/application.Catalog",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs from internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "EpisodeTags_Module",
+    "package": "modules/episodetags",
+    "fields": [
+      {
+        "name": "manager",
+        "jsonName": "manager",
+        "goType": "application.Manager",
+        "typescriptType": "EpisodeTags_Manager",
+        "usedTypescriptType": "EpisodeTags_Manager",
+        "usedStructName": "modules/episodetags/application.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "service",
+        "jsonName": "service",
+        "goType": "application.Service",
+        "typescriptType": "EpisodeTags_Service",
+        "usedTypescriptType": "EpisodeTags_Service",
+        "usedStructName": "modules/episodetags/application.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "EpisodeTags_Handler",
+        "usedTypescriptType": "EpisodeTags_Handler",
+        "usedStructName": "modules/episodetags/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the episode tags module (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/webapi/anime_episode_tags.go",
+    "filename": "anime_episode_tags.go",
+    "name": "Handler",
+    "formattedName": "EpisodeTags_Handler",
+    "package": "modules/episodetags/webapi",
+    "fields": [
+      {
+        "name": "service",
+        "jsonName": "service",
+        "goType": "contracts.Service",
+        "typescriptType": "EpisodeTags_Service",
+        "usedTypescriptType": "EpisodeTags_Service",
+        "usedStructName": "modules/episodetags/contracts.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the module's endpoints."
     ]
   },
   {

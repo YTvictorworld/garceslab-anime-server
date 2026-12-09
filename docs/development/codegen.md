@@ -34,6 +34,16 @@ What it writes (all committed, except `hooks.mdx`, which is git-ignored):
 | `internal/extension_repo/goja_plugin_types/app.d.ts` | plugin authors (types of plugin hooks) |
 | `internal/events/endpoints.go` | the server (endpoint keys for WebSocket events) |
 
+## How handlers are read
+
+- In `internal/handlers/`, **every function with a doc comment** is read as a route handler,
+  test files included (Seanime's rule, kept so the generated files don't change). Functions
+  without `@route` end up in `handlers.json` but not in the web's endpoints. So new code there
+  keeps its comments inside the function body.
+- In `internal/modules/<module>/webapi/` (since S-08), **only functions with an `@route`
+  comment** are endpoints, and `_test.go` files are skipped. Constructors, helpers and tests
+  there can have doc comments.
+
 ## How types are named
 
 Every exported Go type becomes `<prefix><TypeName>` in TypeScript, e.g. `anilist.BaseAnime` →
@@ -72,10 +82,16 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
      Use `""` for a package that had no prefix (e.g. today's `profiles`).
 2. Put route handlers in `internal/modules/<module>/webapi/`. Keep the **file name** when you
    move a handler file (`git mv`): the web groups endpoints by file name
-   (`API_ENDPOINTS.<FILE NAME>`).
+   (`API_ENDPOINTS.<FILE NAME>`). Keep the handler's name and its `@summary`, `@desc`, `@param`
+   and `@route` lines as they are.
 3. In `@returns`, write the type with its package as imported in that file
    (`@returns contracts.Status`, or the alias you used).
 4. Run codegen. The committed generated files must not change, unless you meant to change the API.
+   When code moves, `public_structs.json` and `handlers.json` change, and in `types.ts` and
+   `endpoint.types.ts` the `Filepath`/`Package` comments and the section a type sits in change
+   (types are grouped by package). The type declarations themselves must stay the same: that is
+   what the web and the TV compile against. Episode tags (S-08) is an example: the same 449
+   declarations in `types.ts`, `endpoints.ts` and `hooks_template.ts` byte-identical.
 
 Codegen stops with an error instead of producing wrong names:
 

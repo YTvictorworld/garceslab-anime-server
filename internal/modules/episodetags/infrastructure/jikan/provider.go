@@ -1,4 +1,6 @@
-package episodetags
+// Package jikan fetches the episode tags from MyAnimeList data served by Jikan-compatible APIs
+// (Tenrai, jikan-edge, Jikan). Pool is the application's Fetcher port.
+package jikan
 
 import (
 	"context"
@@ -35,25 +37,23 @@ type Provider struct {
 	MinInterval time.Duration
 }
 
-// The default providers, in the default order. Published limits (2026-11):
-// Tenrai 4 req/s and 120 req/min; jikan-edge 30 req/10 s and 60 req/min per IP;
-// Jikan 3 req/s and 60 req/min. One request every 1 s (Tenrai) or 1.5 s (the
-// others) keeps this server at half of the per-minute limits or less.
-var (
-	ProviderTenrai    = Provider{Name: "tenrai", BaseURL: "https://api.tenrai.org/v1", Format: FormatJikanV4, MinInterval: time.Second}
-	ProviderJikanEdge = Provider{Name: "jikan-edge", BaseURL: "https://jikan.lucashdo.com/v1", Format: FormatJikanEdge, MinInterval: 1500 * time.Millisecond}
-	ProviderJikan     = Provider{Name: "jikan", BaseURL: "https://api.jikan.moe/v4", Format: FormatJikanV4, MinInterval: 1500 * time.Millisecond}
-)
-
-// DefaultProviders returns Tenrai, jikan-edge, then Jikan.
+// DefaultProviders returns the default providers, in the default order: Tenrai, jikan-edge,
+// then Jikan. Published limits (2026-11): Tenrai 4 req/s and 120 req/min; jikan-edge 30 req/10 s
+// and 60 req/min per IP; Jikan 3 req/s and 60 req/min. One request every 1 s (Tenrai) or 1.5 s
+// (the others) keeps this server at half of the per-minute limits or less. (A function, not
+// package variables: modules keep no global state.)
 func DefaultProviders() []Provider {
-	return []Provider{ProviderTenrai, ProviderJikanEdge, ProviderJikan}
+	return []Provider{
+		{Name: "tenrai", BaseURL: "https://api.tenrai.org/v1", Format: FormatJikanV4, MinInterval: time.Second},
+		{Name: "jikan-edge", BaseURL: "https://jikan.lucashdo.com/v1", Format: FormatJikanEdge, MinInterval: 1500 * time.Millisecond},
+		{Name: "jikan", BaseURL: "https://api.jikan.moe/v4", Format: FormatJikanV4, MinInterval: 1500 * time.Millisecond},
+	}
 }
 
-// minCustomInterval is used for providers given by URL in ProvidersEnvVar.
+// minCustomInterval is used for providers given by URL in SEANIME_EPISODE_TAGS_PROVIDERS.
 const minCustomInterval = 1500 * time.Millisecond
 
-// ParseProviders reads a comma-separated provider list (ProvidersEnvVar). Each
+// ParseProviders reads a comma-separated provider list (SEANIME_EPISODE_TAGS_PROVIDERS). Each
 // item is a known name ("tenrai", "jikan-edge", "jikan") or "<format>=<base URL>"
 // for another instance, where format is "jikan4" (Jikan v4 shape) or "edge"
 // (jikan-edge shape), e.g. "tenrai,jikan4=https://jikan.example.org/v4".

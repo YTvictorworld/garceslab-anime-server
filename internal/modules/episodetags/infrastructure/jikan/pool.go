@@ -1,10 +1,11 @@
-package episodetags
+package jikan
 
 import (
 	"context"
 	"errors"
 	"fmt"
 	"net/http"
+	"seanime/internal/modules/episodetags/domain"
 	"sync"
 	"time"
 
@@ -35,11 +36,11 @@ type providerState struct {
 	failures      int
 }
 
-// pool sends requests one at a time, to the first provider in order that isn't
+// Pool sends requests one at a time, to the first provider in order that isn't
 // resting, and moves on to the next one when a provider is rate limited (429),
 // erroring (5xx, bad body) or unreachable. Callers never see a rate limit: a
 // page either comes back from some provider or the fetch fails as a whole.
-type pool struct {
+type Pool struct {
 	mu        sync.Mutex // guards the states; requests themselves are serialized by the caller
 	providers []*providerState
 	client    *http.Client
@@ -52,12 +53,20 @@ type pool struct {
 	sleep        func(ctx context.Context, d time.Duration) error
 }
 
-func newPool(providers []Provider, client *http.Client, logger *zerolog.Logger) *pool {
+// NewPool returns the pool of providers, in order of preference (DefaultProviders when empty).
+func NewPool(providers []Provider, logger *zerolog.Logger) *Pool {
+	if len(providers) == 0 {
+		providers = DefaultProviders()
+	}
+	return newPool(providers, newHTTPClient(), logger)
+}
+
+func newPool(providers []Provider, client *http.Client, logger *zerolog.Logger) *Pool {
 	if logger == nil {
 		nop := zerolog.Nop()
 		logger = &nop
 	}
-	p := &pool{
+	p := &Pool{
 		client:       client,
 		logger:       logger,
 		baseCooldown: defaultBaseCooldown,
@@ -91,7 +100,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 }
 
 // pick returns the first provider that isn't resting, or how long until one is.
-func (p *pool) pick(now time.Time) (*providerState, time.Duration) {
+func (p *Pool) pick(now time.Time) (*providerState, time.Duration) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	var wait time.Duration = -1
@@ -107,7 +116,7 @@ func (p *pool) pick(now time.Time) (*providerState, time.Duration) {
 }
 
 // cooldownFor is base * 2^(failures-1), capped, and at least retryAfter.
-func (p *pool) cooldownFor(failures int, retryAfter time.Duration) time.Duration {
+func (p *Pool) cooldownFor(failures int, retryAfter time.Duration) time.Duration {
 	d := p.baseCooldown
 	for i := 1; i < failures && d < p.maxCooldown; i++ {
 		d *= 2
@@ -125,7 +134,7 @@ func (p *pool) cooldownFor(failures int, retryAfter time.Duration) time.Duration
 // fetchPage gets one page from whichever provider can serve it. Each provider
 // is tried at most twice per page; a 404 is an answer (the anime isn't on MAL)
 // and is returned as is.
-func (p *pool) fetchPage(ctx context.Context, malID, pageNum int) (*page, string, error) {
+func (p *Pool) fetchPage(ctx context.Context, malID, pageNum int) (*page, string, error) {
 	if len(p.providers) == 0 {
 		return nil, "", errAllProvidersDown
 	}
@@ -185,11 +194,11 @@ func (p *pool) fetchPage(ctx context.Context, malID, pageNum int) (*page, string
 	return nil, "", errAllProvidersDown
 }
 
-// fetchAll gets every page of a MAL anime and classifies its episodes. Pages may
+// FetchAll gets every page of a MAL anime and classifies its episodes. Pages may
 // come from different providers (they serve the same MAL data, 100 per page);
 // the source is the provider of the first page.
-func (p *pool) fetchAll(ctx context.Context, malID int) (*Entry, error) {
-	entry := &Entry{MalID: malID, Episodes: map[int]Kind{}}
+func (p *Pool) FetchAll(ctx context.Context, malID int) (*domain.Entry, error) {
+	entry := &domain.Entry{MalID: malID, Episodes: map[int]domain.Kind{}}
 	for n := 1; n <= maxPages; n++ {
 		pg, source, err := p.fetchPage(ctx, malID, n)
 		if err != nil {
@@ -208,7 +217,7 @@ func (p *pool) fetchAll(ctx context.Context, malID int) (*Entry, error) {
 			entry.Source = source
 		}
 		for _, e := range pg.Episodes {
-			entry.Episodes[e.Number] = kindOf(e.Filler, e.Recap)
+			entry.Episodes[e.Number] = domain.KindOf(e.Filler, e.Recap)
 		}
 		if !pg.HasNext || len(pg.Episodes) == 0 {
 			break
@@ -225,7 +234,7 @@ type ProviderStatus struct {
 	Failures      int
 }
 
-func (p *pool) status() []ProviderStatus {
+func (p *Pool) status() []ProviderStatus {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	ret := make([]ProviderStatus, 0, len(p.providers))

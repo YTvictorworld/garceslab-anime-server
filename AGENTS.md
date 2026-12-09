@@ -27,7 +27,7 @@ being refactored into modules, step by step: read
 | Debrid streams per client | `internal/debrid/client/` |
 | Subtitle-aware auto-select | `internal/torrents/trackprobe/`, `internal/torrents/autoselect/track_select.go` |
 | Title index | `internal/titleindex/`, `internal/handlers/search_suggest.go` |
-| Episode tags | `internal/episodetags/`, `internal/handlers/anime_episode_tags.go` |
+| Episode tags (the first module) | `internal/modules/episodetags/` (`module.go` wires it; layers as in [the overview](docs/architecture/overview.md#the-first-module-episode-tags)) |
 | Startup (composition root) | `internal/host/` (`run.go`; modules list in `modules.go`); `main.go` only calls `host.Run` |
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`); a module's routes come from its `Routes`, mounted by `internal/host` |
 | Shared technical code (no business rules) | `internal/shared/` (`httpx`, `logging`, `eventbus`, `settings`) |

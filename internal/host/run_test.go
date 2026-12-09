@@ -123,6 +123,12 @@ func TestServerStartsAnswersAndStopsCleanly(t *testing.T) {
 		t.Fatalf("status data dir = %q, want the -datadir flag %q", status.Data.DataDir, dataDir)
 	}
 
+	// The modules' routes answer under /api/v1 (episodetags, S-08). A bad id needs no network.
+	tags := get(t, fmt.Sprintf("http://127.0.0.1:%d/api/v1/anime/episode-tags/x", port))
+	if want := `{"error":"strconv.Atoi: parsing \"x\": invalid syntax"}` + "\n"; tags.code != http.StatusInternalServerError || tags.body != want {
+		t.Fatalf("episode tags with a bad id = %d %q, want 500 %q", tags.code, tags.body, want)
+	}
+
 	// The server answers while it is still finishing startup (RunEchoServer logs "started"
 	// 100 ms after it listens); wait for that line, as someone reading the log would.
 	started := fmt.Sprintf("Seanime started at http://127.0.0.1:%d", port)
@@ -177,6 +183,23 @@ func TestServerStartsAnswersAndStopsCleanly(t *testing.T) {
 	if strings.Contains(out.String(), "panic:") || strings.Contains(text, "panic:") {
 		t.Fatalf("the server panicked:\n%s", out.String())
 	}
+}
+
+type answer struct {
+	code int
+	body string
+}
+
+func get(t *testing.T, url string) answer {
+	t.Helper()
+	res, err := (&http.Client{Timeout: 10 * time.Second}).Get(url)
+	if err != nil {
+		t.Fatalf("GET %s: %v", url, err)
+	}
+	defer res.Body.Close()
+	body := new(bytes.Buffer)
+	_, _ = body.ReadFrom(res.Body)
+	return answer{code: res.StatusCode, body: body.String()}
 }
 
 type statusAnswer struct {
