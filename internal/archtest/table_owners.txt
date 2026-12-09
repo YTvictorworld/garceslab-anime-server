@@ -6,7 +6,9 @@
 # Format: <database file> <table> <owner>
 #   owner: a module name (internal/modules/<owner>) or parked/<feature> (internal/parked/<feature>)
 #
-# The map is the plan's proposal; S-03 confirms it in the architecture docs (docs/architecture/).
+# Confirmed by the maintainer in refactor step S-03 against the parking decision
+# (docs/architecture/overview.md, "What is parked and what isn't"): a table of a parked feature is
+# owned by parked/<feature>; mediastream is not parked (it becomes playback's transcoder).
 # Table names are the real ones: GORM's default names for the models in
 # internal/database/models and internal/local, and the CREATE TABLE names of
 # internal/profiles/store/migrations.go.
@@ -34,7 +36,7 @@ seanime.db mals catalog
 seanime.db manga_mappings parked/manga
 seanime.db media_fillers catalog
 seanime.db media_metadata_parents catalog
-seanime.db mediastream_settings parked/mediastream
+seanime.db mediastream_settings playback
 seanime.db onlinestream_mappings parked/onlinestream
 seanime.db playlist_entries library
 seanime.db playlists library

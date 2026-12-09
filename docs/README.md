@@ -52,6 +52,7 @@ How the server is put together, and the rules CI checks about it.
 | Page | What it covers |
 |---|---|
 | [Architecture test (`internal/archtest`)](architecture/archtest.md) | The architecture test: the module rules CI checks (layers, contracts between modules, who uses the database), the inherited exceptions that can only shrink, what to do when it fails |
+| [Test coverage baseline](architecture/coverage-baseline.md) | How much of each server package the tests covered before the refactor moved code into modules (step S-03): per package, per area, the uncovered packages the refactor moves, and the tests that are skipped |
 | [Debrid stream start: steps and timings](architecture/debrid-stream-start.md) | What a debrid stream start does step by step, file lists from TorBox's cache, file IDs, and the per-step timing log line |
 | [Architecture overview and the refactor plan](architecture/overview.md) | Where the server is going: modules with layers and contracts, the dependency rule, the order of the refactor steps, how unused features are parked and which ones are |
 

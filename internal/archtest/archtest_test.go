@@ -3,6 +3,7 @@ package archtest
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -39,6 +40,58 @@ func TestTableOwnersFile(t *testing.T) {
 	owners := readTableOwners(t)
 	if len(owners) == 0 {
 		t.Fatal("table_owners.txt is empty")
+	}
+}
+
+// TestTableOwnersFollowParkingDecision locks the maintainer's decision (refactor step S-03,
+// docs/architecture/overview.md "What is parked and what isn't") in the real table_owners.txt:
+// features that are not parked never own a table as parked/<feature>, and mediastream's settings
+// belong to playback, which will hold the transcoder (#100).
+func TestTableOwnersFollowParkingDecision(t *testing.T) {
+	owners := readTableOwners(t)
+	notParked := []string{"mediastream", "directstream", "nativeplayer", "videocore", "mkvparser", "matroska", "continuity", "customsource"}
+	for table, own := range owners {
+		for _, o := range own {
+			for _, f := range notParked {
+				if o == "parked/"+f {
+					t.Errorf("table %s is owned by %s, but %s is not parked", table, o, f)
+				}
+			}
+		}
+	}
+	if got := strings.Join(owners["mediastream_settings"], ","); got != "playback" {
+		t.Errorf("mediastream_settings: owner %q, want playback", got)
+	}
+
+	// The SQL rule with the real map: playback may name its own mediastream_settings, but not
+	// the table of a parked feature.
+	root := t.TempDir()
+	files := map[string]string{
+		"go.mod": "module seanime\n\ngo 1.27.1\n",
+		"internal/modules/playback/infrastructure/sqlite/q.go": "package sqlite\n\n" +
+			"const own = \"SELECT * FROM mediastream_settings\"\n" +
+			"const parked = \"SELECT * FROM torrentstream_settings\"\n",
+	}
+	for path, src := range files {
+		full := filepath.Join(root, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pkgs, err := loadRepo(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, v := range check(pkgs, owners) {
+		got = append(got, v.key())
+	}
+	want := "sql-tables internal/modules/playback/infrastructure/sqlite/q.go torrentstream_settings"
+	if strings.Join(got, "\n") != want {
+		t.Errorf("violations:\n  got  %q\n  want [%q]", got, want)
 	}
 }
 
