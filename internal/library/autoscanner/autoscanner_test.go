@@ -147,8 +147,6 @@ type autoScannerTestWrapper struct {
 func newAutoScannerTestWrapper(t *testing.T, enabled bool, waitTime time.Duration) *autoScannerTestWrapper {
 	t.Helper()
 
-	resetAutoscannerTestState(t)
-
 	env := testutil.NewTestEnv(t)
 	logger := util.NewLogger()
 	database := env.MustNewDatabase(logger)
@@ -215,14 +213,4 @@ func (m *recordingWSEventManager) types() []string {
 	ret := make([]string, len(m.typesSent))
 	copy(ret, m.typesSent)
 	return ret
-}
-
-func resetAutoscannerTestState(t *testing.T) {
-	t.Helper()
-
-	previousSettings := db.CurrSettings
-	db.CurrSettings = nil
-	t.Cleanup(func() {
-		db.CurrSettings = previousSettings
-	})
 }

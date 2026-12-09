@@ -30,7 +30,7 @@ being refactored into modules, step by step: read
 | Episode tags | `internal/episodetags/`, `internal/handlers/anime_episode_tags.go` |
 | Startup (composition root) | `internal/host/` (`run.go`; modules list in `modules.go`); `main.go` only calls `host.Run` |
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`); a module's routes come from its `Routes`, mounted by `internal/host` |
-| Shared technical code (no business rules) | `internal/shared/` (`httpx`, `logging`, `eventbus`) |
+| Shared technical code (no business rules) | `internal/shared/` (`httpx`, `logging`, `eventbus`, `settings`) |
 | Web interface | `seanime-web/src/` |
 | Generated API types (web and TV) | `codegen/` (run it after changing handlers; CI checks the committed files, see `docs/development/codegen.md`) |
 | New code: one module per feature | `internal/modules/<module>/` with `contracts/`, `domain/`, `application/`, `infrastructure/`, `webapi/`, `module.go` (only the layers it needs); see [Where code goes](CONTRIBUTING.md#where-code-goes) |
@@ -95,7 +95,8 @@ is in [docs/architecture/overview.md](docs/architecture/overview.md). In short:
 - New features go in a module under `internal/modules/`, not in `internal/core` or
   `internal/handlers`; nothing new uses `*core.App`. Wire the module in
   `internal/host/modules.go` (its `New(deps)` returns a `host.Module`); use `internal/shared`
-  (`httpx`, `logging`, `eventbus`) for answers, logs and events between modules.
+  (`httpx`, `logging`, `eventbus`, `settings`) for answers, logs, events between modules and the
+  settings store (passed in, never read from a global such as `db.CurrSettings`).
 - **A module uses another only through its `contracts` package**, and only its own
   `infrastructure` touches its tables. `internal/archtest` fails CI otherwise; never add a line to
   `legacy_allowlist.txt` (see [docs/architecture/archtest.md](docs/architecture/archtest.md)).

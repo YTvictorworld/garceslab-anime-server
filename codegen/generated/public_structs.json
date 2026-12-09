@@ -29947,9 +29947,55 @@
         "comments": [
           " The embedded logo"
         ]
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "SettingsStores",
+        "typescriptType": "INTERNAL_SettingsStores",
+        "usedTypescriptType": "INTERNAL_SettingsStores",
+        "usedStructName": "core.SettingsStores",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "SettingsStores",
+    "formattedName": "INTERNAL_SettingsStores",
+    "package": "core",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": [
+          " the app settings (db.Database)"
+        ]
+      },
+      {
+        "name": "Offline",
+        "jsonName": "Offline",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": [
+          " the offline-mode settings (local.Database)"
+        ]
+      }
+    ],
+    "comments": [
+      " SettingsStores are the stores that cache the settings for the whole server. A nil store means",
+      " the database creates its own (mobile/, tests)."
+    ]
   },
   {
     "filepath": "../internal/core/echo.go",
@@ -30543,6 +30589,15 @@
         "typescriptType": "DB_CleanupManager",
         "usedTypescriptType": "DB_CleanupManager",
         "usedStructName": "db.CleanupManager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "",
+        "typescriptType": "any",
         "required": false,
         "public": false,
         "comments": []
@@ -59611,6 +59666,15 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -60535,6 +60599,15 @@
         "goType": "bool",
         "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SettingsStore",
+        "jsonName": "SettingsStore",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -96065,6 +96138,28 @@
     "comments": [
       " Response is the body of every API answer: {\"data\": …} on success, {\"error\": \"…\"} on failure.",
       " The web and the TV read this shape, so it must not change."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/settings/store.go",
+    "filename": "store.go",
+    "name": "Store",
+    "formattedName": "Store",
+    "package": "settings",
+    "fields": [
+      {
+        "name": "current",
+        "jsonName": "current",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store holds the current value of a group of settings of type T. The zero Store is empty and",
+      " ready to use; it must not be copied after first use."
     ]
   },
   {

@@ -32,6 +32,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### architecture
 
 - [2026-12 · The server starts through internal/host, with shared HTTP, logging and event bus packages (#107)](modifications/architecture/2026-12-host-and-shared-skeleton-107.md)
+- [2026-12 · The settings are kept in a store passed in at startup instead of a global variable (#111)](modifications/architecture/2026-12-settings-store-111.md)
 
 ### autoselect
 

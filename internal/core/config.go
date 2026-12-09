@@ -7,6 +7,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"seanime/internal/constants"
+	"seanime/internal/database/models"
+	"seanime/internal/local"
+	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
 	"strconv"
 
@@ -78,6 +81,15 @@ type ConfigOptions struct {
 	Flags           SeanimeFlags
 	OnVersionChange []func(oldVersion string, newVersion string)
 	EmbeddedLogo    []byte // The embedded logo
+	// Settings are the settings stores internal/host creates and passes in (refactor step S-07).
+	Settings SettingsStores
+}
+
+// SettingsStores are the stores that cache the settings for the whole server. A nil store means
+// the database creates its own (mobile/, tests).
+type SettingsStores struct {
+	App     *sharedsettings.Store[models.Settings] // the app settings (db.Database)
+	Offline *sharedsettings.Store[local.Settings]  // the offline-mode settings (local.Database)
 }
 
 // NewConfig initializes the config

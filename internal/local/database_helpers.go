@@ -3,21 +3,47 @@ package local
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/customsource"
+	sharedsettings "seanime/internal/shared/settings"
+	"sync/atomic"
 
 	"github.com/goccy/go-json"
 )
 
-var CurrSettings *Settings
+// The offline-mode settings are cached in the Database's settings store (internal/shared/settings),
+// which internal/host creates and passes in (refactor step S-07). It used to be the package
+// variable CurrSettings. Nothing fills the cache today (SaveSettings empties it and GetSettings
+// doesn't set it), so every GetSettings reads the database; the characterization tests lock that.
+
+// currSettingsStore is the store CurrSettings reads (UseSettingsStoreForCurrSettings).
+var currSettingsStore atomic.Pointer[sharedsettings.Store[Settings]]
+
+// CurrSettings returns the offline-mode settings cached by the server's offline database (nil
+// today, see above).
+//
+// Deprecated: a bridge for code that reads the settings without a *Database (refactor step S-07,
+// removed with the offline mode when it is parked). Use Database.GetSettings.
+func CurrSettings() *Settings {
+	if store := currSettingsStore.Load(); store != nil {
+		return store.Get()
+	}
+	return nil
+}
+
+// UseSettingsStoreForCurrSettings makes CurrSettings read store. internal/host calls it once at
+// startup with the store it passes to the offline database.
+func UseSettingsStoreForCurrSettings(store *sharedsettings.Store[Settings]) {
+	currSettingsStore.Store(store)
+}
 
 func (ldb *Database) SaveSettings(s *Settings) error {
 	s.BaseModel.ID = 1
-	CurrSettings = nil
+	ldb.settings.Set(nil)
 	return ldb.gormdb.Save(s).Error
 }
 
 func (ldb *Database) GetSettings() *Settings {
-	if CurrSettings != nil {
-		return CurrSettings
+	if cached := ldb.settings.Get(); cached != nil {
+		return cached
 	}
 	var s Settings
 	err := ldb.gormdb.First(&s).Error
