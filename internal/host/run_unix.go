@@ -1,12 +1,12 @@
-//go:build windows && nosystray
+//go:build (linux || darwin) && !windows
 
-package server
+package host
 
 import (
 	"embed"
 )
 
-func StartServer(webFS embed.FS, embeddedLogo []byte) {
+func Run(webFS embed.FS, embeddedLogo []byte) {
 
 	app, flags, selfupdater := startApp(embeddedLogo)
 

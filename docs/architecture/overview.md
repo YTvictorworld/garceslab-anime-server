@@ -68,7 +68,8 @@ arrows point inwards:
   `contracts`.
 - **Talking by events** ("tell without waiting"): one in-process bus, `shared/eventbus`, with
   written delivery rules (publishing never blocks, a full buffer never drops events silently,
-  order per publisher and event type, nothing arrives after unsubscribing).
+  order per publisher and event type, nothing arrives after unsubscribing). The rules are in
+  [its doc.go](../../internal/shared/eventbus/doc.go), each with a test.
 - **Each table has one owner.** Only the owner's `infrastructure` reads or writes it; the others
   ask through its `contracts`. The map is
   [internal/archtest/table_owners.txt](../../internal/archtest/table_owners.txt). The database
@@ -81,6 +82,30 @@ arrows point inwards:
 `internal/archtest` checks these rules on every `go test ./...`. Code that broke them before the
 test existed is in a list of exceptions that can only shrink ([archtest.md](archtest.md)).
 
+## Startup and the module lifecycle
+
+`main.go` only calls `host.Run` (`internal/host/run.go`, which was `internal/server` until S-06).
+Startup keeps Seanime's order: the header, the flags, `core.NewApp` (configuration, logger,
+databases, the legacy services), the log file, the Echo app, the legacy routes
+(`handlers.InitRoutes`), then **the modules' routes** under the same `/api/v1` group and
+middleware, **the modules' `Start`** (in list order), the HTTP server and the cron jobs.
+
+- A module is a `host.Module` (`Name`, `Routes`, `Start`, `Stop`; `internal/host/module.go`),
+  built from `host.Deps` (the logger and the event bus for now) and listed in
+  `internal/host/modules.go`. The list is empty until the first module moves (S-08), so today
+  the server starts exactly as Seanime's code did.
+- `internal/host/legacy.go` builds the modules' dependencies from `core.App` while it exists.
+- If a module can't start, the ones already started stop and the server exits, as it does when a
+  database can't open.
+- **Shutdown** is unchanged: on SIGINT or SIGTERM (`docker stop`), the logger's signal handler
+  writes the log buffer to the log file and exits with code 0. When the self-updater takes over,
+  the modules stop in reverse order, then the event bus closes, then `core.App`'s cleanups run.
+  Calling the modules' `Stop` on SIGTERM too is left for the first module that has something to
+  stop.
+- `internal/host/run_test.go` is the startup smoke test: it starts the real server on an empty
+  data folder, checks that `/api/v1/status` answers, sends SIGTERM and checks the exit code and
+  the log file. It runs in `go test ./...` and in the race job.
+
 ## The order of the steps
 
 Every step is a sub-issue of #51 and a small pull request that keeps `main` green and changes
@@ -88,9 +113,9 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 
 | Stage | Steps | Status |
 |---|---|---|
-| Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | S-01a (#91), S-01b (#97) and S-02 (#104) done; S-03 is #105 |
+| Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | done (#91, #97, #104, #106) |
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
-| Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | |
+| Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 is #107 ([startup](#startup-and-the-module-lifecycle)) |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | |
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | |
 | Parking | S-16 one pull request per parked feature (below) | |

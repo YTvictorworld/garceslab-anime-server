@@ -1,4 +1,4 @@
-package server
+package host
 
 import (
 	"embed"
@@ -58,8 +58,14 @@ appLoop:
 			// Create the echo app instance
 			echoApp := core.NewEchoApp(app, webFS)
 
-			// Initialize the routes
-			handlers.InitRoutes(app, echoApp)
+			// Garceslab Anime (refactor S-06): the modules of internal/modules (modules.go)
+			mods := newModuleSet(app)
+
+			// Initialize the routes, then the modules' routes under the same /api/v1 group
+			handlers.InitRoutesWithModules(app, echoApp, mods.routes)
+
+			// Start the modules before the server answers
+			mods.startOrExit()
 
 			// Run the server
 			core.RunEchoServer(app, echoApp)
@@ -69,6 +75,7 @@ appLoop:
 
 			select {
 			case <-selfupdater.Started():
+				mods.stop()
 				app.Cleanup()
 				updateMode = true
 				break

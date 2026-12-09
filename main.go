@@ -3,7 +3,7 @@ package main
 import (
 	"embed"
 	"os"
-	"seanime/internal/server"
+	"seanime/internal/host"
 	"seanime/internal/torrents/trackprobe"
 )
 
@@ -19,5 +19,5 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == trackprobe.StatsCommand {
 		os.Exit(trackprobe.RunStatsCommand(os.Args[2:], os.Stdout, os.Stderr))
 	}
-	server.StartServer(WebFS, embeddedLogo)
+	host.Run(WebFS, embeddedLogo)
 }

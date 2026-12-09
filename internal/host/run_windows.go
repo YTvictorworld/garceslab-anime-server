@@ -1,6 +1,6 @@
 //go:build windows && !nosystray
 
-package server
+package host
 
 import (
 	"embed"
@@ -16,7 +16,7 @@ import (
 	"seanime/internal/updater"
 )
 
-func StartServer(webFS embed.FS, embeddedLogo []byte) {
+func Run(webFS embed.FS, embeddedLogo []byte) {
 	onExit := func() {}
 	hideConsole()
 

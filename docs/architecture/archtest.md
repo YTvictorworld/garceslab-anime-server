@@ -94,10 +94,12 @@ violation to the exceptions list.
 
 Code that already broke a rule when the test was added is listed in
 [internal/archtest/legacy_allowlist.txt](../../internal/archtest/legacy_allowlist.txt), one
-`<rule> <folder> <import>` per line, sorted. On the first version it has **26 entries**:
+`<rule> <folder> <import>` per line, sorted. On the first version it had **26 entries**; since
+S-06 it has **25**:
 
-- `core` (4): `internal/cron`, `internal/handlers`, `internal/server` and `mobile` import
-  `internal/core`;
+- `core` (3): `internal/cron`, `internal/handlers` and `mobile` import `internal/core`
+  (`internal/server`, the fourth, became `internal/host` in S-06, which may import it as the
+  bridge);
 - `gorm` (22): `internal/database/db`, `internal/database/db_bridge`, `internal/handlers`,
   `internal/local`, `internal/plugin` and the `internal/profiles` packages use GORM or its
   SQLite driver.
