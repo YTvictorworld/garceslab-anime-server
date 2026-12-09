@@ -26,7 +26,8 @@ func (r *Repository) resetPreloadFlag() {
 }
 
 func (r *Repository) listenToMediaPlayerEvents() {
-	r.mediaPlayerRepositorySubscriber = r.mediaPlayerRepository.Subscribe("torrentstream")
+	subscriber := r.mediaPlayerRepository.Subscribe("torrentstream")
+	r.mediaPlayerRepositorySubscriber = subscriber
 
 	if r.playback.mediaPlayerCtxCancelFunc != nil {
 		r.playback.mediaPlayerCtxCancelFunc()
@@ -35,13 +36,15 @@ func (r *Repository) listenToMediaPlayerEvents() {
 	var ctx context.Context
 	ctx, r.playback.mediaPlayerCtxCancelFunc = context.WithCancel(context.Background())
 
-	go func(ctx context.Context) {
+	// The listener gets its own subscriber as an argument instead of reading the field, which the
+	// next call replaces while this goroutine may still be running (#109).
+	go func(ctx context.Context, subscriber *mediaplayer.RepositorySubscriber) {
 		for {
 			select {
 			case <-ctx.Done():
 				r.logger.Debug().Msg("torrentstream: Media player context cancelled")
 				return
-			case event := <-r.mediaPlayerRepositorySubscriber.EventCh:
+			case event := <-subscriber.EventCh:
 				switch e := event.(type) {
 				case mediaplayer.StreamingTrackingStartedEvent:
 					// Reset the current video duration, as the video has stopped
@@ -74,7 +77,7 @@ func (r *Repository) listenToMediaPlayerEvents() {
 				}
 			}
 		}
-	}(ctx)
+	}(ctx, subscriber)
 }
 
 func (r *Repository) listenToMediacoreEvents() {

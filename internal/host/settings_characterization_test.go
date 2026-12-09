@@ -255,26 +255,17 @@ func TestSettingsAfterStartupAndSave(t *testing.T) {
 	})
 }
 
-// knownRaces are data races that already happen on main when the settings are saved, in legacy
-// code that doesn't use the settings cache (issue #109, with how to reproduce them). These
-// tests tolerate them, matched by the functions at the top of both accesses, so that any other
-// race still fails the test. Fixing one of them deletes its entry.
-var knownRaces = [][]string{
-	{"autoscanner.(*AutoScanner).SetSettings(", "autoscanner.(*AutoScanner).Start.func1("},
-	{"autodownloader.(*AutoDownloader).SetSettings.func2(", "autodownloader.(*AutoDownloader).start("},
-	{"presence.(*Presence).SetSettings("},
-	{"torrentstream.(*Repository).listenToMediaPlayerEvents("},
-}
-
 // raceLogEnv makes a child built with -race write its race reports to files in dir (race.<pid>)
-// instead of its output, and exit normally, so that checkRaces can tell known races from new
-// ones. Without -race it changes nothing.
+// instead of its output, and exit normally, so that checkRaces can report them as test failures
+// with the test's name. Without -race it changes nothing.
 func raceLogEnv(t *testing.T, dir string) string {
 	t.Helper()
 	return "GORACE=exitcode=0 log_path=" + filepath.Join(dir, "race")
 }
 
-// checkRaces fails the test for every race report in dir that isn't in knownRaces.
+// checkRaces fails the test for every race report in dir. The four races that saving the
+// settings used to cause in legacy modules were fixed in #109, each with its own regression test
+// next to its package; from now on any race here is new.
 func checkRaces(t *testing.T, dir string) {
 	t.Helper()
 	files, _ := filepath.Glob(filepath.Join(dir, "race.*"))
@@ -284,37 +275,10 @@ func checkRaces(t *testing.T, dir string) {
 			t.Fatal(err)
 		}
 		for _, report := range strings.Split(string(content), "WARNING: DATA RACE")[1:] {
-			if !isKnownRace(report) {
-				t.Errorf("new data race:\n%s", report)
-			}
+			t.Errorf("data race:\n%s", report)
 		}
 		_ = os.Remove(file) // reported once, even if the server starts again in the same dir
 	}
-}
-
-// isKnownRace reports whether the top frames of the two accesses of a race report match an entry
-// of knownRaces.
-func isKnownRace(report string) bool {
-	lines := strings.Split(report, "\n")
-	var top []string
-	for i, line := range lines {
-		l := strings.TrimSpace(line)
-		if i+1 < len(lines) && (strings.HasPrefix(l, "Write at") || strings.HasPrefix(l, "Read at") ||
-			strings.HasPrefix(l, "Previous write at") || strings.HasPrefix(l, "Previous read at")) {
-			top = append(top, strings.TrimSpace(lines[i+1]))
-		}
-	}
-	frames := strings.Join(top, "\n")
-	for _, known := range knownRaces {
-		all := len(top) == 2
-		for _, fn := range known {
-			all = all && strings.Contains(frames, fn)
-		}
-		if all {
-			return true
-		}
-	}
-	return false
 }
 
 // serverProcess is the real server (host.Run) running in a child process.
@@ -570,27 +534,4 @@ func TestSettingsSavedThroughTheAPI(t *testing.T) {
 		t.Fatalf("%q after a restart with saved settings", noMediaPlayer)
 	}
 	s.stop()
-}
-
-// TestIsKnownRace checks the race filter itself: a known pair is tolerated, anything else isn't.
-func TestIsKnownRace(t *testing.T) {
-	known := `
-Write at 0x00c00017ac28 by goroutine 109:
-  seanime/internal/library/autoscanner.(*AutoScanner).SetSettings()
-      /src/internal/library/autoscanner/autoscanner.go:132 +0xa4
-
-Previous read at 0x00c00017ac28 by goroutine 75:
-  seanime/internal/library/autoscanner.(*AutoScanner).Start.func1()
-      /src/internal/library/autoscanner/autoscanner.go:119 +0x34
-`
-	if !isKnownRace(known) {
-		t.Error("a known race was not recognised")
-	}
-	other := strings.ReplaceAll(known, "autoscanner.(*AutoScanner).Start.func1()", "db.(*Database).GetSettings()")
-	if isKnownRace(other) {
-		t.Error("a race with only one known side was tolerated")
-	}
-	if isKnownRace("Write at 0x0 by goroutine 1:\n  seanime/internal/database/db.(*Database).UpsertSettings()\n") {
-		t.Error("an unknown race was tolerated")
-	}
 }

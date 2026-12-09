@@ -75,7 +75,7 @@ func (ad *AutoDownloader) fetchTorrentsFromProviders(
 	// If the default provider exists, we'll use it,
 	// if it doesn't, we get the provider with the most rules
 	var hasDefault bool
-	defaultProv, foundDefault := ad.torrentRepository.GetAnimeProviderExtension(ad.settings.Provider)
+	defaultProv, foundDefault := ad.torrentRepository.GetAnimeProviderExtension(ad.currentSettings().Provider)
 	if !foundDefault {
 		ad.logger.Warn().Msg("autodownloader: Default provider not found, it might be uninstalled")
 		// Get the provider with the most rules?
@@ -110,7 +110,7 @@ func (ad *AutoDownloader) fetchTorrentsFromProviders(
 			}
 		}
 		if !hasDefault {
-			defaultProv, foundDefault = ad.torrentRepository.GetAnimeProviderExtensionOrDefault(ad.settings.Provider)
+			defaultProv, foundDefault = ad.torrentRepository.GetAnimeProviderExtensionOrDefault(ad.currentSettings().Provider)
 			hasDefault = foundDefault
 		}
 	} else {

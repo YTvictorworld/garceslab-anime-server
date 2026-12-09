@@ -101,12 +101,17 @@ has to change, the behaviour changed: say so in the pull request.
     websocket event, the next `GET /api/v1/settings`, how many times the modules are refreshed,
     and what a restart reads back.
 
-Saving the settings on a running server makes four **data races in legacy code** that existed
-before these tests (#109: auto scanner, auto-downloader, Discord presence, torrent streaming).
 The two `internal/host` tests run the server with `GORACE=log_path=…` and read its race reports:
-the races of #109 are listed in `knownRaces` (matched by the functions of both accesses) and
-tolerated, **any other race fails the test**. An entry is only added with an issue that
-reproduces it, and the fix deletes it.
+**any race fails the test**, with the report in the test output. When they were written, saving
+the settings on a running server made four data races in legacy code (#109); those are fixed,
+each with a regression test next to its package that fails under `-race` without the fix:
+
+| Race | Fix | Test |
+|---|---|---|
+| Auto scanner: `Start` and a scan read the settings that `SetSettings` replaces | read through the lock | `internal/library/autoscanner/settings_race_test.go` |
+| Auto-downloader: its loop and a run read the settings that `SetSettings` replaces | read through the lock (`currentSettings`); `SetSettings` and `Run` send on the loop's channels after releasing the lock, so the loop can't block on it | `internal/library/autodownloader/settings_race_test.go` |
+| Discord presence: `SetSettings` wrote into the shared settings value it was given | works on its own copy (build the new value apart, never change a shared one in place) | `internal/discordrpc/presence/settings_test.go` |
+| Torrent streaming: the media player listener read the subscriber field that the next call replaces | the listener gets its subscriber as an argument | `internal/torrentstream/playback_test.go` |
 
 ## Playlists without a desktop media player (#10)
 
