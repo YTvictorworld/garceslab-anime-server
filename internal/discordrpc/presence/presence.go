@@ -133,12 +133,15 @@ func (p *Presence) SetSettings(settings *models.DiscordSettings) {
 	// Close the current client and stop event loop
 	p.Close()
 
-	settings.RichPresenceUseMediaTitleStatus = false    // Devnote: Not used anymore, disable
-	settings.RichPresenceShowAniListMediaButton = false // Devnote: Not used anymore, disable
-	p.settings = settings
+	// Work on a copy: the caller's value is the shared settings, which other goroutines read
+	// (for example to answer the API), so it must never change in place (#109).
+	newSettings := *settings
+	newSettings.RichPresenceUseMediaTitleStatus = false    // Devnote: Not used anymore, disable
+	newSettings.RichPresenceShowAniListMediaButton = false // Devnote: Not used anymore, disable
+	p.settings = &newSettings
 
 	// Create a new client if rich presence is enabled
-	if settings.EnableRichPresence {
+	if newSettings.EnableRichPresence {
 		p.logger.Info().Msg("discordrpc: Discord Rich Presence enabled")
 		p.setClient()
 	} else {

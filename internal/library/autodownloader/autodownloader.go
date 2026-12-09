@@ -126,16 +126,30 @@ func (ad *AutoDownloader) SetSettings(settings *models.AutoDownloaderSettings) {
 		return
 	}
 	go func() {
+		// Swap the settings under the lock, but send on the channels after releasing it: the
+		// loop in start reads the settings through the lock, so holding it while a send waits
+		// for that loop would block both (#109).
 		ad.mu.Lock()
-		defer ad.mu.Unlock()
 		ad.settings = settings
+		enabled := settings.Enabled
+		ad.mu.Unlock()
+
 		ad.settingsUpdatedCh <- struct{}{} // Notify that the settings have been updated
-		if ad.settings.Enabled {
+		if enabled {
 			ad.startCh <- false // Start the auto downloader
-		} else if !ad.settings.Enabled {
+		} else {
 			ad.stopCh <- struct{}{} // Stop the auto downloader
 		}
 	}()
+}
+
+// currentSettings returns the settings read under the lock. SetSettings replaces the pointer
+// whole and never changes the value it points to, so callers can read the returned value
+// without holding the lock (#109). Don't call it while holding ad.mu.
+func (ad *AutoDownloader) currentSettings() *models.AutoDownloaderSettings {
+	ad.mu.Lock()
+	defer ad.mu.Unlock()
+	return ad.settings
 }
 
 func (ad *AutoDownloader) SetAnimeCollection(ac *anilist.AnimeCollection) {
@@ -234,8 +248,7 @@ func (ad *AutoDownloader) Run(isSimulation bool) {
 		return
 	}
 	go func() {
-		ad.mu.Lock()
-		defer ad.mu.Unlock()
+		// No lock while sending: the loop in start takes it to read the settings (#109).
 		ad.startCh <- isSimulation
 		ad.logger.Trace().Msg("autodownloader: Received start signal")
 	}()
@@ -260,15 +273,16 @@ func (ad *AutoDownloader) CleanUpDownloadedItems() {
 func (ad *AutoDownloader) start() {
 	defer util.HandlePanicInModuleThen("autodownloader/start", func() {})
 
-	if ad.settings.Enabled {
+	// Settings are read through the lock: SetSettings replaces them from another goroutine (#109).
+	if ad.IsEnabled() {
 		ad.logger.Info().Msg("autodownloader: Module started")
 	}
 
 	for {
 		interval := 20
 		// Use the user-defined interval if it's greater or equal to 15
-		if ad.settings != nil && ad.settings.Interval > 0 && ad.settings.Interval >= 15 {
-			interval = ad.settings.Interval
+		if settings := ad.currentSettings(); settings != nil && settings.Interval > 0 && settings.Interval >= 15 {
+			interval = settings.Interval
 		}
 		ticker := time.NewTicker(time.Duration(interval) * time.Minute)
 		select {
@@ -277,12 +291,12 @@ func (ad *AutoDownloader) start() {
 		case <-ad.stopCh:
 
 		case isSumulation := <-ad.startCh:
-			if ad.settings.Enabled {
+			if ad.IsEnabled() {
 				ad.logger.Debug().Msg("autodownloader: Auto Downloader started")
 				ad.checkForNewEpisodes(context.Background(), isSumulation)
 			}
 		case <-ticker.C:
-			if ad.settings.Enabled {
+			if ad.IsEnabled() {
 				ad.checkForNewEpisodes(context.Background(), false)
 			}
 		}
@@ -496,7 +510,7 @@ func (ad *AutoDownloader) fetchRunData(ctx context.Context, ruleIDs ...uint) (*r
 		Rules:           rules,
 		Profiles:        profiles,
 		ProviderIDs:     lo.Map(providerExtensions, func(ext extension.AnimeTorrentProviderExtension, _ int) string { return ext.GetID() }),
-		DefaultProvider: ad.settings.Provider,
+		DefaultProvider: ad.currentSettings().Provider,
 	}
 	_ = hook.GlobalHookManager.OnAutoDownloaderBeforeFetchTorrents().Trigger(beforeFetchEvent)
 
@@ -527,7 +541,7 @@ func (ad *AutoDownloader) fetchRunData(ctx context.Context, ruleIDs ...uint) (*r
 	}
 
 	var existingDebridTorrents []*debrid.TorrentItem
-	if ad.settings.UseDebrid && ad.debridClientRepository != nil && ad.debridClientRepository.HasProvider() {
+	if ad.currentSettings().UseDebrid && ad.debridClientRepository != nil && ad.debridClientRepository.HasProvider() {
 		provider, err := ad.debridClientRepository.GetProvider()
 		if err == nil {
 			existingDebridTorrents, err = provider.GetTorrents()
@@ -1007,7 +1021,7 @@ func (ad *AutoDownloader) downloadDelayedItems(isSimulation bool) runResult {
 }
 
 func (ad *AutoDownloader) retryQueuedDebridItems(isSimulation bool, torrents []*debrid.TorrentItem) {
-	if isSimulation || !ad.settings.UseDebrid || !ad.settings.DownloadAutomatically || ad.debridClientRepository == nil || !ad.debridClientRepository.HasProvider() {
+	if isSimulation || !ad.currentSettings().UseDebrid || !ad.currentSettings().DownloadAutomatically || ad.debridClientRepository == nil || !ad.debridClientRepository.HasProvider() {
 		return
 	}
 
@@ -1139,7 +1153,7 @@ func (ad *AutoDownloader) selectBestCandidate(candidates []*Candidate) *Candidat
 // notifyDownloadResults sends a notification about the download results
 func (ad *AutoDownloader) notifyDownloadResults(downloaded int) {
 	if downloaded > 0 {
-		if ad.settings.DownloadAutomatically {
+		if ad.currentSettings().DownloadAutomatically {
 			notifier.GlobalNotifier.Notify(
 				notifier.AutoDownloader,
 				fmt.Sprintf("%d %s %s been downloaded.", downloaded, util.Pluralize(downloaded, "episode", "episodes"), util.Pluralize(downloaded, "has", "have")),
@@ -1277,7 +1291,7 @@ func (ad *AutoDownloader) downloadTorrent(isSimulation bool, t *NormalizedTorren
 	score = beforeEvent.Score
 
 	if isSimulation {
-		wouldDownload := ad.settings.DownloadAutomatically
+		wouldDownload := ad.currentSettings().DownloadAutomatically
 
 		// Store in memory for simulation mode
 		ad.simulationResults = append(ad.simulationResults, &SimulationResult{
@@ -1314,7 +1328,7 @@ func (ad *AutoDownloader) downloadTorrent(isSimulation bool, t *NormalizedTorren
 
 	useDebrid := false
 
-	if ad.settings.UseDebrid {
+	if ad.currentSettings().UseDebrid {
 		// Check if the debrid provider is enabled
 		if !ad.debridClientRepository.HasProvider() || !ad.debridClientRepository.GetSettings().Enabled {
 			ad.logger.Error().Msg("autodownloader: Debrid provider not found or not enabled")
@@ -1347,7 +1361,7 @@ func (ad *AutoDownloader) downloadTorrent(isSimulation bool, t *NormalizedTorren
 
 	downloaded := false
 
-	downloadImmediately := ad.settings.DownloadAutomatically
+	downloadImmediately := ad.currentSettings().DownloadAutomatically
 
 downloadScope:
 	if useDebrid {
@@ -1735,7 +1749,7 @@ func (ad *AutoDownloader) isSeasonAndEpisodeMatch(
 
 	// As a last check, make sure the seasons match ONLY if the episode number is not absolute
 	// We do this check only for "likely" title comparison type since the season numbers are not compared
-	if ad.settings.EnableSeasonCheck {
+	if ad.currentSettings().EnableSeasonCheck {
 		if !hasAbsoluteEpisode {
 			switch rule.TitleComparisonType {
 			case anime.AutoDownloaderRuleTitleComparisonLikely:
@@ -1799,7 +1813,7 @@ func (ad *AutoDownloader) getProvidersForRules(rules []*anime.AutoDownloaderRule
 	providerIDs := make(map[string]struct{})
 
 	// Add default provider
-	defaultProv, found := ad.torrentRepository.GetAnimeProviderExtensionOrDefault(ad.settings.Provider)
+	defaultProv, found := ad.torrentRepository.GetAnimeProviderExtensionOrDefault(ad.currentSettings().Provider)
 	if found {
 		providerIDs[defaultProv.GetID()] = struct{}{}
 	}

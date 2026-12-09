@@ -116,7 +116,8 @@ func (as *AutoScanner) Notify() {
 // Start starts the AutoScanner in a goroutine.
 func (as *AutoScanner) Start() {
 	go func() {
-		if as.enabled {
+		// Read through the lock: SetSettings can change it at any time (#109).
+		if as.IsEnabled() {
 			as.logger.Info().Msg("autoscanner: Module started")
 		}
 
@@ -282,6 +283,11 @@ func (as *AutoScanner) scan() {
 	}
 
 	// Create a new scanner
+	// Copy the library settings under the lock: SetSettings can replace them during a scan (#109).
+	as.mu.Lock()
+	librarySettings := as.settings
+	as.mu.Unlock()
+
 	sc := scanner.Scanner{
 		DirPath:              settings.Library.LibraryPath,
 		OtherDirPaths:        settings.Library.LibraryPaths,
@@ -295,11 +301,11 @@ func (as *AutoScanner) scan() {
 		ScanSummaryLogger:    scanSummaryLogger,
 		ScanLogger:           scanLogger,
 		MetadataProviderRef:  as.metadataProviderRef,
-		MatchingThreshold:    as.settings.ScannerMatchingThreshold,
-		MatchingAlgorithm:    as.settings.ScannerMatchingAlgorithm,
+		MatchingThreshold:    librarySettings.ScannerMatchingThreshold,
+		MatchingAlgorithm:    librarySettings.ScannerMatchingAlgorithm,
 		WithShelving:         true,
 		ExistingShelvedFiles: existingShelvedLfs,
-		ConfigAsString:       as.settings.ScannerConfig,
+		ConfigAsString:       librarySettings.ScannerConfig,
 		AnimeCollection:      as.animeCollection,
 	}
 
