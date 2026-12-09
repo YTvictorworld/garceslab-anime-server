@@ -18,6 +18,14 @@ What does this change, and why?
 
 Commands you ran, and what you checked by hand.
 
+## Self-review
+
+<!-- Before pushing, review your own diff and reproduce every suspected bug (see "Self-review before you push" in CONTRIBUTING.md). "Nothing found" is a valid answer. -->
+
+- **Found:**
+- **Reproduced and fixed:**
+- **Dismissed, and why:**
+
 ## Screenshots (UI changes)
 
 | Before | After |
@@ -35,3 +43,4 @@ Commands you ran, and what you checked by hand.
 - [ ] Docs updated in `./docs` (a new page: its two-line header and `scripts/docs-index.sh` run; see "Docs pages" in CONTRIBUTING.md).
 - [ ] No secrets or private data (IPs, server URLs, tokens, emails, real names) in code, commits or screenshots.
 - [ ] Changes to code that comes from Seanime: a new file in `modifications/<topic>/` and `scripts/modifications-index.sh` run (see `modifications/README.md`).
+- [ ] Self-review done (see the Self-review section).

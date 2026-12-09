@@ -9,7 +9,7 @@ the rules of that layout. It runs with every `go test ./...`: in `scripts/check.
 
 ```sh
 go test ./internal/archtest/          # or: scripts/check.sh ./internal/archtest/...
-go test -v -run TestArchitecture ./internal/archtest/   # also prints warnings (long files)
+go test -v -run TestArchitecture ./internal/archtest/   # also prints how many exceptions are in use
 ```
 
 Nothing in it changes how the app behaves.
@@ -26,11 +26,16 @@ internal/modules/<m>/
 └── webapi/            Echo handlers
 internal/host/         composition root: the only place that wires modules (and the bridge to core.App)
 internal/shared/       technical code shared by everyone, no business rules (sqlitex, httpx, …)
-internal/parked/<x>/   parked features, outside the normal build (<x>/models stays in it)
+internal/parked/<x>/   parked features: switched-off skeletons (contracts, 501 routes, models, README)
 ```
 
 A small module may be flat (`module.go`, `service.go`, `contracts/`, `webapi/`). Other folders
-inside a module (for example `eval/`) get the rules between modules but no layer rules.
+inside a module (for example `eval/`) get the rules between modules but no layer rules. The
+[architecture overview](overview.md) explains the layout and the order of the refactor.
+
+There is no limit on the length of a file: the style guideline is "a file does one thing; if it
+does several, split it" ([CONTRIBUTING.md](../../CONTRIBUTING.md#a-file-does-one-thing)), and the
+reviewer judges it. (The first version had a `file-size` rule; it was removed.)
 
 ## The rules
 
@@ -51,12 +56,11 @@ Each rule has an id that appears in the failure message and in the exceptions li
 | `gorm-types` | `application/` and `contracts/` have no struct fields with a `gorm:"…"` tag (GORM models stay in `infrastructure`) | a port that returns a GORM model |
 | `sql-tables` | best effort: an SQL string in `modules/X` doesn't name a table owned by someone else ([table_owners.txt](../../internal/archtest/table_owners.txt)) | `"SELECT … FROM list_entries …"` in `playback` |
 | `globals` | no package-level variables in `internal/modules`; `_` checks, sentinel errors (`Err…`, `err…`) and `//go:embed` are fine | `var cache = map[string]int{}` |
-| `file-size` | no `.go` file in `internal/modules` has more than 800 lines (a warning from 500); generated files don't count | |
 
 Details:
 
 - **Test files** (`*_test.go`) are not checked against the import, GORM and globals rules: tests
-  may import testify, fakes or anything they need. The size rule applies to them.
+  may import testify, fakes or anything they need.
 - **Build tags don't hide anything.** The test reads the source files directly, so files behind
   `//go:build garceslab_full` or an OS tag are checked too. Files marked `//go:build ignore`,
   `testdata/`, `node_modules/` and folders starting with `.` or `_` are skipped, like the go tool

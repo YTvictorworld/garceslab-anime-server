@@ -20,10 +20,7 @@ func TestArchitecture(t *testing.T) {
 	owners := readTableOwners(t)
 	allow := readAllowlist(t)
 
-	violations, warnings := check(pkgs, owners)
-	for _, w := range warnings {
-		t.Log("warning:", w)
-	}
+	violations := check(pkgs, owners)
 	unexpected, stale := applyAllowlist(violations, allow)
 	for _, v := range unexpected {
 		t.Errorf("%s\n    (see docs/architecture/archtest.md; don't add it to legacy_allowlist.txt: the list only shrinks)", v)

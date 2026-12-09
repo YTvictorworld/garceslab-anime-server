@@ -14,7 +14,9 @@ copyright and license notice, and log meaningful changes to Seanime code: one ne
 in `modifications/<topic>/<YYYY-MM>-<slug>.md`, then run `scripts/modifications-index.sh` to
 update the list in `MODIFICATIONS.md` (rules and template: `modifications/README.md`).
 
-Start with [docs/README.md](docs/README.md): it lists every doc, grouped by topic.
+Start with [docs/README.md](docs/README.md): it lists every doc, grouped by topic. The server is
+being refactored into modules, step by step: read
+[docs/architecture/overview.md](docs/architecture/overview.md) before you add or move code.
 
 ## Where things are
 
@@ -29,6 +31,8 @@ Start with [docs/README.md](docs/README.md): it lists every doc, grouped by topi
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`) |
 | Web interface | `seanime-web/src/` |
 | Generated API types (web and TV) | `codegen/` (run it after changing handlers; CI checks the committed files, see `docs/development/codegen.md`) |
+| New code: one module per feature | `internal/modules/<module>/` with `contracts/`, `domain/`, `application/`, `infrastructure/`, `webapi/`, `module.go` (only the layers it needs); see [Where code goes](CONTRIBUTING.md#where-code-goes) |
+| Parked features (switched-off skeletons) | `internal/parked/<feature>/`; see [Parking a feature](CONTRIBUTING.md#parking-a-feature) |
 | Module rules (architecture test) | `internal/archtest/` (part of `go test ./...`; never add to `legacy_allowlist.txt`, see `docs/architecture/archtest.md`) |
 | Docs | `docs/<topic>/<page>.md`, screenshots in `docs/images/` (index: `docs/README.md`, generated) |
 
@@ -72,7 +76,32 @@ Start with [docs/README.md](docs/README.md): it lists every doc, grouped by topi
      → `perf(player): episodes start playing faster`
    - `fix(autoselect): rank preferred subtitle languages and count only text tracks`
      → `fix(autoselect): prefer releases that really have subtitles in your language`
-6. Don't push, merge or open PRs unless the maintainer asked you to.
+6. **Self-review before every push.** Review your own diff against the base branch. Reproduce
+   each suspected bug (a failing test, or else a concrete command); fix the real ones with a
+   regression test; dismiss the ones you can't reproduce. Push only when the review is done and
+   the tests pass, judging by the **real exit code** of each command, not a summary or a cut-off
+   output. Fill in the PR's "Self-review" section (found / reproduced and fixed / dismissed and
+   why) and tick its box; the PR ready check requires both. Details:
+   [Self-review before you push](CONTRIBUTING.md#self-review-before-you-push).
+7. Don't push, merge or open PRs unless the maintainer asked you to.
+
+## Refactor rules (where code goes)
+
+The rules, with the reasons, are in [CONTRIBUTING.md](CONTRIBUTING.md#where-code-goes); the plan
+is in [docs/architecture/overview.md](docs/architecture/overview.md). In short:
+
+- New features go in a module under `internal/modules/`, not in `internal/core` or
+  `internal/handlers`; nothing new uses `*core.App`. Until `internal/host` exists (step S-06)
+  nothing can wire a module yet: ask the maintainer before starting a feature.
+- **A module uses another only through its `contracts` package**, and only its own
+  `infrastructure` touches its tables. `internal/archtest` fails CI otherwise; never add a line to
+  `legacy_allowlist.txt` (see [docs/architecture/archtest.md](docs/architecture/archtest.md)).
+- **A refactor PR adds no features and changes no behaviour**: a bug found on the way gets its
+  own issue and `fix` PR. The generated API types must not change.
+- **A file does one thing; if it does several, split it.** There is no line limit.
+- **Unused features are parked** as switched-off skeletons with a `README.md` TODO list; the old
+  code is deleted and stays under the git tag `before-parking`
+  ([how](docs/architecture/overview.md#parking-a-feature)).
 
 ## Running the checks locally
 

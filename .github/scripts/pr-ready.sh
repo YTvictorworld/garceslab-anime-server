@@ -7,7 +7,10 @@
 #      don't apply and tick them),
 #   3. every required CI job finished with success,
 #   4. a Conventional Commit title ("type(scope): description"): it becomes the squash
-#      commit on main, the only merge method allowed.
+#      commit on main, the only merge method allowed,
+#   5. the "Self-review done" box of the template (ticked, like every box: rule 2) and a
+#      "Self-review" section that says something besides the template's empty labels
+#      (CONTRIBUTING.md, "Self-review before you push").
 # If one of them is missing, this script fails. A "(WIP)" title always passes, and the
 # script lists what is still missing.
 #
@@ -97,6 +100,42 @@ elif ! [[ "$commit_title" =~ $title_re ]]; then
     problems+=("the title is not a Conventional Commit (\"type(scope): description\", type one of ${title_types//|/, }); it becomes the squash commit on main")
 fi
 
+# 5. Self-review (see the header). Deleting the box or the section must not make a PR look ready.
+if ! grep -Eiq '^[[:space:]]*[-*][[:space:]]+\[[xX[:space:]]\][[:space:]]+(\*\*)?Self-review done' <<<"$body"; then
+    problems+=("the \"Self-review done\" box is missing (copy it from the PR template and tick it)")
+fi
+self_review_heading='^[[:space:]]*##+[[:space:]]+Self-review[[:space:]]*$'
+if ! grep -Eq "$self_review_heading" <<<"$body"; then
+    problems+=("no \"## Self-review\" section in the description (copy it from the PR template)")
+else
+    # The section's text: from the heading to the next heading, without
+    # HTML comments, blank lines and the template's empty labels ("- **Found:**").
+    self_review=$(awk -v heading="$self_review_heading" '
+        /^[[:space:]]*#+[[:space:]]/ { in_section = ($0 ~ heading); next }
+        !in_section { next }
+        {
+            line = $0
+            out = ""
+            while (line != "") {
+                if (in_comment) {
+                    end = index(line, "-->")
+                    if (end == 0) { line = "" } else { line = substr(line, end + 3); in_comment = 0 }
+                } else {
+                    start = index(line, "<!--")
+                    if (start == 0) { out = out line; line = "" }
+                    else { out = out substr(line, 1, start - 1); line = substr(line, start + 4); in_comment = 1 }
+                }
+            }
+            if (out ~ /^[[:space:]]*$/) next
+            if (out ~ /^[[:space:]]*[-*][[:space:]]+\*\*[^*]+:\*\*[[:space:]]*$/) next
+            print out
+        }
+    ' <<<"$body")
+    if [ -z "$self_review" ]; then
+        problems+=("the \"Self-review\" section is empty (say what you found, fixed and dismissed; \"nothing found\" is fine)")
+    fi
+fi
+
 is_wip=0
 if [[ "$title" == "(WIP)"* ]]; then is_wip=1; fi
 
@@ -104,7 +143,7 @@ if [ "${#problems[@]}" -eq 0 ]; then
     if [ "$is_wip" -eq 1 ]; then
         echo "Everything is in place: remove \"(WIP)\" from the title and mark the PR ready for review."
     else
-        echo "Ready: linked issue, checklist ticked, every required check passed and a Conventional Commit title."
+        echo "Ready: linked issue, checklist ticked, self-review written, every required check passed and a Conventional Commit title."
     fi
     exit 0
 fi

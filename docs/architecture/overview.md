@@ -1,0 +1,156 @@
+# Architecture overview and the refactor plan
+<!-- summary: Where the server is going: modules with layers and contracts, the dependency rule, the order of the refactor steps, how unused features are parked and which ones are -->
+
+The server is a hard fork of Seanime v3.10.5. Today most of it hangs off one object,
+`core.App` in `internal/core/app.go`, which knows most folders of `internal/`. The HTTP handlers
+in `internal/handlers/` reach everything through it, and many folders depend on each other in a
+circle. Two pull requests on different topics often touch the same files, and an unused feature
+can't be removed without touching the others.
+
+The refactor (umbrella issue #51; the TV app has its own, #60 in its repository) moves the server,
+in small steps, to **modules**: one folder per feature of the product, each with its own layers,
+talking to the others only through small contracts. Nothing changes for people using the app
+along the way. The rules for contributors are in
+[CONTRIBUTING.md](../../CONTRIBUTING.md#where-code-goes); the checks CI runs on the layout are in
+[archtest.md](archtest.md).
+
+## Target layout
+
+```
+main.go                      only calls host.Run
+internal/
+├── host/                    composition root: config → logging → databases → modules → HTTP
+├── shared/                  technical code with no business rules
+│   ├── config/  logging/  httpx/  events/  eventbus/  sqlitex/  settings/  hooks/  util/
+├── modules/                 one folder per feature of the product
+│   └── <module>/
+│       ├── module.go        wiring: New(deps), Routes, Start/Stop, Service()
+│       ├── contracts/       what other modules and the API may use
+│       ├── domain/          rules and entities, no I/O
+│       ├── application/     use cases; ports.go declares what they need
+│       ├── infrastructure/  adapters, one subfolder per technology (sqlite/, llm/, …)
+│       └── webapi/          thin Echo handlers
+├── parked/                  unused features, as switched-off skeletons (see below)
+└── archtest/                the architecture test
+```
+
+Planned modules: `subtranslate` (the pilot, born in this layout), `profiles`, `playback`,
+`releases`, `debrid`, `catalog`, `library`, `episodetags`, `titleindex`, `tvupdates`,
+`extensions`, `settings`, `auth`, `status` and `webui`. The exact borders of `catalog`, `library`
+and `playback` are set when they move.
+
+- **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
+  `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
+  or disk; `application/` when there is more than one use case or ports to fake in tests;
+  `infrastructure/` when there is more than one external technology.
+- **`core.App` and `internal/handlers` empty out** field by field and file by file; a temporary
+  bridge in `internal/host` serves old code while it still needs a moved module. Global state
+  (`db.CurrSettings`, the hook manager) is replaced by values passed in, the riskiest ones last.
+- **The Go module name (`seanime`) doesn't change**, and neither do the generated TypeScript type
+  names: the web and the TV app don't notice a move (see [codegen](../development/codegen.md)).
+
+## The dependency rule
+
+**A module uses another module only through its `contracts` package.** Inside a module the
+arrows point inwards:
+
+| Layer | May import |
+|---|---|
+| `domain` | the standard library only (no `net`, `os`, `database/*`, `syscall`) and its own `domain` |
+| `contracts` | its own `domain`, other modules' `contracts`, third-party packages; never Echo, GORM or another module's internals |
+| `application` | its `domain`, its `contracts`, other modules' `contracts`; never its `infrastructure` or `webapi`, Echo or GORM |
+| `infrastructure` | `application` (to implement its ports), `domain`, `shared` |
+| `webapi` | `contracts` or `application`, `shared/httpx`; never its `infrastructure` |
+| `module.go` | everything in its module; **only `internal/host` imports it** |
+
+- **Talking by contract**: a module that needs something declares a port in its
+  `application/ports.go`, and `internal/host` passes an adapter that calls the other module's
+  `contracts`.
+- **Talking by events** ("tell without waiting"): one in-process bus, `shared/eventbus`, with
+  written delivery rules (publishing never blocks, a full buffer never drops events silently,
+  order per publisher and event type, nothing arrives after unsubscribing).
+- **Each table has one owner.** Only the owner's `infrastructure` reads or writes it; the others
+  ask through its `contracts`. The map is
+  [internal/archtest/table_owners.txt](../../internal/archtest/table_owners.txt). The database
+  files don't change: ownership is per table, not per file. The one documented exception is the
+  `ON DELETE CASCADE` foreign keys to `profiles` in `profiles.db`.
+- **Logs never print provider URLs**: they may carry credentials.
+
+`internal/archtest` checks these rules on every `go test ./...`. Code that broke them before the
+test existed is in a list of exceptions that can only shrink ([archtest.md](archtest.md)).
+
+## The order of the steps
+
+Every step is a sub-issue of #51 and a small pull request that keeps `main` green and changes
+nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#refactor-pull-requests-change-no-behaviour)).
+
+| Stage | Steps | Status |
+|---|---|---|
+| Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | S-01a (#91) and S-01b (#97) done; S-02 is #103; S-03 next |
+| Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
+| Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | |
+| First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | |
+| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | |
+| Parking | S-16 one pull request per parked feature (below) | |
+| The rest | S-17 `catalog` and `library`; S-18 `extensions` (plugins and hooks, last because of their races and their public contract) | |
+| Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |
+
+The new subtitle translation features (S-11) come after the refactor, as the first new work in
+the new layout.
+
+## Parking a feature
+
+Seanime has features this project doesn't use. They are **parked**: they stay as a
+**switched-off skeleton**, and the old implementation is deleted from the tree.
+
+```
+internal/parked/<feature>/
+├── README.md     what it did, a TODO list to bring it back in the new layout, and links to the
+│                 old code under the git tag before-parking (exact paths)
+├── contracts/    the interface a future implementation must fulfil
+├── module.go     the switched-off implementation: everything returns ErrParked
+├── webapi/       the same routes as today, all answering 501 with code feature_parked
+└── models/       its GORM models, still registered, so existing databases open the same
+```
+
+- The git tag `before-parking` is created in both repositories before the first parking pull
+  request; each `README.md` links to it.
+- **Routes stay** (answering `501 feature_parked`), so the generated types don't change and the
+  web and the TV app keep compiling. The web hides the feature with its existing feature flags.
+- **Models and settings fields stay**, so existing databases open the same and the data is there
+  if the feature comes back.
+- Plugin APIs of a parked feature still exist but answer with an error.
+- Only `internal/host` uses a skeleton. A module that needed the feature declares its own port and
+  gets the switched-off implementation (for example `playback` with Discord presence).
+- Why delete instead of a build tag: the old code would have to keep compiling and passing tests
+  in a second build, and would keep showing up in searches and reviews. The tag keeps it one
+  `git checkout` away.
+
+### What is parked and what isn't
+
+Decided by the maintainer. Ordered from least to most entangled; each row is one pull request (or
+a few are grouped).
+
+| # | Feature | Folders today | Decision |
+|---|---|---|---|
+| 1 | Discord Rich Presence | `discordrpc` | Parked. Modules that used it get an empty `Presence` port. |
+| 2 | Error reports | `report` | Parked. |
+| 3 | Updater (already switched off) | `updater` | Parked. |
+| 4 | Library explorer | `library_explorer` | Parked. |
+| 5 | Extension playground | `extension_playground` | Parked. |
+| 6 | Online streaming | `onlinestream` | Parked. |
+| 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | Parked; its database code that stays moves in the same pull request. |
+| 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | Parked. |
+| 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
+| 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | Parked **after S-14**: choosing the file inside a debrid release uses pieces of the scanner, which move to `releases` first. |
+| 11 | Nakama (watch together) | `nakama` | Parked last, on the server and in the TV app: it is entangled with `playlist` and `torrentstream`. |
+| 12 | Desktop media players | `mediaplayers`, `mpvcore` | Parked last, once `playbackmanager` has moved to `library` (S-17). |
+| — | Manga | `manga` | Parked, on the server and in the TV app, with rows 1–9. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |
+| — | Electron and gomobile builds | `seanime-denshi/`, `mobile/` | Parked: the code is deleted and a `README.md` in a top-level `parked/` folder keeps what they did, the TODO list and the tag; they have no routes or models. |
+
+**Not parked:** `mediastream` (the transcoder, which moves to `playback`), `directstream`,
+`nativeplayer`, `videocore`, `mkvparser`/`matroska`, `continuity` and `customsource`. `playlist`
+stays until it is clear whether the TV app uses it.
+
+In the TV app, downloads, offline mode, online streaming, manga and Nakama are parked the same
+way; the native code for Android, iOS, Android TV, tvOS and Tizen stays, without a CI build.

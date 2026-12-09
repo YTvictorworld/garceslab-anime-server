@@ -13,7 +13,9 @@ one_red="Build${tab}completed${tab}success
 Tests${tab}completed${tab}failure"
 one_running="Build${tab}completed${tab}success
 Tests${tab}in_progress${tab}"
-ready_body=$'Closes #12\n\n- [x] Tests\n- [x] Docs (n/a)'
+# The Self-review section and box of the PR template (CONTRIBUTING.md, "Self-review before you push").
+self_review=$'## Self-review\n\n- **Found:** nothing\n\n## Checklist\n\n- [x] Self-review done (see the Self-review section).'
+ready_body=$'Closes #12\n\n'"$self_review"$'\n- [x] Tests\n- [x] Docs (n/a)'
 
 expect() { # expect <wanted exit> <description> <title> <body> <checks> [wanted text]
     local want="$1" what="$2" out code
@@ -33,8 +35,8 @@ expect() { # expect <wanted exit> <description> <title> <body> <checks> [wanted 
 }
 
 expect 0 "ready PR passes" "feat: x" "$ready_body" "$all_green"
-expect 0 "\"Fixes #N\" counts as a linked issue" "fix: x" $'Fixes #3\n- [x] a' "$all_green"
-expect 0 "\"resolves #N\" in lower case counts" "fix: x" $'resolves #3\n- [x] a' "$all_green"
+expect 0 "\"Fixes #N\" counts as a linked issue" "fix: x" $'Fixes #3\n- [x] a\n'"$self_review" "$all_green"
+expect 0 "\"resolves #N\" in lower case counts" "fix: x" $'resolves #3\n- [x] a\n'"$self_review" "$all_green"
 expect 1 "no linked issue fails" "feat: x" $'- [x] Tests' "$all_green"
 expect 1 "\"#12\" alone is not a linked issue" "feat: x" $'See #12\n- [x] Tests' "$all_green"
 expect 1 "an unticked box fails" "feat: x" $'Closes #1\n- [ ] Tests' "$all_green"
@@ -83,6 +85,30 @@ expect 1 "title fails: fix(tv) : x" 'fix(tv) : x' "$ready_body" "$all_green" "$n
 expect 1 "\"(WIP)\" at the end of the title fails on its own" "feat: x (WIP)" "$ready_body" "$all_green" "the title has \"(WIP)\" in it"
 expect 0 "(WIP) with a non-conventional title passes and says why it isn't ready" "(WIP) Add profiles" "$ready_body" "$all_green" "$not_cc"
 expect 0 "(WIP) without a space before the type is checked without the prefix" "(WIP)feat: x" "$ready_body" "$all_green" "Everything is in place"
+
+# The Self-review box and section: deleting either, or leaving the section as the template has
+# it, is not ready; "(WIP)" still passes and says what is missing.
+box=$'- [x] Self-review done (see the Self-review section).'
+template_section=$'## Self-review\n\n<!-- Before pushing, review your own diff (see CONTRIBUTING.md). "Nothing found" is a valid answer. -->\n\n- **Found:**\n- **Reproduced and fixed:**\n- **Dismissed, and why:**\n\n## Checklist\n\n'"$box"
+filled() { # filled <section text>: a ready body whose Self-review section holds the given text
+    printf 'Closes #12\n\n## Summary\n\nWhat it does.\n\n## Self-review\n\n%s\n\n## Checklist\n\n- [x] Tests\n%s\n' "$1" "$box"
+}
+expect 1 "the template's empty Self-review section fails" "docs: x" $'Closes #12\n\n'"$template_section" "$all_green" "the \"Self-review\" section is empty"
+expect 0 "(WIP) with the empty Self-review section passes and says why" "(WIP) docs: x" $'Closes #12\n\n'"$template_section" "$all_green" "the \"Self-review\" section is empty"
+expect 0 "a filled-in label counts" "docs: x" "$(filled $'- **Found:** a stale link in the docs\n- **Reproduced and fixed:**\n- **Dismissed, and why:**')" "$all_green"
+expect 0 "plain text counts" "docs: x" "$(filled 'Nothing found.')" "$all_green"
+expect 1 "only a comment is empty" "docs: x" "$(filled $'<!-- I will write it later -->')" "$all_green" "is empty"
+expect 1 "a comment over several lines is empty" "docs: x" "$(filled $'<!--\n- **Found:** not really\n-->\n- **Found:**')" "$all_green" "is empty"
+expect 0 "text after a comment on the same line counts" "docs: x" "$(filled $'<!-- note --> Nothing found.')" "$all_green"
+expect 0 "a code block counts" "docs: x" "$(filled $'```sh\ngo test ./x\n```')" "$all_green"
+expect 1 "text under another heading doesn't count" "docs: x" $'Closes #12\n\n## Self-review\n\n## Summary\n\nLots of text.\n\n'"$box" "$all_green" "is empty"
+expect 1 "a missing section fails" "docs: x" $'Closes #12\n\n## Summary\n\nText.\n\n'"$box" "$all_green" "no \"## Self-review\" section"
+expect 1 "\"Self-review\" as plain text is not the section" "docs: x" $'Closes #12\n\nSelf-review: none\n\n'"$box" "$all_green" "no \"## Self-review\" section"
+expect 1 "a missing box fails" "docs: x" "$(filled 'Nothing found.' | grep -v 'Self-review done')" "$all_green" "the \"Self-review done\" box is missing"
+expect 1 "an unticked box fails" "docs: x" "$(filled 'Nothing found.' | sed 's/- \[x\] Self-review/- [ ] Self-review/')" "$all_green" "1 checklist item(s) not ticked"
+expect 0 "a ticked box with a capital X counts" "docs: x" "$(filled 'Nothing found.' | sed 's/- \[x\] Self-review/- [X] Self-review/')" "$all_green"
+expect 0 "Windows line endings (CRLF) from the GitHub editor work" "docs: x" "$(filled $'- **Found:** nothing\n- **Dismissed, and why:**' | sed 's/$/\r/')" "$all_green"
+expect 1 "CRLF with only empty labels is still empty" "docs: x" "$(printf '%s' $'Closes #12\n\n'"$template_section" | sed 's/$/\r/')" "$all_green" "is empty"
 
 # Reading the check runs from GitHub: the newest run of each job wins (a re-run that passed
 # replaces an older failure). A fake `gh` prints what the real one's --jq filter would.
