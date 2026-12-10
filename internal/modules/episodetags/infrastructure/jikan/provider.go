@@ -53,18 +53,18 @@ func DefaultProviders() []Provider {
 // minCustomInterval is used for providers given by URL in SEANIME_EPISODE_TAGS_PROVIDERS.
 const minCustomInterval = 1500 * time.Millisecond
 
-// ParseProviders reads a comma-separated provider list (SEANIME_EPISODE_TAGS_PROVIDERS). Each
-// item is a known name ("tenrai", "jikan-edge", "jikan") or "<format>=<base URL>"
-// for another instance, where format is "jikan4" (Jikan v4 shape) or "edge"
-// (jikan-edge shape), e.g. "tenrai,jikan4=https://jikan.example.org/v4".
+// ParseProviders reads the provider list (the items of SEANIME_EPISODE_TAGS_PROVIDERS, which
+// internal/host splits at the commas). Each item is a known name ("tenrai", "jikan-edge",
+// "jikan") or "<format>=<base URL>" for another instance, where format is "jikan4" (Jikan v4
+// shape) or "edge" (jikan-edge shape), e.g. "tenrai,jikan4=https://jikan.example.org/v4".
 // Unknown items are skipped; an empty result means DefaultProviders.
-func ParseProviders(s string) (ret []Provider, skipped []string) {
+func ParseProviders(items []string) (ret []Provider, skipped []string) {
 	known := map[string]Provider{}
 	for _, p := range DefaultProviders() {
 		known[p.Name] = p
 	}
 	seen := map[string]bool{}
-	for _, item := range strings.Split(s, ",") {
+	for _, item := range items {
 		item = strings.TrimSpace(item)
 		if item == "" {
 			continue

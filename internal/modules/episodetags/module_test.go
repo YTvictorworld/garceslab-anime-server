@@ -20,7 +20,7 @@ import (
 )
 
 // The whole module through its route, as internal/host mounts it: the handler, the use cases,
-// the providers (a fake Jikan v4 server named in SEANIME_EPISODE_TAGS_PROVIDERS) and the disk.
+// the providers (a fake Jikan v4 server named in Config.Providers) and the disk.
 
 type catalogFunc func(ctx context.Context, mediaID int) (int, string, error)
 
@@ -72,10 +72,9 @@ func get(e *echo.Echo, path string) (int, string) {
 
 func TestModuleServesTagsFromTheProvidersAndTheDisk(t *testing.T) {
 	var jikanRequests, catalogCalls atomic.Int32
-	t.Setenv(DisableEnvVar, "")
-	t.Setenv(ProvidersEnvVar, "jikan4="+fakeJikan(t, &jikanRequests))
+	cfg := Config{Providers: []string{"jikan4=" + fakeJikan(t, &jikanRequests)}}
 	dataDir := t.TempDir()
-	deps := Deps{Logger: zerolog.Nop(), DataDir: dataDir, IsOffline: func() bool { return false }, Catalog: bleachOnMAL(&catalogCalls)}
+	deps := Deps{Logger: zerolog.Nop(), Config: cfg, DataDir: dataDir, IsOffline: func() bool { return false }, Catalog: bleachOnMAL(&catalogCalls)}
 
 	m := New(deps)
 	assert.Equal(t, "episodetags", m.Name())
@@ -129,12 +128,19 @@ func TestModuleServesTagsFromTheProvidersAndTheDisk(t *testing.T) {
 	assert.Equal(t, before, jikanRequests.Load())
 }
 
+func TestModuleWarnsAboutUnknownProviders(t *testing.T) {
+	var logs bytes.Buffer
+	New(Deps{Logger: zerolog.New(&logs), Config: Config{Providers: []string{"tenrai", "nope"}}, DataDir: t.TempDir(),
+		IsOffline: func() bool { return false }, Catalog: bleachOnMAL(new(atomic.Int32))})
+	assert.Contains(t, logs.String(), `"skipped":["nope"]`)
+	assert.Contains(t, logs.String(), `"message":"episodetags: Unknown entries in SEANIME_EPISODE_TAGS_PROVIDERS"`)
+}
+
 func TestModuleDisabled(t *testing.T) {
 	var jikanRequests, catalogCalls atomic.Int32
-	t.Setenv(DisableEnvVar, "true")
-	t.Setenv(ProvidersEnvVar, "jikan4="+fakeJikan(t, &jikanRequests))
+	cfg := Config{Disabled: true, Providers: []string{"jikan4=" + fakeJikan(t, &jikanRequests)}}
 	var logs bytes.Buffer
-	e := mount(t, New(Deps{Logger: zerolog.New(&logs), DataDir: t.TempDir(), IsOffline: func() bool { return false }, Catalog: bleachOnMAL(&catalogCalls)}))
+	e := mount(t, New(Deps{Logger: zerolog.New(&logs), Config: cfg, DataDir: t.TempDir(), IsOffline: func() bool { return false }, Catalog: bleachOnMAL(&catalogCalls)}))
 	assert.Contains(t, logs.String(), `"module":"episodetags"`)
 	assert.Contains(t, logs.String(), `"message":"episodetags: Disabled, episode cards show no canon/filler tags"`)
 

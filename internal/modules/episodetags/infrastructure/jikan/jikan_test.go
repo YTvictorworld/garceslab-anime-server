@@ -306,7 +306,7 @@ func TestParseRetryAfter(t *testing.T) {
 }
 
 func TestParseProviders(t *testing.T) {
-	ps, skipped := ParseProviders(" jikan , tenrai,nope, jikan4=https://mirror.example/v4/ ,edge=ftp://x, tenrai")
+	ps, skipped := ParseProviders([]string{" jikan ", " tenrai", "nope", " jikan4=https://mirror.example/v4/ ", "edge=ftp://x", " tenrai", ""})
 	require.Len(t, ps, 3)
 	assert.Equal(t, "jikan", ps[0].Name)
 	assert.Equal(t, "tenrai", ps[1].Name)
@@ -314,7 +314,7 @@ func TestParseProviders(t *testing.T) {
 	assert.Equal(t, FormatJikanV4, ps[2].Format)
 	assert.Equal(t, []string{"nope", "edge=ftp://x"}, skipped)
 
-	ps, _ = ParseProviders("")
+	ps, _ = ParseProviders(nil)
 	assert.Empty(t, ps)
 }
 
@@ -325,7 +325,7 @@ func TestNewPoolDefaults(t *testing.T) {
 	}
 	assert.Equal(t, []string{"tenrai", "jikan-edge", "jikan"}, names, "no providers: the defaults, in order")
 
-	custom, _ := ParseProviders("jikan,tenrai")
+	custom, _ := ParseProviders([]string{"jikan", "tenrai"})
 	names = nil
 	for _, s := range NewPool(custom, nil).status() {
 		names = append(names, s.Name)

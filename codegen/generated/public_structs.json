@@ -73483,6 +73483,37 @@
   {
     "filepath": "../internal/modules/episodetags/module.go",
     "filename": "module.go",
+    "name": "Config",
+    "formattedName": "EpisodeTags_Config",
+    "package": "modules/episodetags",
+    "fields": [
+      {
+        "name": "Disabled",
+        "jsonName": "Disabled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Providers",
+        "jsonName": "Providers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config is the module's configuration, filled by internal/host from DisableEnvVar and",
+      " ProvidersEnvVar."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/episodetags/module.go",
+    "filename": "module.go",
     "name": "Deps",
     "formattedName": "EpisodeTags_Deps",
     "package": "modules/episodetags",
@@ -73495,6 +73526,17 @@
         "usedTypescriptType": "Logger",
         "usedStructName": "zerolog.Logger",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Config",
+        "jsonName": "Config",
+        "goType": "Config",
+        "typescriptType": "EpisodeTags_Config",
+        "usedTypescriptType": "EpisodeTags_Config",
+        "usedStructName": "modules/episodetags.Config",
+        "required": true,
         "public": true,
         "comments": []
       },

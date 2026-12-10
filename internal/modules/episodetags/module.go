@@ -9,7 +9,6 @@ package episodetags
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"seanime/internal/modules/episodetags/application"
 	"seanime/internal/modules/episodetags/contracts"
@@ -17,12 +16,13 @@ import (
 	"seanime/internal/modules/episodetags/infrastructure/jikan"
 	"seanime/internal/modules/episodetags/webapi"
 	"seanime/internal/shared/logging"
-	"strconv"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
 )
 
+// The environment variables internal/host reads into Config (the module never reads the
+// environment itself).
 const (
 	// DisableEnvVar turns the feature off (every response is "unavailable").
 	DisableEnvVar = "SEANIME_EPISODE_TAGS_DISABLED"
@@ -30,10 +30,22 @@ const (
 	ProvidersEnvVar = "SEANIME_EPISODE_TAGS_PROVIDERS"
 )
 
+// Config is the module's configuration, filled by internal/host from DisableEnvVar and
+// ProvidersEnvVar.
+type Config struct {
+	// Disabled turns the feature off: every answer is "unavailable".
+	Disabled bool
+	// Providers are the items of the provider list, in order of preference (empty: the
+	// defaults). See jikan.ParseProviders.
+	Providers []string
+}
+
 // Deps is what the module needs from internal/host.
 type Deps struct {
 	// Logger is the server's logger; the module adds "module":"episodetags" to its lines.
 	Logger zerolog.Logger
+	// Config is the module's configuration.
+	Config Config
 	// DataDir is the server's data folder. The cache is global (not per profile): one JSON
 	// file per MAL anime in <DataDir>/episode-tags.
 	DataDir string
@@ -51,15 +63,14 @@ type Module struct {
 	api     *webapi.Handler
 }
 
-// New builds the module. SEANIME_EPISODE_TAGS_DISABLED=true turns it off;
-// SEANIME_EPISODE_TAGS_PROVIDERS picks the providers and their order. Nothing runs until Start.
+// New builds the module from its Deps. Nothing runs until Start.
 func New(deps Deps) *Module {
 	logger := logging.ForModule(deps.Logger, "episodetags")
 	m := &Module{}
-	if disabled() {
+	if deps.Config.Disabled {
 		logger.Info().Msg("episodetags: Disabled, episode cards show no canon/filler tags")
 	} else {
-		providers, skipped := jikan.ParseProviders(os.Getenv(ProvidersEnvVar))
+		providers, skipped := jikan.ParseProviders(deps.Config.Providers)
 		if len(skipped) > 0 {
 			logger.Warn().Strs("skipped", skipped).Msgf("episodetags: Unknown entries in %s", ProvidersEnvVar)
 		}
@@ -73,12 +84,6 @@ func New(deps Deps) *Module {
 	m.service = application.NewService(deps.Catalog, m.manager)
 	m.api = webapi.NewHandler(m.service)
 	return m
-}
-
-// disabled reports whether the feature was turned off with DisableEnvVar.
-func disabled() bool {
-	v, _ := strconv.ParseBool(os.Getenv(DisableEnvVar))
-	return v
 }
 
 // Name is the module's name in logs.

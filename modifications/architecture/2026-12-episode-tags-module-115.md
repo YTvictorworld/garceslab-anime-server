@@ -1,7 +1,7 @@
 # Episode tags move into the first module (#115)
 
 Date: 2026-12
-Files: `internal/modules/episodetags/`, `internal/episodetags/` (removed), `internal/core/episode_tags.go` (removed), `internal/core/app.go`, `internal/handlers/anime_episode_tags.go` (removed), `internal/handlers/routes.go`, `internal/host/module.go`, `internal/host/modules.go`, `internal/host/legacy.go`, `internal/host/doc.go`, `codegen/internal/generate_handlers.go`, `codegen/generated/`, `seanime-web/src/api/generated/types.ts`, `seanime-web/src/api/generated/endpoint.types.ts`, `docs/architecture/overview.md`, `docs/development/codegen.md`, `docs/features/episode-tags.md`, `AGENTS.md`
+Files: `internal/modules/episodetags/`, `internal/episodetags/` (removed), `internal/core/episode_tags.go` (removed), `internal/core/app.go`, `internal/handlers/anime_episode_tags.go` (removed), `internal/handlers/routes.go`, `internal/host/module.go`, `internal/host/modules.go`, `internal/host/module_config.go`, `internal/host/legacy.go`, `internal/host/doc.go`, `codegen/internal/generate_handlers.go`, `codegen/generated/`, `seanime-web/src/api/generated/types.ts`, `seanime-web/src/api/generated/endpoint.types.ts`, `docs/architecture/overview.md`, `docs/development/codegen.md`, `docs/features/episode-tags.md`, `AGENTS.md`
 
 ## 2026-12 (refactor step S-08, #115)
 
@@ -15,8 +15,10 @@ bytes, at the same path, behind the same server password, and is still public fo
   turns an AniList id into a MyAnimeList id; `ports.go`), `infrastructure/jikan` (the
   Jikan-compatible providers), `infrastructure/filecache` (the files in
   `<data dir>/episode-tags`, same format) and `webapi/` (the handler). `module.go` replaces
-  `internal/core/episode_tags.go`: it reads `SEANIME_EPISODE_TAGS_DISABLED` and
-  `SEANIME_EPISODE_TAGS_PROVIDERS` as before. See `docs/architecture/overview.md` ("The first
+  `internal/core/episode_tags.go` and takes a typed `Config`; `internal/host/module_config.go`
+  reads `SEANIME_EPISODE_TAGS_DISABLED` and `SEANIME_EPISODE_TAGS_PROVIDERS` into it, with the
+  same meaning as before. The module's `README.md` says why each folder exists. See
+  `docs/architecture/overview.md` ("The first
   module: episode tags").
 - **`core.App`** loses its `EpisodeTags` field; the module starts with the other modules,
   after the routes and before the HTTP server, and stops with them (when the self-updater takes

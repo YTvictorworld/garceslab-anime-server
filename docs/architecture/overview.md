@@ -121,8 +121,9 @@ Its endpoint, `GET /api/v1/anime/episode-tags/{id}`, answers exactly as before.
 
 ```
 internal/modules/episodetags/
-├── module.go         New(Deps): reads its two SEANIME_EPISODE_TAGS_* variables, builds the
-│                     adapters, the use cases and the handler; Name, Routes, Start, Stop, Service
+├── README.md         one line per folder: why it exists
+├── module.go         New(Deps): builds the adapters, the use cases and the handler from Deps
+│                     (Config included); Name, Routes, Start, Stop, Service
 ├── contracts/        Service (ForMedia) and the answer: Response, Status
 ├── domain/           Kind and KindOf (canon, filler, recap, mixed), Entry (one anime's data),
 │                     Airing (which AniList statuses count as airing)
@@ -136,7 +137,12 @@ internal/modules/episodetags/
 
 - **What it gets from `internal/host`** (`episodetags.Deps`): the logger (it adds
   `"module":"episodetags"` with `logging.ForModule`), the data folder, "is the server offline",
-  and `Catalog`. It reads no app settings: its configuration is its two environment variables.
+  `Catalog`, and its `Config` (`Disabled`, `Providers`). **The module never reads the
+  environment:** `internal/host/module_config.go` reads `SEANIME_EPISODE_TAGS_DISABLED` and
+  `SEANIME_EPISODE_TAGS_PROVIDERS` into that typed `Config` (tested there). It reads no app
+  settings.
+- **Every folder has a reason**, written in the module's `README.md`; there are no files just
+  to fill the template (one-function files go in the file they belong to).
 - **Talking by contract:** the module needs an anime's MyAnimeList id, which is the catalog's
   data. It declares the port `application.Catalog`; `host.Catalog` has the same method, and
   `legacy.go` answers it from the AniList platform. When the catalog module exists, `host`
