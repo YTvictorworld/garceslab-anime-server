@@ -89,6 +89,11 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 		if !strings.HasSuffix(info.Name(), ".go") || strings.HasPrefix(info.Name(), "_") {
 			return nil
 		}
+		// Only route handlers count: test files are skipped, and below a function is an
+		// endpoint only with an @route comment, so helpers and tests can have doc comments.
+		if strings.HasSuffix(info.Name(), "_test.go") {
+			return nil
+		}
 
 		// Parse the file
 		file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
@@ -297,6 +302,10 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 						}
 					}
 				}
+			}
+
+			if len(methods) == 0 {
+				continue
 			}
 
 			// Add the route handler

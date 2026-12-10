@@ -15,8 +15,7 @@ import (
 func TestSharedHTTPXAnswersLikeTheHandlers(t *testing.T) {
 	// Garceslab Anime refactor S-06: handlers that move to a module answer through
 	// internal/shared/httpx. Until the helpers here are gone, both must write the same status
-	// and the same bytes, with the server's JSON serializer. (Comments inside the tests of this
-	// folder: codegen reads every function with a doc comment here as an API endpoint.)
+	// and the same bytes, with the server's JSON serializer.
 	type item struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`

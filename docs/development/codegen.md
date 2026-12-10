@@ -19,7 +19,11 @@ What it reads:
 
 - route handlers (functions with `@route`, `@returns`, `@param` comments, and a local `body`
   struct for the request body) from `internal/handlers/` **and** from every
-  `internal/modules/<module>/webapi/` (when there are none, only `internal/handlers/`);
+  `internal/modules/<module>/webapi/` (when there are none, only `internal/handlers/`). Only a
+  function with an `@route` comment is an endpoint, and `_test.go` files are skipped, so
+  helpers and tests there can have doc comments like any Go code. (Until #117, Seanime's rule
+  read every function with a doc comment as a handler, tests included: they ended up in
+  `handlers.json` and as empty sections in `endpoint.types.ts`.)
 - every exported type under `internal/`;
 - `internal/plugin/ui/events.go` and `internal/extension_repo/goja_plugin_types/` for the
   plugin types.
