@@ -973,7 +973,7 @@ export type RemoveFileCacheBucket_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/library_explorer.go
+ * - Filepath: internal/parked/libraryexplorer/webapi/library_explorer.go
  * - Filename: library_explorer.go
  * - Endpoint: /api/v1/library/explorer/directory-children
  * @description

@@ -254,7 +254,7 @@ a few are grouped).
 | 1 | Discord Rich Presence | `discordrpc` | **Parked** (#123): `internal/parked/discord`. Modules that need it will get an empty `Presence` port. |
 | 2 | Error reports | `report` | **Parked** (#124): `internal/parked/report`. The log viewer's anonymizer stays, in `internal/util/anonymize`. |
 | 3 | Updater (already switched off) | `updater` | Parked. |
-| 4 | Library explorer | `library_explorer` | Parked. |
+| 4 | Library explorer | `library_explorer` | **Parked** (#125): `internal/parked/libraryexplorer`. Renaming local files in bulk ("super update", `internal/library_explorer/superupdate.go`) stays and goes with row 10. |
 | 5 | Extension playground | `extension_playground` | Parked. |
 | 6 | Online streaming | `onlinestream` | Parked. |
 | 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | Parked; its database code that stays moves in the same pull request. |

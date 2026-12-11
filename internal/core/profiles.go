@@ -359,9 +359,6 @@ func (a *App) refreshAnimeCollectionProfiles(ctx context.Context) (*anilist.Anim
 		if a.AutoDownloader != nil {
 			a.AutoDownloader.SetAnimeCollection(union)
 		}
-		if a.LibraryExplorer != nil {
-			a.LibraryExplorer.SetAnimeCollection(union)
-		}
 		if a.AutoScanner != nil {
 			a.AutoScanner.SetAnimeCollection(union)
 		}

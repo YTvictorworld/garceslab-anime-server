@@ -289,14 +289,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 
 	v1Library.POST("/unknown-media", h.HandleAddUnknownMedia)
 
-	//
-	// Library Explorer
-	//
-	v1LibraryExplorer := v1Library.Group("/explorer")
-
-	v1LibraryExplorer.GET("/file-tree", h.HandleGetLibraryExplorerFileTree)
-	v1LibraryExplorer.POST("/file-tree/refresh", h.HandleRefreshLibraryExplorerFileTree)
-	v1LibraryExplorer.POST("/directory-children", h.HandleLoadLibraryExplorerDirectoryChildren)
+	// The library explorer is parked: internal/parked/libraryexplorer mounts its routes (501).
 
 	//
 	// Anime
