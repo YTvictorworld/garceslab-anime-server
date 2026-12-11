@@ -1,14 +1,26 @@
-package handlers
+// Package webapi holds the episode tags module's HTTP handlers. module.go mounts them under
+// /api/v1 (Routes), with the same middleware as the legacy routes.
+package webapi
 
-// Garceslab Anime: canon/filler/recap episode tags (internal/episodetags).
+// Garceslab Anime: canon/filler/recap episode tags (internal/modules/episodetags).
 
 import (
-	"seanime/internal/api/anilist"
-	"seanime/internal/episodetags"
+	"seanime/internal/modules/episodetags/contracts"
+	"seanime/internal/shared/httpx"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
 )
+
+// Handler serves the module's endpoints.
+type Handler struct {
+	service contracts.Service
+}
+
+// NewHandler returns the handlers of the module.
+func NewHandler(service contracts.Service) *Handler {
+	return &Handler{service: service}
+}
 
 // HandleGetAnimeEpisodeTags
 //
@@ -21,24 +33,11 @@ import (
 //	@desc Tags are cached in the data directory: refreshed daily while the anime airs, every 30 days once finished.
 //	@param id - int - true - "AniList anime media ID"
 //	@route /api/v1/anime/episode-tags/{id} [GET]
-//	@returns episodetags.Response
+//	@returns contracts.Response
 func (h *Handler) HandleGetAnimeEpisodeTags(c echo.Context) error {
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	if h.App == nil || h.App.EpisodeTags == nil {
-		return h.RespondWithData(c, episodetags.Unavailable())
-	}
-
-	// GetAnime is cached by the platform. Any failure means "no tags", never an error.
-	media, err := h.App.AnilistPlatformRef.Get().GetAnime(c.Request().Context(), mId)
-	if err != nil || media == nil || media.IDMal == nil || *media.IDMal <= 0 {
-		return h.RespondWithData(c, episodetags.Unavailable())
-	}
-	// Unknown status counts as airing (the shorter refresh interval).
-	airing := media.Status == nil ||
-		*media.Status == anilist.MediaStatusReleasing ||
-		*media.Status == anilist.MediaStatusNotYetReleased
-	return h.RespondWithData(c, h.App.EpisodeTags.Get(*media.IDMal, airing))
+	return httpx.Data(c, h.service.ForMedia(c.Request().Context(), mId))
 }

@@ -305,7 +305,7 @@ export type UpdateAnimeEntryRepeat_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime_episode_tags.go
+ * - Filepath: internal/modules/episodetags/webapi/anime_episode_tags.go
  * - Filename: anime_episode_tags.go
  * - Endpoint: /api/v1/anime/episode-tags/{id}
  * @description

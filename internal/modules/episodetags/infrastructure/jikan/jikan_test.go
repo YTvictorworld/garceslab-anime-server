@@ -1,4 +1,4 @@
-package episodetags
+package jikan
 
 import (
 	"context"
@@ -6,8 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
+	"seanime/internal/modules/episodetags/domain"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -139,7 +138,7 @@ func newFake(t *testing.T, format Format, clock *fakeClock, anime map[int]fakeAn
 	return fp, Provider{Name: "fake-" + string(format) + "-" + srv.URL[len(srv.URL)-5:], BaseURL: srv.URL, Format: format, MinInterval: time.Second}
 }
 
-func testPool(clock *fakeClock, providers ...Provider) *pool {
+func testPool(clock *fakeClock, providers ...Provider) *Pool {
 	p := newPool(providers, &http.Client{Timeout: 5 * time.Second}, nil)
 	p.now = clock.Now
 	p.sleep = clock.Sleep
@@ -153,17 +152,17 @@ func TestFetchAllBothShapes(t *testing.T) {
 			fp, prov := newFake(t, format, clock, map[int]fakeAnime{269: bleach()})
 			p := testPool(clock, prov)
 
-			e, err := p.fetchAll(context.Background(), 269)
+			e, err := p.FetchAll(context.Background(), 269)
 			require.NoError(t, err)
 			assert.Equal(t, int32(4), fp.requests.Load(), "366 episodes = 4 pages")
 			assert.Len(t, e.Episodes, 366)
-			assert.Equal(t, KindCanon, e.Episodes[1])
-			assert.Equal(t, KindFiller, e.Episodes[33])
-			assert.Equal(t, KindFiller, e.Episodes[50])
-			assert.Equal(t, KindFiller, e.Episodes[64])
-			assert.Equal(t, KindFiller, e.Episodes[109])
-			assert.Equal(t, KindRecap, e.Episodes[110])
-			assert.Equal(t, KindCanon, e.Episodes[366])
+			assert.Equal(t, domain.KindCanon, e.Episodes[1])
+			assert.Equal(t, domain.KindFiller, e.Episodes[33])
+			assert.Equal(t, domain.KindFiller, e.Episodes[50])
+			assert.Equal(t, domain.KindFiller, e.Episodes[64])
+			assert.Equal(t, domain.KindFiller, e.Episodes[109])
+			assert.Equal(t, domain.KindRecap, e.Episodes[110])
+			assert.Equal(t, domain.KindCanon, e.Episodes[366])
 			assert.Equal(t, prov.Name, e.Source)
 		})
 	}
@@ -175,7 +174,7 @@ func TestPacingAtLeastOneSecondPerProvider(t *testing.T) {
 	prov.MinInterval = 10 * time.Millisecond // raised to the 1 s floor
 	p := testPool(clock, prov)
 
-	_, err := p.fetchAll(context.Background(), 269)
+	_, err := p.FetchAll(context.Background(), 269)
 	require.NoError(t, err)
 	require.Len(t, fp.times, 4)
 	for i := 1; i < len(fp.times); i++ {
@@ -195,7 +194,7 @@ func TestRateLimitFailsOverAndHonoursRetryAfter(t *testing.T) {
 	edge, provB := newFake(t, FormatJikanEdge, clock, map[int]fakeAnime{269: bleach(), 1: allCanon(12)})
 	p := testPool(clock, provA, provB)
 
-	e, err := p.fetchAll(context.Background(), 269)
+	e, err := p.FetchAll(context.Background(), 269)
 	require.NoError(t, err)
 	assert.Equal(t, provB.Name, e.Source)
 	assert.Len(t, e.Episodes, 366)
@@ -207,7 +206,7 @@ func TestRateLimitFailsOverAndHonoursRetryAfter(t *testing.T) {
 	assert.False(t, st[0].CooldownUntil.Before(clock.Now().Add(590*time.Second)), "cooldown covers Retry-After")
 
 	// Still resting: the next anime goes straight to B.
-	_, err = p.fetchAll(context.Background(), 1)
+	_, err = p.FetchAll(context.Background(), 1)
 	require.NoError(t, err)
 	assert.Equal(t, int32(1), limited.requests.Load())
 
@@ -215,7 +214,7 @@ func TestRateLimitFailsOverAndHonoursRetryAfter(t *testing.T) {
 	clock.Advance(11 * time.Minute)
 	limited.respond = nil
 	limited.anime[1] = allCanon(12)
-	e, err = p.fetchAll(context.Background(), 1)
+	e, err = p.FetchAll(context.Background(), 1)
 	require.NoError(t, err)
 	assert.Equal(t, provA.Name, e.Source)
 	assert.Equal(t, 0, p.status()[0].Failures)
@@ -252,7 +251,7 @@ func TestServerErrorAndUnreachableFailOver(t *testing.T) {
 	_, provC := newFake(t, FormatJikanEdge, clock, map[int]fakeAnime{5: allCanon(24)})
 	p := testPool(clock, provA, provB, provC)
 
-	e, err := p.fetchAll(context.Background(), 5)
+	e, err := p.FetchAll(context.Background(), 5)
 	require.NoError(t, err)
 	assert.Equal(t, provC.Name, e.Source)
 	st := p.status()
@@ -281,7 +280,7 @@ func TestAllProvidersDown(t *testing.T) {
 	a.respond, b.respond = fail, fail
 	p := testPool(clock, provA, provB)
 
-	_, err := p.fetchAll(context.Background(), 269)
+	_, err := p.FetchAll(context.Background(), 269)
 	require.ErrorIs(t, err, errAllProvidersDown)
 	// Each provider is tried a bounded number of times per page.
 	assert.LessOrEqual(t, a.requests.Load()+b.requests.Load(), int32(4))
@@ -291,10 +290,11 @@ func TestNotFound(t *testing.T) {
 	clock := newFakeClock()
 	_, prov := newFake(t, FormatJikanV4, clock, map[int]fakeAnime{})
 	p := testPool(clock, prov)
-	e, err := p.fetchAll(context.Background(), 999999)
+	e, err := p.FetchAll(context.Background(), 999999)
 	require.NoError(t, err)
 	assert.True(t, e.NotFound)
-	assert.Equal(t, StatusUnavailable, e.response().Status)
+	assert.Equal(t, prov.Name, e.Source)
+	assert.Empty(t, e.Episodes)
 }
 
 func TestParseRetryAfter(t *testing.T) {
@@ -306,7 +306,7 @@ func TestParseRetryAfter(t *testing.T) {
 }
 
 func TestParseProviders(t *testing.T) {
-	ps, skipped := ParseProviders(" jikan , tenrai,nope, jikan4=https://mirror.example/v4/ ,edge=ftp://x, tenrai")
+	ps, skipped := ParseProviders([]string{" jikan ", " tenrai", "nope", " jikan4=https://mirror.example/v4/ ", "edge=ftp://x", " tenrai", ""})
 	require.Len(t, ps, 3)
 	assert.Equal(t, "jikan", ps[0].Name)
 	assert.Equal(t, "tenrai", ps[1].Name)
@@ -314,141 +314,21 @@ func TestParseProviders(t *testing.T) {
 	assert.Equal(t, FormatJikanV4, ps[2].Format)
 	assert.Equal(t, []string{"nope", "edge=ftp://x"}, skipped)
 
-	ps, _ = ParseProviders("")
+	ps, _ = ParseProviders(nil)
 	assert.Empty(t, ps)
 }
 
-func waitFor(t *testing.T, cond func() bool) {
-	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
-	for time.Now().Before(deadline) {
-		if cond() {
-			return
-		}
-		time.Sleep(5 * time.Millisecond)
+func TestNewPoolDefaults(t *testing.T) {
+	var names []string
+	for _, s := range NewPool(nil, nil).status() {
+		names = append(names, s.Name)
 	}
-	t.Fatal("condition not met in time")
-}
+	assert.Equal(t, []string{"tenrai", "jikan-edge", "jikan"}, names, "no providers: the defaults, in order")
 
-func testManager(t *testing.T, dir string, clock *fakeClock, providers ...Provider) *Manager {
-	m := NewManager(Options{Dir: dir, Providers: providers, HTTPClient: &http.Client{Timeout: 5 * time.Second}})
-	m.now = clock.Now
-	m.pool.now = clock.Now
-	m.pool.sleep = clock.Sleep
-	m.Start()
-	t.Cleanup(m.Stop)
-	return m
-}
-
-func TestManagerPendingThenReadyAndDiskCache(t *testing.T) {
-	clock := newFakeClock()
-	dir := t.TempDir()
-	fp, prov := newFake(t, FormatJikanV4, clock, map[int]fakeAnime{269: bleach(), 2: allCanon(12)})
-	m := testManager(t, dir, clock, prov)
-
-	r := m.Get(269, false)
-	assert.Equal(t, StatusPending, r.Status)
-	assert.Equal(t, 269, r.MalID)
-	assert.NotNil(t, r.Episodes)
-	waitFor(t, func() bool { return m.Get(269, false).Status == StatusReady })
-
-	r = m.Get(269, false)
-	assert.True(t, r.HasNonCanon)
-	assert.Equal(t, KindFiller, r.Episodes["33"])
-	assert.Equal(t, KindCanon, r.Episodes["1"])
-	assert.Equal(t, prov.Name, r.Source)
-	_, err := os.Stat(filepath.Join(dir, "269.json"))
-	require.NoError(t, err)
-
-	// All canon: ready, but nothing for the clients to show.
-	m.Get(2, false)
-	waitFor(t, func() bool { return m.Get(2, false).Status == StatusReady })
-	assert.False(t, m.Get(2, false).HasNonCanon)
-
-	// A new manager reads the disk cache without asking the provider.
-	before := fp.requests.Load()
-	m2 := testManager(t, dir, clock, prov)
-	r = m2.Get(269, false)
-	assert.Equal(t, StatusReady, r.Status)
-	assert.Equal(t, KindFiller, r.Episodes["64"])
-	assert.Equal(t, before, fp.requests.Load())
-}
-
-func TestManagerRefreshIntervals(t *testing.T) {
-	clock := newFakeClock()
-	fp, prov := newFake(t, FormatJikanV4, clock, map[int]fakeAnime{2: allCanon(12)})
-	m := testManager(t, t.TempDir(), clock, prov)
-
-	m.Get(2, true)
-	waitFor(t, func() bool { return m.Get(2, true).Status == StatusReady })
-	assert.Equal(t, int32(1), fp.requests.Load())
-
-	// Airing: fresh for a day, then served stale while it refreshes.
-	clock.Advance(23 * time.Hour)
-	assert.Equal(t, StatusReady, m.Get(2, true).Status)
-	time.Sleep(20 * time.Millisecond)
-	assert.Equal(t, int32(1), fp.requests.Load())
-
-	clock.Advance(2 * time.Hour)
-	fp.anime[2] = fakeAnime{episodes: 13, recaps: map[int]bool{13: true}}
-	assert.Equal(t, StatusReady, m.Get(2, true).Status, "stale data is served while refreshing")
-	waitFor(t, func() bool { return m.Get(2, true).HasNonCanon })
-	assert.Equal(t, int32(2), fp.requests.Load())
-
-	// Finished: the same entry is fresh for 30 days.
-	clock.Advance(10 * 24 * time.Hour)
-	m.Get(2, false)
-	time.Sleep(20 * time.Millisecond)
-	assert.Equal(t, int32(2), fp.requests.Load())
-	clock.Advance(21 * 24 * time.Hour)
-	m.Get(2, false)
-	waitFor(t, func() bool { return fp.requests.Load() == 3 })
-}
-
-func TestManagerFailureIsUnavailableThenRetried(t *testing.T) {
-	clock := newFakeClock()
-	fp, prov := newFake(t, FormatJikanV4, clock, map[int]fakeAnime{7: allCanon(3)})
-	down := true
-	var mu sync.Mutex
-	fp.respond = func(w http.ResponseWriter, r *http.Request) bool {
-		mu.Lock()
-		defer mu.Unlock()
-		if down {
-			w.WriteHeader(http.StatusInternalServerError)
-		}
-		return down
+	custom, _ := ParseProviders([]string{"jikan", "tenrai"})
+	names = nil
+	for _, s := range NewPool(custom, nil).status() {
+		names = append(names, s.Name)
 	}
-	m := testManager(t, t.TempDir(), clock, prov)
-
-	assert.Equal(t, StatusPending, m.Get(7, false).Status)
-	waitFor(t, func() bool { return m.Get(7, false).Status == StatusUnavailable })
-	n := fp.requests.Load()
-	assert.Equal(t, StatusUnavailable, m.Get(7, false).Status, "no new fetch right after a failure")
-	time.Sleep(20 * time.Millisecond)
-	assert.Equal(t, n, fp.requests.Load())
-
-	mu.Lock()
-	down = false
-	mu.Unlock()
-	clock.Advance(DefaultRetryAfterFailure + pastAnyCooldown)
-	assert.Equal(t, StatusPending, m.Get(7, false).Status)
-	waitFor(t, func() bool { return m.Get(7, false).Status == StatusReady })
-}
-
-// pastAnyCooldown moves the clock past any provider cooldown.
-const pastAnyCooldown = defaultMaxCooldown
-
-func TestManagerOfflineAndNil(t *testing.T) {
-	var nilManager *Manager
-	assert.Equal(t, StatusUnavailable, nilManager.Get(1, false).Status)
-
-	clock := newFakeClock()
-	fp, prov := newFake(t, FormatJikanV4, clock, map[int]fakeAnime{1: allCanon(1)})
-	m := NewManager(Options{Dir: t.TempDir(), Providers: []Provider{prov}, IsOffline: func() bool { return true }})
-	m.Start()
-	defer m.Stop()
-	assert.Equal(t, StatusUnavailable, m.Get(1, false).Status)
-	assert.Equal(t, StatusUnavailable, m.Get(0, false).Status)
-	time.Sleep(20 * time.Millisecond)
-	assert.Equal(t, int32(0), fp.requests.Load())
+	assert.Equal(t, []string{"jikan", "tenrai"}, names)
 }

@@ -13,6 +13,6 @@
 // When the self-updater starts, the modules stop in reverse start order, then the event bus
 // closes, then core.App's cleanups run.
 //
-// The modules list (modules.go) is empty until the first module moves (refactor step S-08).
-// legacy.go is the bridge from core.App to the modules' dependencies while core.App exists.
+// The modules list is in modules.go (episode tags since refactor step S-08). legacy.go is the
+// bridge from core.App to the modules' dependencies while core.App exists.
 package host

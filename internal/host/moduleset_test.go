@@ -6,7 +6,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"seanime/internal/platforms/platform"
 	"seanime/internal/shared/eventbus"
+	"seanime/internal/util"
 	"strings"
 	"testing"
 
@@ -166,20 +168,27 @@ func TestInvalidModuleLists(t *testing.T) {
 	}
 }
 
-// Until the first module moves (S-08), the server runs no modules: startup is exactly the
-// legacy one.
-func TestNoActiveModulesYet(t *testing.T) {
-	if mods := activeModules(Deps{}); len(mods) != 0 {
-		t.Fatalf("activeModules() = %d modules, want none before S-08", len(mods))
+// The real module list (episodetags since S-08) builds, starts and stops; an empty list too.
+func TestActiveModulesStartAndStop(t *testing.T) {
+	mods := activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
+		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}})
+	var names []string
+	for _, m := range mods {
+		names = append(names, m.Name())
 	}
-	set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), nil)
-	if err != nil {
-		t.Fatal(err)
+	if len(names) != 1 || names[0] != "episodetags" {
+		t.Fatalf("active modules = %v, want [episodetags]", names)
 	}
-	if err := set.start(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if err := set.stop(); err != nil {
-		t.Fatal(err)
+	for _, list := range [][]Module{mods, nil} {
+		set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), list)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := set.start(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if err := set.stop(); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

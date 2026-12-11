@@ -93,10 +93,13 @@ databases, the legacy services), the log file, the Echo app, the legacy routes
 middleware, **the modules' `Start`** (in list order), the HTTP server and the cron jobs.
 
 - A module is a `host.Module` (`Name`, `Routes`, `Start`, `Stop`; `internal/host/module.go`),
-  built from `host.Deps` (the logger and the event bus for now) and listed in
-  `internal/host/modules.go`. The list is empty until the first module moves (S-08), so today
-  the server starts exactly as Seanime's code did.
-- `internal/host/legacy.go` builds the modules' dependencies from `core.App` while it exists.
+  built from `host.Deps` and listed in `internal/host/modules.go`, which hands each module only
+  the fields it uses, in the module's own `Deps`. Since S-08 the list has one module,
+  [episode tags](#the-first-module-episode-tags).
+- `internal/host/legacy.go` builds the modules' dependencies from `core.App` while it exists:
+  the logger, the event bus, the data folder, "is the server offline", and `Catalog` (an
+  anime's MyAnimeList id and status, read from the AniList platform until the catalog module
+  exists).
 - If a module can't start, the ones already started stop and the server exits, as it does when a
   database can't open.
 - **Shutdown** is unchanged: on SIGINT or SIGTERM (`docker stop`), the logger's signal handler
@@ -110,6 +113,47 @@ middleware, **the modules' `Start`** (in list order), the HTTP server and the cr
 - `internal/host/settings_characterization_test.go` locks what startup and saving the settings do
   today (what is cached, which modules are built again, what the API and the websocket show),
   before S-07 changes how the settings are kept ([Go tests](../development/testing.md#characterization-tests-of-startup-and-the-settings-110)).
+
+## The first module: episode tags
+
+`internal/modules/episodetags` (S-08) is the first module and the example the next ones copy.
+Its endpoint, `GET /api/v1/anime/episode-tags/{id}`, answers exactly as before.
+
+```
+internal/modules/episodetags/
+├── README.md         one line per folder: why it exists
+├── module.go         New(Deps): builds the adapters, the use cases and the handler from Deps
+│                     (Config included); Name, Routes, Start, Stop, Service
+├── contracts/        Service (ForMedia) and the answer: Response, Status
+├── domain/           Kind and KindOf (canon, filler, recap, mixed), Entry (one anime's data),
+│                     Airing (which AniList statuses count as airing)
+├── application/      ports.go (Fetcher, Cache, Catalog); Manager (cache first, background
+│                     fetches, refresh intervals); Service (AniList id → MAL id → tags)
+├── infrastructure/
+│   ├── jikan/        the Jikan-compatible APIs: pacing, failover, cooldowns (Fetcher)
+│   └── filecache/    one JSON file per anime in <data dir>/episode-tags (Cache)
+└── webapi/           the handler, thin: read the id, ask the Service, answer with httpx
+```
+
+- **What it gets from `internal/host`** (`episodetags.Deps`): the logger (it adds
+  `"module":"episodetags"` with `logging.ForModule`), the data folder, "is the server offline",
+  `Catalog`, and its `Config` (`Disabled`, `Providers`). **The module never reads the
+  environment:** `internal/host/module_config.go` reads `SEANIME_EPISODE_TAGS_DISABLED` and
+  `SEANIME_EPISODE_TAGS_PROVIDERS` into that typed `Config` (tested there). It reads no app
+  settings.
+- **Every folder has a reason**, written in the module's `README.md`; there are no files just
+  to fill the template (one-function files go in the file they belong to).
+- **Talking by contract:** the module needs an anime's MyAnimeList id, which is the catalog's
+  data. It declares the port `application.Catalog`; `host.Catalog` has the same method, and
+  `legacy.go` answers it from the AniList platform. When the catalog module exists, `host`
+  passes its contracts instead and nothing in episode tags changes.
+- **Tests per layer:** `domain` (rules), `application` (with fakes of the ports),
+  `infrastructure/jikan` (a fake provider over HTTP), `infrastructure/filecache` (a temporary
+  folder), `webapi` (the exact bytes of each answer) and `module_test.go` (the whole module
+  through its route, with a fake provider and a real folder).
+- **Codegen:** in a module's `webapi/`, only functions with an `@route` comment are endpoints
+  and test files are skipped, so helpers and tests can have doc comments
+  ([codegen](../development/codegen.md#how-handlers-are-read)).
 
 ## How the settings are read
 
@@ -148,7 +192,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | done (#91, #97, #104, #106) |
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
-| First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | |
+| First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)) |
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library`; S-18 `extensions` (plugins and hooks, last because of their races and their public contract) | |

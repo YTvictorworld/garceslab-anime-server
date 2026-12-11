@@ -47,5 +47,7 @@ no tag.
 
 ## Code and tests
 
-`internal/episodetags`, `internal/core/episode_tags.go`, `internal/handlers/anime_episode_tags.go`;
-the web pill in `seanime-web`. Tests: `go test ./internal/episodetags/`.
+`internal/modules/episodetags` (the first module of the refactor: `module.go` wires it, the
+providers are in `infrastructure/jikan`, the disk cache in `infrastructure/filecache`, the
+handler in `webapi`); the web pill in `seanime-web`. Tests:
+`go test ./internal/modules/episodetags/...`.
