@@ -857,106 +857,6 @@ declare namespace $app {
 
 
     /**
-     * @package discordrpc_presence
-     */
-
-    /**
-     * @event DiscordPresenceAnimeActivityRequestedEvent
-     * @file internal/discordrpc/presence/hook_events.go
-     * @description
-     * DiscordPresenceAnimeActivityRequestedEvent is triggered when anime activity is requested, after the [animeActivity] is processed, and right before the activity is sent to queue.
-     * There is no guarantee as to when or if the activity will be successfully sent to discord.
-     * Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.
-     * Prevent default to stop the activity from being sent to discord.
-     */
-    function onDiscordPresenceAnimeActivityRequested(cb: (event: DiscordPresenceAnimeActivityRequestedEvent) => void): void;
-
-    interface DiscordPresenceAnimeActivityRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        animeActivity?: DiscordRPC_AnimeActivity;
-        name: string;
-        details: string;
-        detailsUrl: string;
-        state: string;
-        startTimestamp?: number;
-        endTimestamp?: number;
-        largeImage: string;
-        largeText: string;
-    /**
-     * URL to large image, if any
-     */
-        largeUrl?: string;
-        smallImage: string;
-        smallText: string;
-    /**
-     * URL to small image, if any
-     */
-        smallUrl?: string;
-        buttons?: Array<DiscordRPC_Button>;
-        instance: boolean;
-        type: number;
-        statusDisplayType?: number;
-    }
-
-    /**
-     * @event DiscordPresenceMangaActivityRequestedEvent
-     * @file internal/discordrpc/presence/hook_events.go
-     * @description
-     * DiscordPresenceMangaActivityRequestedEvent is triggered when manga activity is requested, after the [mangaActivity] is processed, and right before the activity is sent to queue.
-     * There is no guarantee as to when or if the activity will be successfully sent to discord.
-     * Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.
-     * Prevent default to stop the activity from being sent to discord.
-     */
-    function onDiscordPresenceMangaActivityRequested(cb: (event: DiscordPresenceMangaActivityRequestedEvent) => void): void;
-
-    interface DiscordPresenceMangaActivityRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mangaActivity?: DiscordRPC_MangaActivity;
-        name: string;
-        details: string;
-        detailsUrl: string;
-        state: string;
-        startTimestamp?: number;
-        endTimestamp?: number;
-        largeImage: string;
-        largeText: string;
-    /**
-     * URL to large image, if any
-     */
-        largeUrl?: string;
-        smallImage: string;
-        smallText: string;
-    /**
-     * URL to small image, if any
-     */
-        smallUrl?: string;
-        buttons?: Array<DiscordRPC_Button>;
-        instance: boolean;
-        type: number;
-        statusDisplayType?: number;
-    }
-
-    /**
-     * @event DiscordPresenceClientClosedEvent
-     * @file internal/discordrpc/presence/hook_events.go
-     * @description
-     * DiscordPresenceClientClosedEvent is triggered when the discord rpc client is closed.
-     */
-    function onDiscordPresenceClientClosed(cb: (event: DiscordPresenceClientClosedEvent) => void): void;
-
-    interface DiscordPresenceClientClosedEvent {
-        next(): void;
-
-    }
-
-
-    /**
      * @package fillermanager
      */
 
@@ -1308,6 +1208,106 @@ declare namespace $app {
         episode: string;
         episodeNumber: number;
         mediaId: number;
+    }
+
+
+    /**
+     * @package parked/discord/contracts
+     */
+
+    /**
+     * @event DiscordPresenceAnimeActivityRequestedEvent
+     * @file internal/parked/discord/contracts/hook_events.go
+     * @description
+     * DiscordPresenceAnimeActivityRequestedEvent is triggered when anime activity is requested, after the [animeActivity] is processed, and right before the activity is sent to queue.
+     * There is no guarantee as to when or if the activity will be successfully sent to discord.
+     * Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.
+     * Prevent default to stop the activity from being sent to discord.
+     */
+    function onDiscordPresenceAnimeActivityRequested(cb: (event: DiscordPresenceAnimeActivityRequestedEvent) => void): void;
+
+    interface DiscordPresenceAnimeActivityRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        animeActivity?: DiscordRPC_AnimeActivity;
+        name: string;
+        details: string;
+        detailsUrl: string;
+        state: string;
+        startTimestamp?: number;
+        endTimestamp?: number;
+        largeImage: string;
+        largeText: string;
+    /**
+     * URL to large image, if any
+     */
+        largeUrl?: string;
+        smallImage: string;
+        smallText: string;
+    /**
+     * URL to small image, if any
+     */
+        smallUrl?: string;
+        buttons?: Array<DiscordRPC_Button>;
+        instance: boolean;
+        type: number;
+        statusDisplayType?: number;
+    }
+
+    /**
+     * @event DiscordPresenceMangaActivityRequestedEvent
+     * @file internal/parked/discord/contracts/hook_events.go
+     * @description
+     * DiscordPresenceMangaActivityRequestedEvent is triggered when manga activity is requested, after the [mangaActivity] is processed, and right before the activity is sent to queue.
+     * There is no guarantee as to when or if the activity will be successfully sent to discord.
+     * Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.
+     * Prevent default to stop the activity from being sent to discord.
+     */
+    function onDiscordPresenceMangaActivityRequested(cb: (event: DiscordPresenceMangaActivityRequestedEvent) => void): void;
+
+    interface DiscordPresenceMangaActivityRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mangaActivity?: DiscordRPC_MangaActivity;
+        name: string;
+        details: string;
+        detailsUrl: string;
+        state: string;
+        startTimestamp?: number;
+        endTimestamp?: number;
+        largeImage: string;
+        largeText: string;
+    /**
+     * URL to large image, if any
+     */
+        largeUrl?: string;
+        smallImage: string;
+        smallText: string;
+    /**
+     * URL to small image, if any
+     */
+        smallUrl?: string;
+        buttons?: Array<DiscordRPC_Button>;
+        instance: boolean;
+        type: number;
+        statusDisplayType?: number;
+    }
+
+    /**
+     * @event DiscordPresenceClientClosedEvent
+     * @file internal/parked/discord/contracts/hook_events.go
+     * @description
+     * DiscordPresenceClientClosedEvent is triggered when the discord rpc client is closed.
+     */
+    function onDiscordPresenceClientClosed(cb: (event: DiscordPresenceClientClosedEvent) => void): void;
+
+    interface DiscordPresenceClientClosedEvent {
+        next(): void;
+
     }
 
 
@@ -3808,7 +3808,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/discordrpc/presence/presence.go
+     * - Filepath: internal/parked/discord/contracts/contracts.go
      */
     interface DiscordRPC_AnimeActivity {
         id: number;
@@ -3825,7 +3825,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/discordrpc/client/activity.go
+     * - Filepath: internal/parked/discord/contracts/contracts.go
      */
     interface DiscordRPC_Button {
         label?: string;
@@ -3833,7 +3833,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/discordrpc/presence/presence.go
+     * - Filepath: internal/parked/discord/contracts/contracts.go
      */
     interface DiscordRPC_CustomActivity {
         type?: number;
@@ -3849,7 +3849,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/discordrpc/presence/presence.go
+     * - Filepath: internal/parked/discord/contracts/contracts.go
      */
     interface DiscordRPC_LegacyAnimeActivity {
         id: number;
@@ -3860,7 +3860,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/discordrpc/presence/presence.go
+     * - Filepath: internal/parked/discord/contracts/contracts.go
      */
     interface DiscordRPC_MangaActivity {
         id: number;

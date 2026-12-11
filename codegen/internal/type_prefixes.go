@@ -62,6 +62,8 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/episodetags", TSPrefix: "EpisodeTags_"},
 	{ImportPath: modulesImportPath + "/titleindex", TSPrefix: "TitleIndex_"},
 	{ImportPath: modulesImportPath + "/tvupdates", TSPrefix: "TVUpdates_"},
+	// Parked features keep the prefix of their old package (S-16).
+	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 }
 
 // isModuleImportPath reports whether the package is inside internal/modules/<module> or

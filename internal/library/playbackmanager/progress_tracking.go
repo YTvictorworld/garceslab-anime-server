@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/continuity"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/events"
 	"seanime/internal/library/anime"
 	"seanime/internal/mediaplayers/mediaplayer"
@@ -130,16 +129,6 @@ func (pm *PlaybackManager) handleTrackingStarted(status *mediaplayer.PlaybackSta
 		}
 	}
 
-	// ------- Discord ------- //
-	if pm.discordPresence != nil && !pm.isOfflineRef.Get() {
-		go pm.discordPresence.SetAnimeActivity(discordrpc_presence.NewAnimeActivity(
-			pm.currentMediaListEntry.MustGet().GetMedia(),
-			pm.currentLocalFileWrapperEntry.MustGet().GetProgressNumber(pm.currentLocalFile.MustGet()),
-			pm.currentLocalFile.MustGet().GetParsedEpisodeTitle(),
-			int(pm.currentMediaPlaybackStatus.CurrentTimeInSeconds),
-			int(pm.currentMediaPlaybackStatus.DurationInSeconds),
-		))
-	}
 }
 
 func (pm *PlaybackManager) handleVideoCompleted(status *mediaplayer.PlaybackStatus) {
@@ -212,10 +201,6 @@ func (pm *PlaybackManager) handleTrackingStopped(reason string) {
 		pm.continuityManager.UpdateExternalPlayerEpisodeWatchHistoryItem(pm.currentMediaPlaybackStatus.CurrentTimeInSeconds, pm.currentMediaPlaybackStatus.DurationInSeconds)
 	}
 
-	// ------- Discord ------- //
-	if pm.discordPresence != nil && !pm.isOfflineRef.Get() {
-		go pm.discordPresence.Close()
-	}
 }
 
 func (pm *PlaybackManager) handlePlaybackStatus(status *mediaplayer.PlaybackStatus) {
@@ -248,10 +233,6 @@ func (pm *PlaybackManager) handlePlaybackStatus(status *mediaplayer.PlaybackStat
 	// Send the playback state to the client
 	pm.wsEventManager.SendEvent(events.PlaybackManagerProgressPlaybackState, _ps)
 
-	// ------- Discord ------- //
-	if pm.discordPresence != nil && !pm.isOfflineRef.Get() {
-		go pm.discordPresence.UpdateAnimeActivity(int(pm.currentMediaPlaybackStatus.CurrentTimeInSeconds), int(pm.currentMediaPlaybackStatus.DurationInSeconds), !pm.currentMediaPlaybackStatus.Playing)
-	}
 }
 
 func (pm *PlaybackManager) handleTrackingRetry(reason string) {
@@ -316,16 +297,6 @@ func (pm *PlaybackManager) handleStreamingTrackingStarted(status *mediaplayer.Pl
 		Filepath:      "",
 	})
 
-	// ------- Discord ------- //
-	if pm.discordPresence != nil && !pm.isOfflineRef.Get() {
-		go pm.discordPresence.SetAnimeActivity(discordrpc_presence.NewAnimeActivity(
-			pm.currentStreamMedia.MustGet(),
-			pm.currentStreamEpisode.MustGet().GetProgressNumber(),
-			pm.currentStreamEpisode.MustGet().EpisodeTitle,
-			int(pm.currentMediaPlaybackStatus.CurrentTimeInSeconds),
-			int(pm.currentMediaPlaybackStatus.DurationInSeconds),
-		))
-	}
 }
 
 func (pm *PlaybackManager) handleStreamingPlaybackStatus(status *mediaplayer.PlaybackStatus) {
@@ -362,10 +333,6 @@ func (pm *PlaybackManager) handleStreamingPlaybackStatus(status *mediaplayer.Pla
 	// Send the playback state to the client
 	pm.wsEventManager.SendEvent(events.PlaybackManagerProgressPlaybackState, _ps)
 
-	// ------- Discord ------- //
-	if pm.discordPresence != nil && !pm.isOfflineRef.Get() {
-		go pm.discordPresence.UpdateAnimeActivity(int(pm.currentMediaPlaybackStatus.CurrentTimeInSeconds), int(pm.currentMediaPlaybackStatus.DurationInSeconds), !pm.currentMediaPlaybackStatus.Playing)
-	}
 }
 
 func (pm *PlaybackManager) handleStreamingVideoCompleted(status *mediaplayer.PlaybackStatus) {
@@ -434,10 +401,6 @@ func (pm *PlaybackManager) handleStreamingTrackingStopped(reason string) {
 	pm.Logger.Debug().Msg("playback manager: Received tracking stopped event")
 	pm.wsEventManager.SendEvent(events.PlaybackManagerProgressTrackingStopped, reason)
 
-	// ------- Discord ------- //
-	if pm.discordPresence != nil && !pm.isOfflineRef.Get() {
-		go pm.discordPresence.Close()
-	}
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -6,7 +6,6 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/player"
 	"seanime/internal/util"
@@ -23,7 +22,6 @@ type Coordinator struct {
 	logger                     *zerolog.Logger
 	continuityManager          *continuity.Manager
 	metadataProviderRef        *util.Ref[metadata_provider.Provider]
-	discordPresence            *discordrpc_presence.Presence
 	platformRef                *util.Ref[platform.Platform]
 	refreshAnimeCollectionFunc func()
 	isOfflineRef               *util.Ref[bool]
@@ -61,7 +59,6 @@ type NewCoordinatorOptions struct {
 	Logger                     *zerolog.Logger
 	MetadataProviderRef        *util.Ref[metadata_provider.Provider]
 	ContinuityManager          *continuity.Manager
-	DiscordPresence            *discordrpc_presence.Presence
 	PlatformRef                *util.Ref[platform.Platform]
 	RefreshAnimeCollectionFunc func()
 	IsOfflineRef               *util.Ref[bool]
@@ -73,7 +70,6 @@ func NewCoordinator(opts NewCoordinatorOptions) *Coordinator {
 		logger:                     opts.Logger,
 		metadataProviderRef:        opts.MetadataProviderRef,
 		continuityManager:          opts.ContinuityManager,
-		discordPresence:            opts.DiscordPresence,
 		platformRef:                opts.PlatformRef,
 		refreshAnimeCollectionFunc: opts.RefreshAnimeCollectionFunc,
 		isOfflineRef:               opts.IsOfflineRef,
@@ -470,47 +466,14 @@ func (c *Coordinator) SetupSharedEffects() {
 				switch value := event.(type) {
 				case *player.PausedEvent:
 					c.updateContinuity(value.CurrentTime, value.Duration)
-					if c.discordPresence != nil && !c.isOfflineRef.Get() {
-						go c.discordPresence.UpdateAnimeActivity(int(value.CurrentTime), int(value.Duration), true)
-					}
-				case *player.ResumedEvent:
-					if c.discordPresence != nil && !c.isOfflineRef.Get() {
-						go c.discordPresence.UpdateAnimeActivity(int(value.CurrentTime), int(value.Duration), false)
-					}
-				case *player.LoadedMetadataEvent:
-					state, ok := c.GetActivePlaybackState()
-					if !ok || state.PlaybackInfo.Media == nil || state.PlaybackInfo.Episode == nil {
-						continue
-					}
-					if c.discordPresence != nil && !c.isOfflineRef.Get() {
-						c.logger.Debug().Msgf("mediacore: Setting Discord presence for %s", state.PlaybackInfo.Media.GetPreferredTitle())
-						episodeNumber := state.PlaybackInfo.Episode.GetProgressNumber()
-						if episodeNumber <= 0 {
-							episodeNumber = state.PlaybackInfo.Episode.GetEpisodeNumber()
-						}
-						go c.discordPresence.SetAnimeActivity(discordrpc_presence.NewAnimeActivity(
-							state.PlaybackInfo.Media,
-							episodeNumber,
-							state.PlaybackInfo.Episode.EpisodeTitle,
-							int(value.CurrentTime),
-							int(value.Duration),
-						))
-					}
 				case *player.StatusEvent:
 					state, ok := c.GetActivePlaybackState()
 					if !ok || state.PlaybackInfo.Media == nil || state.PlaybackInfo.Episode == nil {
 						continue
 					}
 					c.updateContinuityState(state, value.CurrentTime, value.Duration)
-					if c.discordPresence != nil && !c.isOfflineRef.Get() {
-						go c.discordPresence.UpdateAnimeActivity(int(value.CurrentTime), int(value.Duration), value.Paused)
-					}
 				case *player.SeekedEvent:
 					c.updateContinuity(value.CurrentTime, value.Duration)
-				case *player.EndedEvent, *player.ErrorEvent, *player.TerminatedEvent:
-					if c.discordPresence != nil && !c.isOfflineRef.Get() {
-						go c.discordPresence.Close()
-					}
 				}
 			}
 		}()

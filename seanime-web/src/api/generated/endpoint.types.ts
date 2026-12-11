@@ -689,7 +689,7 @@ export type DirectstreamConvertSubs_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/discord.go
+ * - Filepath: internal/parked/discord/webapi/discord.go
  * - Filename: discord.go
  * - Endpoint: /api/v1/discord/presence/manga
  * @description
@@ -703,7 +703,7 @@ export type SetDiscordMangaActivity_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/discord.go
+ * - Filepath: internal/parked/discord/webapi/discord.go
  * - Filename: discord.go
  * - Endpoint: /api/v1/discord/presence/legacy-anime
  * @description
@@ -718,7 +718,7 @@ export type SetDiscordLegacyAnimeActivity_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/discord.go
+ * - Filepath: internal/parked/discord/webapi/discord.go
  * - Filename: discord.go
  * - Endpoint: /api/v1/discord/presence/anime
  * @description
@@ -738,7 +738,7 @@ export type SetDiscordAnimeActivityWithProgress_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/discord.go
+ * - Filepath: internal/parked/discord/webapi/discord.go
  * - Filename: discord.go
  * - Endpoint: /api/v1/discord/presence/anime-update
  * @description

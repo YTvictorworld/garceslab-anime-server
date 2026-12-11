@@ -1231,7 +1231,6 @@ func getPlaybackManager(t *testing.T) (*playbackmanager.PlaybackManager, *anilis
 		RefreshAnimeCollectionFunc: func() {
 			// Do nothing
 		},
-		DiscordPresence:   nil,
 		IsOfflineRef:      util.NewRef(false),
 		ContinuityManager: continuityManager,
 	})

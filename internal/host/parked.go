@@ -1,0 +1,15 @@
+package host
+
+import (
+	"seanime/internal/parked/discord"
+)
+
+// parkedModules builds the skeletons of the parked features (internal/parked, see
+// docs/architecture/overview.md, "Parking a feature"). They are switched off: they only mount
+// their old routes, which answer 501 feature_parked, so the web and the TV app keep the same API.
+// They start after the active modules.
+func parkedModules() []Module {
+	return []Module{
+		discord.New(), // Discord rich presence (S-16a)
+	}
+}

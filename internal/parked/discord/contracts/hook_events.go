@@ -1,7 +1,6 @@
-package discordrpc_presence
+package contracts
 
 import (
-	discordrpc_client "seanime/internal/discordrpc/client"
 	"seanime/internal/hook_resolver"
 )
 
@@ -34,7 +33,7 @@ type DiscordPresenceAnimeActivityRequestedEvent struct {
 	SmallURL   string `json:"smallUrl,omitempty"` // URL to small image, if any
 
 	// Buttons of the activity
-	Buttons []*discordrpc_client.Button `json:"buttons"`
+	Buttons []*Button `json:"buttons"`
 
 	// Whether the activity is an instance
 	Instance bool `json:"instance"`
@@ -73,7 +72,7 @@ type DiscordPresenceMangaActivityRequestedEvent struct {
 	SmallURL   string `json:"smallUrl,omitempty"` // URL to small image, if any
 
 	// Buttons of the activity
-	Buttons []*discordrpc_client.Button `json:"buttons"`
+	Buttons []*Button `json:"buttons"`
 
 	// Whether the activity is an instance
 	Instance bool `json:"instance"`

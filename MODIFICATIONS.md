@@ -33,6 +33,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 - [2026-12 · Episode tags move into the first module (#115)](modifications/architecture/2026-12-episode-tags-module-115.md)
 - [2026-12 · The server starts through internal/host, with shared HTTP, logging and event bus packages (#107)](modifications/architecture/2026-12-host-and-shared-skeleton-107.md)
+- [2026-12 · Discord rich presence is parked (#123)](modifications/architecture/2026-12-park-discord-presence-123.md)
 - [2026-12 · Rules and tools for parked features (#122)](modifications/architecture/2026-12-parking-rules-and-tools-122.md)
 - [2026-12 · The settings are kept in a store passed in at startup instead of a global variable (#111)](modifications/architecture/2026-12-settings-store-111.md)
 

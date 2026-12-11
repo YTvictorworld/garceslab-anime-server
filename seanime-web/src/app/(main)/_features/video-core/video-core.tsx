@@ -2,7 +2,6 @@ import { getServerBaseUrl } from "@/api/client/server-url"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { useHandleCurrentMediaContinuity } from "@/api/hooks/continuity.hooks"
 import { useDirectstreamConvertSubs } from "@/api/hooks/directstream.hooks"
-import { useCancelDiscordActivity } from "@/api/hooks/discord.hooks"
 import { MediaCoreBufferingOverlay, MediaCoreErrorOverlay, MediaCoreLoadingOverlay } from "@/app/(main)/_features/media-core/media-core-overlays"
 import { useNakamaWatchParty } from "@/app/(main)/_features/nakama/nakama-manager"
 import { nativePlayer_initialState, nativePlayer_stateAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
@@ -751,8 +750,6 @@ export function VideoCore(props: VideoCoreProps) {
     const [muted] = useAtom(vc_storedMutedAtom)
     const [playbackRate, setPlaybackRate] = useAtom(vc_storedPlaybackRateAtom)
 
-    const { mutate: cancelDiscordActivity } = useCancelDiscordActivity()
-
     const { mutate: convertSubs } = useDirectstreamConvertSubs()
 
     const isFirstError = React.useRef(true)
@@ -984,7 +981,6 @@ export function VideoCore(props: VideoCoreProps) {
         if (!state.playbackInfo) {
             log.info("Cleaning up")
             dispatchTerminatedEvent()
-            cancelDiscordActivity()
             hasSoughtRef.current = false
             isFirstError.current = true
             if (videoRef.current) {

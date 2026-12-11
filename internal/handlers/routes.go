@@ -453,16 +453,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1FileCache.GET("/mediastream/videofiles/total-size", h.HandleGetFileCacheMediastreamVideoFilesTotalSize)
 	v1FileCache.DELETE("/mediastream/videofiles", h.HandleClearFileCacheMediastreamVideoFiles)
 
-	//
-	// Discord
-	//
-
-	v1Discord := v1.Group("/discord")
-	v1Discord.POST("/presence/manga", h.HandleSetDiscordMangaActivity)
-	v1Discord.POST("/presence/legacy-anime", h.HandleSetDiscordLegacyAnimeActivity)
-	v1Discord.POST("/presence/anime", h.HandleSetDiscordAnimeActivityWithProgress)
-	v1Discord.POST("/presence/anime-update", h.HandleUpdateDiscordAnimeActivityWithProgress)
-	v1Discord.POST("/presence/cancel", h.HandleCancelDiscordActivity)
+	// Discord rich presence is parked: internal/parked/discord mounts its routes (501).
 
 	//
 	// Media Stream

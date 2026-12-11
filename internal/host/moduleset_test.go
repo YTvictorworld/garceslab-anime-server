@@ -168,6 +168,30 @@ func TestInvalidModuleLists(t *testing.T) {
 	}
 }
 
+// The parked features' skeletons (S-16a) build, start and stop next to the real modules, with
+// names no real module uses.
+func TestParkedModulesStartAndStop(t *testing.T) {
+	var names []string
+	for _, m := range parkedModules() {
+		names = append(names, m.Name())
+	}
+	if strings.Join(names, ",") != "discord" {
+		t.Fatalf("parked modules = %v, want [discord]", names)
+	}
+	mods := append(activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
+		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}}), parkedModules()...)
+	set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), mods)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := set.start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := set.stop(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // The real module list (episodetags since S-08) builds, starts and stops; an empty list too.
 func TestActiveModulesStartAndStop(t *testing.T) {
 	mods := activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
