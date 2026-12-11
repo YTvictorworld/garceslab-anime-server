@@ -60,6 +60,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### ci-and-releases
 
 - [2026-12 · An architecture test that fails CI when code breaks the module rules (#94)](modifications/ci-and-releases/2026-12-architecture-test-94.md)
+- [2026-12 · Codegen reads only real API routes (#117)](modifications/ci-and-releases/2026-12-codegen-routes-only-117.md)
 - [2026-12 · Docs grouped by topic, a generated docs index and a link check (#96)](modifications/ci-and-releases/2026-12-docs-by-topic-96.md)
 - [2026-12 · Refactor rules for contributors and AI agents, self-review, no line limit (#103)](modifications/ci-and-releases/2026-12-refactor-rules-103.md)
 - [2026-12 · Generated API types that don't depend on where the code is, and a CI check that they are committed (#92)](modifications/ci-and-releases/2026-12-stable-codegen-92.md)

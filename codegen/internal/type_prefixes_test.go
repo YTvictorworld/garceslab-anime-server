@@ -290,39 +290,6 @@ func (h *Handler) HandleSearch() error {
 	require.Equal(t, "TitleIndex_Kind", mod.Api.BodyFields[1].TypescriptType)
 }
 
-// In a module's webapi only functions with @route are endpoints, and test files are skipped
-// (refactor S-08); internal/handlers keeps reading every commented function, tests included.
-func TestGenerateHandlers_ModuleWebapiReadsOnlyRoutes(t *testing.T) {
-	helper := `package PKG
-
-// NewHandler returns the handlers.
-func NewHandler() *Handler { return &Handler{} }
-`
-	test := `package PKG
-
-// TestHandleGetIndexStatus checks the handler.
-func TestHandleGetIndexStatus(t *testing.T) {}
-`
-	root := writeFiles(t, map[string]string{
-		"internal/handlers/helper.go":                            strings.ReplaceAll(helper, "PKG", "handlers"),
-		"internal/handlers/helper_test.go":                       strings.ReplaceAll(test, "PKG", "handlers"),
-		"internal/modules/titleindex/webapi/title_index.go":      webapiFile + "\n" + strings.TrimPrefix(helper, "package PKG\n"),
-		"internal/modules/titleindex/webapi/title_index_test.go": strings.ReplaceAll(test, "PKG", "webapi"),
-	})
-	out := filepath.Join(root, "generated")
-	GenerateHandlers(HandlerDirs(filepath.Join(root, "internal")), out)
-
-	var names []string
-	for _, h := range LoadHandlers(filepath.Join(out, "handlers.json")) {
-		names = append(names, h.Filename+":"+h.Name)
-	}
-	require.ElementsMatch(t, []string{
-		"helper.go:NewHandler",                    // legacy rule, unchanged
-		"helper_test.go:TestHandleGetIndexStatus", // legacy rule, unchanged
-		"title_index.go:HandleGetIndexStatus",     // the only endpoint of the module
-	}, names)
-}
-
 func TestGenerateHandlers_SameRouteFileNameInTwoFoldersIsAnError(t *testing.T) {
 	root := writeFiles(t, map[string]string{
 		"internal/handlers/title_index.go":                  strings.Replace(webapiFile, "package webapi", "package handlers", 1),

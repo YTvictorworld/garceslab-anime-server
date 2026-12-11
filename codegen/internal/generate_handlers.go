@@ -89,16 +89,9 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 		if !strings.HasSuffix(info.Name(), ".go") || strings.HasPrefix(info.Name(), "_") {
 			return nil
 		}
-		// In internal/modules/<module>/webapi only route handlers count: test files are skipped
-		// and a function is an endpoint only with an @route comment, so helpers and tests can
-		// have doc comments. internal/handlers keeps the old rule (every function with a doc
-		// comment, tests included), so its generated files don't change.
-		importPath, err := importPathOfDir(filepath.Dir(path))
-		if err != nil {
-			return err
-		}
-		routesOnly := isModuleImportPath(importPath)
-		if routesOnly && strings.HasSuffix(info.Name(), "_test.go") {
+		// Only route handlers count: test files are skipped, and below a function is an
+		// endpoint only with an @route comment, so helpers and tests can have doc comments.
+		if strings.HasSuffix(info.Name(), "_test.go") {
 			return nil
 		}
 
@@ -311,7 +304,7 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 				}
 			}
 
-			if routesOnly && len(methods) == 0 {
+			if len(methods) == 0 {
 				continue
 			}
 
