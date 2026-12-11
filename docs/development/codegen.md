@@ -19,11 +19,8 @@ What it reads:
 
 - route handlers (functions with `@route`, `@returns`, `@param` comments, and a local `body`
   struct for the request body) from `internal/handlers/` **and** from every
-  `internal/modules/<module>/webapi/` (when there are none, only `internal/handlers/`). Only a
-  function with an `@route` comment is an endpoint, and `_test.go` files are skipped, so
-  helpers and tests there can have doc comments like any Go code. (Until #117, Seanime's rule
-  read every function with a doc comment as a handler, tests included: they ended up in
-  `handlers.json` and as empty sections in `endpoint.types.ts`.)
+  `internal/modules/<module>/webapi/` (when there are none, only `internal/handlers/`); see
+  [How handlers are read](#how-handlers-are-read);
 - every exported type under `internal/`;
 - `internal/plugin/ui/events.go` and `internal/extension_repo/goja_plugin_types/` for the
   plugin types.
@@ -40,13 +37,11 @@ What it writes (all committed, except `hooks.mdx`, which is git-ignored):
 
 ## How handlers are read
 
-- In `internal/handlers/`, **every function with a doc comment** is read as a route handler,
-  test files included (Seanime's rule, kept so the generated files don't change). Functions
-  without `@route` end up in `handlers.json` but not in the web's endpoints. So new code there
-  keeps its comments inside the function body.
-- In `internal/modules/<module>/webapi/` (since S-08), **only functions with an `@route`
-  comment** are endpoints, and `_test.go` files are skipped. Constructors, helpers and tests
-  there can have doc comments.
+In `internal/handlers/` and in every `internal/modules/<module>/webapi/`, **only functions with
+an `@route` comment** are endpoints, and `_test.go` files are skipped. Constructors, helpers and
+tests can have doc comments like any Go code. (Modules got this rule in S-08, `internal/handlers`
+in #117; before that, every function with a doc comment there was read as a handler, tests
+included, and ended up in `handlers.json` and as empty sections in `endpoint.types.ts`.)
 
 ## How types are named
 
