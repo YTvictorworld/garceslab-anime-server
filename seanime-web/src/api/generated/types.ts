@@ -5288,6 +5288,151 @@ export type Onlinestream_VideoSource = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Report/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_ClickLog = {
+    timestamp?: string
+    element: string
+    pageUrl: string
+    text?: string
+    className?: string
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_ConsoleLog = {
+    type: string
+    content: string
+    pageUrl: string
+    timestamp?: string
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_IssueReport = {
+    createdAt?: string
+    userAgent: string
+    appVersion: string
+    os: string
+    arch: string
+    description?: string
+    clickLogs?: Array<Report_ClickLog>
+    networkLogs?: Array<Report_NetworkLog>
+    reactQueryLogs?: Array<Report_ReactQueryLog>
+    consoleLogs?: Array<Report_ConsoleLog>
+    navigationLogs?: Array<Report_NavigationLog>
+    screenshots?: Array<Report_Screenshot>
+    websocketLogs?: Array<Report_WebSocketLog>
+    rrwebEvents?: Array<Record<string, any>>
+    unlockedLocalFiles?: Array<Report_UnlockedLocalFile>
+    scanLogs?: Array<string>
+    serverLogs?: string
+    status?: string
+    viewportWidth?: number
+    viewportHeight?: number
+    recordingDurationMs?: number
+    records?: Record<string, any>
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_NavigationLog = {
+    from: string
+    to: string
+    timestamp?: string
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_NetworkLog = {
+    type: string
+    method: string
+    url: string
+    pageUrl: string
+    status: number
+    duration: number
+    dataPreview: string
+    body: string
+    timestamp?: string
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_ReactQueryLog = {
+    type: string
+    pageUrl: string
+    status: string
+    hash: string
+    error: any
+    dataPreview: string
+    dataType: string
+    timestamp?: string
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_Screenshot = {
+    /**
+     * base64 encoded image
+     */
+    data: string
+    caption?: string
+    pageUrl: string
+    timestamp?: string
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ */
+export type Report_UnlockedLocalFile = {
+    path: string
+    mediaId: number
+}
+
+/**
+ * - Filepath: internal/parked/report/contracts/report.go
+ * - Filename: report.go
+ * - Package: parked/report/contracts
+ * @description
+ *  WebSocketLog represents a captured WebSocket message during recording
+ */
+export type Report_WebSocketLog = {
+    /**
+     * "incoming" or "outgoing"
+     */
+    direction: string
+    eventType: string
+    payload?: Record<string, any>
+    timestamp?: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Player
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -5623,151 +5768,6 @@ export type ProfilesStatus = {
     needsSetup: boolean
     maxLanes: number
     enforced: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Report
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_ClickLog = {
-    timestamp?: string
-    element: string
-    pageUrl: string
-    text?: string
-    className?: string
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_ConsoleLog = {
-    type: string
-    content: string
-    pageUrl: string
-    timestamp?: string
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_IssueReport = {
-    createdAt?: string
-    userAgent: string
-    appVersion: string
-    os: string
-    arch: string
-    description?: string
-    clickLogs?: Array<Report_ClickLog>
-    networkLogs?: Array<Report_NetworkLog>
-    reactQueryLogs?: Array<Report_ReactQueryLog>
-    consoleLogs?: Array<Report_ConsoleLog>
-    navigationLogs?: Array<Report_NavigationLog>
-    screenshots?: Array<Report_Screenshot>
-    websocketLogs?: Array<Report_WebSocketLog>
-    rrwebEvents?: Array<Record<string, any>>
-    unlockedLocalFiles?: Array<Report_UnlockedLocalFile>
-    scanLogs?: Array<string>
-    serverLogs?: string
-    status?: string
-    viewportWidth?: number
-    viewportHeight?: number
-    recordingDurationMs?: number
-    records?: Record<string, any>
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_NavigationLog = {
-    from: string
-    to: string
-    timestamp?: string
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_NetworkLog = {
-    type: string
-    method: string
-    url: string
-    pageUrl: string
-    status: number
-    duration: number
-    dataPreview: string
-    body: string
-    timestamp?: string
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_ReactQueryLog = {
-    type: string
-    pageUrl: string
-    status: string
-    hash: string
-    error: any
-    dataPreview: string
-    dataType: string
-    timestamp?: string
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_Screenshot = {
-    /**
-     * base64 encoded image
-     */
-    data: string
-    caption?: string
-    pageUrl: string
-    timestamp?: string
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- */
-export type Report_UnlockedLocalFile = {
-    path: string
-    mediaId: number
-}
-
-/**
- * - Filepath: internal/report/report.go
- * - Filename: report.go
- * - Package: report
- * @description
- *  WebSocketLog represents a captured WebSocket message during recording
- */
-export type Report_WebSocketLog = {
-    /**
-     * "incoming" or "outgoing"
-     */
-    direction: string
-    eventType: string
-    payload?: Record<string, any>
-    timestamp?: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

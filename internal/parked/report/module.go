@@ -1,0 +1,50 @@
+// Package report is the skeleton of the issue recorder, a parked feature: the web recorded what
+// the user did (clicks, network calls, console, screenshots) and the server bundled it with its
+// logs and settings into a zip file to attach to a bug report. It is switched off: its routes
+// answer 501 feature_parked and Reports returns ErrParked. README.md has what it did, the TODO
+// list to bring it back and where the old code is (git tag before-parking).
+//
+// Only internal/host imports this package: it lists the module so the routes stay.
+package report
+
+import (
+	"context"
+	"seanime/internal/parked/report/contracts"
+	"seanime/internal/parked/report/webapi"
+	"seanime/internal/shared/parking"
+
+	"github.com/labstack/echo/v4"
+)
+
+// Module is the parked issue recorder (a host.Module).
+type Module struct {
+	api *webapi.Handler
+}
+
+// New builds the skeleton. It needs nothing: it does nothing.
+func New() *Module { return &Module{api: webapi.NewHandler()} }
+
+// Name is the module's name in logs.
+func (m *Module) Name() string { return "report" }
+
+// Routes adds the old routes to the /api/v1 group; all of them answer 501 feature_parked.
+func (m *Module) Routes(v1 *echo.Group) {
+	v1.POST("/report/issue", m.api.HandleSaveIssueReport)
+	v1.GET("/report/issue/download", m.api.HandleDownloadIssueReport)
+	v1.POST("/report/issue/decompress", m.api.HandleDecompressIssueReport)
+}
+
+// Start does nothing.
+func (m *Module) Start(context.Context) error { return nil }
+
+// Stop does nothing.
+func (m *Module) Stop(context.Context) error { return nil }
+
+// Reports is the switched-off implementation: every call returns ErrParked.
+func (m *Module) Reports() contracts.Reports { return off{} }
+
+// off is the switched-off Reports.
+type off struct{}
+
+func (off) Save(context.Context, *contracts.IssueReport) error { return parking.Error(webapi.Feature) }
+func (off) Saved() (*contracts.IssueReport, bool)              { return nil, false }

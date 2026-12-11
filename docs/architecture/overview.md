@@ -252,7 +252,7 @@ a few are grouped).
 | # | Feature | Folders today | Decision |
 |---|---|---|---|
 | 1 | Discord Rich Presence | `discordrpc` | **Parked** (#123): `internal/parked/discord`. Modules that need it will get an empty `Presence` port. |
-| 2 | Error reports | `report` | Parked. |
+| 2 | Error reports | `report` | **Parked** (#124): `internal/parked/report`. The log viewer's anonymizer stays, in `internal/util/anonymize`. |
 | 3 | Updater (already switched off) | `updater` | Parked. |
 | 4 | Library explorer | `library_explorer` | Parked. |
 | 5 | Extension playground | `extension_playground` | Parked. |

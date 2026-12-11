@@ -2158,7 +2158,7 @@ export type InstallLatestUpdate_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/report.go
+ * - Filepath: internal/parked/report/webapi/report.go
  * - Filename: report.go
  * - Endpoint: /api/v1/report/issue
  * @description

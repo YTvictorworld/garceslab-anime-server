@@ -45,7 +45,6 @@ import (
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
-	"seanime/internal/report"
 	"seanime/internal/titleindex"
 	"seanime/internal/torrent_clients/torrent_client"
 	"seanime/internal/torrents/torrent"
@@ -130,10 +129,9 @@ type (
 		LocalManager local.Manager
 
 		// Utilities
-		FileCacher       *filecache.Cacher
-		Updater          *updater.Updater
-		SelfUpdater      *updater.SelfUpdater
-		ReportRepository *report.Repository
+		FileCacher  *filecache.Cacher
+		Updater     *updater.Updater
+		SelfUpdater *updater.SelfUpdater
 
 		// Integrations
 
@@ -452,7 +450,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ExtensionRepository:           extensionRepository,
 		ExtensionBankRef:              extensionBankRef,
 		ExtensionPlaygroundRepository: extensionPlaygroundRepository,
-		ReportRepository:              report.NewRepository(logger),
 		TorrentRepository:             nil, // Initialized in App.initModulesOnce
 		FillerManager:                 nil, // Initialized in App.initModulesOnce
 		MangaDownloader:               nil, // Initialized in App.initModulesOnce
