@@ -171,7 +171,9 @@ need while writing code.
   something in them:
   - `contracts/`: what other modules and the API may use (small interfaces, structs, events,
     errors);
-  - `domain/`: rules and entities, testable without network or disk;
+  - `domain/`: rules and entities, testable without network or disk. No storage tags
+    (`json:`, `gorm:`) here: a persisted format (a file, a table) has its own type in
+    `infrastructure/`, mapped to and from the domain type;
   - `application/`: use cases; `application/ports.go` declares what they need from outside;
   - `infrastructure/`: adapters (SQLite through GORM, HTTP clients, …); the module's tables live
     here;

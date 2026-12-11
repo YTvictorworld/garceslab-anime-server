@@ -104,6 +104,8 @@ is in [docs/architecture/overview.md](docs/architecture/overview.md). In short:
   own issue and `fix` PR. The generated API types must not change. Move files with `git mv` and
   change little; any rewrite goes in a separate PR (squash merges would lose the file's history).
 - **A file does one thing; if it does several, split it.** There is no line limit.
+- **`domain` has no storage tags** (`json:`, `gorm:`): a file or table format is its own type in
+  the module's `infrastructure/`, mapped to and from the domain type.
 - **Unused features are parked** as switched-off skeletons with a `README.md` TODO list; the old
   code is deleted and stays under the git tag `before-parking`
   ([how](docs/architecture/overview.md#parking-a-feature)).
