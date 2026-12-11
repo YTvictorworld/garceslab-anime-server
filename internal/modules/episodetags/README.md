@@ -9,4 +9,4 @@ CANON / FILLER / RECAP / MIX tags for episodes, from MyAnimeList data
 - `application/`: the use cases (answer from the cache, fetch in the background, AniList id to MAL id) and `ports.go`, so they are tested with fakes instead of HTTP and files.
 - `infrastructure/jikan/`: the Jikan-compatible APIs (pacing, failover, cooldowns); the application's `Fetcher`.
 - `infrastructure/filecache/`: the JSON files in `<data dir>/episode-tags`, with the file format as its own type (`fileEntry`; `testdata/` locks its bytes); the application's `Cache`.
-- `webapi/`: the HTTP handler, kept apart so codegen reads only real endpoints here.
+- `webapi/`: the HTTP handler, kept apart from the use cases; codegen reads the module's endpoints from this folder.
