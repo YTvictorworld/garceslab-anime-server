@@ -18,8 +18,7 @@ import (
 func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T) {
 	// Garceslab Anime refactor S-06: the routes internal/host mounts for the modules sit in the
 	// same /api/v1 group as the legacy routes, behind the same middleware (here, the server
-	// password). (Comments inside the tests of this folder: codegen reads every function with a
-	// doc comment here as an API endpoint.)
+	// password).
 	useFreshAuthFailureLimits(t)
 	logger := zerolog.Nop()
 	t.Setenv("TEST_ENV", "true")

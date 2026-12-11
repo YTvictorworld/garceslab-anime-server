@@ -28,8 +28,7 @@ func InitRoutes(app *core.App, e *echo.Echo) {
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *echo.Group)) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, mountModules(v1). internal/host
 	// passes the routes of the modules (internal/modules/<m>), which get the same /api/v1 group
-	// with the same middleware (server password, profiles, features) as the routes below. (No
-	// doc comment on purpose: codegen reads every commented function here as an API endpoint.)
+	// with the same middleware (server password, profiles, features) as the routes below.
 	h := &Handler{App: app}
 
 	e.Use(h.trustedLocalRequestMiddleware)
