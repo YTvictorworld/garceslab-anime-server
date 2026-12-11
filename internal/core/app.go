@@ -14,7 +14,6 @@ import (
 	"seanime/internal/directstream"
 	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/doh"
-	"seanime/internal/episodetags"
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	"seanime/internal/extension_playground"
@@ -196,9 +195,6 @@ type (
 
 		// Garceslab Anime: local title index for search suggestions (nil when disabled)
 		TitleIndex *titleindex.Manager
-
-		// Garceslab Anime: canon/filler/recap episode tags (nil when disabled)
-		EpisodeTags *episodetags.Manager
 
 		// Garceslab Anime: proxy to the optional TV app updater (never nil after NewApp)
 		TVUpdates *tvupdates.Service
@@ -605,9 +601,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Garceslab Anime: title index for search suggestions (loads and downloads in the background)
 	app.initTitleIndex()
-
-	// Garceslab Anime: episode tags (fetched in the background on first request)
-	app.initEpisodeTags()
 
 	// Garceslab Anime: optional TV app updater (docs/features/tv-updates.md)
 	app.initTVUpdates()
