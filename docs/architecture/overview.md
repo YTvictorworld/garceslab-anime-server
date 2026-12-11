@@ -222,8 +222,19 @@ internal/parked/<feature>/
 
 - The git tag `before-parking` is created in both repositories before the first parking pull
   request; each `README.md` links to it.
-- **Routes stay** (answering `501 feature_parked`), so the generated types don't change and the
-  web and the TV app keep compiling. The web hides the feature with its existing feature flags.
+- **Routes stay**, so the generated types don't change and the web and the TV app keep
+  compiling. Every route answers `501 Not Implemented` with
+  `{"error": "<feature>: this feature is parked in Garceslab Anime", "code": "feature_parked"}`
+  (`internal/shared/parking`: `Respond`, and `ErrParked` for the switched-off implementation).
+  The handlers keep their names, file names, `@route` comments and request `body` structs, and
+  `contracts/` keeps the types they returned, with the same TypeScript prefix (a row in codegen's
+  `moduleTypePrefixes`, see [codegen](../development/codegen.md#how-types-are-named)). The web
+  hides the feature with its existing feature flags.
+- **`module.go`** builds a value with `Name`, `Routes` (mounts `webapi/`), `Start` and `Stop`
+  (a `host.Module`); `internal/host` lists it next to the real modules. The architecture test's
+  `parked` rule checks the layout: only `internal/host` imports a skeleton (its root and its
+  `models`), a skeleton never imports another one, and it has `module.go`, `README.md` and no
+  folders but `contracts/`, `webapi/` and `models/` ([archtest](archtest.md)).
 - **Models and settings fields stay**, so existing databases open the same and the data is there
   if the feature comes back.
 - Plugin APIs of a parked feature still exist but answer with an error.

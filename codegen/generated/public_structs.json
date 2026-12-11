@@ -96471,6 +96471,37 @@
     ]
   },
   {
+    "filepath": "../internal/shared/parking/parking.go",
+    "filename": "parking.go",
+    "name": "Response",
+    "formattedName": "Response",
+    "package": "parking",
+    "fields": [
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Code",
+        "jsonName": "code",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Response is the body of a parked route's answer. \"error\" is where the web and the TV app",
+      " already read the message of a failed call; \"code\" is always Code."
+    ]
+  },
+  {
     "filepath": "../internal/shared/settings/store.go",
     "filename": "store.go",
     "name": "Store",

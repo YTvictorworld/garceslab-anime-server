@@ -10,8 +10,8 @@ import (
 // parseAllowlist reads legacy_allowlist.txt: one "<rule> <where> <what>" per line, sorted,
 // without duplicates; "#" starts a comment. It returns the entries with their line numbers.
 //
-// New code can't be listed: an entry for internal/modules, internal/shared or internal/host is an
-// error, because those folders are born following the rules.
+// New code can't be listed: an entry for internal/modules, internal/shared, internal/host or
+// internal/parked is an error, because those folders are born following the rules.
 func parseAllowlist(text string) (map[string]int, []error) {
 	entries := map[string]int{}
 	var errs []error
@@ -30,7 +30,7 @@ func parseAllowlist(text string) (map[string]int, []error) {
 		if !contains(allRules, fields[0]) {
 			errs = append(errs, fmt.Errorf("line %d: unknown rule %q (known: %s)", n, fields[0], strings.Join(allRules, ", ")))
 		}
-		for _, newCode := range []string{"internal/modules", "internal/shared", "internal/host"} {
+		for _, newCode := range []string{"internal/modules", "internal/shared", "internal/host", "internal/parked"} {
 			if fields[1] == newCode || strings.HasPrefix(fields[1], newCode+"/") {
 				errs = append(errs, fmt.Errorf("line %d: %s is new code: it follows the rules, it can't be an exception", n, fields[1]))
 			}

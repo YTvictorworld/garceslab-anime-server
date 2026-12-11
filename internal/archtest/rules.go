@@ -152,8 +152,10 @@ func isEcho(path string) bool {
 // (table_owners.txt).
 func check(pkgs []*pkg, owners map[string][]string) []violation {
 	var violations []violation
+	violations = append(violations, checkParkedRoots(pkgs)...)
 	for _, p := range pkgs {
 		violations = append(violations, checkImports(p)...)
+		violations = append(violations, checkParkedLayout(p)...)
 		if p.where.area == areaModule {
 			for _, f := range p.files {
 				if f.test {
@@ -167,6 +169,59 @@ func check(pkgs []*pkg, owners map[string][]string) []violation {
 	}
 	sort.SliceStable(violations, func(i, j int) bool { return violations[i].key() < violations[j].key() })
 	return violations
+}
+
+// parkedLayers are the only folders a parked feature has besides its root (module.go and
+// README.md): see docs/architecture/overview.md, "Parking a feature".
+var parkedLayers = []string{"contracts", "webapi", "models"}
+
+// checkParkedLayout: a parked feature is internal/parked/<x>/ with module.go and README.md, and
+// only the folders of parkedLayers, one level deep. It runs once per folder of Go code under
+// internal/parked.
+func checkParkedLayout(p *pkg) []violation {
+	if p.where.area != areaParked {
+		return nil
+	}
+	v := violation{rule: ruleParked, where: p.dir, file: p.dir}
+	depth := strings.Count(p.dir, "/") // internal/parked/<x> is 2
+	switch {
+	case p.where.name == "":
+		v.what, v.why = "layout", "Go code directly in internal/parked; each parked feature has its own folder internal/parked/<feature>"
+	case depth > 3 || (p.where.layer != "" && !contains(parkedLayers, p.where.layer)):
+		v.what, v.why = "layout", fmt.Sprintf("%s is not a folder of a parked feature; a skeleton has only module.go, README.md, %s", p.dir, strings.Join(parkedLayers, "/, ")+"/")
+	case p.where.layer == "" && !p.readme:
+		v.what, v.why = "README.md", fmt.Sprintf("%s has no README.md; a parked feature says what it did, its TODO list and where the old code is (tag before-parking)", p.dir)
+	default:
+		return nil
+	}
+	return []violation{v}
+}
+
+// checkParkedRoots: every parked feature with Go code has a root package (module.go, the
+// switched-off implementation that host wires).
+func checkParkedRoots(pkgs []*pkg) []violation {
+	roots := map[string]bool{}
+	features := map[string]string{}
+	for _, p := range pkgs {
+		if p.where.area != areaParked || p.where.name == "" {
+			continue
+		}
+		if p.where.layer == "" {
+			roots[p.where.name] = true
+		} else if _, seen := features[p.where.name]; !seen {
+			features[p.where.name] = p.dir
+		}
+	}
+	var out []violation
+	for name, dir := range features {
+		if roots[name] {
+			continue
+		}
+		root := "internal/parked/" + name
+		out = append(out, violation{rule: ruleParked, where: root, what: "module.go", file: dir,
+			why: fmt.Sprintf("%s has no module.go; a parked feature's root holds the switched-off implementation that internal/host wires", root)})
+	}
+	return out
 }
 
 // checkImports applies the import rules to the non-test files of one folder.
@@ -253,8 +308,20 @@ func importViolations(dir string, a location, imp string) []violation {
 		}
 	}
 
-	if internal && b.area == areaParked && a.area != areaHost && a.area != areaParked {
-		add(ruleParked, what, fmt.Sprintf("%s imports parked code %s; only internal/host may (parked features sit behind a contract, PLAN §6)", dir, bdir))
+	if internal && b.area == areaParked {
+		sameFeature := a.area == areaParked && a.name == b.name
+		switch {
+		case sameFeature:
+			// A skeleton's own folders use each other (module.go builds webapi, …).
+		case a.area == areaHost:
+			if b.layer != "" && b.layer != "models" {
+				add(ruleParked, what, fmt.Sprintf("internal/host imports %s; host imports only a parked feature's root (module.go) and its models", bdir))
+			}
+		case a.area == areaParked:
+			add(ruleParked, what, fmt.Sprintf("%s imports %s; a parked feature doesn't use another parked feature", dir, bdir))
+		default:
+			add(ruleParked, what, fmt.Sprintf("%s imports parked code %s; only internal/host may (it mounts the skeleton's routes and registers its models, PLAN §6)", dir, bdir))
+		}
 	}
 	if internal && b.area == areaCore && a.area != areaCore && a.area != areaHost {
 		add(ruleCore, what, fmt.Sprintf("%s imports internal/core; new code takes its dependencies from internal/host instead of *core.App", dir))

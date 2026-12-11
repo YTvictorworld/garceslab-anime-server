@@ -44,8 +44,8 @@ func TestNewFileScope_EveryPackageTodayIsUnchanged(t *testing.T) {
 		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
 			return err
 		}
-		if strings.Contains(filepath.ToSlash(path), "/internal/modules/") {
-			return nil // the new layout is covered by the tests below
+		if strings.Contains(filepath.ToSlash(path), "/internal/modules/") || strings.Contains(filepath.ToSlash(path), "/internal/parked/") {
+			return nil // the new layout and the parked features are covered by the tests below
 		}
 		structs, err := getGoStructsFromFile(path, info)
 		require.NoError(t, err, path)
@@ -62,15 +62,17 @@ func TestModuleTypePrefixesAreUnique(t *testing.T) {
 	paths := map[string]bool{}
 	modulePrefixes := map[string]string{}
 	for _, rule := range moduleTypePrefixes {
-		require.True(t, isModuleImportPath(rule.ImportPath), "%s is not under %s", rule.ImportPath, modulesImportPath)
+		root := layoutRoot(rule.ImportPath)
+		require.NotEmpty(t, root, "%s is not under %s", rule.ImportPath, layoutRoots)
 		require.NotContains(t, rule.ImportPath, ".", rule.ImportPath)
 		require.False(t, strings.HasSuffix(rule.ImportPath, "/"), rule.ImportPath)
 		require.False(t, paths[rule.ImportPath], "duplicate row %s", rule.ImportPath)
 		paths[rule.ImportPath] = true
 
-		// One row per module (internal/modules/<module>) with its own non-empty prefix. Deeper
-		// rows may reuse an old prefix (or "") to keep a moved package's names.
-		if strings.Count(strings.TrimPrefix(rule.ImportPath, modulesImportPath+"/"), "/") == 0 {
+		// One row per module (internal/modules/<module>) or parked feature
+		// (internal/parked/<feature>) with its own non-empty prefix. Deeper rows may reuse an
+		// old prefix (or "") to keep a moved package's names.
+		if strings.Count(strings.TrimPrefix(rule.ImportPath, root+"/"), "/") == 0 {
 			require.NotEmpty(t, rule.TSPrefix, rule.ImportPath)
 			other, dup := modulePrefixes[rule.TSPrefix]
 			require.False(t, dup, "%s and %s share the prefix %q", other, rule.ImportPath, rule.TSPrefix)
@@ -210,6 +212,80 @@ func TestGetGoStructsFromFile_UnknownModuleIsAnError(t *testing.T) {
 		require.Error(t, err, f)
 		require.Contains(t, err.Error(), `add a row for "seanime/internal/modules/newthing"`, f)
 	}
+}
+
+// A parked feature (internal/parked/<feature>) is named by path like a module, and keeps the
+// prefix its package had before it was parked.
+func TestTSPrefixForPackage_ParkedFeatures(t *testing.T) {
+	old := moduleTypePrefixes
+	t.Cleanup(func() { moduleTypePrefixes = old })
+	moduleTypePrefixes = append([]typePrefixRule{}, old...)
+	moduleTypePrefixes = append(moduleTypePrefixes, typePrefixRule{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"})
+
+	got, err := tsPrefixForPackage(parkedImportPath+"/report/contracts", "contracts")
+	require.NoError(t, err)
+	require.Equal(t, "Report_", got)
+	require.Equal(t, "parked/report/contracts", packageKey(parkedImportPath+"/report/contracts", "contracts"))
+	require.Equal(t, "Report_", getTypePrefix("parked/report/contracts"))
+
+	_, err = tsPrefixForPackage(parkedImportPath+"/nosuchfeature/contracts", "contracts")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), `add a row for "seanime/internal/parked/nosuchfeature"`)
+	// A folder that merely starts with "parked" is legacy code.
+	got, err = tsPrefixForPackage("seanime/internal/parkedx/anilist", "anilist")
+	require.NoError(t, err)
+	require.Equal(t, "AL_", got, "legacy rule: by package name")
+}
+
+// A parked feature's webapi is read like a module's: only @route functions, no test files, and
+// its types resolve to the feature's prefix.
+func TestGenerateHandlers_ParkedWebapi(t *testing.T) {
+	old := moduleTypePrefixes
+	t.Cleanup(func() { moduleTypePrefixes = old })
+	moduleTypePrefixes = append([]typePrefixRule{}, old...)
+	moduleTypePrefixes = append(moduleTypePrefixes, typePrefixRule{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"})
+
+	root := writeFiles(t, map[string]string{
+		"internal/handlers/a.go":                     "package handlers\n",
+		"internal/parked/report/contracts/report.go": "package contracts\n\ntype IssueReport struct {\n\tID string `json:\"id\"`\n}\n",
+		"internal/parked/report/webapi/report.go": `package webapi
+
+import "seanime/internal/parked/report/contracts"
+
+// NewHandler is a helper, not an endpoint.
+func NewHandler() *Handler { return &Handler{} }
+
+// HandleDecompressIssueReport
+//
+//	@summary decompresses a report.
+//	@route /api/v1/report/issue/decompress [POST]
+//	@returns contracts.IssueReport
+func (h *Handler) HandleDecompressIssueReport() error {
+	type body struct {
+		Report contracts.IssueReport ` + "`json:\"report\"`" + `
+	}
+	return nil
+}
+`,
+		"internal/parked/report/webapi/report_test.go": "package webapi\n\n// TestX checks.\nfunc TestX(t *testing.T) {}\n",
+	})
+	internal := filepath.Join(root, "internal")
+	require.Equal(t, []string{filepath.Join(internal, "handlers"), filepath.Join(internal, "parked/report/webapi")}, HandlerDirs(internal))
+
+	out := filepath.Join(root, "generated")
+	GenerateHandlers(HandlerDirs(internal), out)
+	handlers := LoadHandlers(filepath.Join(out, "handlers.json"))
+	require.Len(t, handlers, 1)
+	h := handlers[0]
+	require.Equal(t, "HandleDecompressIssueReport", h.Name)
+	require.Equal(t, "report.go", h.Filename, "the web groups endpoints by file name: REPORT")
+	require.Equal(t, "parked/report/contracts.IssueReport", h.Api.ReturnGoType)
+	require.Equal(t, "Report_IssueReport", h.Api.ReturnTypescriptType)
+	require.Equal(t, "Report_IssueReport", h.Api.BodyFields[0].TypescriptType)
+
+	s := structsOf(t, filepath.Join(root, "internal/parked/report/contracts/report.go"))
+	require.Equal(t, "Report_IssueReport", s[0].FormattedName)
+	require.Equal(t, "parked/report/contracts", s[0].Package)
 }
 
 func TestHandlerDirs(t *testing.T) {

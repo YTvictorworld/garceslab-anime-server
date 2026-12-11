@@ -29,9 +29,11 @@ func goSrc(name string, imports ...string) string {
 }
 
 const (
-	st     = "seanime/internal/modules/subtranslate"
-	echoV4 = "github.com/labstack/echo/v4"
-	gormIO = "gorm.io/gorm"
+	st      = "seanime/internal/modules/subtranslate"
+	pm      = "seanime/internal/parked/manga"
+	parking = "seanime/internal/shared/parking"
+	echoV4  = "github.com/labstack/echo/v4"
+	gormIO  = "gorm.io/gorm"
 )
 
 var testOwners = map[string][]string{
@@ -122,19 +124,24 @@ var dist embed.FS
 		// There is no line limit: a long file breaks no rule (CONTRIBUTING.md, "a file does one thing").
 		"internal/modules/webui/long.go": "package webui\n" + strings.Repeat("\n", 3000),
 
-		// host wires modules, may use core (legacy bridge) and parked code.
+		// host wires modules, may use core (legacy bridge), a parked feature's root and its models.
 		"internal/host/run.go": goSrc("host", "seanime/internal/core", "seanime/internal/modules/subtranslate",
 			"seanime/internal/modules/library/contracts", "seanime/internal/parked/manga/models"),
-		"internal/host/modules_full.go": "//go:build garceslab_full\n\n" + goSrc("host", "seanime/internal/parked/nakama"),
+		"internal/host/parked.go": goSrc("host", "seanime/internal/parked/manga", "seanime/internal/parked/nakama"),
 
 		// shared: technical code; sqlitex may use GORM.
 		"internal/shared/sqlitex/open.go": goSrc("sqlitex", gormIO, "github.com/glebarez/sqlite"),
 		"internal/shared/httpx/httpx.go":  goSrc("httpx", echoV4, "net/http"),
 
-		// parked: its models may use GORM; parked code may use other parked code.
-		"internal/parked/manga/models/models.go": goSrc("models", gormIO),
-		"internal/parked/manga/manga.go":         goSrc("manga", "seanime/internal/parked/manga/models", "seanime/internal/parked/nakama"),
-		"internal/parked/nakama/nakama.go":       goSrc("nakama"),
+		// parked: a skeleton (module.go, README.md, contracts/, webapi/, models/); its models may
+		// use GORM, its folders use each other. A skeleton without tables has no models/.
+		"internal/parked/manga/README.md":              "what it did, TODO, before-parking",
+		"internal/parked/manga/module.go":              goSrc("manga", pm+"/contracts", pm+"/webapi", parking, echoV4),
+		"internal/parked/manga/contracts/contracts.go": goSrc("contracts", "context", "seanime/internal/api/anilist"),
+		"internal/parked/manga/webapi/manga.go":        goSrc("webapi", pm+"/contracts", parking, echoV4),
+		"internal/parked/manga/models/models.go":       goSrc("models", gormIO),
+		"internal/parked/nakama/README.md":             "what it did, TODO, before-parking",
+		"internal/parked/nakama/module.go":             goSrc("nakama"),
 
 		// Legacy code may use a module's contracts.
 		"internal/core/app.go":               goSrc("core", "seanime/internal/modules/library/contracts"),
@@ -270,9 +277,28 @@ func TestEachRuleFailsWhenBroken(t *testing.T) {
 		{"legacy code imports a module root", hand + "/bad.go", goSrc("handlers", st),
 			[]string{"module-root " + hand + " internal/modules/subtranslate"}},
 
-		// parked
+		// parked: who may import it
 		{"handler calls Nakama (behind a build tag)", hand + "/nakama.go", "//go:build garceslab_full\n\n" + goSrc("handlers", "seanime/internal/parked/nakama"),
 			[]string{"parked " + hand + " internal/parked/nakama"}},
+		{"legacy code uses a parked feature's contracts", hand + "/bad.go", goSrc("handlers", "seanime/internal/parked/manga/contracts"),
+			[]string{"parked " + hand + " internal/parked/manga/contracts"}},
+		{"host imports a parked feature's contracts", "internal/host/bad.go", goSrc("host", "seanime/internal/parked/manga/contracts"),
+			[]string{"parked internal/host internal/parked/manga/contracts"}},
+		{"host mounts a parked feature's webapi itself", "internal/host/bad.go", goSrc("host", "seanime/internal/parked/manga/webapi"),
+			[]string{"parked internal/host internal/parked/manga/webapi"}},
+		{"parked feature uses another parked feature", "internal/parked/manga/contracts/bad.go", goSrc("contracts", "seanime/internal/parked/nakama"),
+			[]string{"parked internal/parked/manga/contracts internal/parked/nakama"}},
+		// parked: the skeleton's layout
+		{"parked feature with an application folder", "internal/parked/manga/application/app.go", goSrc("application"),
+			[]string{"parked internal/parked/manga/application layout"}},
+		{"parked feature with a deeper folder", "internal/parked/manga/webapi/v2/x.go", goSrc("v2"),
+			[]string{"parked internal/parked/manga/webapi/v2 layout"}},
+		{"Go code directly in internal/parked", "internal/parked/parked.go", goSrc("parked"),
+			[]string{"parked internal/parked layout"}},
+		{"parked feature without a README", "internal/parked/report/module.go", goSrc("report"),
+			[]string{"parked internal/parked/report README.md"}},
+		{"parked feature without module.go", "internal/parked/report/contracts/contracts.go", goSrc("contracts"),
+			[]string{"parked internal/parked/report module.go"}},
 		{"module imports parked code", pbA + "/bad.go", goSrc("application", "seanime/internal/parked/nakama"),
 			[]string{"parked " + pbA + " internal/parked/nakama"}},
 		{"shared imports parked models", "internal/shared/httpx/bad.go", goSrc("httpx", "seanime/internal/parked/manga/models"),
@@ -398,6 +424,7 @@ func TestAllowlist(t *testing.T) {
 		{"gorm internal/modules/library/application gorm.io/gorm\n", "is new code"},
 		{"core internal/shared/httpx internal/core\n", "is new code"},
 		{"core internal/host internal/core\n", "is new code"},
+		{"gorm internal/parked/manga gorm.io/gorm\n", "is new code"},
 	}
 	for _, b := range bad {
 		_, errs := parseAllowlist(b.text)

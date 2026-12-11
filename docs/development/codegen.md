@@ -19,7 +19,8 @@ What it reads:
 
 - route handlers (functions with `@route`, `@returns`, `@param` comments, and a local `body`
   struct for the request body) from `internal/handlers/` **and** from every
-  `internal/modules/<module>/webapi/` (when there are none, only `internal/handlers/`);
+  `internal/modules/<module>/webapi/` and `internal/parked/<feature>/webapi/` (when there are
+  none, only `internal/handlers/`);
 - every exported type under `internal/`;
 - `internal/plugin/ui/events.go` and `internal/extension_repo/goja_plugin_types/` for the
   plugin types.
@@ -40,9 +41,9 @@ What it writes (all committed, except `hooks.mdx`, which is git-ignored):
   test files included (Seanime's rule, kept so the generated files don't change). Functions
   without `@route` end up in `handlers.json` but not in the web's endpoints. So new code there
   keeps its comments inside the function body.
-- In `internal/modules/<module>/webapi/` (since S-08), **only functions with an `@route`
-  comment** are endpoints, and `_test.go` files are skipped. Constructors, helpers and tests
-  there can have doc comments.
+- In `internal/modules/<module>/webapi/` (since S-08) and `internal/parked/<feature>/webapi/`
+  (since S-16), **only functions with an `@route` comment** are endpoints, and `_test.go` files
+  are skipped. Constructors, helpers and tests there can have doc comments.
 
 ## How types are named
 
@@ -62,12 +63,19 @@ Every exported Go type becomes `<prefix><TypeName>` in TypeScript, e.g. `anilist
   | `seanime/internal/modules/tvupdates` | `TVUpdates_` |
 
   The package *name* can't be used there, because `domain` or `webapi` exist in every module.
+- **Packages in `internal/parked/<feature>/…`** (parked features, switched-off skeletons, see
+  [Parking a feature](../architecture/overview.md#parking-a-feature)) follow the same rule, with
+  rows in the same table: `{ImportPath: parkedImportPath + "/<feature>", TSPrefix: "<Old>_"}`.
+  The prefix is the one the feature's package had before it was parked (from
+  `typePrefixesByPackage`), so the types its `contracts/` keeps have the same TypeScript names
+  and the web and the TV app still compile.
 - **Every other package** keeps the old rule: the prefix comes from its package name in
   `typePrefixesByPackage` (`codegen/internal/generate_structs.go`), and is `""` when the name isn't
   listed. That table is frozen; it only shrinks as packages move into `internal/modules`.
 
-In codegen's JSON files, a package is named by its package name outside `internal/modules` (as
-before), and by its path below `internal/` inside it, e.g. `modules/episodetags/domain`. That key
+In codegen's JSON files, a package is named by its package name outside `internal/modules` and
+`internal/parked` (as before), and by its path below `internal/` inside them, e.g.
+`modules/episodetags/domain` or `parked/report/contracts`. That key
 is unique per package, so two modules' `domain.Job` types never get mixed up.
 
 ### Adding a module
@@ -95,7 +103,8 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
 
 Codegen stops with an error instead of producing wrong names:
 
-- a package in `internal/modules/<module>` (or an import of one) without a row:
+- a package in `internal/modules/<module>` or `internal/parked/<feature>` (or an import of one)
+  without a row:
   `no TypeScript type prefix for package … add a row for … to moduleTypePrefixes`;
 - two files with routes and the same name in different folders;
 - two Go types that would get the same TypeScript name in `types.ts`.
