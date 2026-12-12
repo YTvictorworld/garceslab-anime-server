@@ -36,15 +36,16 @@ func KindOf(filler, recap bool) Kind {
 	}
 }
 
-// Entry is the cached data for one MAL anime.
+// Entry is the data of one MAL anime. How it is stored is up to infrastructure (filecache has
+// its own type for the file format), so it has no storage tags.
 type Entry struct {
-	MalID     int       `json:"malId"`
-	FetchedAt time.Time `json:"fetchedAt"`
-	Source    string    `json:"source,omitempty"`
+	MalID     int
+	FetchedAt time.Time
+	Source    string
 	// NotFound is true when the providers answered 404 (the anime isn't on MAL).
-	NotFound bool `json:"notFound,omitempty"`
+	NotFound bool
 	// Episodes maps the MAL episode number to its kind.
-	Episodes map[int]Kind `json:"episodes"`
+	Episodes map[int]Kind
 }
 
 // The AniList statuses that matter here (the catalog passes AniList's status as it is).
