@@ -57,11 +57,6 @@ func (a *App) initModulesOnce() {
 
 	_, _ = util.InitIOSDocumentsDir()
 
-	a.LocalManager.SetRefreshAnilistCollectionsFunc(func() {
-		_, _ = a.RefreshAnimeCollection()
-		_, _ = a.RefreshMangaCollection()
-	})
-
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		OnRefreshAnilistAnimeCollection: func() {
 			if a.ProfilesRuntime != nil { // profiles-hook: the profile the plugin acts for

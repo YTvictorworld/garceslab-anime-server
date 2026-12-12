@@ -1,10 +1,30 @@
-package handlers
+// Package webapi keeps the routes of offline mode, a parked feature (see ../README.md). Every route
+// answers 501 with the code feature_parked. The handlers keep their names, @route comments and
+// request bodies, and the file keeps the name local.go, so the generated API types of the web and
+// the TV (API_ENDPOINTS.LOCAL) don't change.
+package webapi
 
 import (
-	"seanime/internal/util"
-	"strconv"
+	"seanime/internal/parked/offline/contracts"
+	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
+)
+
+// Feature is the name in the answer of every route.
+const Feature = "Offline mode"
+
+// Handler serves the parked routes.
+type Handler struct{}
+
+// NewHandler returns the parked routes' handlers.
+func NewHandler() *Handler { return &Handler{} }
+
+// The routes return these types (see their @returns), kept so codegen and the generated types
+// don't change.
+var (
+	_ *contracts.TrackedMediaItem
+	_ *contracts.QueueState
 )
 
 // HandleSetOfflineMode
@@ -17,24 +37,16 @@ func (h *Handler) HandleSetOfflineMode(c echo.Context) error {
 	type body struct {
 		Enabled bool `json:"enabled"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	h.App.SetOfflineMode(b.Enabled)
-	return h.RespondWithData(c, b.Enabled)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalGetTrackedMediaItems
 //
 //	@summary gets all tracked media.
 //	@route /api/v1/local/track [GET]
-//	@returns []local.TrackedMediaItem
+//	@returns []contracts.TrackedMediaItem
 func (h *Handler) HandleLocalGetTrackedMediaItems(c echo.Context) error {
-	tracked := h.App.LocalManager.GetTrackedMediaItems()
-	return h.RespondWithData(c, tracked)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalAddTrackedMedia
@@ -49,27 +61,7 @@ func (h *Handler) HandleLocalAddTrackedMedia(c echo.Context) error {
 			Type    string `json:"type"`
 		} `json:"media"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	var err error
-	for _, m := range b.Media {
-		switch m.Type {
-		case "anime":
-			err = h.App.LocalManager.TrackAnime(m.MediaId)
-		case "manga":
-			err = h.App.LocalManager.TrackManga(m.MediaId)
-		}
-	}
-
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalRemoveTrackedMedia
@@ -83,25 +75,7 @@ func (h *Handler) HandleLocalRemoveTrackedMedia(c echo.Context) error {
 		MediaId int    `json:"mediaId"`
 		Type    string `json:"type"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	var err error
-	switch b.Type {
-	case "anime":
-		err = h.App.LocalManager.UntrackAnime(b.MediaId)
-	case "manga":
-		err = h.App.LocalManager.UntrackManga(b.MediaId)
-	}
-
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalGetIsMediaTracked
@@ -112,15 +86,7 @@ func (h *Handler) HandleLocalRemoveTrackedMedia(c echo.Context) error {
 //	@param type - string - true - "Type of media (anime/manga)"
 //	@returns bool
 func (h *Handler) HandleLocalGetIsMediaTracked(c echo.Context) error {
-	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	kind := c.Param("type")
-	tracked := h.App.LocalManager.IsMediaTracked(id, kind)
-
-	return h.RespondWithData(c, tracked)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalSyncData
@@ -129,25 +95,7 @@ func (h *Handler) HandleLocalGetIsMediaTracked(c echo.Context) error {
 //	@route /api/v1/local/local [POST]
 //	@returns bool
 func (h *Handler) HandleLocalSyncData(c echo.Context) error {
-	// Do not allow syncing if the user is simulated
-	if h.App.GetUser().IsSimulated {
-		return h.RespondWithData(c, true)
-	}
-	err := h.App.LocalManager.SynchronizeLocal()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	if h.App.Settings.GetLibrary().AutoSaveCurrentMediaOffline {
-		go func() {
-			added, _ := h.App.LocalManager.AutoTrackCurrentMedia()
-			if added {
-				_ = h.App.LocalManager.SynchronizeLocal()
-			}
-		}()
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalGetSyncQueueState
@@ -155,9 +103,9 @@ func (h *Handler) HandleLocalSyncData(c echo.Context) error {
 //	@summary gets the current sync queue state.
 //	@desc This will return the list of media that are currently queued for syncing.
 //	@route /api/v1/local/queue [GET]
-//	@returns local.QueueState
+//	@returns contracts.QueueState
 func (h *Handler) HandleLocalGetSyncQueueState(c echo.Context) error {
-	return h.RespondWithData(c, h.App.LocalManager.GetSyncer().GetQueueState())
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalSyncAnilistData
@@ -166,11 +114,7 @@ func (h *Handler) HandleLocalGetSyncQueueState(c echo.Context) error {
 //	@route /api/v1/local/anilist [POST]
 //	@returns bool
 func (h *Handler) HandleLocalSyncAnilistData(c echo.Context) error {
-	err := h.App.LocalManager.SynchronizeAnilist()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalSetHasLocalChanges
@@ -182,14 +126,7 @@ func (h *Handler) HandleLocalSetHasLocalChanges(c echo.Context) error {
 	type body struct {
 		Updated bool `json:"updated"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	h.App.LocalManager.SetHasLocalChanges(b.Updated)
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalGetHasLocalChanges
@@ -198,8 +135,7 @@ func (h *Handler) HandleLocalSetHasLocalChanges(c echo.Context) error {
 //	@route /api/v1/local/updated [GET]
 //	@returns bool
 func (h *Handler) HandleLocalGetHasLocalChanges(c echo.Context) error {
-	updated := h.App.LocalManager.HasLocalChanges()
-	return h.RespondWithData(c, updated)
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalGetLocalStorageSize
@@ -208,8 +144,7 @@ func (h *Handler) HandleLocalGetHasLocalChanges(c echo.Context) error {
 //	@route /api/v1/local/storage/size [GET]
 //	@returns string
 func (h *Handler) HandleLocalGetLocalStorageSize(c echo.Context) error {
-	size := h.App.LocalManager.GetLocalStorageSize()
-	return h.RespondWithData(c, util.Bytes(uint64(size)))
+	return parking.Respond(c, Feature)
 }
 
 // HandleLocalSyncSimulatedDataToAnilist
@@ -218,9 +153,5 @@ func (h *Handler) HandleLocalGetLocalStorageSize(c echo.Context) error {
 //	@route /api/v1/local/sync-simulated-to-anilist [POST]
 //	@returns bool
 func (h *Handler) HandleLocalSyncSimulatedDataToAnilist(c echo.Context) error {
-	err := h.App.LocalManager.SynchronizeSimulatedCollectionToAnilist()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }

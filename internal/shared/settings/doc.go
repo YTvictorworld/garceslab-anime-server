@@ -1,7 +1,8 @@
 // Package settings keeps the current value of a group of settings for the whole server: a Store
 // that internal/host creates at startup and passes to the code that reads or saves them. It
 // replaces the package variables that used to cache them (db.CurrSettings for the app settings,
-// local.CurrSettings for the offline mode), which were read and written without a lock.
+// and local.CurrSettings for the offline mode until it was parked), which were read and written
+// without a lock.
 //
 // # Rules
 //

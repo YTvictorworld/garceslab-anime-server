@@ -1,4 +1,5 @@
 import { useLocalSyncSimulatedDataToAnilist } from "@/api/hooks/local.hooks"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
 import { SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
@@ -59,7 +60,8 @@ export function LocalSettings(props: Props) {
                     />
                 </div>
                 <Separator />
-                <Button
+                {/* Garceslab Anime: offline mode and its local account are parked (S-16a) */}
+                <ComingSoon><Button
                     size="sm"
                     intent="primary-subtle"
                     loading={isUploading}
@@ -67,10 +69,10 @@ export function LocalSettings(props: Props) {
                     onClick={() => {
                         confirmDialog.open()
                     }}
-                    disabled={serverStatus?.user?.isSimulated}
+                    disabled
                 >
                     Upload to AniList
-                </Button>
+                </Button></ComingSoon>
             </SettingsCard>
 
             <SettingsSubmitButton isPending={isPending} />

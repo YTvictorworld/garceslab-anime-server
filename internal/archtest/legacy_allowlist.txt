@@ -23,9 +23,6 @@ gorm internal/database/db gorm.io/gorm/clause
 gorm internal/database/db gorm.io/gorm/logger
 gorm internal/database/db_bridge gorm.io/gorm
 gorm internal/handlers gorm.io/gorm
-gorm internal/local github.com/glebarez/sqlite
-gorm internal/local gorm.io/gorm
-gorm internal/local gorm.io/gorm/logger
 gorm internal/plugin gorm.io/gorm
 gorm internal/profiles gorm.io/gorm
 gorm internal/profiles/history gorm.io/gorm

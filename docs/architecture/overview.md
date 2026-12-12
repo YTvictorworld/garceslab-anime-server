@@ -176,9 +176,10 @@ race between a save and the readers).
   reads row 1 once (an empty database gives empty settings, ID 0) and stores it.
   `Database.UpsertSettings` saves the row, then stores the caller's value: every later reader gets
   it, `core.App.Settings` and the modules get it when `InitOrRefreshModules` runs (every settings
-  handler calls it right after saving). The offline-mode settings are still never cached.
-- **The bridge:** `db.CurrSettings()` and `local.CurrSettings()` (functions now, deprecated) read
-  the stores `internal/host` created, for code that has no `*Database`. Nothing in the server
+  handler calls it right after saving). (The offline mode's store went with offline mode, parked in
+  S-16a, #155.)
+- **The bridge:** `db.CurrSettings()` (a function now, deprecated) reads the store `internal/host`
+  created, for code that has no `*Database`. Nothing in the server
   uses them today; they go away in S-19.
 - **Still to do** (not part of S-07): the other caches next to it (`CurrMediastreamSettings`,
   `CurrTorrentstreamSettings`, `CurrentDebridSettings`, `CurrentDummyDebridSettings`) are still
@@ -273,7 +274,7 @@ a few are grouped).
 | 4 | Library explorer | `library_explorer` | **Parked** (#125): `internal/parked/libraryexplorer`. Renaming local files in bulk ("super update", `internal/library_explorer/superupdate.go`) stays and goes with row 10. |
 | 5 | Extension playground | `extension_playground` | **Parked** (#152): `internal/parked/extensionplayground`. Its route stays in the web's `EXTENSIONS` group. |
 | 6 | Online streaming | `onlinestream` | Parked. |
-| 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | Parked; its database code that stays moves in the same pull request. |
+| 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | **Parked** (#155): `internal/parked/offline`, its database `local.db` in `internal/parked/offline/models`. `offline = true` is ignored; the profile importer still reads the "no account" collection. |
 | 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | Parked. |
 | 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
 | 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | Parked **after S-14**: choosing the file inside a debrid release uses pieces of the scanner, which move to `releases` first. |

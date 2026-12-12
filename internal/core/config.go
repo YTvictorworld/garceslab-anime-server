@@ -6,9 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"seanime/internal/api/anilist"
 	"seanime/internal/constants"
 	"seanime/internal/database/models"
-	"seanime/internal/local"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
 	"strconv"
@@ -83,13 +83,17 @@ type ConfigOptions struct {
 	EmbeddedLogo    []byte // The embedded logo
 	// Settings are the settings stores internal/host creates and passes in (refactor step S-07).
 	Settings SettingsStores
+	// ServerLocalAccountCollection reads the anime collection of Seanime's "no account" mode from
+	// the parked offline database in offlineDir (internal/host builds it from
+	// internal/parked/offline/models). The profile importer offers it as the "server-local-account"
+	// source. nil: there is no such source.
+	ServerLocalAccountCollection func(offlineDir string) (*anilist.AnimeCollection, bool)
 }
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means
 // the database creates its own (mobile/, tests).
 type SettingsStores struct {
-	App     *sharedsettings.Store[models.Settings] // the app settings (db.Database)
-	Offline *sharedsettings.Store[local.Settings]  // the offline-mode settings (local.Database)
+	App *sharedsettings.Store[models.Settings] // the app settings (db.Database)
 }
 
 // NewConfig initializes the config

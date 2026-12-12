@@ -1,6 +1,7 @@
 import { useRefreshAnimeCollection } from "@/api/hooks/anilist.hooks"
 import { useGetExtensionUpdateData as useGetExtensionUpdateData, usePluginWithIssuesCount } from "@/api/hooks/extensions.hooks"
 import { useSyncIsActive } from "@/app/(main)/_atoms/sync.atoms"
+import { COMING_SOON } from "@/app/(main)/_features/parked/coming-soon"
 import { ElectronUpdateModal } from "@/app/(main)/_electron/electron-update-modal"
 import { SidebarNavbar } from "@/app/(main)/_features/layout/top-navbar"
 import { ProfileMenu, useCurrentProfile, useSwitchProfile } from "@/app/(main)/_features/profiles/profile-menu"
@@ -547,10 +548,13 @@ function SidebarFooter({ isCollapsed }: { isCollapsed: boolean }) {
                             : undefined,
                     },
                     {
+                        // Garceslab Anime: offline mode is parked (S-16a)
                         iconType: IoCloudOfflineOutline,
-                        name: "Offline",
-                        href: "/sync",
-                        isCurrent: pathname.includes("/sync"),
+                        name: `Offline (${COMING_SOON.toLowerCase()})`,
+                        href: null,
+                        className: "opacity-50 cursor-not-allowed",
+                        onClick: e => e.preventDefault(),
+                        isCurrent: false,
                         addon: (syncIsActive)
                             ? <Badge
                                 className="absolute right-0 top-0 bg-blue-500" size="sm"

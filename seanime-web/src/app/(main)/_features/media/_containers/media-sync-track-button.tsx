@@ -1,9 +1,11 @@
-import { useLocalAddTrackedMedia, useLocalGetIsMediaTracked, useLocalRemoveTrackedMedia } from "@/api/hooks/local.hooks"
-import { ConfirmationDialog, useConfirmationDialog } from "@/components/shared/confirmation-dialog"
+// Garceslab Anime: offline mode is parked on the server (internal/parked/offline, S-16a). The
+// "save locally" button stays visible but disabled, with a "Coming soon" tooltip, and doesn't ask
+// the server whether the media is tracked (that route answers 501). The old button is under the
+// git tag before-parking.
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { IconButton } from "@/components/ui/button"
-import { Tooltip } from "@/components/ui/tooltip"
 import React from "react"
-import { MdOutlineDownloadForOffline, MdOutlineOfflinePin } from "react-icons/md"
+import { MdOutlineDownloadForOffline } from "react-icons/md"
 
 type MediaSyncTrackButtonProps = {
     mediaId: number
@@ -20,47 +22,15 @@ export function MediaSyncTrackButton(props: MediaSyncTrackButtonProps) {
         ...rest
     } = props
 
-    const { data: isTracked, isLoading } = useLocalGetIsMediaTracked(mediaId, type)
-    const { mutate: addMedia, isPending: isAdding } = useLocalAddTrackedMedia()
-    const { mutate: removeMedia, isPending: isRemoving } = useLocalRemoveTrackedMedia()
-
-    function handleToggle() {
-        if (isTracked) {
-            removeMedia({ mediaId, type })
-        } else {
-            addMedia({
-                media: [{
-                    mediaId: mediaId,
-                    type: type,
-                }],
-            })
-        }
-    }
-
-    const confirmUntrack = useConfirmationDialog({
-        title: "Remove offline data",
-        description: "This action will remove the offline data for this media entry. Are you sure you want to proceed?",
-        onConfirm: () => {
-            handleToggle()
-        },
-    })
-
     return (
-        <>
-            <Tooltip
-                trigger={<IconButton
-                    icon={isTracked ? <MdOutlineOfflinePin /> : <MdOutlineDownloadForOffline />}
-                    onClick={() => isTracked ? confirmUntrack.open() : handleToggle()}
-                    loading={isLoading || isAdding || isRemoving}
-                    intent={isTracked ? "primary-subtle" : "gray-subtle"}
-                    size={size}
-                    {...rest}
-                />}
-            >
-                {isTracked ? `Remove offline data` : `Save locally`}
-            </Tooltip>
-
-            <ConfirmationDialog {...confirmUntrack} />
-        </>
+        <ComingSoon label="Save locally">
+            <IconButton
+                icon={<MdOutlineDownloadForOffline />}
+                intent="gray-subtle"
+                size={size}
+                disabled
+                {...rest}
+            />
+        </ComingSoon>
     )
 }
