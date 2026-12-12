@@ -220,19 +220,35 @@ func TestPluginGetAnimeEntryReadsThePlaybackProfile(t *testing.T) {
 	appCtx.BindAnimeToContextObj(vm, ctxObj, &logger, &extension.Extension{ID: "auto-watching"}, scheduler)
 	require.NoError(t, vm.Set("ctx", ctxObj))
 
-	v, err := vm.RunString(`ctx.anime.getAnimeEntry(1)`)
-	require.NoError(t, err)
-	promise, ok := v.Export().(*goja.Promise)
-	require.True(t, ok)
+	// The plugin VM is only safe on its scheduler, the way plugin UI code runs:
+	// getAnimeEntry settles its promise with a scheduler job, so running the
+	// script from the test goroutine raced with that job (#120).
+	var promise *goja.Promise
+	require.NoError(t, scheduler.Schedule(func() error {
+		v, err := vm.RunString(`ctx.anime.getAnimeEntry(1)`)
+		if err != nil {
+			return err
+		}
+		var ok bool
+		if promise, ok = v.Export().(*goja.Promise); !ok {
+			return fmt.Errorf("getAnimeEntry returned %T, not a promise", v.Export())
+		}
+		return nil
+	}))
 	var state goja.PromiseState
+	var result any
 	waitUntil(t, "getAnimeEntry", func() bool {
-		done := make(chan goja.PromiseState, 1)
-		scheduler.ScheduleAsync(func() error { done <- promise.State(); return nil })
-		state = <-done
+		require.NoError(t, scheduler.Schedule(func() error {
+			state = promise.State()
+			if state != goja.PromiseStatePending {
+				result = promise.Result().Export()
+			}
+			return nil
+		}))
 		return state != goja.PromiseStatePending
 	})
-	require.Equal(t, goja.PromiseStateFulfilled, state, "%v", promise.Result())
-	entry, ok := promise.Result().Export().(*anime.Entry)
+	require.Equal(t, goja.PromiseStateFulfilled, state, "%v", result)
+	entry, ok := result.(*anime.Entry)
 	require.True(t, ok)
 	require.NotNil(t, entry.EntryListData)
 	require.Equal(t, "PAUSED", string(*entry.EntryListData.Status))
