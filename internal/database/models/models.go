@@ -549,17 +549,6 @@ type MangaChapterContainer struct {
 }
 
 // +---------------------+
-// |  Online streaming   |
-// +---------------------+
-
-type OnlinestreamMapping struct {
-	BaseModel
-	Provider string `gorm:"column:provider" json:"provider"`
-	MediaID  int    `gorm:"column:media_id" json:"mediaId"`
-	AnimeID  string `gorm:"column:anime_id" json:"anime_id"` // ID from search result, used to fetch episodes
-}
-
-// +---------------------+
 // |       Debrid        |
 // +---------------------+
 

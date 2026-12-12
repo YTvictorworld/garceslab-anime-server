@@ -19,7 +19,6 @@ import (
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediastream"
-	"seanime/internal/onlinestream"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/torrent_clients/torrent_client"
 	"seanime/internal/torrents/autoselect"
@@ -52,7 +51,6 @@ type AppContextModules struct {
 	AutoScanner                     *autoscanner.AutoScanner
 	AutoDownloader                  *autodownloader.AutoDownloader
 	FileCacher                      *filecache.Cacher
-	OnlinestreamRepository          *onlinestream.Repository
 	MediastreamRepository           *mediastream.Repository
 	TorrentstreamRepository         *torrentstream.Repository
 	FillerManager                   *fillermanager.FillerManager
@@ -226,7 +224,6 @@ type AppContextImpl struct {
 	debridClientRepository          mo.Option[*debrid_client.Repository]
 	torrentstreamRepository         mo.Option[*torrentstream.Repository]
 	mediastreamRepository           mo.Option[*mediastream.Repository]
-	onlinestreamRepository          mo.Option[*onlinestream.Repository]
 	continuityManager               mo.Option[*continuity.Manager]
 	autoScanner                     mo.Option[*autoscanner.AutoScanner]
 	autoDownloader                  mo.Option[*autodownloader.AutoDownloader]
@@ -261,7 +258,6 @@ func NewAppContext() AppContext {
 		debridClientRepository:          mo.None[*debrid_client.Repository](),
 		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
 		mediastreamRepository:           mo.None[*mediastream.Repository](),
-		onlinestreamRepository:          mo.None[*onlinestream.Repository](),
 		continuityManager:               mo.None[*continuity.Manager](),
 		autoScanner:                     mo.None[*autoscanner.AutoScanner](),
 		autoDownloader:                  mo.None[*autodownloader.AutoDownloader](),
@@ -395,10 +391,6 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.MediastreamRepository != nil {
 		a.mediastreamRepository = mo.Some(modules.MediastreamRepository)
-	}
-
-	if modules.OnlinestreamRepository != nil {
-		a.onlinestreamRepository = mo.Some(modules.OnlinestreamRepository)
 	}
 
 	if modules.AutoDownloader != nil {

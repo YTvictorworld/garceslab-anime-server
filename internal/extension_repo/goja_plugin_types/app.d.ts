@@ -879,24 +879,6 @@ declare namespace $app {
     }
 
     /**
-     * @event HydrateOnlinestreamFillerDataRequestedEvent
-     * @file internal/library/fillermanager/hook_events.go
-     * @description
-     * HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.
-     * This is used by the online streaming episode list.
-     * Prevent default to skip the default behavior and return your own data.
-     */
-    function onHydrateOnlinestreamFillerDataRequested(cb: (event: HydrateOnlinestreamFillerDataRequestedEvent) => void): void;
-
-    interface HydrateOnlinestreamFillerDataRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        episodes?: Array<Onlinestream_Episode>;
-    }
-
-    /**
      * @event HydrateEpisodeFillerDataRequestedEvent
      * @file internal/library/fillermanager/hook_events.go
      * @description
@@ -1308,6 +1290,29 @@ declare namespace $app {
     interface DiscordPresenceClientClosedEvent {
         next(): void;
 
+    }
+
+
+    /**
+     * @package parked/onlinestream/contracts
+     */
+
+    /**
+     * @event HydrateOnlinestreamFillerDataRequestedEvent
+     * @file internal/parked/onlinestream/contracts/hook_events.go
+     * @description
+     * HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.
+     * This is used by the online streaming episode list.
+     * Prevent default to skip the default behavior and return your own data.
+     */
+    function onHydrateOnlinestreamFillerDataRequested(cb: (event: HydrateOnlinestreamFillerDataRequestedEvent) => void): void;
+
+    interface HydrateOnlinestreamFillerDataRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        episodes?: Array<Onlinestream_Episode>;
     }
 
 
@@ -4087,7 +4092,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/onlinestream/repository.go
+     * - Filepath: internal/parked/onlinestream/contracts/contracts.go
      */
     interface Onlinestream_Episode {
         number: number;

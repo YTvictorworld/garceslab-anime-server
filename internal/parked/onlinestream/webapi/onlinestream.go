@@ -1,12 +1,31 @@
-package handlers
+// Package webapi keeps the routes of online streaming, a parked feature (see ../README.md). The
+// handlers keep their names, @route comments and request bodies, and the file keeps the name
+// onlinestream.go, so the generated API types of the web and the TV (API_ENDPOINTS.ONLINESTREAM)
+// don't change. Every route answers 501 feature_parked, except the two the TV app's "Online" tab
+// calls by itself when it opens (episode list, mapping): they answer an empty result (owner's
+// decision), so a server with online streaming turned on shows no error until the TV hides the tab.
+package webapi
 
 import (
-	"errors"
-	"seanime/internal/api/anilist"
-	"seanime/internal/onlinestream"
+	hibikeonlinestream "seanime/internal/extension/hibike/onlinestream"
+	"seanime/internal/parked/onlinestream/contracts"
+	"seanime/internal/shared/httpx"
+	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
 )
+
+// Feature is the name in the answer of every parked route.
+const Feature = "Online streaming"
+
+// Handler serves the parked routes.
+type Handler struct{}
+
+// NewHandler returns the parked routes' handlers.
+func NewHandler() *Handler { return &Handler{} }
+
+// The manual search route returns this type (see its @returns).
+var _ []hibikeonlinestream.SearchResult
 
 // HandleGetOnlineStreamEpisodeList
 //
@@ -16,59 +35,23 @@ import (
 //	@desc The episode list is just a list of episodes with no video sources, it's what the client uses to display the episodes and subsequently fetch the sources.
 //	@desc The episode list might be nil or empty if nothing could be found, but the media will always be returned.
 //	@route /api/v1/onlinestream/episode-list [POST]
-//	@returns onlinestream.EpisodeListResponse
+//	@returns contracts.EpisodeListResponse
 func (h *Handler) HandleGetOnlineStreamEpisodeList(c echo.Context) error {
-
 	type body struct {
 		MediaId  int    `json:"mediaId"`
 		Dubbed   bool   `json:"dubbed"`
 		Provider string `json:"provider,omitempty"` // Can be empty since we still have the media id
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	if h.App.Settings == nil || !h.App.Settings.GetLibrary().EnableOnlinestream {
-		return h.RespondWithError(c, errors.New("enable online streaming in the settings"))
-	}
-
-	// Get media
-	// This is cached
-	media, err := h.App.OnlinestreamRepository.GetMedia(c.Request().Context(), b.MediaId)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	if media.Status == nil || *media.Status == anilist.MediaStatusNotYetReleased {
-		return h.RespondWithError(c, errors.New("unavailable"))
-	}
-
-	// Get episode list
-	// This is cached using file cache
-	episodes, err := h.App.OnlinestreamRepository.GetMediaEpisodes(b.Provider, media, b.Dubbed)
-	//if err != nil {
-	//	return h.RespondWithError(c, err)
-	//}
-
-	ret := onlinestream.EpisodeListResponse{
-		Episodes: episodes,
-		Media:    media,
-	}
-
-	h.App.FillerManager.HydrateOnlinestreamFillerData(b.MediaId, ret.Episodes)
-
-	return h.RespondWithData(c, ret)
+	// Empty answer, not 501: the TV app asks for it by itself (see the package comment).
+	return httpx.Data(c, &contracts.EpisodeListResponse{Episodes: []*contracts.Episode{}})
 }
 
 // HandleGetOnlineStreamEpisodeSource
 //
 //	@summary returns the video sources for the given media, episode number and provider.
 //	@route /api/v1/onlinestream/episode-source [POST]
-//	@returns onlinestream.EpisodeSource
+//	@returns contracts.EpisodeSource
 func (h *Handler) HandleGetOnlineStreamEpisodeSource(c echo.Context) error {
-
 	type body struct {
 		EpisodeNumber int    `json:"episodeNumber"`
 		MediaId       int    `json:"mediaId"`
@@ -76,25 +59,7 @@ func (h *Handler) HandleGetOnlineStreamEpisodeSource(c echo.Context) error {
 		Dubbed        bool   `json:"dubbed"`
 		Refresh       bool   `json:"refresh,omitempty"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	// Get media
-	// This is cached
-	media, err := h.App.OnlinestreamRepository.GetMedia(c.Request().Context(), b.MediaId)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	sources, err := h.App.OnlinestreamRepository.GetEpisodeSources(c.Request().Context(), b.Provider, b.MediaId, b.EpisodeNumber, b.Dubbed, media.GetStartYearSafe(), b.Refresh)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, sources)
+	return parking.Respond(c, Feature)
 }
 
 // HandleOnlineStreamEmptyCache
@@ -103,25 +68,11 @@ func (h *Handler) HandleGetOnlineStreamEpisodeSource(c echo.Context) error {
 //	@route /api/v1/onlinestream/cache [DELETE]
 //	@returns bool
 func (h *Handler) HandleOnlineStreamEmptyCache(c echo.Context) error {
-
 	type body struct {
 		MediaId int `json:"mediaId"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	err := h.App.OnlinestreamRepository.EmptyCache(b.MediaId)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // HandleOnlinestreamManualSearch
 //
@@ -130,24 +81,12 @@ func (h *Handler) HandleOnlineStreamEmptyCache(c echo.Context) error {
 //	@route /api/v1/onlinestream/search [POST]
 //	@returns []hibikeonlinestream.SearchResult
 func (h *Handler) HandleOnlinestreamManualSearch(c echo.Context) error {
-
 	type body struct {
 		Provider string `json:"provider"`
 		Query    string `json:"query"`
 		Dubbed   bool   `json:"dubbed"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	ret, err := h.App.OnlinestreamRepository.ManualSearch(b.Provider, b.Query, b.Dubbed)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, ret)
+	return parking.Respond(c, Feature)
 }
 
 // HandleOnlinestreamManualMapping
@@ -158,24 +97,12 @@ func (h *Handler) HandleOnlinestreamManualSearch(c echo.Context) error {
 //	@route /api/v1/onlinestream/manual-mapping [POST]
 //	@returns bool
 func (h *Handler) HandleOnlinestreamManualMapping(c echo.Context) error {
-
 	type body struct {
 		Provider string `json:"provider"`
 		MediaId  int    `json:"mediaId"`
 		AnimeId  string `json:"animeId"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	err := h.App.OnlinestreamRepository.ManualMapping(b.Provider, b.MediaId, b.AnimeId)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleGetOnlinestreamMapping
@@ -184,21 +111,14 @@ func (h *Handler) HandleOnlinestreamManualMapping(c echo.Context) error {
 //	@desc This is used to get the mapping for an anime entry.
 //	@desc An empty string is returned if there's no manual mapping. If there is, the anime ID will be returned.
 //	@route /api/v1/onlinestream/get-mapping [POST]
-//	@returns onlinestream.MappingResponse
+//	@returns contracts.MappingResponse
 func (h *Handler) HandleGetOnlinestreamMapping(c echo.Context) error {
-
 	type body struct {
 		Provider string `json:"provider"`
 		MediaId  int    `json:"mediaId"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	mapping := h.App.OnlinestreamRepository.GetMapping(b.Provider, b.MediaId)
-	return h.RespondWithData(c, mapping)
+	// Empty answer, not 501: the TV app asks for it by itself (see the package comment).
+	return httpx.Data(c, contracts.MappingResponse{})
 }
 
 // HandleRemoveOnlinestreamMapping
@@ -209,21 +129,9 @@ func (h *Handler) HandleGetOnlinestreamMapping(c echo.Context) error {
 //	@route /api/v1/onlinestream/remove-mapping [POST]
 //	@returns bool
 func (h *Handler) HandleRemoveOnlinestreamMapping(c echo.Context) error {
-
 	type body struct {
 		Provider string `json:"provider"`
 		MediaId  int    `json:"mediaId"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	err := h.App.OnlinestreamRepository.RemoveMapping(b.Provider, b.MediaId)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }

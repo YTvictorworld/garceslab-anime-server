@@ -75,7 +75,6 @@ var typePrefixesByPackage = map[string]string{
 	"offline":                "Offline_",
 	"anizip":                 "Anizip_",
 	"animap":                 "Animap_",
-	"onlinestream":           "Onlinestream_",
 	"onlinestream_providers": "Onlinestream_",
 	"onlinestream_sources":   "Onlinestream_",
 	"manga_providers":        "Manga_",

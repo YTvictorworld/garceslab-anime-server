@@ -7,6 +7,8 @@ import (
 	"seanime/internal/parked/libraryexplorer"
 	"seanime/internal/parked/offline"
 	offlinemodels "seanime/internal/parked/offline/models"
+	"seanime/internal/parked/onlinestream"
+	onlinestreammodels "seanime/internal/parked/onlinestream/models"
 	"seanime/internal/parked/report"
 )
 
@@ -21,6 +23,7 @@ func parkedModules() []Module {
 		libraryexplorer.New(),     // the library explorer (S-16a)
 		extensionplayground.New(), // the extension playground (S-16a)
 		offline.New(),             // offline mode (S-16a)
+		onlinestream.New(),        // online streaming (S-16a)
 	}
 }
 
@@ -39,4 +42,13 @@ func serverLocalAccountCollection(offlineDir string) (*anilist.AnimeCollection, 
 		return nil, false
 	}
 	return collection, true
+}
+
+// parkedDatabaseModels lists the GORM models of the parked features whose tables live in
+// seanime.db; core passes them to the app database so those tables keep being migrated and keep
+// their data (internal/database/db can't import internal/parked).
+func parkedDatabaseModels() []any {
+	var all []any
+	all = append(all, onlinestreammodels.All()...)
+	return all
 }

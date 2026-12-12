@@ -35,7 +35,6 @@ import (
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
-	"seanime/internal/onlinestream"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/playlist"
@@ -98,7 +97,6 @@ type (
 
 		// Streaming
 		DirectStreamManager     *directstream.Manager
-		OnlinestreamRepository  *onlinestream.Repository
 		MediastreamRepository   *mediastream.Repository
 		TorrentstreamRepository *torrentstream.Repository
 
@@ -259,7 +257,10 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	// Initialize database connection
-	database, err := db.NewDatabaseWithSettingsStore(cfg.Data.AppDataDir, cfg.Database.Name, logger, configOpts.Settings.App)
+	database, err := db.NewDatabaseWithOptions(cfg.Data.AppDataDir, cfg.Database.Name, logger, db.Options{
+		SettingsStore: configOpts.Settings.App,
+		ExtraModels:   configOpts.ParkedModels,
+	})
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize database")
 	}
@@ -377,16 +378,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		MetadataProviderRef: metadataProviderRef,
 	})
 
-	// Initialize online streaming repository
-	onlinestreamRepository := onlinestream.NewRepository(&onlinestream.NewRepositoryOptions{
-		Logger:              logger,
-		FileCacher:          fileCacher,
-		MetadataProviderRef: metadataProviderRef,
-		PlatformRef:         activePlatformRef,
-		Database:            database,
-		ExtensionBankRef:    extensionBankRef,
-	})
-
 	// Create the main app instance with initialized components
 	var serverLocalAccountCollection func() (*anilist.AnimeCollection, bool)
 	if read := configOpts.ServerLocalAccountCollection; read != nil {
@@ -408,7 +399,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		Version:                      constants.Version,
 		Updater:                      updater.New(constants.Version, logger, wsEventManager),
 		FileCacher:                   fileCacher,
-		OnlinestreamRepository:       onlinestreamRepository,
 		MetadataProviderRef:          metadataProviderRef,
 		MangaRepository:              mangaRepository,
 		ExtensionRepository:          extensionRepository,
@@ -525,7 +515,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,
-		OnlinestreamRepository:  app.OnlinestreamRepository,
 		MediastreamRepository:   app.MediastreamRepository,
 		TorrentstreamRepository: app.TorrentstreamRepository,
 	})

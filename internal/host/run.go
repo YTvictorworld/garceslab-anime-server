@@ -27,6 +27,8 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		Settings:     newSettingsStores(),
 		// Offline mode is parked; the profile importer still reads its "no account" collection.
 		ServerLocalAccountCollection: serverLocalAccountCollection,
+		// The tables of the parked features stay in seanime.db.
+		ParkedModels: parkedDatabaseModels(),
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

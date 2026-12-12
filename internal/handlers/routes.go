@@ -371,14 +371,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	// Onlinestream
 	//
 
-	v1.POST("/onlinestream/episode-source", h.HandleGetOnlineStreamEpisodeSource)
-	v1.POST("/onlinestream/episode-list", h.HandleGetOnlineStreamEpisodeList)
-	v1.DELETE("/onlinestream/cache", h.HandleOnlineStreamEmptyCache)
-
-	v1.POST("/onlinestream/search", h.HandleOnlinestreamManualSearch)
-	v1.POST("/onlinestream/manual-mapping", h.HandleOnlinestreamManualMapping)
-	v1.POST("/onlinestream/get-mapping", h.HandleGetOnlinestreamMapping)
-	v1.POST("/onlinestream/remove-mapping", h.HandleRemoveOnlinestreamMapping)
+	// Online streaming is parked: internal/parked/onlinestream mounts its routes.
 
 	//
 	// Metadata Provider

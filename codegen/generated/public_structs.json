@@ -28720,17 +28720,6 @@
         "comments": []
       },
       {
-        "name": "OnlinestreamRepository",
-        "jsonName": "OnlinestreamRepository",
-        "goType": "onlinestream.Repository",
-        "typescriptType": "Onlinestream_Repository",
-        "usedTypescriptType": "Onlinestream_Repository",
-        "usedStructName": "onlinestream.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "MediastreamRepository",
         "jsonName": "MediastreamRepository",
         "goType": "mediastream.Repository",
@@ -29912,6 +29901,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "ParkedModels",
+        "jsonName": "ParkedModels",
+        "goType": "[]any",
+        "typescriptType": "Array\u003cINTERNAL_any\u003e",
+        "usedTypescriptType": "INTERNAL_any",
+        "usedStructName": "core.any",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -30556,6 +30556,38 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/database/db/db.go",
+    "filename": "db.go",
+    "name": "Options",
+    "formattedName": "DB_Options",
+    "package": "db",
+    "fields": [
+      {
+        "name": "SettingsStore",
+        "jsonName": "SettingsStore",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtraModels",
+        "jsonName": "ExtraModels",
+        "goType": "[]any",
+        "typescriptType": "Array\u003cDB_any\u003e",
+        "usedTypescriptType": "DB_any",
+        "usedStructName": "db.any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options are the optional parts of NewDatabaseWithOptions."
+    ]
   },
   {
     "filepath": "../internal/database/db/media_filler.go",
@@ -33414,48 +33446,6 @@
         "required": false,
         "public": true,
         "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "OnlinestreamMapping",
-    "formattedName": "Models_OnlinestreamMapping",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeID",
-        "jsonName": "anime_id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ID from search result, used to fetch episodes"
-        ]
       }
     ],
     "comments": [],
@@ -53046,34 +53036,6 @@
     "comments": [
       " HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.",
       " This is used by the local file episode list.",
-      " Prevent default to skip the default behavior and return your own data."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/fillermanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "HydrateOnlinestreamFillerDataRequestedEvent",
-    "formattedName": "HydrateOnlinestreamFillerDataRequestedEvent",
-    "package": "fillermanager",
-    "fields": [
-      {
-        "name": "Episodes",
-        "jsonName": "episodes",
-        "goType": "[]onlinestream.Episode",
-        "typescriptType": "Array\u003cOnlinestream_Episode\u003e",
-        "usedTypescriptType": "Onlinestream_Episode",
-        "usedStructName": "onlinestream.Episode",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.",
-      " This is used by the online streaming episode list.",
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
@@ -75490,418 +75452,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/onlinestream/manual_mapping.go",
-    "filename": "manual_mapping.go",
-    "name": "MappingResponse",
-    "formattedName": "Onlinestream_MappingResponse",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "AnimeId",
-        "jsonName": "animeId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "Repository",
-    "formattedName": "Onlinestream_Repository",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionBankRef",
-        "jsonName": "extensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "anilistBaseAnimeCache",
-        "jsonName": "anilistBaseAnimeCache",
-        "goType": "anilist.BaseAnimeCache",
-        "typescriptType": "AL_BaseAnimeCache",
-        "usedTypescriptType": "AL_BaseAnimeCache",
-        "usedStructName": "anilist.BaseAnimeCache",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "Episode",
-    "formattedName": "Onlinestream_Episode",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "Number",
-        "jsonName": "number",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Description",
-        "jsonName": "description",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsFiller",
-        "jsonName": "isFiller",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Metadata",
-        "jsonName": "metadata",
-        "goType": "anime.Episode",
-        "typescriptType": "Anime_Episode",
-        "usedTypescriptType": "Anime_Episode",
-        "usedStructName": "anime.Episode",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "EpisodeSource",
-    "formattedName": "Onlinestream_EpisodeSource",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "Number",
-        "jsonName": "number",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VideoSources",
-        "jsonName": "videoSources",
-        "goType": "[]VideoSource",
-        "typescriptType": "Array\u003cOnlinestream_VideoSource\u003e",
-        "usedTypescriptType": "Onlinestream_VideoSource",
-        "usedStructName": "onlinestream.VideoSource",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "VideoSource",
-    "formattedName": "Onlinestream_VideoSource",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "Server",
-        "jsonName": "server",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Headers",
-        "jsonName": "headers",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Quality",
-        "jsonName": "quality",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "hibikeonlinestream.VideoSourceType",
-        "typescriptType": "HibikeOnlinestream_VideoSourceType",
-        "usedTypescriptType": "HibikeOnlinestream_VideoSourceType",
-        "usedStructName": "hibikeonlinestream.VideoSourceType",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Subtitles",
-        "jsonName": "subtitles",
-        "goType": "[]Subtitle",
-        "typescriptType": "Array\u003cOnlinestream_Subtitle\u003e",
-        "usedTypescriptType": "Onlinestream_Subtitle",
-        "usedStructName": "onlinestream.Subtitle",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "EpisodeListResponse",
-    "formattedName": "Onlinestream_EpisodeListResponse",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "Episodes",
-        "jsonName": "episodes",
-        "goType": "[]Episode",
-        "typescriptType": "Array\u003cOnlinestream_Episode\u003e",
-        "usedTypescriptType": "Onlinestream_Episode",
-        "usedStructName": "onlinestream.Episode",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "Subtitle",
-    "formattedName": "Onlinestream_Subtitle",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsDefault",
-        "jsonName": "isDefault",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/onlinestream/repository.go",
-    "filename": "repository.go",
-    "name": "NewRepositoryOptions",
-    "formattedName": "Onlinestream_NewRepositoryOptions",
-    "package": "onlinestream",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileCacher",
-        "jsonName": "FileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExtensionBankRef",
-        "jsonName": "ExtensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/parked/discord/contracts/contracts.go",
     "filename": "contracts.go",
     "name": "AnimeActivity",
@@ -77432,6 +76982,413 @@
     "name": "Handler",
     "formattedName": "Local_Handler",
     "package": "parked/offline/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Episode",
+    "formattedName": "Onlinestream_Episode",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "Number",
+        "jsonName": "number",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Description",
+        "jsonName": "description",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsFiller",
+        "jsonName": "isFiller",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Metadata",
+        "jsonName": "metadata",
+        "goType": "anime.Episode",
+        "typescriptType": "Anime_Episode",
+        "usedTypescriptType": "Anime_Episode",
+        "usedStructName": "anime.Episode",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "EpisodeSource",
+    "formattedName": "Onlinestream_EpisodeSource",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "Number",
+        "jsonName": "number",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoSources",
+        "jsonName": "videoSources",
+        "goType": "[]VideoSource",
+        "typescriptType": "Array\u003cOnlinestream_VideoSource\u003e",
+        "usedTypescriptType": "Onlinestream_VideoSource",
+        "usedStructName": "parked/onlinestream/contracts.VideoSource",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "VideoSource",
+    "formattedName": "Onlinestream_VideoSource",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "Server",
+        "jsonName": "server",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Headers",
+        "jsonName": "headers",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "hibikeonlinestream.VideoSourceType",
+        "typescriptType": "HibikeOnlinestream_VideoSourceType",
+        "usedTypescriptType": "HibikeOnlinestream_VideoSourceType",
+        "usedStructName": "hibikeonlinestream.VideoSourceType",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "subtitles",
+        "goType": "[]Subtitle",
+        "typescriptType": "Array\u003cOnlinestream_Subtitle\u003e",
+        "usedTypescriptType": "Onlinestream_Subtitle",
+        "usedStructName": "parked/onlinestream/contracts.Subtitle",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "EpisodeListResponse",
+    "formattedName": "Onlinestream_EpisodeListResponse",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "Episodes",
+        "jsonName": "episodes",
+        "goType": "[]Episode",
+        "typescriptType": "Array\u003cOnlinestream_Episode\u003e",
+        "usedTypescriptType": "Onlinestream_Episode",
+        "usedStructName": "parked/onlinestream/contracts.Episode",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Subtitle",
+    "formattedName": "Onlinestream_Subtitle",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsDefault",
+        "jsonName": "isDefault",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MappingResponse",
+    "formattedName": "Onlinestream_MappingResponse",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "AnimeId",
+        "jsonName": "animeId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "HydrateOnlinestreamFillerDataRequestedEvent",
+    "formattedName": "Onlinestream_HydrateOnlinestreamFillerDataRequestedEvent",
+    "package": "parked/onlinestream/contracts",
+    "fields": [
+      {
+        "name": "Episodes",
+        "jsonName": "episodes",
+        "goType": "[]Episode",
+        "typescriptType": "Array\u003cOnlinestream_Episode\u003e",
+        "usedTypescriptType": "Onlinestream_Episode",
+        "usedStructName": "parked/onlinestream/contracts.Episode",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.",
+      " This is used by the online streaming episode list.",
+      " Prevent default to skip the default behavior and return your own data."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/models/models.go",
+    "filename": "models.go",
+    "name": "BaseModel",
+    "formattedName": "Onlinestream_BaseModel",
+    "package": "parked/onlinestream/models",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "uint",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " BaseModel is the id and the timestamps of the table (the same columns as",
+      " internal/database/models.BaseModel)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/models/models.go",
+    "filename": "models.go",
+    "name": "OnlinestreamMapping",
+    "formattedName": "Onlinestream_OnlinestreamMapping",
+    "package": "parked/onlinestream/models",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeID",
+        "jsonName": "anime_id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ID from search result, used to fetch episodes"
+        ]
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "parked/onlinestream/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Onlinestream_Module",
+    "package": "parked/onlinestream",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Onlinestream_Handler",
+        "usedTypescriptType": "Onlinestream_Handler",
+        "usedStructName": "parked/onlinestream/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked online streaming (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/onlinestream/webapi/onlinestream.go",
+    "filename": "onlinestream.go",
+    "name": "Handler",
+    "formattedName": "Onlinestream_Handler",
+    "package": "parked/onlinestream/webapi",
     "fields": [],
     "comments": [
       " Handler serves the parked routes."
@@ -81815,17 +81772,6 @@
         "comments": []
       },
       {
-        "name": "OnlinestreamRepository",
-        "jsonName": "OnlinestreamRepository",
-        "goType": "onlinestream.Repository",
-        "typescriptType": "Onlinestream_Repository",
-        "usedTypescriptType": "Onlinestream_Repository",
-        "usedStructName": "onlinestream.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "MediastreamRepository",
         "jsonName": "MediastreamRepository",
         "goType": "mediastream.Repository",
@@ -82246,15 +82192,6 @@
       {
         "name": "mediastreamRepository",
         "jsonName": "mediastreamRepository",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onlinestreamRepository",
-        "jsonName": "onlinestreamRepository",
         "goType": "",
         "typescriptType": "any",
         "required": true,

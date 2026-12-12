@@ -6,7 +6,7 @@ import (
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/library/anime"
-	"seanime/internal/onlinestream"
+	"seanime/internal/shared/parking"
 	"seanime/internal/torrent_clients/torrent_client"
 	gojautil "seanime/internal/util/goja"
 	"strconv"
@@ -273,12 +273,10 @@ func (a *AppContextImpl) BindFillerManagerToContextObj(vm *goja.Runtime, obj *go
 		return goja.Undefined()
 	})
 
-	_ = fillerManagerObj.Set("hydrateOnlinestreamFillerData", func(mId int, episodes []*onlinestream.Episode) goja.Value {
-		fillerManager, ok := a.fillerManager.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "fillerManager not set")
-		}
-		fillerManager.HydrateOnlinestreamFillerData(mId, episodes)
+	// Online streaming is parked (internal/parked/onlinestream): the function stays for plugins and
+	// throws.
+	_ = fillerManagerObj.Set("hydrateOnlinestreamFillerData", func(goja.FunctionCall) goja.Value {
+		goja_bindings.PanicThrowErrorString(vm, parking.Error("Online streaming").Error())
 		return goja.Undefined()
 	})
 

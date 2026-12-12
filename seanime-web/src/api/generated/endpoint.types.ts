@@ -1626,7 +1626,7 @@ export type NakamaSendChatMessage_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/episode-list
  * @description
@@ -1639,7 +1639,7 @@ export type GetOnlineStreamEpisodeList_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/episode-source
  * @description
@@ -1654,7 +1654,7 @@ export type GetOnlineStreamEpisodeSource_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/cache
  * @description
@@ -1665,7 +1665,7 @@ export type OnlineStreamEmptyCache_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/search
  * @description
@@ -1678,7 +1678,7 @@ export type OnlinestreamManualSearch_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/manual-mapping
  * @description
@@ -1691,7 +1691,7 @@ export type OnlinestreamManualMapping_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/get-mapping
  * @description
@@ -1703,7 +1703,7 @@ export type GetOnlinestreamMapping_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/onlinestream.go
+ * - Filepath: internal/parked/onlinestream/webapi/onlinestream.go
  * - Filename: onlinestream.go
  * - Endpoint: /api/v1/onlinestream/remove-mapping
  * @description

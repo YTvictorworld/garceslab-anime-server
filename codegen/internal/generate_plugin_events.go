@@ -27,7 +27,7 @@ var (
 		"anilist.MediaSort",
 		"anilist.ListRecentAnime",
 		"anilist.AnimeCollectionWithRelations",
-		"onlinestream.Episode",
+		"parked/onlinestream/contracts.Episode",
 		"continuity.WatchHistoryItem",
 		"continuity.WatchHistoryItemResponse",
 		"continuity.UpdateWatchHistoryItemOptions",

@@ -5115,79 +5115,6 @@ export type NativePlayer_VideoSubtitleTrack = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Onlinestream
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/onlinestream/repository.go
- * - Filename: repository.go
- * - Package: onlinestream
- */
-export type Onlinestream_Episode = {
-    number: number
-    title?: string
-    image?: string
-    description?: string
-    isFiller?: boolean
-    metadata?: Anime_Episode
-}
-
-/**
- * - Filepath: internal/onlinestream/repository.go
- * - Filename: repository.go
- * - Package: onlinestream
- */
-export type Onlinestream_EpisodeListResponse = {
-    episodes?: Array<Onlinestream_Episode>
-    media?: AL_BaseAnime
-}
-
-/**
- * - Filepath: internal/onlinestream/repository.go
- * - Filename: repository.go
- * - Package: onlinestream
- */
-export type Onlinestream_EpisodeSource = {
-    number: number
-    videoSources?: Array<Onlinestream_VideoSource>
-}
-
-/**
- * - Filepath: internal/onlinestream/manual_mapping.go
- * - Filename: manual_mapping.go
- * - Package: onlinestream
- */
-export type Onlinestream_MappingResponse = {
-    animeId?: string
-}
-
-/**
- * - Filepath: internal/onlinestream/repository.go
- * - Filename: repository.go
- * - Package: onlinestream
- */
-export type Onlinestream_Subtitle = {
-    url: string
-    language: string
-    isDefault: boolean
-}
-
-/**
- * - Filepath: internal/onlinestream/repository.go
- * - Filename: repository.go
- * - Package: onlinestream
- */
-export type Onlinestream_VideoSource = {
-    server: string
-    headers?: Record<string, string>
-    url: string
-    label?: string
-    quality: string
-    type?: HibikeOnlinestream_VideoSourceType
-    subtitles?: Array<Onlinestream_Subtitle>
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Extensionplayground/Contracts
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -5289,6 +5216,79 @@ export type Local_TrackedMediaItem = {
     type: string
     animeEntry?: AL_AnimeListEntry
     mangaEntry?: AL_MangaListEntry
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Onlinestream/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/onlinestream/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/onlinestream/contracts
+ */
+export type Onlinestream_Episode = {
+    number: number
+    title?: string
+    image?: string
+    description?: string
+    isFiller?: boolean
+    metadata?: Anime_Episode
+}
+
+/**
+ * - Filepath: internal/parked/onlinestream/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/onlinestream/contracts
+ */
+export type Onlinestream_EpisodeListResponse = {
+    episodes?: Array<Onlinestream_Episode>
+    media?: AL_BaseAnime
+}
+
+/**
+ * - Filepath: internal/parked/onlinestream/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/onlinestream/contracts
+ */
+export type Onlinestream_EpisodeSource = {
+    number: number
+    videoSources?: Array<Onlinestream_VideoSource>
+}
+
+/**
+ * - Filepath: internal/parked/onlinestream/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/onlinestream/contracts
+ */
+export type Onlinestream_MappingResponse = {
+    animeId?: string
+}
+
+/**
+ * - Filepath: internal/parked/onlinestream/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/onlinestream/contracts
+ */
+export type Onlinestream_Subtitle = {
+    url: string
+    language: string
+    isDefault: boolean
+}
+
+/**
+ * - Filepath: internal/parked/onlinestream/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/onlinestream/contracts
+ */
+export type Onlinestream_VideoSource = {
+    server: string
+    headers?: Record<string, string>
+    url: string
+    label?: string
+    quality: string
+    type?: HibikeOnlinestream_VideoSourceType
+    subtitles?: Array<Onlinestream_Subtitle>
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
