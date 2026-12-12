@@ -38,7 +38,10 @@ A race is a real bug even when the test passes most of the time.
 - **A goja runtime is used by one goroutine at a time** (plugins, #62): everything that touches a
   plugin's JavaScript runtime runs through its scheduler (`scheduler.Schedule`), including the
   `$ui.register` callback. Tests that read JS values, promise state or cancel watchers do it
-  inside `scheduler.Schedule` too, which also waits for the work queued before them.
+  inside `scheduler.Schedule` too, which also waits for the work queued before them. That
+  includes the script that starts an async call (`ctx.anime.getAnimeEntry`, #120): the call
+  settles its promise with a scheduler job, which can run while a `vm.RunString` from the test
+  goroutine is still returning.
 - **A value written by a background goroutine and by a request** (AniList cache, #60): the
   collection tracking goroutine and the cache invalidation both set the "last fetched" time.
   Use an atomic (or a small mutex) for a single value shared like this.
