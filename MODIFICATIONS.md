@@ -31,6 +31,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### architecture
 
+- [2026-12 · The episode tags cache file format moves to the storage code (#121)](modifications/architecture/2026-12-episode-tags-cache-format-121.md)
 - [2026-12 · Episode tags move into the first module (#115)](modifications/architecture/2026-12-episode-tags-module-115.md)
 - [2026-12 · The server starts through internal/host, with shared HTTP, logging and event bus packages (#107)](modifications/architecture/2026-12-host-and-shared-skeleton-107.md)
 - [2026-12 · Discord rich presence is parked (#123)](modifications/architecture/2026-12-park-discord-presence-123.md)

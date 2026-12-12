@@ -33,6 +33,8 @@ used.
 
 ## TODO to bring it back
 
+Future work: [#132](https://github.com/YTvictorworld/garceslab-anime-server/issues/132) (all parked features: [#145](https://github.com/YTvictorworld/garceslab-anime-server/issues/145)).
+
 1. Decide whether it is worth it: the server and the Discord app must be on the same computer
    (or a small helper on the user's PC that relays the activity).
 2. Make it a module (`internal/modules/presence`): `contracts.Presence` here becomes its

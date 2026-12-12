@@ -71668,7 +71668,7 @@
     "fields": [
       {
         "name": "MalID",
-        "jsonName": "malId",
+        "jsonName": "MalID",
         "goType": "int",
         "typescriptType": "number",
         "required": true,
@@ -71677,7 +71677,7 @@
       },
       {
         "name": "FetchedAt",
-        "jsonName": "fetchedAt",
+        "jsonName": "FetchedAt",
         "goType": "time.Time",
         "typescriptType": "string",
         "usedStructName": "time.Time",
@@ -71687,25 +71687,25 @@
       },
       {
         "name": "Source",
-        "jsonName": "source",
+        "jsonName": "Source",
         "goType": "string",
         "typescriptType": "string",
-        "required": false,
+        "required": true,
         "public": true,
         "comments": []
       },
       {
         "name": "NotFound",
-        "jsonName": "notFound",
+        "jsonName": "NotFound",
         "goType": "bool",
         "typescriptType": "boolean",
-        "required": false,
+        "required": true,
         "public": true,
         "comments": []
       },
       {
         "name": "Episodes",
-        "jsonName": "episodes",
+        "jsonName": "Episodes",
         "goType": "map[int]Kind",
         "typescriptType": "Record\u003cnumber, EpisodeTags_Kind\u003e",
         "usedTypescriptType": "EpisodeTags_Kind",
@@ -71716,7 +71716,8 @@
       }
     ],
     "comments": [
-      " Entry is the cached data for one MAL anime."
+      " Entry is the data of one MAL anime. How it is stored is up to infrastructure (filecache has",
+      " its own type for the file format), so it has no storage tags."
     ]
   },
   {

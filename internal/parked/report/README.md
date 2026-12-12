@@ -33,6 +33,8 @@ GitHub issues with the server's own log files, so it wasn't used.
 
 ## TODO to bring it back
 
+Future work: [#133](https://github.com/YTvictorworld/garceslab-anime-server/issues/133) (all parked features: [#145](https://github.com/YTvictorworld/garceslab-anime-server/issues/145)).
+
 1. Decide whether it is worth it next to GitHub issues and the server's log files (and the
    per-session logs, PLAN §4.6 bis).
 2. Make it a module (`internal/modules/reports`): `contracts.Reports` here becomes its contract;
