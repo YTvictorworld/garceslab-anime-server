@@ -485,6 +485,19 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	app.AddCleanupFunction(func() { _ = profilesService.Close() }) // profiles-hook
+	// Garceslab Anime (#118): stop the background work of the AniList cache layers on stop and
+	// restart (self-update), so the old app doesn't keep syncing queued list updates next to
+	// the new one. Platforms switched later are closed by UpdatePlatform; Close is idempotent.
+	app.AddCleanupFunction(func() {
+		anilistPlatform.Close()
+		simulatedPlatform.Close()
+		if p := app.AnilistPlatformRef.Get(); p != nil {
+			p.Close()
+		}
+		if profilesRuntime != nil {
+			profilesRuntime.Close()
+		}
+	})
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		PromptManager: extensionRepository.PromptManager(),

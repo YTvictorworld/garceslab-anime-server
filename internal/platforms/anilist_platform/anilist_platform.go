@@ -63,6 +63,7 @@ func (ap *AnilistPlatform) ClearCache() {
 
 func (ap *AnilistPlatform) Close() {
 	ap.helper.Close()
+	shared_platform.CloseCacheLayer(ap.anilistClient) // Garceslab Anime (#118): stop its background sync
 }
 
 func (ap *AnilistPlatform) GetCustomSourceManager() *customsource.Manager {

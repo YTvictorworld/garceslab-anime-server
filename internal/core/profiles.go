@@ -91,6 +91,16 @@ type ProfilesRuntime struct {
 	watchRecent map[string]time.Time
 
 	viewersRunOnce sync.Once
+
+	// closeAnilistCache stops the background work of the anonymous AniList cache layer (#118).
+	closeAnilistCache func()
+}
+
+// Close stops the background work of the profiles runtime's AniList cache layer.
+func (rt *ProfilesRuntime) Close() {
+	if rt.closeAnilistCache != nil {
+		rt.closeAnilistCache()
+	}
 }
 
 // profilesPlatformEnabled: the router replaces the AniList/simulated platforms
@@ -106,10 +116,12 @@ func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 	direct := anilist.NewAnilistClient("", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
 	helper := shared_platform.NewPlatformHelper(extensionBankRef, database, logger)
-	rt, err := NewProfilesRuntime(svc, wsEventManager, shared_platform.NewCacheLayer(anonRef), direct, helper, logger)
+	cacheLayer := shared_platform.NewCacheLayer(anonRef)
+	rt, err := NewProfilesRuntime(svc, wsEventManager, cacheLayer, direct, helper, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")
 	}
+	rt.closeAnilistCache = func() { shared_platform.CloseCacheLayer(cacheLayer) }
 	return rt
 }
 

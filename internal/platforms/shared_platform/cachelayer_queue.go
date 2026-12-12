@@ -35,17 +35,25 @@ type queuedMediaListUpdate struct {
 	NextAttemptAt *time.Time               `json:"nextAttemptAt,omitempty"`
 }
 
+// startQueuedUpdateSync syncs the queued updates now and then every queueSyncInterval,
+// until the cache layer is closed.
 func (c *CacheLayer) startQueuedUpdateSync() {
-	go func() {
-		c.syncQueuedUpdates(context.Background())
+	c.goBackground(func() {
+		ctx := c.backgroundContext()
+		c.syncQueuedUpdates(ctx)
 
 		ticker := time.NewTicker(queueSyncInterval)
 		defer ticker.Stop()
 
-		for range ticker.C {
-			c.syncQueuedUpdates(context.Background())
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				c.syncQueuedUpdates(ctx)
+			}
 		}
-	}()
+	})
 }
 
 func shouldQueueMediaListUpdate(err error) bool {
@@ -272,10 +280,16 @@ func (c *CacheLayer) syncQueuedUpdates(ctx context.Context) {
 		if update.NextAttemptAt != nil && update.NextAttemptAt.After(now) {
 			continue
 		}
+		if ctx.Err() != nil { // the cache layer is closing: leave the rest queued
+			return
+		}
 
 		updateCtx, cancel := context.WithTimeout(ctx, queueSyncTimeout)
 		err := c.syncQueuedUpdate(updateCtx, update)
 		cancel()
+		if err != nil && ctx.Err() != nil {
+			return // stopped by Close, not a failed attempt
+		}
 
 		c.checkAndUpdateWorkingState(err)
 		if err != nil {

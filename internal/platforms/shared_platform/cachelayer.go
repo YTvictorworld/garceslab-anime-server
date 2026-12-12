@@ -109,6 +109,15 @@ type (
 		lastCollectionUpdate   atomic.Int64
 		logoutFunc             func() // called when an invalid token is detected
 		pendingUpdateSyncMutex sync.Mutex
+
+		// Garceslab Anime (#118): the background work (queued update sync, cache writes,
+		// collection tracking) is tied to the cache layer so Close can stop it and wait for
+		// it. It used to run on goroutines nothing could stop.
+		ctx        context.Context
+		cancel     context.CancelFunc
+		background sync.WaitGroup
+		closeMu    sync.Mutex
+		closed     bool
 	}
 )
 
@@ -243,6 +252,7 @@ func NewCacheLayer(anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc
 		logout = logoutFunc[0]
 	}
 
+	ctx, cancel := context.WithCancel(context.Background())
 	cl := &CacheLayer{
 		anilistClientRef:   anilistClientRef,
 		fileCacher:         fileCacher,
@@ -250,6 +260,8 @@ func NewCacheLayer(anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc
 		logger:             logger,
 		collectionMediaIDs: result.NewMap[int, struct{}](),
 		logoutFunc:         logout,
+		ctx:                ctx,
+		cancel:             cancel,
 	}
 
 	AnilistClient.Store(anilistClientRef.Get())
@@ -259,6 +271,58 @@ func NewCacheLayer(anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc
 }
 
 var _ anilist.AnilistClient = (*CacheLayer)(nil)
+
+// Close stops the background work of the cache layer (the queued update sync, background
+// cache writes and refreshes) and waits for it to finish. Nothing is written to the cache
+// folder by background work after Close returns. Calls made after Close still work, without
+// background work. Close can be called more than once.
+func (c *CacheLayer) Close() {
+	c.closeMu.Lock()
+	if c.closed {
+		c.closeMu.Unlock()
+		return
+	}
+	c.closed = true
+	c.closeMu.Unlock()
+
+	if c.cancel != nil {
+		c.cancel()
+	}
+	c.background.Wait()
+}
+
+// goBackground runs fn on a goroutine that Close waits for. Once the cache layer is closed,
+// fn doesn't run.
+func (c *CacheLayer) goBackground(fn func()) {
+	c.closeMu.Lock()
+	if c.closed {
+		c.closeMu.Unlock()
+		return
+	}
+	c.background.Add(1)
+	c.closeMu.Unlock()
+
+	go func() {
+		defer c.background.Done()
+		fn()
+	}()
+}
+
+// backgroundContext is canceled by Close.
+func (c *CacheLayer) backgroundContext() context.Context {
+	if c.ctx == nil {
+		return context.Background()
+	}
+	return c.ctx
+}
+
+// CloseCacheLayer closes client if it is a cache layer (NewCacheLayer returns the client
+// itself when the cache folder can't be opened).
+func CloseCacheLayer(client anilist.AnilistClient) {
+	if cl, ok := client.(*CacheLayer); ok {
+		cl.Close()
+	}
+}
 
 func (c *CacheLayer) IsAuthenticated() bool {
 	return c.anilistClientRef.Get().IsAuthenticated()
@@ -279,7 +343,7 @@ func (c *CacheLayer) CustomQuery(body []byte, logger *zerolog.Logger, token ...s
 		c.checkAndUpdateWorkingState(err)
 
 		if err == nil {
-			go func() {
+			c.goBackground(func() {
 				if !ShouldCache.Load() {
 					return
 				}
@@ -291,12 +355,12 @@ func (c *CacheLayer) CustomQuery(body []byte, logger *zerolog.Logger, token ...s
 				if err := c.fileCacher.SetPerm(bucket, cacheKey, res); err != nil {
 					c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache custom query result")
 				}
-			}()
+			})
 			return res, nil
 		}
 	} else {
 		// If API is not working, try it in the background to check if it's back
-		go func() {
+		c.goBackground(func() {
 			res, err := c.anilistClientRef.Get().CustomQuery(body, logger, token...)
 			c.checkAndUpdateWorkingState(err)
 			if err == nil {
@@ -310,7 +374,7 @@ func (c *CacheLayer) CustomQuery(body []byte, logger *zerolog.Logger, token ...s
 					c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache background custom query result")
 				}
 			}
-		}()
+		})
 	}
 
 	// Fall back to cache
@@ -479,13 +543,13 @@ func (c *CacheLayer) updateCollectionTracking() {
 		return
 	}
 
-	go func() {
+	c.goBackground(func() {
 		defer func() {
 			c.lastCollectionUpdate.Store(time.Now().UnixNano())
 		}()
 
 		// Try to fetch anime collection
-		if animeCollection, err := c.anilistClientRef.Get().AnimeCollection(context.Background(), nil); err == nil && animeCollection != nil {
+		if animeCollection, err := c.anilistClientRef.Get().AnimeCollection(c.backgroundContext(), nil); err == nil && animeCollection != nil {
 			for _, list := range animeCollection.MediaListCollection.Lists {
 				if list != nil {
 					for _, entry := range list.Entries {
@@ -498,7 +562,7 @@ func (c *CacheLayer) updateCollectionTracking() {
 		}
 
 		// Try to fetch manga collection
-		if mangaCollection, err := c.anilistClientRef.Get().MangaCollection(context.Background(), nil); err == nil && mangaCollection != nil {
+		if mangaCollection, err := c.anilistClientRef.Get().MangaCollection(c.backgroundContext(), nil); err == nil && mangaCollection != nil {
 			for _, list := range mangaCollection.MediaListCollection.Lists {
 				if list != nil {
 					for _, entry := range list.Entries {
@@ -509,7 +573,7 @@ func (c *CacheLayer) updateCollectionTracking() {
 				}
 			}
 		}
-	}()
+	})
 }
 
 // networkFirstGet performs a network-first get operation with caching
@@ -534,7 +598,7 @@ func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, n
 		}
 	} else {
 		// If API is not working, try it in the background to check if it's back
-		go func() {
+		c.goBackground(func() {
 			res, err := networkFn()
 			c.checkAndUpdateWorkingState(err)
 			if err == nil && res != nil {
@@ -543,7 +607,7 @@ func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, n
 					c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache background result")
 				}
 			}
-		}()
+		})
 	}
 
 	// Fall back to cache
@@ -788,7 +852,7 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 
 		if err == nil && res != nil {
 			// Cache the successful result with bounded size
-			go func() {
+			c.goBackground(func() {
 				// For list/search results, always apply bounded caching
 				allData, err := filecache.GetAll[interface{}](c.fileCacher, filecache.NewBucket(bucket.Name(), 0))
 				if err == nil && len(allData) >= maxNonCollectionCacheEntries {
@@ -798,12 +862,12 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 				if err := c.fileCacher.SetPerm(bucket, cacheKey, res); err != nil {
 					c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache bounded result")
 				}
-			}()
+			})
 			return res, nil
 		}
 	} else {
 		// If API is not working, try it in the background to check if it's back
-		go func() {
+		c.goBackground(func() {
 			res, err := networkFn()
 			c.checkAndUpdateWorkingState(err)
 			if err == nil && res != nil {
@@ -817,7 +881,7 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 					c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache background bounded result")
 				}
 			}
-		}()
+		})
 	}
 
 	// Fall back to cache
@@ -848,7 +912,7 @@ func (c *CacheLayer) AnimeCollection(ctx context.Context, userName *string, inte
 
 	// Update collection tracking with the fetched data
 	if err == nil && res != nil {
-		go c.updateCollectionTrackingFromAnimeCollection(res)
+		c.goBackground(func() { c.updateCollectionTrackingFromAnimeCollection(res) })
 	}
 
 	return res, err
@@ -869,7 +933,7 @@ func (c *CacheLayer) AnimeCollectionWithRelations(ctx context.Context, userName 
 
 	// Update collection tracking with the fetched data
 	if err == nil && res != nil {
-		go c.updateCollectionTrackingFromAnimeCollectionWithRelations(res)
+		c.goBackground(func() { c.updateCollectionTrackingFromAnimeCollectionWithRelations(res) })
 	}
 
 	return res, err
@@ -906,11 +970,11 @@ func (c *CacheLayer) BaseAnimeByID(ctx context.Context, id *int, interceptors ..
 
 	// If successful, update bounded cache for non-collection media
 	if err == nil && res != nil {
-		go func() {
+		c.goBackground(func() {
 			if err := c.boundedCacheSet(BaseAnimeBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: Failed to update bounded cache")
 			}
-		}()
+		})
 	}
 
 	return res, err
@@ -935,11 +999,11 @@ func (c *CacheLayer) CompleteAnimeByID(ctx context.Context, id *int, interceptor
 
 	// If successful, update bounded cache for non-collection media
 	if err == nil && res != nil {
-		go func() {
+		c.goBackground(func() {
 			if err := c.boundedCacheSet(CompleteAnimeBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: failed to update bounded cache")
 			}
-		}()
+		})
 	}
 
 	return res, err
@@ -957,11 +1021,11 @@ func (c *CacheLayer) AnimeDetailsByID(ctx context.Context, id *int, interceptors
 
 	// If successful, update bounded cache for non-collection media
 	if err == nil && res != nil {
-		go func() {
+		c.goBackground(func() {
 			if err := c.boundedCacheSet(AnimeDetailsBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: failed to update bounded cache")
 			}
-		}()
+		})
 	}
 
 	return res, err
@@ -1089,7 +1153,7 @@ func (c *CacheLayer) MangaCollection(ctx context.Context, userName *string, inte
 
 	// Update collection tracking with the fetched data
 	if err == nil && res != nil {
-		go c.updateCollectionTrackingFromMangaCollection(res)
+		c.goBackground(func() { c.updateCollectionTrackingFromMangaCollection(res) })
 	}
 
 	return res, err
@@ -1129,11 +1193,11 @@ func (c *CacheLayer) BaseMangaByID(ctx context.Context, id *int, interceptors ..
 
 	// If successful, update bounded cache for non-collection media
 	if err == nil && res != nil {
-		go func() {
+		c.goBackground(func() {
 			if err := c.boundedCacheSet(BaseMangaBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: Failed to update bounded cache")
 			}
-		}()
+		})
 	}
 
 	return res, err
@@ -1151,11 +1215,11 @@ func (c *CacheLayer) MangaDetailsByID(ctx context.Context, id *int, interceptors
 
 	// If successful, update bounded cache for non-collection media
 	if err == nil && res != nil {
-		go func() {
+		c.goBackground(func() {
 			if err := c.boundedCacheSet(MangaDetailsBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: failed to update bounded cache")
 			}
-		}()
+		})
 	}
 
 	return res, err
