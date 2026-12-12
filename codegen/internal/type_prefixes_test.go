@@ -73,6 +73,11 @@ func TestModuleTypePrefixesAreUnique(t *testing.T) {
 		// (internal/parked/<feature>) with its own non-empty prefix. Deeper rows may reuse an
 		// old prefix (or "") to keep a moved package's names.
 		if strings.Count(strings.TrimPrefix(rule.ImportPath, root+"/"), "/") == 0 {
+			if root == parkedImportPath && rule.TSPrefix == "" {
+				// A parked feature whose old package had no prefix keeps its old (unprefixed)
+				// names; checkTypescriptNamesAreUnique still catches a clash.
+				continue
+			}
 			require.NotEmpty(t, rule.TSPrefix, rule.ImportPath)
 			other, dup := modulePrefixes[rule.TSPrefix]
 			require.False(t, dup, "%s and %s share the prefix %q", other, rule.ImportPath, rule.TSPrefix)
@@ -378,6 +383,29 @@ func TestGenerateHandlers_SameRouteFileNameInTwoFoldersIsAnError(t *testing.T) {
 	err := generateHandlersFromDir(filepath.Join(internal, "modules/titleindex/webapi"), &handlers, seen)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "same name")
+}
+
+// A parked feature's webapi may reuse the file name of a legacy route file: its routes join that
+// web group (the endpoint used to be there). Two legacy or module files still can't.
+func TestGenerateHandlers_ParkedWebapiJoinsALegacyGroup(t *testing.T) {
+	old := moduleTypePrefixes
+	t.Cleanup(func() { moduleTypePrefixes = old })
+	moduleTypePrefixes = append([]typePrefixRule{}, old...)
+	moduleTypePrefixes = append(moduleTypePrefixes, typePrefixRule{ImportPath: parkedImportPath + "/playground", TSPrefix: ""})
+
+	legacy := "package handlers\n\n// HandleListExtensions\n//\n//\t@summary lists.\n//\t@route /api/v1/extensions/list [GET]\n//\t@returns bool\nfunc (h *Handler) HandleListExtensions() error { return nil }\n"
+	parked := "package webapi\n\n// HandleRunExtensionPlaygroundCode\n//\n//\t@summary runs.\n//\t@route /api/v1/extensions/playground/run [POST]\n//\t@returns bool\nfunc (h *Handler) HandleRunExtensionPlaygroundCode() error { return nil }\n"
+	root := writeFiles(t, map[string]string{
+		"internal/handlers/extensions.go":                 legacy,
+		"internal/parked/playground/webapi/extensions.go": parked,
+	})
+	handlers := []*RouteHandler{}
+	seen := map[string]string{}
+	internal := filepath.Join(root, "internal")
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "handlers"), &handlers, seen))
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "parked/playground/webapi"), &handlers, seen))
+	require.Len(t, handlers, 2)
+	require.Equal(t, handlers[0].Filename, handlers[1].Filename, "same group: API_ENDPOINTS.EXTENSIONS")
 }
 
 func TestCheckTypescriptNamesAreUnique(t *testing.T) {

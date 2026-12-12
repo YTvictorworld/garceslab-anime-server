@@ -52,7 +52,8 @@ func GenerateHandlers(dirs []string, outDir string) {
 	handlers := make([]*RouteHandler, 0)
 
 	// The web groups endpoints by file name (API_ENDPOINTS.<FILE NAME>), so two files with routes
-	// and the same name in different folders would be merged into one group without notice.
+	// and the same name in different folders would be merged into one group without notice. A
+	// parked feature's webapi may reuse a file name on purpose (joinsGroupOnPurpose).
 	routeFileDirs := make(map[string]string)
 
 	for _, dir := range dirs {
@@ -332,7 +333,7 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 
 			if len(methods) > 0 {
 				fileDir := filepath.Dir(filep)
-				if other, ok := routeFileDirs[filename]; ok && other != fileDir {
+				if other, ok := routeFileDirs[filename]; ok && other != fileDir && !joinsGroupOnPurpose(other, fileDir) {
 					return fmt.Errorf("codegen: route handler files %s/%s and %s/%s have the same name; the web groups endpoints by file name, so rename one (see docs/development/codegen.md)",
 						other, filename, fileDir, filename)
 				}
@@ -343,4 +344,21 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 
 		return nil
 	})
+}
+
+// joinsGroupOnPurpose reports whether two route files with the same name in folders a and b may
+// share their web group (API_ENDPOINTS.<FILE NAME>): when one of them is a parked feature's
+// webapi (internal/parked/<feature>/webapi). A parked route that used to sit in a shared legacy
+// file (e.g. the extension playground in internal/handlers/extensions.go) keeps its group that
+// way, so API_ENDPOINTS.EXTENSIONS.RunExtensionPlaygroundCode still exists for the web and the TV.
+// The folders are the ones written in handlers.json ("internal/parked/x/webapi", or absolute in
+// tests), so the check is on the path, not on the Go import path.
+func joinsGroupOnPurpose(a, b string) bool {
+	for _, dir := range []string{a, b} {
+		d := filepath.ToSlash(dir)
+		if strings.HasPrefix(d, "internal/parked/") || strings.Contains(d, "/internal/parked/") {
+			return true
+		}
+	}
+	return false
 }

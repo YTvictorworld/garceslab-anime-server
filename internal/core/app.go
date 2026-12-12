@@ -15,7 +15,6 @@ import (
 	"seanime/internal/doh"
 	"seanime/internal/events"
 	"seanime/internal/extension"
-	"seanime/internal/extension_playground"
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
 	"seanime/internal/library/anime"
@@ -94,9 +93,8 @@ type (
 		WSEventManager *events.WSEventManager
 
 		// Extensions
-		ExtensionRepository           *extension_repo.Repository
-		ExtensionBankRef              *util.Ref[*extension.UnifiedBank]
-		ExtensionPlaygroundRepository *extension_playground.PlaygroundRepository
+		ExtensionRepository *extension_repo.Repository
+		ExtensionBankRef    *util.Ref[*extension.UnifiedBank]
 
 		// Streaming
 		DirectStreamManager     *directstream.Manager
@@ -389,9 +387,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ExtensionBankRef:    extensionBankRef,
 	})
 
-	// Initialize extension playground for testing extensions
-	extensionPlaygroundRepository := extension_playground.NewPlaygroundRepository(logger, activePlatformRef, metadataProviderRef)
-
 	// Create the main app instance with initialized components
 	var serverLocalAccountCollection func() (*anilist.AnimeCollection, bool)
 	if read := configOpts.ServerLocalAccountCollection; read != nil {
@@ -400,48 +395,47 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	app = &App{
-		ServerLocalAccountCollection:  serverLocalAccountCollection,
-		Config:                        cfg,
-		Flags:                         configOpts.Flags,
-		FeatureManager:                NewFeatureManager(logger, configOpts.Flags),
-		Database:                      database,
-		AnilistClientRef:              anilistCWRef,
-		AnilistPlatformRef:            activePlatformRef,
-		WSEventManager:                wsEventManager,
-		AnilistCacheDir:               anilistCacheDir,
-		Logger:                        logger,
-		Version:                       constants.Version,
-		Updater:                       updater.New(constants.Version, logger, wsEventManager),
-		FileCacher:                    fileCacher,
-		OnlinestreamRepository:        onlinestreamRepository,
-		MetadataProviderRef:           metadataProviderRef,
-		MangaRepository:               mangaRepository,
-		ExtensionRepository:           extensionRepository,
-		ExtensionBankRef:              extensionBankRef,
-		ExtensionPlaygroundRepository: extensionPlaygroundRepository,
-		TorrentRepository:             nil, // Initialized in App.initModulesOnce
-		FillerManager:                 nil, // Initialized in App.initModulesOnce
-		MangaDownloader:               nil, // Initialized in App.initModulesOnce
-		PlaybackManager:               nil, // Initialized in App.initModulesOnce
-		episodeAvailability:           nil, // Initialized in App.initModulesOnce
-		AutoDownloader:                nil, // Initialized in App.initModulesOnce
-		AutoScanner:                   nil, // Initialized in App.initModulesOnce
-		MediastreamRepository:         nil, // Initialized in App.initModulesOnce
-		TorrentstreamRepository:       nil, // Initialized in App.initModulesOnce
-		ContinuityManager:             nil, // Initialized in App.initModulesOnce
-		DebridClientRepository:        nil, // Initialized in App.initModulesOnce
-		DirectStreamManager:           nil, // Initialized in App.initModulesOnce
-		NativePlayer:                  nil, // Initialized in App.initModulesOnce
-		VideoCore:                     nil, // Initialized in App.initModulesOnce
-		MpvCore:                       nil, // Initialized in App.initModulesOnce
-		MediacoreCoordinator:          nil, // Initialized in App.initModulesOnce
-		NakamaManager:                 nil, // Initialized in App.initModulesOnce
-		LibraryExplorer:               nil, // Initialized in App.initModulesOnce
-		TorrentClientRepository:       nil, // Initialized in App.InitOrRefreshModules
-		MediaPlayerRepository:         nil, // Initialized in App.InitOrRefreshModules
-		previousVersion:               previousVersion,
-		FeatureFlags:                  NewFeatureFlags(cfg, logger),
-		IsDesktopSidecar:              configOpts.Flags.IsDesktopSidecar,
+		ServerLocalAccountCollection: serverLocalAccountCollection,
+		Config:                       cfg,
+		Flags:                        configOpts.Flags,
+		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),
+		Database:                     database,
+		AnilistClientRef:             anilistCWRef,
+		AnilistPlatformRef:           activePlatformRef,
+		WSEventManager:               wsEventManager,
+		AnilistCacheDir:              anilistCacheDir,
+		Logger:                       logger,
+		Version:                      constants.Version,
+		Updater:                      updater.New(constants.Version, logger, wsEventManager),
+		FileCacher:                   fileCacher,
+		OnlinestreamRepository:       onlinestreamRepository,
+		MetadataProviderRef:          metadataProviderRef,
+		MangaRepository:              mangaRepository,
+		ExtensionRepository:          extensionRepository,
+		ExtensionBankRef:             extensionBankRef,
+		TorrentRepository:            nil, // Initialized in App.initModulesOnce
+		FillerManager:                nil, // Initialized in App.initModulesOnce
+		MangaDownloader:              nil, // Initialized in App.initModulesOnce
+		PlaybackManager:              nil, // Initialized in App.initModulesOnce
+		episodeAvailability:          nil, // Initialized in App.initModulesOnce
+		AutoDownloader:               nil, // Initialized in App.initModulesOnce
+		AutoScanner:                  nil, // Initialized in App.initModulesOnce
+		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
+		TorrentstreamRepository:      nil, // Initialized in App.initModulesOnce
+		ContinuityManager:            nil, // Initialized in App.initModulesOnce
+		DebridClientRepository:       nil, // Initialized in App.initModulesOnce
+		DirectStreamManager:          nil, // Initialized in App.initModulesOnce
+		NativePlayer:                 nil, // Initialized in App.initModulesOnce
+		VideoCore:                    nil, // Initialized in App.initModulesOnce
+		MpvCore:                      nil, // Initialized in App.initModulesOnce
+		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
+		NakamaManager:                nil, // Initialized in App.initModulesOnce
+		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
+		TorrentClientRepository:      nil, // Initialized in App.InitOrRefreshModules
+		MediaPlayerRepository:        nil, // Initialized in App.InitOrRefreshModules
+		previousVersion:              previousVersion,
+		FeatureFlags:                 NewFeatureFlags(cfg, logger),
+		IsDesktopSidecar:             configOpts.Flags.IsDesktopSidecar,
 		SecondarySettings: struct {
 			Mediastream   *models.MediastreamSettings
 			Torrentstream *models.TorrentstreamSettings

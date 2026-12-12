@@ -3,6 +3,7 @@ package host
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/parked/discord"
+	"seanime/internal/parked/extensionplayground"
 	"seanime/internal/parked/libraryexplorer"
 	"seanime/internal/parked/offline"
 	offlinemodels "seanime/internal/parked/offline/models"
@@ -15,10 +16,11 @@ import (
 // They start after the active modules.
 func parkedModules() []Module {
 	return []Module{
-		discord.New(),         // Discord rich presence (S-16a)
-		report.New(),          // issue reports (S-16a)
-		libraryexplorer.New(), // the library explorer (S-16a)
-		offline.New(),         // offline mode (S-16a)
+		discord.New(),             // Discord rich presence (S-16a)
+		report.New(),              // issue reports (S-16a)
+		libraryexplorer.New(),     // the library explorer (S-16a)
+		extensionplayground.New(), // the extension playground (S-16a)
+		offline.New(),             // offline mode (S-16a)
 	}
 }
 

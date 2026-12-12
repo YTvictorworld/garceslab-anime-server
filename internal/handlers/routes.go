@@ -498,7 +498,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	//
 
 	v1Extensions := v1.Group("/extensions")
-	v1Extensions.POST("/playground/run", h.HandleRunExtensionPlaygroundCode)
+	// The extension playground is parked: internal/parked/extensionplayground mounts /extensions/playground/run (501).
 	v1Extensions.POST("/external/fetch", h.HandleFetchExternalExtensionData)
 	v1Extensions.POST("/external/install", h.HandleInstallExternalExtension)
 	v1Extensions.POST("/external/install-repository", h.HandleInstallExternalExtensionRepository)

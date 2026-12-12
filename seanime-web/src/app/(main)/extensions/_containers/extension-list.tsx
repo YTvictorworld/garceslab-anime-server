@@ -9,6 +9,7 @@ import { AppLayoutStack } from "@/components/ui/app-layout"
 import { Button, IconButton } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { COMING_SOON } from "@/app/(main)/_features/parked/coming-soon"
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { TextInput } from "@/components/ui/text-input"
 import { useRouter } from "@/lib/navigation"
@@ -187,12 +188,14 @@ export function ExtensionList(props: ExtensionListProps) {
 
                     <DropdownMenu trigger={<IconButton icon={<BiDotsVerticalRounded />} intent="gray-basic" />}>
 
+                        {/* Garceslab Anime: the extension playground is parked (S-16a) */}
                         <DropdownMenuItem
+                            disabled
                             onClick={() => {
                                 router.push("/extensions/playground")
                             }}
                         >
-                            <span>Playground</span>
+                            <span>Playground ({COMING_SOON.toLowerCase()})</span>
                         </DropdownMenuItem>
 
                         <DropdownMenuItem

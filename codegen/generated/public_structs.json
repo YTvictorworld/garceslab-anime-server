@@ -28709,17 +28709,6 @@
         "comments": []
       },
       {
-        "name": "ExtensionPlaygroundRepository",
-        "jsonName": "ExtensionPlaygroundRepository",
-        "goType": "extension_playground.PlaygroundRepository",
-        "typescriptType": "PlaygroundRepository",
-        "usedTypescriptType": "PlaygroundRepository",
-        "usedStructName": "extension_playground.PlaygroundRepository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "DirectStreamManager",
         "jsonName": "DirectStreamManager",
         "goType": "directstream.Manager",
@@ -42338,204 +42327,6 @@
         "typescriptType": "HibikeTorrent_AnimeProvider",
         "usedTypescriptType": "HibikeTorrent_AnimeProvider",
         "usedStructName": "hibiketorrent.AnimeProvider",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_playground/playground.go",
-    "filename": "playground.go",
-    "name": "PlaygroundRepository",
-    "formattedName": "PlaygroundRepository",
-    "package": "extension_playground",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "baseAnimeCache",
-        "jsonName": "baseAnimeCache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "baseMangaCache",
-        "jsonName": "baseMangaCache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "gojaRuntimeManager",
-        "jsonName": "gojaRuntimeManager",
-        "goType": "goja_runtime.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "goja_runtime.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_playground/playground.go",
-    "filename": "playground.go",
-    "name": "RunPlaygroundCodeResponse",
-    "formattedName": "RunPlaygroundCodeResponse",
-    "package": "extension_playground",
-    "fields": [
-      {
-        "name": "Logs",
-        "jsonName": "logs",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_playground/playground.go",
-    "filename": "playground.go",
-    "name": "RunPlaygroundCodeParams",
-    "formattedName": "RunPlaygroundCodeParams",
-    "package": "extension_playground",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "extension.Type",
-        "typescriptType": "Extension_Type",
-        "usedTypescriptType": "Extension_Type",
-        "usedStructName": "extension.Type",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "extension.Language",
-        "typescriptType": "Extension_Language",
-        "usedTypescriptType": "Extension_Language",
-        "usedStructName": "extension.Language",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Code",
-        "jsonName": "code",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Inputs",
-        "jsonName": "inputs",
-        "goType": "map[string]",
-        "typescriptType": "Record\u003cstring, any\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Function",
-        "jsonName": "function",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_playground/playground.go",
-    "filename": "playground.go",
-    "name": "PlaygroundDebugLogger",
-    "formattedName": "PlaygroundDebugLogger",
-    "package": "extension_playground",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "buff",
-        "jsonName": "buff",
-        "goType": "bytes.Buffer",
-        "typescriptType": "Buffer",
-        "usedTypescriptType": "Buffer",
-        "usedStructName": "bytes.Buffer",
         "required": false,
         "public": false,
         "comments": []
@@ -76854,6 +76645,127 @@
     "fields": [],
     "comments": [
       " Handler serves the parked routes."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/extensionplayground/contracts/playground.go",
+    "filename": "playground.go",
+    "name": "RunPlaygroundCodeResponse",
+    "formattedName": "RunPlaygroundCodeResponse",
+    "package": "parked/extensionplayground/contracts",
+    "fields": [
+      {
+        "name": "Logs",
+        "jsonName": "logs",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/extensionplayground/contracts/playground.go",
+    "filename": "playground.go",
+    "name": "RunPlaygroundCodeParams",
+    "formattedName": "RunPlaygroundCodeParams",
+    "package": "parked/extensionplayground/contracts",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "extension.Type",
+        "typescriptType": "Extension_Type",
+        "usedTypescriptType": "Extension_Type",
+        "usedStructName": "extension.Type",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "extension.Language",
+        "typescriptType": "Extension_Language",
+        "usedTypescriptType": "Extension_Language",
+        "usedStructName": "extension.Language",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Code",
+        "jsonName": "code",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Inputs",
+        "jsonName": "inputs",
+        "goType": "map[string]",
+        "typescriptType": "Record\u003cstring, any\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Function",
+        "jsonName": "function",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/extensionplayground/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Module",
+    "package": "parked/extensionplayground",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "parked/extensionplayground/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked extension playground (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/extensionplayground/webapi/extensions.go",
+    "filename": "extensions.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "parked/extensionplayground/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked route."
     ]
   },
   {
