@@ -45,7 +45,7 @@ type AsyncCmd struct {
 	cmd *exec.Cmd
 
 	appContext *AppContextImpl
-	scheduler  *gojautil.Scheduler
+	scheduler  gojautil.AsyncScheduler
 	vm         *goja.Runtime
 }
 
@@ -56,13 +56,13 @@ type CmdHelper struct {
 	stderr io.ReadCloser
 
 	appContext *AppContextImpl
-	scheduler  *gojautil.Scheduler
+	scheduler  gojautil.AsyncScheduler
 	vm         *goja.Runtime
 }
 
 // BindSystem binds the system module to the Goja runtime.
 // Permissions needed: system + allowlist
-func (a *AppContextImpl) BindSystem(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler) {
+func (a *AppContextImpl) BindSystem(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler gojautil.AsyncScheduler) {
 	secureCache := newPromptCache()
 
 	//////////////////////////////////////

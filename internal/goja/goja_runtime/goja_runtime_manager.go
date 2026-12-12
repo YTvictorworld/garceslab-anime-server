@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"runtime"
+	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 	"sync"
 	"sync/atomic"
@@ -101,17 +102,25 @@ func (m *Manager) GetOrCreateSharedPool(initFn func() *goja.Runtime) (*Pool, err
 	return m.basePool, nil
 }
 
+// Run borrows a runtime from the extension's pool and runs fn on it (plugin hooks).
+//
+// Garceslab Anime (#154): fn runs while holding the runtime's gojautil.RuntimeLock, the lock that
+// callbacks bound to that runtime (its RuntimeQueue, BindFetch's response loop) take too, so they
+// never run on it at the same time as fn. A pooled runtime whose lock is taken (one of those
+// callbacks is running on it, maybe on this very goroutine, e.g. a watch callback that triggers a
+// hook) is skipped rather than waited for, so a hook never blocks on a callback.
 func (m *Manager) Run(ctx context.Context, extID string, fn func(*goja.Runtime) error) error {
 	pool, ok := m.pluginPools.Get(extID)
 	if !ok {
 		return fmt.Errorf("plugin pool not found for extension ID: %s", extID)
 	}
-	runtime, err := pool.Get(ctx)
+	runtime, lock, err := pool.getOwned(ctx)
 	pool.metrics.invocations.Add(1)
 	if err != nil {
 		return err
 	}
 	defer pool.Put(runtime)
+	defer lock.Unlock()
 	return fn(runtime)
 }
 
@@ -206,6 +215,42 @@ func (p *Pool) Get(ctx context.Context) (*goja.Runtime, error) {
 	}
 	p.metrics.reused.Add(1)
 	return v.(*goja.Runtime), nil
+}
+
+// getOwned returns a runtime from the pool, or a new one, whose RuntimeLock the caller now holds.
+// Pooled runtimes whose lock is held elsewhere go back to the pool untouched.
+func (p *Pool) getOwned(ctx context.Context) (*goja.Runtime, *sync.Mutex, error) {
+	var busy []*goja.Runtime
+	defer func() {
+		for _, r := range busy {
+			p.sp.Put(r)
+		}
+	}()
+	for {
+		v := p.sp.Get()
+		if v == nil {
+			break
+		}
+		r := v.(*goja.Runtime)
+		lock := gojautil.RuntimeLock(r)
+		if lock.TryLock() {
+			p.metrics.reused.Add(1)
+			return r, lock, nil
+		}
+		busy = append(busy, r)
+	}
+
+	select {
+	case <-ctx.Done():
+		p.metrics.timeouts.Add(1)
+		return nil, nil, ctx.Err()
+	default:
+	}
+	r := p.factory()
+	p.metrics.created.Add(1)
+	lock := gojautil.RuntimeLock(r)
+	lock.Lock() // new, nobody else has it
+	return r, lock, nil
 }
 
 // Put returns a runtime to the pool after clearing its interrupt.
