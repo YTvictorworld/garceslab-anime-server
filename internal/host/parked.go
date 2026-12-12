@@ -2,6 +2,7 @@ package host
 
 import (
 	"seanime/internal/parked/discord"
+	"seanime/internal/parked/libraryexplorer"
 	"seanime/internal/parked/report"
 )
 
@@ -11,7 +12,8 @@ import (
 // They start after the active modules.
 func parkedModules() []Module {
 	return []Module{
-		discord.New(), // Discord rich presence (S-16a)
-		report.New(),  // issue reports (S-16a)
+		discord.New(),         // Discord rich presence (S-16a)
+		report.New(),          // issue reports (S-16a)
+		libraryexplorer.New(), // the library explorer (S-16a)
 	}
 }

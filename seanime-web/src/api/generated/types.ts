@@ -3405,41 +3405,6 @@ export type ProfileExportInfo = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/library_explorer/filetree.go
- * - Filename: filetree.go
- * - Package: library_explorer
- */
-export type LibraryExplorer_FileTreeJSON = {
-    root?: LibraryExplorer_FileTreeNodeJSON
-    localFiles?: Record<string, Anime_LocalFile>
-}
-
-/**
- * - Filepath: internal/library_explorer/filetree.go
- * - Filename: filetree.go
- * - Package: library_explorer
- */
-export type LibraryExplorer_FileTreeNodeJSON = {
-    name: string
-    path: string
-    normalizedPath: string
-    kind: LibraryExplorer_NodeKind
-    children?: Array<LibraryExplorer_FileTreeNodeJSON>
-    size?: number
-    localFile?: Anime_LocalFile
-    mediaIds?: Array<number>
-    localFileCount?: number
-    matchedLocalFileCount?: number
-}
-
-/**
- * - Filepath: internal/library_explorer/filetree.go
- * - Filename: filetree.go
- * - Package: library_explorer
- */
-export type LibraryExplorer_NodeKind = "directory" | "file"
-
-/**
  * - Filepath: internal/library_explorer/superupdate.go
  * - Filename: superupdate.go
  * - Package: library_explorer
@@ -5286,6 +5251,45 @@ export type Onlinestream_VideoSource = {
     type?: HibikeOnlinestream_VideoSourceType
     subtitles?: Array<Onlinestream_Subtitle>
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Libraryexplorer/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/libraryexplorer/contracts/filetree.go
+ * - Filename: filetree.go
+ * - Package: parked/libraryexplorer/contracts
+ */
+export type LibraryExplorer_FileTreeJSON = {
+    root?: LibraryExplorer_FileTreeNodeJSON
+    localFiles?: Record<string, Anime_LocalFile>
+}
+
+/**
+ * - Filepath: internal/parked/libraryexplorer/contracts/filetree.go
+ * - Filename: filetree.go
+ * - Package: parked/libraryexplorer/contracts
+ */
+export type LibraryExplorer_FileTreeNodeJSON = {
+    name: string
+    path: string
+    normalizedPath: string
+    kind: LibraryExplorer_NodeKind
+    children?: Array<LibraryExplorer_FileTreeNodeJSON>
+    size?: number
+    localFile?: Anime_LocalFile
+    mediaIds?: Array<number>
+    localFileCount?: number
+    matchedLocalFileCount?: number
+}
+
+/**
+ * - Filepath: internal/parked/libraryexplorer/contracts/filetree.go
+ * - Filename: filetree.go
+ * - Package: parked/libraryexplorer/contracts
+ */
+export type LibraryExplorer_NodeKind = "directory" | "file"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Report/Contracts

@@ -324,9 +324,6 @@ func (a *App) RefreshAnimeCollection() (*anilist.AnimeCollection, error) {
 	// Save the collection to DirectStreamManager
 	a.DirectStreamManager.SetAnimeCollection(ret)
 
-	// Save the collection to LibraryExplorer
-	a.LibraryExplorer.SetAnimeCollection(ret)
-
 	a.AutoScanner.SetAnimeCollection(ret)
 
 	//a.SyncAnilistToSimulatedCollection()

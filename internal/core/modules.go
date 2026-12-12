@@ -413,10 +413,11 @@ func (a *App) initModulesOnce() {
 	// +---------------------+
 	// |   Anime Library     |
 	// +---------------------+
+	// What is left of the library explorer: renaming local files (super update). The explorer
+	// itself is parked (internal/parked/libraryexplorer).
 	a.LibraryExplorer = library_explorer.NewLibraryExplorer(library_explorer.NewLibraryExplorerOptions{
-		PlatformRef: a.AnilistPlatformRef,
-		Logger:      a.Logger,
-		Database:    a.Database,
+		Logger:   a.Logger,
+		Database: a.Database,
 	})
 
 	a.InstallProfilesRuntime() // profiles-hook: lane, per-profile watch history, native auto-watching
@@ -507,10 +508,6 @@ func (a *App) InitOrRefreshModules() {
 			AutoSelectProvider:   settings.Library.AutoSelectTorrentProvider,
 		})
 
-		if a.LibraryExplorer != nil {
-			// Update the library paths for the library explorer (thread safe)
-			go a.LibraryExplorer.SetLibraryPaths(settings.GetLibrary().GetLibraryPaths())
-		}
 	}
 
 	if settings.MediaPlayer != nil {

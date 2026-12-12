@@ -175,8 +175,8 @@ func TestParkedModulesStartAndStop(t *testing.T) {
 	for _, m := range parkedModules() {
 		names = append(names, m.Name())
 	}
-	if strings.Join(names, ",") != "discord,report" {
-		t.Fatalf("parked modules = %v, want [discord report]", names)
+	if strings.Join(names, ",") != "discord,report,libraryexplorer" {
+		t.Fatalf("parked modules = %v, want [discord report libraryexplorer]", names)
 	}
 	mods := append(activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
 		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}}), parkedModules()...)

@@ -1,17 +1,42 @@
+// Package library_explorer is what is left of Seanime's library explorer: renaming local files
+// and changing their metadata in bulk ("super update", PATCH /api/v1/library/local-files/super-update).
+// The explorer itself (the folder tree) is parked in internal/parked/libraryexplorer (refactor
+// step S-16a); this part works on the local files, so it goes with the local library scanner
+// when that is parked or moved (S-16b).
 package library_explorer
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/library/anime"
 	"seanime/internal/security"
 	"strings"
 	"sync"
 
+	"github.com/rs/zerolog"
 	"github.com/samber/lo"
 )
+
+// LibraryExplorer renames local files and changes their metadata (SuperUpdateFiles).
+type LibraryExplorer struct {
+	logger   *zerolog.Logger
+	database *db.Database
+}
+
+type NewLibraryExplorerOptions struct {
+	Logger   *zerolog.Logger
+	Database *db.Database
+}
+
+func NewLibraryExplorer(opts NewLibraryExplorerOptions) *LibraryExplorer {
+	return &LibraryExplorer{
+		logger:   opts.Logger,
+		database: opts.Database,
+	}
+}
 
 type SuperUpdateFileOptions struct {
 	// Path to the file
@@ -67,8 +92,6 @@ func (l *LibraryExplorer) SuperUpdateFiles(opts []*SuperUpdateFileOptions) error
 	if err != nil {
 		return err
 	}
-
-	l.fileTree = nil
 
 	return nil
 }
