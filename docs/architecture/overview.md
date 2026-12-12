@@ -131,7 +131,8 @@ internal/modules/episodetags/
 │                     fetches, refresh intervals); Service (AniList id → MAL id → tags)
 ├── infrastructure/
 │   ├── jikan/        the Jikan-compatible APIs: pacing, failover, cooldowns (Fetcher)
-│   └── filecache/    one JSON file per anime in <data dir>/episode-tags (Cache)
+│   └── filecache/    one JSON file per anime in <data dir>/episode-tags (Cache); the file
+│                     format is its own type, mapped to and from domain.Entry
 └── webapi/           the handler, thin: read the id, ask the Service, answer with httpx
 ```
 
@@ -141,6 +142,10 @@ internal/modules/episodetags/
   environment:** `internal/host/module_config.go` reads `SEANIME_EPISODE_TAGS_DISABLED` and
   `SEANIME_EPISODE_TAGS_PROVIDERS` into that typed `Config` (tested there). It reads no app
   settings.
+- **Persisted formats live in `infrastructure/`** with their own type (decided for the cache
+  files; question 19 (d) of the plan): `domain.Entry` has no `json:` tags, and
+  `filecache.fileEntry` is the file format. Tests load files written by earlier versions and
+  check that saving writes the same bytes.
 - **Every folder has a reason**, written in the module's `README.md`; there are no files just
   to fill the template (one-function files go in the file they belong to).
 - **Talking by contract:** the module needs an anime's MyAnimeList id, which is the catalog's

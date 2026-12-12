@@ -34,6 +34,8 @@ streamed through debrid.
 
 ## TODO to bring it back
 
+Future work: [#134](https://github.com/YTvictorworld/garceslab-anime-server/issues/134) (all parked features: [#145](https://github.com/YTvictorworld/garceslab-anime-server/issues/145)).
+
 1. Decide whether it is worth it: only useful with a local library (scanner, parked in S-16b).
 2. Make it part of the module that owns the local files (`library`, S-17) or its own module:
    `contracts.Explorer` here becomes its contract; walking the folders goes in `infrastructure/`,
