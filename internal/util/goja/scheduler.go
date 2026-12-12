@@ -84,6 +84,12 @@ func (s *Scheduler) start() {
 	}()
 }
 
+// Garceslab Anime: Done is closed once the scheduler is stopped (the plugin or extension is
+// unloaded). RuntimeQueue uses it to drop callbacks that arrive after that.
+func (s *Scheduler) Done() <-chan struct{} {
+	return s.ctx.Done()
+}
+
 func (s *Scheduler) Stop() {
 	if s.cancel != nil {
 		s.cancel()

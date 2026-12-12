@@ -72,7 +72,10 @@ func initializeProviderBase(
 	initFn := func() *goja.Runtime {
 		vm := goja.New()
 		vm.SetParserOptions(parser.WithDisableSourceMaps)
-		providerBase.store.Bind(vm, providerBase.scheduler)
+		// Garceslab Anime (#154): callClassMethod owns vm through its RuntimeLock, so $store.watch
+		// callbacks go through the runtime's own queue (which takes that lock), not straight
+		// through the provider scheduler.
+		providerBase.store.Bind(vm, gojautil.NewRuntimeQueue(gojautil.RuntimeLock(vm), providerBase.scheduler))
 		// Bind the shared bindings
 		ShareBinds(vm, logger, ext, wsEventManager)
 		goja_bindings.BindFetch(ext.ID, vm)
