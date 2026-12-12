@@ -963,106 +963,6 @@ declare namespace $app {
         libraryCollection?: Manga_Collection;
     }
 
-    /**
-     * @event MangaDownloadedChapterContainersRequestedEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaDownloadedChapterContainersRequestedEvent is triggered when the manga downloaded chapter containers are being requested.
-     * Prevent default to skip the default behavior and return the modified chapter containers.
-     * If the modified chapter containers are nil, an error will be returned.
-     */
-    function onMangaDownloadedChapterContainersRequested(cb: (event: MangaDownloadedChapterContainersRequestedEvent) => void): void;
-
-    interface MangaDownloadedChapterContainersRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mangaCollection?: AL_MangaCollection;
-        chapterContainers?: Array<Manga_ChapterContainer>;
-    }
-
-    /**
-     * @event MangaDownloadedChapterContainersEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned.
-     */
-    function onMangaDownloadedChapterContainers(cb: (event: MangaDownloadedChapterContainersEvent) => void): void;
-
-    interface MangaDownloadedChapterContainersEvent {
-        next(): void;
-
-        chapterContainers?: Array<Manga_ChapterContainer>;
-    }
-
-    /**
-     * @event MangaLatestChapterNumbersMapEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned.
-     */
-    function onMangaLatestChapterNumbersMap(cb: (event: MangaLatestChapterNumbersMapEvent) => void): void;
-
-    interface MangaLatestChapterNumbersMapEvent {
-        next(): void;
-
-        latestChapterNumbersMap?: Record<number, Array<Manga_MangaLatestChapterNumberItem>>;
-    }
-
-    /**
-     * @event MangaDownloadMapEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaDownloadMapEvent is triggered when the manga download map has been updated.
-     * This map is used to tell the client which chapters have been downloaded.
-     */
-    function onMangaDownloadMap(cb: (event: MangaDownloadMapEvent) => void): void;
-
-    interface MangaDownloadMapEvent {
-        next(): void;
-
-        mediaMap?: Manga_MediaMap;
-    }
-
-    /**
-     * @event MangaChapterContainerRequestedEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaChapterContainerRequestedEvent is triggered when the manga chapter container is being requested.
-     * This event happens before the chapter container is fetched from the cache or provider.
-     * Prevent default to skip the default behavior and return the modified chapter container.
-     * If the modified chapter container is nil, an error will be returned.
-     */
-    function onMangaChapterContainerRequested(cb: (event: MangaChapterContainerRequestedEvent) => void): void;
-
-    interface MangaChapterContainerRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        provider: string;
-        mediaId: number;
-        titles?: Array<string>;
-        year: number;
-        chapterContainer?: Manga_ChapterContainer;
-    }
-
-    /**
-     * @event MangaChapterContainerEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaChapterContainerEvent is triggered when the manga chapter container is being returned.
-     * This event happens after the chapter container is fetched from the cache or provider.
-     */
-    function onMangaChapterContainer(cb: (event: MangaChapterContainerEvent) => void): void;
-
-    interface MangaChapterContainerEvent {
-        next(): void;
-
-        chapterContainer?: Manga_ChapterContainer;
-    }
-
 
     /**
      * @package mediaplayer
@@ -1290,6 +1190,111 @@ declare namespace $app {
     interface DiscordPresenceClientClosedEvent {
         next(): void;
 
+    }
+
+
+    /**
+     * @package parked/manga/contracts
+     */
+
+    /**
+     * @event MangaDownloadedChapterContainersRequestedEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaDownloadedChapterContainersRequestedEvent is triggered when the manga downloaded chapter containers are being requested.
+     * Prevent default to skip the default behavior and return the modified chapter containers.
+     * If the modified chapter containers are nil, an error will be returned.
+     */
+    function onMangaDownloadedChapterContainersRequested(cb: (event: MangaDownloadedChapterContainersRequestedEvent) => void): void;
+
+    interface MangaDownloadedChapterContainersRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mangaCollection?: AL_MangaCollection;
+        chapterContainers?: Array<Manga_ChapterContainer>;
+    }
+
+    /**
+     * @event MangaDownloadedChapterContainersEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned.
+     */
+    function onMangaDownloadedChapterContainers(cb: (event: MangaDownloadedChapterContainersEvent) => void): void;
+
+    interface MangaDownloadedChapterContainersEvent {
+        next(): void;
+
+        chapterContainers?: Array<Manga_ChapterContainer>;
+    }
+
+    /**
+     * @event MangaLatestChapterNumbersMapEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned.
+     */
+    function onMangaLatestChapterNumbersMap(cb: (event: MangaLatestChapterNumbersMapEvent) => void): void;
+
+    interface MangaLatestChapterNumbersMapEvent {
+        next(): void;
+
+        latestChapterNumbersMap?: Record<number, Array<Manga_MangaLatestChapterNumberItem>>;
+    }
+
+    /**
+     * @event MangaDownloadMapEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaDownloadMapEvent is triggered when the manga download map has been updated.
+     * This map is used to tell the client which chapters have been downloaded.
+     */
+    function onMangaDownloadMap(cb: (event: MangaDownloadMapEvent) => void): void;
+
+    interface MangaDownloadMapEvent {
+        next(): void;
+
+        mediaMap?: Manga_MediaMap;
+    }
+
+    /**
+     * @event MangaChapterContainerRequestedEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaChapterContainerRequestedEvent is triggered when the manga chapter container is being requested.
+     * This event happens before the chapter container is fetched from the cache or provider.
+     * Prevent default to skip the default behavior and return the modified chapter container.
+     * If the modified chapter container is nil, an error will be returned.
+     */
+    function onMangaChapterContainerRequested(cb: (event: MangaChapterContainerRequestedEvent) => void): void;
+
+    interface MangaChapterContainerRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        provider: string;
+        mediaId: number;
+        titles?: Array<string>;
+        year: number;
+        chapterContainer?: Manga_ChapterContainer;
+    }
+
+    /**
+     * @event MangaChapterContainerEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaChapterContainerEvent is triggered when the manga chapter container is being returned.
+     * This event happens after the chapter container is fetched from the cache or provider.
+     */
+    function onMangaChapterContainer(cb: (event: MangaChapterContainerEvent) => void): void;
+
+    interface MangaChapterContainerEvent {
+        next(): void;
+
+        chapterContainer?: Manga_ChapterContainer;
     }
 
 
@@ -3919,7 +3924,10 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/manga/chapter_container.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
+     * @description
+     *  ChapterContainer is used to display the list of chapters from a provider in the client.
+     *  It is cached in a unique file cache bucket with a key of the format: {provider}${mediaId}
      */
     interface Manga_ChapterContainer {
         mediaId: number;
@@ -3979,7 +3987,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/manga/chapter_container.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     interface Manga_MangaLatestChapterNumberItem {
         provider: string;
@@ -3989,17 +3997,17 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/manga/download.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     export type Manga_MediaMap = Record<number, Manga_ProviderDownloadMap>;
 
     /**
-     * - Filepath: internal/manga/download.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     export type Manga_ProviderDownloadMap = Record<string, Array<Manga_ProviderDownloadMapChapterInfo>>;
 
     /**
-     * - Filepath: internal/manga/download.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     interface Manga_ProviderDownloadMapChapterInfo {
         chapterId: string;

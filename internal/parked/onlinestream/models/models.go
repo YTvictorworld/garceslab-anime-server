@@ -4,19 +4,13 @@
 package models
 
 import (
-	"time"
+	// The app's own models package: the tables share its BaseModel (same columns, same generated
+	// type).
+	"seanime/internal/database/models"
 )
 
-// BaseModel is the id and the timestamps of the table (the same columns as
-// internal/database/models.BaseModel).
-type BaseModel struct {
-	ID        uint      `gorm:"primarykey" json:"id"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
 type OnlinestreamMapping struct {
-	BaseModel
+	models.BaseModel
 	Provider string `gorm:"column:provider" json:"provider"`
 	MediaID  int    `gorm:"column:media_id" json:"mediaId"`
 	AnimeID  string `gorm:"column:anime_id" json:"anime_id"` // ID from search result, used to fetch episodes

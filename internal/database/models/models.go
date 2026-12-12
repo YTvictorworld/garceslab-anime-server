@@ -444,20 +444,6 @@ type Playlist struct {
 	Value []byte `gorm:"column:value" json:"value"`
 }
 
-// +------------------------+
-// | Chapter Download Queue |
-// +------------------------+
-
-type ChapterDownloadQueueItem struct {
-	BaseModel
-	Provider      string `gorm:"column:provider" json:"provider"`
-	MediaID       int    `gorm:"column:media_id" json:"mediaId"`
-	ChapterID     string `gorm:"column:chapter_id" json:"chapterId"`
-	ChapterNumber string `gorm:"column:chapter_number" json:"chapterNumber"`
-	PageData      []byte `gorm:"column:page_data" json:"pageData"` // Contains map of page index to page details
-	Status        string `gorm:"column:status" json:"status"`
-}
-
 // +---------------------+
 // |     MediaStream     |
 // +---------------------+
@@ -527,25 +513,6 @@ type MediaFiller struct {
 	MediaID       int       `gorm:"column:media_id" json:"mediaId"`
 	LastFetchedAt time.Time `gorm:"column:last_fetched_at" json:"lastFetchedAt"`
 	Data          []byte    `gorm:"column:data" json:"data"`
-}
-
-// +---------------------+
-// |        Manga        |
-// +---------------------+
-
-type MangaMapping struct {
-	BaseModel
-	Provider string `gorm:"column:provider" json:"provider"`
-	MediaID  int    `gorm:"column:media_id" json:"mediaId"`
-	MangaID  string `gorm:"column:manga_id" json:"mangaId"` // ID from search result, used to fetch chapters
-}
-
-type MangaChapterContainer struct {
-	BaseModel
-	Provider  string `gorm:"column:provider" json:"provider"`
-	MediaID   int    `gorm:"column:media_id" json:"mediaId"`
-	ChapterID string `gorm:"column:chapter_id" json:"chapterId"`
-	Data      []byte `gorm:"column:data" json:"data"`
 }
 
 // +---------------------+

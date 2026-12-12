@@ -1991,22 +1991,6 @@ export type Avatar = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// ChapterDownloader
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/manga/downloader/chapter_downloader.go
- * - Filename: chapter_downloader.go
- * - Package: chapter_downloader
- */
-export type ChapterDownloader_DownloadID = {
-    provider: string
-    mediaId: number
-    chapterId: string
-    chapterNumber: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Continuity
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3522,17 +3506,6 @@ export type ProfileRecentlyWatched = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/manga/chapter_container.go
- * - Filename: chapter_container.go
- * - Package: manga
- */
-export type Manga_ChapterContainer = {
-    mediaId: number
-    provider: string
-    chapters?: Array<HibikeManga_ChapterDetails>
-}
-
-/**
  * - Filepath: internal/manga/collection.go
  * - Filename: collection.go
  * - Package: manga
@@ -3567,17 +3540,6 @@ export type Manga_CollectionList = {
 }
 
 /**
- * - Filepath: internal/manga/download.go
- * - Filename: download.go
- * - Package: manga
- */
-export type Manga_DownloadListItem = {
-    mediaId: number
-    media?: AL_BaseManga
-    downloadData: Manga_ProviderDownloadMap
-}
-
-/**
  * - Filepath: internal/manga/manga_entry.go
  * - Filename: manga_entry.go
  * - Package: manga
@@ -3602,202 +3564,6 @@ export type Manga_EntryListData = {
     completedAt?: string
     createdAt?: number
     updatedAt?: number
-}
-
-/**
- * - Filepath: internal/manga/preferences.go
- * - Filename: preferences.go
- * - Package: manga
- */
-export type Manga_MangaEntryPreference = {
-    provider: string
-    filters?: Record<string, Manga_MangaProviderFilter>
-}
-
-/**
- * - Filepath: internal/manga/chapter_container.go
- * - Filename: chapter_container.go
- * - Package: manga
- */
-export type Manga_MangaLatestChapterNumberItem = {
-    provider: string
-    scanlator: string
-    language: string
-    number: number
-}
-
-/**
- * - Filepath: internal/manga/preferences.go
- * - Filename: preferences.go
- * - Package: manga
- */
-export type Manga_MangaPreferences = {
-    entries?: Record<number, Manga_MangaEntryPreference>
-}
-
-/**
- * - Filepath: internal/manga/preferences.go
- * - Filename: preferences.go
- * - Package: manga
- */
-export type Manga_MangaProviderFilter = {
-    scanlators?: Array<string>
-    language: string
-}
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshChange = {
-    mediaId: number
-    title: string
-    fromProvider: string
-    toProvider: string
-    kind: string
-}
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshIssue = {
-    mediaId: number
-    title: string
-    kind: string
-    providers?: Array<string>
-}
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshJob = {
-    id: string
-    mode: Manga_MangaSourceRefreshMode
-    status: Manga_MangaSourceRefreshStatus
-    stage: Manga_MangaSourceRefreshStage
-    current: number
-    total: number
-    result: Manga_MangaSourceRefreshResult
-    error?: string
-}
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshMode = "refresh_selected" | "find_missing" | "refresh_and_find" | "reevaluate_all"
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshResult = {
-    refreshed: number
-    found: number
-    replaced: number
-    notFound: number
-    failed: number
-    changes?: Array<Manga_MangaSourceRefreshChange>
-    issues?: Array<Manga_MangaSourceRefreshIssue>
-}
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshStage = "refreshing" | "discovering" | "done"
-
-/**
- * - Filepath: internal/manga/source_refresh.go
- * - Filename: source_refresh.go
- * - Package: manga
- */
-export type Manga_MangaSourceRefreshStatus = "running" | "stopping" | "completed" | "cancelled" | "failed"
-
-/**
- * - Filepath: internal/manga/chapter_container_mapping.go
- * - Filename: chapter_container_mapping.go
- * - Package: manga
- */
-export type Manga_MappingPreview = {
-    chapterCount: number
-    latest: string
-    languages?: Array<string>
-    scanlators?: Array<string>
-}
-
-/**
- * - Filepath: internal/manga/chapter_container_mapping.go
- * - Filename: chapter_container_mapping.go
- * - Package: manga
- */
-export type Manga_MappingResponse = {
-    mangaId?: string
-}
-
-/**
- * - Filepath: internal/manga/download.go
- * - Filename: download.go
- * - Package: manga
- */
-export type Manga_MediaDownloadData = {
-    downloaded: Manga_ProviderDownloadMap
-    queued: Manga_ProviderDownloadMap
-}
-
-/**
- * - Filepath: internal/manga/chapter_page_container.go
- * - Filename: chapter_page_container.go
- * - Package: manga
- */
-export type Manga_PageContainer = {
-    mediaId: number
-    provider: string
-    chapterId: string
-    pages?: Array<HibikeManga_ChapterPage>
-    /**
-     * Indexed by page number
-     */
-    pageDimensions?: Record<number, Manga_PageDimension>
-    /**
-     * TODO remove
-     */
-    isDownloaded: boolean
-}
-
-/**
- * - Filepath: internal/manga/chapter_page_container.go
- * - Filename: chapter_page_container.go
- * - Package: manga
- */
-export type Manga_PageDimension = {
-    width: number
-    height: number
-}
-
-/**
- * - Filepath: internal/manga/download.go
- * - Filename: download.go
- * - Package: manga
- */
-export type Manga_ProviderDownloadMap = Record<string, Array<Manga_ProviderDownloadMapChapterInfo>>
-
-/**
- * - Filepath: internal/manga/download.go
- * - Filename: download.go
- * - Package: manga
- */
-export type Manga_ProviderDownloadMapChapterInfo = {
-    chapterId: string
-    chapterNumber: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4185,26 +3951,6 @@ export type Models_AutoDownloaderSettings = {
     enableEnhancedQueries: boolean
     enableSeasonCheck: boolean
     useDebrid: boolean
-}
-
-/**
- * - Filepath: internal/database/models/models.go
- * - Filename: models.go
- * - Package: models
- */
-export type Models_ChapterDownloadQueueItem = {
-    provider: string
-    mediaId: number
-    chapterId: string
-    chapterNumber: string
-    /**
-     * Contains map of page index to page details
-     */
-    pageData?: Array<string>
-    status: string
-    id: number
-    createdAt?: string
-    updatedAt?: string
 }
 
 /**
@@ -5179,6 +4925,277 @@ export type LibraryExplorer_FileTreeNodeJSON = {
  * - Package: parked/libraryexplorer/contracts
  */
 export type LibraryExplorer_NodeKind = "directory" | "file"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Manga/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ * @description
+ *  ChapterContainer is used to display the list of chapters from a provider in the client.
+ *  It is cached in a unique file cache bucket with a key of the format: {provider}${mediaId}
+ */
+export type Manga_ChapterContainer = {
+    mediaId: number
+    provider: string
+    chapters?: Array<HibikeManga_ChapterDetails>
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_DownloadListItem = {
+    mediaId: number
+    media?: AL_BaseManga
+    downloadData: Manga_ProviderDownloadMap
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaEntryPreference = {
+    provider: string
+    filters?: Record<string, Manga_MangaProviderFilter>
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaLatestChapterNumberItem = {
+    provider: string
+    scanlator: string
+    language: string
+    number: number
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaPreferences = {
+    entries?: Record<number, Manga_MangaEntryPreference>
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaProviderFilter = {
+    scanlators?: Array<string>
+    language: string
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshChange = {
+    mediaId: number
+    title: string
+    fromProvider: string
+    toProvider: string
+    kind: string
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshIssue = {
+    mediaId: number
+    title: string
+    kind: string
+    providers?: Array<string>
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshJob = {
+    id: string
+    mode: Manga_MangaSourceRefreshMode
+    status: Manga_MangaSourceRefreshStatus
+    stage: Manga_MangaSourceRefreshStage
+    current: number
+    total: number
+    result: Manga_MangaSourceRefreshResult
+    error?: string
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshMode = "refresh_selected" | "find_missing" | "refresh_and_find" | "reevaluate_all"
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshResult = {
+    refreshed: number
+    found: number
+    replaced: number
+    notFound: number
+    failed: number
+    changes?: Array<Manga_MangaSourceRefreshChange>
+    issues?: Array<Manga_MangaSourceRefreshIssue>
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshStage = "refreshing" | "discovering" | "done"
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MangaSourceRefreshStatus = "running" | "stopping" | "completed" | "cancelled" | "failed"
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MappingPreview = {
+    chapterCount: number
+    latest: string
+    languages?: Array<string>
+    scanlators?: Array<string>
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MappingResponse = {
+    mangaId?: string
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_MediaDownloadData = {
+    downloaded: Manga_ProviderDownloadMap
+    queued: Manga_ProviderDownloadMap
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ * @description
+ *  PageContainer is used to display the list of pages from a chapter in the client.
+ *  It is cached in the file cache bucket with a key of the format: {provider}${mediaId}${chapterId}
+ */
+export type Manga_PageContainer = {
+    mediaId: number
+    provider: string
+    chapterId: string
+    pages?: Array<HibikeManga_ChapterPage>
+    /**
+     * Indexed by page number
+     */
+    pageDimensions?: Record<number, Manga_PageDimension>
+    /**
+     * TODO remove
+     */
+    isDownloaded: boolean
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ * @description
+ *  PageDimension is used to store the dimensions of a page.
+ *  It is used by the client for 'Double Page' mode.
+ */
+export type Manga_PageDimension = {
+    width: number
+    height: number
+}
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_ProviderDownloadMap = Record<string, Array<Manga_ProviderDownloadMapChapterInfo>>
+
+/**
+ * - Filepath: internal/parked/manga/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/manga/contracts
+ */
+export type Manga_ProviderDownloadMapChapterInfo = {
+    chapterId: string
+    chapterNumber: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Manga/Contracts/Downloader
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/manga/contracts/downloader/downloader.go
+ * - Filename: downloader.go
+ * - Package: parked/manga/contracts/downloader
+ */
+export type ChapterDownloader_DownloadID = {
+    provider: string
+    mediaId: number
+    chapterId: string
+    chapterNumber: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Manga/Models
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/manga/models/models.go
+ * - Filename: models.go
+ * - Package: parked/manga/models
+ */
+export type Models_ChapterDownloadQueueItem = {
+    provider: string
+    mediaId: number
+    chapterId: string
+    chapterNumber: string
+    /**
+     * Contains map of page index to page details
+     */
+    pageData?: Array<string>
+    status: string
+    id: number
+    createdAt?: string
+    updatedAt?: string
+}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Offline/Contracts

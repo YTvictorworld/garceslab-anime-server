@@ -18,7 +18,6 @@ import (
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library_explorer"
-	"seanime/internal/manga"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/iina"
 	"seanime/internal/mediaplayers/mediaplayer"
@@ -160,20 +159,7 @@ func (a *App) initModulesOnce() {
 	a.episodeAvailability = episodeAvailability
 	a.AddCleanupFunction(episodeAvailability.Stop)
 
-	// +---------------------+
-	// |  Manga Downloader   |
-	// +---------------------+
-
-	a.MangaDownloader = manga.NewDownloader(&manga.NewDownloaderOptions{
-		Database:       a.Database,
-		Logger:         a.Logger,
-		WSEventManager: a.WSEventManager,
-		DownloadDir:    a.Config.Manga.DownloadDir,
-		Repository:     a.MangaRepository,
-		IsOfflineRef:   a.IsOfflineRef(),
-	})
-
-	a.MangaDownloader.Start()
+	// The manga reader and its downloader are parked (internal/parked/manga).
 
 	// +---------------------+
 	// |      VideoCore      |
@@ -323,7 +309,6 @@ func (a *App) initModulesOnce() {
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		PlaybackManager:      a.PlaybackManager,
-		MangaRepository:      a.MangaRepository,
 		VideoCore:            a.VideoCore,
 		MediacoreCoordinator: a.MediacoreCoordinator,
 		DirectStreamManager:  a.DirectStreamManager,
@@ -682,10 +667,6 @@ func (a *App) InitOrRefreshModules() {
 		go a.ContinuityManager.SetSettings(&continuity.Settings{
 			WatchContinuityEnabled: settings.Library.EnableWatchContinuity,
 		})
-	}
-
-	if settings.Manga != nil {
-		go a.MangaRepository.SetSettings(settings)
 	}
 
 	// +---------------------+

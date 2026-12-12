@@ -28809,28 +28809,6 @@
         "comments": []
       },
       {
-        "name": "MangaRepository",
-        "jsonName": "MangaRepository",
-        "goType": "manga.Repository",
-        "typescriptType": "Manga_Repository",
-        "usedTypescriptType": "Manga_Repository",
-        "usedStructName": "manga.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MangaDownloader",
-        "jsonName": "MangaDownloader",
-        "goType": "manga.Downloader",
-        "typescriptType": "Manga_Downloader",
-        "usedTypescriptType": "Manga_Downloader",
-        "usedStructName": "manga.Downloader",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "ServerLocalAccountCollection",
         "jsonName": "ServerLocalAccountCollection",
         "goType": "",
@@ -32935,75 +32913,6 @@
   {
     "filepath": "../internal/database/models/models.go",
     "filename": "models.go",
-    "name": "ChapterDownloadQueueItem",
-    "formattedName": "Models_ChapterDownloadQueueItem",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterID",
-        "jsonName": "chapterId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterNumber",
-        "jsonName": "chapterNumber",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PageData",
-        "jsonName": "pageData",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Contains map of page index to page details"
-        ]
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
     "name": "MediastreamSettings",
     "formattedName": "Models_MediastreamSettings",
     "package": "models",
@@ -33344,97 +33253,6 @@
         "typescriptType": "string",
         "usedStructName": "time.Time",
         "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Data",
-        "jsonName": "data",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "MangaMapping",
-    "formattedName": "Models_MangaMapping",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MangaID",
-        "jsonName": "mangaId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ID from search result, used to fetch chapters"
-        ]
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "MangaChapterContainer",
-    "formattedName": "Models_MangaChapterContainer",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterID",
-        "jsonName": "chapterId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
         "public": true,
         "comments": []
       },
@@ -57049,320 +56867,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/manga/chapter_container.go",
-    "filename": "chapter_container.go",
-    "name": "ChapterContainer",
-    "formattedName": "Manga_ChapterContainer",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Chapters",
-        "jsonName": "chapters",
-        "goType": "[]hibikemanga.ChapterDetails",
-        "typescriptType": "Array\u003cHibikeManga_ChapterDetails\u003e",
-        "usedTypescriptType": "HibikeManga_ChapterDetails",
-        "usedStructName": "hibikemanga.ChapterDetails",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/chapter_container.go",
-    "filename": "chapter_container.go",
-    "name": "GetMangaChapterContainerOptions",
-    "formattedName": "Manga_GetMangaChapterContainerOptions",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "Provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Titles",
-        "jsonName": "Titles",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "Year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "skipCache",
-        "jsonName": "skipCache",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "beforeProviderCall",
-        "jsonName": "beforeProviderCall",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/chapter_container.go",
-    "filename": "chapter_container.go",
-    "name": "MangaLatestChapterNumberItem",
-    "formattedName": "Manga_MangaLatestChapterNumberItem",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Scanlator",
-        "jsonName": "scanlator",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Number",
-        "jsonName": "number",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/chapter_container_mapping.go",
-    "filename": "chapter_container_mapping.go",
-    "name": "MappingPreview",
-    "formattedName": "Manga_MappingPreview",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "ChapterCount",
-        "jsonName": "chapterCount",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Latest",
-        "jsonName": "latest",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Languages",
-        "jsonName": "languages",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Scanlators",
-        "jsonName": "scanlators",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/chapter_container_mapping.go",
-    "filename": "chapter_container_mapping.go",
-    "name": "MappingResponse",
-    "formattedName": "Manga_MappingResponse",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MangaID",
-        "jsonName": "mangaId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/chapter_page_container.go",
-    "filename": "chapter_page_container.go",
-    "name": "PageContainer",
-    "formattedName": "Manga_PageContainer",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterId",
-        "jsonName": "chapterId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Pages",
-        "jsonName": "pages",
-        "goType": "[]hibikemanga.ChapterPage",
-        "typescriptType": "Array\u003cHibikeManga_ChapterPage\u003e",
-        "usedTypescriptType": "HibikeManga_ChapterPage",
-        "usedStructName": "hibikemanga.ChapterPage",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PageDimensions",
-        "jsonName": "pageDimensions",
-        "goType": "map[int]PageDimension",
-        "typescriptType": "Record\u003cnumber, Manga_PageDimension\u003e",
-        "usedTypescriptType": "Manga_PageDimension",
-        "usedStructName": "manga.PageDimension",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Indexed by page number"
-        ]
-      },
-      {
-        "name": "IsDownloaded",
-        "jsonName": "isDownloaded",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " TODO remove"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/chapter_page_container.go",
-    "filename": "chapter_page_container.go",
-    "name": "PageDimension",
-    "formattedName": "Manga_PageDimension",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Width",
-        "jsonName": "width",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Height",
-        "jsonName": "height",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/manga/collection.go",
     "filename": "collection.go",
     "name": "CollectionStatusType",
@@ -57514,896 +57018,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "Downloader",
-    "formattedName": "Manga_Downloader",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "database",
-        "jsonName": "database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "downloadDir",
-        "jsonName": "downloadDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "chapterDownloader",
-        "jsonName": "chapterDownloader",
-        "goType": "chapter_downloader.Downloader",
-        "typescriptType": "ChapterDownloader_Downloader",
-        "usedTypescriptType": "ChapterDownloader_Downloader",
-        "usedStructName": "chapter_downloader.Downloader",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "repository",
-        "jsonName": "repository",
-        "goType": "Repository",
-        "typescriptType": "Manga_Repository",
-        "usedTypescriptType": "Manga_Repository",
-        "usedStructName": "manga.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "filecacher",
-        "jsonName": "filecacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaMap",
-        "jsonName": "mediaMap",
-        "goType": "MediaMap",
-        "typescriptType": "Manga_MediaMap",
-        "usedTypescriptType": "Manga_MediaMap",
-        "usedStructName": "manga.MediaMap",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Refreshed on start and after each download"
-        ]
-      },
-      {
-        "name": "mediaMapMu",
-        "jsonName": "mediaMapMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "chapterDownloadedCh",
-        "jsonName": "chapterDownloadedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "readingDownloadDir",
-        "jsonName": "readingDownloadDir",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isOfflineRef",
-        "jsonName": "isOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "MediaMap",
-    "formattedName": "Manga_MediaMap",
-    "package": "manga",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[int]ProviderDownloadMap",
-      "typescriptType": "Record\u003cnumber, Manga_ProviderDownloadMap\u003e",
-      "declaredValues": null,
-      "usedStructName": "manga.ProviderDownloadMap"
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "ProviderDownloadMap",
-    "formattedName": "Manga_ProviderDownloadMap",
-    "package": "manga",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[string][]ProviderDownloadMapChapterInfo",
-      "typescriptType": "Record\u003cstring, Array\u003cManga_ProviderDownloadMapChapterInfo\u003e\u003e",
-      "declaredValues": null,
-      "usedStructName": "manga.ProviderDownloadMapChapterInfo"
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "ProviderDownloadMapChapterInfo",
-    "formattedName": "Manga_ProviderDownloadMapChapterInfo",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "ChapterID",
-        "jsonName": "chapterId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterNumber",
-        "jsonName": "chapterNumber",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "MediaDownloadData",
-    "formattedName": "Manga_MediaDownloadData",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Downloaded",
-        "jsonName": "downloaded",
-        "goType": "ProviderDownloadMap",
-        "typescriptType": "Manga_ProviderDownloadMap",
-        "usedTypescriptType": "Manga_ProviderDownloadMap",
-        "usedStructName": "manga.ProviderDownloadMap",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Queued",
-        "jsonName": "queued",
-        "goType": "ProviderDownloadMap",
-        "typescriptType": "Manga_ProviderDownloadMap",
-        "usedTypescriptType": "Manga_ProviderDownloadMap",
-        "usedStructName": "manga.ProviderDownloadMap",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "NewDownloaderOptions",
-    "formattedName": "Manga_NewDownloaderOptions",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadDir",
-        "jsonName": "DownloadDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Repository",
-        "jsonName": "Repository",
-        "goType": "Repository",
-        "typescriptType": "Manga_Repository",
-        "usedTypescriptType": "Manga_Repository",
-        "usedStructName": "manga.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOfflineRef",
-        "jsonName": "IsOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "DownloadChapterOptions",
-    "formattedName": "Manga_DownloadChapterOptions",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "Provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterId",
-        "jsonName": "ChapterId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartNow",
-        "jsonName": "StartNow",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "NewDownloadListOptions",
-    "formattedName": "Manga_NewDownloadListOptions",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MangaCollection",
-        "jsonName": "MangaCollection",
-        "goType": "anilist.MangaCollection",
-        "typescriptType": "AL_MangaCollection",
-        "usedTypescriptType": "AL_MangaCollection",
-        "usedStructName": "anilist.MangaCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/download.go",
-    "filename": "download.go",
-    "name": "DownloadListItem",
-    "formattedName": "Manga_DownloadListItem",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseManga",
-        "typescriptType": "AL_BaseManga",
-        "usedTypescriptType": "AL_BaseManga",
-        "usedStructName": "anilist.BaseManga",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadData",
-        "jsonName": "downloadData",
-        "goType": "ProviderDownloadMap",
-        "typescriptType": "Manga_ProviderDownloadMap",
-        "usedTypescriptType": "Manga_ProviderDownloadMap",
-        "usedStructName": "manga.ProviderDownloadMap",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/chapter_downloader.go",
-    "filename": "chapter_downloader.go",
-    "name": "Downloader",
-    "formattedName": "ChapterDownloader_Downloader",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "database",
-        "jsonName": "database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "downloadDir",
-        "jsonName": "downloadDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "downloadMu",
-        "jsonName": "downloadMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancelChannels",
-        "jsonName": "cancelChannels",
-        "goType": "map[DownloadID]",
-        "typescriptType": "Record\u003cDownloadID, any\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "queue",
-        "jsonName": "queue",
-        "goType": "Queue",
-        "typescriptType": "ChapterDownloader_Queue",
-        "usedTypescriptType": "ChapterDownloader_Queue",
-        "usedStructName": "chapter_downloader.Queue",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancelCh",
-        "jsonName": "cancelCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Close to cancel the download process"
-        ]
-      },
-      {
-        "name": "runCh",
-        "jsonName": "runCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Receives a signal to download the next item"
-        ]
-      },
-      {
-        "name": "chapterDownloadedCh",
-        "jsonName": "chapterDownloadedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Sends a signal when a chapter has been downloaded"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/chapter_downloader.go",
-    "filename": "chapter_downloader.go",
-    "name": "DownloadID",
-    "formattedName": "ChapterDownloader_DownloadID",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterId",
-        "jsonName": "chapterId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterNumber",
-        "jsonName": "chapterNumber",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/chapter_downloader.go",
-    "filename": "chapter_downloader.go",
-    "name": "Registry",
-    "formattedName": "ChapterDownloader_Registry",
-    "package": "chapter_downloader",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[int]PageInfo",
-      "typescriptType": "Record\u003cnumber, ChapterDownloader_PageInfo\u003e",
-      "declaredValues": null,
-      "usedStructName": "chapter_downloader.PageInfo"
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/manga/downloader/chapter_downloader.go",
-    "filename": "chapter_downloader.go",
-    "name": "PageInfo",
-    "formattedName": "ChapterDownloader_PageInfo",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OriginalURL",
-        "jsonName": "original_url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Width",
-        "jsonName": "width",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Height",
-        "jsonName": "height",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/chapter_downloader.go",
-    "filename": "chapter_downloader.go",
-    "name": "NewDownloaderOptions",
-    "formattedName": "ChapterDownloader_NewDownloaderOptions",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadDir",
-        "jsonName": "DownloadDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/chapter_downloader.go",
-    "filename": "chapter_downloader.go",
-    "name": "DownloadOptions",
-    "formattedName": "ChapterDownloader_DownloadOptions",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "Pages",
-        "jsonName": "Pages",
-        "goType": "[]hibikemanga.ChapterPage",
-        "typescriptType": "Array\u003cHibikeManga_ChapterPage\u003e",
-        "usedTypescriptType": "HibikeManga_ChapterPage",
-        "usedStructName": "hibikemanga.ChapterPage",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartNow",
-        "jsonName": "StartNow",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "chapter_downloader.DownloadID"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/downloader/queue.go",
-    "filename": "queue.go",
-    "name": "Queue",
-    "formattedName": "ChapterDownloader_Queue",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "current",
-        "jsonName": "current",
-        "goType": "QueueInfo",
-        "typescriptType": "ChapterDownloader_QueueInfo",
-        "usedTypescriptType": "ChapterDownloader_QueueInfo",
-        "usedStructName": "chapter_downloader.QueueInfo",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "runCh",
-        "jsonName": "runCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Channel to tell downloader to run the next item"
-        ]
-      },
-      {
-        "name": "active",
-        "jsonName": "active",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/queue.go",
-    "filename": "queue.go",
-    "name": "QueueStatus",
-    "formattedName": "ChapterDownloader_QueueStatus",
-    "package": "chapter_downloader",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"not_started\"",
-        "\"downloading\"",
-        "\"errored\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/downloader/queue.go",
-    "filename": "queue.go",
-    "name": "QueueInfo",
-    "formattedName": "ChapterDownloader_QueueInfo",
-    "package": "chapter_downloader",
-    "fields": [
-      {
-        "name": "Pages",
-        "jsonName": "Pages",
-        "goType": "[]hibikemanga.ChapterPage",
-        "typescriptType": "Array\u003cHibikeManga_ChapterPage\u003e",
-        "usedTypescriptType": "HibikeManga_ChapterPage",
-        "usedStructName": "hibikemanga.ChapterPage",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadedUrls",
-        "jsonName": "DownloadedUrls",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "QueueStatus",
-        "typescriptType": "ChapterDownloader_QueueStatus",
-        "usedTypescriptType": "ChapterDownloader_QueueStatus",
-        "usedStructName": "chapter_downloader.QueueStatus",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "chapter_downloader.DownloadID"
-    ]
-  },
-  {
     "filepath": "../internal/manga/hook_events.go",
     "filename": "hook_events.go",
     "name": "MangaEntryRequestedEvent",
@@ -58524,216 +57138,6 @@
     ],
     "comments": [
       " MangaLibraryCollectionEvent is triggered when the manga library collection is being returned."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MangaDownloadedChapterContainersRequestedEvent",
-    "formattedName": "Manga_MangaDownloadedChapterContainersRequestedEvent",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MangaCollection",
-        "jsonName": "mangaCollection",
-        "goType": "anilist.MangaCollection",
-        "typescriptType": "AL_MangaCollection",
-        "usedTypescriptType": "AL_MangaCollection",
-        "usedStructName": "anilist.MangaCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterContainers",
-        "jsonName": "chapterContainers",
-        "goType": "[]ChapterContainer",
-        "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
-        "usedTypescriptType": "Manga_ChapterContainer",
-        "usedStructName": "manga.ChapterContainer",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MangaDownloadedChapterContainersRequestedEvent is triggered when the manga downloaded chapter containers are being requested.",
-      " Prevent default to skip the default behavior and return the modified chapter containers.",
-      " If the modified chapter containers are nil, an error will be returned."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MangaDownloadedChapterContainersEvent",
-    "formattedName": "Manga_MangaDownloadedChapterContainersEvent",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "ChapterContainers",
-        "jsonName": "chapterContainers",
-        "goType": "[]ChapterContainer",
-        "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
-        "usedTypescriptType": "Manga_ChapterContainer",
-        "usedStructName": "manga.ChapterContainer",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MangaLatestChapterNumbersMapEvent",
-    "formattedName": "Manga_MangaLatestChapterNumbersMapEvent",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "LatestChapterNumbersMap",
-        "jsonName": "latestChapterNumbersMap",
-        "goType": "map[int][]MangaLatestChapterNumberItem",
-        "typescriptType": "Record\u003cnumber, Array\u003cManga_MangaLatestChapterNumberItem\u003e\u003e",
-        "usedTypescriptType": "Manga_MangaLatestChapterNumberItem",
-        "usedStructName": "manga.MangaLatestChapterNumberItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MangaDownloadMapEvent",
-    "formattedName": "Manga_MangaDownloadMapEvent",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaMap",
-        "jsonName": "mediaMap",
-        "goType": "MediaMap",
-        "typescriptType": "Manga_MediaMap",
-        "usedTypescriptType": "Manga_MediaMap",
-        "usedStructName": "manga.MediaMap",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MangaDownloadMapEvent is triggered when the manga download map has been updated.",
-      " This map is used to tell the client which chapters have been downloaded."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MangaChapterContainerRequestedEvent",
-    "formattedName": "Manga_MangaChapterContainerRequestedEvent",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Titles",
-        "jsonName": "titles",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterContainer",
-        "jsonName": "chapterContainer",
-        "goType": "ChapterContainer",
-        "typescriptType": "Manga_ChapterContainer",
-        "usedTypescriptType": "Manga_ChapterContainer",
-        "usedStructName": "manga.ChapterContainer",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MangaChapterContainerRequestedEvent is triggered when the manga chapter container is being requested.",
-      " This event happens before the chapter container is fetched from the cache or provider.",
-      " Prevent default to skip the default behavior and return the modified chapter container.",
-      " If the modified chapter container is nil, an error will be returned."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MangaChapterContainerEvent",
-    "formattedName": "Manga_MangaChapterContainerEvent",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "ChapterContainer",
-        "jsonName": "chapterContainer",
-        "goType": "ChapterContainer",
-        "typescriptType": "Manga_ChapterContainer",
-        "usedTypescriptType": "Manga_ChapterContainer",
-        "usedStructName": "manga.ChapterContainer",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MangaChapterContainerEvent is triggered when the manga chapter container is being returned.",
-      " This event happens after the chapter container is fetched from the cache or provider."
     ],
     "embeddedStructNames": [
       "hook_resolver.Event"
@@ -58918,1122 +57322,6 @@
         "jsonName": "PlatformRef",
         "goType": "",
         "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/preferences.go",
-    "filename": "preferences.go",
-    "name": "MangaProviderFilter",
-    "formattedName": "Manga_MangaProviderFilter",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Scanlators",
-        "jsonName": "scanlators",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/preferences.go",
-    "filename": "preferences.go",
-    "name": "MangaEntryPreference",
-    "formattedName": "Manga_MangaEntryPreference",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filters",
-        "jsonName": "filters",
-        "goType": "map[string]MangaProviderFilter",
-        "typescriptType": "Record\u003cstring, Manga_MangaProviderFilter\u003e",
-        "usedTypescriptType": "Manga_MangaProviderFilter",
-        "usedStructName": "manga.MangaProviderFilter",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/preferences.go",
-    "filename": "preferences.go",
-    "name": "MangaPreferences",
-    "formattedName": "Manga_MangaPreferences",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Entries",
-        "jsonName": "entries",
-        "goType": "map[int]MangaEntryPreference",
-        "typescriptType": "Record\u003cnumber, Manga_MangaEntryPreference\u003e",
-        "usedTypescriptType": "Manga_MangaEntryPreference",
-        "usedStructName": "manga.MangaEntryPreference",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/preferences.go",
-    "filename": "preferences.go",
-    "name": "MangaProviderFilterPatch",
-    "formattedName": "Manga_MangaProviderFilterPatch",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Scanlators",
-        "jsonName": "scanlators",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "usedStructName": "manga.[]string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/preferences.go",
-    "filename": "preferences.go",
-    "name": "MangaPreferencePatch",
-    "formattedName": "Manga_MangaPreferencePatch",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filter",
-        "jsonName": "filter",
-        "goType": "MangaProviderFilterPatch",
-        "typescriptType": "Manga_MangaProviderFilterPatch",
-        "usedTypescriptType": "Manga_MangaProviderFilterPatch",
-        "usedStructName": "manga.MangaProviderFilterPatch",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/preferences.go",
-    "filename": "preferences.go",
-    "name": "MangaPreferencesUpdatedPayload",
-    "formattedName": "Manga_MangaPreferencesUpdatedPayload",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaIds",
-        "jsonName": "mediaIds",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/providers/_template.go",
-    "filename": "_template.go",
-    "name": "Template",
-    "formattedName": "Manga_Template",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "Url",
-        "jsonName": "Url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Client",
-        "jsonName": "Client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UserAgent",
-        "jsonName": "UserAgent",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/providers/local.go",
-    "filename": "local.go",
-    "name": "Local",
-    "formattedName": "Manga_Local",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "dir",
-        "jsonName": "dir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Directory to scan for manga"
-        ]
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentChapterPath",
-        "jsonName": "currentChapterPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentZipCloser",
-        "jsonName": "currentZipCloser",
-        "goType": "io.Closer",
-        "typescriptType": "Closer",
-        "usedTypescriptType": "Closer",
-        "usedStructName": "io.Closer",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentPages",
-        "jsonName": "currentPages",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/providers/local_parser.go",
-    "filename": "local_parser.go",
-    "name": "ScannedChapterFile",
-    "formattedName": "Manga_ScannedChapterFile",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "Chapter",
-        "jsonName": "Chapter",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " can be a single chapter or a range of chapters"
-        ]
-      },
-      {
-        "name": "MangaTitle",
-        "jsonName": "MangaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " typically comes before the chapter number"
-        ]
-      },
-      {
-        "name": "ChapterTitle",
-        "jsonName": "ChapterTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " typically comes after the chapter number"
-        ]
-      },
-      {
-        "name": "Volume",
-        "jsonName": "Volume",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " typically comes after the chapter number"
-        ]
-      },
-      {
-        "name": "IsPDF",
-        "jsonName": "IsPDF",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/providers/local_parser.go",
-    "filename": "local_parser.go",
-    "name": "TokenType",
-    "formattedName": "Manga_TokenType",
-    "package": "manga_providers",
-    "fields": [],
-    "aliasOf": {
-      "goType": "int",
-      "typescriptType": "number",
-      "declaredValues": []
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/providers/local_parser.go",
-    "filename": "local_parser.go",
-    "name": "Token",
-    "formattedName": "Manga_Token",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "Type",
-        "goType": "TokenType",
-        "typescriptType": "Manga_TokenType",
-        "usedTypescriptType": "Manga_TokenType",
-        "usedStructName": "manga_providers.TokenType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Value",
-        "jsonName": "Value",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "Position",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsChapter",
-        "jsonName": "IsChapter",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsVolume",
-        "jsonName": "IsVolume",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Token represents a parsed token from the filename"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/providers/local_parser.go",
-    "filename": "local_parser.go",
-    "name": "Lexer",
-    "formattedName": "Manga_Lexer",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "input",
-        "jsonName": "input",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "position",
-        "jsonName": "position",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "tokens",
-        "jsonName": "tokens",
-        "goType": "[]Token",
-        "typescriptType": "Array\u003cManga_Token\u003e",
-        "usedTypescriptType": "Manga_Token",
-        "usedStructName": "manga_providers.Token",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentToken",
-        "jsonName": "currentToken",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Lexer handles the tokenization of the filename"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/providers/local_parser.go",
-    "filename": "local_parser.go",
-    "name": "Parser",
-    "formattedName": "Manga_Parser",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "tokens",
-        "jsonName": "tokens",
-        "goType": "[]Token",
-        "typescriptType": "Array\u003cManga_Token\u003e",
-        "usedTypescriptType": "Manga_Token",
-        "usedStructName": "manga_providers.Token",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "result",
-        "jsonName": "result",
-        "goType": "ScannedChapterFile",
-        "typescriptType": "Manga_ScannedChapterFile",
-        "usedTypescriptType": "Manga_ScannedChapterFile",
-        "usedStructName": "manga_providers.ScannedChapterFile",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Parser handles the semantic analysis of tokens"
-    ]
-  },
-  {
-    "filepath": "../internal/manga/providers/local_parser.go",
-    "filename": "local_parser.go",
-    "name": "ScannedPageFile",
-    "formattedName": "Manga_ScannedPageFile",
-    "package": "manga_providers",
-    "fields": [
-      {
-        "name": "Number",
-        "jsonName": "Number",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Ext",
-        "jsonName": "Ext",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/repository.go",
-    "filename": "repository.go",
-    "name": "Repository",
-    "formattedName": "Manga_Repository",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cacheDir",
-        "jsonName": "cacheDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionBankRef",
-        "jsonName": "extensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "serverUri",
-        "jsonName": "serverUri",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "preferencesMu",
-        "jsonName": "preferencesMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "sourceRefreshMu",
-        "jsonName": "sourceRefreshMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "sourceRefresh",
-        "jsonName": "sourceRefresh",
-        "goType": "mangaSourceRefreshState",
-        "typescriptType": "Manga_mangaSourceRefreshState",
-        "usedTypescriptType": "Manga_mangaSourceRefreshState",
-        "usedStructName": "manga.mangaSourceRefreshState",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "sourceRefreshLog",
-        "jsonName": "sourceRefreshLog",
-        "goType": "map[string]mangaSourceRefreshCompleted",
-        "typescriptType": "Record\u003cstring, Manga_mangaSourceRefreshCompleted\u003e",
-        "usedTypescriptType": "Manga_mangaSourceRefreshCompleted",
-        "usedStructName": "manga.mangaSourceRefreshCompleted",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "downloadDir",
-        "jsonName": "downloadDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "models.Settings",
-        "typescriptType": "Models_Settings",
-        "usedTypescriptType": "Models_Settings",
-        "usedStructName": "models.Settings",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/repository.go",
-    "filename": "repository.go",
-    "name": "NewRepositoryOptions",
-    "formattedName": "Manga_NewRepositoryOptions",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CacheDir",
-        "jsonName": "CacheDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileCacher",
-        "jsonName": "FileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ServerURI",
-        "jsonName": "ServerURI",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WsEventManager",
-        "jsonName": "WsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadDir",
-        "jsonName": "DownloadDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExtensionBankRef",
-        "jsonName": "ExtensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshMode",
-    "formattedName": "Manga_MangaSourceRefreshMode",
-    "package": "manga",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"refresh_selected\"",
-        "\"find_missing\"",
-        "\"refresh_and_find\"",
-        "\"reevaluate_all\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshStatus",
-    "formattedName": "Manga_MangaSourceRefreshStatus",
-    "package": "manga",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"running\"",
-        "\"stopping\"",
-        "\"completed\"",
-        "\"cancelled\"",
-        "\"failed\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshStage",
-    "formattedName": "Manga_MangaSourceRefreshStage",
-    "package": "manga",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"refreshing\"",
-        "\"discovering\"",
-        "\"done\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshIssue",
-    "formattedName": "Manga_MangaSourceRefreshIssue",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Providers",
-        "jsonName": "providers",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshChange",
-    "formattedName": "Manga_MangaSourceRefreshChange",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FromProvider",
-        "jsonName": "fromProvider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ToProvider",
-        "jsonName": "toProvider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshResult",
-    "formattedName": "Manga_MangaSourceRefreshResult",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Refreshed",
-        "jsonName": "refreshed",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Found",
-        "jsonName": "found",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Replaced",
-        "jsonName": "replaced",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NotFound",
-        "jsonName": "notFound",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Failed",
-        "jsonName": "failed",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Changes",
-        "jsonName": "changes",
-        "goType": "[]MangaSourceRefreshChange",
-        "typescriptType": "Array\u003cManga_MangaSourceRefreshChange\u003e",
-        "usedTypescriptType": "Manga_MangaSourceRefreshChange",
-        "usedStructName": "manga.MangaSourceRefreshChange",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Issues",
-        "jsonName": "issues",
-        "goType": "[]MangaSourceRefreshIssue",
-        "typescriptType": "Array\u003cManga_MangaSourceRefreshIssue\u003e",
-        "usedTypescriptType": "Manga_MangaSourceRefreshIssue",
-        "usedStructName": "manga.MangaSourceRefreshIssue",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/manga/source_refresh.go",
-    "filename": "source_refresh.go",
-    "name": "MangaSourceRefreshJob",
-    "formattedName": "Manga_MangaSourceRefreshJob",
-    "package": "manga",
-    "fields": [
-      {
-        "name": "Id",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Mode",
-        "jsonName": "mode",
-        "goType": "MangaSourceRefreshMode",
-        "typescriptType": "Manga_MangaSourceRefreshMode",
-        "usedTypescriptType": "Manga_MangaSourceRefreshMode",
-        "usedStructName": "manga.MangaSourceRefreshMode",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "MangaSourceRefreshStatus",
-        "typescriptType": "Manga_MangaSourceRefreshStatus",
-        "usedTypescriptType": "Manga_MangaSourceRefreshStatus",
-        "usedStructName": "manga.MangaSourceRefreshStatus",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Stage",
-        "jsonName": "stage",
-        "goType": "MangaSourceRefreshStage",
-        "typescriptType": "Manga_MangaSourceRefreshStage",
-        "usedTypescriptType": "Manga_MangaSourceRefreshStage",
-        "usedStructName": "manga.MangaSourceRefreshStage",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Current",
-        "jsonName": "current",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Total",
-        "jsonName": "total",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Result",
-        "jsonName": "result",
-        "goType": "MangaSourceRefreshResult",
-        "typescriptType": "Manga_MangaSourceRefreshResult",
-        "usedTypescriptType": "Manga_MangaSourceRefreshResult",
-        "usedStructName": "manga.MangaSourceRefreshResult",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Error",
-        "jsonName": "error",
-        "goType": "string",
-        "typescriptType": "string",
         "required": false,
         "public": true,
         "comments": []
@@ -76508,6 +73796,1379 @@
     ]
   },
   {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "DownloadChapter",
+    "formattedName": "Manga_DownloadChapter",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "Provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "MediaID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterID",
+        "jsonName": "ChapterID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DownloadChapter is one chapter to download."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ChapterContainer",
+    "formattedName": "Manga_ChapterContainer",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Chapters",
+        "jsonName": "chapters",
+        "goType": "[]hibikemanga.ChapterDetails",
+        "typescriptType": "Array\u003cHibikeManga_ChapterDetails\u003e",
+        "usedTypescriptType": "HibikeManga_ChapterDetails",
+        "usedStructName": "hibikemanga.ChapterDetails",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ChapterContainer is used to display the list of chapters from a provider in the client.",
+      " It is cached in a unique file cache bucket with a key of the format: {provider}${mediaId}"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaLatestChapterNumberItem",
+    "formattedName": "Manga_MangaLatestChapterNumberItem",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Scanlator",
+        "jsonName": "scanlator",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Number",
+        "jsonName": "number",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MappingPreview",
+    "formattedName": "Manga_MappingPreview",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "ChapterCount",
+        "jsonName": "chapterCount",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Latest",
+        "jsonName": "latest",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Languages",
+        "jsonName": "languages",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Scanlators",
+        "jsonName": "scanlators",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MappingResponse",
+    "formattedName": "Manga_MappingResponse",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MangaID",
+        "jsonName": "mangaId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "PageContainer",
+    "formattedName": "Manga_PageContainer",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterId",
+        "jsonName": "chapterId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Pages",
+        "jsonName": "pages",
+        "goType": "[]hibikemanga.ChapterPage",
+        "typescriptType": "Array\u003cHibikeManga_ChapterPage\u003e",
+        "usedTypescriptType": "HibikeManga_ChapterPage",
+        "usedStructName": "hibikemanga.ChapterPage",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PageDimensions",
+        "jsonName": "pageDimensions",
+        "goType": "map[int]PageDimension",
+        "typescriptType": "Record\u003cnumber, Manga_PageDimension\u003e",
+        "usedTypescriptType": "Manga_PageDimension",
+        "usedStructName": "parked/manga/contracts.PageDimension",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Indexed by page number"
+        ]
+      },
+      {
+        "name": "IsDownloaded",
+        "jsonName": "isDownloaded",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " TODO remove"
+        ]
+      }
+    ],
+    "comments": [
+      " PageContainer is used to display the list of pages from a chapter in the client.",
+      " It is cached in the file cache bucket with a key of the format: {provider}${mediaId}${chapterId}"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "PageDimension",
+    "formattedName": "Manga_PageDimension",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Width",
+        "jsonName": "width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PageDimension is used to store the dimensions of a page.",
+      " It is used by the client for 'Double Page' mode."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MediaMap",
+    "formattedName": "Manga_MediaMap",
+    "package": "parked/manga/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "map[int]ProviderDownloadMap",
+      "typescriptType": "Record\u003cnumber, Manga_ProviderDownloadMap\u003e",
+      "declaredValues": null,
+      "usedStructName": "parked/manga/contracts.ProviderDownloadMap"
+    },
+    "comments": null
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ProviderDownloadMap",
+    "formattedName": "Manga_ProviderDownloadMap",
+    "package": "parked/manga/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "map[string][]ProviderDownloadMapChapterInfo",
+      "typescriptType": "Record\u003cstring, Array\u003cManga_ProviderDownloadMapChapterInfo\u003e\u003e",
+      "declaredValues": null,
+      "usedStructName": "parked/manga/contracts.ProviderDownloadMapChapterInfo"
+    },
+    "comments": null
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ProviderDownloadMapChapterInfo",
+    "formattedName": "Manga_ProviderDownloadMapChapterInfo",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "ChapterID",
+        "jsonName": "chapterId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterNumber",
+        "jsonName": "chapterNumber",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MediaDownloadData",
+    "formattedName": "Manga_MediaDownloadData",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Downloaded",
+        "jsonName": "downloaded",
+        "goType": "ProviderDownloadMap",
+        "typescriptType": "Manga_ProviderDownloadMap",
+        "usedTypescriptType": "Manga_ProviderDownloadMap",
+        "usedStructName": "parked/manga/contracts.ProviderDownloadMap",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Queued",
+        "jsonName": "queued",
+        "goType": "ProviderDownloadMap",
+        "typescriptType": "Manga_ProviderDownloadMap",
+        "usedTypescriptType": "Manga_ProviderDownloadMap",
+        "usedStructName": "parked/manga/contracts.ProviderDownloadMap",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "DownloadListItem",
+    "formattedName": "Manga_DownloadListItem",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseManga",
+        "typescriptType": "AL_BaseManga",
+        "usedTypescriptType": "AL_BaseManga",
+        "usedStructName": "anilist.BaseManga",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadData",
+        "jsonName": "downloadData",
+        "goType": "ProviderDownloadMap",
+        "typescriptType": "Manga_ProviderDownloadMap",
+        "usedTypescriptType": "Manga_ProviderDownloadMap",
+        "usedStructName": "parked/manga/contracts.ProviderDownloadMap",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaProviderFilter",
+    "formattedName": "Manga_MangaProviderFilter",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Scanlators",
+        "jsonName": "scanlators",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaEntryPreference",
+    "formattedName": "Manga_MangaEntryPreference",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filters",
+        "jsonName": "filters",
+        "goType": "map[string]MangaProviderFilter",
+        "typescriptType": "Record\u003cstring, Manga_MangaProviderFilter\u003e",
+        "usedTypescriptType": "Manga_MangaProviderFilter",
+        "usedStructName": "parked/manga/contracts.MangaProviderFilter",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaPreferences",
+    "formattedName": "Manga_MangaPreferences",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Entries",
+        "jsonName": "entries",
+        "goType": "map[int]MangaEntryPreference",
+        "typescriptType": "Record\u003cnumber, Manga_MangaEntryPreference\u003e",
+        "usedTypescriptType": "Manga_MangaEntryPreference",
+        "usedStructName": "parked/manga/contracts.MangaEntryPreference",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaProviderFilterPatch",
+    "formattedName": "Manga_MangaProviderFilterPatch",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Scanlators",
+        "jsonName": "scanlators",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "usedStructName": "parked/manga/contracts.[]string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaPreferencePatch",
+    "formattedName": "Manga_MangaPreferencePatch",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filter",
+        "jsonName": "filter",
+        "goType": "MangaProviderFilterPatch",
+        "typescriptType": "Manga_MangaProviderFilterPatch",
+        "usedTypescriptType": "Manga_MangaProviderFilterPatch",
+        "usedStructName": "parked/manga/contracts.MangaProviderFilterPatch",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaPreferencesUpdatedPayload",
+    "formattedName": "Manga_MangaPreferencesUpdatedPayload",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaIds",
+        "jsonName": "mediaIds",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshMode",
+    "formattedName": "Manga_MangaSourceRefreshMode",
+    "package": "parked/manga/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"refresh_selected\"",
+        "\"find_missing\"",
+        "\"refresh_and_find\"",
+        "\"reevaluate_all\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshStatus",
+    "formattedName": "Manga_MangaSourceRefreshStatus",
+    "package": "parked/manga/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"running\"",
+        "\"stopping\"",
+        "\"completed\"",
+        "\"cancelled\"",
+        "\"failed\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshStage",
+    "formattedName": "Manga_MangaSourceRefreshStage",
+    "package": "parked/manga/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"refreshing\"",
+        "\"discovering\"",
+        "\"done\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshIssue",
+    "formattedName": "Manga_MangaSourceRefreshIssue",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Providers",
+        "jsonName": "providers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshChange",
+    "formattedName": "Manga_MangaSourceRefreshChange",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FromProvider",
+        "jsonName": "fromProvider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ToProvider",
+        "jsonName": "toProvider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshResult",
+    "formattedName": "Manga_MangaSourceRefreshResult",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Refreshed",
+        "jsonName": "refreshed",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Found",
+        "jsonName": "found",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Replaced",
+        "jsonName": "replaced",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NotFound",
+        "jsonName": "notFound",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Failed",
+        "jsonName": "failed",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Changes",
+        "jsonName": "changes",
+        "goType": "[]MangaSourceRefreshChange",
+        "typescriptType": "Array\u003cManga_MangaSourceRefreshChange\u003e",
+        "usedTypescriptType": "Manga_MangaSourceRefreshChange",
+        "usedStructName": "parked/manga/contracts.MangaSourceRefreshChange",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Issues",
+        "jsonName": "issues",
+        "goType": "[]MangaSourceRefreshIssue",
+        "typescriptType": "Array\u003cManga_MangaSourceRefreshIssue\u003e",
+        "usedTypescriptType": "Manga_MangaSourceRefreshIssue",
+        "usedStructName": "parked/manga/contracts.MangaSourceRefreshIssue",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaSourceRefreshJob",
+    "formattedName": "Manga_MangaSourceRefreshJob",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Id",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Mode",
+        "jsonName": "mode",
+        "goType": "MangaSourceRefreshMode",
+        "typescriptType": "Manga_MangaSourceRefreshMode",
+        "usedTypescriptType": "Manga_MangaSourceRefreshMode",
+        "usedStructName": "parked/manga/contracts.MangaSourceRefreshMode",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "MangaSourceRefreshStatus",
+        "typescriptType": "Manga_MangaSourceRefreshStatus",
+        "usedTypescriptType": "Manga_MangaSourceRefreshStatus",
+        "usedStructName": "parked/manga/contracts.MangaSourceRefreshStatus",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Stage",
+        "jsonName": "stage",
+        "goType": "MangaSourceRefreshStage",
+        "typescriptType": "Manga_MangaSourceRefreshStage",
+        "usedTypescriptType": "Manga_MangaSourceRefreshStage",
+        "usedStructName": "parked/manga/contracts.MangaSourceRefreshStage",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Current",
+        "jsonName": "current",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Total",
+        "jsonName": "total",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Result",
+        "jsonName": "result",
+        "goType": "MangaSourceRefreshResult",
+        "typescriptType": "Manga_MangaSourceRefreshResult",
+        "usedTypescriptType": "Manga_MangaSourceRefreshResult",
+        "usedStructName": "parked/manga/contracts.MangaSourceRefreshResult",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/downloader/downloader.go",
+    "filename": "downloader.go",
+    "name": "DownloadID",
+    "formattedName": "ChapterDownloader_DownloadID",
+    "package": "parked/manga/contracts/downloader",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterId",
+        "jsonName": "chapterId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterNumber",
+        "jsonName": "chapterNumber",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MangaDownloadedChapterContainersRequestedEvent",
+    "formattedName": "Manga_MangaDownloadedChapterContainersRequestedEvent",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MangaCollection",
+        "jsonName": "mangaCollection",
+        "goType": "anilist.MangaCollection",
+        "typescriptType": "AL_MangaCollection",
+        "usedTypescriptType": "AL_MangaCollection",
+        "usedStructName": "anilist.MangaCollection",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterContainers",
+        "jsonName": "chapterContainers",
+        "goType": "[]ChapterContainer",
+        "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
+        "usedTypescriptType": "Manga_ChapterContainer",
+        "usedStructName": "parked/manga/contracts.ChapterContainer",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaDownloadedChapterContainersRequestedEvent is triggered when the manga downloaded chapter containers are being requested.",
+      " Prevent default to skip the default behavior and return the modified chapter containers.",
+      " If the modified chapter containers are nil, an error will be returned."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MangaDownloadedChapterContainersEvent",
+    "formattedName": "Manga_MangaDownloadedChapterContainersEvent",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "ChapterContainers",
+        "jsonName": "chapterContainers",
+        "goType": "[]ChapterContainer",
+        "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
+        "usedTypescriptType": "Manga_ChapterContainer",
+        "usedStructName": "parked/manga/contracts.ChapterContainer",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MangaLatestChapterNumbersMapEvent",
+    "formattedName": "Manga_MangaLatestChapterNumbersMapEvent",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "LatestChapterNumbersMap",
+        "jsonName": "latestChapterNumbersMap",
+        "goType": "map[int][]MangaLatestChapterNumberItem",
+        "typescriptType": "Record\u003cnumber, Array\u003cManga_MangaLatestChapterNumberItem\u003e\u003e",
+        "usedTypescriptType": "Manga_MangaLatestChapterNumberItem",
+        "usedStructName": "parked/manga/contracts.MangaLatestChapterNumberItem",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MangaDownloadMapEvent",
+    "formattedName": "Manga_MangaDownloadMapEvent",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "MediaMap",
+        "jsonName": "mediaMap",
+        "goType": "MediaMap",
+        "typescriptType": "Manga_MediaMap",
+        "usedTypescriptType": "Manga_MediaMap",
+        "usedStructName": "parked/manga/contracts.MediaMap",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaDownloadMapEvent is triggered when the manga download map has been updated.",
+      " This map is used to tell the client which chapters have been downloaded."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MangaChapterContainerRequestedEvent",
+    "formattedName": "Manga_MangaChapterContainerRequestedEvent",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Titles",
+        "jsonName": "titles",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterContainer",
+        "jsonName": "chapterContainer",
+        "goType": "ChapterContainer",
+        "typescriptType": "Manga_ChapterContainer",
+        "usedTypescriptType": "Manga_ChapterContainer",
+        "usedStructName": "parked/manga/contracts.ChapterContainer",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaChapterContainerRequestedEvent is triggered when the manga chapter container is being requested.",
+      " This event happens before the chapter container is fetched from the cache or provider.",
+      " Prevent default to skip the default behavior and return the modified chapter container.",
+      " If the modified chapter container is nil, an error will be returned."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MangaChapterContainerEvent",
+    "formattedName": "Manga_MangaChapterContainerEvent",
+    "package": "parked/manga/contracts",
+    "fields": [
+      {
+        "name": "ChapterContainer",
+        "jsonName": "chapterContainer",
+        "goType": "ChapterContainer",
+        "typescriptType": "Manga_ChapterContainer",
+        "usedTypescriptType": "Manga_ChapterContainer",
+        "usedStructName": "parked/manga/contracts.ChapterContainer",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaChapterContainerEvent is triggered when the manga chapter container is being returned.",
+      " This event happens after the chapter container is fetched from the cache or provider."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/models/models.go",
+    "filename": "models.go",
+    "name": "ChapterDownloadQueueItem",
+    "formattedName": "Models_ChapterDownloadQueueItem",
+    "package": "parked/manga/models",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterID",
+        "jsonName": "chapterId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterNumber",
+        "jsonName": "chapterNumber",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PageData",
+        "jsonName": "pageData",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Contains map of page index to page details"
+        ]
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/models/models.go",
+    "filename": "models.go",
+    "name": "MangaMapping",
+    "formattedName": "Models_MangaMapping",
+    "package": "parked/manga/models",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MangaID",
+        "jsonName": "mangaId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ID from search result, used to fetch chapters"
+        ]
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/models/models.go",
+    "filename": "models.go",
+    "name": "MangaChapterContainer",
+    "formattedName": "Models_MangaChapterContainer",
+    "package": "parked/manga/models",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterID",
+        "jsonName": "chapterId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Data",
+        "jsonName": "data",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaChapterContainer was never migrated by the old code (commented out in its AutoMigrate list);",
+      " it is kept as it was."
+    ],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Manga_Module",
+    "package": "parked/manga",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Manga_Handler",
+        "usedTypescriptType": "Manga_Handler",
+        "usedStructName": "parked/manga/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked manga reader (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/manga/webapi/manga.go",
+    "filename": "manga.go",
+    "name": "Handler",
+    "formattedName": "Manga_Handler",
+    "package": "parked/manga/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
     "filepath": "../internal/parked/offline/contracts/contracts.go",
     "filename": "contracts.go",
     "name": "TrackedMediaItem",
@@ -77279,48 +75940,6 @@
   {
     "filepath": "../internal/parked/onlinestream/models/models.go",
     "filename": "models.go",
-    "name": "BaseModel",
-    "formattedName": "Onlinestream_BaseModel",
-    "package": "parked/onlinestream/models",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " BaseModel is the id and the timestamps of the table (the same columns as",
-      " internal/database/models.BaseModel)."
-    ]
-  },
-  {
-    "filepath": "../internal/parked/onlinestream/models/models.go",
-    "filename": "models.go",
     "name": "OnlinestreamMapping",
     "formattedName": "Onlinestream_OnlinestreamMapping",
     "package": "parked/onlinestream/models",
@@ -77357,7 +75976,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "parked/onlinestream/models.BaseModel"
+      "models.BaseModel"
     ]
   },
   {
@@ -81664,17 +80283,6 @@
         "comments": []
       },
       {
-        "name": "MangaRepository",
-        "jsonName": "MangaRepository",
-        "goType": "manga.Repository",
-        "typescriptType": "Manga_Repository",
-        "usedTypescriptType": "Manga_Repository",
-        "usedStructName": "manga.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "MetadataProviderRef",
         "jsonName": "MetadataProviderRef",
         "goType": "",
@@ -82111,15 +80719,6 @@
       {
         "name": "mediaplayerRepo",
         "jsonName": "mediaplayerRepo",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mangaRepository",
-        "jsonName": "mangaRepository",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -82878,52 +81477,6 @@
         "usedStructName": "gojautil.Scheduler",
         "required": false,
         "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/plugin/manga.go",
-    "filename": "manga.go",
-    "name": "GetChapterContainerOptions",
-    "formattedName": "GetChapterContainerOptions",
-    "package": "plugin",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Provider",
-        "jsonName": "Provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Titles",
-        "jsonName": "Titles",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "Year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
         "comments": []
       }
     ],

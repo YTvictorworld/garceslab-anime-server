@@ -24,7 +24,6 @@ import (
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
-	"seanime/internal/manga"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/iina"
 	"seanime/internal/mediaplayers/mediaplayer"
@@ -114,8 +113,6 @@ type (
 		MpvCore               *mpvcore.MpvCore
 
 		// Manga services
-		MangaRepository *manga.Repository
-		MangaDownloader *manga.Downloader
 
 		// Offline and local account
 		// ServerLocalAccountCollection reads the anime collection of Seanime's "no account" mode from
@@ -334,18 +331,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// Set initial metadata provider (will change if offline mode is enabled)
 	activeMetadataProvider := metadataProvider
 
-	// Initialize manga repository
-	mangaRepository := manga.NewRepository(&manga.NewRepositoryOptions{
-		Logger:           logger,
-		FileCacher:       fileCacher,
-		CacheDir:         cfg.Cache.Dir,
-		ServerURI:        cfg.GetServerURI(),
-		WsEventManager:   wsEventManager,
-		DownloadDir:      cfg.Manga.DownloadDir,
-		Database:         database,
-		ExtensionBankRef: extensionBankRef,
-	})
-
 	// Initialize Anilist platform
 	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistCWRef, extensionBankRef, logger, database, func() {
 		if app != nil {
@@ -400,12 +385,10 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		Updater:                      updater.New(constants.Version, logger, wsEventManager),
 		FileCacher:                   fileCacher,
 		MetadataProviderRef:          metadataProviderRef,
-		MangaRepository:              mangaRepository,
 		ExtensionRepository:          extensionRepository,
 		ExtensionBankRef:             extensionBankRef,
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce
 		FillerManager:                nil, // Initialized in App.initModulesOnce
-		MangaDownloader:              nil, // Initialized in App.initModulesOnce
 		PlaybackManager:              nil, // Initialized in App.initModulesOnce
 		episodeAvailability:          nil, // Initialized in App.initModulesOnce
 		AutoDownloader:               nil, // Initialized in App.initModulesOnce

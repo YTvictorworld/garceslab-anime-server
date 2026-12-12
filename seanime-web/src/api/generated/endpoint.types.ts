@@ -1162,18 +1162,6 @@ export type EditMALListEntryProgress_Variables = {
 /**
  * - Filepath: internal/handlers/manga.go
  * - Filename: manga.go
- * - Endpoint: /api/v1/manga/source-refresh
- * @description
- * Route starts a background manga source refresh.
- */
-export type StartMangaSourceRefresh_Variables = {
-    mode: Manga_MangaSourceRefreshMode
-    mediaIds?: Array<number>
-}
-
-/**
- * - Filepath: internal/handlers/manga.go
- * - Filename: manga.go
  * - Endpoint: /api/v1/manga/anilist/collection
  * @description
  * Route returns the user's AniList manga collection.
@@ -1204,68 +1192,6 @@ export type GetMangaEntry_Variables = {
  * Route returns more details about an AniList manga entry.
  */
 export type GetMangaEntryDetails_Variables = {
-    /**
-     *  AniList manga media ID
-     */
-    id: number
-}
-
-/**
- * - Filepath: internal/handlers/manga.go
- * - Filename: manga.go
- * - Endpoint: /api/v1/manga/refetch-chapter-containers
- * @description
- * Route refetches the chapter containers for all manga entries previously cached.
- */
-export type RefetchMangaChapterContainers_Variables = {
-    selectedProviderMap: Record<number, string>
-}
-
-/**
- * - Filepath: internal/handlers/manga.go
- * - Filename: manga.go
- * - Endpoint: /api/v1/manga/entry/cache
- * @description
- * Route empties the cache for a manga entry.
- */
-export type EmptyMangaEntryCache_Variables = {
-    mediaId: number
-}
-
-/**
- * - Filepath: internal/handlers/manga.go
- * - Filename: manga.go
- * - Endpoint: /api/v1/manga/chapters
- * @description
- * Route returns the chapters for a manga entry based on the provider.
- */
-export type GetMangaEntryChapters_Variables = {
-    mediaId: number
-    provider: string
-}
-
-/**
- * - Filepath: internal/handlers/manga.go
- * - Filename: manga.go
- * - Endpoint: /api/v1/manga/pages
- * @description
- * Route returns the pages for a manga entry based on the provider and chapter id.
- */
-export type GetMangaEntryPages_Variables = {
-    mediaId: number
-    provider: string
-    chapterId: string
-    doublePage: boolean
-}
-
-/**
- * - Filepath: internal/handlers/manga.go
- * - Filename: manga.go
- * - Endpoint: /api/v1/manga/downloaded-chapters/{id}
- * @description
- * Route returns all download chapters for a manga entry,
- */
-export type GetMangaEntryDownloadedChapters_Variables = {
     /**
      *  AniList manga media ID
      */
@@ -1309,7 +1235,81 @@ export type UpdateMangaProgress_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/parked/manga/webapi/manga.go
+ * - Filename: manga.go
+ * - Endpoint: /api/v1/manga/source-refresh
+ * @description
+ * Route starts a background manga source refresh.
+ */
+export type StartMangaSourceRefresh_Variables = {
+    mode: Manga_MangaSourceRefreshMode
+    mediaIds?: Array<number>
+}
+
+/**
+ * - Filepath: internal/parked/manga/webapi/manga.go
+ * - Filename: manga.go
+ * - Endpoint: /api/v1/manga/refetch-chapter-containers
+ * @description
+ * Route refetches the chapter containers for all manga entries previously cached.
+ */
+export type RefetchMangaChapterContainers_Variables = {
+    selectedProviderMap: Record<number, string>
+}
+
+/**
+ * - Filepath: internal/parked/manga/webapi/manga.go
+ * - Filename: manga.go
+ * - Endpoint: /api/v1/manga/entry/cache
+ * @description
+ * Route empties the cache for a manga entry.
+ */
+export type EmptyMangaEntryCache_Variables = {
+    mediaId: number
+}
+
+/**
+ * - Filepath: internal/parked/manga/webapi/manga.go
+ * - Filename: manga.go
+ * - Endpoint: /api/v1/manga/chapters
+ * @description
+ * Route returns the chapters for a manga entry based on the provider.
+ */
+export type GetMangaEntryChapters_Variables = {
+    mediaId: number
+    provider: string
+}
+
+/**
+ * - Filepath: internal/parked/manga/webapi/manga.go
+ * - Filename: manga.go
+ * - Endpoint: /api/v1/manga/pages
+ * @description
+ * Route returns the pages for a manga entry based on the provider and chapter id.
+ */
+export type GetMangaEntryPages_Variables = {
+    mediaId: number
+    provider: string
+    chapterId: string
+    doublePage: boolean
+}
+
+/**
+ * - Filepath: internal/parked/manga/webapi/manga.go
+ * - Filename: manga.go
+ * - Endpoint: /api/v1/manga/downloaded-chapters/{id}
+ * @description
+ * Route returns all download chapters for a manga entry,
+ */
+export type GetMangaEntryDownloadedChapters_Variables = {
+    /**
+     *  AniList manga media ID
+     */
+    id: number
+}
+
+/**
+ * - Filepath: internal/parked/manga/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/search
  * @description
@@ -1321,7 +1321,7 @@ export type MangaManualSearch_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/parked/manga/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/manual-mapping/preview
  * @description
@@ -1333,7 +1333,7 @@ export type PreviewMangaMapping_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/parked/manga/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/manual-mapping
  * @description
@@ -1346,7 +1346,7 @@ export type MangaManualMapping_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/parked/manga/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/get-mapping
  * @description
@@ -1358,7 +1358,7 @@ export type GetMangaMapping_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/parked/manga/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/remove-mapping
  * @description
@@ -1374,7 +1374,7 @@ export type RemoveMangaMapping_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/manga_download.go
+ * - Filepath: internal/parked/manga/webapi/manga_download.go
  * - Filename: manga_download.go
  * - Endpoint: /api/v1/manga/download-chapters
  * @description
@@ -1388,7 +1388,7 @@ export type DownloadMangaChapters_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga_download.go
+ * - Filepath: internal/parked/manga/webapi/manga_download.go
  * - Filename: manga_download.go
  * - Endpoint: /api/v1/manga/download-data
  * @description
@@ -1400,7 +1400,7 @@ export type GetMangaDownloadData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga_download.go
+ * - Filepath: internal/parked/manga/webapi/manga_download.go
  * - Filename: manga_download.go
  * - Endpoint: /api/v1/manga/download-chapter
  * @description

@@ -176,7 +176,8 @@ func check(pkgs []*pkg, owners map[string][]string) []violation {
 var parkedLayers = []string{"contracts", "webapi", "models"}
 
 // checkParkedLayout: a parked feature is internal/parked/<x>/ with module.go and README.md, and
-// only the folders of parkedLayers, one level deep. It runs once per folder of Go code under
+// only the folders of parkedLayers, one level deep (contracts/ may have sub-packages, as a
+// module's contracts may: a type that must keep an old TypeScript prefix needs its own package). It runs once per folder of Go code under
 // internal/parked.
 func checkParkedLayout(p *pkg) []violation {
 	if p.where.area != areaParked {
@@ -187,7 +188,7 @@ func checkParkedLayout(p *pkg) []violation {
 	switch {
 	case p.where.name == "":
 		v.what, v.why = "layout", "Go code directly in internal/parked; each parked feature has its own folder internal/parked/<feature>"
-	case depth > 3 || (p.where.layer != "" && !contains(parkedLayers, p.where.layer)):
+	case (depth > 3 && p.where.layer != "contracts") || (p.where.layer != "" && !contains(parkedLayers, p.where.layer)):
 		v.what, v.why = "layout", fmt.Sprintf("%s is not a folder of a parked feature; a skeleton has only module.go, README.md, %s", p.dir, strings.Join(parkedLayers, "/, ")+"/")
 	case p.where.layer == "" && !p.readme:
 		v.what, v.why = "README.md", fmt.Sprintf("%s has no README.md; a parked feature says what it did, its TODO list and where the old code is (tag before-parking)", p.dir)

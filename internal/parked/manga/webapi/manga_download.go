@@ -1,12 +1,18 @@
-package handlers
+package webapi
 
 import (
-	"seanime/internal/events"
-	"seanime/internal/manga"
-	chapter_downloader "seanime/internal/manga/downloader"
-	"time"
+	"seanime/internal/parked/manga/contracts"
+	"seanime/internal/parked/manga/contracts/downloader"
+	"seanime/internal/parked/manga/models"
+	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
+)
+
+// The routes return these types (see their @returns).
+var (
+	_ *contracts.MediaDownloadData
+	_ *models.ChapterDownloadQueueItem
 )
 
 // HandleDownloadMangaChapters
@@ -15,36 +21,13 @@ import (
 //	@route /api/v1/manga/download-chapters [POST]
 //	@returns bool
 func (h *Handler) HandleDownloadMangaChapters(c echo.Context) error {
-
 	type body struct {
 		MediaId    int      `json:"mediaId"`
 		Provider   string   `json:"provider"`
 		ChapterIds []string `json:"chapterIds"`
 		StartNow   bool     `json:"startNow"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	h.App.WSEventManager.SendEvent(events.InfoToast, "Adding chapters to download queue...")
-
-	// Add chapters to the download queue
-	for _, chapterId := range b.ChapterIds {
-		err := h.App.MangaDownloader.DownloadChapter(manga.DownloadChapterOptions{
-			Provider:  b.Provider,
-			MediaId:   b.MediaId,
-			ChapterId: chapterId,
-			StartNow:  b.StartNow,
-		})
-		if err != nil {
-			return h.RespondWithError(c, err)
-		}
-		time.Sleep(400 * time.Millisecond) // Sleep to avoid rate limiting
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleGetMangaDownloadData
@@ -53,25 +36,13 @@ func (h *Handler) HandleDownloadMangaChapters(c echo.Context) error {
 //	@desc This is used to display information about the downloaded and queued chapters in the UI.
 //	@desc If the 'cached' parameter is false, it will refresh the data by rescanning the download folder.
 //	@route /api/v1/manga/download-data [POST]
-//	@returns manga.MediaDownloadData
+//	@returns contracts.MediaDownloadData
 func (h *Handler) HandleGetMangaDownloadData(c echo.Context) error {
-
 	type body struct {
 		MediaId int  `json:"mediaId"`
 		Cached  bool `json:"cached"` // If false, it will refresh the data
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	data, err := h.App.MangaDownloader.GetMediaDownloads(b.MediaId, b.Cached)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, data)
+	return parking.Respond(c, Feature)
 }
 
 // HandleGetMangaDownloadQueue
@@ -80,13 +51,7 @@ func (h *Handler) HandleGetMangaDownloadData(c echo.Context) error {
 //	@route /api/v1/manga/download-queue [GET]
 //	@returns []models.ChapterDownloadQueueItem
 func (h *Handler) HandleGetMangaDownloadQueue(c echo.Context) error {
-
-	data, err := h.App.Database.GetChapterDownloadQueue()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, data)
+	return parking.Respond(c, Feature)
 }
 
 // HandleStartMangaDownloadQueue
@@ -97,10 +62,7 @@ func (h *Handler) HandleGetMangaDownloadQueue(c echo.Context) error {
 //	@route /api/v1/manga/download-queue/start [POST]
 //	@returns bool
 func (h *Handler) HandleStartMangaDownloadQueue(c echo.Context) error {
-
-	h.App.MangaDownloader.RunChapterDownloadQueue()
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleStopMangaDownloadQueue
@@ -111,11 +73,7 @@ func (h *Handler) HandleStartMangaDownloadQueue(c echo.Context) error {
 //	@route /api/v1/manga/download-queue/stop [POST]
 //	@returns bool
 func (h *Handler) HandleStopMangaDownloadQueue(c echo.Context) error {
-
-	h.App.MangaDownloader.StopChapterDownloadQueue()
-
-	return h.RespondWithData(c, true)
-
+	return parking.Respond(c, Feature)
 }
 
 // HandleClearAllChapterDownloadQueue
@@ -127,15 +85,7 @@ func (h *Handler) HandleStopMangaDownloadQueue(c echo.Context) error {
 //	@route /api/v1/manga/download-queue [DELETE]
 //	@returns bool
 func (h *Handler) HandleClearAllChapterDownloadQueue(c echo.Context) error {
-
-	err := h.App.Database.ClearAllChapterDownloadQueueItems()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	h.App.WSEventManager.SendEvent(events.ChapterDownloadQueueUpdated, nil)
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleResetErroredChapterDownloadQueue
@@ -147,15 +97,7 @@ func (h *Handler) HandleClearAllChapterDownloadQueue(c echo.Context) error {
 //	@route /api/v1/manga/download-queue/reset-errored [POST]
 //	@returns bool
 func (h *Handler) HandleResetErroredChapterDownloadQueue(c echo.Context) error {
-
-	err := h.App.Database.ResetErroredChapterDownloadQueueItems()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	h.App.WSEventManager.SendEvent(events.ChapterDownloadQueueUpdated, nil)
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleDeleteMangaDownloadedChapters
@@ -167,22 +109,10 @@ func (h *Handler) HandleResetErroredChapterDownloadQueue(c echo.Context) error {
 //	@route /api/v1/manga/download-chapter [DELETE]
 //	@returns bool
 func (h *Handler) HandleDeleteMangaDownloadedChapters(c echo.Context) error {
-
 	type body struct {
-		DownloadIds []chapter_downloader.DownloadID `json:"downloadIds"`
+		DownloadIds []downloader.DownloadID `json:"downloadIds"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	err := h.App.MangaDownloader.DeleteChapters(b.DownloadIds)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleGetMangaDownloadsList
@@ -191,20 +121,7 @@ func (h *Handler) HandleDeleteMangaDownloadedChapters(c echo.Context) error {
 //	@desc This analyzes the download folder and returns a well-formatted structure for displaying downloaded manga.
 //	@desc It returns a list of manga.DownloadListItem where the media data might be nil if it's not in the AniList collection.
 //	@route /api/v1/manga/downloads [GET]
-//	@returns []manga.DownloadListItem
+//	@returns []contracts.DownloadListItem
 func (h *Handler) HandleGetMangaDownloadsList(c echo.Context) error {
-
-	mangaCollection, err := h.App.GetMangaCollectionCtx(c.Request().Context(), false)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	res, err := h.App.MangaDownloader.NewDownloadList(&manga.NewDownloadListOptions{
-		MangaCollection: mangaCollection,
-	})
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, res)
+	return parking.Respond(c, Feature)
 }

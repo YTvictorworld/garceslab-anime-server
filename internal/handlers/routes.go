@@ -394,39 +394,11 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1Manga.GET("/anilist/collection/raw/tags", h.HandleGetRawAnilistMangaCollectionTags)
 	v1Manga.POST("/anilist/list", h.HandleAnilistListManga)
 	v1Manga.GET("/collection", h.HandleGetMangaCollection)
-	v1Manga.GET("/preferences", h.HandleGetMangaPreferences)
-	v1Manga.POST("/preferences/import", h.HandleImportMangaPreferences)
-	v1Manga.PATCH("/preferences/:mediaId", h.HandlePatchMangaPreference)
-	v1Manga.POST("/source-refresh", h.HandleStartMangaSourceRefresh)
-	v1Manga.GET("/source-refresh", h.HandleGetMangaSourceRefresh)
-	v1Manga.DELETE("/source-refresh", h.HandleStopMangaSourceRefresh)
-	v1Manga.GET("/latest-chapter-numbers", h.HandleGetMangaLatestChapterNumbersMap)
-	v1Manga.POST("/refetch-chapter-containers", h.HandleRefetchMangaChapterContainers)
 	v1Manga.GET("/entry/:id", h.HandleGetMangaEntry)
 	v1Manga.GET("/entry/:id/details", h.HandleGetMangaEntryDetails)
-	v1Manga.DELETE("/entry/cache", h.HandleEmptyMangaEntryCache)
-	v1Manga.POST("/chapters", h.HandleGetMangaEntryChapters)
-	v1Manga.POST("/pages", h.HandleGetMangaEntryPages)
 	v1Manga.POST("/update-progress", h.HandleUpdateMangaProgress)
-
-	v1Manga.GET("/downloaded-chapters/:id", h.HandleGetMangaEntryDownloadedChapters)
-	v1Manga.GET("/downloads", h.HandleGetMangaDownloadsList)
-	v1Manga.POST("/download-chapters", h.HandleDownloadMangaChapters)
-	v1Manga.POST("/download-data", h.HandleGetMangaDownloadData)
-	v1Manga.DELETE("/download-chapter", h.HandleDeleteMangaDownloadedChapters)
-	v1Manga.GET("/download-queue", h.HandleGetMangaDownloadQueue)
-	v1Manga.POST("/download-queue/start", h.HandleStartMangaDownloadQueue)
-	v1Manga.POST("/download-queue/stop", h.HandleStopMangaDownloadQueue)
-	v1Manga.DELETE("/download-queue", h.HandleClearAllChapterDownloadQueue)
-	v1Manga.POST("/download-queue/reset-errored", h.HandleResetErroredChapterDownloadQueue)
-
-	v1Manga.POST("/search", h.HandleMangaManualSearch)
-	v1Manga.POST("/manual-mapping/preview", h.HandlePreviewMangaMapping)
-	v1Manga.POST("/manual-mapping", h.HandleMangaManualMapping)
-	v1Manga.POST("/get-mapping", h.HandleGetMangaMapping)
-	v1Manga.POST("/remove-mapping", h.HandleRemoveMangaMapping)
-
-	v1Manga.GET("/local-page/:path", h.HandleGetLocalMangaPage)
+	// The manga reader (chapters, pages, sources, downloads) is parked: internal/parked/manga mounts
+	// its routes (501). The manga list and entry routes above are AniList data and stay.
 
 	//
 	// File Cache

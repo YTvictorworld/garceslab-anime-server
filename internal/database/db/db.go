@@ -136,12 +136,10 @@ func migrateTables(db *gorm.DB, extraModels ...any) error {
 		&models.Theme{},
 		&models.PlaylistEntry{}, // Legacy playlists
 		&models.Playlist{},
-		&models.ChapterDownloadQueueItem{},
 		&models.TorrentstreamSettings{},
 		&models.TorrentstreamHistory{},
 		&models.MediastreamSettings{},
 		&models.MediaFiller{},
-		&models.MangaMapping{},
 		&models.DebridSettings{},
 		&models.DummyDebridSettings{},
 		&models.DebridTorrentItem{},

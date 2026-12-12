@@ -135,13 +135,14 @@ var dist embed.FS
 
 		// parked: a skeleton (module.go, README.md, contracts/, webapi/, models/); its models may
 		// use GORM, its folders use each other. A skeleton without tables has no models/.
-		"internal/parked/manga/README.md":              "what it did, TODO, before-parking",
-		"internal/parked/manga/module.go":              goSrc("manga", pm+"/contracts", pm+"/webapi", parking, echoV4),
-		"internal/parked/manga/contracts/contracts.go": goSrc("contracts", "context", "seanime/internal/api/anilist"),
-		"internal/parked/manga/webapi/manga.go":        goSrc("webapi", pm+"/contracts", parking, echoV4),
-		"internal/parked/manga/models/models.go":       goSrc("models", gormIO),
-		"internal/parked/nakama/README.md":             "what it did, TODO, before-parking",
-		"internal/parked/nakama/module.go":             goSrc("nakama"),
+		"internal/parked/manga/README.md":                          "what it did, TODO, before-parking",
+		"internal/parked/manga/module.go":                          goSrc("manga", pm+"/contracts", pm+"/webapi", parking, echoV4),
+		"internal/parked/manga/contracts/contracts.go":             goSrc("contracts", "context", "seanime/internal/api/anilist"),
+		"internal/parked/manga/contracts/downloader/downloader.go": goSrc("downloader"),
+		"internal/parked/manga/webapi/manga.go":                    goSrc("webapi", pm+"/contracts", parking, echoV4),
+		"internal/parked/manga/models/models.go":                   goSrc("models", gormIO),
+		"internal/parked/nakama/README.md":                         "what it did, TODO, before-parking",
+		"internal/parked/nakama/module.go":                         goSrc("nakama"),
 
 		// Legacy code may use a module's contracts.
 		"internal/core/app.go":               goSrc("core", "seanime/internal/modules/library/contracts"),

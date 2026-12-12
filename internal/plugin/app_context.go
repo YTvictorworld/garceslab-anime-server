@@ -15,7 +15,6 @@ import (
 	"seanime/internal/library/autoscanner"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
-	"seanime/internal/manga"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediastream"
@@ -41,7 +40,6 @@ type AppContextModules struct {
 	AnilistPlatformRef              *util.Ref[platform.Platform]
 	PlaybackManager                 *playbackmanager.PlaybackManager
 	MediaPlayerRepository           *mediaplayer.Repository
-	MangaRepository                 *manga.Repository
 	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
 	WSEventManager                  events.WSEventManagerInterface
 	TorrentRepository               *torrent.Repository
@@ -215,7 +213,6 @@ type AppContextImpl struct {
 	database                        mo.Option[*db.Database]
 	playbackManager                 mo.Option[*playbackmanager.PlaybackManager]
 	mediaplayerRepo                 mo.Option[*mediaplayer.Repository]
-	mangaRepository                 mo.Option[*manga.Repository]
 	anilistPlatformRef              mo.Option[*util.Ref[platform.Platform]]
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
 	fillerManager                   mo.Option[*fillermanager.FillerManager]
@@ -249,7 +246,6 @@ func NewAppContext() AppContext {
 		playbackManager:                 mo.None[*playbackmanager.PlaybackManager](),
 		mediaplayerRepo:                 mo.None[*mediaplayer.Repository](),
 		anilistPlatformRef:              mo.None[*util.Ref[platform.Platform]](),
-		mangaRepository:                 mo.None[*manga.Repository](),
 		metadataProviderRef:             mo.None[*util.Ref[metadata_provider.Provider]](),
 		wsEventManager:                  mo.None[events.WSEventManagerInterface](),
 		fillerManager:                   mo.None[*fillermanager.FillerManager](),
@@ -358,10 +354,6 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.OnRefreshAnilistMangaCollection != nil {
 		a.onRefreshAnilistMangaCollection = mo.Some(modules.OnRefreshAnilistMangaCollection)
-	}
-
-	if modules.MangaRepository != nil {
-		a.mangaRepository = mo.Some(modules.MangaRepository)
 	}
 
 	if modules.WSEventManager != nil {

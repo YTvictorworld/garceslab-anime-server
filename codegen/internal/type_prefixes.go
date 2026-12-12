@@ -69,6 +69,9 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: parkedImportPath + "/extensionplayground", TSPrefix: ""},             // extension_playground had no prefix
 	{ImportPath: parkedImportPath + "/offline", TSPrefix: "Local_"},                   // local
 	{ImportPath: parkedImportPath + "/onlinestream", TSPrefix: "Onlinestream_"},
+	{ImportPath: parkedImportPath + "/manga", TSPrefix: "Manga_"},
+	{ImportPath: parkedImportPath + "/manga/models", TSPrefix: "Models_"},                          // database/models
+	{ImportPath: parkedImportPath + "/manga/contracts/downloader", TSPrefix: "ChapterDownloader_"}, // chapter_downloader
 }
 
 // isModuleImportPath reports whether the package is inside internal/modules/<module> or
