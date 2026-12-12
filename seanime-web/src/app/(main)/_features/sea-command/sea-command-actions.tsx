@@ -39,8 +39,10 @@ export function SeaCommandActions() {
             )}
             {command === "issue" && (
                 <CommandGroup heading="Actions">
+                    {/* Garceslab Anime: the issue recorder is parked (S-16a) */}
                     <CommandItem
                         value="Issue"
+                        disabled
                         onSelect={() => {
                             select(() => {
                                 close()
@@ -54,7 +56,7 @@ export function SeaCommandActions() {
                         }}
                     >
                         Record an issue
-                        <CommandShortcut>Enter</CommandShortcut>
+                        <CommandShortcut>Coming soon</CommandShortcut>
                     </CommandItem>
                 </CommandGroup>
             )}

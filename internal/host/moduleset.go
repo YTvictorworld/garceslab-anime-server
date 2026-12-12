@@ -70,7 +70,11 @@ func (s *moduleSet) start(ctx context.Context) error {
 			return errors.Join(fmt.Errorf("module %s: start: %w", m.Name(), err), stopErr)
 		}
 		s.started = append(s.started, m)
-		s.logger.Info().Str("module", m.Name()).Msg("host: Module started")
+		if isParked(m) {
+			s.logger.Info().Str("module", m.Name()).Msg("host: Module parked")
+		} else {
+			s.logger.Info().Str("module", m.Name()).Msg("host: Module started")
+		}
 	}
 	return nil
 }
@@ -99,4 +103,11 @@ func (s *moduleSet) stop() error {
 	s.started = nil
 	s.bus.Close()
 	return errors.Join(errs...)
+}
+
+// isParked reports whether m is the skeleton of a parked feature (internal/parked): those modules
+// have a Parked method that returns true. Their log line says "parked", not "started".
+func isParked(m Module) bool {
+	p, ok := m.(interface{ Parked() bool })
+	return ok && p.Parked()
 }

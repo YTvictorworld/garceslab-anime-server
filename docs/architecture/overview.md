@@ -233,10 +233,21 @@ internal/parked/<feature>/
   (`internal/shared/parking`: `Respond`, and `ErrParked` for the switched-off implementation).
   The handlers keep their names, file names, `@route` comments and request `body` structs, and
   `contracts/` keeps the types they returned, with the same TypeScript prefix (a row in codegen's
-  `moduleTypePrefixes`, see [codegen](../development/codegen.md#how-types-are-named)). The web
-  hides the feature with its existing feature flags.
+  `moduleTypePrefixes`, see [codegen](../development/codegen.md#how-types-are-named)).
+- **The web shows a parked feature disabled, with a "Coming soon" tooltip** (decided by the
+  owner): its controls stay visible but can't be used, so nobody sees a `501` error. The shared
+  wrapper is `ComingSoon` in `seanime-web/src/app/(main)/_features/parked/coming-soon.tsx`;
+  parking a feature includes wrapping its entry points (#147). Normal use of the web and the TV
+  app must never reach a parked route.
+
+  | Before | After |
+  |---|---|
+  | ![Discord settings tab before](../images/parked-settings-discord-before.png) | ![Discord settings tab disabled, "Coming soon"](../images/parked-settings-discord-after.png) |
+  | ![Library explorer button before](../images/parked-library-explorer-before.png) | ![Library explorer button disabled, "Library Explorer: coming soon"](../images/parked-library-explorer-after.png) |
+
 - **`module.go`** builds a value with `Name`, `Routes` (mounts `webapi/`), `Start` and `Stop`
-  (a `host.Module`); `internal/host` lists it next to the real modules. The architecture test's
+  (a `host.Module`) and a `Parked` method that returns `true`; `internal/host` lists it next to
+  the real modules and logs `host: Module parked` for it (instead of `Module started`). The architecture test's
   `parked` rule checks the layout: only `internal/host` imports a skeleton (its root and its
   `models`), a skeleton never imports another one, and it has `module.go`, `README.md` and no
   folders but `contracts/`, `webapi/` and `models/` ([archtest](archtest.md)).

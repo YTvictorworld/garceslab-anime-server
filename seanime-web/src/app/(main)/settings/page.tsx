@@ -10,6 +10,7 @@ import { useGetTorrentstreamSettings } from "@/api/hooks/torrentstream.hooks"
 import { electronUpdateModalOpenAtom } from "@/app/(main)/_electron/electron-update-modal"
 import { CustomLibraryBanner } from "@/app/(main)/_features/anime-library/_containers/custom-library-banner"
 import { __issueReport_overlayOpenAtom } from "@/app/(main)/_features/issue-report/issue-report"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { updateModalOpenAtom as webUpdateModalOpenAtom } from "@/app/(main)/_features/update/update-modal"
 import { useServerDisabledFeatures, useServerStatus, useSetServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { ExternalPlayerLinkSettings, MediaplayerSettings } from "@/app/(main)/settings/_components/mediaplayer-settings"
@@ -286,10 +287,14 @@ export default function Page() {
                                         value="nakama"
                                         className="group relative"
                                     ><MdOutlineConnectWithoutContact className="text-base mr-2 transition-transform duration-200" /> Nakama</TabsTrigger>
-                                    <TabsTrigger
-                                        value="discord"
-                                        className="group"
-                                    ><FaDiscord className="text-base mr-2 transition-transform duration-200" /> Discord</TabsTrigger>
+                                    {/* Garceslab Anime: Discord rich presence is parked (S-16a) */}
+                                    <ComingSoon className="w-full">
+                                        <TabsTrigger
+                                            value="discord"
+                                            className="group w-full"
+                                            disabled
+                                        ><FaDiscord className="text-base mr-2 transition-transform duration-200" /> Discord</TabsTrigger>
+                                    </ComingSoon>
                                 </Card>
 
                                 {/*<div className="text-sm lg:text-[--foreground] py-1.5 px-3 tracking-wide font-medium hidden lg:block">*/}
@@ -635,16 +640,18 @@ export default function Page() {
                                                 >
                                                     Open Data directory
                                                 </Button>}
-                                                <Button
+                                                {/* Garceslab Anime: the issue recorder is parked (S-16a) */}
+                                                <ComingSoon><Button
                                                     size="sm"
                                                     intent="gray-outline"
+                                                    disabled
                                                     onClick={handleOpenIssueRecorder}
                                                     leftIcon={<VscDebugAlt className="transition-transform duration-200 group-hover:scale-110" />}
                                                     className="transition-all duration-200 hover:scale-105 hover:shadow-md group"
                                                     data-open-issue-recorder-button
                                                 >
                                                     Record an issue
-                                                </Button>
+                                                </Button></ComingSoon>
                                                 <Button
                                                     size="sm"
                                                     intent="gray-outline"

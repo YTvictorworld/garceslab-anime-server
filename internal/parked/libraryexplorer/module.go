@@ -35,6 +35,9 @@ func (m *Module) Routes(v1 *echo.Group) {
 	g.POST("/directory-children", m.api.HandleLoadLibraryExplorerDirectoryChildren)
 }
 
+// Parked marks the module as a parked feature: internal/host logs "Module parked" for it.
+func (m *Module) Parked() bool { return true }
+
 // Start does nothing.
 func (m *Module) Start(context.Context) error { return nil }
 

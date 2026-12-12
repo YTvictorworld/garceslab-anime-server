@@ -8,6 +8,7 @@ import { __unknownMedia_drawerIsOpen } from "@/app/(main)/_features/anime-librar
 import { __unmatchedFileManagerIsOpen } from "@/app/(main)/_features/anime-library/_containers/unmatched-file-manager"
 import { __home_currentView } from "@/app/(main)/_features/home/home-screen"
 import { HomeSettingsButton } from "@/app/(main)/_features/home/home-settings-button"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { libraryExplorer_drawerOpenAtom } from "@/app/(main)/_features/library-explorer/library-explorer.atoms"
 import { useNakamaStatus } from "@/app/(main)/_features/nakama/nakama-manager"
 import { usePlaylistEditorManager } from "@/app/(main)/_features/playlists/lib/playlist-editor-manager"
@@ -120,19 +121,18 @@ export function HomeToolbar(props: HomeToolbarProps) {
                             {homeView === "base" ? "Local Anime Library" : "Home"}
                         </Tooltip>}
 
-                        {(!isStreamingOnly && !isNakamaLibrary && hasLibraryPath) && <Tooltip
-                            trigger={<IconButton
+                        {/* Garceslab Anime: the library explorer is parked (S-16a) */}
+                        {(!isStreamingOnly && !isNakamaLibrary && hasLibraryPath) && <ComingSoon label="Library Explorer">
+                            <IconButton
                                 data-home-toolbar-switch-view-button
                                 intent={"white-subtle"}
                                 icon={<LuFolderTree className="text-2xl" />}
+                                disabled
                                 onClick={() => {
                                     setLibraryExplorerDrawerOpen(true)
                                 }}
-                                className={cn(unmatchedLocalFiles.length > 0 && "animate-pulse")}
-                            />}
-                        >
-                            Library Explorer
-                        </Tooltip>}
+                            />
+                        </ComingSoon>}
 
                         <Tooltip
                             trigger={<IconButton
