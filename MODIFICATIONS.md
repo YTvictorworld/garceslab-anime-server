@@ -82,6 +82,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Data races: extension fetch binding (#64)](modifications/concurrency/2026-12-extension-fetch-binding-64.md)
 - [2026-12 · Data races: library scan and debrid download tests (#56, #47)](modifications/concurrency/2026-12-library-scan-debrid-download-56-47.md)
 - [2026-12 · Data races: playback progress and video core (#66)](modifications/concurrency/2026-12-playback-progress-video-core-66.md)
+- [2026-12 · Data races: plugin callbacks and hooks on the same runtime (#154)](modifications/concurrency/2026-12-plugin-runtime-owner-154.md)
 - [2026-12 · Data races: plugins (#62)](modifications/concurrency/2026-12-plugins-62.md)
 - [2026-12 · Data races when the settings are saved (#109)](modifications/concurrency/2026-12-saving-settings-races-109.md)
 - [2026-12 · Data race: torrent search caches (#58)](modifications/concurrency/2026-12-torrent-search-caches-58.md)

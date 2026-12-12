@@ -55,7 +55,7 @@ func (s *Store[K, T]) Stop() {
 	s.keySubscribers.Clear()
 }
 
-func (s *Store[K, T]) Bind(vm *goja.Runtime, scheduler *gojautil.Scheduler) {
+func (s *Store[K, T]) Bind(vm *goja.Runtime, scheduler gojautil.AsyncScheduler) {
 	// Create a new object for the store
 	storeObj := vm.NewObject()
 	_ = storeObj.Set("get", func(key K) interface{} {
@@ -100,7 +100,7 @@ func (s *Store[K, T]) Bind(vm *goja.Runtime, scheduler *gojautil.Scheduler) {
 }
 
 // BindWatch binds the watch method to the store object in the runtime.
-func (s *Store[K, T]) bindWatch(storeObj *goja.Object, vm *goja.Runtime, scheduler *gojautil.Scheduler) {
+func (s *Store[K, T]) bindWatch(storeObj *goja.Object, vm *goja.Runtime, scheduler gojautil.AsyncScheduler) {
 
 	//	Example:
 	//	store.watch("key", (value) => {

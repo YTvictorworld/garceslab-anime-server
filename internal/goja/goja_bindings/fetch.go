@@ -236,6 +236,25 @@ func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string)
 	return f
 }
 
+// Garceslab Anime (#154): BindFetchScheduled is BindFetch for a runtime owned by a scheduler (the
+// plugin UI runtime): the promise callbacks run as scheduler jobs, like ctx.fetch's, instead of
+// under RuntimeLock, which the scheduler doesn't hold.
+func BindFetchScheduled(extensionId string, vm *goja.Runtime, scheduler gojautil.AsyncScheduler, allowedDomains []string) *Fetch {
+	f := NewFetch(extensionId, vm, allowedDomains)
+	_ = vm.Set("fetch", f.Fetch)
+
+	go func() {
+		for fn := range f.ResponseChannel() {
+			scheduler.ScheduleAsync(func() error {
+				fn()
+				return nil
+			})
+		}
+	}()
+
+	return f
+}
+
 func (f *Fetch) isURLAllowed(urlStr string) bool {
 	if len(f.rules) == 0 {
 		return false

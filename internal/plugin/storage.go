@@ -23,7 +23,7 @@ type Storage struct {
 	logger    *zerolog.Logger
 	runtime   *goja.Runtime
 	state     *storageState
-	scheduler *gojautil.Scheduler
+	scheduler gojautil.AsyncScheduler
 }
 
 type storageState struct {
@@ -96,7 +96,7 @@ func (s *storageState) stop() {
 // BindStorage binds the storage API to the Goja runtime.
 // Permissions need to be checked by the caller.
 // Permissions needed: storage
-func (a *AppContextImpl) BindStorage(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler) *Storage {
+func (a *AppContextImpl) BindStorage(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler gojautil.AsyncScheduler) *Storage {
 	storage := &Storage{
 		ctx:       a,
 		ext:       ext,
