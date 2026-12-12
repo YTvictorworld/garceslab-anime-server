@@ -69,6 +69,7 @@ func (sp *SimulatedPlatform) SetUsername(username string) {
 
 func (sp *SimulatedPlatform) Close() {
 	sp.helper.Close()
+	shared_platform.CloseCacheLayer(sp.client) // Garceslab Anime (#118): stop its background sync
 }
 
 func (sp *SimulatedPlatform) ClearCache() {

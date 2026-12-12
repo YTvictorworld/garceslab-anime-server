@@ -42,6 +42,11 @@ A race is a real bug even when the test passes most of the time.
 - **A value written by a background goroutine and by a request** (AniList cache, #60): the
   collection tracking goroutine and the cache invalidation both set the "last fetched" time.
   Use an atomic (or a small mutex) for a single value shared like this.
+- **Background work must be stoppable, and tests stop it** (AniList cache, #118): a goroutine
+  started by a constructor that nothing can stop outlives the test and writes into its
+  `t.TempDir()` while Go removes it ("TempDir RemoveAll cleanup: directory not empty"). Give the
+  type a `Close` that cancels the work and waits for it, and call it in `t.Cleanup` (registered
+  after `t.TempDir()`, so it runs first).
 The race detector finds two goroutines touching the same memory without synchronisation. A race
 is a real bug even when the test passes most of the time: it is the usual reason a test is
 "flaky". Run the package you change with it before you open a pull request:

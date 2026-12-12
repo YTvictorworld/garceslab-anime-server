@@ -3,6 +3,7 @@ package shared_platform
 import (
 	"context"
 	"errors"
+	"os"
 	"seanime/internal/api/anilist"
 	"seanime/internal/events"
 	"seanime/internal/util"
@@ -21,6 +22,9 @@ type cacheLayerTestClient struct {
 	mangaCollection     *anilist.MangaCollection
 	updateEntryCalls    []cacheLayerUpdateEntryCall
 	updateProgressCalls []cacheLayerUpdateProgressCall
+	// progressUpdateHook, when set, runs first in UpdateMediaListEntryProgress; an error
+	// it returns is the call's error.
+	progressUpdateHook func(ctx context.Context) error
 }
 
 type cacheLayerUpdateEntryCall struct {
@@ -74,7 +78,12 @@ func (c *cacheLayerTestClient) UpdateMediaListEntry(_ context.Context, mediaID *
 	return &anilist.UpdateMediaListEntry{SaveMediaListEntry: &anilist.UpdateMediaListEntry_SaveMediaListEntry{ID: 999}}, nil
 }
 
-func (c *cacheLayerTestClient) UpdateMediaListEntryProgress(_ context.Context, mediaID *int, progress *int, status *anilist.MediaListStatus, _ ...clientv2.RequestInterceptor) (*anilist.UpdateMediaListEntryProgress, error) {
+func (c *cacheLayerTestClient) UpdateMediaListEntryProgress(ctx context.Context, mediaID *int, progress *int, status *anilist.MediaListStatus, _ ...clientv2.RequestInterceptor) (*anilist.UpdateMediaListEntryProgress, error) {
+	if c.progressUpdateHook != nil {
+		if err := c.progressUpdateHook(ctx); err != nil {
+			return nil, err
+		}
+	}
 	c.updateProgressCalls = append(c.updateProgressCalls, cacheLayerUpdateProgressCall{
 		MediaID:  newCloned(mediaID),
 		Progress: newCloned(progress),
@@ -83,13 +92,17 @@ func (c *cacheLayerTestClient) UpdateMediaListEntryProgress(_ context.Context, m
 	return &anilist.UpdateMediaListEntryProgress{SaveMediaListEntry: &anilist.UpdateMediaListEntryProgress_SaveMediaListEntry{ID: 999}}, nil
 }
 
-func TestCacheLayerLogsOutOnInvalidToken(t *testing.T) {
-	previousEventManager := events.GlobalWSEventManager
+func TestMain(m *testing.M) {
+	// The package's AniList health check (started in init, for the whole process) sends a
+	// toast through the global event manager when a test leaves the API marked down for one
+	// of its 10s checks. It is nil in tests: set it once here, before any goroutine reads it,
+	// rather than swapping it inside a test while that goroutine may read it.
 	events.GlobalWSEventManager = &events.GlobalWSEventManagerWrapper{}
-	t.Cleanup(func() {
-		events.GlobalWSEventManager = previousEventManager
-		clearFailureTracking()
-	})
+	os.Exit(m.Run())
+}
+
+func TestCacheLayerLogsOutOnInvalidToken(t *testing.T) {
+	t.Cleanup(clearFailureTracking)
 
 	logoutCalled := make(chan struct{}, 1)
 	cacheLayer := &CacheLayer{
@@ -245,11 +258,14 @@ func newTestCacheLayer(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
 	IsWorking.Store(true)
 	clearFailureTracking()
 
+	// client.cacheDir is a t.TempDir() created before this cleanup is registered, so the
+	// cache layer is closed (its background work stopped) before the folder is removed.
 	clientRef := util.NewRef[anilist.AnilistClient](client)
 	cacheLayer, ok := NewCacheLayer(clientRef).(*CacheLayer)
 	require.True(t, ok)
 
 	t.Cleanup(func() {
+		cacheLayer.Close()
 		ShouldCache.Store(true)
 		IsWorking.Store(true)
 		clearFailureTracking()

@@ -75,6 +75,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### concurrency
 
 - [2026-12 · Data race: AniList cache collection tracking (#60)](modifications/concurrency/2026-12-anilist-cache-60.md)
+- [2026-12 · The AniList cache layer's background work can be stopped (#118)](modifications/concurrency/2026-12-anilist-cache-background-work-118.md)
 - [2026-12 · Data races: extension fetch binding (#64)](modifications/concurrency/2026-12-extension-fetch-binding-64.md)
 - [2026-12 · Data races: library scan and debrid download tests (#56, #47)](modifications/concurrency/2026-12-library-scan-debrid-download-56-47.md)
 - [2026-12 · Data races: playback progress and video core (#66)](modifications/concurrency/2026-12-playback-progress-video-core-66.md)
