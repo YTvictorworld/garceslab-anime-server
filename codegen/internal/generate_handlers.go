@@ -108,7 +108,7 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 			return err
 		}
 		ownPackage := "handlers"
-		if strings.HasPrefix(scope.key, "modules/") {
+		if isLayoutKey(scope.key) {
 			ownPackage = scope.key
 		}
 

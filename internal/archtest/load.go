@@ -23,6 +23,8 @@ type pkg struct {
 	dir   string // folder relative to the repository root, with slashes ("." for the root)
 	where location
 	files []*goFile // every .go file of the folder, tests included
+	// readme is true when the folder has a README.md (checked for parked features).
+	readme bool
 }
 
 // goFile is one parsed .go file.
@@ -50,6 +52,7 @@ func loadRepo(root string) ([]*pkg, error) {
 		return nil, err
 	}
 	byDir := map[string]*pkg{}
+	readmes := map[string]bool{}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -70,6 +73,10 @@ func loadRepo(root string) ([]*pkg, error) {
 			if _, err := os.Stat(filepath.Join(path, "go.mod")); err == nil {
 				return filepath.SkipDir // another Go module
 			}
+			return nil
+		}
+		if d.Name() == "README.md" {
+			readmes[pathDir(rel)] = true
 			return nil
 		}
 		if !strings.HasSuffix(rel, ".go") || strings.HasPrefix(d.Name(), ".") || strings.HasPrefix(d.Name(), "_") {
@@ -96,6 +103,7 @@ func loadRepo(root string) ([]*pkg, error) {
 	}
 	pkgs := make([]*pkg, 0, len(byDir))
 	for _, p := range byDir {
+		p.readme = readmes[p.dir]
 		pkgs = append(pkgs, p)
 	}
 	sort.Slice(pkgs, func(i, j int) bool { return pkgs[i].dir < pkgs[j].dir })

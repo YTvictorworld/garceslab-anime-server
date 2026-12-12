@@ -49,7 +49,7 @@ Each rule has an id that appears in the failure message and in the exceptions li
 | `webapi-imports` | `modules/*/webapi` doesn't import its own `infrastructure` | a handler that opens the database directly |
 | `cross-module` | from another module, or from any code outside the module (legacy code and `internal/host` included), only `modules/<m>/contracts` may be imported | `playback` importing `subtranslate/application`, or `library/infrastructure/sqlite/models` |
 | `module-root` | only `internal/host` imports a module's root (`module.go`) | another module calling `subtranslate.New(...)` |
-| `parked` | only `internal/host` (and other parked code) imports `internal/parked/...` | a handler that calls Nakama directly |
+| `parked` | only `internal/host` imports a parked feature, and only its root (`module.go`) and its `models`; a skeleton's folders use each other but never another parked feature. A skeleton is `internal/parked/<x>/` with `module.go`, a `README.md` and only the folders `contracts/`, `webapi/` and `models/` (see [Parking a feature](overview.md#parking-a-feature)) | a handler that calls Nakama directly; `host` importing a skeleton's `contracts`; `internal/parked/manga/application/`; a skeleton without `README.md` |
 | `core` | nothing new imports `internal/core` (`*core.App`); `internal/host` may, as the bridge | a new module that asks for `*core.App` |
 | `shared-imports` | `internal/shared` doesn't import `internal/modules` | `shared/httpx` that knows about profiles |
 | `gorm` | GORM (`gorm.io/...`) and its SQLite driver (`github.com/glebarez/sqlite`) only in `modules/*/infrastructure/...`, `internal/shared/sqlitex` and `internal/parked/*/models` | a `webapi` or an `application` with `*gorm.DB` |
@@ -62,7 +62,7 @@ Details:
 - **Test files** (`*_test.go`) are not checked against the import, GORM and globals rules: tests
   may import testify, fakes or anything they need.
 - **Build tags don't hide anything.** The test reads the source files directly, so files behind
-  `//go:build garceslab_full` or an OS tag are checked too. Files marked `//go:build ignore`,
+  any build tag (an OS tag, for example) are checked too. Files marked `//go:build ignore`,
   `testdata/`, `node_modules/` and folders starting with `.` or `_` are skipped, like the go tool
   does.
 - **Data ownership** (PLAN §4.7 bis): only the owner's `infrastructure` reads or writes a table.

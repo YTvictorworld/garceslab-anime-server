@@ -4,7 +4,7 @@
 #   - when a line no longer breaks its rule, the test fails until the line is deleted;
 #   - scripts/archtest-allowlist-check.sh fails a pull request that adds a line;
 #   - folders that are born following the rules (internal/modules, internal/shared,
-#     internal/host) can't be listed.
+#     internal/host, internal/parked) can't be listed.
 # The refactor removes these lines as legacy code moves into modules (S-19: the list is empty).
 #
 # Format: <rule> <folder> <import>, sorted (LC_ALL=C sort), one per line.

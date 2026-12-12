@@ -20,10 +20,11 @@ import (
 //
 // The prefix is chosen from the package's import path:
 //
-//   - Packages under seanime/internal/modules/<module>/... (the new layout) take the prefix of
-//     the longest matching row of moduleTypePrefixes below. Package names there repeat in every
-//     module (domain, contracts, webapi...), so the package name can't be used. A module without
-//     a row is an error, never a silent "" prefix.
+//   - Packages under seanime/internal/modules/<module>/... (the new layout) and
+//     seanime/internal/parked/<feature>/... (parked features, switched-off skeletons) take the
+//     prefix of the longest matching row of moduleTypePrefixes below. Package names there repeat
+//     in every module and skeleton (domain, contracts, webapi...), so the package name can't be
+//     used. A module or skeleton without a row is an error, never a silent "" prefix.
 //   - Every other package keeps the old rule: the prefix comes from its package name in
 //     typePrefixesByPackage (generate_structs.go), "" when it isn't listed. This table is frozen:
 //     it only shrinks as packages move into internal/modules.
@@ -34,6 +35,14 @@ const goModulePath = "seanime"
 // modulesImportPath is the folder of the new modules (internal/modules/<module>).
 const modulesImportPath = goModulePath + "/internal/modules"
 
+// parkedImportPath is the folder of the parked features (internal/parked/<feature>). Their types
+// keep the TypeScript names they had before the feature was parked, so the web and the TV app
+// still compile.
+const parkedImportPath = goModulePath + "/internal/parked"
+
+// layoutRoots are the folders whose packages are named by path, not by package name.
+var layoutRoots = []string{modulesImportPath, parkedImportPath}
+
 // typePrefixRule maps an import path prefix to a TypeScript type prefix.
 type typePrefixRule struct {
 	// ImportPath matches this package and every package below it.
@@ -43,10 +52,11 @@ type typePrefixRule struct {
 	TSPrefix string
 }
 
-// moduleTypePrefixes has one row per module in internal/modules. To add a module, add a row
-// with its import path and a prefix no other row uses (TestModuleTypePrefixesAreUnique checks
-// it). A longer row can give one sub-package its own prefix, e.g. a package moved from elsewhere
-// that must keep its old names.
+// moduleTypePrefixes has one row per module in internal/modules and per parked feature in
+// internal/parked. To add one, add a row with its import path and a prefix no other row uses
+// (TestModuleTypePrefixesAreUnique checks it); a parked feature uses the prefix its package had
+// before (typePrefixesByPackage), so the generated names don't change. A longer row can give one
+// sub-package its own prefix, e.g. a package moved from elsewhere that must keep its old names.
 var moduleTypePrefixes = []typePrefixRule{
 	// Rows are ready for the first migrations, with the prefixes these packages have today.
 	{ImportPath: modulesImportPath + "/episodetags", TSPrefix: "EpisodeTags_"},
@@ -54,9 +64,20 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/tvupdates", TSPrefix: "TVUpdates_"},
 }
 
-// isModuleImportPath reports whether the package is inside internal/modules/<module>.
+// isModuleImportPath reports whether the package is inside internal/modules/<module> or
+// internal/parked/<feature>: the folders whose packages are named by path.
 func isModuleImportPath(importPath string) bool {
-	return strings.HasPrefix(importPath, modulesImportPath+"/")
+	return layoutRoot(importPath) != ""
+}
+
+// layoutRoot returns the element of layoutRoots that importPath is under, or "".
+func layoutRoot(importPath string) string {
+	for _, root := range layoutRoots {
+		if strings.HasPrefix(importPath, root+"/") {
+			return root
+		}
+	}
+	return ""
 }
 
 // tsPrefixForPackage returns the TypeScript prefix of the types of the package at importPath,
@@ -67,7 +88,7 @@ func tsPrefixForPackage(importPath string, pkgName string) (string, error) {
 	}
 	if strings.Contains(importPath, ".") {
 		// Type references are written "package.Type"; a dot in the path would split them wrong.
-		return "", fmt.Errorf("codegen: package %q: folders under internal/modules can't contain a dot", importPath)
+		return "", fmt.Errorf("codegen: package %q: folders under internal/modules and internal/parked can't contain a dot", importPath)
 	}
 	best := -1
 	for i, rule := range moduleTypePrefixes {
@@ -79,17 +100,19 @@ func tsPrefixForPackage(importPath string, pkgName string) (string, error) {
 		}
 	}
 	if best == -1 {
-		module := strings.SplitN(strings.TrimPrefix(importPath, modulesImportPath+"/"), "/", 2)[0]
+		root := layoutRoot(importPath)
+		module := strings.SplitN(strings.TrimPrefix(importPath, root+"/"), "/", 2)[0]
 		return "", fmt.Errorf("codegen: no TypeScript type prefix for package %q: add a row for %q to moduleTypePrefixes in codegen/internal/type_prefixes.go (see docs/development/codegen.md)",
-			importPath, modulesImportPath+"/"+module)
+			importPath, root+"/"+module)
 	}
 	return moduleTypePrefixes[best].TSPrefix, nil
 }
 
 // packageKey is how codegen names a package in its JSON files ("package" and "pkg.Type"
 // references). It must be unique per package: outside internal/modules it is the package name,
-// as before; inside it is the path below internal/ (e.g. "modules/episodetags/domain"), which
-// can't clash with a package name because it has a slash.
+// as before; inside it (or inside internal/parked) is the path below internal/ (e.g.
+// "modules/episodetags/domain", "parked/report/contracts"), which can't clash with a package
+// name because it has a slash.
 func packageKey(importPath string, pkgName string) string {
 	if isModuleImportPath(importPath) {
 		return strings.TrimPrefix(importPath, goModulePath+"/internal/")
@@ -99,7 +122,7 @@ func packageKey(importPath string, pkgName string) string {
 
 // getTypePrefix returns the TypeScript prefix for a package key (see packageKey).
 func getTypePrefix(key string) string {
-	if strings.HasPrefix(key, "modules/") {
+	if isLayoutKey(key) {
 		prefix, err := tsPrefixForPackage(goModulePath+"/internal/"+key, path.Base(key))
 		if err != nil {
 			// Keys of module packages are only made by newFileScope, which checks the path first.
@@ -266,14 +289,23 @@ func readModulePath(goModPath string) (string, error) {
 	return "", fmt.Errorf("codegen: no module line in %s", goModPath)
 }
 
-// HandlerDirs returns the folders with route handlers: internalDir/handlers and every
-// internalDir/modules/<module>/webapi, in a stable order. A missing internal/modules is fine.
+// isLayoutKey reports whether a package key names a package of internal/modules or
+// internal/parked (see packageKey).
+func isLayoutKey(key string) bool {
+	return strings.HasPrefix(key, "modules/") || strings.HasPrefix(key, "parked/")
+}
+
+// HandlerDirs returns the folders with route handlers: internalDir/handlers, every
+// internalDir/modules/<module>/webapi and every internalDir/parked/<feature>/webapi, in a stable
+// order. Missing internal/modules or internal/parked folders are fine.
 func HandlerDirs(internalDir string) []string {
 	dirs := []string{filepath.Join(internalDir, "handlers")}
-	webapis, _ := filepath.Glob(filepath.Join(internalDir, "modules", "*", "webapi"))
-	for _, dir := range webapis { // Glob returns them sorted
-		if info, err := os.Stat(dir); err == nil && info.IsDir() {
-			dirs = append(dirs, dir)
+	for _, root := range []string{"modules", "parked"} {
+		webapis, _ := filepath.Glob(filepath.Join(internalDir, root, "*", "webapi"))
+		for _, dir := range webapis { // Glob returns them sorted
+			if info, err := os.Stat(dir); err == nil && info.IsDir() {
+				dirs = append(dirs, dir)
+			}
 		}
 	}
 	return dirs
