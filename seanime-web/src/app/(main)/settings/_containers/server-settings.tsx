@@ -1,6 +1,7 @@
 import { useGetAnilistCacheLayerStatus, useToggleAnilistCacheLayerStatus } from "@/api/hooks/anilist.hooks"
 import { useListAnimeEntryEpisodeTabExtensions } from "@/api/hooks/extensions.hooks"
 import { useLocalSyncSimulatedDataToAnilist } from "@/api/hooks/local.hooks"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { __seaCommand_shortcuts } from "@/app/(main)/_features/sea-command/sea-command"
 import { SettingsCard } from "@/app/(main)/settings/_components/settings-card"
 import { SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
@@ -233,7 +234,8 @@ export function ServerSettings(props: ServerSettingsProps) {
                         icon={<LuUserPen className="" />}
                     />
                 </div>
-                <Button
+                {/* Garceslab Anime: offline mode and its local account are parked (S-16a) */}
+                <ComingSoon><Button
                     size="sm"
                     intent="primary-subtle"
                     loading={isUploading}
@@ -241,15 +243,15 @@ export function ServerSettings(props: ServerSettingsProps) {
                     onClick={() => {
                         confirmDialog.open()
                     }}
-                    disabled={serverStatus?.user?.isSimulated}
+                    disabled
                 >
                     Upload local lists to AniList
-                </Button>
+                </Button></ComingSoon>
             </SettingsCard>
 
             <ConfirmationDialog {...confirmDialog} />
 
-            <SettingsCard title="Offline mode" description="Only available when authenticated with AniList.">
+            <SettingsCard title="Offline mode" description="Coming soon: offline mode is switched off in Garceslab Anime. These settings are kept for when it comes back.">
 
                 <Field.Switch
                     side="right"

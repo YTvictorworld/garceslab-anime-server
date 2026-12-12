@@ -25,7 +25,6 @@ import (
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
-	"seanime/internal/local"
 	"seanime/internal/manga"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/iina"
@@ -39,9 +38,7 @@ import (
 	"seanime/internal/nativeplayer"
 	"seanime/internal/onlinestream"
 	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/offline_platform"
 	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/simulated_platform"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
@@ -84,7 +81,6 @@ type (
 		// API clients and providers
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
 		AnilistPlatformRef  *util.Ref[platform.Platform]
-		OfflinePlatformRef  *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 
 		// Library
@@ -126,7 +122,9 @@ type (
 		MangaDownloader *manga.Downloader
 
 		// Offline and local account
-		LocalManager local.Manager
+		// ServerLocalAccountCollection reads the anime collection of Seanime's "no account" mode from
+		// the parked offline database, for the profile importer ("server-local-account"). nil: none.
+		ServerLocalAccountCollection func() (*anilist.AnimeCollection, bool)
 
 		// Utilities
 		FileCacher  *filecache.Cacher
@@ -234,6 +232,12 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	cfg, err := NewConfig(configOpts, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize config")
+	}
+
+	// Offline mode is parked (internal/parked/offline): the setting is ignored.
+	if cfg.Server.Offline {
+		logger.Warn().Msg("app: \"offline = true\" is ignored: offline mode is parked in Garceslab Anime, the server runs online")
+		cfg.Server.Offline = false
 	}
 
 	// Compute SHA-256 hash of the server password
@@ -353,48 +357,9 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	activePlatformRef := util.NewRef[platform.Platform](anilistPlatform)
 	metadataProviderRef := util.NewRef[metadata_provider.Provider](activeMetadataProvider)
 
-	// Initialize sync manager for offline/online synchronization
-	localManager, err := local.NewManager(&local.NewManagerOptions{
-		LocalDir:            cfg.Offline.Dir,
-		AssetDir:            cfg.Offline.AssetDir,
-		Logger:              logger,
-		MetadataProviderRef: metadataProviderRef,
-		MangaRepository:     mangaRepository,
-		Database:            database,
-		WSEventManager:      wsEventManager,
-		IsOffline:           cfg.Server.Offline,
-		AnilistPlatformRef:  activePlatformRef,
-		SettingsStore:       configOpts.Settings.Offline,
-	})
-	if err != nil {
-		logger.Fatal().Err(err).Msgf("app: Failed to initialize sync manager")
-	}
-
-	// Use local metadata provider if in offline mode
-	if cfg.Server.Offline {
-		activeMetadataProvider = localManager.GetOfflineMetadataProvider()
-	}
-
-	// Initialize local platform for offline operations
-	offlinePlatform, err := offline_platform.NewOfflinePlatform(localManager, anilistCWRef, logger)
-	if err != nil {
-		logger.Fatal().Err(err).Msgf("app: Failed to initialize local platform")
-	}
-
-	// Initialize simulated platform for unauthenticated operations
-	simulatedPlatform, err := simulated_platform.NewSimulatedPlatform(localManager, anilistCWRef, extensionBankRef, logger, database)
-	if err != nil {
-		logger.Fatal().Err(err).Msgf("app: Failed to initialize simulated platform")
-	}
-
-	// Change active platform if offline mode is enabled
-	if cfg.Server.Offline {
-		logger.Warn().Msg("app: Offline mode is active, using offline platform")
-		activePlatformRef.Set(offlinePlatform)
-	} else if !anilistCWRef.Get().IsAuthenticated() {
-		logger.Warn().Msg("app: Anilist client is not authenticated, using simulated platform")
-		activePlatformRef.Set(simulatedPlatform)
-	}
+	// Offline mode (the offline and "no account" simulated platforms, local.db) is parked
+	// (internal/parked/offline): "offline = true" in the config is ignored (see NewApp's start),
+	// and the profiles platform below always replaces the AniList platform.
 
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
@@ -404,8 +369,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		logger.Info().Msg("app: Using the local profiles platform")
 	}
 
-	isOfflineRef := util.NewRef(cfg.Server.Offline)
-	offlinePlatformRef := util.NewRef[platform.Platform](offlinePlatform)
+	isOfflineRef := util.NewRef(false)
 
 	// Update plugin context with new modules
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
@@ -429,15 +393,20 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	extensionPlaygroundRepository := extension_playground.NewPlaygroundRepository(logger, activePlatformRef, metadataProviderRef)
 
 	// Create the main app instance with initialized components
+	var serverLocalAccountCollection func() (*anilist.AnimeCollection, bool)
+	if read := configOpts.ServerLocalAccountCollection; read != nil {
+		offlineDir := cfg.Offline.Dir
+		serverLocalAccountCollection = func() (*anilist.AnimeCollection, bool) { return read(offlineDir) }
+	}
+
 	app = &App{
+		ServerLocalAccountCollection:  serverLocalAccountCollection,
 		Config:                        cfg,
 		Flags:                         configOpts.Flags,
 		FeatureManager:                NewFeatureManager(logger, configOpts.Flags),
 		Database:                      database,
 		AnilistClientRef:              anilistCWRef,
 		AnilistPlatformRef:            activePlatformRef,
-		OfflinePlatformRef:            offlinePlatformRef,
-		LocalManager:                  localManager,
 		WSEventManager:                wsEventManager,
 		AnilistCacheDir:               anilistCacheDir,
 		Logger:                        logger,
@@ -496,7 +465,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// the new one. Platforms switched later are closed by UpdatePlatform; Close is idempotent.
 	app.AddCleanupFunction(func() {
 		anilistPlatform.Close()
-		simulatedPlatform.Close()
 		if p := app.AnilistPlatformRef.Get(); p != nil {
 			p.Close()
 		}

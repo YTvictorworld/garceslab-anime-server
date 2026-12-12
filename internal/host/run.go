@@ -25,6 +25,8 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		Flags:        flags,
 		EmbeddedLogo: embeddedLogo,
 		Settings:     newSettingsStores(),
+		// Offline mode is parked; the profile importer still reads its "no account" collection.
+		ServerLocalAccountCollection: serverLocalAccountCollection,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

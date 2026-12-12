@@ -28614,15 +28614,6 @@
         "comments": []
       },
       {
-        "name": "OfflinePlatformRef",
-        "jsonName": "OfflinePlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "MetadataProviderRef",
         "jsonName": "MetadataProviderRef",
         "goType": "",
@@ -28862,13 +28853,11 @@
         "comments": []
       },
       {
-        "name": "LocalManager",
-        "jsonName": "LocalManager",
-        "goType": "local.Manager",
-        "typescriptType": "Local_Manager",
-        "usedTypescriptType": "Local_Manager",
-        "usedStructName": "local.Manager",
-        "required": false,
+        "name": "ServerLocalAccountCollection",
+        "jsonName": "ServerLocalAccountCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -29925,6 +29914,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "ServerLocalAccountCollection",
+        "jsonName": "ServerLocalAccountCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -29945,17 +29943,6 @@
         "public": true,
         "comments": [
           " the app settings (db.Database)"
-        ]
-      },
-      {
-        "name": "Offline",
-        "jsonName": "Offline",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": [
-          " the offline-mode settings (local.Database)"
         ]
       }
     ],
@@ -57309,1307 +57296,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/local/database.go",
-    "filename": "database.go",
-    "name": "Database",
-    "formattedName": "Local_Database",
-    "package": "local",
-    "fields": [
-      {
-        "name": "gormdb",
-        "jsonName": "gormdb",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "BaseModel",
-    "formattedName": "Local_BaseModel",
-    "package": "local",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "Settings",
-    "formattedName": "Local_Settings",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Updated",
-        "jsonName": "updated",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "local.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "LocalCollection",
-    "formattedName": "Local_LocalCollection",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " \"anime\" or \"manga\""
-        ]
-      },
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Marshalled struct"
-        ]
-      }
-    ],
-    "comments": [
-      " LocalCollection is an anilist collection that is stored locally for offline use.",
-      " It is meant to be kept in sync with the real AniList collection when online."
-    ],
-    "embeddedStructNames": [
-      "local.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "TrackedMedia",
-    "formattedName": "Local_TrackedMedia",
-    "package": "local",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " \"anime\" or \"manga\""
-        ]
-      }
-    ],
-    "comments": [
-      " TrackedMedia tracks media that should be stored locally."
-    ],
-    "embeddedStructNames": [
-      "local.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "AnimeSnapshot",
-    "formattedName": "Local_AnimeSnapshot",
-    "package": "local",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeMetadata",
-        "jsonName": "animeMetadata",
-        "goType": "LocalAnimeMetadata",
-        "typescriptType": "Local_LocalAnimeMetadata",
-        "usedTypescriptType": "Local_LocalAnimeMetadata",
-        "usedStructName": "local.LocalAnimeMetadata",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BannerImagePath",
-        "jsonName": "bannerImagePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CoverImagePath",
-        "jsonName": "coverImagePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeImagePaths",
-        "jsonName": "episodeImagePaths",
-        "goType": "StringMap",
-        "typescriptType": "Local_StringMap",
-        "usedTypescriptType": "Local_StringMap",
-        "usedStructName": "local.StringMap",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReferenceKey",
-        "jsonName": "referenceKey",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "local.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "MangaSnapshot",
-    "formattedName": "Local_MangaSnapshot",
-    "package": "local",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ChapterContainers",
-        "jsonName": "chapterContainers",
-        "goType": "LocalMangaChapterContainers",
-        "typescriptType": "Local_LocalMangaChapterContainers",
-        "usedTypescriptType": "Local_LocalMangaChapterContainers",
-        "usedStructName": "local.LocalMangaChapterContainers",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BannerImagePath",
-        "jsonName": "bannerImagePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CoverImagePath",
-        "jsonName": "coverImagePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReferenceKey",
-        "jsonName": "referenceKey",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "local.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "SimulatedCollection",
-    "formattedName": "Local_SimulatedCollection",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " \"anime\" or \"manga\""
-        ]
-      },
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Marshalled struct"
-        ]
-      }
-    ],
-    "comments": [
-      " SimulatedCollection is used for users without an account."
-    ],
-    "embeddedStructNames": [
-      "local.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "StringMap",
-    "formattedName": "Local_StringMap",
-    "package": "local",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[string]string",
-      "typescriptType": "Record\u003cstring, string\u003e",
-      "declaredValues": null
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/local/database_models.go",
-    "filename": "database_models.go",
-    "name": "LocalMangaChapterContainers",
-    "formattedName": "Local_LocalMangaChapterContainers",
-    "package": "local",
-    "fields": [],
-    "aliasOf": {
-      "goType": "[]manga.ChapterContainer",
-      "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
-      "declaredValues": null,
-      "usedStructName": "manga.ChapterContainer"
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/local/diff.go",
-    "filename": "diff.go",
-    "name": "Diff",
-    "formattedName": "Local_Diff",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/diff.go",
-    "filename": "diff.go",
-    "name": "DiffType",
-    "formattedName": "Local_DiffType",
-    "package": "local",
-    "fields": [],
-    "aliasOf": {
-      "goType": "int",
-      "typescriptType": "number",
-      "declaredValues": []
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/diff.go",
-    "filename": "diff.go",
-    "name": "GetAnimeDiffOptions",
-    "formattedName": "Local_GetAnimeDiffOptions",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Collection",
-        "jsonName": "Collection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "anilist.AnimeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalCollection",
-        "jsonName": "LocalCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFiles",
-        "jsonName": "LocalFiles",
-        "goType": "[]anime.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "anime.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TrackedAnime",
-        "jsonName": "TrackedAnime",
-        "goType": "map[int]TrackedMedia",
-        "typescriptType": "Record\u003cnumber, Local_TrackedMedia\u003e",
-        "usedTypescriptType": "Local_TrackedMedia",
-        "usedStructName": "local.TrackedMedia",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Snapshots",
-        "jsonName": "Snapshots",
-        "goType": "map[int]AnimeSnapshot",
-        "typescriptType": "Record\u003cnumber, Local_AnimeSnapshot\u003e",
-        "usedTypescriptType": "Local_AnimeSnapshot",
-        "usedStructName": "local.AnimeSnapshot",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/diff.go",
-    "filename": "diff.go",
-    "name": "AnimeDiffResult",
-    "formattedName": "Local_AnimeDiffResult",
-    "package": "local",
-    "fields": [
-      {
-        "name": "AnimeEntry",
-        "jsonName": "AnimeEntry",
-        "goType": "anilist.AnimeListEntry",
-        "typescriptType": "AL_AnimeListEntry",
-        "usedTypescriptType": "AL_AnimeListEntry",
-        "usedStructName": "anilist.AnimeListEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeSnapshot",
-        "jsonName": "AnimeSnapshot",
-        "goType": "AnimeSnapshot",
-        "typescriptType": "Local_AnimeSnapshot",
-        "usedTypescriptType": "Local_AnimeSnapshot",
-        "usedStructName": "local.AnimeSnapshot",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DiffType",
-        "jsonName": "DiffType",
-        "goType": "DiffType",
-        "typescriptType": "Local_DiffType",
-        "usedTypescriptType": "Local_DiffType",
-        "usedStructName": "local.DiffType",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/diff.go",
-    "filename": "diff.go",
-    "name": "GetMangaDiffOptions",
-    "formattedName": "Local_GetMangaDiffOptions",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Collection",
-        "jsonName": "Collection",
-        "goType": "anilist.MangaCollection",
-        "typescriptType": "AL_MangaCollection",
-        "usedTypescriptType": "AL_MangaCollection",
-        "usedStructName": "anilist.MangaCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalCollection",
-        "jsonName": "LocalCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadedChapterContainers",
-        "jsonName": "DownloadedChapterContainers",
-        "goType": "[]manga.ChapterContainer",
-        "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
-        "usedTypescriptType": "Manga_ChapterContainer",
-        "usedStructName": "manga.ChapterContainer",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TrackedManga",
-        "jsonName": "TrackedManga",
-        "goType": "map[int]TrackedMedia",
-        "typescriptType": "Record\u003cnumber, Local_TrackedMedia\u003e",
-        "usedTypescriptType": "Local_TrackedMedia",
-        "usedStructName": "local.TrackedMedia",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Snapshots",
-        "jsonName": "Snapshots",
-        "goType": "map[int]MangaSnapshot",
-        "typescriptType": "Record\u003cnumber, Local_MangaSnapshot\u003e",
-        "usedTypescriptType": "Local_MangaSnapshot",
-        "usedStructName": "local.MangaSnapshot",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/diff.go",
-    "filename": "diff.go",
-    "name": "MangaDiffResult",
-    "formattedName": "Local_MangaDiffResult",
-    "package": "local",
-    "fields": [
-      {
-        "name": "MangaEntry",
-        "jsonName": "MangaEntry",
-        "goType": "anilist.MangaListEntry",
-        "typescriptType": "AL_MangaListEntry",
-        "usedTypescriptType": "AL_MangaListEntry",
-        "usedStructName": "anilist.MangaListEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MangaSnapshot",
-        "jsonName": "MangaSnapshot",
-        "goType": "MangaSnapshot",
-        "typescriptType": "Local_MangaSnapshot",
-        "usedTypescriptType": "Local_MangaSnapshot",
-        "usedStructName": "local.MangaSnapshot",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DiffType",
-        "jsonName": "DiffType",
-        "goType": "DiffType",
-        "typescriptType": "Local_DiffType",
-        "usedTypescriptType": "Local_DiffType",
-        "usedStructName": "local.DiffType",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/manager.go",
-    "filename": "manager.go",
-    "name": "ManagerImpl",
-    "formattedName": "Local_ManagerImpl",
-    "package": "local",
-    "fields": [
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localDb",
-        "jsonName": "localDb",
-        "goType": "Database",
-        "typescriptType": "Local_Database",
-        "usedTypescriptType": "Local_Database",
-        "usedStructName": "local.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localDir",
-        "jsonName": "localDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localAssetsDir",
-        "jsonName": "localAssetsDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isOffline",
-        "jsonName": "isOffline",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mangaRepository",
-        "jsonName": "mangaRepository",
-        "goType": "manga.Repository",
-        "typescriptType": "Manga_Repository",
-        "usedTypescriptType": "Manga_Repository",
-        "usedStructName": "manga.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "offlineMetadataProvider",
-        "jsonName": "offlineMetadataProvider",
-        "goType": "metadata_provider.Provider",
-        "typescriptType": "Provider",
-        "usedTypescriptType": "Provider",
-        "usedStructName": "metadata_provider.Provider",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "anilistPlatformRef",
-        "jsonName": "anilistPlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "syncer",
-        "jsonName": "syncer",
-        "goType": "Syncer",
-        "typescriptType": "Local_Syncer",
-        "usedTypescriptType": "Local_Syncer",
-        "usedStructName": "local.Syncer",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localAnimeCollection",
-        "jsonName": "localAnimeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localMangaCollection",
-        "jsonName": "localMangaCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeCollection",
-        "jsonName": "animeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mangaCollection",
-        "jsonName": "mangaCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "downloadedChapterContainers",
-        "jsonName": "downloadedChapterContainers",
-        "goType": "[]manga.ChapterContainer",
-        "typescriptType": "Array\u003cManga_ChapterContainer\u003e",
-        "usedTypescriptType": "Manga_ChapterContainer",
-        "usedStructName": "manga.ChapterContainer",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localFiles",
-        "jsonName": "localFiles",
-        "goType": "[]anime.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "anime.LocalFile",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "RefreshAnilistCollectionsFunc",
-        "jsonName": "RefreshAnilistCollectionsFunc",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/manager.go",
-    "filename": "manager.go",
-    "name": "TrackedMediaItem",
-    "formattedName": "Local_TrackedMediaItem",
-    "package": "local",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeEntry",
-        "jsonName": "animeEntry",
-        "goType": "anilist.AnimeListEntry",
-        "typescriptType": "AL_AnimeListEntry",
-        "usedTypescriptType": "AL_AnimeListEntry",
-        "usedStructName": "anilist.AnimeListEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MangaEntry",
-        "jsonName": "mangaEntry",
-        "goType": "anilist.MangaListEntry",
-        "typescriptType": "AL_MangaListEntry",
-        "usedTypescriptType": "AL_MangaListEntry",
-        "usedStructName": "anilist.MangaListEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/manager.go",
-    "filename": "manager.go",
-    "name": "NewManagerOptions",
-    "formattedName": "Local_NewManagerOptions",
-    "package": "local",
-    "fields": [
-      {
-        "name": "LocalDir",
-        "jsonName": "LocalDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AssetDir",
-        "jsonName": "AssetDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MangaRepository",
-        "jsonName": "MangaRepository",
-        "goType": "manga.Repository",
-        "typescriptType": "Manga_Repository",
-        "usedTypescriptType": "Manga_Repository",
-        "usedStructName": "manga.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnilistPlatformRef",
-        "jsonName": "AnilistPlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOffline",
-        "jsonName": "IsOffline",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SettingsStore",
-        "jsonName": "SettingsStore",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/metadata.go",
-    "filename": "metadata.go",
-    "name": "OfflineMetadataProvider",
-    "formattedName": "Local_OfflineMetadataProvider",
-    "package": "local",
-    "fields": [
-      {
-        "name": "manager",
-        "jsonName": "manager",
-        "goType": "ManagerImpl",
-        "typescriptType": "Local_ManagerImpl",
-        "usedTypescriptType": "Local_ManagerImpl",
-        "usedStructName": "local.ManagerImpl",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeSnapshots",
-        "jsonName": "animeSnapshots",
-        "goType": "map[int]AnimeSnapshot",
-        "typescriptType": "Record\u003cnumber, Local_AnimeSnapshot\u003e",
-        "usedTypescriptType": "Local_AnimeSnapshot",
-        "usedStructName": "local.AnimeSnapshot",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeMetadataCache",
-        "jsonName": "animeMetadataCache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " OfflineMetadataProvider replaces the metadata provider only when offline"
-    ]
-  },
-  {
-    "filepath": "../internal/local/metadata.go",
-    "filename": "metadata.go",
-    "name": "OfflineAnimeMetadataWrapper",
-    "formattedName": "Local_OfflineAnimeMetadataWrapper",
-    "package": "local",
-    "fields": [
-      {
-        "name": "anime",
-        "jsonName": "anime",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "anilist.BaseAnime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadata",
-        "jsonName": "metadata",
-        "goType": "metadata.AnimeMetadata",
-        "typescriptType": "Metadata_AnimeMetadata",
-        "usedTypescriptType": "Metadata_AnimeMetadata",
-        "usedStructName": "metadata.AnimeMetadata",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/sync.go",
-    "filename": "sync.go",
-    "name": "Syncer",
-    "formattedName": "Local_Syncer",
-    "package": "local",
-    "fields": [
-      {
-        "name": "animeJobQueue",
-        "jsonName": "animeJobQueue",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mangaJobQueue",
-        "jsonName": "mangaJobQueue",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "failedAnimeQueue",
-        "jsonName": "failedAnimeQueue",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "failedMangaQueue",
-        "jsonName": "failedMangaQueue",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "trackedAnimeMap",
-        "jsonName": "trackedAnimeMap",
-        "goType": "map[int]TrackedMedia",
-        "typescriptType": "Record\u003cnumber, Local_TrackedMedia\u003e",
-        "usedTypescriptType": "Local_TrackedMedia",
-        "usedStructName": "local.TrackedMedia",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "trackedMangaMap",
-        "jsonName": "trackedMangaMap",
-        "goType": "map[int]TrackedMedia",
-        "typescriptType": "Record\u003cnumber, Local_TrackedMedia\u003e",
-        "usedTypescriptType": "Local_TrackedMedia",
-        "usedStructName": "local.TrackedMedia",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manager",
-        "jsonName": "manager",
-        "goType": "ManagerImpl",
-        "typescriptType": "Local_ManagerImpl",
-        "usedTypescriptType": "Local_ManagerImpl",
-        "usedStructName": "local.ManagerImpl",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "shouldUpdateLocalCollections",
-        "jsonName": "shouldUpdateLocalCollections",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "doneUpdatingLocalCollections",
-        "jsonName": "doneUpdatingLocalCollections",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "queueState",
-        "jsonName": "queueState",
-        "goType": "QueueState",
-        "typescriptType": "Local_QueueState",
-        "usedTypescriptType": "Local_QueueState",
-        "usedStructName": "local.QueueState",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "queueStateMu",
-        "jsonName": "queueStateMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/sync.go",
-    "filename": "sync.go",
-    "name": "QueueState",
-    "formattedName": "Local_QueueState",
-    "package": "local",
-    "fields": [
-      {
-        "name": "AnimeTasks",
-        "jsonName": "animeTasks",
-        "goType": "map[int]QueueMediaTask",
-        "typescriptType": "Record\u003cnumber, Local_QueueMediaTask\u003e",
-        "usedTypescriptType": "Local_QueueMediaTask",
-        "usedStructName": "local.QueueMediaTask",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MangaTasks",
-        "jsonName": "mangaTasks",
-        "goType": "map[int]QueueMediaTask",
-        "typescriptType": "Record\u003cnumber, Local_QueueMediaTask\u003e",
-        "usedTypescriptType": "Local_QueueMediaTask",
-        "usedStructName": "local.QueueMediaTask",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/sync.go",
-    "filename": "sync.go",
-    "name": "QueueMediaTask",
-    "formattedName": "Local_QueueMediaTask",
-    "package": "local",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/sync.go",
-    "filename": "sync.go",
-    "name": "AnimeTask",
-    "formattedName": "Local_AnimeTask",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Diff",
-        "jsonName": "Diff",
-        "goType": "AnimeDiffResult",
-        "typescriptType": "Local_AnimeDiffResult",
-        "usedTypescriptType": "Local_AnimeDiffResult",
-        "usedStructName": "local.AnimeDiffResult",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/local/sync.go",
-    "filename": "sync.go",
-    "name": "MangaTask",
-    "formattedName": "Local_MangaTask",
-    "package": "local",
-    "fields": [
-      {
-        "name": "Diff",
-        "jsonName": "Diff",
-        "goType": "MangaDiffResult",
-        "typescriptType": "Local_MangaDiffResult",
-        "usedTypescriptType": "Local_MangaDiffResult",
-        "usedStructName": "local.MangaDiffResult",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/manga/chapter_container.go",
     "filename": "chapter_container.go",
     "name": "ChapterContainer",
@@ -78360,6 +77046,486 @@
     ]
   },
   {
+    "filepath": "../internal/parked/offline/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "TrackedMediaItem",
+    "formattedName": "Local_TrackedMediaItem",
+    "package": "parked/offline/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeEntry",
+        "jsonName": "animeEntry",
+        "goType": "anilist.AnimeListEntry",
+        "typescriptType": "AL_AnimeListEntry",
+        "usedTypescriptType": "AL_AnimeListEntry",
+        "usedStructName": "anilist.AnimeListEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MangaEntry",
+        "jsonName": "mangaEntry",
+        "goType": "anilist.MangaListEntry",
+        "typescriptType": "AL_MangaListEntry",
+        "usedTypescriptType": "AL_MangaListEntry",
+        "usedStructName": "anilist.MangaListEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/offline/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "QueueState",
+    "formattedName": "Local_QueueState",
+    "package": "parked/offline/contracts",
+    "fields": [
+      {
+        "name": "AnimeTasks",
+        "jsonName": "animeTasks",
+        "goType": "map[int]QueueMediaTask",
+        "typescriptType": "Record\u003cnumber, Local_QueueMediaTask\u003e",
+        "usedTypescriptType": "Local_QueueMediaTask",
+        "usedStructName": "parked/offline/contracts.QueueMediaTask",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MangaTasks",
+        "jsonName": "mangaTasks",
+        "goType": "map[int]QueueMediaTask",
+        "typescriptType": "Record\u003cnumber, Local_QueueMediaTask\u003e",
+        "usedTypescriptType": "Local_QueueMediaTask",
+        "usedStructName": "parked/offline/contracts.QueueMediaTask",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/offline/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "QueueMediaTask",
+    "formattedName": "Local_QueueMediaTask",
+    "package": "parked/offline/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/offline/models/database.go",
+    "filename": "database.go",
+    "name": "Database",
+    "formattedName": "Local_Database",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Database is the offline mode's database, opened only to read what stays useful."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "BaseModel",
+    "formattedName": "Local_BaseModel",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "uint",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " BaseModel is the id and the timestamps of every table."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "Settings",
+    "formattedName": "Local_Settings",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "Updated",
+        "jsonName": "updated",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Settings is the offline mode's own settings row (table settings of local.db): whether there",
+      " were local changes to send to AniList."
+    ],
+    "embeddedStructNames": [
+      "parked/offline/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "LocalCollection",
+    "formattedName": "Local_LocalCollection",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " LocalCollection is an AniList collection kept for offline use (type \"anime\" or \"manga\")."
+    ],
+    "embeddedStructNames": [
+      "parked/offline/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "TrackedMedia",
+    "formattedName": "Local_TrackedMedia",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TrackedMedia is an anime or manga the user chose to keep offline."
+    ],
+    "embeddedStructNames": [
+      "parked/offline/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "AnimeSnapshot",
+    "formattedName": "Local_AnimeSnapshot",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeMetadata",
+        "jsonName": "animeMetadata",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BannerImagePath",
+        "jsonName": "bannerImagePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CoverImagePath",
+        "jsonName": "coverImagePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeImagePaths",
+        "jsonName": "episodeImagePaths",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReferenceKey",
+        "jsonName": "referenceKey",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AnimeSnapshot is what offline mode saved of an anime: metadata and image paths."
+    ],
+    "embeddedStructNames": [
+      "parked/offline/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "MangaSnapshot",
+    "formattedName": "Local_MangaSnapshot",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ChapterContainers",
+        "jsonName": "chapterContainers",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BannerImagePath",
+        "jsonName": "bannerImagePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CoverImagePath",
+        "jsonName": "coverImagePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReferenceKey",
+        "jsonName": "referenceKey",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MangaSnapshot is what offline mode saved of a manga: chapter containers and image paths."
+    ],
+    "embeddedStructNames": [
+      "parked/offline/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/models/models.go",
+    "filename": "models.go",
+    "name": "SimulatedCollection",
+    "formattedName": "Local_SimulatedCollection",
+    "package": "parked/offline/models",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SimulatedCollection is the AniList-shaped collection of Seanime's \"no account\" mode (type",
+      " \"anime\" or \"manga\"). Creating a profile can still import the anime one (see Database)."
+    ],
+    "embeddedStructNames": [
+      "parked/offline/models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Local_Module",
+    "package": "parked/offline",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Local_Handler",
+        "usedTypescriptType": "Local_Handler",
+        "usedStructName": "parked/offline/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked offline mode (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/offline/webapi/local.go",
+    "filename": "local.go",
+    "name": "Handler",
+    "formattedName": "Local_Handler",
+    "package": "parked/offline/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
     "filepath": "../internal/parked/report/contracts/report.go",
     "filename": "report.go",
     "name": "ClickLog",
@@ -79587,50 +78753,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/platforms/offline_platform/offline_platform.go",
-    "filename": "offline_platform.go",
-    "name": "OfflinePlatform",
-    "formattedName": "OfflinePlatform",
-    "package": "offline_platform",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localManager",
-        "jsonName": "localManager",
-        "goType": "local.Manager",
-        "typescriptType": "Local_Manager",
-        "usedTypescriptType": "Local_Manager",
-        "usedStructName": "local.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "clientRef",
-        "jsonName": "clientRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " OfflinePlatform used when offline.",
-      " It provides the same API as the anilist_platform.AnilistPlatform but some methods are no-op."
-    ]
-  },
-  {
     "filepath": "../internal/platforms/platform/hook_events.go",
     "filename": "hook_events.go",
     "name": "GetAnimeEvent",
@@ -80453,211 +79575,6 @@
       }
     ],
     "comments": []
-  },
-  {
-    "filepath": "../internal/platforms/simulated_platform/helpers.go",
-    "filename": "helpers.go",
-    "name": "CollectionWrapper",
-    "formattedName": "CollectionWrapper",
-    "package": "simulated_platform",
-    "fields": [
-      {
-        "name": "platform",
-        "jsonName": "platform",
-        "goType": "SimulatedPlatform",
-        "typescriptType": "SimulatedPlatform",
-        "usedTypescriptType": "SimulatedPlatform",
-        "usedStructName": "simulated_platform.SimulatedPlatform",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isAnime",
-        "jsonName": "isAnime",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " CollectionWrapper provides an ambivalent interface for anime and manga collections"
-    ]
-  },
-  {
-    "filepath": "../internal/platforms/simulated_platform/simulated_platform.go",
-    "filename": "simulated_platform.go",
-    "name": "SimulatedPlatform",
-    "formattedName": "SimulatedPlatform",
-    "package": "simulated_platform",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "localManager",
-        "jsonName": "localManager",
-        "goType": "local.Manager",
-        "typescriptType": "Local_Manager",
-        "usedTypescriptType": "Local_Manager",
-        "usedStructName": "local.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "anilist.AnilistClient",
-        "typescriptType": "AL_AnilistClient",
-        "usedTypescriptType": "AL_AnilistClient",
-        "usedStructName": "anilist.AnilistClient",
-        "required": false,
-        "public": false,
-        "comments": [
-          " should only receive an unauthenticated client"
-        ]
-      },
-      {
-        "name": "animeCollection",
-        "jsonName": "animeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "anilist.AnimeCollection",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mangaCollection",
-        "jsonName": "mangaCollection",
-        "goType": "anilist.MangaCollection",
-        "typescriptType": "AL_MangaCollection",
-        "usedTypescriptType": "AL_MangaCollection",
-        "usedStructName": "anilist.MangaCollection",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "collectionMu",
-        "jsonName": "collectionMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " used to protect access to collections"
-        ]
-      },
-      {
-        "name": "lastAnimeCollectionRefetchTime",
-        "jsonName": "lastAnimeCollectionRefetchTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " used to prevent refetching too many times"
-        ]
-      },
-      {
-        "name": "lastMangaCollectionRefetchTime",
-        "jsonName": "lastMangaCollectionRefetchTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " used to prevent refetching too many times"
-        ]
-      },
-      {
-        "name": "helper",
-        "jsonName": "helper",
-        "goType": "shared_platform.PlatformHelper",
-        "typescriptType": "PlatformHelper",
-        "usedTypescriptType": "PlatformHelper",
-        "usedStructName": "shared_platform.PlatformHelper",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "refreshRateLimit",
-        "jsonName": "refreshRateLimit",
-        "goType": "limiter.Limiter",
-        "typescriptType": "Limiter",
-        "usedTypescriptType": "Limiter",
-        "usedStructName": "limiter.Limiter",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "refreshAnimeMetadataCancelFunc",
-        "jsonName": "refreshAnimeMetadataCancelFunc",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "refreshMangaMetadataCancelFunc",
-        "jsonName": "refreshMangaMetadataCancelFunc",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " SimulatedPlatform used when the user is not authenticated to AniList.",
-      " It acts as a dummy account using simulated collections stored locally."
-    ]
   },
   {
     "filepath": "../internal/player/types.go",

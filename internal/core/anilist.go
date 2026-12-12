@@ -8,7 +8,6 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/simulated_platform"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"time"
@@ -129,16 +128,9 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 
 	a.AnilistClientRef.Set(client)
 
-	var nextPlatform platform.Platform
-	var err error
-	if client.IsAuthenticated() {
-		nextPlatform = anilist_platform.NewAnilistPlatform(a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
-	} else {
-		nextPlatform, err = simulated_platform.NewSimulatedPlatform(a.LocalManager, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database)
-		if err != nil {
-			return err
-		}
-	}
+	// Offline mode and its "no account" simulated platform are parked (internal/parked/offline):
+	// the AniList platform is used with or without a login (profiles never reach this code).
+	var nextPlatform platform.Platform = anilist_platform.NewAnilistPlatform(a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
 
 	a.UpdatePlatform(nextPlatform)
 	a.user = nextUser
@@ -236,7 +228,7 @@ func (a *App) LoginToAnilist(token string) error {
 	return nil
 }
 
-// LogoutFromAnilist clears the AniList token and switches to the simulated platform.
+// LogoutFromAnilist clears the AniList token.
 // This is called internally when the token is detected as invalid.
 func (a *App) LogoutFromAnilist() {
 	if a.ProfilesRuntime != nil { // profiles-hook: nothing to log out of; keep the account for the one-time import
@@ -250,12 +242,8 @@ func (a *App) LogoutFromAnilist() {
 
 	a.UpdateAnilistClientToken("")
 
-	simulatedPlatform, err := simulated_platform.NewSimulatedPlatform(a.LocalManager, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database)
-	if err != nil {
-		a.Logger.Error().Err(err).Msg("app: Failed to create simulated platform during auto-logout")
-	} else {
-		a.UpdatePlatform(simulatedPlatform)
-	}
+	// The simulated platform is parked with offline mode: keep the AniList platform, logged out.
+	a.UpdatePlatform(anilist_platform.NewAnilistPlatform(a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist))
 
 	_, _ = a.Database.UpsertAccount(&models.Account{
 		BaseModel: models.BaseModel{
@@ -267,7 +255,7 @@ func (a *App) LogoutFromAnilist() {
 		Viewer:   nil,
 	})
 
-	a.Logger.Debug().Msg("app: Logged out from AniList, switched to simulated platform")
+	a.Logger.Debug().Msg("app: Logged out from AniList")
 
 	a.InitOrRefreshModules()
 	a.InitOrRefreshAnilistData()
@@ -282,16 +270,6 @@ func (a *App) GetAnimeCollection(bypassCache bool) (*anilist.AnimeCollection, er
 // GetRawAnimeCollection is the same as GetAnimeCollection but returns the raw collection that includes custom lists
 func (a *App) GetRawAnimeCollection(bypassCache bool) (*anilist.AnimeCollection, error) {
 	return a.AnilistPlatformRef.Get().GetRawAnimeCollection(context.Background(), bypassCache)
-}
-
-func (a *App) SyncAnilistToSimulatedCollection() {
-	if a.LocalManager != nil &&
-		!a.GetUser().IsSimulated &&
-		a.Settings != nil &&
-		a.Settings.Library != nil &&
-		a.Settings.Library.AutoSyncToLocalAccount {
-		_ = a.LocalManager.SynchronizeAnilistToSimulatedCollection()
-	}
 }
 
 // RefreshAnimeCollection queries Anilist for the user's collection
@@ -318,15 +296,10 @@ func (a *App) RefreshAnimeCollection() (*anilist.AnimeCollection, error) {
 	// Save the collection to AutoDownloader
 	a.AutoDownloader.SetAnimeCollection(ret)
 
-	// Save the collection to LocalManager
-	a.LocalManager.SetAnimeCollection(ret)
-
 	// Save the collection to DirectStreamManager
 	a.DirectStreamManager.SetAnimeCollection(ret)
 
 	a.AutoScanner.SetAnimeCollection(ret)
-
-	//a.SyncAnilistToSimulatedCollection()
 
 	a.WSEventManager.SendEvent(events.RefreshedAnilistAnimeCollection, nil)
 
@@ -352,8 +325,6 @@ func (a *App) RefreshMangaCollection() (*anilist.MangaCollection, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	a.LocalManager.SetMangaCollection(mc)
 
 	a.WSEventManager.SendEvent(events.RefreshedAnilistMangaCollection, nil)
 

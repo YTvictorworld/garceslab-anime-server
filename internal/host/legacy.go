@@ -5,23 +5,21 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/local"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
 	"seanime/internal/util"
 )
 
-// newSettingsStores creates the stores that cache the settings for the whole server (refactor
-// step S-07): core.NewApp passes them to the app database and to the offline-mode database. The
-// legacy bridges db.CurrSettings and local.CurrSettings read them until they are removed (S-19).
+// newSettingsStores creates the store that caches the app settings for the whole server
+// (refactor step S-07): core.NewApp passes it to the app database. The legacy bridge
+// db.CurrSettings reads it until it is removed (S-19). (The offline mode's store went with offline
+// mode, parked in S-16a.)
 func newSettingsStores() core.SettingsStores {
 	stores := core.SettingsStores{
-		App:     settings.NewStore[models.Settings](),
-		Offline: settings.NewStore[local.Settings](),
+		App: settings.NewStore[models.Settings](),
 	}
 	db.UseSettingsStoreForCurrSettings(stores.App)
-	local.UseSettingsStoreForCurrSettings(stores.Offline)
 	return stores
 }
 

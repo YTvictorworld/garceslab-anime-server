@@ -988,7 +988,7 @@ export type LoadLibraryExplorerDirectoryChildren_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/local.go
+ * - Filepath: internal/parked/offline/webapi/local.go
  * - Filename: local.go
  * - Endpoint: /api/v1/local/offline
  * @description
@@ -999,7 +999,7 @@ export type SetOfflineMode_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/local.go
+ * - Filepath: internal/parked/offline/webapi/local.go
  * - Filename: local.go
  * - Endpoint: /api/v1/local/track
  * @description
@@ -1010,7 +1010,7 @@ export type LocalAddTrackedMedia_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/local.go
+ * - Filepath: internal/parked/offline/webapi/local.go
  * - Filename: local.go
  * - Endpoint: /api/v1/local/track
  * @description
@@ -1022,7 +1022,7 @@ export type LocalRemoveTrackedMedia_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/local.go
+ * - Filepath: internal/parked/offline/webapi/local.go
  * - Filename: local.go
  * - Endpoint: /api/v1/local/track/{id}/{type}
  * @description
@@ -1040,7 +1040,7 @@ export type LocalGetIsMediaTracked_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/local.go
+ * - Filepath: internal/parked/offline/webapi/local.go
  * - Filename: local.go
  * - Endpoint: /api/v1/local/updated
  * @description

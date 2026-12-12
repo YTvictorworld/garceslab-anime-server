@@ -1,8 +1,11 @@
 package host
 
 import (
+	"seanime/internal/api/anilist"
 	"seanime/internal/parked/discord"
 	"seanime/internal/parked/libraryexplorer"
+	"seanime/internal/parked/offline"
+	offlinemodels "seanime/internal/parked/offline/models"
 	"seanime/internal/parked/report"
 )
 
@@ -15,5 +18,23 @@ func parkedModules() []Module {
 		discord.New(),         // Discord rich presence (S-16a)
 		report.New(),          // issue reports (S-16a)
 		libraryexplorer.New(), // the library explorer (S-16a)
+		offline.New(),         // offline mode (S-16a)
 	}
+}
+
+// serverLocalAccountCollection reads the anime collection of Seanime's "no account" mode from the
+// parked offline database (<offlineDir>/local.db), for the profile importer's
+// "server-local-account" source (kept by the owner's decision when offline mode was parked).
+// ok is false when there is none or the database can't be read.
+func serverLocalAccountCollection(offlineDir string) (*anilist.AnimeCollection, bool) {
+	db, err := offlinemodels.Open(offlineDir)
+	if err != nil {
+		return nil, false
+	}
+	defer func() { _ = db.Close() }()
+	collection, ok, err := db.SimulatedAnimeCollection()
+	if err != nil || !ok {
+		return nil, false
+	}
+	return collection, true
 }

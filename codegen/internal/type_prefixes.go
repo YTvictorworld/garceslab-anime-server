@@ -66,6 +66,7 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},
 	{ImportPath: parkedImportPath + "/libraryexplorer", TSPrefix: "LibraryExplorer_"}, // library_explorer
+	{ImportPath: parkedImportPath + "/offline", TSPrefix: "Local_"},                   // local
 }
 
 // isModuleImportPath reports whether the package is inside internal/modules/<module> or
