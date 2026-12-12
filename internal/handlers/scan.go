@@ -121,8 +121,6 @@ func (h *Handler) HandleScanLocalFiles(c echo.Context) error {
 	// Save the scan summary
 	_ = db_bridge.InsertScanSummary(h.App.Database, scanSummaryLogger.GenerateSummary())
 
-	go h.App.AutoDownloader.CleanUpDownloadedItems()
-
 	go h.App.RefreshAnimeCollectionCtx(context.WithoutCancel(c.Request().Context()))
 
 	go h.App.UpdateLibrarySize(true)

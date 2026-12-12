@@ -129,9 +129,6 @@ func migrateTables(db *gorm.DB, extraModels ...any) error {
 		&models.Mal{},
 		&models.ScanSummary{},
 		&models.AutoSelectProfile{},
-		&models.AutoDownloaderRule{},
-		&models.AutoDownloaderProfile{},
-		&models.AutoDownloaderItem{},
 		&models.SilencedMediaEntry{},
 		&models.Theme{},
 		&models.PlaylistEntry{}, // Legacy playlists
@@ -148,7 +145,6 @@ func migrateTables(db *gorm.DB, extraModels ...any) error {
 		&models.CustomSourceCollection{},
 		&models.CustomSourceIdentifier{},
 		&models.MediaMetadataParent{},
-		&models.LocalTorrent{},
 		//&models.MangaChapterContainer{},
 	)
 	if err != nil {

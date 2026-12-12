@@ -1424,566 +1424,6 @@
     }
   },
   {
-    "name": "HandleRunAutoDownloader",
-    "trimmedName": "RunAutoDownloader",
-    "comments": [
-      "HandleRunAutoDownloader",
-      "",
-      "\t@summary tells the AutoDownloader to check for new episodes if enabled.",
-      "\t@desc This will run the AutoDownloader if it is enabled.",
-      "\t@desc It does nothing if the AutoDownloader is disabled.",
-      "\t@route /api/v1/auto-downloader/run [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "tells the AutoDownloader to check for new episodes if enabled.",
-      "descriptions": [
-        "This will run the AutoDownloader if it is enabled.",
-        "It does nothing if the AutoDownloader is disabled."
-      ],
-      "endpoint": "/api/v1/auto-downloader/run",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleRunAutoDownloaderSimulation",
-    "trimmedName": "RunAutoDownloaderSimulation",
-    "comments": [
-      "HandleRunAutoDownloader",
-      "",
-      "\t@summary runs the AutoDownloader in simulation mode and returns the results.",
-      "\t@desc It does nothing if the AutoDownloader is disabled.",
-      "\t@route /api/v1/auto-downloader/run/simulation [POST]",
-      "\t@returns []autodownloader.SimulationResult",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "runs the AutoDownloader in simulation mode and returns the results.",
-      "descriptions": [
-        "It does nothing if the AutoDownloader is disabled."
-      ],
-      "endpoint": "/api/v1/auto-downloader/run/simulation",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "RuleIds",
-          "jsonName": "ruleIds",
-          "goType": "[]uint",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cnumber\u003e",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]autodownloader.SimulationResult",
-      "returnGoType": "autodownloader.SimulationResult",
-      "returnTypescriptType": "Array\u003cAutoDownloader_SimulationResult\u003e"
-    }
-  },
-  {
-    "name": "HandleGetAutoDownloaderRule",
-    "trimmedName": "GetAutoDownloaderRule",
-    "comments": [
-      "HandleGetAutoDownloaderRule",
-      "",
-      "\t@summary returns the rule with the given DB id.",
-      "\t@desc This is used to get a specific rule, useful for editing.",
-      "\t@route /api/v1/auto-downloader/rule/{id} [GET]",
-      "\t@param id - int - true - \"The DB id of the rule\"",
-      "\t@returns anime.AutoDownloaderRule",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "returns the rule with the given DB id.",
-      "descriptions": [
-        "This is used to get a specific rule, useful for editing."
-      ],
-      "endpoint": "/api/v1/auto-downloader/rule/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The DB id of the rule"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
-      "returnTypescriptType": "Anime_AutoDownloaderRule"
-    }
-  },
-  {
-    "name": "HandleGetAutoDownloaderRulesByAnime",
-    "trimmedName": "GetAutoDownloaderRulesByAnime",
-    "comments": [
-      "HandleGetAutoDownloaderRulesByAnime",
-      "",
-      "\t@summary returns the rules with the given media id.",
-      "\t@route /api/v1/auto-downloader/rule/anime/{id} [GET]",
-      "\t@param id - int - true - \"The AniList anime id of the rules\"",
-      "\t@returns []anime.AutoDownloaderRule",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "returns the rules with the given media id.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-downloader/rule/anime/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The AniList anime id of the rules"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
-      "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
-    }
-  },
-  {
-    "name": "HandleGetAutoDownloaderRules",
-    "trimmedName": "GetAutoDownloaderRules",
-    "comments": [
-      "HandleGetAutoDownloaderRules",
-      "",
-      "\t@summary returns all rules.",
-      "\t@desc This is used to list all rules. It returns an empty slice if there are no rules.",
-      "\t@route /api/v1/auto-downloader/rules [GET]",
-      "\t@returns []anime.AutoDownloaderRule",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "returns all rules.",
-      "descriptions": [
-        "This is used to list all rules. It returns an empty slice if there are no rules."
-      ],
-      "endpoint": "/api/v1/auto-downloader/rules",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
-      "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
-    }
-  },
-  {
-    "name": "HandleCreateAutoDownloaderRule",
-    "trimmedName": "CreateAutoDownloaderRule",
-    "comments": [
-      "HandleCreateAutoDownloaderRule",
-      "",
-      "\t@summary creates a new rule.",
-      "\t@desc The body should contain the same fields as entities.AutoDownloaderRule.",
-      "\t@desc It returns the created rule.",
-      "\t@route /api/v1/auto-downloader/rule [POST]",
-      "\t@returns anime.AutoDownloaderRule",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "creates a new rule.",
-      "descriptions": [
-        "The body should contain the same fields as entities.AutoDownloaderRule.",
-        "It returns the created rule."
-      ],
-      "endpoint": "/api/v1/auto-downloader/rule",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Rule",
-          "jsonName": "rule",
-          "goType": "anime.AutoDownloaderRule",
-          "usedStructType": "anime.AutoDownloaderRule",
-          "typescriptType": "Anime_AutoDownloaderRule",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
-      "returnTypescriptType": "Anime_AutoDownloaderRule"
-    }
-  },
-  {
-    "name": "HandleUpdateAutoDownloaderRule",
-    "trimmedName": "UpdateAutoDownloaderRule",
-    "comments": [
-      "HandleUpdateAutoDownloaderRule",
-      "",
-      "\t@summary updates a rule.",
-      "\t@desc The body should contain the same fields as entities.AutoDownloaderRule.",
-      "\t@desc It returns the updated rule.",
-      "\t@route /api/v1/auto-downloader/rule [PATCH]",
-      "\t@returns anime.AutoDownloaderRule",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "updates a rule.",
-      "descriptions": [
-        "The body should contain the same fields as entities.AutoDownloaderRule.",
-        "It returns the updated rule."
-      ],
-      "endpoint": "/api/v1/auto-downloader/rule",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Rule",
-          "jsonName": "rule",
-          "goType": "anime.AutoDownloaderRule",
-          "usedStructType": "anime.AutoDownloaderRule",
-          "typescriptType": "Anime_AutoDownloaderRule",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
-      "returnTypescriptType": "Anime_AutoDownloaderRule"
-    }
-  },
-  {
-    "name": "HandleDeleteAutoDownloaderRule",
-    "trimmedName": "DeleteAutoDownloaderRule",
-    "comments": [
-      "HandleDeleteAutoDownloaderRule",
-      "",
-      "\t@summary deletes a rule.",
-      "\t@desc It returns 'true' if the rule was deleted.",
-      "\t@route /api/v1/auto-downloader/rule/{id} [DELETE]",
-      "\t@param id - int - true - \"The DB id of the rule\"",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "deletes a rule.",
-      "descriptions": [
-        "It returns 'true' if the rule was deleted."
-      ],
-      "endpoint": "/api/v1/auto-downloader/rule/{id}",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The DB id of the rule"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetAutoDownloaderProfiles",
-    "trimmedName": "GetAutoDownloaderProfiles",
-    "comments": [
-      "HandleGetAutoDownloaderProfiles",
-      "",
-      "\t@summary returns all profiles.",
-      "\t@route /api/v1/auto-downloader/profiles [GET]",
-      "\t@returns []anime.AutoDownloaderProfile",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "returns all profiles.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-downloader/profiles",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
-      "returnTypescriptType": "Array\u003cAnime_AutoDownloaderProfile\u003e"
-    }
-  },
-  {
-    "name": "HandleGetAutoDownloaderProfile",
-    "trimmedName": "GetAutoDownloaderProfile",
-    "comments": [
-      "HandleGetAutoDownloaderProfile",
-      "",
-      "\t@summary returns the profile with the given DB id.",
-      "\t@route /api/v1/auto-downloader/profile/{id} [GET]",
-      "\t@param id - int - true - \"The DB id of the profile\"",
-      "\t@returns anime.AutoDownloaderProfile",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "returns the profile with the given DB id.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-downloader/profile/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The DB id of the profile"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
-      "returnTypescriptType": "Anime_AutoDownloaderProfile"
-    }
-  },
-  {
-    "name": "HandleCreateAutoDownloaderProfile",
-    "trimmedName": "CreateAutoDownloaderProfile",
-    "comments": [
-      "HandleCreateAutoDownloaderProfile",
-      "",
-      "\t@summary creates a new profile.",
-      "\t@route /api/v1/auto-downloader/profile [POST]",
-      "\t@returns anime.AutoDownloaderProfile",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "creates a new profile.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-downloader/profile",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
-      "returnTypescriptType": "Anime_AutoDownloaderProfile"
-    }
-  },
-  {
-    "name": "HandleUpdateAutoDownloaderProfile",
-    "trimmedName": "UpdateAutoDownloaderProfile",
-    "comments": [
-      "HandleUpdateAutoDownloaderProfile",
-      "",
-      "\t@summary updates a profile.",
-      "\t@route /api/v1/auto-downloader/profile [PATCH]",
-      "\t@returns anime.AutoDownloaderProfile",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "updates a profile.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-downloader/profile",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
-      "returnTypescriptType": "Anime_AutoDownloaderProfile"
-    }
-  },
-  {
-    "name": "HandleDeleteAutoDownloaderProfile",
-    "trimmedName": "DeleteAutoDownloaderProfile",
-    "comments": [
-      "HandleDeleteAutoDownloaderProfile",
-      "",
-      "\t@summary deletes a profile.",
-      "\t@route /api/v1/auto-downloader/profile/{id} [DELETE]",
-      "\t@param id - int - true - \"The DB id of the profile\"",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "deletes a profile.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-downloader/profile/{id}",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The DB id of the profile"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetAutoDownloaderItems",
-    "trimmedName": "GetAutoDownloaderItems",
-    "comments": [
-      "HandleGetAutoDownloaderItems",
-      "",
-      "\t@summary returns all queued items.",
-      "\t@desc Queued items are episodes that are downloaded but not scanned or not yet downloaded.",
-      "\t@desc The AutoDownloader uses these items in order to not download the same episode twice.",
-      "\t@route /api/v1/auto-downloader/items [GET]",
-      "\t@returns []models.AutoDownloaderItem",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "returns all queued items.",
-      "descriptions": [
-        "Queued items are episodes that are downloaded but not scanned or not yet downloaded.",
-        "The AutoDownloader uses these items in order to not download the same episode twice."
-      ],
-      "endpoint": "/api/v1/auto-downloader/items",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]models.AutoDownloaderItem",
-      "returnGoType": "models.AutoDownloaderItem",
-      "returnTypescriptType": "Array\u003cModels_AutoDownloaderItem\u003e"
-    }
-  },
-  {
-    "name": "HandleDeleteAutoDownloaderItem",
-    "trimmedName": "DeleteAutoDownloaderItem",
-    "comments": [
-      "HandleDeleteAutoDownloaderItem",
-      "",
-      "\t@summary delete a queued item.",
-      "\t@desc This is used to remove a queued item from the list.",
-      "\t@desc Returns 'true' if the item was deleted.",
-      "\t@route /api/v1/auto-downloader/item [DELETE]",
-      "\t@param id - int - true - \"The DB id of the item\"",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/auto_downloader.go",
-    "filename": "auto_downloader.go",
-    "api": {
-      "summary": "delete a queued item.",
-      "descriptions": [
-        "This is used to remove a queued item from the list.",
-        "Returns 'true' if the item was deleted."
-      ],
-      "endpoint": "/api/v1/auto-downloader/item",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The DB id of the item"
-          ]
-        }
-      ],
-      "bodyFields": [
-        {
-          "name": "ID",
-          "jsonName": "id",
-          "goType": "uint",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleUpdateContinuityWatchHistoryItem",
     "trimmedName": "UpdateContinuityWatchHistoryItem",
     "comments": [
@@ -9332,385 +8772,6 @@
     }
   },
   {
-    "name": "HandleGetActiveTorrentList",
-    "trimmedName": "GetActiveTorrentList",
-    "comments": [
-      "HandleGetActiveTorrentList",
-      "",
-      "\t@summary returns all active torrents.",
-      "\t@desc This handler is used by the client to display the active torrents.",
-      "",
-      "\t@route /api/v1/torrent-client/list [GET]",
-      "\t@returns []torrent_client.Torrent",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_client.go",
-    "filename": "torrent_client.go",
-    "api": {
-      "summary": "returns all active torrents.",
-      "descriptions": [
-        "This handler is used by the client to display the active torrents."
-      ],
-      "endpoint": "/api/v1/torrent-client/list",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]torrent_client.Torrent",
-      "returnGoType": "torrent_client.Torrent",
-      "returnTypescriptType": "Array\u003cTorrentClient_Torrent\u003e"
-    }
-  },
-  {
-    "name": "HandleTorrentClientAction",
-    "trimmedName": "TorrentClientAction",
-    "comments": [
-      "HandleTorrentClientAction",
-      "",
-      "\t@summary performs an action on a torrent.",
-      "\t@desc This handler is used to pause, resume or remove a torrent.",
-      "\t@route /api/v1/torrent-client/action [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_client.go",
-    "filename": "torrent_client.go",
-    "api": {
-      "summary": "performs an action on a torrent.",
-      "descriptions": [
-        "This handler is used to pause, resume or remove a torrent."
-      ],
-      "endpoint": "/api/v1/torrent-client/action",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Hash",
-          "jsonName": "hash",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Action",
-          "jsonName": "action",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Dir",
-          "jsonName": "dir",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Tracker",
-          "jsonName": "tracker",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Name",
-          "jsonName": "name",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Value",
-          "jsonName": "value",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Index",
-          "jsonName": "index",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Priority",
-          "jsonName": "priority",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "DownloadLimit",
-          "jsonName": "downloadLimit",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "UploadLimit",
-          "jsonName": "uploadLimit",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Magnet",
-          "jsonName": "magnet",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetBuiltInTorrentDetails",
-    "trimmedName": "GetBuiltInTorrentDetails",
-    "comments": [
-      "HandleGetBuiltInTorrentDetails",
-      "",
-      "\t@summary returns details for a torrent managed by the Seanime torrent client.",
-      "\t@route /api/v1/torrent-client/details [GET]",
-      "\t@returns seanime.TorrentDetails",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_client.go",
-    "filename": "torrent_client.go",
-    "api": {
-      "summary": "returns details for a torrent managed by the Seanime torrent client.",
-      "descriptions": [],
-      "endpoint": "/api/v1/torrent-client/details",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "seanime.TorrentDetails",
-      "returnGoType": "seanime.TorrentDetails",
-      "returnTypescriptType": "TorrentDetails"
-    }
-  },
-  {
-    "name": "HandleTorrentClientGetFiles",
-    "trimmedName": "TorrentClientGetFiles",
-    "comments": [
-      "HandleTorrentClientGetFiles",
-      "",
-      "\t@summary gets the files of a torrent.",
-      "\t@desc This handler is used to get the files of a torrent.",
-      "\t@route /api/v1/torrent-client/get-files [POST]",
-      "\t@returns []string",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_client.go",
-    "filename": "torrent_client.go",
-    "api": {
-      "summary": "gets the files of a torrent.",
-      "descriptions": [
-        "This handler is used to get the files of a torrent."
-      ],
-      "endpoint": "/api/v1/torrent-client/get-files",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
-          "typescriptType": "HibikeTorrent_AnimeTorrent",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Provider",
-          "jsonName": "provider",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]string",
-      "returnGoType": "string",
-      "returnTypescriptType": "Array\u003cstring\u003e"
-    }
-  },
-  {
-    "name": "HandleTorrentClientDownload",
-    "trimmedName": "TorrentClientDownload",
-    "comments": [
-      "HandleTorrentClientDownload",
-      "",
-      "\t@summary adds torrents to the torrent client.",
-      "\t@desc It fetches the magnets from the provided URLs and adds them to the torrent client.",
-      "\t@desc If smart select is enabled, it will try to select the best torrent based on the missing episodes.",
-      "\t@route /api/v1/torrent-client/download [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_client.go",
-    "filename": "torrent_client.go",
-    "api": {
-      "summary": "adds torrents to the torrent client.",
-      "descriptions": [
-        "It fetches the magnets from the provided URLs and adds them to the torrent client.",
-        "If smart select is enabled, it will try to select the best torrent based on the missing episodes."
-      ],
-      "endpoint": "/api/v1/torrent-client/download",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Torrents",
-          "jsonName": "torrents",
-          "goType": "[]hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
-          "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Destination",
-          "jsonName": "destination",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "SmartSelect",
-          "jsonName": "smartSelect",
-          "goType": "__STRUCT__",
-          "inlineStructType": "struct{\nEnabled bool `json:\"enabled\"`\nMissingEpisodeNumbers []int `json:\"missingEpisodeNumbers\"`}",
-          "usedStructType": "",
-          "typescriptType": "{ enabled: boolean; missingEpisodeNumbers: Array\u003cnumber\u003e; }",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Deselect",
-          "jsonName": "deselect",
-          "goType": "__STRUCT__",
-          "inlineStructType": "struct{\nEnabled bool `json:\"enabled\"`\nIndices []int `json:\"indices\"`}",
-          "usedStructType": "",
-          "typescriptType": "{ enabled: boolean; indices: Array\u003cnumber\u003e; }",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
-          "typescriptType": "AL_BaseAnime",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleTorrentClientAddMagnetFromRule",
-    "trimmedName": "TorrentClientAddMagnetFromRule",
-    "comments": [
-      "HandleTorrentClientAddMagnetFromRule",
-      "",
-      "\t@summary adds magnets to the torrent client based on the AutoDownloader item.",
-      "\t@desc This is used to download torrents that were queued by the AutoDownloader.",
-      "\t@desc The item will be removed from the queue if the magnet was added successfully.",
-      "\t@desc The AutoDownloader items should be re-fetched after this.",
-      "\t@route /api/v1/torrent-client/rule-magnet [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_client.go",
-    "filename": "torrent_client.go",
-    "api": {
-      "summary": "adds magnets to the torrent client based on the AutoDownloader item.",
-      "descriptions": [
-        "This is used to download torrents that were queued by the AutoDownloader.",
-        "The item will be removed from the queue if the magnet was added successfully.",
-        "The AutoDownloader items should be re-fetched after this."
-      ],
-      "endpoint": "/api/v1/torrent-client/rule-magnet",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MagnetUrl",
-          "jsonName": "magnetUrl",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "RuleId",
-          "jsonName": "ruleId",
-          "goType": "uint",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "QueuedItemId",
-          "jsonName": "queuedItemId",
-          "goType": "uint",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleSearchTorrent",
     "trimmedName": "SearchTorrent",
     "comments": [
@@ -10664,6 +9725,566 @@
       "returns": "modules/episodetags/contracts.Response",
       "returnGoType": "modules/episodetags/contracts.Response",
       "returnTypescriptType": "EpisodeTags_Response"
+    }
+  },
+  {
+    "name": "HandleRunAutoDownloader",
+    "trimmedName": "RunAutoDownloader",
+    "comments": [
+      "HandleRunAutoDownloader",
+      "",
+      "\t@summary tells the AutoDownloader to check for new episodes if enabled.",
+      "\t@desc This will run the AutoDownloader if it is enabled.",
+      "\t@desc It does nothing if the AutoDownloader is disabled.",
+      "\t@route /api/v1/auto-downloader/run [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "tells the AutoDownloader to check for new episodes if enabled.",
+      "descriptions": [
+        "This will run the AutoDownloader if it is enabled.",
+        "It does nothing if the AutoDownloader is disabled."
+      ],
+      "endpoint": "/api/v1/auto-downloader/run",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleRunAutoDownloaderSimulation",
+    "trimmedName": "RunAutoDownloaderSimulation",
+    "comments": [
+      "HandleRunAutoDownloader",
+      "",
+      "\t@summary runs the AutoDownloader in simulation mode and returns the results.",
+      "\t@desc It does nothing if the AutoDownloader is disabled.",
+      "\t@route /api/v1/auto-downloader/run/simulation [POST]",
+      "\t@returns []contracts.SimulationResult",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "runs the AutoDownloader in simulation mode and returns the results.",
+      "descriptions": [
+        "It does nothing if the AutoDownloader is disabled."
+      ],
+      "endpoint": "/api/v1/auto-downloader/run/simulation",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "RuleIds",
+          "jsonName": "ruleIds",
+          "goType": "[]uint",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cnumber\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]parked/autodownloader/contracts.SimulationResult",
+      "returnGoType": "parked/autodownloader/contracts.SimulationResult",
+      "returnTypescriptType": "Array\u003cAutoDownloader_SimulationResult\u003e"
+    }
+  },
+  {
+    "name": "HandleGetAutoDownloaderRule",
+    "trimmedName": "GetAutoDownloaderRule",
+    "comments": [
+      "HandleGetAutoDownloaderRule",
+      "",
+      "\t@summary returns the rule with the given DB id.",
+      "\t@desc This is used to get a specific rule, useful for editing.",
+      "\t@route /api/v1/auto-downloader/rule/{id} [GET]",
+      "\t@param id - int - true - \"The DB id of the rule\"",
+      "\t@returns anime.AutoDownloaderRule",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "returns the rule with the given DB id.",
+      "descriptions": [
+        "This is used to get a specific rule, useful for editing."
+      ],
+      "endpoint": "/api/v1/auto-downloader/rule/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The DB id of the rule"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "anime.AutoDownloaderRule",
+      "returnGoType": "anime.AutoDownloaderRule",
+      "returnTypescriptType": "Anime_AutoDownloaderRule"
+    }
+  },
+  {
+    "name": "HandleGetAutoDownloaderRulesByAnime",
+    "trimmedName": "GetAutoDownloaderRulesByAnime",
+    "comments": [
+      "HandleGetAutoDownloaderRulesByAnime",
+      "",
+      "\t@summary returns the rules with the given media id.",
+      "\t@route /api/v1/auto-downloader/rule/anime/{id} [GET]",
+      "\t@param id - int - true - \"The AniList anime id of the rules\"",
+      "\t@returns []anime.AutoDownloaderRule",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "returns the rules with the given media id.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-downloader/rule/anime/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The AniList anime id of the rules"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "[]anime.AutoDownloaderRule",
+      "returnGoType": "anime.AutoDownloaderRule",
+      "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
+    }
+  },
+  {
+    "name": "HandleGetAutoDownloaderRules",
+    "trimmedName": "GetAutoDownloaderRules",
+    "comments": [
+      "HandleGetAutoDownloaderRules",
+      "",
+      "\t@summary returns all rules.",
+      "\t@desc This is used to list all rules. It returns an empty slice if there are no rules.",
+      "\t@route /api/v1/auto-downloader/rules [GET]",
+      "\t@returns []anime.AutoDownloaderRule",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "returns all rules.",
+      "descriptions": [
+        "This is used to list all rules. It returns an empty slice if there are no rules."
+      ],
+      "endpoint": "/api/v1/auto-downloader/rules",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]anime.AutoDownloaderRule",
+      "returnGoType": "anime.AutoDownloaderRule",
+      "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
+    }
+  },
+  {
+    "name": "HandleCreateAutoDownloaderRule",
+    "trimmedName": "CreateAutoDownloaderRule",
+    "comments": [
+      "HandleCreateAutoDownloaderRule",
+      "",
+      "\t@summary creates a new rule.",
+      "\t@desc The body should contain the same fields as entities.AutoDownloaderRule.",
+      "\t@desc It returns the created rule.",
+      "\t@route /api/v1/auto-downloader/rule [POST]",
+      "\t@returns anime.AutoDownloaderRule",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "creates a new rule.",
+      "descriptions": [
+        "The body should contain the same fields as entities.AutoDownloaderRule.",
+        "It returns the created rule."
+      ],
+      "endpoint": "/api/v1/auto-downloader/rule",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Rule",
+          "jsonName": "rule",
+          "goType": "anime.AutoDownloaderRule",
+          "usedStructType": "anime.AutoDownloaderRule",
+          "typescriptType": "Anime_AutoDownloaderRule",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "anime.AutoDownloaderRule",
+      "returnGoType": "anime.AutoDownloaderRule",
+      "returnTypescriptType": "Anime_AutoDownloaderRule"
+    }
+  },
+  {
+    "name": "HandleUpdateAutoDownloaderRule",
+    "trimmedName": "UpdateAutoDownloaderRule",
+    "comments": [
+      "HandleUpdateAutoDownloaderRule",
+      "",
+      "\t@summary updates a rule.",
+      "\t@desc The body should contain the same fields as entities.AutoDownloaderRule.",
+      "\t@desc It returns the updated rule.",
+      "\t@route /api/v1/auto-downloader/rule [PATCH]",
+      "\t@returns anime.AutoDownloaderRule",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "updates a rule.",
+      "descriptions": [
+        "The body should contain the same fields as entities.AutoDownloaderRule.",
+        "It returns the updated rule."
+      ],
+      "endpoint": "/api/v1/auto-downloader/rule",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Rule",
+          "jsonName": "rule",
+          "goType": "anime.AutoDownloaderRule",
+          "usedStructType": "anime.AutoDownloaderRule",
+          "typescriptType": "Anime_AutoDownloaderRule",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "anime.AutoDownloaderRule",
+      "returnGoType": "anime.AutoDownloaderRule",
+      "returnTypescriptType": "Anime_AutoDownloaderRule"
+    }
+  },
+  {
+    "name": "HandleDeleteAutoDownloaderRule",
+    "trimmedName": "DeleteAutoDownloaderRule",
+    "comments": [
+      "HandleDeleteAutoDownloaderRule",
+      "",
+      "\t@summary deletes a rule.",
+      "\t@desc It returns 'true' if the rule was deleted.",
+      "\t@route /api/v1/auto-downloader/rule/{id} [DELETE]",
+      "\t@param id - int - true - \"The DB id of the rule\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "deletes a rule.",
+      "descriptions": [
+        "It returns 'true' if the rule was deleted."
+      ],
+      "endpoint": "/api/v1/auto-downloader/rule/{id}",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The DB id of the rule"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetAutoDownloaderProfiles",
+    "trimmedName": "GetAutoDownloaderProfiles",
+    "comments": [
+      "HandleGetAutoDownloaderProfiles",
+      "",
+      "\t@summary returns all profiles.",
+      "\t@route /api/v1/auto-downloader/profiles [GET]",
+      "\t@returns []anime.AutoDownloaderProfile",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "returns all profiles.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-downloader/profiles",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]anime.AutoDownloaderProfile",
+      "returnGoType": "anime.AutoDownloaderProfile",
+      "returnTypescriptType": "Array\u003cAnime_AutoDownloaderProfile\u003e"
+    }
+  },
+  {
+    "name": "HandleGetAutoDownloaderProfile",
+    "trimmedName": "GetAutoDownloaderProfile",
+    "comments": [
+      "HandleGetAutoDownloaderProfile",
+      "",
+      "\t@summary returns the profile with the given DB id.",
+      "\t@route /api/v1/auto-downloader/profile/{id} [GET]",
+      "\t@param id - int - true - \"The DB id of the profile\"",
+      "\t@returns anime.AutoDownloaderProfile",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "returns the profile with the given DB id.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-downloader/profile/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The DB id of the profile"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "anime.AutoDownloaderProfile",
+      "returnGoType": "anime.AutoDownloaderProfile",
+      "returnTypescriptType": "Anime_AutoDownloaderProfile"
+    }
+  },
+  {
+    "name": "HandleCreateAutoDownloaderProfile",
+    "trimmedName": "CreateAutoDownloaderProfile",
+    "comments": [
+      "HandleCreateAutoDownloaderProfile",
+      "",
+      "\t@summary creates a new profile.",
+      "\t@route /api/v1/auto-downloader/profile [POST]",
+      "\t@returns anime.AutoDownloaderProfile",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "creates a new profile.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-downloader/profile",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "anime.AutoDownloaderProfile",
+      "returnGoType": "anime.AutoDownloaderProfile",
+      "returnTypescriptType": "Anime_AutoDownloaderProfile"
+    }
+  },
+  {
+    "name": "HandleUpdateAutoDownloaderProfile",
+    "trimmedName": "UpdateAutoDownloaderProfile",
+    "comments": [
+      "HandleUpdateAutoDownloaderProfile",
+      "",
+      "\t@summary updates a profile.",
+      "\t@route /api/v1/auto-downloader/profile [PATCH]",
+      "\t@returns anime.AutoDownloaderProfile",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "updates a profile.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-downloader/profile",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "anime.AutoDownloaderProfile",
+      "returnGoType": "anime.AutoDownloaderProfile",
+      "returnTypescriptType": "Anime_AutoDownloaderProfile"
+    }
+  },
+  {
+    "name": "HandleDeleteAutoDownloaderProfile",
+    "trimmedName": "DeleteAutoDownloaderProfile",
+    "comments": [
+      "HandleDeleteAutoDownloaderProfile",
+      "",
+      "\t@summary deletes a profile.",
+      "\t@route /api/v1/auto-downloader/profile/{id} [DELETE]",
+      "\t@param id - int - true - \"The DB id of the profile\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "deletes a profile.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-downloader/profile/{id}",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The DB id of the profile"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetAutoDownloaderItems",
+    "trimmedName": "GetAutoDownloaderItems",
+    "comments": [
+      "HandleGetAutoDownloaderItems",
+      "",
+      "\t@summary returns all queued items.",
+      "\t@desc Queued items are episodes that are downloaded but not scanned or not yet downloaded.",
+      "\t@desc The AutoDownloader uses these items in order to not download the same episode twice.",
+      "\t@route /api/v1/auto-downloader/items [GET]",
+      "\t@returns []models.AutoDownloaderItem",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "returns all queued items.",
+      "descriptions": [
+        "Queued items are episodes that are downloaded but not scanned or not yet downloaded.",
+        "The AutoDownloader uses these items in order to not download the same episode twice."
+      ],
+      "endpoint": "/api/v1/auto-downloader/items",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]parked/autodownloader/models.AutoDownloaderItem",
+      "returnGoType": "parked/autodownloader/models.AutoDownloaderItem",
+      "returnTypescriptType": "Array\u003cModels_AutoDownloaderItem\u003e"
+    }
+  },
+  {
+    "name": "HandleDeleteAutoDownloaderItem",
+    "trimmedName": "DeleteAutoDownloaderItem",
+    "comments": [
+      "HandleDeleteAutoDownloaderItem",
+      "",
+      "\t@summary delete a queued item.",
+      "\t@desc This is used to remove a queued item from the list.",
+      "\t@desc Returns 'true' if the item was deleted.",
+      "\t@route /api/v1/auto-downloader/item [DELETE]",
+      "\t@param id - int - true - \"The DB id of the item\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/autodownloader/webapi/auto_downloader.go",
+    "filename": "auto_downloader.go",
+    "api": {
+      "summary": "delete a queued item.",
+      "descriptions": [
+        "This is used to remove a queued item from the list.",
+        "Returns 'true' if the item was deleted."
+      ],
+      "endpoint": "/api/v1/auto-downloader/item",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The DB id of the item"
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "ID",
+          "jsonName": "id",
+          "goType": "uint",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
     }
   },
   {
@@ -13232,6 +12853,385 @@
       "returns": "parked/report/contracts.IssueReport",
       "returnGoType": "parked/report/contracts.IssueReport",
       "returnTypescriptType": "Report_IssueReport"
+    }
+  },
+  {
+    "name": "HandleGetActiveTorrentList",
+    "trimmedName": "GetActiveTorrentList",
+    "comments": [
+      "HandleGetActiveTorrentList",
+      "",
+      "\t@summary returns all active torrents.",
+      "\t@desc This handler is used by the client to display the active torrents.",
+      "",
+      "\t@route /api/v1/torrent-client/list [GET]",
+      "\t@returns []contracts.Torrent",
+      ""
+    ],
+    "filepath": "internal/parked/torrentclients/webapi/torrent_client.go",
+    "filename": "torrent_client.go",
+    "api": {
+      "summary": "returns all active torrents.",
+      "descriptions": [
+        "This handler is used by the client to display the active torrents."
+      ],
+      "endpoint": "/api/v1/torrent-client/list",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]parked/torrentclients/contracts.Torrent",
+      "returnGoType": "parked/torrentclients/contracts.Torrent",
+      "returnTypescriptType": "Array\u003cTorrentClient_Torrent\u003e"
+    }
+  },
+  {
+    "name": "HandleTorrentClientAction",
+    "trimmedName": "TorrentClientAction",
+    "comments": [
+      "HandleTorrentClientAction",
+      "",
+      "\t@summary performs an action on a torrent.",
+      "\t@desc This handler is used to pause, resume or remove a torrent.",
+      "\t@route /api/v1/torrent-client/action [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/torrentclients/webapi/torrent_client.go",
+    "filename": "torrent_client.go",
+    "api": {
+      "summary": "performs an action on a torrent.",
+      "descriptions": [
+        "This handler is used to pause, resume or remove a torrent."
+      ],
+      "endpoint": "/api/v1/torrent-client/action",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Hash",
+          "jsonName": "hash",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Action",
+          "jsonName": "action",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Dir",
+          "jsonName": "dir",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Tracker",
+          "jsonName": "tracker",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Name",
+          "jsonName": "name",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Value",
+          "jsonName": "value",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Index",
+          "jsonName": "index",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Priority",
+          "jsonName": "priority",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "DownloadLimit",
+          "jsonName": "downloadLimit",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "UploadLimit",
+          "jsonName": "uploadLimit",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Magnet",
+          "jsonName": "magnet",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetBuiltInTorrentDetails",
+    "trimmedName": "GetBuiltInTorrentDetails",
+    "comments": [
+      "HandleGetBuiltInTorrentDetails",
+      "",
+      "\t@summary returns details for a torrent managed by the Seanime torrent client.",
+      "\t@route /api/v1/torrent-client/details [GET]",
+      "\t@returns seanime.TorrentDetails",
+      ""
+    ],
+    "filepath": "internal/parked/torrentclients/webapi/torrent_client.go",
+    "filename": "torrent_client.go",
+    "api": {
+      "summary": "returns details for a torrent managed by the Seanime torrent client.",
+      "descriptions": [],
+      "endpoint": "/api/v1/torrent-client/details",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "seanime.TorrentDetails",
+      "returnGoType": "seanime.TorrentDetails",
+      "returnTypescriptType": "TorrentDetails"
+    }
+  },
+  {
+    "name": "HandleTorrentClientGetFiles",
+    "trimmedName": "TorrentClientGetFiles",
+    "comments": [
+      "HandleTorrentClientGetFiles",
+      "",
+      "\t@summary gets the files of a torrent.",
+      "\t@desc This handler is used to get the files of a torrent.",
+      "\t@route /api/v1/torrent-client/get-files [POST]",
+      "\t@returns []string",
+      ""
+    ],
+    "filepath": "internal/parked/torrentclients/webapi/torrent_client.go",
+    "filename": "torrent_client.go",
+    "api": {
+      "summary": "gets the files of a torrent.",
+      "descriptions": [
+        "This handler is used to get the files of a torrent."
+      ],
+      "endpoint": "/api/v1/torrent-client/get-files",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "typescriptType": "HibikeTorrent_AnimeTorrent",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]string",
+      "returnGoType": "string",
+      "returnTypescriptType": "Array\u003cstring\u003e"
+    }
+  },
+  {
+    "name": "HandleTorrentClientDownload",
+    "trimmedName": "TorrentClientDownload",
+    "comments": [
+      "HandleTorrentClientDownload",
+      "",
+      "\t@summary adds torrents to the torrent client.",
+      "\t@desc It fetches the magnets from the provided URLs and adds them to the torrent client.",
+      "\t@desc If smart select is enabled, it will try to select the best torrent based on the missing episodes.",
+      "\t@route /api/v1/torrent-client/download [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/torrentclients/webapi/torrent_client.go",
+    "filename": "torrent_client.go",
+    "api": {
+      "summary": "adds torrents to the torrent client.",
+      "descriptions": [
+        "It fetches the magnets from the provided URLs and adds them to the torrent client.",
+        "If smart select is enabled, it will try to select the best torrent based on the missing episodes."
+      ],
+      "endpoint": "/api/v1/torrent-client/download",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Torrents",
+          "jsonName": "torrents",
+          "goType": "[]hibiketorrent.AnimeTorrent",
+          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Destination",
+          "jsonName": "destination",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "SmartSelect",
+          "jsonName": "smartSelect",
+          "goType": "__STRUCT__",
+          "inlineStructType": "struct{\nEnabled bool `json:\"enabled\"`\nMissingEpisodeNumbers []int `json:\"missingEpisodeNumbers\"`}",
+          "usedStructType": "",
+          "typescriptType": "{ enabled: boolean; missingEpisodeNumbers: Array\u003cnumber\u003e; }",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Deselect",
+          "jsonName": "deselect",
+          "goType": "__STRUCT__",
+          "inlineStructType": "struct{\nEnabled bool `json:\"enabled\"`\nIndices []int `json:\"indices\"`}",
+          "usedStructType": "",
+          "typescriptType": "{ enabled: boolean; indices: Array\u003cnumber\u003e; }",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anilist.BaseAnime",
+          "usedStructType": "anilist.BaseAnime",
+          "typescriptType": "AL_BaseAnime",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleTorrentClientAddMagnetFromRule",
+    "trimmedName": "TorrentClientAddMagnetFromRule",
+    "comments": [
+      "HandleTorrentClientAddMagnetFromRule",
+      "",
+      "\t@summary adds magnets to the torrent client based on the AutoDownloader item.",
+      "\t@desc This is used to download torrents that were queued by the AutoDownloader.",
+      "\t@desc The item will be removed from the queue if the magnet was added successfully.",
+      "\t@desc The AutoDownloader items should be re-fetched after this.",
+      "\t@route /api/v1/torrent-client/rule-magnet [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/torrentclients/webapi/torrent_client.go",
+    "filename": "torrent_client.go",
+    "api": {
+      "summary": "adds magnets to the torrent client based on the AutoDownloader item.",
+      "descriptions": [
+        "This is used to download torrents that were queued by the AutoDownloader.",
+        "The item will be removed from the queue if the magnet was added successfully.",
+        "The AutoDownloader items should be re-fetched after this."
+      ],
+      "endpoint": "/api/v1/torrent-client/rule-magnet",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MagnetUrl",
+          "jsonName": "magnetUrl",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "RuleId",
+          "jsonName": "ruleId",
+          "goType": "uint",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "QueuedItemId",
+          "jsonName": "queuedItemId",
+          "goType": "uint",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
     }
   }
 ]

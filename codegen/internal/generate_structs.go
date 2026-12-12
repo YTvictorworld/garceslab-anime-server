@@ -57,14 +57,11 @@ type GoStructField struct {
 // moduleTypePrefixes (type_prefixes.go) instead. See docs/development/codegen.md.
 var typePrefixesByPackage = map[string]string{
 	"anilist":                "AL_",
-	"auto_downloader":        "AutoDownloader_",
-	"autodownloader":         "AutoDownloader_",
 	"entities":               "",
 	"db":                     "DB_",
 	"db_bridge":              "DB_",
 	"models":                 "Models_",
 	"playbackmanager":        "PlaybackManager_",
-	"torrent_client":         "TorrentClient_",
 	"events":                 "Events_",
 	"torrent":                "Torrent_",
 	"manga":                  "Manga_",

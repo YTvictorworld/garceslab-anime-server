@@ -32,7 +32,7 @@ var (
 		"continuity.WatchHistoryItemResponse",
 		"continuity.UpdateWatchHistoryItemOptions",
 		"continuity.WatchHistory",
-		"torrent_client.Torrent",
+		"parked/torrentclients/contracts.Torrent",
 	}
 )
 

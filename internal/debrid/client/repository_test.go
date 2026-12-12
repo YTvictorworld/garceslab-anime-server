@@ -290,14 +290,6 @@ func TestDownload_removeItemAfterDownloadCompletes(t *testing.T) {
 		Provider:      "fake-provider",
 		MediaId:       21,
 	}))
-	require.NoError(t, database.InsertAutoDownloaderItem(&models.AutoDownloaderItem{
-		RuleID:      1,
-		MediaID:     21,
-		Episode:     4,
-		Hash:        "abc",
-		TorrentName: "test",
-		Downloaded:  false,
-	}))
 
 	repo := &Repository{
 		provider: mo.Some[debrid.Provider](&fakeDebridProvider{
@@ -323,9 +315,6 @@ func TestDownload_removeItemAfterDownloadCompletes(t *testing.T) {
 	items, err := database.GetDebridTorrentItems()
 	require.NoError(t, err)
 	require.Len(t, items, 1)
-	queued, err := database.GetAutoDownloaderItem(1)
-	require.NoError(t, err)
-	require.False(t, queued.Downloaded)
 }
 
 func TestDownloadedItemsAreRemovedFromQueue(t *testing.T) {
@@ -350,14 +339,6 @@ func TestDownloadedItemsAreRemovedFromQueue(t *testing.T) {
 		Destination:   destination,
 		Provider:      "fake-provider",
 		MediaId:       21,
-	}))
-	require.NoError(t, database.InsertAutoDownloaderItem(&models.AutoDownloaderItem{
-		RuleID:      1,
-		MediaID:     21,
-		Episode:     4,
-		Hash:        "abc",
-		TorrentName: "test",
-		Downloaded:  false,
 	}))
 
 	repo := &Repository{
@@ -385,9 +366,5 @@ func TestDownloadedItemsAreRemovedFromQueue(t *testing.T) {
 	require.Eventually(t, func() bool {
 		items, err := database.GetDebridTorrentItems()
 		return err == nil && len(items) == 0
-	}, time.Second, 10*time.Millisecond)
-	require.Eventually(t, func() bool {
-		queued, err := database.GetAutoDownloaderItem(1)
-		return err == nil && queued.Downloaded
 	}, time.Second, 10*time.Millisecond)
 }

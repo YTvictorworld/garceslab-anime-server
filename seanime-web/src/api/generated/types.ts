@@ -1899,27 +1899,6 @@ export type Anime_UpcomingEpisodes = {
 export type Anime_WatchType = "localfile" | "debrid" | "torrent" | "nakama" | "online"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Autodownloader
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/library/autodownloader/autodownloader.go
- * - Filename: autodownloader.go
- * - Package: autodownloader
- */
-export type AutoDownloader_SimulationResult = {
-    ruleId: number
-    mediaId: number
-    episode: number
-    link: string
-    hash: string
-    torrentName: string
-    score: number
-    extensionId: string
-    isDelayed: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Autoselect
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3920,28 +3899,9 @@ export type Models_AnilistSettings = {
  * - Filepath: internal/database/models/models.go
  * - Filename: models.go
  * - Package: models
- */
-export type Models_AutoDownloaderItem = {
-    ruleId: number
-    mediaId: number
-    episode: number
-    link: string
-    hash: string
-    magnet: string
-    torrentName: string
-    downloaded: boolean
-    isDelayed: boolean
-    delayUntil?: string
-    score: number
-    id: number
-    createdAt?: string
-    updatedAt?: string
-}
-
-/**
- * - Filepath: internal/database/models/models.go
- * - Filename: models.go
- * - Package: models
+ * @description
+ *  AutoDownloaderSettings are the auto-downloader's part of the app settings. The auto-downloader is
+ *  parked (internal/parked/autodownloader, which keeps its tables); the settings still load and save.
  */
 export type Models_AutoDownloaderSettings = {
     provider: string
@@ -4861,6 +4821,55 @@ export type NativePlayer_VideoSubtitleTrack = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Autodownloader/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/autodownloader/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/autodownloader/contracts
+ * @description
+ *  SimulationResult represents a torrent that would be downloaded in simulation mode
+ */
+export type AutoDownloader_SimulationResult = {
+    ruleId: number
+    mediaId: number
+    episode: number
+    link: string
+    hash: string
+    torrentName: string
+    score: number
+    extensionId: string
+    isDelayed: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Autodownloader/Models
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/autodownloader/models/models.go
+ * - Filename: models.go
+ * - Package: parked/autodownloader/models
+ */
+export type Models_AutoDownloaderItem = {
+    ruleId: number
+    mediaId: number
+    episode: number
+    link: string
+    hash: string
+    magnet: string
+    torrentName: string
+    downloaded: boolean
+    isDelayed: boolean
+    delayUntil?: string
+    score: number
+    id: number
+    createdAt?: string
+    updatedAt?: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Extensionplayground/Contracts
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -5452,6 +5461,48 @@ export type Report_WebSocketLog = {
     payload?: Record<string, any>
     timestamp?: string
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Torrentclients/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/torrentclients/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/torrentclients/contracts
+ */
+export type TorrentClient_Torrent = {
+    name: string
+    hash: string
+    seeds: number
+    upSpeed: string
+    downSpeed: string
+    progress: number
+    size: string
+    eta: string
+    status: TorrentClient_TorrentStatus
+    contentPath: string
+    peers: number
+    ratio: number
+    addedAt?: string
+    queueIndex: number
+    forceStart: boolean
+    sequential: boolean
+    error: string
+}
+
+/**
+ * - Filepath: internal/parked/torrentclients/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/torrentclients/contracts
+ */
+export type TorrentClient_TorrentStatus = "downloading" |
+    "seeding" |
+    "paused" |
+    "other" |
+    "stopped" |
+    "queued" |
+    "error"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Player
@@ -6089,48 +6140,6 @@ export type Torrent_TorrentMetadata = {
     distance: number
     metadata?: Habari_Metadata
 }
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// TorrentClient
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/torrent_clients/torrent_client/torrent.go
- * - Filename: torrent.go
- * - Package: torrent_client
- */
-export type TorrentClient_Torrent = {
-    name: string
-    hash: string
-    seeds: number
-    upSpeed: string
-    downSpeed: string
-    progress: number
-    size: string
-    eta: string
-    status: TorrentClient_TorrentStatus
-    contentPath: string
-    peers: number
-    ratio: number
-    addedAt?: string
-    queueIndex: number
-    forceStart: boolean
-    sequential: boolean
-    error: string
-}
-
-/**
- * - Filepath: internal/torrent_clients/torrent_client/torrent.go
- * - Filename: torrent.go
- * - Package: torrent_client
- */
-export type TorrentClient_TorrentStatus = "downloading" |
-    "seeding" |
-    "paused" |
-    "other" |
-    "stopped" |
-    "queued" |
-    "error"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Torrentstream

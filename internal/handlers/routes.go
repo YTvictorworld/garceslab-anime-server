@@ -177,24 +177,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1.PATCH("/settings/auto-downloader", h.HandleSaveAutoDownloaderSettings)
 	v1.PATCH("/settings/media-player", h.HandleSaveMediaPlayerSettings)
 
-	// Auto Downloader
-	v1.POST("/auto-downloader/run", h.HandleRunAutoDownloader)
-	v1.POST("/auto-downloader/run/simulation", h.HandleRunAutoDownloaderSimulation)
-	v1.GET("/auto-downloader/rule/:id", h.HandleGetAutoDownloaderRule)
-	v1.GET("/auto-downloader/rule/anime/:id", h.HandleGetAutoDownloaderRulesByAnime)
-	v1.GET("/auto-downloader/rules", h.HandleGetAutoDownloaderRules)
-	v1.POST("/auto-downloader/rule", h.HandleCreateAutoDownloaderRule)
-	v1.PATCH("/auto-downloader/rule", h.HandleUpdateAutoDownloaderRule)
-	v1.DELETE("/auto-downloader/rule/:id", h.HandleDeleteAutoDownloaderRule)
-
-	v1.GET("/auto-downloader/items", h.HandleGetAutoDownloaderItems)
-	v1.DELETE("/auto-downloader/item", h.HandleDeleteAutoDownloaderItem)
-
-	v1.GET("/auto-downloader/profiles", h.HandleGetAutoDownloaderProfiles)
-	v1.GET("/auto-downloader/profile/:id", h.HandleGetAutoDownloaderProfile)
-	v1.POST("/auto-downloader/profile", h.HandleCreateAutoDownloaderProfile)
-	v1.PATCH("/auto-downloader/profile", h.HandleUpdateAutoDownloaderProfile)
-	v1.DELETE("/auto-downloader/profile/:id", h.HandleDeleteAutoDownloaderProfile)
+	// The auto-downloader is parked: internal/parked/autodownloader mounts its routes (501).
+	// PATCH /settings/auto-downloader above still saves its settings.
 
 	// Other
 	v1.POST("/test-dump", h.HandleTestDump)
@@ -301,12 +285,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	//
 
 	v1.POST("/torrent/search", h.HandleSearchTorrent)
-	v1.POST("/torrent-client/download", h.HandleTorrentClientDownload)
-	v1.GET("/torrent-client/list", h.HandleGetActiveTorrentList)
-	v1.GET("/torrent-client/details", h.HandleGetBuiltInTorrentDetails)
-	v1.POST("/torrent-client/action", h.HandleTorrentClientAction)
-	v1.POST("/torrent-client/get-files", h.HandleTorrentClientGetFiles)
-	v1.POST("/torrent-client/rule-magnet", h.HandleTorrentClientAddMagnetFromRule)
+	// The torrent clients are parked: internal/parked/torrentclients mounts the /torrent-client
+	// routes (501).
 
 	//
 	// Auto Select

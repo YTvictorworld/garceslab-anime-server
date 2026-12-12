@@ -417,8 +417,8 @@ func (h *Handler) HandleSaveAutoDownloaderSettings(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	// Update Auto Downloader settings
-	h.App.AutoDownloader.SetSettings(autoDownloaderSettings)
+	// Garceslab Anime: the auto-downloader is parked (internal/parked/autodownloader); its settings
+	// are only saved.
 
 	return h.RespondWithData(c, true)
 }

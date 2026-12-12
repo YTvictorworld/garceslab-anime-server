@@ -338,7 +338,7 @@ export type Login_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/run/simulation
  * @description
@@ -349,7 +349,7 @@ export type RunAutoDownloaderSimulation_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/rule/{id}
  * @description
@@ -363,7 +363,7 @@ export type GetAutoDownloaderRule_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/rule/anime/{id}
  * @description
@@ -377,7 +377,7 @@ export type GetAutoDownloaderRulesByAnime_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/rule
  * @description
@@ -388,7 +388,7 @@ export type CreateAutoDownloaderRule_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/rule
  * @description
@@ -399,7 +399,7 @@ export type UpdateAutoDownloaderRule_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/rule/{id}
  * @description
@@ -413,7 +413,7 @@ export type DeleteAutoDownloaderRule_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/profile/{id}
  * @description
@@ -427,7 +427,7 @@ export type GetAutoDownloaderProfile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/profile/{id}
  * @description
@@ -441,7 +441,7 @@ export type DeleteAutoDownloaderProfile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/auto_downloader.go
+ * - Filepath: internal/parked/autodownloader/webapi/auto_downloader.go
  * - Filename: auto_downloader.go
  * - Endpoint: /api/v1/auto-downloader/item
  * @description
@@ -2315,7 +2315,7 @@ export type UpdateTheme_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/torrent_client.go
+ * - Filepath: internal/parked/torrentclients/webapi/torrent_client.go
  * - Filename: torrent_client.go
  * - Endpoint: /api/v1/torrent-client/action
  * @description
@@ -2336,7 +2336,7 @@ export type TorrentClientAction_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrent_client.go
+ * - Filepath: internal/parked/torrentclients/webapi/torrent_client.go
  * - Filename: torrent_client.go
  * - Endpoint: /api/v1/torrent-client/get-files
  * @description
@@ -2348,7 +2348,7 @@ export type TorrentClientGetFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrent_client.go
+ * - Filepath: internal/parked/torrentclients/webapi/torrent_client.go
  * - Filename: torrent_client.go
  * - Endpoint: /api/v1/torrent-client/download
  * @description
@@ -2363,7 +2363,7 @@ export type TorrentClientDownload_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrent_client.go
+ * - Filepath: internal/parked/torrentclients/webapi/torrent_client.go
  * - Filename: torrent_client.go
  * - Endpoint: /api/v1/torrent-client/rule-magnet
  * @description

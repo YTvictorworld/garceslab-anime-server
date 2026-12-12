@@ -13,7 +13,6 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/library/anime"
-	"seanime/internal/library/autodownloader"
 	"seanime/internal/library/autoscanner"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
@@ -33,10 +32,6 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
-	seanime_torrent "seanime/internal/torrent_clients/builtin_client"
-	"seanime/internal/torrent_clients/qbittorrent"
-	"seanime/internal/torrent_clients/torrent_client"
-	"seanime/internal/torrent_clients/transmission"
 	"seanime/internal/torrents/autoselect"
 	torrent_availability "seanime/internal/torrents/availability"
 	"seanime/internal/torrents/torrent"
@@ -118,12 +113,6 @@ func (a *App) initModulesOnce() {
 		Logger:              a.Logger,
 		MetadataProviderRef: a.MetadataProviderRef,
 		ExtensionBankRef:    a.ExtensionBankRef,
-	})
-
-	a.AddCleanupFunction(func() {
-		if a.TorrentClientRepository != nil {
-			a.TorrentClientRepository.Shutdown()
-		}
 	})
 
 	availabilitySearch := autoselect.New(&autoselect.NewAutoSelectOptions{
@@ -315,24 +304,6 @@ func (a *App) initModulesOnce() {
 	})
 
 	// +---------------------+
-	// |   Auto Downloader   |
-	// +---------------------+
-
-	a.AutoDownloader = autodownloader.New(&autodownloader.NewAutoDownloaderOptions{
-		Logger:                  a.Logger,
-		TorrentClientRepository: a.TorrentClientRepository,
-		TorrentRepository:       a.TorrentRepository,
-		Database:                a.Database,
-		WSEventManager:          a.WSEventManager,
-		MetadataProviderRef:     a.MetadataProviderRef,
-		DebridClientRepository:  a.DebridClientRepository,
-		IsOfflineRef:            a.IsOfflineRef(),
-	})
-
-	// This is run in a goroutine
-	a.AutoDownloader.Start()
-
-	// +---------------------+
 	// |    Auto Scanner     |
 	// +---------------------+
 
@@ -342,7 +313,6 @@ func (a *App) initModulesOnce() {
 		Logger:              a.Logger,
 		WSEventManager:      a.WSEventManager,
 		Enabled:             false, // Will be set in InitOrRefreshModules
-		AutoDownloader:      a.AutoDownloader,
 		MetadataProviderRef: a.MetadataProviderRef,
 		LogsDir:             a.Config.Logs.Dir,
 		OnRefreshCollection: func() {
@@ -554,101 +524,9 @@ func (a *App) InitOrRefreshModules() {
 		a.MediacoreCoordinator.SetSettings(settings)
 	}
 
-	// +---------------------+
-	// |       Torrents      |
-	// +---------------------+
-
-	if settings.Torrent != nil {
-		// Init qBittorrent
-		qbit := qbittorrent.NewClient(&qbittorrent.NewClientOptions{
-			Logger:   a.Logger,
-			Username: settings.Torrent.QBittorrentUsername,
-			Password: settings.Torrent.QBittorrentPassword,
-			Port:     settings.Torrent.QBittorrentPort,
-			Host:     settings.Torrent.QBittorrentHost,
-			Path:     settings.Torrent.QBittorrentPath,
-			Tags:     settings.Torrent.QBittorrentTags,
-			Category: settings.Torrent.QBittorrentCategory,
-		})
-		// Login to qBittorrent
-		go func() {
-			if settings.Torrent.Default == "qbittorrent" {
-				err = qbit.Login()
-				if err != nil {
-					a.Logger.Error().Err(err).Msg("app: Failed to login to qBittorrent")
-				} else {
-					a.Logger.Info().Msg("app: Logged in to qBittorrent")
-				}
-			}
-		}()
-		// Init Transmission
-		trans, err := transmission.New(&transmission.NewTransmissionOptions{
-			Logger:   a.Logger,
-			Username: settings.Torrent.TransmissionUsername,
-			Password: settings.Torrent.TransmissionPassword,
-			Port:     settings.Torrent.TransmissionPort,
-			Host:     settings.Torrent.TransmissionHost,
-			Path:     settings.Torrent.TransmissionPath,
-		})
-		if err != nil && settings.Torrent.TransmissionUsername != "" && settings.Torrent.TransmissionPassword != "" { // Only log error if username and password are set
-			a.Logger.Error().Err(err).Msg("app: Failed to initialize transmission client")
-		}
-
-		// Shutdown torrent client first
-		if a.TorrentClientRepository != nil {
-			a.TorrentClientRepository.Shutdown()
-		}
-
-		var builtInClient *seanime_torrent.Client
-		if settings.Torrent.Default == torrent_client.SeanimeClient {
-			builtInClient, err = seanime_torrent.New(&seanime_torrent.NewClientOptions{
-				Logger:             a.Logger,
-				Database:           a.Database,
-				Dir:                a.Config.Torrent.Dir,
-				Port:               settings.Torrent.SeanimePort,
-				MaxConnections:     settings.Torrent.SeanimeMaxConnections,
-				DownloadLimitKB:    settings.Torrent.SeanimeDownloadLimit,
-				UploadLimitKB:      settings.Torrent.SeanimeUploadLimit,
-				MaxActiveDownloads: settings.Torrent.SeanimeMaxActiveDownloads,
-			})
-			if err != nil {
-				a.Logger.Error().Err(err).Msg("app: Failed to initialize Seanime torrent client")
-			}
-		}
-
-		// Torrent Client Repository
-		a.TorrentClientRepository = torrent_client.NewRepository(&torrent_client.NewRepositoryOptions{
-			Logger:                 a.Logger,
-			QbittorrentClient:      qbit,
-			Transmission:           trans,
-			SeanimeClient:          builtInClient,
-			TorrentRepository:      a.TorrentRepository,
-			Provider:               settings.Torrent.Default,
-			MetadataProviderRef:    a.MetadataProviderRef,
-			IsBuiltinClientEnabled: a.FeatureFlags.BuiltinTorrentClient,
-		})
-
-		a.TorrentClientRepository.InitActiveTorrentCount(settings.Torrent.ShowActiveTorrentCount, a.WSEventManager)
-
-		// Set AutoDownloader qBittorrent client
-		a.AutoDownloader.SetTorrentClientRepository(a.TorrentClientRepository)
-
-		plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-			TorrentClientRepository: a.TorrentClientRepository,
-			AutoDownloader:          a.AutoDownloader,
-		})
-	} else {
-		a.Logger.Warn().Msg("app: Did not initialize torrent client module, no settings found")
-	}
-
-	// +---------------------+
-	// |   AutoDownloader    |
-	// +---------------------+
-
-	// Update Auto Downloader
-	if settings.AutoDownloader != nil {
-		go a.AutoDownloader.SetSettings(settings.AutoDownloader)
-	}
+	// Garceslab Anime: the torrent clients (qBittorrent, Transmission, the built-in client) and the
+	// auto-downloader are parked (internal/parked/torrentclients, internal/parked/autodownloader).
+	// Their settings (settings.Torrent, settings.AutoDownloader) still load and save, and do nothing.
 
 	// +---------------------+
 	// |   Library Watcher   |
@@ -910,16 +788,6 @@ func (a *App) performActionsOnce() {
 			}()
 		}
 
-		if a.Settings.GetLibrary().OpenTorrentClientOnStart && a.TorrentClientRepository != nil {
-			// Start the torrent client
-			ok := a.TorrentClientRepository.Start()
-			if !ok {
-				a.Logger.Warn().Msg("app: Failed to open torrent client")
-			} else {
-				a.Logger.Info().Msg("app: Started torrent client")
-			}
-
-		}
 	}()
 
 }
