@@ -203,12 +203,15 @@ function SidebarNavigation({ isCollapsed, containerRef }: { isCollapsed: boolean
                 intent="alert-solid"
             >{missingEpisodeCount}</Badge> : undefined,
         },
+        // Garceslab Anime: the manga reader is parked (S-16a)
         ...serverStatus?.settings?.library?.enableManga ? [{
             id: "manga",
             iconType: LuBookOpen,
-            name: "Manga",
-            href: "/manga",
-            isCurrent: pathname.startsWith("/manga"),
+            name: `Manga (${COMING_SOON.toLowerCase()})`,
+            href: null,
+            className: "opacity-50 cursor-not-allowed",
+            onClick: (e: React.MouseEvent<HTMLElement>) => e.preventDefault(),
+            isCurrent: false,
         }] : [],
         {
             id: "lists",
@@ -243,11 +246,12 @@ function SidebarNavigation({ isCollapsed, containerRef }: { isCollapsed: boolean
                 iconType: serverStatus?.settings?.torrent?.defaultTorrentClient === TORRENT_CLIENT.QBITTORRENT
                     ? SiQbittorrent
                     : serverStatus?.settings?.torrent?.defaultTorrentClient === TORRENT_CLIENT.SEANIME ? SiBittorrent : SiTransmission,
-                name: (activeTorrentCount.seeding === 0 || !serverStatus?.settings?.torrent?.showActiveTorrentCount)
-                    ? "Torrent list"
-                    : `Torrent list (${activeTorrentCount.seeding} seeding)`,
-                href: serverStatus?.settings?.torrent?.defaultTorrentClient === TORRENT_CLIENT.SEANIME ? "/torrent-client" : "/torrent-list",
-                isCurrent: pathname === "/torrent-list" || pathname === "/torrent-client",
+                name: `Torrent list (${COMING_SOON.toLowerCase()})`,
+                // Garceslab Anime: torrent clients are parked (S-16a)
+                href: null,
+                className: "opacity-50 cursor-not-allowed",
+                onClick: (e: React.MouseEvent<HTMLElement>) => e.preventDefault(),
+                isCurrent: false,
                 addon: ((activeTorrentCount.downloading + activeTorrentCount.paused) > 0 && serverStatus?.settings?.torrent?.showActiveTorrentCount)
                     ? <Badge
                         className="absolute right-0 top-0 bg-green-500" size="sm"
@@ -270,11 +274,14 @@ function SidebarNavigation({ isCollapsed, containerRef }: { isCollapsed: boolean
             isCurrent: pathname === "/scan-summaries",
         }] : [],
         ...(serverStatus?.settings?.library?.torrentProvider !== TORRENT_PROVIDER.NONE && !!serverStatus?.settings?.library?.libraryPath) ? [{
+            // Garceslab Anime: the auto-downloader is parked (S-16a)
             id: "auto-downloader",
             iconType: LuRss,
-            name: "Auto Downloader",
-            href: "/auto-downloader",
-            isCurrent: pathname === "/auto-downloader",
+            name: `Auto Downloader (${COMING_SOON.toLowerCase()})`,
+            href: null,
+            className: "opacity-50 cursor-not-allowed",
+            onClick: (e: React.MouseEvent<HTMLElement>) => e.preventDefault(),
+            isCurrent: false,
             addon: autoDownloaderQueueCount > 0 ? <Badge
                 className="absolute right-0 top-0 bg-red-400" size="sm"
                 intent="alert-solid"

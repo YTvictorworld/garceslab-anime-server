@@ -295,7 +295,8 @@ export function useGetMangaLatestChapterNumbersMap() {
         endpoint: API_ENDPOINTS.MANGA.GetMangaLatestChapterNumbersMap.endpoint,
         method: API_ENDPOINTS.MANGA.GetMangaLatestChapterNumbersMap.methods[0],
         queryKey: [API_ENDPOINTS.MANGA.GetMangaLatestChapterNumbersMap.key],
-        enabled: true,
+        // Garceslab Anime: the manga reader (chapter sources) is parked on the server (S-16a).
+        enabled: false,
     })
 }
 

@@ -27,12 +27,12 @@ var (
 		"anilist.MediaSort",
 		"anilist.ListRecentAnime",
 		"anilist.AnimeCollectionWithRelations",
-		"onlinestream.Episode",
+		"parked/onlinestream/contracts.Episode",
 		"continuity.WatchHistoryItem",
 		"continuity.WatchHistoryItemResponse",
 		"continuity.UpdateWatchHistoryItemOptions",
 		"continuity.WatchHistory",
-		"torrent_client.Torrent",
+		"parked/torrentclients/contracts.Torrent",
 	}
 )
 

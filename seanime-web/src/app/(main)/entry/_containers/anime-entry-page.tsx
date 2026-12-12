@@ -45,7 +45,7 @@ function getAutomaticAnimeEntryView(entry: Anime_Entry | undefined, serverStatus
     if (entry?.libraryData) return "library"
     if (serverStatus?.debridSettings?.enabled) return "debridstream"
     if (serverStatus?.torrentstreamSettings?.enabled) return "torrentstream"
-    if (serverStatus?.settings?.library?.enableOnlinestream) return "onlinestream"
+    // Garceslab Anime: online streaming is parked (S-16a), so it is never picked automatically.
     return "library"
 }
 
@@ -58,7 +58,7 @@ function isBuiltInAnimeEntryViewAvailable(view: string, serverStatus: ReturnType
         case "torrentstream":
             return !!serverStatus?.torrentstreamSettings?.enabled
         case "onlinestream":
-            return !!serverStatus?.settings?.library?.enableOnlinestream
+            return false // Garceslab Anime: online streaming is parked (S-16a)
         default:
             return false
     }
@@ -484,11 +484,13 @@ export function EntrySectionTabs(props: EntrySectionTabs) {
                             isCurrent: isDebridStreamingView,
                             onClick: () => setView("debridstream"),
                         }] : []),
+                        // Garceslab Anime: online streaming is parked (S-16a): the tab stays (when it is
+                        // turned on in the settings) and does nothing.
                         ...(serverStatus?.settings?.library?.enableOnlinestream ? [{
-                            name: "Online streaming",
+                            name: "Online streaming (coming soon)",
                             iconType: FiGlobe,
-                            isCurrent: isOnlineStreamingView,
-                            onClick: () => setView("onlinestream"),
+                            isCurrent: false,
+                            onClick: () => {},
                         }] : []),
                         ...pluginTabs.map(tab => ({
                             name: tab.name,

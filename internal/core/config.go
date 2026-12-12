@@ -88,6 +88,9 @@ type ConfigOptions struct {
 	// internal/parked/offline/models). The profile importer offers it as the "server-local-account"
 	// source. nil: there is no such source.
 	ServerLocalAccountCollection func(offlineDir string) (*anilist.AnimeCollection, bool)
+	// ParkedModels are the GORM models of the parked features (internal/parked/<x>/models) that
+	// live in seanime.db. internal/host passes them so the database keeps migrating their tables.
+	ParkedModels []any
 }
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means

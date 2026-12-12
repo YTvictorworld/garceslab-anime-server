@@ -236,21 +236,6 @@ type TorrentSettings struct {
 	HideTorrentList bool `gorm:"column:hide_torrent_list" json:"hideTorrentList"`
 }
 
-type LocalTorrent struct {
-	BaseModel
-	Hash           string `gorm:"column:hash;uniqueIndex" json:"hash"`
-	Magnet         string `gorm:"column:magnet;type:text" json:"magnet"`
-	Name           string `gorm:"column:name" json:"name"`
-	Destination    string `gorm:"column:destination" json:"destination"`
-	Paused         bool   `gorm:"column:paused" json:"paused"`
-	QueueIndex     int    `gorm:"column:queue_index;index" json:"queueIndex"`
-	ForceStart     bool   `gorm:"column:force_start" json:"forceStart"`
-	Sequential     bool   `gorm:"column:sequential" json:"sequential"`
-	FilePriorities string `gorm:"column:file_priorities;type:text" json:"-"`
-	Length         int64  `gorm:"column:length" json:"length"`
-	Completed      int64  `gorm:"column:completed" json:"completed"`
-}
-
 type ListSyncSettings struct {
 	Automatic bool   `gorm:"column:automatic_sync" json:"automatic"`
 	Origin    string `gorm:"column:sync_origin" json:"origin"`
@@ -294,20 +279,6 @@ type ScanSummary struct {
 }
 
 // +---------------------+
-// |   Auto Downloader   |
-// +---------------------+
-
-type AutoDownloaderRule struct {
-	BaseModel
-	Value []byte `gorm:"column:value" json:"value"`
-}
-
-type AutoDownloaderProfile struct {
-	BaseModel
-	Value []byte `gorm:"column:value" json:"value"`
-}
-
-// +---------------------+
 // |     Auto Select     |
 // +---------------------+
 
@@ -316,22 +287,12 @@ type AutoSelectProfile struct {
 	Value []byte `gorm:"column:value" json:"value"`
 }
 
-type AutoDownloaderItem struct {
-	BaseModel
-	RuleID      uint      `gorm:"column:rule_id" json:"ruleId"`
-	MediaID     int       `gorm:"column:media_id" json:"mediaId"`
-	Episode     int       `gorm:"column:episode" json:"episode"`
-	Link        string    `gorm:"column:link" json:"link"`
-	Hash        string    `gorm:"column:hash" json:"hash"`
-	Magnet      string    `gorm:"column:magnet" json:"magnet"`
-	TorrentName string    `gorm:"column:torrent_name" json:"torrentName"`
-	Downloaded  bool      `gorm:"column:downloaded" json:"downloaded"`
-	IsDelayed   bool      `gorm:"column:is_delayed" json:"isDelayed"`
-	DelayUntil  time.Time `gorm:"column:delay_until" json:"delayUntil"`
-	Score       int       `gorm:"column:score" json:"score"`
-	TorrentData []byte    `gorm:"column:torrent_data" json:"-"` // Serialized NormalizedTorrent
-}
+// +---------------------+
+// |   Auto Downloader   |
+// +---------------------+
 
+// AutoDownloaderSettings are the auto-downloader's part of the app settings. The auto-downloader is
+// parked (internal/parked/autodownloader, which keeps its tables); the settings still load and save.
 type AutoDownloaderSettings struct {
 	Provider              string `gorm:"column:auto_downloader_provider" json:"provider"`
 	Interval              int    `gorm:"column:auto_downloader_interval" json:"interval"`
@@ -444,20 +405,6 @@ type Playlist struct {
 	Value []byte `gorm:"column:value" json:"value"`
 }
 
-// +------------------------+
-// | Chapter Download Queue |
-// +------------------------+
-
-type ChapterDownloadQueueItem struct {
-	BaseModel
-	Provider      string `gorm:"column:provider" json:"provider"`
-	MediaID       int    `gorm:"column:media_id" json:"mediaId"`
-	ChapterID     string `gorm:"column:chapter_id" json:"chapterId"`
-	ChapterNumber string `gorm:"column:chapter_number" json:"chapterNumber"`
-	PageData      []byte `gorm:"column:page_data" json:"pageData"` // Contains map of page index to page details
-	Status        string `gorm:"column:status" json:"status"`
-}
-
 // +---------------------+
 // |     MediaStream     |
 // +---------------------+
@@ -527,36 +474,6 @@ type MediaFiller struct {
 	MediaID       int       `gorm:"column:media_id" json:"mediaId"`
 	LastFetchedAt time.Time `gorm:"column:last_fetched_at" json:"lastFetchedAt"`
 	Data          []byte    `gorm:"column:data" json:"data"`
-}
-
-// +---------------------+
-// |        Manga        |
-// +---------------------+
-
-type MangaMapping struct {
-	BaseModel
-	Provider string `gorm:"column:provider" json:"provider"`
-	MediaID  int    `gorm:"column:media_id" json:"mediaId"`
-	MangaID  string `gorm:"column:manga_id" json:"mangaId"` // ID from search result, used to fetch chapters
-}
-
-type MangaChapterContainer struct {
-	BaseModel
-	Provider  string `gorm:"column:provider" json:"provider"`
-	MediaID   int    `gorm:"column:media_id" json:"mediaId"`
-	ChapterID string `gorm:"column:chapter_id" json:"chapterId"`
-	Data      []byte `gorm:"column:data" json:"data"`
-}
-
-// +---------------------+
-// |  Online streaming   |
-// +---------------------+
-
-type OnlinestreamMapping struct {
-	BaseModel
-	Provider string `gorm:"column:provider" json:"provider"`
-	MediaID  int    `gorm:"column:media_id" json:"mediaId"`
-	AnimeID  string `gorm:"column:anime_id" json:"anime_id"` // ID from search result, used to fetch episodes
 }
 
 // +---------------------+

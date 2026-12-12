@@ -368,9 +368,6 @@ func (a *App) refreshAnimeCollectionProfiles(ctx context.Context) (*anilist.Anim
 	}
 	// Global modules: the union of every profile's list (plan §3.4.3).
 	if union, uerr := rt.Router.UnionAnimeCollection(context.Background()); uerr == nil {
-		if a.AutoDownloader != nil {
-			a.AutoDownloader.SetAnimeCollection(union)
-		}
 		if a.AutoScanner != nil {
 			a.AutoScanner.SetAnimeCollection(union)
 		}

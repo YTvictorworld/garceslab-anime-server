@@ -18,13 +18,11 @@ import (
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
 	"seanime/internal/library/anime"
-	"seanime/internal/library/autodownloader"
 	"seanime/internal/library/autoscanner"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
-	"seanime/internal/manga"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/iina"
 	"seanime/internal/mediaplayers/mediaplayer"
@@ -35,14 +33,12 @@ import (
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
-	"seanime/internal/onlinestream"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
 	"seanime/internal/titleindex"
-	"seanime/internal/torrent_clients/torrent_client"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/tvupdates"
@@ -70,9 +66,8 @@ type (
 		Logger   *zerolog.Logger
 
 		// Torrent and debrid services
-		TorrentClientRepository *torrent_client.Repository
-		TorrentRepository       *torrent.Repository
-		DebridClientRepository  *debrid_client.Repository
+		TorrentRepository      *torrent.Repository
+		DebridClientRepository *debrid_client.Repository
 
 		// File system monitoring
 		Watcher *scanner.Watcher
@@ -84,7 +79,6 @@ type (
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
-		AutoDownloader      *autodownloader.AutoDownloader
 		AutoScanner         *autoscanner.AutoScanner
 		PlaybackManager     *playbackmanager.PlaybackManager
 		episodeAvailability episodeAvailability
@@ -98,7 +92,6 @@ type (
 
 		// Streaming
 		DirectStreamManager     *directstream.Manager
-		OnlinestreamRepository  *onlinestream.Repository
 		MediastreamRepository   *mediastream.Repository
 		TorrentstreamRepository *torrentstream.Repository
 
@@ -116,8 +109,6 @@ type (
 		MpvCore               *mpvcore.MpvCore
 
 		// Manga services
-		MangaRepository *manga.Repository
-		MangaDownloader *manga.Downloader
 
 		// Offline and local account
 		// ServerLocalAccountCollection reads the anime collection of Seanime's "no account" mode from
@@ -259,7 +250,10 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	// Initialize database connection
-	database, err := db.NewDatabaseWithSettingsStore(cfg.Data.AppDataDir, cfg.Database.Name, logger, configOpts.Settings.App)
+	database, err := db.NewDatabaseWithOptions(cfg.Data.AppDataDir, cfg.Database.Name, logger, db.Options{
+		SettingsStore: configOpts.Settings.App,
+		ExtraModels:   configOpts.ParkedModels,
+	})
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize database")
 	}
@@ -333,18 +327,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// Set initial metadata provider (will change if offline mode is enabled)
 	activeMetadataProvider := metadataProvider
 
-	// Initialize manga repository
-	mangaRepository := manga.NewRepository(&manga.NewRepositoryOptions{
-		Logger:           logger,
-		FileCacher:       fileCacher,
-		CacheDir:         cfg.Cache.Dir,
-		ServerURI:        cfg.GetServerURI(),
-		WsEventManager:   wsEventManager,
-		DownloadDir:      cfg.Manga.DownloadDir,
-		Database:         database,
-		ExtensionBankRef: extensionBankRef,
-	})
-
 	// Initialize Anilist platform
 	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistCWRef, extensionBankRef, logger, database, func() {
 		if app != nil {
@@ -377,16 +359,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		MetadataProviderRef: metadataProviderRef,
 	})
 
-	// Initialize online streaming repository
-	onlinestreamRepository := onlinestream.NewRepository(&onlinestream.NewRepositoryOptions{
-		Logger:              logger,
-		FileCacher:          fileCacher,
-		MetadataProviderRef: metadataProviderRef,
-		PlatformRef:         activePlatformRef,
-		Database:            database,
-		ExtensionBankRef:    extensionBankRef,
-	})
-
 	// Create the main app instance with initialized components
 	var serverLocalAccountCollection func() (*anilist.AnimeCollection, bool)
 	if read := configOpts.ServerLocalAccountCollection; read != nil {
@@ -408,17 +380,13 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		Version:                      constants.Version,
 		Updater:                      updater.New(constants.Version, logger, wsEventManager),
 		FileCacher:                   fileCacher,
-		OnlinestreamRepository:       onlinestreamRepository,
 		MetadataProviderRef:          metadataProviderRef,
-		MangaRepository:              mangaRepository,
 		ExtensionRepository:          extensionRepository,
 		ExtensionBankRef:             extensionBankRef,
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce
 		FillerManager:                nil, // Initialized in App.initModulesOnce
-		MangaDownloader:              nil, // Initialized in App.initModulesOnce
 		PlaybackManager:              nil, // Initialized in App.initModulesOnce
 		episodeAvailability:          nil, // Initialized in App.initModulesOnce
-		AutoDownloader:               nil, // Initialized in App.initModulesOnce
 		AutoScanner:                  nil, // Initialized in App.initModulesOnce
 		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
 		TorrentstreamRepository:      nil, // Initialized in App.initModulesOnce
@@ -431,7 +399,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
 		NakamaManager:                nil, // Initialized in App.initModulesOnce
 		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
-		TorrentClientRepository:      nil, // Initialized in App.InitOrRefreshModules
 		MediaPlayerRepository:        nil, // Initialized in App.InitOrRefreshModules
 		previousVersion:              previousVersion,
 		FeatureFlags:                 NewFeatureFlags(cfg, logger),
@@ -521,11 +488,9 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		ContinuityManager:       app.ContinuityManager,
 		AutoScanner:             app.AutoScanner,
-		AutoDownloader:          app.AutoDownloader,
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,
-		OnlinestreamRepository:  app.OnlinestreamRepository,
 		MediastreamRepository:   app.MediastreamRepository,
 		TorrentstreamRepository: app.TorrentstreamRepository,
 	})

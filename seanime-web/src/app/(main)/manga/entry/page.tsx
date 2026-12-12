@@ -4,8 +4,7 @@ import { MediaEntryPageLoadingDisplay } from "@/app/(main)/_features/media/_comp
 import { PluginWebviewSlot } from "@/app/(main)/_features/plugin/webview/plugin-webviews"
 import { MangaRecommendations } from "@/app/(main)/manga/_components/manga-recommendations"
 import { MetaSection } from "@/app/(main)/manga/_components/meta-section"
-import { ChapterList } from "@/app/(main)/manga/_containers/chapter-list/chapter-list"
-import { useHandleMangaDownloadData } from "@/app/(main)/manga/_lib/handle-manga-downloads"
+import { COMING_SOON, ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { PageWrapper } from "@/components/shared/page-wrapper"
 import { usePathname } from "@/lib/navigation"
 import { useRouter, useSearchParams } from "@/lib/navigation"
@@ -20,10 +19,8 @@ export default function Page() {
     const { data: mangaEntry, isLoading: mangaEntryLoading } = useGetMangaEntry(mediaId)
     const { data: mangaDetails, isLoading: mangaDetailsLoading } = useGetMangaEntryDetails(mediaId)
 
-    /**
-     * Fetch manga download data
-     */
-    const { downloadData, downloadDataLoading } = useHandleMangaDownloadData(mediaId)
+    // Garceslab Anime: the manga reader (chapters, sources, downloads) is parked on the server
+    // (S-16a): no chapter list and no download data; the AniList entry, details and list stay.
 
     React.useEffect(() => {
         if (!pathname.startsWith("/manga/entry")) return
@@ -77,13 +74,9 @@ export default function Page() {
                         className="grid gap-8 xl:grid-cols-[1fr,480px] 2xl:grid-cols-[1fr,650px]"
                     >
                         <div className="space-y-2">
-                            <ChapterList
-                                entry={mangaEntry}
-                                mediaId={mediaId}
-                                details={mangaDetails}
-                                downloadData={downloadData}
-                                downloadDataLoading={downloadDataLoading}
-                            />
+                            <div data-manga-entry-chapters-coming-soon className="rounded-xl border p-6 text-center">
+                                <ComingSoon><span className="text-[--muted]">Reading chapters: {COMING_SOON.toLowerCase()}</span></ComingSoon>
+                            </div>
                         </div>
 
                         <div data-manga-entry-page-characters-section-container className="pt-12">

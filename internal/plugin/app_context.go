@@ -11,17 +11,13 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	"seanime/internal/extension_repo/prompt"
-	"seanime/internal/library/autodownloader"
 	"seanime/internal/library/autoscanner"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
-	"seanime/internal/manga"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediastream"
-	"seanime/internal/onlinestream"
 	"seanime/internal/platforms/platform"
-	"seanime/internal/torrent_clients/torrent_client"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
@@ -42,17 +38,13 @@ type AppContextModules struct {
 	AnilistPlatformRef              *util.Ref[platform.Platform]
 	PlaybackManager                 *playbackmanager.PlaybackManager
 	MediaPlayerRepository           *mediaplayer.Repository
-	MangaRepository                 *manga.Repository
 	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
 	WSEventManager                  events.WSEventManagerInterface
 	TorrentRepository               *torrent.Repository
-	TorrentClientRepository         *torrent_client.Repository
 	DebridClientRepository          *debrid_client.Repository
 	ContinuityManager               *continuity.Manager
 	AutoScanner                     *autoscanner.AutoScanner
-	AutoDownloader                  *autodownloader.AutoDownloader
 	FileCacher                      *filecache.Cacher
-	OnlinestreamRepository          *onlinestream.Repository
 	MediastreamRepository           *mediastream.Repository
 	TorrentstreamRepository         *torrentstream.Repository
 	FillerManager                   *fillermanager.FillerManager
@@ -217,19 +209,15 @@ type AppContextImpl struct {
 	database                        mo.Option[*db.Database]
 	playbackManager                 mo.Option[*playbackmanager.PlaybackManager]
 	mediaplayerRepo                 mo.Option[*mediaplayer.Repository]
-	mangaRepository                 mo.Option[*manga.Repository]
 	anilistPlatformRef              mo.Option[*util.Ref[platform.Platform]]
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
 	fillerManager                   mo.Option[*fillermanager.FillerManager]
 	torrentRepository               mo.Option[*torrent.Repository]
-	torrentClientRepository         mo.Option[*torrent_client.Repository]
 	debridClientRepository          mo.Option[*debrid_client.Repository]
 	torrentstreamRepository         mo.Option[*torrentstream.Repository]
 	mediastreamRepository           mo.Option[*mediastream.Repository]
-	onlinestreamRepository          mo.Option[*onlinestream.Repository]
 	continuityManager               mo.Option[*continuity.Manager]
 	autoScanner                     mo.Option[*autoscanner.AutoScanner]
-	autoDownloader                  mo.Option[*autodownloader.AutoDownloader]
 	fileCacher                      mo.Option[*filecache.Cacher]
 	onRefreshAnilistAnimeCollection mo.Option[func()]
 	onRefreshAnilistMangaCollection mo.Option[func()]
@@ -252,19 +240,15 @@ func NewAppContext() AppContext {
 		playbackManager:                 mo.None[*playbackmanager.PlaybackManager](),
 		mediaplayerRepo:                 mo.None[*mediaplayer.Repository](),
 		anilistPlatformRef:              mo.None[*util.Ref[platform.Platform]](),
-		mangaRepository:                 mo.None[*manga.Repository](),
 		metadataProviderRef:             mo.None[*util.Ref[metadata_provider.Provider]](),
 		wsEventManager:                  mo.None[events.WSEventManagerInterface](),
 		fillerManager:                   mo.None[*fillermanager.FillerManager](),
 		torrentRepository:               mo.None[*torrent.Repository](),
-		torrentClientRepository:         mo.None[*torrent_client.Repository](),
 		debridClientRepository:          mo.None[*debrid_client.Repository](),
 		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
 		mediastreamRepository:           mo.None[*mediastream.Repository](),
-		onlinestreamRepository:          mo.None[*onlinestream.Repository](),
 		continuityManager:               mo.None[*continuity.Manager](),
 		autoScanner:                     mo.None[*autoscanner.AutoScanner](),
-		autoDownloader:                  mo.None[*autodownloader.AutoDownloader](),
 		fileCacher:                      mo.None[*filecache.Cacher](),
 		onRefreshAnilistAnimeCollection: mo.None[func()](),
 		onRefreshAnilistMangaCollection: mo.None[func()](),
@@ -364,10 +348,6 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 		a.onRefreshAnilistMangaCollection = mo.Some(modules.OnRefreshAnilistMangaCollection)
 	}
 
-	if modules.MangaRepository != nil {
-		a.mangaRepository = mo.Some(modules.MangaRepository)
-	}
-
 	if modules.WSEventManager != nil {
 		a.wsEventManager = mo.Some(modules.WSEventManager)
 	}
@@ -378,10 +358,6 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.TorrentRepository != nil {
 		a.torrentRepository = mo.Some(modules.TorrentRepository)
-	}
-
-	if modules.TorrentClientRepository != nil {
-		a.torrentClientRepository = mo.Some(modules.TorrentClientRepository)
 	}
 
 	if modules.DebridClientRepository != nil {
@@ -395,14 +371,6 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.MediastreamRepository != nil {
 		a.mediastreamRepository = mo.Some(modules.MediastreamRepository)
-	}
-
-	if modules.OnlinestreamRepository != nil {
-		a.onlinestreamRepository = mo.Some(modules.OnlinestreamRepository)
-	}
-
-	if modules.AutoDownloader != nil {
-		a.autoDownloader = mo.Some(modules.AutoDownloader)
 	}
 
 	if modules.AutoScanner != nil {

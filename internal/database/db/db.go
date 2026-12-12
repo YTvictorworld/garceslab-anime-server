@@ -37,6 +37,22 @@ func NewDatabase(appDataDir, dbName string, logger *zerolog.Logger) (*Database, 
 // the store internal/host created for the server (refactor step S-07). A nil store means a new,
 // empty one.
 func NewDatabaseWithSettingsStore(appDataDir, dbName string, logger *zerolog.Logger, settingsStore *sharedsettings.Store[models.Settings]) (*Database, error) {
+	return NewDatabaseWithOptions(appDataDir, dbName, logger, Options{SettingsStore: settingsStore})
+}
+
+// Options are the optional parts of NewDatabaseWithOptions.
+type Options struct {
+	// SettingsStore is the store of the app settings; nil means a new, empty one.
+	SettingsStore *sharedsettings.Store[models.Settings]
+	// ExtraModels are migrated with the app's own models: the models of the parked features
+	// (internal/parked/<x>/models), which internal/host passes in so their tables stay in
+	// seanime.db (refactor step S-16a). This package can't import them.
+	ExtraModels []any
+}
+
+// NewDatabaseWithOptions opens the database with opts.
+func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, opts Options) (*Database, error) {
+	settingsStore := opts.SettingsStore
 	if settingsStore == nil {
 		settingsStore = sharedsettings.NewStore[models.Settings]()
 	}
@@ -77,7 +93,7 @@ func NewDatabaseWithSettingsStore(appDataDir, dbName string, logger *zerolog.Log
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	// Migrate tables
-	err = migrateTables(db)
+	err = migrateTables(db, opts.ExtraModels...)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("db: Failed to perform auto migration")
 		return nil, err
@@ -99,7 +115,12 @@ func NewDatabaseWithSettingsStore(appDataDir, dbName string, logger *zerolog.Log
 }
 
 // MigrateTables performs auto migration on the database
-func migrateTables(db *gorm.DB) error {
+func migrateTables(db *gorm.DB, extraModels ...any) error {
+	if len(extraModels) > 0 {
+		if err := db.AutoMigrate(extraModels...); err != nil {
+			return err
+		}
+	}
 	err := db.AutoMigrate(
 		&models.LocalFiles{},
 		&models.ShelvedLocalFiles{},
@@ -108,20 +129,14 @@ func migrateTables(db *gorm.DB) error {
 		&models.Mal{},
 		&models.ScanSummary{},
 		&models.AutoSelectProfile{},
-		&models.AutoDownloaderRule{},
-		&models.AutoDownloaderProfile{},
-		&models.AutoDownloaderItem{},
 		&models.SilencedMediaEntry{},
 		&models.Theme{},
 		&models.PlaylistEntry{}, // Legacy playlists
 		&models.Playlist{},
-		&models.ChapterDownloadQueueItem{},
 		&models.TorrentstreamSettings{},
 		&models.TorrentstreamHistory{},
 		&models.MediastreamSettings{},
 		&models.MediaFiller{},
-		&models.MangaMapping{},
-		&models.OnlinestreamMapping{},
 		&models.DebridSettings{},
 		&models.DummyDebridSettings{},
 		&models.DebridTorrentItem{},
@@ -130,7 +145,6 @@ func migrateTables(db *gorm.DB) error {
 		&models.CustomSourceCollection{},
 		&models.CustomSourceIdentifier{},
 		&models.MediaMetadataParent{},
-		&models.LocalTorrent{},
 		//&models.MangaChapterContainer{},
 	)
 	if err != nil {

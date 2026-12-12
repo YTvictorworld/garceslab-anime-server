@@ -438,207 +438,6 @@ declare namespace $app {
 
 
     /**
-     * @package autodownloader
-     */
-
-    /**
-     * @event AutoDownloaderRunStartedEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderRunStartedEvent is triggered when the autodownloader starts checking for new episodes.
-     * Prevent default to abort the run.
-     */
-    function onAutoDownloaderRunStarted(cb: (event: AutoDownloaderRunStartedEvent) => void): void;
-
-    interface AutoDownloaderRunStartedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        rules?: Array<Anime_AutoDownloaderRule>;
-        profiles?: Array<Anime_AutoDownloaderProfile>;
-        isSimulation: boolean;
-    }
-
-    /**
-     * @event AutoDownloaderRunCompletedEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderRunCompletedEvent is triggered when the autodownloader finishes a run.
-     */
-    function onAutoDownloaderRunCompleted(cb: (event: AutoDownloaderRunCompletedEvent) => void): void;
-
-    interface AutoDownloaderRunCompletedEvent {
-        next(): void;
-
-        rules?: Array<Anime_AutoDownloaderRule>;
-        profiles?: Array<Anime_AutoDownloaderProfile>;
-        isSimulation: boolean;
-        downloadedCount: number;
-        queuedCount: number;
-        delayedCount: number;
-    }
-
-    /**
-     * @event AutoDownloaderBeforeFetchTorrentsEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderBeforeFetchTorrentsEvent is triggered before the autodownloader fetches torrents from providers.
-     * Prevent default to skip native provider retrieval.
-     */
-    function onAutoDownloaderBeforeFetchTorrents(cb: (event: AutoDownloaderBeforeFetchTorrentsEvent) => void): void;
-
-    interface AutoDownloaderBeforeFetchTorrentsEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        rules?: Array<Anime_AutoDownloaderRule>;
-        profiles?: Array<Anime_AutoDownloaderProfile>;
-        providerIds?: Array<string>;
-        defaultProvider: string;
-        torrents?: Array<AutoDownloader_NormalizedTorrent>;
-    }
-
-    /**
-     * @event AutoDownloaderTorrentsFetchedEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderTorrentsFetchedEvent is triggered at the beginning of a run, when the autodownloader fetches torrents from the provider.
-     */
-    function onAutoDownloaderTorrentsFetched(cb: (event: AutoDownloaderTorrentsFetchedEvent) => void): void;
-
-    interface AutoDownloaderTorrentsFetchedEvent {
-        next(): void;
-
-        torrents?: Array<AutoDownloader_NormalizedTorrent>;
-    }
-
-    /**
-     * @event AutoDownloaderMatchVerifiedEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderMatchVerifiedEvent is triggered when a torrent is verified to follow a rule.
-     * Changing MatchFound or Episode lets the hook override the verified result.
-     * Prevent default to reject the match.
-     */
-    function onAutoDownloaderMatchVerified(cb: (event: AutoDownloaderMatchVerifiedEvent) => void): void;
-
-    interface AutoDownloaderMatchVerifiedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        torrent?: AutoDownloader_NormalizedTorrent;
-        rule?: Anime_AutoDownloaderRule;
-        listEntry?: AL_AnimeListEntry;
-        localEntry?: Anime_LocalFileWrapperEntry;
-        episode: number;
-        matchFound: boolean;
-    }
-
-    /**
-     * @event AutoDownloaderBestCandidateSelectedEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderBestCandidateSelectedEvent is triggered when the best candidate for an episode is selected.
-     * Prevent default to skip handling the episode.
-     */
-    function onAutoDownloaderBestCandidateSelected(cb: (event: AutoDownloaderBestCandidateSelectedEvent) => void): void;
-
-    interface AutoDownloaderBestCandidateSelectedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        rule?: Anime_AutoDownloaderRule;
-        episode: number;
-        candidates?: Array<AutoDownloader_Candidate>;
-        candidate?: AutoDownloader_Candidate;
-        existingItem?: Models_AutoDownloaderItem;
-        isSimulation: boolean;
-    }
-
-    /**
-     * @event AutoDownloaderSettingsUpdatedEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderSettingsUpdatedEvent is triggered when the autodownloader settings are updated
-     */
-    function onAutoDownloaderSettingsUpdated(cb: (event: AutoDownloaderSettingsUpdatedEvent) => void): void;
-
-    interface AutoDownloaderSettingsUpdatedEvent {
-        next(): void;
-
-        settings?: Models_AutoDownloaderSettings;
-    }
-
-    /**
-     * @event AutoDownloaderBeforeQueueDelayedTorrentEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderBeforeQueueDelayedTorrentEvent is triggered when the autodownloader is about to queue a torrent with delay.
-     * Prevent default to skip the delayed queue behavior.
-     */
-    function onAutoDownloaderBeforeQueueDelayedTorrent(cb: (event: AutoDownloaderBeforeQueueDelayedTorrentEvent) => void): void;
-
-    interface AutoDownloaderBeforeQueueDelayedTorrentEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        candidate?: AutoDownloader_Candidate;
-        rule?: Anime_AutoDownloaderRule;
-        episode: number;
-        delayMinutes: number;
-        isSimulation: boolean;
-    }
-
-    /**
-     * @event AutoDownloaderBeforeDownloadTorrentEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderBeforeDownloadTorrentEvent is triggered when the autodownloader is about to download a torrent.
-     * Prevent default to abort the download.
-     */
-    function onAutoDownloaderBeforeDownloadTorrent(cb: (event: AutoDownloaderBeforeDownloadTorrentEvent) => void): void;
-
-    interface AutoDownloaderBeforeDownloadTorrentEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        torrent?: AutoDownloader_NormalizedTorrent;
-        rule?: Anime_AutoDownloaderRule;
-        episode: number;
-        score: number;
-        items?: Array<Models_AutoDownloaderItem>;
-        existingItem?: Models_AutoDownloaderItem;
-        isSimulation: boolean;
-    }
-
-    /**
-     * @event AutoDownloaderAfterDownloadTorrentEvent
-     * @file internal/library/autodownloader/hook_events.go
-     * @description
-     * AutoDownloaderAfterDownloadTorrentEvent is triggered after the autodownloader queues or downloads a torrent.
-     */
-    function onAutoDownloaderAfterDownloadTorrent(cb: (event: AutoDownloaderAfterDownloadTorrentEvent) => void): void;
-
-    interface AutoDownloaderAfterDownloadTorrentEvent {
-        next(): void;
-
-        torrent?: AutoDownloader_NormalizedTorrent;
-        rule?: Anime_AutoDownloaderRule;
-        episode: number;
-        score: number;
-        downloaded: boolean;
-        item?: Models_AutoDownloaderItem;
-        isSimulation: boolean;
-    }
-
-
-    /**
      * @package continuity
      */
 
@@ -879,24 +678,6 @@ declare namespace $app {
     }
 
     /**
-     * @event HydrateOnlinestreamFillerDataRequestedEvent
-     * @file internal/library/fillermanager/hook_events.go
-     * @description
-     * HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.
-     * This is used by the online streaming episode list.
-     * Prevent default to skip the default behavior and return your own data.
-     */
-    function onHydrateOnlinestreamFillerDataRequested(cb: (event: HydrateOnlinestreamFillerDataRequestedEvent) => void): void;
-
-    interface HydrateOnlinestreamFillerDataRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        episodes?: Array<Onlinestream_Episode>;
-    }
-
-    /**
      * @event HydrateEpisodeFillerDataRequestedEvent
      * @file internal/library/fillermanager/hook_events.go
      * @description
@@ -979,106 +760,6 @@ declare namespace $app {
         next(): void;
 
         libraryCollection?: Manga_Collection;
-    }
-
-    /**
-     * @event MangaDownloadedChapterContainersRequestedEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaDownloadedChapterContainersRequestedEvent is triggered when the manga downloaded chapter containers are being requested.
-     * Prevent default to skip the default behavior and return the modified chapter containers.
-     * If the modified chapter containers are nil, an error will be returned.
-     */
-    function onMangaDownloadedChapterContainersRequested(cb: (event: MangaDownloadedChapterContainersRequestedEvent) => void): void;
-
-    interface MangaDownloadedChapterContainersRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mangaCollection?: AL_MangaCollection;
-        chapterContainers?: Array<Manga_ChapterContainer>;
-    }
-
-    /**
-     * @event MangaDownloadedChapterContainersEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned.
-     */
-    function onMangaDownloadedChapterContainers(cb: (event: MangaDownloadedChapterContainersEvent) => void): void;
-
-    interface MangaDownloadedChapterContainersEvent {
-        next(): void;
-
-        chapterContainers?: Array<Manga_ChapterContainer>;
-    }
-
-    /**
-     * @event MangaLatestChapterNumbersMapEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned.
-     */
-    function onMangaLatestChapterNumbersMap(cb: (event: MangaLatestChapterNumbersMapEvent) => void): void;
-
-    interface MangaLatestChapterNumbersMapEvent {
-        next(): void;
-
-        latestChapterNumbersMap?: Record<number, Array<Manga_MangaLatestChapterNumberItem>>;
-    }
-
-    /**
-     * @event MangaDownloadMapEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaDownloadMapEvent is triggered when the manga download map has been updated.
-     * This map is used to tell the client which chapters have been downloaded.
-     */
-    function onMangaDownloadMap(cb: (event: MangaDownloadMapEvent) => void): void;
-
-    interface MangaDownloadMapEvent {
-        next(): void;
-
-        mediaMap?: Manga_MediaMap;
-    }
-
-    /**
-     * @event MangaChapterContainerRequestedEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaChapterContainerRequestedEvent is triggered when the manga chapter container is being requested.
-     * This event happens before the chapter container is fetched from the cache or provider.
-     * Prevent default to skip the default behavior and return the modified chapter container.
-     * If the modified chapter container is nil, an error will be returned.
-     */
-    function onMangaChapterContainerRequested(cb: (event: MangaChapterContainerRequestedEvent) => void): void;
-
-    interface MangaChapterContainerRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        provider: string;
-        mediaId: number;
-        titles?: Array<string>;
-        year: number;
-        chapterContainer?: Manga_ChapterContainer;
-    }
-
-    /**
-     * @event MangaChapterContainerEvent
-     * @file internal/manga/hook_events.go
-     * @description
-     * MangaChapterContainerEvent is triggered when the manga chapter container is being returned.
-     * This event happens after the chapter container is fetched from the cache or provider.
-     */
-    function onMangaChapterContainer(cb: (event: MangaChapterContainerEvent) => void): void;
-
-    interface MangaChapterContainerEvent {
-        next(): void;
-
-        chapterContainer?: Manga_ChapterContainer;
     }
 
 
@@ -1212,6 +893,207 @@ declare namespace $app {
 
 
     /**
+     * @package parked/autodownloader/contracts
+     */
+
+    /**
+     * @event AutoDownloaderRunStartedEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderRunStartedEvent is triggered when the autodownloader starts checking for new episodes.
+     * Prevent default to abort the run.
+     */
+    function onAutoDownloaderRunStarted(cb: (event: AutoDownloaderRunStartedEvent) => void): void;
+
+    interface AutoDownloaderRunStartedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        rules?: Array<Anime_AutoDownloaderRule>;
+        profiles?: Array<Anime_AutoDownloaderProfile>;
+        isSimulation: boolean;
+    }
+
+    /**
+     * @event AutoDownloaderRunCompletedEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderRunCompletedEvent is triggered when the autodownloader finishes a run.
+     */
+    function onAutoDownloaderRunCompleted(cb: (event: AutoDownloaderRunCompletedEvent) => void): void;
+
+    interface AutoDownloaderRunCompletedEvent {
+        next(): void;
+
+        rules?: Array<Anime_AutoDownloaderRule>;
+        profiles?: Array<Anime_AutoDownloaderProfile>;
+        isSimulation: boolean;
+        downloadedCount: number;
+        queuedCount: number;
+        delayedCount: number;
+    }
+
+    /**
+     * @event AutoDownloaderBeforeFetchTorrentsEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderBeforeFetchTorrentsEvent is triggered before the autodownloader fetches torrents from providers.
+     * Prevent default to skip native provider retrieval.
+     */
+    function onAutoDownloaderBeforeFetchTorrents(cb: (event: AutoDownloaderBeforeFetchTorrentsEvent) => void): void;
+
+    interface AutoDownloaderBeforeFetchTorrentsEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        rules?: Array<Anime_AutoDownloaderRule>;
+        profiles?: Array<Anime_AutoDownloaderProfile>;
+        providerIds?: Array<string>;
+        defaultProvider: string;
+        torrents?: Array<AutoDownloader_NormalizedTorrent>;
+    }
+
+    /**
+     * @event AutoDownloaderTorrentsFetchedEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderTorrentsFetchedEvent is triggered at the beginning of a run, when the autodownloader fetches torrents from the provider.
+     */
+    function onAutoDownloaderTorrentsFetched(cb: (event: AutoDownloaderTorrentsFetchedEvent) => void): void;
+
+    interface AutoDownloaderTorrentsFetchedEvent {
+        next(): void;
+
+        torrents?: Array<AutoDownloader_NormalizedTorrent>;
+    }
+
+    /**
+     * @event AutoDownloaderMatchVerifiedEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderMatchVerifiedEvent is triggered when a torrent is verified to follow a rule.
+     * Changing MatchFound or Episode lets the hook override the verified result.
+     * Prevent default to reject the match.
+     */
+    function onAutoDownloaderMatchVerified(cb: (event: AutoDownloaderMatchVerifiedEvent) => void): void;
+
+    interface AutoDownloaderMatchVerifiedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        torrent?: AutoDownloader_NormalizedTorrent;
+        rule?: Anime_AutoDownloaderRule;
+        listEntry?: AL_AnimeListEntry;
+        localEntry?: Anime_LocalFileWrapperEntry;
+        episode: number;
+        matchFound: boolean;
+    }
+
+    /**
+     * @event AutoDownloaderBestCandidateSelectedEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderBestCandidateSelectedEvent is triggered when the best candidate for an episode is selected.
+     * Prevent default to skip handling the episode.
+     */
+    function onAutoDownloaderBestCandidateSelected(cb: (event: AutoDownloaderBestCandidateSelectedEvent) => void): void;
+
+    interface AutoDownloaderBestCandidateSelectedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        rule?: Anime_AutoDownloaderRule;
+        episode: number;
+        candidates?: Array<AutoDownloader_Candidate>;
+        candidate?: AutoDownloader_Candidate;
+        existingItem?: Models_AutoDownloaderItem;
+        isSimulation: boolean;
+    }
+
+    /**
+     * @event AutoDownloaderSettingsUpdatedEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderSettingsUpdatedEvent is triggered when the autodownloader settings are updated
+     */
+    function onAutoDownloaderSettingsUpdated(cb: (event: AutoDownloaderSettingsUpdatedEvent) => void): void;
+
+    interface AutoDownloaderSettingsUpdatedEvent {
+        next(): void;
+
+        settings?: Models_AutoDownloaderSettings;
+    }
+
+    /**
+     * @event AutoDownloaderBeforeQueueDelayedTorrentEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderBeforeQueueDelayedTorrentEvent is triggered when the autodownloader is about to queue a torrent with delay.
+     * Prevent default to skip the delayed queue behavior.
+     */
+    function onAutoDownloaderBeforeQueueDelayedTorrent(cb: (event: AutoDownloaderBeforeQueueDelayedTorrentEvent) => void): void;
+
+    interface AutoDownloaderBeforeQueueDelayedTorrentEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        candidate?: AutoDownloader_Candidate;
+        rule?: Anime_AutoDownloaderRule;
+        episode: number;
+        delayMinutes: number;
+        isSimulation: boolean;
+    }
+
+    /**
+     * @event AutoDownloaderBeforeDownloadTorrentEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderBeforeDownloadTorrentEvent is triggered when the autodownloader is about to download a torrent.
+     * Prevent default to abort the download.
+     */
+    function onAutoDownloaderBeforeDownloadTorrent(cb: (event: AutoDownloaderBeforeDownloadTorrentEvent) => void): void;
+
+    interface AutoDownloaderBeforeDownloadTorrentEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        torrent?: AutoDownloader_NormalizedTorrent;
+        rule?: Anime_AutoDownloaderRule;
+        episode: number;
+        score: number;
+        items?: Array<Models_AutoDownloaderItem>;
+        existingItem?: Models_AutoDownloaderItem;
+        isSimulation: boolean;
+    }
+
+    /**
+     * @event AutoDownloaderAfterDownloadTorrentEvent
+     * @file internal/parked/autodownloader/contracts/hook_events.go
+     * @description
+     * AutoDownloaderAfterDownloadTorrentEvent is triggered after the autodownloader queues or downloads a torrent.
+     */
+    function onAutoDownloaderAfterDownloadTorrent(cb: (event: AutoDownloaderAfterDownloadTorrentEvent) => void): void;
+
+    interface AutoDownloaderAfterDownloadTorrentEvent {
+        next(): void;
+
+        torrent?: AutoDownloader_NormalizedTorrent;
+        rule?: Anime_AutoDownloaderRule;
+        episode: number;
+        score: number;
+        downloaded: boolean;
+        item?: Models_AutoDownloaderItem;
+        isSimulation: boolean;
+    }
+
+
+    /**
      * @package parked/discord/contracts
      */
 
@@ -1308,6 +1190,134 @@ declare namespace $app {
     interface DiscordPresenceClientClosedEvent {
         next(): void;
 
+    }
+
+
+    /**
+     * @package parked/manga/contracts
+     */
+
+    /**
+     * @event MangaDownloadedChapterContainersRequestedEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaDownloadedChapterContainersRequestedEvent is triggered when the manga downloaded chapter containers are being requested.
+     * Prevent default to skip the default behavior and return the modified chapter containers.
+     * If the modified chapter containers are nil, an error will be returned.
+     */
+    function onMangaDownloadedChapterContainersRequested(cb: (event: MangaDownloadedChapterContainersRequestedEvent) => void): void;
+
+    interface MangaDownloadedChapterContainersRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mangaCollection?: AL_MangaCollection;
+        chapterContainers?: Array<Manga_ChapterContainer>;
+    }
+
+    /**
+     * @event MangaDownloadedChapterContainersEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned.
+     */
+    function onMangaDownloadedChapterContainers(cb: (event: MangaDownloadedChapterContainersEvent) => void): void;
+
+    interface MangaDownloadedChapterContainersEvent {
+        next(): void;
+
+        chapterContainers?: Array<Manga_ChapterContainer>;
+    }
+
+    /**
+     * @event MangaLatestChapterNumbersMapEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned.
+     */
+    function onMangaLatestChapterNumbersMap(cb: (event: MangaLatestChapterNumbersMapEvent) => void): void;
+
+    interface MangaLatestChapterNumbersMapEvent {
+        next(): void;
+
+        latestChapterNumbersMap?: Record<number, Array<Manga_MangaLatestChapterNumberItem>>;
+    }
+
+    /**
+     * @event MangaDownloadMapEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaDownloadMapEvent is triggered when the manga download map has been updated.
+     * This map is used to tell the client which chapters have been downloaded.
+     */
+    function onMangaDownloadMap(cb: (event: MangaDownloadMapEvent) => void): void;
+
+    interface MangaDownloadMapEvent {
+        next(): void;
+
+        mediaMap?: Manga_MediaMap;
+    }
+
+    /**
+     * @event MangaChapterContainerRequestedEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaChapterContainerRequestedEvent is triggered when the manga chapter container is being requested.
+     * This event happens before the chapter container is fetched from the cache or provider.
+     * Prevent default to skip the default behavior and return the modified chapter container.
+     * If the modified chapter container is nil, an error will be returned.
+     */
+    function onMangaChapterContainerRequested(cb: (event: MangaChapterContainerRequestedEvent) => void): void;
+
+    interface MangaChapterContainerRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        provider: string;
+        mediaId: number;
+        titles?: Array<string>;
+        year: number;
+        chapterContainer?: Manga_ChapterContainer;
+    }
+
+    /**
+     * @event MangaChapterContainerEvent
+     * @file internal/parked/manga/contracts/hook_events.go
+     * @description
+     * MangaChapterContainerEvent is triggered when the manga chapter container is being returned.
+     * This event happens after the chapter container is fetched from the cache or provider.
+     */
+    function onMangaChapterContainer(cb: (event: MangaChapterContainerEvent) => void): void;
+
+    interface MangaChapterContainerEvent {
+        next(): void;
+
+        chapterContainer?: Manga_ChapterContainer;
+    }
+
+
+    /**
+     * @package parked/onlinestream/contracts
+     */
+
+    /**
+     * @event HydrateOnlinestreamFillerDataRequestedEvent
+     * @file internal/parked/onlinestream/contracts/hook_events.go
+     * @description
+     * HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.
+     * This is used by the online streaming episode list.
+     * Prevent default to skip the default behavior and return your own data.
+     */
+    function onHydrateOnlinestreamFillerDataRequested(cb: (event: HydrateOnlinestreamFillerDataRequestedEvent) => void): void;
+
+    interface HydrateOnlinestreamFillerDataRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        episodes?: Array<Onlinestream_Episode>;
     }
 
 
@@ -3691,7 +3701,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/autodownloader/autodownloader.go
+     * - Filepath: internal/parked/autodownloader/contracts/contracts.go
      * @description
      *  Candidate represents a potential torrent to download with its score
      */
@@ -3701,7 +3711,10 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/autodownloader/autodownloader_torrent.go
+     * - Filepath: internal/parked/autodownloader/contracts/contracts.go
+     * @description
+     *  NormalizedTorrent is a struct built from torrent from a provider.
+     *  It is used to normalize the data from different providers so that it can be used by the AutoDownloader.
      */
     interface AutoDownloader_NormalizedTorrent {
         parsedData?: $habari.Metadata;
@@ -3914,7 +3927,10 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/manga/chapter_container.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
+     * @description
+     *  ChapterContainer is used to display the list of chapters from a provider in the client.
+     *  It is cached in a unique file cache bucket with a key of the format: {provider}${mediaId}
      */
     interface Manga_ChapterContainer {
         mediaId: number;
@@ -3974,7 +3990,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/manga/chapter_container.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     interface Manga_MangaLatestChapterNumberItem {
         provider: string;
@@ -3984,17 +4000,17 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/manga/download.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     export type Manga_MediaMap = Record<number, Manga_ProviderDownloadMap>;
 
     /**
-     * - Filepath: internal/manga/download.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     export type Manga_ProviderDownloadMap = Record<string, Array<Manga_ProviderDownloadMapChapterInfo>>;
 
     /**
-     * - Filepath: internal/manga/download.go
+     * - Filepath: internal/parked/manga/contracts/contracts.go
      */
     interface Manga_ProviderDownloadMapChapterInfo {
         chapterId: string;
@@ -4054,7 +4070,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/database/models/models.go
+     * - Filepath: internal/parked/autodownloader/models/models.go
      */
     interface Models_AutoDownloaderItem {
         ruleId: number;
@@ -4075,6 +4091,9 @@ declare namespace $app {
 
     /**
      * - Filepath: internal/database/models/models.go
+     * @description
+     *  AutoDownloaderSettings are the auto-downloader's part of the app settings. The auto-downloader is
+     *  parked (internal/parked/autodownloader, which keeps its tables); the settings still load and save.
      */
     interface Models_AutoDownloaderSettings {
         provider: string;
@@ -4087,7 +4106,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/onlinestream/repository.go
+     * - Filepath: internal/parked/onlinestream/contracts/contracts.go
      */
     interface Onlinestream_Episode {
         number: number;
@@ -4099,7 +4118,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/torrent_clients/torrent_client/torrent.go
+     * - Filepath: internal/parked/torrentclients/contracts/contracts.go
      */
     interface TorrentClient_Torrent {
         name: string;
@@ -4122,7 +4141,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/torrent_clients/torrent_client/torrent.go
+     * - Filepath: internal/parked/torrentclients/contracts/contracts.go
      */
     export type TorrentClient_TorrentStatus = "downloading" |
     "seeding" |

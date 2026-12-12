@@ -177,24 +177,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1.PATCH("/settings/auto-downloader", h.HandleSaveAutoDownloaderSettings)
 	v1.PATCH("/settings/media-player", h.HandleSaveMediaPlayerSettings)
 
-	// Auto Downloader
-	v1.POST("/auto-downloader/run", h.HandleRunAutoDownloader)
-	v1.POST("/auto-downloader/run/simulation", h.HandleRunAutoDownloaderSimulation)
-	v1.GET("/auto-downloader/rule/:id", h.HandleGetAutoDownloaderRule)
-	v1.GET("/auto-downloader/rule/anime/:id", h.HandleGetAutoDownloaderRulesByAnime)
-	v1.GET("/auto-downloader/rules", h.HandleGetAutoDownloaderRules)
-	v1.POST("/auto-downloader/rule", h.HandleCreateAutoDownloaderRule)
-	v1.PATCH("/auto-downloader/rule", h.HandleUpdateAutoDownloaderRule)
-	v1.DELETE("/auto-downloader/rule/:id", h.HandleDeleteAutoDownloaderRule)
-
-	v1.GET("/auto-downloader/items", h.HandleGetAutoDownloaderItems)
-	v1.DELETE("/auto-downloader/item", h.HandleDeleteAutoDownloaderItem)
-
-	v1.GET("/auto-downloader/profiles", h.HandleGetAutoDownloaderProfiles)
-	v1.GET("/auto-downloader/profile/:id", h.HandleGetAutoDownloaderProfile)
-	v1.POST("/auto-downloader/profile", h.HandleCreateAutoDownloaderProfile)
-	v1.PATCH("/auto-downloader/profile", h.HandleUpdateAutoDownloaderProfile)
-	v1.DELETE("/auto-downloader/profile/:id", h.HandleDeleteAutoDownloaderProfile)
+	// The auto-downloader is parked: internal/parked/autodownloader mounts its routes (501).
+	// PATCH /settings/auto-downloader above still saves its settings.
 
 	// Other
 	v1.POST("/test-dump", h.HandleTestDump)
@@ -301,12 +285,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	//
 
 	v1.POST("/torrent/search", h.HandleSearchTorrent)
-	v1.POST("/torrent-client/download", h.HandleTorrentClientDownload)
-	v1.GET("/torrent-client/list", h.HandleGetActiveTorrentList)
-	v1.GET("/torrent-client/details", h.HandleGetBuiltInTorrentDetails)
-	v1.POST("/torrent-client/action", h.HandleTorrentClientAction)
-	v1.POST("/torrent-client/get-files", h.HandleTorrentClientGetFiles)
-	v1.POST("/torrent-client/rule-magnet", h.HandleTorrentClientAddMagnetFromRule)
+	// The torrent clients are parked: internal/parked/torrentclients mounts the /torrent-client
+	// routes (501).
 
 	//
 	// Auto Select
@@ -371,14 +351,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	// Onlinestream
 	//
 
-	v1.POST("/onlinestream/episode-source", h.HandleGetOnlineStreamEpisodeSource)
-	v1.POST("/onlinestream/episode-list", h.HandleGetOnlineStreamEpisodeList)
-	v1.DELETE("/onlinestream/cache", h.HandleOnlineStreamEmptyCache)
-
-	v1.POST("/onlinestream/search", h.HandleOnlinestreamManualSearch)
-	v1.POST("/onlinestream/manual-mapping", h.HandleOnlinestreamManualMapping)
-	v1.POST("/onlinestream/get-mapping", h.HandleGetOnlinestreamMapping)
-	v1.POST("/onlinestream/remove-mapping", h.HandleRemoveOnlinestreamMapping)
+	// Online streaming is parked: internal/parked/onlinestream mounts its routes.
 
 	//
 	// Metadata Provider
@@ -401,39 +374,11 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1Manga.GET("/anilist/collection/raw/tags", h.HandleGetRawAnilistMangaCollectionTags)
 	v1Manga.POST("/anilist/list", h.HandleAnilistListManga)
 	v1Manga.GET("/collection", h.HandleGetMangaCollection)
-	v1Manga.GET("/preferences", h.HandleGetMangaPreferences)
-	v1Manga.POST("/preferences/import", h.HandleImportMangaPreferences)
-	v1Manga.PATCH("/preferences/:mediaId", h.HandlePatchMangaPreference)
-	v1Manga.POST("/source-refresh", h.HandleStartMangaSourceRefresh)
-	v1Manga.GET("/source-refresh", h.HandleGetMangaSourceRefresh)
-	v1Manga.DELETE("/source-refresh", h.HandleStopMangaSourceRefresh)
-	v1Manga.GET("/latest-chapter-numbers", h.HandleGetMangaLatestChapterNumbersMap)
-	v1Manga.POST("/refetch-chapter-containers", h.HandleRefetchMangaChapterContainers)
 	v1Manga.GET("/entry/:id", h.HandleGetMangaEntry)
 	v1Manga.GET("/entry/:id/details", h.HandleGetMangaEntryDetails)
-	v1Manga.DELETE("/entry/cache", h.HandleEmptyMangaEntryCache)
-	v1Manga.POST("/chapters", h.HandleGetMangaEntryChapters)
-	v1Manga.POST("/pages", h.HandleGetMangaEntryPages)
 	v1Manga.POST("/update-progress", h.HandleUpdateMangaProgress)
-
-	v1Manga.GET("/downloaded-chapters/:id", h.HandleGetMangaEntryDownloadedChapters)
-	v1Manga.GET("/downloads", h.HandleGetMangaDownloadsList)
-	v1Manga.POST("/download-chapters", h.HandleDownloadMangaChapters)
-	v1Manga.POST("/download-data", h.HandleGetMangaDownloadData)
-	v1Manga.DELETE("/download-chapter", h.HandleDeleteMangaDownloadedChapters)
-	v1Manga.GET("/download-queue", h.HandleGetMangaDownloadQueue)
-	v1Manga.POST("/download-queue/start", h.HandleStartMangaDownloadQueue)
-	v1Manga.POST("/download-queue/stop", h.HandleStopMangaDownloadQueue)
-	v1Manga.DELETE("/download-queue", h.HandleClearAllChapterDownloadQueue)
-	v1Manga.POST("/download-queue/reset-errored", h.HandleResetErroredChapterDownloadQueue)
-
-	v1Manga.POST("/search", h.HandleMangaManualSearch)
-	v1Manga.POST("/manual-mapping/preview", h.HandlePreviewMangaMapping)
-	v1Manga.POST("/manual-mapping", h.HandleMangaManualMapping)
-	v1Manga.POST("/get-mapping", h.HandleGetMangaMapping)
-	v1Manga.POST("/remove-mapping", h.HandleRemoveMangaMapping)
-
-	v1Manga.GET("/local-page/:path", h.HandleGetLocalMangaPage)
+	// The manga reader (chapters, pages, sources, downloads) is parked: internal/parked/manga mounts
+	// its routes (501). The manga list and entry routes above are AniList data and stay.
 
 	//
 	// File Cache
