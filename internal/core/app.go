@@ -18,7 +18,6 @@ import (
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
 	"seanime/internal/library/anime"
-	"seanime/internal/library/autodownloader"
 	"seanime/internal/library/autoscanner"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
@@ -40,7 +39,6 @@ import (
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
 	"seanime/internal/titleindex"
-	"seanime/internal/torrent_clients/torrent_client"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/tvupdates"
@@ -68,9 +66,8 @@ type (
 		Logger   *zerolog.Logger
 
 		// Torrent and debrid services
-		TorrentClientRepository *torrent_client.Repository
-		TorrentRepository       *torrent.Repository
-		DebridClientRepository  *debrid_client.Repository
+		TorrentRepository      *torrent.Repository
+		DebridClientRepository *debrid_client.Repository
 
 		// File system monitoring
 		Watcher *scanner.Watcher
@@ -82,7 +79,6 @@ type (
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
-		AutoDownloader      *autodownloader.AutoDownloader
 		AutoScanner         *autoscanner.AutoScanner
 		PlaybackManager     *playbackmanager.PlaybackManager
 		episodeAvailability episodeAvailability
@@ -391,7 +387,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FillerManager:                nil, // Initialized in App.initModulesOnce
 		PlaybackManager:              nil, // Initialized in App.initModulesOnce
 		episodeAvailability:          nil, // Initialized in App.initModulesOnce
-		AutoDownloader:               nil, // Initialized in App.initModulesOnce
 		AutoScanner:                  nil, // Initialized in App.initModulesOnce
 		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
 		TorrentstreamRepository:      nil, // Initialized in App.initModulesOnce
@@ -404,7 +399,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
 		NakamaManager:                nil, // Initialized in App.initModulesOnce
 		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
-		TorrentClientRepository:      nil, // Initialized in App.InitOrRefreshModules
 		MediaPlayerRepository:        nil, // Initialized in App.InitOrRefreshModules
 		previousVersion:              previousVersion,
 		FeatureFlags:                 NewFeatureFlags(cfg, logger),
@@ -494,7 +488,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		ContinuityManager:       app.ContinuityManager,
 		AutoScanner:             app.AutoScanner,
-		AutoDownloader:          app.AutoDownloader,
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,

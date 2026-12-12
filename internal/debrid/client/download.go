@@ -85,9 +85,8 @@ func (r *Repository) processQueuedDownloads(provider debrid.Provider) {
 				return
 			}
 
-			if updateErr := r.db.MarkAutoDownloaderItemsDownloaded(dbItem.MediaId, item.Hash); updateErr != nil {
-				r.logger.Err(updateErr).Msg("debrid: Failed to update auto downloader item")
-			}
+			// Garceslab Anime: this used to mark the auto-downloader's queued item as downloaded; the
+			// auto-downloader is parked (internal/parked/autodownloader).
 
 			if deleteErr := r.db.DeleteDebridTorrentItemByDbId(dbItem.ID); deleteErr != nil {
 				r.logger.Err(deleteErr).Msg("debrid: Failed to remove debrid torrent item")

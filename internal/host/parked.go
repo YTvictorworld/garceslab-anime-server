@@ -2,6 +2,8 @@ package host
 
 import (
 	"seanime/internal/api/anilist"
+	"seanime/internal/parked/autodownloader"
+	autodownloadermodels "seanime/internal/parked/autodownloader/models"
 	"seanime/internal/parked/discord"
 	"seanime/internal/parked/extensionplayground"
 	"seanime/internal/parked/libraryexplorer"
@@ -12,6 +14,8 @@ import (
 	"seanime/internal/parked/onlinestream"
 	onlinestreammodels "seanime/internal/parked/onlinestream/models"
 	"seanime/internal/parked/report"
+	"seanime/internal/parked/torrentclients"
+	torrentclientsmodels "seanime/internal/parked/torrentclients/models"
 )
 
 // parkedModules builds the skeletons of the parked features (internal/parked, see
@@ -27,6 +31,8 @@ func parkedModules() []Module {
 		offline.New(),             // offline mode (S-16a)
 		onlinestream.New(),        // online streaming (S-16a)
 		manga.New(),               // the manga reader (S-16a)
+		torrentclients.New(),      // the torrent clients (S-16a)
+		autodownloader.New(),      // the auto-downloader (S-16a)
 	}
 }
 
@@ -54,5 +60,7 @@ func parkedDatabaseModels() []any {
 	var all []any
 	all = append(all, onlinestreammodels.All()...)
 	all = append(all, mangamodels.All()...)
+	all = append(all, torrentclientsmodels.All()...)
+	all = append(all, autodownloadermodels.All()...)
 	return all
 }

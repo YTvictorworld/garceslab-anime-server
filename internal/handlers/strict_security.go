@@ -222,15 +222,6 @@ func usesExternalMediaPlayer(settings *models.Settings) bool {
 	}
 }
 
-func usesExternalTorrentClient(settings *models.Settings) bool {
-	switch settings.GetTorrent().Default {
-	case "qbittorrent", "transmission":
-		return true
-	default:
-		return false
-	}
-}
-
 func normalizedDirectoryList(paths []string) []string {
 	ret := make([]string, 0, len(paths))
 	for _, path := range paths {

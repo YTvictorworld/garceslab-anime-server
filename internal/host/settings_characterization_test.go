@@ -51,12 +51,10 @@ type settingsProbeFacts struct {
 	LibraryDir         string `json:"libraryDir"`
 	AutoPlayNext       bool   `json:"autoPlayNext"`
 	// The modules InitOrRefreshModules builds again (replaced) or keeps.
-	HasMediaPlayerRepository        bool `json:"hasMediaPlayerRepository"`
-	MediaPlayerRepositoryReplaced   bool `json:"mediaPlayerRepositoryReplaced"`
-	HasTorrentClientRepository      bool `json:"hasTorrentClientRepository"`
-	TorrentClientRepositoryReplaced bool `json:"torrentClientRepositoryReplaced"`
-	PlaybackManagerReplaced         bool `json:"playbackManagerReplaced"`
-	AutoScannerReplaced             bool `json:"autoScannerReplaced"`
+	HasMediaPlayerRepository      bool `json:"hasMediaPlayerRepository"`
+	MediaPlayerRepositoryReplaced bool `json:"mediaPlayerRepositoryReplaced"`
+	PlaybackManagerReplaced       bool `json:"playbackManagerReplaced"`
+	AutoScannerReplaced           bool `json:"autoScannerReplaced"`
 }
 
 // cachedAppSettings is the value the app's settings cache holds now. The legacy bridge
@@ -92,22 +90,20 @@ func runSettingsProbe() {
 	app, flags, _ := startApp(nil)
 
 	var saved *models.Settings
-	prevMediaPlayer, prevTorrentClient := app.MediaPlayerRepository, app.TorrentClientRepository
+	prevMediaPlayer := app.MediaPlayerRepository
 	prevPlayback, prevAutoScanner := app.PlaybackManager, app.AutoScanner
 	report := func(phase string) {
 		cached := cachedAppSettings(app)
 		f := settingsProbeFacts{
-			Phase:                           phase,
-			CachedIsAppSettings:             cached != nil && cached == app.Settings,
-			CachedIsSaved:                   saved != nil && cached == saved,
-			AppSettingsIsSaved:              saved != nil && app.Settings == saved,
-			HasMediaPlayerRepository:        app.MediaPlayerRepository != nil,
-			MediaPlayerRepositoryReplaced:   app.MediaPlayerRepository != prevMediaPlayer,
-			HasTorrentClientRepository:      app.TorrentClientRepository != nil,
-			TorrentClientRepositoryReplaced: app.TorrentClientRepository != prevTorrentClient,
-			PlaybackManagerReplaced:         app.PlaybackManager != prevPlayback,
-			AutoScannerReplaced:             app.AutoScanner != prevAutoScanner,
-			LibraryDir:                      app.LibraryDir,
+			Phase:                         phase,
+			CachedIsAppSettings:           cached != nil && cached == app.Settings,
+			CachedIsSaved:                 saved != nil && cached == saved,
+			AppSettingsIsSaved:            saved != nil && app.Settings == saved,
+			HasMediaPlayerRepository:      app.MediaPlayerRepository != nil,
+			MediaPlayerRepositoryReplaced: app.MediaPlayerRepository != prevMediaPlayer,
+			PlaybackManagerReplaced:       app.PlaybackManager != prevPlayback,
+			AutoScannerReplaced:           app.AutoScanner != prevAutoScanner,
+			LibraryDir:                    app.LibraryDir,
 		}
 		if cached != nil {
 			f.ID = cached.ID
@@ -118,7 +114,7 @@ func runSettingsProbe() {
 		}
 		line, _ := json.Marshal(f)
 		fmt.Println(settingsProbePrefix + string(line))
-		prevMediaPlayer, prevTorrentClient = app.MediaPlayerRepository, app.TorrentClientRepository
+		prevMediaPlayer = app.MediaPlayerRepository
 		prevPlayback, prevAutoScanner = app.PlaybackManager, app.AutoScanner
 	}
 
@@ -211,8 +207,8 @@ func TestSettingsAfterStartupAndSave(t *testing.T) {
 		t.Fatalf("got %d probe reports, want 5: %+v", len(facts), facts)
 	}
 	// Empty database: the cache holds the empty settings GetSettings returned (ID 0, no
-	// sections), and core.App.Settings is that same value. Without a MediaPlayer or Torrent
-	// section, InitOrRefreshModules doesn't build the media player or torrent client modules.
+	// sections), and core.App.Settings is that same value. Without a MediaPlayer
+	// section, InitOrRefreshModules doesn't build the media player module.
 	checkProbe(t, facts[0], settingsProbeFacts{
 		Phase: "startup", CachedIsAppSettings: true, ID: 0, LibraryNil: true,
 	})
@@ -222,24 +218,23 @@ func TestSettingsAfterStartupAndSave(t *testing.T) {
 		Phase: "saved", CachedIsSaved: true, ID: 1, AutoPlayNext: true,
 	})
 	// InitOrRefreshModules: core.App.Settings is the saved value (the same pointer as the cache),
-	// the library folder is set, and the media player and torrent client modules are built.
+	// the library folder is set, and the media player module is built.
 	// The playback manager and the auto scanner are kept (they get the new settings).
 	checkProbe(t, facts[2], settingsProbeFacts{
 		Phase: "refreshed", CachedIsAppSettings: true, CachedIsSaved: true, AppSettingsIsSaved: true,
 		ID: 1, LibraryDir: libraryDir, AutoPlayNext: true,
 		HasMediaPlayerRepository: true, MediaPlayerRepositoryReplaced: true,
-		HasTorrentClientRepository: true, TorrentClientRepositoryReplaced: true,
 	})
 	checkProbe(t, facts[3], settingsProbeFacts{
 		Phase: "saved", CachedIsSaved: true, ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
-		HasMediaPlayerRepository: true, HasTorrentClientRepository: true,
+		HasMediaPlayerRepository: true,
 	})
-	// Every refresh builds the media player and torrent client modules again.
+	// Every refresh builds the media player module again. (The torrent client module was checked
+	// here too until the torrent clients were parked: internal/parked/torrentclients.)
 	checkProbe(t, facts[4], settingsProbeFacts{
 		Phase: "refreshed-again", CachedIsAppSettings: true, CachedIsSaved: true, AppSettingsIsSaved: true,
 		ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
 		HasMediaPlayerRepository: true, MediaPlayerRepositoryReplaced: true,
-		HasTorrentClientRepository: true, TorrentClientRepositoryReplaced: true,
 	})
 
 	// Restart on the same folder: the saved settings are read once at startup, cached and
@@ -251,7 +246,7 @@ func TestSettingsAfterStartupAndSave(t *testing.T) {
 	}
 	checkProbe(t, facts[0], settingsProbeFacts{
 		Phase: "startup", CachedIsAppSettings: true, ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
-		HasMediaPlayerRepository: true, HasTorrentClientRepository: true,
+		HasMediaPlayerRepository: true,
 	})
 }
 
