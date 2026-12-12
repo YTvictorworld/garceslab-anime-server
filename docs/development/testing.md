@@ -83,6 +83,12 @@ Races fixed so far, and the pattern to avoid:
 - **Don't replace a shared field that other goroutines read without a lock** (torrent search
   caches, #58): `reloadExtensions` swapped `animeProviderSearchCaches` while searches read it.
   Mutate the synchronised map in place (`Clear()`) instead of assigning a new one.
+- **Don't hand JavaScript a struct a goroutine is still writing** (plugin downloads, #161): goja
+  reads a Go pointer's fields by reflection whenever the script touches them, so passing the
+  download progress to a `watch` callback or returning it from `getProgress` raced with the
+  download goroutine. Update shared state under a lock and give the runtime a copy taken under
+  the same lock (`DownloadProgress.snapshot`). Regression test:
+  `plugin/downloader_test.go` (`-race`).
 
 ## Keeping tests deterministic
 

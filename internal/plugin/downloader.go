@@ -41,11 +41,57 @@ type DownloadProgress struct {
 	StartTime      time.Time `json:"startTime"`
 
 	lastBytes int64 `json:"-"`
+
+	// Garceslab Anime: mu guards the fields above. The download goroutine writes them while the
+	// plugin reads them on its runtime (watch callbacks, getProgress, listDownloads), so plugins
+	// get a copy taken under the lock (snapshot), never the struct the download goroutine writes.
+	mu sync.RWMutex
 }
 
 // IsFinished returns true if the download has completed, errored, or been cancelled
 func (p *DownloadProgress) IsFinished() bool {
-	return p.Status == string(DownloadStatusCompleted) || p.Status == string(DownloadStatusCancelled) || p.Status == string(DownloadStatusError)
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return isFinishedStatus(p.Status)
+}
+
+func isFinishedStatus(status string) bool {
+	return status == string(DownloadStatusCompleted) || status == string(DownloadStatusCancelled) || status == string(DownloadStatusError)
+}
+
+// update changes the progress under its lock.
+func (p *DownloadProgress) update(fn func(p *DownloadProgress)) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	fn(p)
+}
+
+// fail marks the download as failed with err.
+func (p *DownloadProgress) fail(err string) {
+	p.update(func(p *DownloadProgress) {
+		p.Status = string(DownloadStatusError)
+		p.Error = err
+	})
+}
+
+// snapshot returns a copy of the progress taken under its lock, for the plugin to read.
+func (p *DownloadProgress) snapshot() *DownloadProgress {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return &DownloadProgress{
+		ID:             p.ID,
+		URL:            p.URL,
+		Destination:    p.Destination,
+		TotalBytes:     p.TotalBytes,
+		TotalSize:      p.TotalSize,
+		Speed:          p.Speed,
+		Percentage:     p.Percentage,
+		Status:         p.Status,
+		Error:          p.Error,
+		LastUpdateTime: p.LastUpdateTime,
+		StartTime:      p.StartTime,
+		lastBytes:      p.lastBytes,
+	}
 }
 
 type progressSubscriber struct {
@@ -98,22 +144,23 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 					// If download is complete/cancelled/errored, send one last update and stop
 					if progress, ok := progressMap.Load(downloadID); ok {
 						p := progress.(*DownloadProgress)
+						p.update(func(p *DownloadProgress) { p.Speed = 0 })
+						snap := p.snapshot()
 						scheduler.ScheduleAsync(func() error {
-							p.Speed = 0
-							callback(goja.Undefined(), vm.ToValue(p))
+							callback(goja.Undefined(), vm.ToValue(snap))
 							return nil
 						})
 					}
 					return
 				case <-ticker.C:
 					if progress, ok := progressMap.Load(downloadID); ok {
-						p := progress.(*DownloadProgress)
+						snap := progress.(*DownloadProgress).snapshot()
 						scheduler.ScheduleAsync(func() error {
-							callback(goja.Undefined(), vm.ToValue(p))
+							callback(goja.Undefined(), vm.ToValue(snap))
 							return nil
 						})
 						// If download is complete/cancelled/errored, send one last update and stop
-						if p.IsFinished() {
+						if isFinishedStatus(snap.Status) {
 							return
 						}
 					} else {
@@ -180,8 +227,7 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 			// Create request
 			req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 			if err != nil {
-				progress.Status = string(DownloadStatusError)
-				progress.Error = err.Error()
+				progress.fail(err.Error())
 				return
 			}
 
@@ -198,33 +244,29 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 			client := &http.Client{}
 			resp, err := client.Do(req)
 			if err != nil {
-				progress.Status = string(DownloadStatusError)
-				progress.Error = err.Error()
+				progress.fail(err.Error())
 				return
 			}
 			defer resp.Body.Close()
 
 			if resp.StatusCode < 200 || resp.StatusCode > 299 {
-				progress.Status = string(DownloadStatusError)
-				progress.Error = fmt.Sprintf("server returned status code %d", resp.StatusCode)
+				progress.fail(fmt.Sprintf("server returned status code %d", resp.StatusCode))
 				return
 			}
 
 			// Update progress with content length
-			progress.TotalSize = resp.ContentLength
+			progress.update(func(p *DownloadProgress) { p.TotalSize = resp.ContentLength })
 
 			// Create destination directory if it doesn't exist
 			if err := os.MkdirAll(filepath.Dir(destination), 0755); err != nil {
-				progress.Status = string(DownloadStatusError)
-				progress.Error = err.Error()
+				progress.fail(err.Error())
 				return
 			}
 
 			// Create destination file
 			file, err := os.Create(destination)
 			if err != nil {
-				progress.Status = string(DownloadStatusError)
-				progress.Error = err.Error()
+				progress.fail(err.Error())
 				return
 			}
 			defer file.Close()
@@ -238,7 +280,7 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 			for {
 				select {
 				case <-ctx.Done():
-					progress.Status = string(DownloadStatusCancelled)
+					progress.update(func(p *DownloadProgress) { p.Status = string(DownloadStatusCancelled) })
 					logger.Trace().Str("url", url).Str("destination", destination).Msg("plugin: Download cancelled")
 					return
 				default:
@@ -246,40 +288,40 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 					if n > 0 {
 						_, writeErr := file.Write(buffer[:n])
 						if writeErr != nil {
-							progress.Status = string(DownloadStatusError)
-							progress.Error = writeErr.Error()
+							progress.fail(writeErr.Error())
 							return
 						}
 
-						progress.TotalBytes += int64(n)
-						if progress.TotalSize > 0 {
-							progress.Percentage = float64(progress.TotalBytes) / float64(progress.TotalSize) * 100
-						}
+						progress.update(func(progress *DownloadProgress) {
+							progress.TotalBytes += int64(n)
+							if progress.TotalSize > 0 {
+								progress.Percentage = float64(progress.TotalBytes) / float64(progress.TotalSize) * 100
+							}
 
-						// Update speed every 500ms
-						if time.Since(lastUpdateTime) > 500*time.Millisecond {
-							elapsed := time.Since(lastUpdateTime).Seconds()
-							bytesInPeriod := progress.TotalBytes - progress.lastBytes
-							progress.Speed = int64(float64(bytesInPeriod) / elapsed)
-							progress.lastBytes = progress.TotalBytes
-							progress.LastUpdateTime = time.Now()
-							lastUpdateTime = time.Now()
-						}
+							// Update speed every 500ms
+							if time.Since(lastUpdateTime) > 500*time.Millisecond {
+								elapsed := time.Since(lastUpdateTime).Seconds()
+								bytesInPeriod := progress.TotalBytes - progress.lastBytes
+								progress.Speed = int64(float64(bytesInPeriod) / elapsed)
+								progress.lastBytes = progress.TotalBytes
+								progress.LastUpdateTime = time.Now()
+								lastUpdateTime = time.Now()
+							}
+						})
 					}
 
 					if err != nil {
 						if err == io.EOF {
-							progress.Status = string(DownloadStatusCompleted)
+							progress.update(func(p *DownloadProgress) { p.Status = string(DownloadStatusCompleted) })
 							logger.Trace().Str("url", url).Str("destination", destination).Msg("plugin: Download completed")
 							return
 						}
 						if errors.Is(err, context.Canceled) {
-							progress.Status = string(DownloadStatusCancelled)
+							progress.update(func(p *DownloadProgress) { p.Status = string(DownloadStatusCancelled) })
 							logger.Trace().Str("url", url).Str("destination", destination).Msg("plugin: Download cancelled")
 							return
 						}
-						progress.Status = string(DownloadStatusError)
-						progress.Error = err.Error()
+						progress.fail(err.Error())
 						logger.Error().Err(err).Str("url", url).Str("destination", destination).Msg("plugin: Download error")
 						return
 					}
@@ -292,7 +334,7 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 
 	_ = downloadObj.Set("getProgress", func(downloadID string) *DownloadProgress {
 		if progress, ok := progressMap.Load(downloadID); ok {
-			return progress.(*DownloadProgress)
+			return progress.(*DownloadProgress).snapshot()
 		}
 		return nil
 	})
@@ -300,7 +342,7 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 	_ = downloadObj.Set("listDownloads", func() []*DownloadProgress {
 		downloads := make([]*DownloadProgress, 0)
 		progressMap.Range(func(key, value interface{}) bool {
-			downloads = append(downloads, value.(*DownloadProgress))
+			downloads = append(downloads, value.(*DownloadProgress).snapshot())
 			return true
 		})
 		return downloads
