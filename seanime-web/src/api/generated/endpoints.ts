@@ -872,16 +872,6 @@ export const API_ENDPOINTS = {
             methods: ["POST"],
             endpoint: "/api/v1/extensions/plugin-permissions/grant",
         },
-        /**
-         *  @description
-         *  Route runs the code in the extension playground.
-         *  Returns the logs
-         */
-        RunExtensionPlaygroundCode: {
-            key: "EXTENSIONS-run-extension-playground-code",
-            methods: ["POST"],
-            endpoint: "/api/v1/extensions/playground/run",
-        },
         GetExtensionUserConfig: {
             key: "EXTENSIONS-get-extension-user-config",
             methods: ["GET"],
@@ -896,6 +886,16 @@ export const API_ENDPOINTS = {
             key: "EXTENSIONS-get-marketplace-extensions",
             methods: ["GET"],
             endpoint: "/api/v1/extensions/marketplace",
+        },
+        /**
+         *  @description
+         *  Route runs the code in the extension playground.
+         *  Returns the logs
+         */
+        RunExtensionPlaygroundCode: {
+            key: "EXTENSIONS-run-extension-playground-code",
+            methods: ["POST"],
+            endpoint: "/api/v1/extensions/playground/run",
         },
     },
     FILECACHE: {

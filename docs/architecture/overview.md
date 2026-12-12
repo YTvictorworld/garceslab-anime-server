@@ -271,7 +271,7 @@ a few are grouped).
 | 2 | Error reports | `report` | **Parked** (#124): `internal/parked/report`. The log viewer's anonymizer stays, in `internal/util/anonymize`. |
 | 3 | Updater (already switched off) | `updater` | Parked. |
 | 4 | Library explorer | `library_explorer` | **Parked** (#125): `internal/parked/libraryexplorer`. Renaming local files in bulk ("super update", `internal/library_explorer/superupdate.go`) stays and goes with row 10. |
-| 5 | Extension playground | `extension_playground` | Parked. |
+| 5 | Extension playground | `extension_playground` | **Parked** (#152): `internal/parked/extensionplayground`. Its route stays in the web's `EXTENSIONS` group. |
 | 6 | Online streaming | `onlinestream` | Parked. |
 | 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | Parked; its database code that stays moves in the same pull request. |
 | 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | Parked. |

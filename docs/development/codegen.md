@@ -105,7 +105,10 @@ Codegen stops with an error instead of producing wrong names:
 - a package in `internal/modules/<module>` or `internal/parked/<feature>` (or an import of one)
   without a row:
   `no TypeScript type prefix for package … add a row for … to moduleTypePrefixes`;
-- two files with routes and the same name in different folders;
+- two files with routes and the same name in different folders (except a parked feature's
+  `webapi/`, which may reuse the name of a legacy file on purpose: its routes stay in that web
+  group, e.g. the extension playground's `extensions.go` in `API_ENDPOINTS.EXTENSIONS`; the
+  endpoint then moves to the end of the group in `endpoints.ts`, with the same name and type);
 - two Go types that would get the same TypeScript name in `types.ts`.
 
 ## Stable codegen in CI
