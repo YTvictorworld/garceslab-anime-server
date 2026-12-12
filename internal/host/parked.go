@@ -2,12 +2,20 @@ package host
 
 import (
 	"seanime/internal/api/anilist"
+	"seanime/internal/parked/autodownloader"
+	autodownloadermodels "seanime/internal/parked/autodownloader/models"
 	"seanime/internal/parked/discord"
 	"seanime/internal/parked/extensionplayground"
 	"seanime/internal/parked/libraryexplorer"
+	"seanime/internal/parked/manga"
+	mangamodels "seanime/internal/parked/manga/models"
 	"seanime/internal/parked/offline"
 	offlinemodels "seanime/internal/parked/offline/models"
+	"seanime/internal/parked/onlinestream"
+	onlinestreammodels "seanime/internal/parked/onlinestream/models"
 	"seanime/internal/parked/report"
+	"seanime/internal/parked/torrentclients"
+	torrentclientsmodels "seanime/internal/parked/torrentclients/models"
 )
 
 // parkedModules builds the skeletons of the parked features (internal/parked, see
@@ -21,6 +29,10 @@ func parkedModules() []Module {
 		libraryexplorer.New(),     // the library explorer (S-16a)
 		extensionplayground.New(), // the extension playground (S-16a)
 		offline.New(),             // offline mode (S-16a)
+		onlinestream.New(),        // online streaming (S-16a)
+		manga.New(),               // the manga reader (S-16a)
+		torrentclients.New(),      // the torrent clients (S-16a)
+		autodownloader.New(),      // the auto-downloader (S-16a)
 	}
 }
 
@@ -39,4 +51,16 @@ func serverLocalAccountCollection(offlineDir string) (*anilist.AnimeCollection, 
 		return nil, false
 	}
 	return collection, true
+}
+
+// parkedDatabaseModels lists the GORM models of the parked features whose tables live in
+// seanime.db; core passes them to the app database so those tables keep being migrated and keep
+// their data (internal/database/db can't import internal/parked).
+func parkedDatabaseModels() []any {
+	var all []any
+	all = append(all, onlinestreammodels.All()...)
+	all = append(all, mangamodels.All()...)
+	all = append(all, torrentclientsmodels.All()...)
+	all = append(all, autodownloadermodels.All()...)
+	return all
 }

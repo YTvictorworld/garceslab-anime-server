@@ -246,6 +246,8 @@ internal/parked/<feature>/
   | ![Discord settings tab before](../images/parked-settings-discord-before.png) | ![Discord settings tab disabled, "Coming soon"](../images/parked-settings-discord-after.png) |
   | ![Library explorer button before](../images/parked-library-explorer-before.png) | ![Library explorer button disabled, "Library Explorer: coming soon"](../images/parked-library-explorer-after.png) |
 
+- **The tables** of a parked feature stay in `seanime.db`: `internal/host` passes the models of
+  `parked/<x>/models` to the database (`db.Options.ExtraModels`), which migrates them with its own.
 - **`module.go`** builds a value with `Name`, `Routes` (mounts `webapi/`), `Start` and `Stop`
   (a `host.Module`) and a `Parked` method that returns `true`; `internal/host` lists it next to
   the real modules and logs `host: Module parked` for it (instead of `Module started`). The architecture test's
@@ -273,14 +275,14 @@ a few are grouped).
 | 3 | Updater (already switched off) | `updater` | Parked. |
 | 4 | Library explorer | `library_explorer` | **Parked** (#125): `internal/parked/libraryexplorer`. Renaming local files in bulk ("super update", `internal/library_explorer/superupdate.go`) stays and goes with row 10. |
 | 5 | Extension playground | `extension_playground` | **Parked** (#152): `internal/parked/extensionplayground`. Its route stays in the web's `EXTENSIONS` group. |
-| 6 | Online streaming | `onlinestream` | Parked. |
+| 6 | Online streaming | `onlinestream` | **Parked** (#159): `internal/parked/onlinestream`. The two routes the TV's Online tab calls by itself answer an empty result instead of 501. |
 | 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | **Parked** (#155): `internal/parked/offline`, its database `local.db` in `internal/parked/offline/models`. `offline = true` is ignored; the profile importer still reads the "no account" collection. |
-| 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | Parked. |
+| 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | **Parked** (#159): `internal/parked/torrentclients` and `internal/parked/autodownloader`. |
 | 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
 | 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | Parked **after S-14**: choosing the file inside a debrid release uses pieces of the scanner, which move to `releases` first. |
 | 11 | Nakama (watch together) | `nakama` | Parked last, on the server and in the TV app: it is entangled with `playlist` and `torrentstream`. |
 | 12 | Desktop media players | `mediaplayers`, `mpvcore` | Parked last, once `playbackmanager` has moved to `library` (S-17). |
-| — | Manga | `manga` | Parked, on the server and in the TV app, with rows 1–9. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |
+| — | Manga | `manga` | **Reader parked** (#159): `internal/parked/manga` (chapters, pages, sources, server downloads). The manga lists and entries (AniList data used by My Lists, Discover and the entry page) stay in `internal/manga`. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |
 | — | Electron and gomobile builds | `seanime-denshi/`, `mobile/` | Parked: the code is deleted and a `README.md` in a top-level `parked/` folder keeps what they did, the TODO list and the tag; they have no routes or models. |
 
 **Not parked:** `mediastream` (the transcoder, which moves to `playback`), `directstream`,

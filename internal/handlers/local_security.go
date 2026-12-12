@@ -401,23 +401,6 @@ func (h *Handler) guardPrivilegedMediaPlayer(c echo.Context, settings *models.Se
 	return respondWithAbort(c, http.StatusForbidden, errPrivilegedExecutionDenied)
 }
 
-// guardPrivilegedTorrentClient ensures that only trusted or authorized requests can execute privileged torrent client actions.
-func (h *Handler) guardPrivilegedTorrentClient(c echo.Context, settings *models.Settings) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
-		return nil
-	}
-
-	if security.IsStrict() && usesExternalTorrentClient(settings) && !isRequestFromTrustedLocal(c.Request()) {
-		return respondWithAbort(c, http.StatusForbidden, errStrictLocalOnlyDenied)
-	}
-
-	if isTrustedRequest(c.Request(), h.App.Config.Server.Password) || !isPrivilegedTorrentClient(settings) {
-		return nil
-	}
-
-	return respondWithAbort(c, http.StatusForbidden, errPrivilegedExecutionDenied)
-}
-
 // guardPrivilegedMediastream ensures that privileged mediastream actions are restricted to trusted requests or server password authorization.
 func (h *Handler) guardPrivilegedMediastream(c echo.Context, settings *models.MediastreamSettings) error {
 	if h == nil || h.App == nil || h.App.Config == nil {

@@ -1,4 +1,5 @@
 import { Anime_AutoDownloaderRule, Anime_Entry } from "@/api/generated/types"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useGetAutoDownloaderProfiles, useGetAutoDownloaderRulesByAnime } from "@/api/hooks/auto_downloader.hooks"
 import { useAnimeListTorrentProviderExtensions } from "@/api/hooks/extensions.hooks"
 import { __anilist_userAnimeMediaAtom } from "@/app/(main)/_atoms/anilist.atoms"
@@ -19,6 +20,8 @@ type AnimeAutoDownloaderButtonProps = {
     size?: "sm" | "md" | "lg"
 }
 
+const AUTO_DOWNLOADER_PARKED = true
+
 export function AnimeAutoDownloaderButton(props: AnimeAutoDownloaderButtonProps) {
 
     const {
@@ -28,15 +31,24 @@ export function AnimeAutoDownloaderButton(props: AnimeAutoDownloaderButtonProps)
     } = props
 
     const serverStatus = useServerStatus()
-    const { data: rules, isLoading } = useGetAutoDownloaderRulesByAnime(entry.mediaId, !!serverStatus?.settings?.autoDownloader?.enabled)
+    // Garceslab Anime: the auto-downloader is parked on the server (S-16a): the button stays visible
+    // (when it was enabled in the settings) but disabled, and the anime's rules aren't fetched.
+    const { data: rules, isLoading } = useGetAutoDownloaderRulesByAnime(entry.mediaId, false)
 
     const [isModalOpen, setIsModalOpen] = React.useState(false)
 
     if (
-        isLoading
-        || !serverStatus?.settings?.autoDownloader?.enabled
+        !serverStatus?.settings?.autoDownloader?.enabled
         || !entry.listData
     ) return null
+
+    if (AUTO_DOWNLOADER_PARKED) {
+        return (
+            <ComingSoon label="Auto Downloader">
+                <IconButton icon={<TbWorldDownload />} intent="gray-subtle" size={size} disabled {...rest} />
+            </ComingSoon>
+        )
+    }
 
     const isTracked = !!rules?.length
 

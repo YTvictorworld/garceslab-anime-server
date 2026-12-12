@@ -253,11 +253,15 @@ export default function Page() {
                                         value="torrent"
                                         className="group"
                                     ><LuFileSearch className="text-base mr-2 transition-transform duration-200" /> Torrent Provider</TabsTrigger>
-                                    <TabsTrigger
-                                        value="torrent-client"
-                                        className="group"
-                                    ><MdOutlineDownloading className="text-base mr-2 transition-transform duration-200" /> Torrent
+                                    {/* Garceslab Anime: the torrent client is parked (S-16a) */}
+                                    <ComingSoon className="w-full">
+                                        <TabsTrigger
+                                            value="torrent-client"
+                                            className="group w-full"
+                                            disabled
+                                        ><MdOutlineDownloading className="text-base mr-2 transition-transform duration-200" /> Torrent
                                                                                                                            Client</TabsTrigger>
+                                    </ComingSoon>
                                     <TabsTrigger
                                         value="torrentstream"
                                         className="relative group"
@@ -274,15 +278,23 @@ export default function Page() {
                                 {/*</div>*/}
 
                                 <Card className="contents lg:block border-0 bg-transparent lg:border lg:bg-[--paper] overflow-clip p-1">
-                                    <TabsTrigger
-                                        value="onlinestream"
-                                        className="group"
-                                    ><CgMediaPodcast className="text-base mr-2 transition-transform duration-200" /> Online Streaming</TabsTrigger>
+                                    {/* Garceslab Anime: online streaming is parked (S-16a) */}
+                                    <ComingSoon className="w-full">
+                                        <TabsTrigger
+                                            value="onlinestream"
+                                            className="group w-full"
+                                            disabled
+                                        ><CgMediaPodcast className="text-base mr-2 transition-transform duration-200" /> Online Streaming</TabsTrigger>
+                                    </ComingSoon>
 
-                                    <TabsTrigger
-                                        value="manga"
-                                        className="group"
-                                    ><LuBookOpen className="text-base mr-2 transition-transform duration-200" /> Manga</TabsTrigger>
+                                    {/* Garceslab Anime: the manga reader is parked (S-16a) */}
+                                    <ComingSoon className="w-full">
+                                        <TabsTrigger
+                                            value="manga"
+                                            className="group w-full"
+                                            disabled
+                                        ><LuBookOpen className="text-base mr-2 transition-transform duration-200" /> Manga</TabsTrigger>
+                                    </ComingSoon>
                                     <TabsTrigger
                                         value="nakama"
                                         className="group relative"

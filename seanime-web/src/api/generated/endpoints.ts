@@ -1170,36 +1170,6 @@ export const API_ENDPOINTS = {
         },
     },
     MANGA: {
-        GetMangaPreferences: {
-            key: "MANGA-get-manga-preferences",
-            methods: ["GET"],
-            endpoint: "/api/v1/manga/preferences",
-        },
-        ImportMangaPreferences: {
-            key: "MANGA-import-manga-preferences",
-            methods: ["POST"],
-            endpoint: "/api/v1/manga/preferences/import",
-        },
-        PatchMangaPreference: {
-            key: "MANGA-patch-manga-preference",
-            methods: ["PATCH"],
-            endpoint: "/api/v1/manga/preferences/{mediaId}",
-        },
-        StartMangaSourceRefresh: {
-            key: "MANGA-start-manga-source-refresh",
-            methods: ["POST"],
-            endpoint: "/api/v1/manga/source-refresh",
-        },
-        GetMangaSourceRefresh: {
-            key: "MANGA-get-manga-source-refresh",
-            methods: ["GET"],
-            endpoint: "/api/v1/manga/source-refresh",
-        },
-        StopMangaSourceRefresh: {
-            key: "MANGA-stop-manga-source-refresh",
-            methods: ["DELETE"],
-            endpoint: "/api/v1/manga/source-refresh",
-        },
         GetAnilistMangaCollection: {
             key: "MANGA-get-anilist-manga-collection",
             methods: ["GET"],
@@ -1250,6 +1220,56 @@ export const API_ENDPOINTS = {
             methods: ["GET"],
             endpoint: "/api/v1/manga/entry/{id}/details",
         },
+        /**
+         *  @description
+         *  Route returns a list of manga based on the search parameters.
+         *  This is used by "Advanced Search" and search function.
+         */
+        AnilistListManga: {
+            key: "MANGA-anilist-list-manga",
+            methods: ["POST"],
+            endpoint: "/api/v1/manga/anilist/list",
+        },
+        /**
+         *  @description
+         *  Route updates the progress of a manga entry.
+         *  Note: MyAnimeList is not supported
+         */
+        UpdateMangaProgress: {
+            key: "MANGA-update-manga-progress",
+            methods: ["POST"],
+            endpoint: "/api/v1/manga/update-progress",
+        },
+        GetMangaPreferences: {
+            key: "MANGA-get-manga-preferences",
+            methods: ["GET"],
+            endpoint: "/api/v1/manga/preferences",
+        },
+        ImportMangaPreferences: {
+            key: "MANGA-import-manga-preferences",
+            methods: ["POST"],
+            endpoint: "/api/v1/manga/preferences/import",
+        },
+        PatchMangaPreference: {
+            key: "MANGA-patch-manga-preference",
+            methods: ["PATCH"],
+            endpoint: "/api/v1/manga/preferences/{mediaId}",
+        },
+        StartMangaSourceRefresh: {
+            key: "MANGA-start-manga-source-refresh",
+            methods: ["POST"],
+            endpoint: "/api/v1/manga/source-refresh",
+        },
+        GetMangaSourceRefresh: {
+            key: "MANGA-get-manga-source-refresh",
+            methods: ["GET"],
+            endpoint: "/api/v1/manga/source-refresh",
+        },
+        StopMangaSourceRefresh: {
+            key: "MANGA-stop-manga-source-refresh",
+            methods: ["DELETE"],
+            endpoint: "/api/v1/manga/source-refresh",
+        },
         GetMangaLatestChapterNumbersMap: {
             key: "MANGA-get-manga-latest-chapter-numbers-map",
             methods: ["GET"],
@@ -1295,26 +1315,6 @@ export const API_ENDPOINTS = {
             key: "MANGA-get-manga-entry-downloaded-chapters",
             methods: ["GET"],
             endpoint: "/api/v1/manga/downloaded-chapters/{id}",
-        },
-        /**
-         *  @description
-         *  Route returns a list of manga based on the search parameters.
-         *  This is used by "Advanced Search" and search function.
-         */
-        AnilistListManga: {
-            key: "MANGA-anilist-list-manga",
-            methods: ["POST"],
-            endpoint: "/api/v1/manga/anilist/list",
-        },
-        /**
-         *  @description
-         *  Route updates the progress of a manga entry.
-         *  Note: MyAnimeList is not supported
-         */
-        UpdateMangaProgress: {
-            key: "MANGA-update-manga-progress",
-            methods: ["POST"],
-            endpoint: "/api/v1/manga/update-progress",
         },
         /**
          *  @description
