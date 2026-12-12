@@ -6,6 +6,8 @@ import { __manga_selectedChapterAtom } from "@/app/(main)/manga/_lib/handle-chap
 import { useAtomValue } from "jotai/react"
 import React from "react"
 
+const DISCORD_PRESENCE_PARKED = true
+
 export function useDiscordMangaPresence(entry: { media?: AL_BaseManga } | undefined) {
     const serverStatus = useServerStatus()
     const currentChapter = useAtomValue(__manga_selectedChapterAtom)
@@ -14,6 +16,9 @@ export function useDiscordMangaPresence(entry: { media?: AL_BaseManga } | undefi
     const { mutate: cancelActivity } = useCancelDiscordActivity()
 
     React.useEffect(() => {
+        // Garceslab Anime: Discord rich presence is parked on the server (S-16a); its routes
+        // answer 501, so don't call them even if Discord was enabled in saved settings.
+        if (DISCORD_PRESENCE_PARKED) return
         if (serverStatus?.isOffline) return
         if (
             serverStatus?.settings?.discord?.enableRichPresence &&

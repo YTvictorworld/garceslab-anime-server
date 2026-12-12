@@ -32,6 +32,7 @@ import { RiFolderDownloadFill } from "react-icons/ri"
 import { VscDebugAlt } from "react-icons/vsc"
 import { toast } from "sonner"
 import { __issueReport_overlayOpenAtom } from "../../_features/issue-report/issue-report"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { SettingsCard } from "../_components/settings-card"
 
 type LogsSettingsProps = {}
@@ -102,16 +103,18 @@ export function LogsSettings(props: LogsSettingsProps) {
                     >
                         Open logs directory
                     </Button>}
-                    <Button
+                    {/* Garceslab Anime: the issue recorder is parked (S-16a) */}
+                    <ComingSoon><Button
                         size="sm"
                         intent="warning-subtle"
+                        disabled
                         onClick={handleOpenIssueRecorder}
                         leftIcon={<VscDebugAlt className="transition-transform duration-200 group-hover:scale-110" />}
                         className="transition-all duration-200 hover:scale-105 hover:shadow-md group"
                         data-open-issue-recorder-button
                     >
                         Record an issue
-                    </Button>
+                    </Button></ComingSoon>
                 </div>
 
                 <Select
