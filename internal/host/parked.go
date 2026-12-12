@@ -5,6 +5,8 @@ import (
 	"seanime/internal/parked/discord"
 	"seanime/internal/parked/extensionplayground"
 	"seanime/internal/parked/libraryexplorer"
+	"seanime/internal/parked/manga"
+	mangamodels "seanime/internal/parked/manga/models"
 	"seanime/internal/parked/offline"
 	offlinemodels "seanime/internal/parked/offline/models"
 	"seanime/internal/parked/onlinestream"
@@ -24,6 +26,7 @@ func parkedModules() []Module {
 		extensionplayground.New(), // the extension playground (S-16a)
 		offline.New(),             // offline mode (S-16a)
 		onlinestream.New(),        // online streaming (S-16a)
+		manga.New(),               // the manga reader (S-16a)
 	}
 }
 
@@ -50,5 +53,6 @@ func serverLocalAccountCollection(offlineDir string) (*anilist.AnimeCollection, 
 func parkedDatabaseModels() []any {
 	var all []any
 	all = append(all, onlinestreammodels.All()...)
+	all = append(all, mangamodels.All()...)
 	return all
 }
