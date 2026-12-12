@@ -6,7 +6,6 @@ import (
 	"seanime/internal/constants"
 	"seanime/internal/core"
 	"seanime/internal/extension"
-	"seanime/internal/extension_playground"
 	"seanime/internal/security"
 	"seanime/internal/util"
 	"strings"
@@ -462,36 +461,6 @@ func (h *Handler) HandleGrantPluginPermissions(c echo.Context) error {
 
 	h.App.ExtensionRepository.GrantPluginPermissions(b.ID)
 	return h.RespondWithData(c, true)
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// HandleRunExtensionPlaygroundCode
-//
-//	@summary runs the code in the extension playground.
-//	@desc Returns the logs
-//	@route /api/v1/extensions/playground/run [POST]
-//	@returns extension_playground.RunPlaygroundCodeResponse
-func (h *Handler) HandleRunExtensionPlaygroundCode(c echo.Context) error {
-	type body struct {
-		Params *extension_playground.RunPlaygroundCodeParams `json:"params"`
-	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
-		return err
-	}
-
-	res, err := h.App.ExtensionPlaygroundRepository.RunPlaygroundCode(b.Params)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, res)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
