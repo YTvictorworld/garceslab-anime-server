@@ -1,5 +1,6 @@
 import { Extension_Language, Extension_Type } from "@/api/generated/types"
 import { useRunExtensionPlaygroundCode } from "@/api/hooks/extensions.hooks"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { LuffyError } from "@/components/shared/luffy-error"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/shared/resizable"
 import { Alert } from "@/components/ui/alert"
@@ -333,9 +334,10 @@ export function ExtensionPlayground(props: ExtensionPlaygroundProps) {
                     </div>
                     <div className="flex items-center gap-2 lg:flex-none w-fit">
 
-                        <Button intent="primary" loading={isRunning} onClick={() => handleRunCode()} leftIcon={<BiTerminal className="size-6" />}>
+                        {/* Garceslab Anime: the extension playground is parked (S-16a) */}
+                        <ComingSoon><Button intent="primary" disabled loading={isRunning} onClick={() => handleRunCode()} leftIcon={<BiTerminal className="size-6" />}>
                             {isRunning ? "Running..." : "Run"}
-                        </Button>
+                        </Button></ComingSoon>
 
                     </div>
                 </div>
