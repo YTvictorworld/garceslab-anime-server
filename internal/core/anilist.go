@@ -145,10 +145,6 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 	a.AnilistPlatformRef.Get().SetUsername(nextUser.Viewer.Name)
 	a.InitOrRefreshModules()
 
-	if a.DiscordPresence != nil {
-		a.DiscordPresence.SetUsername(nextUser.Viewer.Name)
-	}
-
 	if _, err := a.RefreshAnimeCollection(); err != nil {
 		return err
 	}

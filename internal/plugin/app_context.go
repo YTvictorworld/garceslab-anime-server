@@ -8,7 +8,6 @@ import (
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	"seanime/internal/extension_repo/prompt"
@@ -46,7 +45,6 @@ type AppContextModules struct {
 	MangaRepository                 *manga.Repository
 	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
 	WSEventManager                  events.WSEventManagerInterface
-	DiscordPresence                 *discordrpc_presence.Presence
 	TorrentRepository               *torrent.Repository
 	TorrentClientRepository         *torrent_client.Repository
 	DebridClientRepository          *debrid_client.Repository
@@ -221,7 +219,6 @@ type AppContextImpl struct {
 	mediaplayerRepo                 mo.Option[*mediaplayer.Repository]
 	mangaRepository                 mo.Option[*manga.Repository]
 	anilistPlatformRef              mo.Option[*util.Ref[platform.Platform]]
-	discordPresence                 mo.Option[*discordrpc_presence.Presence]
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
 	fillerManager                   mo.Option[*fillermanager.FillerManager]
 	torrentRepository               mo.Option[*torrent.Repository]
@@ -258,7 +255,6 @@ func NewAppContext() AppContext {
 		mangaRepository:                 mo.None[*manga.Repository](),
 		metadataProviderRef:             mo.None[*util.Ref[metadata_provider.Provider]](),
 		wsEventManager:                  mo.None[events.WSEventManagerInterface](),
-		discordPresence:                 mo.None[*discordrpc_presence.Presence](),
 		fillerManager:                   mo.None[*fillermanager.FillerManager](),
 		torrentRepository:               mo.None[*torrent.Repository](),
 		torrentClientRepository:         mo.None[*torrent_client.Repository](),
@@ -370,10 +366,6 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.MangaRepository != nil {
 		a.mangaRepository = mo.Some(modules.MangaRepository)
-	}
-
-	if modules.DiscordPresence != nil {
-		a.discordPresence = mo.Some(modules.DiscordPresence)
 	}
 
 	if modules.WSEventManager != nil {

@@ -5,7 +5,6 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/continuity"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/events"
 	"seanime/internal/library/anime"
 	"seanime/internal/mediacore"
@@ -33,7 +32,6 @@ type (
 		wsEventManager             events.WSEventManagerInterface
 		continuityManager          *continuity.Manager
 		metadataProviderRef        *util.Ref[metadata_provider.Provider]
-		discordPresence            *discordrpc_presence.Presence
 		platformRef                *util.Ref[platform.Platform]
 		refreshAnimeCollectionFunc func()                                      // This function is called to refresh the AniList collection
 		hmacTokenFunc              func(endpoint string, symbol string) string // Generates HMAC token query param for stream URLs
@@ -87,7 +85,6 @@ type (
 		WSEventManager             events.WSEventManagerInterface
 		MetadataProviderRef        *util.Ref[metadata_provider.Provider]
 		ContinuityManager          *continuity.Manager
-		DiscordPresence            *discordrpc_presence.Presence
 		PlatformRef                *util.Ref[platform.Platform]
 		RefreshAnimeCollectionFunc func()
 		IsOfflineRef               *util.Ref[bool]
@@ -104,7 +101,6 @@ func NewManager(options NewManagerOptions) *Manager {
 		wsEventManager:             options.WSEventManager,
 		metadataProviderRef:        options.MetadataProviderRef,
 		continuityManager:          options.ContinuityManager,
-		discordPresence:            options.DiscordPresence,
 		platformRef:                options.PlatformRef,
 		refreshAnimeCollectionFunc: options.RefreshAnimeCollectionFunc,
 		hmacTokenFunc:              options.HMACTokenFunc,

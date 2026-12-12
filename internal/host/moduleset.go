@@ -23,11 +23,12 @@ type moduleSet struct {
 	started []Module
 }
 
-// newModuleSet builds the event bus and the active modules from core.App. A broken module list
-// (two modules with the same name, an empty name) is a programming error and stops the server.
+// newModuleSet builds the event bus, the active modules (from core.App) and the parked features'
+// skeletons. A broken module list (two modules with the same name, an empty name) is a
+// programming error and stops the server.
 func newModuleSet(app *core.App) *moduleSet {
 	bus := eventbus.New(*app.Logger)
-	set, err := buildModuleSet(*app.Logger, bus, activeModules(legacyDeps(app, bus)))
+	set, err := buildModuleSet(*app.Logger, bus, append(activeModules(legacyDeps(app, bus)), parkedModules()...))
 	if err != nil {
 		app.Logger.Fatal().Err(err).Msg("host: Invalid module list")
 	}

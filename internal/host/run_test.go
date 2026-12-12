@@ -129,6 +129,12 @@ func TestServerStartsAnswersAndStopsCleanly(t *testing.T) {
 		t.Fatalf("episode tags with a bad id = %d %q, want 500 %q", tags.code, tags.body, want)
 	}
 
+	// A parked feature's routes are still there and answer 501 feature_parked (S-16a).
+	parked := post(t, fmt.Sprintf("http://127.0.0.1:%d/api/v1/discord/presence/cancel", port))
+	if want := `{"error":"Discord rich presence: this feature is parked in Garceslab Anime","code":"feature_parked"}` + "\n"; parked.code != http.StatusNotImplemented || parked.body != want {
+		t.Fatalf("parked Discord route = %d %q, want 501 %q", parked.code, parked.body, want)
+	}
+
 	// The server answers while it is still finishing startup (RunEchoServer logs "started"
 	// 100 ms after it listens); wait for that line, as someone reading the log would.
 	started := fmt.Sprintf("Seanime started at http://127.0.0.1:%d", port)
@@ -195,6 +201,18 @@ func get(t *testing.T, url string) answer {
 	res, err := (&http.Client{Timeout: 10 * time.Second}).Get(url)
 	if err != nil {
 		t.Fatalf("GET %s: %v", url, err)
+	}
+	defer res.Body.Close()
+	body := new(bytes.Buffer)
+	_, _ = body.ReadFrom(res.Body)
+	return answer{code: res.StatusCode, body: body.String()}
+}
+
+func post(t *testing.T, url string) answer {
+	t.Helper()
+	res, err := (&http.Client{Timeout: 10 * time.Second}).Post(url, "application/json", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatalf("POST %s: %v", url, err)
 	}
 	defer res.Body.Close()
 	body := new(bytes.Buffer)

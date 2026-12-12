@@ -18,10 +18,10 @@ import (
 
 var (
 	additionalStructNamesForHooks = []string{
-		"discordrpc_presence.MangaActivity",
-		"discordrpc_presence.AnimeActivity",
-		"discordrpc_presence.LegacyAnimeActivity",
-		"discordrpc_presence.CustomActivity",
+		"parked/discord/contracts.MangaActivity",
+		"parked/discord/contracts.AnimeActivity",
+		"parked/discord/contracts.LegacyAnimeActivity",
+		"parked/discord/contracts.CustomActivity",
 		"anilist.ListAnime",
 		"anilist.ListManga",
 		"anilist.MediaSort",

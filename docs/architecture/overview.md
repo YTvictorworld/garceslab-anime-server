@@ -256,7 +256,7 @@ a few are grouped).
 
 | # | Feature | Folders today | Decision |
 |---|---|---|---|
-| 1 | Discord Rich Presence | `discordrpc` | Parked. Modules that used it get an empty `Presence` port. |
+| 1 | Discord Rich Presence | `discordrpc` | **Parked** (#123): `internal/parked/discord`. Modules that need it will get an empty `Presence` port. |
 | 2 | Error reports | `report` | Parked. |
 | 3 | Updater (already switched off) | `updater` | Parked. |
 | 4 | Library explorer | `library_explorer` | Parked. |

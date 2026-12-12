@@ -11,7 +11,6 @@ import (
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/events"
 	"seanime/internal/library/anime"
 	"seanime/internal/library/autodownloader"
@@ -77,19 +76,6 @@ func (a *App) initModulesOnce() {
 	})
 
 	// +---------------------+
-	// |     Discord RPC     |
-	// +---------------------+
-
-	a.DiscordPresence = discordrpc_presence.New(nil, a.Logger)
-	a.AddCleanupFunction(func() {
-		a.DiscordPresence.Close()
-	})
-
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		DiscordPresence: a.DiscordPresence,
-	})
-
-	// +---------------------+
 	// |       Filler        |
 	// +---------------------+
 
@@ -123,7 +109,6 @@ func (a *App) initModulesOnce() {
 		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
 		MetadataProviderRef: a.MetadataProviderRef,
 		Database:            a.Database,
-		DiscordPresence:     a.DiscordPresence,
 		IsOfflineRef:        a.IsOfflineRef(),
 		ContinuityManager:   a.ContinuityManager,
 		RefreshAnimeCollectionFunc: func() {
@@ -204,7 +189,6 @@ func (a *App) initModulesOnce() {
 		Logger:              a.Logger,
 		ContinuityManager:   a.ContinuityManager,
 		MetadataProviderRef: a.MetadataProviderRef,
-		DiscordPresence:     a.DiscordPresence,
 		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
 		RefreshAnimeCollectionFunc: func() {
 			_, _ = a.RefreshAnimeCollection()
@@ -221,7 +205,6 @@ func (a *App) initModulesOnce() {
 		Logger:              a.Logger,
 		ContinuityManager:   a.ContinuityManager,
 		MetadataProviderRef: a.MetadataProviderRef,
-		DiscordPresence:     a.DiscordPresence,
 		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
 		RefreshAnimeCollectionFunc: func() {
 			_, _ = a.RefreshAnimeCollection()
@@ -250,7 +233,6 @@ func (a *App) initModulesOnce() {
 		Logger:              a.Logger,
 		MetadataProviderRef: a.MetadataProviderRef,
 		ContinuityManager:   a.ContinuityManager,
-		DiscordPresence:     a.DiscordPresence,
 		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
 		RefreshAnimeCollectionFunc: func() {
 			_, _ = a.RefreshAnimeCollection()
@@ -292,7 +274,6 @@ func (a *App) initModulesOnce() {
 		WSEventManager:      a.playbackWS(), // profiles-hook
 		ContinuityManager:   a.ContinuityManager,
 		MetadataProviderRef: a.MetadataProviderRef,
-		DiscordPresence:     a.DiscordPresence,
 		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
 		RefreshAnimeCollectionFunc: func() {
 			_, _ = a.RefreshAnimeCollection()
@@ -471,11 +452,6 @@ func (a *App) InitOrRefreshModules() {
 	// Stop watching if already watching
 	if a.Watcher != nil {
 		a.Watcher.StopWatching()
-	}
-
-	// If Discord presence is already initialized, close it
-	if a.DiscordPresence != nil {
-		a.DiscordPresence.Close()
 	}
 
 	// Get settings from database
@@ -707,14 +683,6 @@ func (a *App) InitOrRefreshModules() {
 	}
 
 	// +---------------------+
-	// |       Discord       |
-	// +---------------------+
-
-	if settings.Discord != nil && a.DiscordPresence != nil {
-		go a.DiscordPresence.SetSettings(settings.Discord)
-	}
-
-	// +---------------------+
 	// |     Continuity      |
 	// +---------------------+
 
@@ -940,10 +908,6 @@ func (a *App) InitOrRefreshAnilistData() {
 			a.Logger.Error().Err(err).Msg("app: Failed to fetch Anilist manga collection")
 		}
 	}()
-
-	go func(username string) {
-		a.DiscordPresence.SetUsername(username)
-	}(currUser.Viewer.Name)
 
 	a.Logger.Info().Msg("app: Fetched Anilist data")
 }

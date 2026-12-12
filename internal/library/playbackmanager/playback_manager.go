@@ -8,7 +8,6 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/library/anime"
@@ -52,7 +51,6 @@ type (
 
 		settings *Settings
 
-		discordPresence            *discordrpc_presence.Presence     // DiscordPresence is used to update the user's Discord presence
 		mediaPlayerRepoSubscriber  *mediaplayer.RepositorySubscriber // Used to listen for media player events
 		wsEventManager             events.WSEventManagerInterface
 		platformRef                *util.Ref[platform.Platform]
@@ -186,7 +184,6 @@ type (
 		MetadataProviderRef        *util.Ref[metadata_provider.Provider]
 		Database                   *db.Database
 		RefreshAnimeCollectionFunc func() // This function is called to refresh the AniList collection
-		DiscordPresence            *discordrpc_presence.Presence
 		IsOfflineRef               *util.Ref[bool]
 		ContinuityManager          *continuity.Manager
 	}
@@ -212,7 +209,6 @@ func New(opts *NewPlaybackManagerOptions) *PlaybackManager {
 		Logger:                       opts.Logger,
 		Database:                     opts.Database,
 		settings:                     &Settings{},
-		discordPresence:              opts.DiscordPresence,
 		wsEventManager:               opts.WSEventManager,
 		platformRef:                  opts.PlatformRef,
 		metadataProviderRef:          opts.MetadataProviderRef,

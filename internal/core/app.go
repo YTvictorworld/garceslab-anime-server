@@ -12,7 +12,6 @@ import (
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
-	discordrpc_presence "seanime/internal/discordrpc/presence"
 	"seanime/internal/doh"
 	"seanime/internal/events"
 	"seanime/internal/extension"
@@ -137,7 +136,6 @@ type (
 		ReportRepository *report.Repository
 
 		// Integrations
-		DiscordPresence *discordrpc_presence.Presence
 
 		// Continuity and sync
 		ContinuityManager *continuity.Manager
@@ -475,7 +473,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		LibraryExplorer:               nil, // Initialized in App.initModulesOnce
 		TorrentClientRepository:       nil, // Initialized in App.InitOrRefreshModules
 		MediaPlayerRepository:         nil, // Initialized in App.InitOrRefreshModules
-		DiscordPresence:               nil, // Initialized in App.InitOrRefreshModules
 		previousVersion:               previousVersion,
 		FeatureFlags:                  NewFeatureFlags(cfg, logger),
 		IsDesktopSidecar:              configOpts.Flags.IsDesktopSidecar,

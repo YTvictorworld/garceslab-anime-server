@@ -28917,17 +28917,6 @@
         "comments": []
       },
       {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "ContinuityManager",
         "jsonName": "ContinuityManager",
         "goType": "continuity.Manager",
@@ -37726,17 +37715,6 @@
         "comments": []
       },
       {
-        "name": "discordPresence",
-        "jsonName": "discordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "platformRef",
         "jsonName": "platformRef",
         "goType": "",
@@ -38089,17 +38067,6 @@
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
         "usedStructName": "continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
         "required": false,
         "public": true,
         "comments": []
@@ -38929,1432 +38896,6 @@
         "goType": "string",
         "typescriptType": "string",
         "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Activity",
-    "formattedName": "DiscordRPC_Activity",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Details",
-        "jsonName": "details",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DetailsURL",
-        "jsonName": "details_url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to details"
-        ]
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StateURL",
-        "jsonName": "state_url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to state"
-        ]
-      },
-      {
-        "name": "Timestamps",
-        "jsonName": "timestamps",
-        "goType": "Timestamps",
-        "typescriptType": "DiscordRPC_Timestamps",
-        "usedTypescriptType": "DiscordRPC_Timestamps",
-        "usedStructName": "discordrpc_client.Timestamps",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Assets",
-        "jsonName": "assets",
-        "goType": "Assets",
-        "typescriptType": "DiscordRPC_Assets",
-        "usedTypescriptType": "DiscordRPC_Assets",
-        "usedStructName": "discordrpc_client.Assets",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Party",
-        "jsonName": "party",
-        "goType": "Party",
-        "typescriptType": "DiscordRPC_Party",
-        "usedTypescriptType": "DiscordRPC_Party",
-        "usedStructName": "discordrpc_client.Party",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Secrets",
-        "jsonName": "secrets",
-        "goType": "Secrets",
-        "typescriptType": "DiscordRPC_Secrets",
-        "usedTypescriptType": "DiscordRPC_Secrets",
-        "usedStructName": "discordrpc_client.Secrets",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Buttons",
-        "jsonName": "buttons",
-        "goType": "[]Button",
-        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
-        "usedTypescriptType": "DiscordRPC_Button",
-        "usedStructName": "discordrpc_client.Button",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Instance",
-        "jsonName": "instance",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StatusDisplayType",
-        "jsonName": "status_display_type",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": [
-          " 1 = name, 2 = details, 3 = state"
-        ]
-      }
-    ],
-    "comments": [
-      " Activity holds the data for discord rich presence",
-      "",
-      " See https://discord.com/developers/docs/game-sdk/activities#data-models-activity-struct"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Timestamps",
-    "formattedName": "DiscordRPC_Timestamps",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Start",
-        "jsonName": "start",
-        "goType": "Epoch",
-        "typescriptType": "DiscordRPC_Epoch",
-        "usedTypescriptType": "DiscordRPC_Epoch",
-        "usedStructName": "discordrpc_client.Epoch",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "End",
-        "jsonName": "end",
-        "goType": "Epoch",
-        "typescriptType": "DiscordRPC_Epoch",
-        "usedTypescriptType": "DiscordRPC_Epoch",
-        "usedStructName": "discordrpc_client.Epoch",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Timestamps holds unix timestamps for start and/or end of the game",
-      "",
-      " See https://discord.com/developers/docs/game-sdk/activities#data-models-activitytimestamps-struct"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Epoch",
-    "formattedName": "DiscordRPC_Epoch",
-    "package": "discordrpc_client",
-    "fields": [],
-    "comments": [
-      " Epoch wrapper around time.Time to ensure times are sent as a unix epoch int"
-    ],
-    "embeddedStructNames": [
-      "time.Time"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Assets",
-    "formattedName": "DiscordRPC_Assets",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "LargeImage",
-        "jsonName": "large_image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeText",
-        "jsonName": "large_text",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeURL",
-        "jsonName": "large_url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to large image, if any"
-        ]
-      },
-      {
-        "name": "SmallImage",
-        "jsonName": "small_image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallText",
-        "jsonName": "small_text",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallURL",
-        "jsonName": "small_url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to small image, if any"
-        ]
-      }
-    ],
-    "comments": [
-      " Assets passes image references for inclusion in rich presence",
-      "",
-      " See https://discord.com/developers/docs/game-sdk/activities#data-models-activityassets-struct"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Party",
-    "formattedName": "DiscordRPC_Party",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " seems to be element [0] is count and [1] is max"
-        ]
-      }
-    ],
-    "comments": [
-      " Party holds information for the current party of the player"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Secrets",
-    "formattedName": "DiscordRPC_Secrets",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Join",
-        "jsonName": "join",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Spectate",
-        "jsonName": "spectate",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Match",
-        "jsonName": "match",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Secrets holds secrets for Rich Presence joining and spectating"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/activity.go",
-    "filename": "activity.go",
-    "name": "Button",
-    "formattedName": "DiscordRPC_Button",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Url",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/client/client.go",
-    "filename": "client.go",
-    "name": "Client",
-    "formattedName": "DiscordRPC_Client",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "ClientID",
-        "jsonName": "ClientID",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Socket",
-        "jsonName": "Socket",
-        "goType": "discordrpc_ipc.Socket",
-        "typescriptType": "Socket",
-        "usedTypescriptType": "Socket",
-        "usedStructName": "discordrpc_ipc.Socket",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Client wrapper for the Discord RPC client"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/command.go",
-    "filename": "command.go",
-    "name": "Payload",
-    "formattedName": "DiscordRPC_Payload",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Cmd",
-        "jsonName": "cmd",
-        "goType": "command",
-        "typescriptType": "DiscordRPC_command",
-        "usedTypescriptType": "DiscordRPC_command",
-        "usedStructName": "discordrpc_client.command",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Args",
-        "jsonName": "args",
-        "goType": "Args",
-        "typescriptType": "DiscordRPC_Args",
-        "usedTypescriptType": "DiscordRPC_Args",
-        "usedStructName": "discordrpc_client.Args",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Event",
-        "jsonName": "evt",
-        "goType": "event",
-        "typescriptType": "DiscordRPC_event",
-        "usedTypescriptType": "DiscordRPC_event",
-        "usedStructName": "discordrpc_client.event",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Data",
-        "jsonName": "data",
-        "goType": "Data",
-        "typescriptType": "DiscordRPC_Data",
-        "usedTypescriptType": "DiscordRPC_Data",
-        "usedStructName": "discordrpc_client.Data",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Nonce",
-        "jsonName": "nonce",
-        "goType": "uuid.UUID",
-        "typescriptType": "UUID",
-        "usedTypescriptType": "UUID",
-        "usedStructName": "uuid.UUID",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/client/events.go",
-    "filename": "events.go",
-    "name": "ActivityEventData",
-    "formattedName": "DiscordRPC_ActivityEventData",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Secret",
-        "jsonName": "secret",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "User",
-        "jsonName": "user",
-        "goType": "User",
-        "typescriptType": "DiscordRPC_User",
-        "usedTypescriptType": "DiscordRPC_User",
-        "usedStructName": "discordrpc_client.User",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/client/types.go",
-    "filename": "types.go",
-    "name": "Data",
-    "formattedName": "DiscordRPC_Data",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Code",
-        "jsonName": "code",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Data section of the RPC response"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/types.go",
-    "filename": "types.go",
-    "name": "Args",
-    "formattedName": "DiscordRPC_Args",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Pid",
-        "jsonName": "pid",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Activity",
-        "jsonName": "activity",
-        "goType": "Activity",
-        "typescriptType": "DiscordRPC_Activity",
-        "usedTypescriptType": "DiscordRPC_Activity",
-        "usedStructName": "discordrpc_client.Activity",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Args seems to contain the most data, Pid here is mandatory"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/client/types.go",
-    "filename": "types.go",
-    "name": "User",
-    "formattedName": "DiscordRPC_User",
-    "package": "discordrpc_client",
-    "fields": [
-      {
-        "name": "Id",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Discriminator",
-        "jsonName": "discriminator",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Avatar",
-        "jsonName": "avatar",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/ipc/ipc.go",
-    "filename": "ipc.go",
-    "name": "Socket",
-    "formattedName": "Socket",
-    "package": "discordrpc_ipc",
-    "fields": [],
-    "comments": [
-      " Socket extends net.Conn methods"
-    ],
-    "embeddedStructNames": [
-      "net.Conn"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DiscordPresenceAnimeActivityRequestedEvent",
-    "formattedName": "DiscordRPC_DiscordPresenceAnimeActivityRequestedEvent",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "AnimeActivity",
-        "jsonName": "animeActivity",
-        "goType": "AnimeActivity",
-        "typescriptType": "DiscordRPC_AnimeActivity",
-        "usedTypescriptType": "DiscordRPC_AnimeActivity",
-        "usedStructName": "discordrpc_presence.AnimeActivity",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Details",
-        "jsonName": "details",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DetailsURL",
-        "jsonName": "detailsUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartTimestamp",
-        "jsonName": "startTimestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EndTimestamp",
-        "jsonName": "endTimestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeImage",
-        "jsonName": "largeImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeText",
-        "jsonName": "largeText",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeURL",
-        "jsonName": "largeUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to large image, if any"
-        ]
-      },
-      {
-        "name": "SmallImage",
-        "jsonName": "smallImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallText",
-        "jsonName": "smallText",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallURL",
-        "jsonName": "smallUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to small image, if any"
-        ]
-      },
-      {
-        "name": "Buttons",
-        "jsonName": "buttons",
-        "goType": "[]discordrpc_client.Button",
-        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
-        "usedTypescriptType": "DiscordRPC_Button",
-        "usedStructName": "discordrpc_client.Button",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Instance",
-        "jsonName": "instance",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StatusDisplayType",
-        "jsonName": "statusDisplayType",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DiscordPresenceAnimeActivityRequestedEvent is triggered when anime activity is requested, after the [animeActivity] is processed, and right before the activity is sent to queue.",
-      " There is no guarantee as to when or if the activity will be successfully sent to discord.",
-      " Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.",
-      " Prevent default to stop the activity from being sent to discord."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DiscordPresenceMangaActivityRequestedEvent",
-    "formattedName": "DiscordRPC_DiscordPresenceMangaActivityRequestedEvent",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "MangaActivity",
-        "jsonName": "mangaActivity",
-        "goType": "MangaActivity",
-        "typescriptType": "DiscordRPC_MangaActivity",
-        "usedTypescriptType": "DiscordRPC_MangaActivity",
-        "usedStructName": "discordrpc_presence.MangaActivity",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Details",
-        "jsonName": "details",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DetailsURL",
-        "jsonName": "detailsUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartTimestamp",
-        "jsonName": "startTimestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EndTimestamp",
-        "jsonName": "endTimestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeImage",
-        "jsonName": "largeImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeText",
-        "jsonName": "largeText",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeURL",
-        "jsonName": "largeUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to large image, if any"
-        ]
-      },
-      {
-        "name": "SmallImage",
-        "jsonName": "smallImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallText",
-        "jsonName": "smallText",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallURL",
-        "jsonName": "smallUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " URL to small image, if any"
-        ]
-      },
-      {
-        "name": "Buttons",
-        "jsonName": "buttons",
-        "goType": "[]discordrpc_client.Button",
-        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
-        "usedTypescriptType": "DiscordRPC_Button",
-        "usedStructName": "discordrpc_client.Button",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Instance",
-        "jsonName": "instance",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StatusDisplayType",
-        "jsonName": "statusDisplayType",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DiscordPresenceMangaActivityRequestedEvent is triggered when manga activity is requested, after the [mangaActivity] is processed, and right before the activity is sent to queue.",
-      " There is no guarantee as to when or if the activity will be successfully sent to discord.",
-      " Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.",
-      " Prevent default to stop the activity from being sent to discord."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DiscordPresenceClientClosedEvent",
-    "formattedName": "DiscordRPC_DiscordPresenceClientClosedEvent",
-    "package": "discordrpc_presence",
-    "fields": [],
-    "comments": [
-      " DiscordPresenceClientClosedEvent is triggered when the discord rpc client is closed."
-    ],
-    "embeddedStructNames": [
-      "hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/presence.go",
-    "filename": "presence.go",
-    "name": "Presence",
-    "formattedName": "DiscordRPC_Presence",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "discordrpc_client.Client",
-        "typescriptType": "DiscordRPC_Client",
-        "usedTypescriptType": "DiscordRPC_Client",
-        "usedStructName": "discordrpc_client.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "models.DiscordSettings",
-        "typescriptType": "Models_DiscordSettings",
-        "usedTypescriptType": "Models_DiscordSettings",
-        "usedStructName": "models.DiscordSettings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hasSent",
-        "jsonName": "hasSent",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeActivity",
-        "jsonName": "animeActivity",
-        "goType": "AnimeActivity",
-        "typescriptType": "DiscordRPC_AnimeActivity",
-        "usedTypescriptType": "DiscordRPC_AnimeActivity",
-        "usedStructName": "discordrpc_presence.AnimeActivity",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastAnimeActivityUpdateSent",
-        "jsonName": "lastAnimeActivityUpdateSent",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastSent",
-        "jsonName": "lastSent",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "eventQueue",
-        "jsonName": "eventQueue",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancelFunc",
-        "jsonName": "cancelFunc",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for the event loop context"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/presence.go",
-    "filename": "presence.go",
-    "name": "AnimeActivity",
-    "formattedName": "DiscordRPC_AnimeActivity",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsMovie",
-        "jsonName": "isMovie",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalEpisodes",
-        "jsonName": "totalEpisodes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentEpisodeCount",
-        "jsonName": "currentEpisodeCount",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeTitle",
-        "jsonName": "episodeTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/presence.go",
-    "filename": "presence.go",
-    "name": "LegacyAnimeActivity",
-    "formattedName": "DiscordRPC_LegacyAnimeActivity",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsMovie",
-        "jsonName": "isMovie",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/presence.go",
-    "filename": "presence.go",
-    "name": "MangaActivity",
-    "formattedName": "DiscordRPC_MangaActivity",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Chapter",
-        "jsonName": "chapter",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/discordrpc/presence/presence.go",
-    "filename": "presence.go",
-    "name": "CustomActivity",
-    "formattedName": "DiscordRPC_CustomActivity",
-    "package": "discordrpc_presence",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Details",
-        "jsonName": "details",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeImageKey",
-        "jsonName": "largeImageKey",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LargeImageText",
-        "jsonName": "largeImageText",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallImageKey",
-        "jsonName": "smallImageKey",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmallImageText",
-        "jsonName": "smallImageText",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Buttons",
-        "jsonName": "buttons",
-        "goType": "[]discordrpc_client.Button",
-        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
-        "usedTypescriptType": "DiscordRPC_Button",
-        "usedStructName": "discordrpc_client.Button",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartTimestamp",
-        "jsonName": "startTimestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EndTimestamp",
-        "jsonName": "endTimestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
         "public": true,
         "comments": []
       }
@@ -55222,19 +53763,6 @@
         "comments": []
       },
       {
-        "name": "discordPresence",
-        "jsonName": "discordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": false,
-        "comments": [
-          " DiscordPresence is used to update the user's Discord presence"
-        ]
-      },
-      {
         "name": "mediaPlayerRepoSubscriber",
         "jsonName": "mediaPlayerRepoSubscriber",
         "goType": "mediaplayer.RepositorySubscriber",
@@ -56014,17 +54542,6 @@
         "comments": [
           " This function is called to refresh the AniList collection"
         ]
-      },
-      {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": true,
-        "comments": []
       },
       {
         "name": "IsOfflineRef",
@@ -65426,17 +63943,6 @@
         "comments": []
       },
       {
-        "name": "discordPresence",
-        "jsonName": "discordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "platformRef",
         "jsonName": "platformRef",
         "goType": "",
@@ -65698,17 +64204,6 @@
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
         "usedStructName": "continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
         "required": false,
         "public": true,
         "comments": []
@@ -74093,17 +72588,6 @@
         "comments": []
       },
       {
-        "name": "discordPresence",
-        "jsonName": "discordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "platformRef",
         "jsonName": "platformRef",
         "goType": "",
@@ -74376,17 +72860,6 @@
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
         "usedStructName": "continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
         "required": false,
         "public": true,
         "comments": []
@@ -79311,6 +77784,752 @@
     "comments": []
   },
   {
+    "filepath": "../internal/parked/discord/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "AnimeActivity",
+    "formattedName": "DiscordRPC_AnimeActivity",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsMovie",
+        "jsonName": "isMovie",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Paused",
+        "jsonName": "paused",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalEpisodes",
+        "jsonName": "totalEpisodes",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentEpisodeCount",
+        "jsonName": "currentEpisodeCount",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeTitle",
+        "jsonName": "episodeTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "LegacyAnimeActivity",
+    "formattedName": "DiscordRPC_LegacyAnimeActivity",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsMovie",
+        "jsonName": "isMovie",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MangaActivity",
+    "formattedName": "DiscordRPC_MangaActivity",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Chapter",
+        "jsonName": "chapter",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "CustomActivity",
+    "formattedName": "DiscordRPC_CustomActivity",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "details",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "state",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeImageKey",
+        "jsonName": "largeImageKey",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeImageText",
+        "jsonName": "largeImageText",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmallImageKey",
+        "jsonName": "smallImageKey",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmallImageText",
+        "jsonName": "smallImageText",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Buttons",
+        "jsonName": "buttons",
+        "goType": "[]Button",
+        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
+        "usedTypescriptType": "DiscordRPC_Button",
+        "usedStructName": "parked/discord/contracts.Button",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartTimestamp",
+        "jsonName": "startTimestamp",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EndTimestamp",
+        "jsonName": "endTimestamp",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Button",
+    "formattedName": "DiscordRPC_Button",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Url",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DiscordPresenceAnimeActivityRequestedEvent",
+    "formattedName": "DiscordRPC_DiscordPresenceAnimeActivityRequestedEvent",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "AnimeActivity",
+        "jsonName": "animeActivity",
+        "goType": "AnimeActivity",
+        "typescriptType": "DiscordRPC_AnimeActivity",
+        "usedTypescriptType": "DiscordRPC_AnimeActivity",
+        "usedStructName": "parked/discord/contracts.AnimeActivity",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "details",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DetailsURL",
+        "jsonName": "detailsUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "state",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartTimestamp",
+        "jsonName": "startTimestamp",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EndTimestamp",
+        "jsonName": "endTimestamp",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeImage",
+        "jsonName": "largeImage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeText",
+        "jsonName": "largeText",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeURL",
+        "jsonName": "largeUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " URL to large image, if any"
+        ]
+      },
+      {
+        "name": "SmallImage",
+        "jsonName": "smallImage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmallText",
+        "jsonName": "smallText",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmallURL",
+        "jsonName": "smallUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " URL to small image, if any"
+        ]
+      },
+      {
+        "name": "Buttons",
+        "jsonName": "buttons",
+        "goType": "[]Button",
+        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
+        "usedTypescriptType": "DiscordRPC_Button",
+        "usedStructName": "parked/discord/contracts.Button",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Instance",
+        "jsonName": "instance",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StatusDisplayType",
+        "jsonName": "statusDisplayType",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DiscordPresenceAnimeActivityRequestedEvent is triggered when anime activity is requested, after the [animeActivity] is processed, and right before the activity is sent to queue.",
+      " There is no guarantee as to when or if the activity will be successfully sent to discord.",
+      " Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.",
+      " Prevent default to stop the activity from being sent to discord."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DiscordPresenceMangaActivityRequestedEvent",
+    "formattedName": "DiscordRPC_DiscordPresenceMangaActivityRequestedEvent",
+    "package": "parked/discord/contracts",
+    "fields": [
+      {
+        "name": "MangaActivity",
+        "jsonName": "mangaActivity",
+        "goType": "MangaActivity",
+        "typescriptType": "DiscordRPC_MangaActivity",
+        "usedTypescriptType": "DiscordRPC_MangaActivity",
+        "usedStructName": "parked/discord/contracts.MangaActivity",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "details",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DetailsURL",
+        "jsonName": "detailsUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "state",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartTimestamp",
+        "jsonName": "startTimestamp",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EndTimestamp",
+        "jsonName": "endTimestamp",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeImage",
+        "jsonName": "largeImage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeText",
+        "jsonName": "largeText",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LargeURL",
+        "jsonName": "largeUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " URL to large image, if any"
+        ]
+      },
+      {
+        "name": "SmallImage",
+        "jsonName": "smallImage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmallText",
+        "jsonName": "smallText",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmallURL",
+        "jsonName": "smallUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " URL to small image, if any"
+        ]
+      },
+      {
+        "name": "Buttons",
+        "jsonName": "buttons",
+        "goType": "[]Button",
+        "typescriptType": "Array\u003cDiscordRPC_Button\u003e",
+        "usedTypescriptType": "DiscordRPC_Button",
+        "usedStructName": "parked/discord/contracts.Button",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Instance",
+        "jsonName": "instance",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StatusDisplayType",
+        "jsonName": "statusDisplayType",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DiscordPresenceMangaActivityRequestedEvent is triggered when manga activity is requested, after the [mangaActivity] is processed, and right before the activity is sent to queue.",
+      " There is no guarantee as to when or if the activity will be successfully sent to discord.",
+      " Note that this event is triggered every 6 seconds or so, avoid heavy processing or perform it only when the activity is changed.",
+      " Prevent default to stop the activity from being sent to discord."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/discord/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DiscordPresenceClientClosedEvent",
+    "formattedName": "DiscordRPC_DiscordPresenceClientClosedEvent",
+    "package": "parked/discord/contracts",
+    "fields": [],
+    "comments": [
+      " DiscordPresenceClientClosedEvent is triggered when the discord rpc client is closed."
+    ],
+    "embeddedStructNames": [
+      "hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/discord/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "DiscordRPC_Module",
+    "package": "parked/discord",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "DiscordRPC_Handler",
+        "usedTypescriptType": "DiscordRPC_Handler",
+        "usedStructName": "parked/discord/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked Discord rich presence (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/discord/webapi/discord.go",
+    "filename": "discord.go",
+    "name": "Handler",
+    "formattedName": "DiscordRPC_Handler",
+    "package": "parked/discord/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
     "filepath": "../internal/pgs/pgs.go",
     "filename": "pgs.go",
     "name": "PgsDecoder",
@@ -83100,17 +82319,6 @@
         "comments": []
       },
       {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "TorrentRepository",
         "jsonName": "TorrentRepository",
         "goType": "torrent.Repository",
@@ -83556,15 +82764,6 @@
       {
         "name": "anilistPlatformRef",
         "jsonName": "anilistPlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "discordPresence",
-        "jsonName": "discordPresence",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -112171,17 +111370,6 @@
         "comments": []
       },
       {
-        "name": "discordPresence",
-        "jsonName": "discordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "platformRef",
         "jsonName": "platformRef",
         "goType": "",
@@ -112443,17 +111631,6 @@
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
         "usedStructName": "continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DiscordPresence",
-        "jsonName": "DiscordPresence",
-        "goType": "discordrpc_presence.Presence",
-        "typescriptType": "DiscordRPC_Presence",
-        "usedTypescriptType": "DiscordRPC_Presence",
-        "usedStructName": "discordrpc_presence.Presence",
         "required": false,
         "public": true,
         "comments": []

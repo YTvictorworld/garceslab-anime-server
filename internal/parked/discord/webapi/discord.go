@@ -1,10 +1,22 @@
-package handlers
+// Package webapi keeps the routes of Discord rich presence, a parked feature (see ../README.md).
+// Every route answers 501 with the code feature_parked. The handlers keep their names, @route
+// comments and request bodies, so the generated API types of the web and the TV don't change.
+package webapi
 
 import (
-	discordrpc_presence "seanime/internal/discordrpc/presence"
+	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
 )
+
+// Feature is the name in the answer of every route.
+const Feature = "Discord rich presence"
+
+// Handler serves the parked routes.
+type Handler struct{}
+
+// NewHandler returns the parked routes' handlers.
+func NewHandler() *Handler { return &Handler{} }
 
 // HandleSetDiscordMangaActivity
 //
@@ -12,28 +24,13 @@ import (
 //	@route /api/v1/discord/presence/manga [POST]
 //	@returns bool
 func (h *Handler) HandleSetDiscordMangaActivity(c echo.Context) error {
-
 	type body struct {
 		MediaId int    `json:"mediaId"`
 		Title   string `json:"title"`
 		Image   string `json:"image"`
 		Chapter string `json:"chapter"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		h.App.Logger.Error().Err(err).Msg("discord rpc handler: failed to parse request body")
-		return h.RespondWithData(c, false)
-	}
-
-	h.App.DiscordPresence.SetMangaActivity(&discordrpc_presence.MangaActivity{
-		ID:      b.MediaId,
-		Title:   b.Title,
-		Image:   b.Image,
-		Chapter: b.Chapter,
-	})
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleSetDiscordLegacyAnimeActivity
@@ -42,7 +39,6 @@ func (h *Handler) HandleSetDiscordMangaActivity(c echo.Context) error {
 //	@route /api/v1/discord/presence/legacy-anime [POST]
 //	@returns bool
 func (h *Handler) HandleSetDiscordLegacyAnimeActivity(c echo.Context) error {
-
 	type body struct {
 		MediaId       int    `json:"mediaId"`
 		Title         string `json:"title"`
@@ -50,22 +46,7 @@ func (h *Handler) HandleSetDiscordLegacyAnimeActivity(c echo.Context) error {
 		IsMovie       bool   `json:"isMovie"`
 		EpisodeNumber int    `json:"episodeNumber"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		h.App.Logger.Error().Err(err).Msg("discord rpc handler: failed to parse request body")
-		return h.RespondWithData(c, false)
-	}
-
-	h.App.DiscordPresence.LegacySetAnimeActivity(&discordrpc_presence.LegacyAnimeActivity{
-		ID:            b.MediaId,
-		Title:         b.Title,
-		Image:         b.Image,
-		IsMovie:       b.IsMovie,
-		EpisodeNumber: b.EpisodeNumber,
-	})
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleSetDiscordAnimeActivityWithProgress
@@ -74,7 +55,6 @@ func (h *Handler) HandleSetDiscordLegacyAnimeActivity(c echo.Context) error {
 //	@route /api/v1/discord/presence/anime [POST]
 //	@returns bool
 func (h *Handler) HandleSetDiscordAnimeActivityWithProgress(c echo.Context) error {
-
 	type body struct {
 		MediaId             int     `json:"mediaId"`
 		Title               string  `json:"title"`
@@ -87,27 +67,7 @@ func (h *Handler) HandleSetDiscordAnimeActivityWithProgress(c echo.Context) erro
 		CurrentEpisodeCount *int    `json:"currentEpisodeCount,omitempty"`
 		EpisodeTitle        *string `json:"episodeTitle,omitempty"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		h.App.Logger.Error().Err(err).Msg("discord rpc handler: failed to parse request body")
-		return h.RespondWithData(c, false)
-	}
-
-	h.App.DiscordPresence.SetAnimeActivity(&discordrpc_presence.AnimeActivity{
-		ID:                  b.MediaId,
-		Title:               b.Title,
-		Image:               b.Image,
-		IsMovie:             b.IsMovie,
-		EpisodeNumber:       b.EpisodeNumber,
-		Progress:            b.Progress,
-		Duration:            b.Duration,
-		TotalEpisodes:       b.TotalEpisodes,
-		CurrentEpisodeCount: b.CurrentEpisodeCount,
-		EpisodeTitle:        b.EpisodeTitle,
-	})
-
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleUpdateDiscordAnimeActivityWithProgress
@@ -116,21 +76,12 @@ func (h *Handler) HandleSetDiscordAnimeActivityWithProgress(c echo.Context) erro
 //	@route /api/v1/discord/presence/anime-update [POST]
 //	@returns bool
 func (h *Handler) HandleUpdateDiscordAnimeActivityWithProgress(c echo.Context) error {
-
 	type body struct {
 		Progress int  `json:"progress"`
 		Duration int  `json:"duration"`
 		Paused   bool `json:"paused"`
 	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		h.App.Logger.Error().Err(err).Msg("discord rpc handler: failed to parse request body")
-		return h.RespondWithData(c, false)
-	}
-
-	h.App.DiscordPresence.UpdateAnimeActivity(b.Progress, b.Duration, b.Paused)
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
 
 // HandleCancelDiscordActivity
@@ -139,6 +90,5 @@ func (h *Handler) HandleUpdateDiscordAnimeActivityWithProgress(c echo.Context) e
 //	@route /api/v1/discord/presence/cancel [POST]
 //	@returns bool
 func (h *Handler) HandleCancelDiscordActivity(c echo.Context) error {
-	h.App.DiscordPresence.Close()
-	return h.RespondWithData(c, true)
+	return parking.Respond(c, Feature)
 }
