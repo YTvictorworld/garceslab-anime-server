@@ -71,7 +71,7 @@ are the ones that need tests before their step, so the move can be checked:
 |---|---:|---:|---|---|
 | `internal/api/anilist` | 5934 | 3.3 % | S-17 | most tests need private fixtures or the network (skipped) |
 | `internal/core` | 2507 | 0.0 % | S-06…S-19 | emptied field by field into `internal/host` and the modules; no test files |
-| `internal/library/anime` | 2044 | 12.7 % | S-17 | library collection and entries; 14 known failing tests skipped |
+| `internal/library/anime` | 2044 | 12.7 % | S-17 | library collection and entries; 14 known failing tests skipped; 92.0 % since the characterization tests of #165 |
 | `internal/mediastream/cassette` | 1488 | 4.5 % | S-15 | transcoder sessions and playlists |
 | `internal/mediastream/transcoder` | 1087 | 0.0 % | S-15 | the transcoder `playback` keeps (#100); no test files |
 | `internal/database/db` | 793 | 13.2 % | S-12…S-20 | the shared repository, split by table owner |
