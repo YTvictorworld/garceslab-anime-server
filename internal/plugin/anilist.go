@@ -17,13 +17,13 @@ type Anilist struct {
 	ctx       *AppContextImpl
 	ext       *extension.Extension
 	logger    *zerolog.Logger
-	scheduler *gojautil.Scheduler
+	scheduler gojautil.AsyncScheduler
 }
 
 // BindAnilist binds the anilist API to the Goja runtime.
 // Permissions need to be checked by the caller.
 // Permissions needed: anilist
-func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler) {
+func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler gojautil.AsyncScheduler) {
 	al := &Anilist{
 		ctx:       a,
 		ext:       ext,
@@ -118,7 +118,7 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 // BindAnilistCustomClient binds runtime AniList client swap APIs to the Goja runtime.
 // Permissions need to be checked by the caller.
 // Permissions needed: custom-client
-func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler) {
+func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, scheduler gojautil.AsyncScheduler) {
 	al := &Anilist{
 		ctx:       a,
 		ext:       ext,

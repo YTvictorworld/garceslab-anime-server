@@ -119,12 +119,21 @@ func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) 
 					return nil
 				})
 			} else {
-				defer func() {
-					if r := recover(); r != nil {
-						log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
-					}
+				// Garceslab Anime (#154): without a scheduler the runtime is owned through its
+				// RuntimeLock (a provider call or a plugin hook holds it while it uses vm), so the
+				// callback runs only while holding it. The recover is per callback (a deferred
+				// recover in the loop ended the loop on the first panic), as in BindFetch.
+				func() {
+					lock := gojautil.RuntimeLock(vm)
+					lock.Lock()
+					defer lock.Unlock()
+					defer func() {
+						if r := recover(); r != nil {
+							log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
+						}
+					}()
+					fn()
 				}()
-				fn()
 			}
 		}
 	}()

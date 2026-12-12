@@ -82645,10 +82645,10 @@
       {
         "name": "scheduler",
         "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
+        "goType": "gojautil.AsyncScheduler",
+        "typescriptType": "AsyncScheduler",
+        "usedTypescriptType": "AsyncScheduler",
+        "usedStructName": "gojautil.AsyncScheduler",
         "required": false,
         "public": false,
         "comments": []
@@ -84390,10 +84390,10 @@
       {
         "name": "scheduler",
         "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
+        "goType": "gojautil.AsyncScheduler",
+        "typescriptType": "AsyncScheduler",
+        "usedTypescriptType": "AsyncScheduler",
+        "usedStructName": "gojautil.AsyncScheduler",
         "required": false,
         "public": false,
         "comments": []
@@ -84519,10 +84519,10 @@
       {
         "name": "scheduler",
         "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
+        "goType": "gojautil.AsyncScheduler",
+        "typescriptType": "AsyncScheduler",
+        "usedTypescriptType": "AsyncScheduler",
+        "usedStructName": "gojautil.AsyncScheduler",
         "required": false,
         "public": false,
         "comments": []
@@ -84595,10 +84595,10 @@
       {
         "name": "scheduler",
         "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
+        "goType": "gojautil.AsyncScheduler",
+        "typescriptType": "AsyncScheduler",
+        "usedTypescriptType": "AsyncScheduler",
+        "usedStructName": "gojautil.AsyncScheduler",
         "required": false,
         "public": false,
         "comments": []
@@ -106910,6 +106910,79 @@
     ],
     "comments": [
       " Cacher represents a single-process, file-based, key/value cache."
+    ]
+  },
+  {
+    "filepath": "../internal/util/goja/runtime_queue.go",
+    "filename": "runtime_queue.go",
+    "name": "RuntimeQueue",
+    "formattedName": "RuntimeQueue",
+    "package": "gojautil",
+    "fields": [
+      {
+        "name": "lock",
+        "jsonName": "lock",
+        "goType": "sync.Locker",
+        "typescriptType": "Locker",
+        "usedTypescriptType": "Locker",
+        "usedStructName": "sync.Locker",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "events",
+        "jsonName": "events",
+        "goType": "Scheduler",
+        "typescriptType": "Scheduler",
+        "usedTypescriptType": "Scheduler",
+        "usedStructName": "gojautil.Scheduler",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "jobs",
+        "jsonName": "jobs",
+        "goType": "[]",
+        "typescriptType": "Array\u003cany\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "draining",
+        "jsonName": "draining",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " RuntimeQueue runs callbacks for one runtime that is not driven by a Scheduler (a plugin hook",
+      " pool runtime, an extension provider runtime). Those runtimes are owned by whoever holds their",
+      " RuntimeLock: the hook or provider call that borrowed the runtime, BindFetch's response loop, and",
+      " this queue. A callback runs only while the queue holds the lock, so it never runs at the same",
+      " time as a hook on the same runtime; it waits until the hook is done (or releases the lock in",
+      " $await).",
+      "",
+      " Callbacks run one at a time, in the order they were scheduled, on a goroutine started when the",
+      " queue gets work and that ends when the queue is empty, so an idle runtime keeps no goroutine. Errors and panics",
+      " are passed to events (the plugin's scheduler), whose exception handler sees them on its own",
+      " goroutine, as it did when these callbacks ran on it. Once events is stopped, callbacks are dropped."
     ]
   },
   {

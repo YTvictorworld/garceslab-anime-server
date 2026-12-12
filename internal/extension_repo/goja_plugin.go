@@ -16,6 +16,7 @@ import (
 	gojautil "seanime/internal/util/goja"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/dop251/goja"
@@ -178,7 +179,11 @@ func NewGojaPlugin(
 		goja_bindings.BindFetch(ext.ID, runtime, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
 		BindUserConfig(runtime, ext, logger)
 		p.sharedModules.Bind(runtime, false)
-		p.BindPluginAPIs(runtime, logger)
+		// Garceslab Anime (#154): a hook runtime is owned through its RuntimeLock (held by the hook
+		// that borrowed it, see goja_runtime.Manager.Run), so its callbacks go through its own
+		// queue, not through the UI scheduler.
+		lock := gojautil.RuntimeLock(runtime)
+		p.BindPluginAPIs(runtime, logger, gojautil.NewRuntimeQueue(lock, p.scheduler), lock)
 		return runtime
 	})
 	if err != nil {
@@ -193,11 +198,16 @@ func NewGojaPlugin(
 	uiVM.SetParserOptions(parser.WithDisableSourceMaps)
 	// Bind shared APIs
 	ShareBinds(uiVM, logger, ext, wsEventManager)
-	goja_bindings.BindFetch(ext.ID, uiVM, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
+	// Garceslab Anime (#154): the UI runtime is owned by its scheduler, so fetch settles its
+	// promises with scheduler jobs (BindFetch's loop would run them under RuntimeLock, at the
+	// same time as the scheduler's jobs).
+	goja_bindings.BindFetchScheduled(ext.ID, uiVM, p.scheduler, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
+	// Same for ChromeDP, which ShareBinds bound without a scheduler.
+	goja_bindings.BindChromeDPWithScheduler(uiVM, p.scheduler)
 	BindUserConfig(uiVM, ext, logger)
 	p.sharedModules.Bind(uiVM, false)
-	// Bind the store to the UI VM
-	p.BindPluginAPIs(uiVM, logger)
+	// Bind the store to the UI VM (owned by the UI scheduler)
+	p.BindPluginAPIs(uiVM, logger, p.scheduler, nil)
 	// Create a new UI instance
 	p.ui = plugin_ui.NewUI(plugin_ui.NewUIOptions{
 		Extension: ext,
@@ -245,7 +255,11 @@ func NewGojaPlugin(
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // BindPluginAPIs adds plugin-specific APIs
-func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger) {
+//
+// Garceslab Anime (#154): scheduler runs the callbacks of these APIs on vm: the UI scheduler for
+// the UI runtime, the runtime's own RuntimeQueue for a hook pool runtime. vmLock is the
+// RuntimeLock that owns a pool runtime (nil for the UI runtime, which its scheduler owns).
+func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger, scheduler gojautil.AsyncScheduler, vmLock sync.Locker) {
 	// Bind the app context
 	//_ = vm.Set("$ctx", hook.GlobalHookManager.AppContext())
 
@@ -253,11 +267,15 @@ func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger) {
 	vm.SetFieldNameMapper(fm)
 
 	// Bind the store
-	p.store.Bind(vm, p.scheduler)
+	p.store.Bind(vm, scheduler)
 	// Bind mutable bindings
 	gojautil.BindMutable(vm)
 	// Bind await bindings
-	gojautil.BindAwait(vm)
+	if vmLock != nil {
+		gojautil.BindAwaitLocked(vm, vmLock)
+	} else {
+		gojautil.BindAwait(vm)
+	}
 	// Bind console bindings
 	_ = goja_bindings.BindConsoleWithWS(p.ext, vm, logger, p.wsEventManager)
 	plugin_ui.BindDebug(vm, p.ext, p.wsEventManager)
@@ -270,20 +288,20 @@ func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger) {
 		for _, permission := range p.ext.Plugin.Permissions.Scopes {
 			switch permission {
 			case extension.PluginPermissionStorage: // Storage
-				p.storage = plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, p.scheduler)
+				p.storage = plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, scheduler)
 
 			case extension.PluginPermissionAnilist: // Anilist
-				plugin.GlobalAppContext.BindAnilist(vm, logger, p.ext, p.scheduler)
+				plugin.GlobalAppContext.BindAnilist(vm, logger, p.ext, scheduler)
 
 			case extension.PluginPermissionCustomClient: // Custom client
-				plugin.GlobalAppContext.BindAnilistCustomClient(vm, logger, p.ext, p.scheduler)
+				plugin.GlobalAppContext.BindAnilistCustomClient(vm, logger, p.ext, scheduler)
 
 			case extension.PluginPermissionDatabase: // Database
 				plugin.GlobalAppContext.BindDatabase(vm, logger, p.ext)
 
 			case extension.PluginPermissionSystem: // System
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindSystem(vm, logger, p.ext, p.scheduler)
+					plugin.GlobalAppContext.BindSystem(vm, logger, p.ext, scheduler)
 				}
 			}
 		}

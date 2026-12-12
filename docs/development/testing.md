@@ -42,6 +42,16 @@ A race is a real bug even when the test passes most of the time.
   includes the script that starts an async call (`ctx.anime.getAnimeEntry`, #120): the call
   settles its promise with a scheduler job, which can run while a `vm.RunString` from the test
   goroutine is still returning.
+- **Every goja runtime has exactly one owner** (plugin hooks, #154): the plugin UI runtime is
+  owned by its scheduler; a hook pool runtime or a provider runtime is owned by whoever holds
+  `gojautil.RuntimeLock(vm)`. A hook holds it for as long as it runs (`goja_runtime.Manager.Run`),
+  and `$await` on a pool runtime releases it only while it waits. A binding that runs a callback
+  later (`$store.watch`, `$storage.watch`, custom-client actions, `$osExtra.asyncCmd`, `fetch`,
+  ChromeDP) sends it to the owner of the runtime that registered it: the UI scheduler for the UI
+  runtime, the runtime's own `gojautil.RuntimeQueue` (which takes the lock) for a pool runtime.
+  Never schedule a pool runtime's callback on the UI scheduler, and never run a UI runtime
+  callback under `RuntimeLock`: either way two goroutines run JS on one runtime at once. The
+  tests in `extension_repo/goja_plugin_pool_owner_test.go` force that overlap.
 - **A value written by a background goroutine and by a request** (AniList cache, #60): the
   collection tracking goroutine and the cache invalidation both set the "last fetched" time.
   Use an atomic (or a small mutex) for a single value shared like this.
