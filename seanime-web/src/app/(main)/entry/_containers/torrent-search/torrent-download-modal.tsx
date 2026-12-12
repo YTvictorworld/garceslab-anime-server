@@ -1,4 +1,5 @@
 import { AL_BaseAnime, Anime_Entry, HibikeTorrent_AnimeTorrent } from "@/api/generated/types"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useDebridAddTorrents } from "@/api/hooks/debrid.hooks"
 import { useDownloadTorrentFile } from "@/api/hooks/download.hooks"
 import { useTorrentClientDownload } from "@/api/hooks/torrent_client.hooks"
@@ -282,35 +283,36 @@ export function TorrentDownloadModal({ onToggleTorrent, media, entry }: {
                                         className="w-full"
                                     >Download '.torrent' files</Button>}
 
+                                    {/* Garceslab Anime: torrent clients are parked (S-16a) */}
                                     {selectedTorrents.length > 0 && (
-                                        <Button
+                                        <ComingSoon className="w-full"><Button
                                             data-torrent-confirmation-modal-download-button
                                             leftIcon={<BiDownload />}
                                             intent="white"
                                             onClick={() => handleLaunchDownload("default")}
-                                            disabled={isDisabled || serverStatus?.settings?.torrent?.defaultTorrentClient === TORRENT_CLIENT.NONE}
+                                            disabled
                                             loading={isPending}
                                             className="w-full"
                                         >
                                             {!serverStatus?.debridSettings?.enabled
                                                 ? (canSmartSelect ? "Download all" : "Download")
                                                 : "Download with torrent client"}
-                                        </Button>
+                                        </Button></ComingSoon>
                                     )}
                                 </div>
 
                                 {(selectedTorrents.length === 1) && (
-                                    <Button
+                                    <ComingSoon className="w-full"><Button
                                         data-torrent-confirmation-modal-download-select-episodes-button
                                         leftIcon={<BiCollection />}
                                         intent="gray-outline"
                                         onClick={() => handleLaunchDownload("deselect")}
-                                        disabled={isDisabled}
+                                        disabled
                                         loading={isPending}
                                         className="w-full"
                                     >
                                         Choose files to download
-                                    </Button>
+                                    </Button></ComingSoon>
                                 )}
 
                                 {(selectedTorrents.length > 0 && canSmartSelect) && (

@@ -37,12 +37,8 @@ export const TopMenu: React.FC<TopMenuProps> = (props) => {
                 //     intent="alert-solid"
                 // /> : undefined,
             },
-            ...[serverStatus?.settings?.library?.enableManga && {
-                href: "/manga",
-                icon: null,
-                isCurrent: pathname.startsWith("/manga"),
-                name: "Manga",
-            }].filter(Boolean) as NavigationMenuProps["items"],
+            // Garceslab Anime: the manga reader is parked (S-16a), so the Manga page isn't linked.
+
             {
                 href: "/lists",
                 icon: null,

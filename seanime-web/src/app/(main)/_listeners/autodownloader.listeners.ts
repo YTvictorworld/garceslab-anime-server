@@ -17,7 +17,8 @@ export function useAutoDownloaderItemListener() {
     const setter = useSetAtom(autoDownloaderItemsAtom)
     const qc = useQueryClient()
 
-    const { data } = useGetAutoDownloaderItems(pathname !== "/auto-downloader")
+    // Garceslab Anime: the auto-downloader is parked on the server (S-16a): its queue isn't fetched.
+    const { data } = useGetAutoDownloaderItems(false)
 
     useWebsocketMessageListener<string>({
         type: WSEvents.AUTO_DOWNLOADER_ITEM_ADDED,
