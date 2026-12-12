@@ -114,7 +114,6 @@ var typePrefixesByPackage = map[string]string{
 	"hibikeextension":    "HibikeExtension_",
 	"hibikecustomsource": "HibikeCustomSource_",
 	"continuity":         "Continuity_",
-	"local":              "Local_",
 	"debrid":             "Debrid_",
 	"debrid_client":      "DebridClient_",
 	"habari":             "Habari_",

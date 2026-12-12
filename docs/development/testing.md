@@ -96,7 +96,8 @@ has to change, the behaviour changed: say so in the pull request.
   nothing; `UpsertSettings` caches the caller's own value (the same pointer); while the cache is
   full the database is never read; a restart reads the row once; a failed save keeps the cache;
   every reader shares one value, so changing it in place changes it for everyone.
-- `internal/local/settings_characterization_test.go`: the offline-mode settings are never cached.
+- `internal/local/settings_characterization_test.go`: the offline-mode settings were never cached
+  (offline mode is parked since S-16a, #155; the test is under the git tag `before-parking`).
 - `internal/host/settings_characterization_test.go`, with the real startup in a child process
   (like the smoke test, so no global leaks between runs):
   - `TestSettingsAfterStartupAndSave` reports what `core.NewApp` leaves in the cache and in

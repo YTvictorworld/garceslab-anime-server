@@ -38,6 +38,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The extension playground is parked (#152)](modifications/architecture/2026-12-park-extension-playground-152.md)
 - [2026-12 · The issue recorder is parked (#124)](modifications/architecture/2026-12-park-issue-reports-124.md)
 - [2026-12 · The library explorer is parked (#125)](modifications/architecture/2026-12-park-library-explorer-125.md)
+- [2026-12 · Offline mode is parked (#155)](modifications/architecture/2026-12-park-offline-mode-155.md)
 - [2026-12 · Parked features show "Coming soon" in the web (#147)](modifications/architecture/2026-12-parked-features-coming-soon-147.md)
 - [2026-12 · Rules and tools for parked features (#122)](modifications/architecture/2026-12-parking-rules-and-tools-122.md)
 - [2026-12 · The settings are kept in a store passed in at startup instead of a global variable (#111)](modifications/architecture/2026-12-settings-store-111.md)

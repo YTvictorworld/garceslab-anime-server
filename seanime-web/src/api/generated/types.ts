@@ -3389,44 +3389,6 @@ export type LibraryExplorer_SuperUpdateFileOptions = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Local
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/local/sync.go
- * - Filename: sync.go
- * - Package: local
- */
-export type Local_QueueMediaTask = {
-    mediaId: number
-    image: string
-    title: string
-    type: string
-}
-
-/**
- * - Filepath: internal/local/sync.go
- * - Filename: sync.go
- * - Package: local
- */
-export type Local_QueueState = {
-    animeTasks?: Record<number, Local_QueueMediaTask>
-    mangaTasks?: Record<number, Local_QueueMediaTask>
-}
-
-/**
- * - Filepath: internal/local/manager.go
- * - Filename: manager.go
- * - Package: local
- */
-export type Local_TrackedMediaItem = {
-    mediaId: number
-    type: string
-    animeEntry?: AL_AnimeListEntry
-    mangaEntry?: AL_MangaListEntry
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Localplatform
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -5290,6 +5252,44 @@ export type LibraryExplorer_FileTreeNodeJSON = {
  * - Package: parked/libraryexplorer/contracts
  */
 export type LibraryExplorer_NodeKind = "directory" | "file"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Offline/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/offline/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/offline/contracts
+ */
+export type Local_QueueMediaTask = {
+    mediaId: number
+    image: string
+    title: string
+    type: string
+}
+
+/**
+ * - Filepath: internal/parked/offline/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/offline/contracts
+ */
+export type Local_QueueState = {
+    animeTasks?: Record<number, Local_QueueMediaTask>
+    mangaTasks?: Record<number, Local_QueueMediaTask>
+}
+
+/**
+ * - Filepath: internal/parked/offline/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/offline/contracts
+ */
+export type Local_TrackedMediaItem = {
+    mediaId: number
+    type: string
+    animeEntry?: AL_AnimeListEntry
+    mangaEntry?: AL_MangaListEntry
+}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Report/Contracts

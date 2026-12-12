@@ -10,7 +10,7 @@
 # (docs/architecture/overview.md, "What is parked and what isn't"): a table of a parked feature is
 # owned by parked/<feature>; mediastream is not parked (it becomes playback's transcoder).
 # Table names are the real ones: GORM's default names for the models in
-# internal/database/models and internal/local, and the CREATE TABLE names of
+# internal/database/models and internal/parked/offline/models, and the CREATE TABLE names of
 # internal/profiles/store/migrations.go.
 #
 # Known exception (not a table owner): list_entries, watch_history, episode_progress,
@@ -49,7 +49,7 @@ seanime.db themes settings
 seanime.db torrentstream_histories parked/torrentstream
 seanime.db torrentstream_settings parked/torrentstream
 
-# local.db, the offline mode (internal/local/database.go, AutoMigrate)
+# local.db, the offline mode (parked: internal/parked/offline/models, AutoMigrate)
 local.db anime_snapshots parked/offline
 local.db local_collections parked/offline
 local.db manga_snapshots parked/offline

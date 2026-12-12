@@ -103,8 +103,8 @@ func (rt *ProfilesRuntime) Close() {
 	}
 }
 
-// profilesPlatformEnabled: the router replaces the AniList/simulated platforms
-// unless the server runs in offline mode (desktop feature, not used here).
+// profilesPlatformEnabled: the router replaces the AniList platform. Offline mode, the only case
+// that turned it off, is parked (NewApp ignores "offline = true").
 func profilesPlatformEnabled(cfg *Config) bool {
 	return !cfg.Server.Offline
 }
@@ -606,9 +606,9 @@ func (a *App) ServerAccountAnimeCollection(ctx context.Context) (*anilist.AnimeC
 			return col, "server-account-public:" + username, nil
 		}
 	}
-	if a.LocalManager != nil {
-		if c := a.LocalManager.GetSimulatedAnimeCollection(); c.IsPresent() && hasEntries(c.MustGet()) {
-			return c.MustGet(), "server-local-account", nil
+	if a.ServerLocalAccountCollection != nil {
+		if c, ok := a.ServerLocalAccountCollection(); ok && hasEntries(c) {
+			return c, "server-local-account", nil
 		}
 	}
 	return nil, "", importer.ErrNothingToImport

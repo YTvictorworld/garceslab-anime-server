@@ -100,9 +100,9 @@ S-06 it has **25**:
 - `core` (3): `internal/cron`, `internal/handlers` and `mobile` import `internal/core`
   (`internal/server`, the fourth, became `internal/host` in S-06, which may import it as the
   bridge);
-- `gorm` (22): `internal/database/db`, `internal/database/db_bridge`, `internal/handlers`,
-  `internal/local`, `internal/plugin` and the `internal/profiles` packages use GORM or its
-  SQLite driver.
+- `gorm` (22 at first; 19 since offline mode was parked, S-16a): `internal/database/db`,
+  `internal/database/db_bridge`, `internal/handlers`, `internal/plugin` and the
+  `internal/profiles` packages use GORM or its SQLite driver (`internal/local` did until S-16a).
 
 **The list can only shrink:**
 
