@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/platforms/platform"
@@ -189,6 +190,34 @@ func TestParkedModulesStartAndStop(t *testing.T) {
 	}
 	if err := set.stop(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A parked feature's skeleton is logged as "Module parked", a real module as "Module started".
+func TestParkedModulesAreLoggedAsParked(t *testing.T) {
+	var logs bytes.Buffer
+	logger := zerolog.New(&logs)
+	mods := append(activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
+		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}}), parkedModules()...)
+	set, err := buildModuleSet(logger, eventbus.New(zerolog.Nop()), mods)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := set.start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = set.stop() })
+	for _, m := range parkedModules() {
+		want := fmt.Sprintf(`"module":"%s","message":"host: Module parked"`, m.Name())
+		if !strings.Contains(logs.String(), want) {
+			t.Errorf("no %s in the log:\n%s", want, logs.String())
+		}
+	}
+	if !strings.Contains(logs.String(), `"module":"episodetags","message":"host: Module started"`) {
+		t.Errorf("episodetags not logged as started:\n%s", logs.String())
+	}
+	if strings.Contains(logs.String(), `"message":"host: Module started"`) && strings.Count(logs.String(), "host: Module started") != 1 {
+		t.Errorf("a parked module was logged as started:\n%s", logs.String())
 	}
 }
 
