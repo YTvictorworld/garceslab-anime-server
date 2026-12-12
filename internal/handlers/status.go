@@ -11,9 +11,9 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/models"
 	"seanime/internal/profiles"
-	"seanime/internal/report"
 	"seanime/internal/user"
 	"seanime/internal/util"
+	"seanime/internal/util/anonymize"
 	"seanime/internal/util/result"
 	"slices"
 	"strconv"
@@ -193,7 +193,7 @@ func (h *Handler) HandleGetLogContent(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	content := h.App.ReportRepository.Anonymize(report.AnonymizeOptions{
+	content := anonymize.Anonymize(anonymize.Options{
 		Content:        contentB,
 		Settings:       h.App.Settings,
 		DebridSettings: h.App.SecondarySettings.Debrid,
@@ -376,7 +376,7 @@ func (h *Handler) HandleGetLatestLogContent(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	content := h.App.ReportRepository.Anonymize(report.AnonymizeOptions{
+	content := anonymize.Anonymize(anonymize.Options{
 		Content:        contentB,
 		Settings:       h.App.Settings,
 		DebridSettings: h.App.SecondarySettings.Debrid,

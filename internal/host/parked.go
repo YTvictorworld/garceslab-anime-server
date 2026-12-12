@@ -2,6 +2,7 @@ package host
 
 import (
 	"seanime/internal/parked/discord"
+	"seanime/internal/parked/report"
 )
 
 // parkedModules builds the skeletons of the parked features (internal/parked, see
@@ -11,5 +12,6 @@ import (
 func parkedModules() []Module {
 	return []Module{
 		discord.New(), // Discord rich presence (S-16a)
+		report.New(),  // issue reports (S-16a)
 	}
 }

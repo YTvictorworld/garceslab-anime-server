@@ -575,13 +575,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1.POST("/debrid/stream/start", h.HandleDebridStartStream)
 	v1.POST("/debrid/stream/cancel", h.HandleDebridCancelStream)
 
-	//
-	// Report
-	//
-
-	v1.POST("/report/issue", h.HandleSaveIssueReport)
-	v1.GET("/report/issue/download", h.HandleDownloadIssueReport)
-	v1.POST("/report/issue/decompress", h.HandleDecompressIssueReport)
+	// Issue reports are parked: internal/parked/report mounts their routes (501).
 
 	//
 	// Nakama
