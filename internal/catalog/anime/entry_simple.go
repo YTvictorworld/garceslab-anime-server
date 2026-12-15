@@ -7,6 +7,7 @@ import (
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"sort"
 	"strconv"
@@ -16,14 +17,14 @@ import (
 
 type (
 	SimpleEntry struct {
-		MediaId             int                `json:"mediaId"`
-		Media               *anilist.BaseAnime `json:"media"`
-		EntryListData       *EntryListData     `json:"listData"`
-		EntryLibraryData    *EntryLibraryData  `json:"libraryData"`
-		Episodes            []*Episode         `json:"episodes"`
-		NextEpisode         *Episode           `json:"nextEpisode"`
-		LocalFiles          []*LocalFile       `json:"localFiles"`
-		CurrentEpisodeCount int                `json:"currentEpisodeCount"`
+		MediaId             int                    `json:"mediaId"`
+		Media               *anilist.BaseAnime     `json:"media"`
+		EntryListData       *EntryListData         `json:"listData"`
+		EntryLibraryData    *EntryLibraryData      `json:"libraryData"`
+		Episodes            []*Episode             `json:"episodes"`
+		NextEpisode         *Episode               `json:"nextEpisode"`
+		LocalFiles          []*localfile.LocalFile `json:"localFiles"`
+		CurrentEpisodeCount int                    `json:"currentEpisodeCount"`
 	}
 
 	SimpleEntryListData struct {
@@ -36,7 +37,7 @@ type (
 
 	NewSimpleAnimeEntryOptions struct {
 		MediaId             int
-		LocalFiles          []*LocalFile // All local files
+		LocalFiles          []*localfile.LocalFile // All local files
 		AnimeCollection     *anilist.AnimeCollection
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
@@ -83,7 +84,7 @@ func NewSimpleEntry(ctx context.Context, opts *NewSimpleAnimeEntryOptions) (*Sim
 	// +---------------------+
 
 	// Get the entry's local files
-	lfs := GetLocalFilesFromMediaId(opts.LocalFiles, opts.MediaId)
+	lfs := localfile.GetLocalFilesFromMediaId(opts.LocalFiles, opts.MediaId)
 	entry.LocalFiles = lfs // Returns empty slice if no local files are found
 
 	libraryData, _ := NewEntryLibraryData(&NewEntryLibraryDataOptions{

@@ -3,10 +3,10 @@ package plugin
 import (
 	"context"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
-	"seanime/internal/library/anime"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

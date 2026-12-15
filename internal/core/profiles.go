@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
@@ -15,7 +16,6 @@ import (
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
 	"seanime/internal/extension"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/player"
@@ -29,6 +29,7 @@ import (
 	"seanime/internal/profiles/router"
 	"seanime/internal/profiles/sessions"
 	"seanime/internal/profiles/settings"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -429,7 +430,7 @@ func (a *App) onProfilePlaybackLoaded(state player.PlaybackState) {
 		return
 	}
 	episode := info.Episode.GetProgressNumber()
-	if info.Episode.Type != "" && info.Episode.Type != anime.LocalFileTypeMain {
+	if info.Episode.Type != "" && info.Episode.Type != localfile.LocalFileTypeMain {
 		episode = 0
 	}
 	a.markProfileWatchingOnStart(rt.Lane.Context(context.Background()), info.Media.GetID(), episode)

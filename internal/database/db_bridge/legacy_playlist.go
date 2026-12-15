@@ -1,9 +1,10 @@
 package db_bridge
 
 import (
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 
 	"github.com/goccy/go-json"
 )
@@ -19,7 +20,7 @@ func GetLegacyPlaylists(db *db.Database) ([]*anime.LegacyPlaylist, error) {
 
 	playlists := make([]*anime.LegacyPlaylist, 0)
 	for _, p := range res {
-		var localFiles []*anime.LocalFile
+		var localFiles []*localfile.LocalFile
 		if err := json.Unmarshal(p.Value, &localFiles); err == nil {
 			playlist := anime.NewLegacyPlaylist(p.Name)
 			playlist.SetLocalFiles(localFiles)
@@ -80,7 +81,7 @@ func GetLegacyPlaylist(db *db.Database, id uint) (*anime.LegacyPlaylist, error) 
 		return nil, err
 	}
 
-	var localFiles []*anime.LocalFile
+	var localFiles []*localfile.LocalFile
 	if err := json.Unmarshal(playlistEntry.Value, &localFiles); err != nil {
 		return nil, err
 	}

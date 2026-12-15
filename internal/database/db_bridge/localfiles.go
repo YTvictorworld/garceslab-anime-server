@@ -4,7 +4,7 @@ import (
 	"errors"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 
 	"github.com/goccy/go-json"
 	"github.com/samber/mo"
@@ -12,10 +12,10 @@ import (
 )
 
 var CurrLocalFilesDbId uint
-var CurrLocalFiles mo.Option[[]*anime.LocalFile]
+var CurrLocalFiles mo.Option[[]*localfile.LocalFile]
 
 // GetLocalFiles will return the latest local files and the id of the entry.
-func GetLocalFiles(db *db.Database) ([]*anime.LocalFile, uint, error) {
+func GetLocalFiles(db *db.Database) ([]*localfile.LocalFile, uint, error) {
 
 	if CurrLocalFiles.IsPresent() {
 		return CurrLocalFiles.MustGet(), CurrLocalFilesDbId, nil
@@ -30,7 +30,7 @@ func GetLocalFiles(db *db.Database) ([]*anime.LocalFile, uint, error) {
 
 	// Unmarshal the local files
 	lfsBytes := res.Value
-	var lfs []*anime.LocalFile
+	var lfs []*localfile.LocalFile
 	if err := json.Unmarshal(lfsBytes, &lfs); err != nil {
 		return nil, 0, err
 	}
@@ -44,7 +44,7 @@ func GetLocalFiles(db *db.Database) ([]*anime.LocalFile, uint, error) {
 }
 
 // SaveLocalFiles will save the local files in the database at the given id.
-func SaveLocalFiles(db *db.Database, lfsId uint, lfs []*anime.LocalFile) ([]*anime.LocalFile, error) {
+func SaveLocalFiles(db *db.Database, lfsId uint, lfs []*localfile.LocalFile) ([]*localfile.LocalFile, error) {
 	// Marshal the local files
 	marshaledLfs, err := json.Marshal(lfs)
 	if err != nil {
@@ -63,7 +63,7 @@ func SaveLocalFiles(db *db.Database, lfsId uint, lfs []*anime.LocalFile) ([]*ani
 	}
 
 	// Unmarshal the saved local files
-	var retLfs []*anime.LocalFile
+	var retLfs []*localfile.LocalFile
 	if err := json.Unmarshal(ret.Value, &retLfs); err != nil {
 		return lfs, nil
 	}
@@ -75,7 +75,7 @@ func SaveLocalFiles(db *db.Database, lfsId uint, lfs []*anime.LocalFile) ([]*ani
 }
 
 // InsertLocalFiles will insert the local files in the database at a new entry.
-func InsertLocalFiles(db *db.Database, lfs []*anime.LocalFile) ([]*anime.LocalFile, error) {
+func InsertLocalFiles(db *db.Database, lfs []*localfile.LocalFile) ([]*localfile.LocalFile, error) {
 
 	// Marshal the local files
 	bytes, err := json.Marshal(lfs)
@@ -101,7 +101,7 @@ func InsertLocalFiles(db *db.Database, lfs []*anime.LocalFile) ([]*anime.LocalFi
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-func GetShelvedLocalFiles(db *db.Database) ([]*anime.LocalFile, error) {
+func GetShelvedLocalFiles(db *db.Database) ([]*localfile.LocalFile, error) {
 	var res models.ShelvedLocalFiles
 	err := db.Gorm().Last(&res).Error
 	if err != nil {
@@ -112,7 +112,7 @@ func GetShelvedLocalFiles(db *db.Database) ([]*anime.LocalFile, error) {
 	}
 
 	lfsBytes := res.Value
-	var lfs []*anime.LocalFile
+	var lfs []*localfile.LocalFile
 	if err := json.Unmarshal(lfsBytes, &lfs); err != nil {
 		return nil, err
 	}
@@ -122,7 +122,7 @@ func GetShelvedLocalFiles(db *db.Database) ([]*anime.LocalFile, error) {
 	return lfs, nil
 }
 
-func SaveShelvedLocalFiles(db *db.Database, lfs []*anime.LocalFile) error {
+func SaveShelvedLocalFiles(db *db.Database, lfs []*localfile.LocalFile) error {
 	// Marshal the local files
 	marshaledLfs, err := json.Marshal(lfs)
 	if err != nil {
@@ -141,7 +141,7 @@ func SaveShelvedLocalFiles(db *db.Database, lfs []*anime.LocalFile) error {
 	}
 
 	// Unmarshal the saved local files
-	var retLfs []*anime.LocalFile
+	var retLfs []*localfile.LocalFile
 	if err := json.Unmarshal(ret.Value, &retLfs); err != nil {
 		return nil
 	}

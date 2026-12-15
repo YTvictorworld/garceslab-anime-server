@@ -3,8 +3,9 @@ package scanner
 import (
 	"context"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"
 
@@ -69,9 +70,9 @@ func TestMatcher1(t *testing.T) {
 			// |   Local Files       |
 			// +---------------------+
 
-			var lfs []*anime.LocalFile
+			var lfs []*localfile.LocalFile
 			for _, path := range tt.paths {
-				lf := anime.NewLocalFile(path, dir)
+				lf := localfile.NewLocalFile(path, dir)
 				lfs = append(lfs, lf)
 			}
 
@@ -113,7 +114,7 @@ func TestMatcher1(t *testing.T) {
 }
 
 func TestSeasonSignalsIgnoreQualifiedRomanNumerals(t *testing.T) {
-	file := anime.NewLocalFile(
+	file := localfile.NewLocalFile(
 		"E:/Anime/Diamond no Ace/[SomeSubs] Diamond no Ace - Act II Second Season - 03 [1080p].mkv",
 		scannerTestLibraryDir,
 	)
@@ -219,9 +220,9 @@ func TestMatcher2(t *testing.T) {
 			// |   Local Files       |
 			// +---------------------+
 
-			var lfs []*anime.LocalFile
+			var lfs []*localfile.LocalFile
 			for _, path := range tt.paths {
-				lf := anime.NewLocalFile(path, dir)
+				lf := localfile.NewLocalFile(path, dir)
 				lfs = append(lfs, lf)
 			}
 
@@ -899,9 +900,9 @@ func TestMatcher3(t *testing.T) {
 			// |   Local Files       |
 			// +---------------------+
 
-			var lfs []*anime.LocalFile
+			var lfs []*localfile.LocalFile
 			for _, path := range tt.paths {
-				lf := anime.NewLocalFile(path, dir)
+				lf := localfile.NewLocalFile(path, dir)
 				lfs = append(lfs, lf)
 			}
 
@@ -966,7 +967,7 @@ func TestMatcherWithOfflineDB(t *testing.T) {
 		Enhanced:                   true,
 		EnhanceWithOfflineDatabase: true, // Use offline database
 		PlatformRef:                util.NewRef[platform.Platform](wrapper.Platform),
-		LocalFiles:                 []*anime.LocalFile{}, // Empty, we don't need local files for fetching
+		LocalFiles:                 []*localfile.LocalFile{}, // Empty, we don't need local files for fetching
 		CompleteAnimeCache:         wrapper.CompleteAnimeCache,
 		MetadataProviderRef:        util.NewRef(wrapper.MetadataProvider),
 		Logger:                     logger,
@@ -1143,9 +1144,9 @@ func TestMatcherWithOfflineDB(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Create local files for this test case
-			var lfs []*anime.LocalFile
+			var lfs []*localfile.LocalFile
 			for _, path := range tt.paths {
-				lf := anime.NewLocalFile(path, dir)
+				lf := localfile.NewLocalFile(path, dir)
 				lfs = append(lfs, lf)
 			}
 
@@ -1366,7 +1367,7 @@ func TestGetFileFormatType(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.path, dir)
+			lf := localfile.NewLocalFile(tt.path, dir)
 			result := getFileFormatType(lf)
 			if result != tt.expected {
 				formatNames := map[fileFormatType]string{
@@ -1541,9 +1542,9 @@ func TestMatcher_applyMatchingRule(t *testing.T) {
 			// |   Local Files       |
 			// +---------------------+
 
-			var lfs []*anime.LocalFile
+			var lfs []*localfile.LocalFile
 			for _, path := range tt.paths {
-				lf := anime.NewLocalFile(path, dir)
+				lf := localfile.NewLocalFile(path, dir)
 				lfs = append(lfs, lf)
 			}
 

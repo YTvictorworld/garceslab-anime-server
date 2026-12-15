@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 
 	"github.com/samber/lo"
 )
@@ -40,18 +40,18 @@ func (pm *PlaybackManager) StartRandomVideo(opts *StartRandomVideoOptions) error
 	}
 
 	// Create a local file wrapper
-	lfw := anime.NewLocalFileWrapper(lfs)
+	lfw := localfile.NewLocalFileWrapper(lfs)
 	// Get entries (grouped by media id)
 	lfEntries := lfw.GetLocalEntries()
-	lfEntries = lo.Filter(lfEntries, func(e *anime.LocalFileWrapperEntry, _ int) bool {
+	lfEntries = lo.Filter(lfEntries, func(e *localfile.LocalFileWrapperEntry, _ int) bool {
 		return e.HasMainLocalFiles()
 	})
 	if len(lfEntries) == 0 {
 		return fmt.Errorf("no playable media found")
 	}
 
-	continueLfs := make([]*anime.LocalFile, 0)
-	otherLfs := make([]*anime.LocalFile, 0)
+	continueLfs := make([]*localfile.LocalFile, 0)
+	otherLfs := make([]*localfile.LocalFile, 0)
 	for _, e := range lfEntries {
 		anilistEntry, ok := animeCollection.GetListEntryFromAnimeId(e.GetMediaId())
 		if !ok {

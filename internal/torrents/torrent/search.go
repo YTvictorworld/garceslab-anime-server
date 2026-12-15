@@ -6,12 +6,13 @@ import (
 	"fmt"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/constants"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/extension"
 	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"seanime/internal/util/result"
@@ -667,7 +668,7 @@ func (r *Repository) createAnimeTorrentPreview(opts createAnimeTorrentPreviewOpt
 			}
 			// If the episode number could not be found in the Animap media, create a new episode
 			episode = &anime.Episode{
-				Type:                  anime.LocalFileTypeMain,
+				Type:                  localfile.LocalFileTypeMain,
 				DisplayTitle:          displayTitle,
 				EpisodeTitle:          "",
 				EpisodeNumber:         opts.searchOpts.EpisodeNumber,

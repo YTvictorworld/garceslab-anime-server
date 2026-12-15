@@ -2,7 +2,7 @@ package scanner
 
 import (
 	"regexp"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util/comparison"
 	"strconv"
 	"strings"
@@ -621,7 +621,7 @@ func HasStrongMatch(tokensA, tokensB []string) bool {
 
 // getFileFormatType detects the content format type from the filename and folder path.
 // Only the filename bc folder names are too unreliable
-func getFileFormatType(lf *anime.LocalFile) fileFormatType {
+func getFileFormatType(lf *localfile.LocalFile) fileFormatType {
 	name := lf.Name
 	path := lf.Path
 

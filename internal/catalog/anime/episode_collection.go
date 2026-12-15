@@ -9,6 +9,7 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"slices"
@@ -137,7 +138,7 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 			episodeMetadata := mediaWrapper.GetEpisodeMetadata(strconv.Itoa(episodeNumber))
 
 			episode := &Episode{
-				Type:                  LocalFileTypeMain,
+				Type:                  localfile.LocalFileTypeMain,
 				DisplayTitle:          fmt.Sprintf("Episode %d", episodeNumber),
 				EpisodeTitle:          opts.Media.GetPreferredTitle(),
 				EpisodeNumber:         episodeNumber,
@@ -196,7 +197,7 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 /////////
 
 type NewEpisodeCollectionFromLocalFilesOptions struct {
-	LocalFiles          []*LocalFile
+	LocalFiles          []*localfile.LocalFile
 	Media               *anilist.BaseAnime
 	AnimeCollection     *anilist.AnimeCollection
 	PlatformRef         *util.Ref[platform.Platform]
@@ -210,7 +211,7 @@ func NewEpisodeCollectionFromLocalFiles(ctx context.Context, opts NewEpisodeColl
 	}
 
 	// Make sure to keep the local files from the media only
-	opts.LocalFiles = lo.Filter(opts.LocalFiles, func(lf *LocalFile, i int) bool {
+	opts.LocalFiles = lo.Filter(opts.LocalFiles, func(lf *localfile.LocalFile, i int) bool {
 		return lf.MediaId == opts.Media.GetID()
 	})
 

@@ -1,7 +1,7 @@
 package library_explorer
 
 import (
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -9,7 +9,7 @@ import (
 )
 
 func TestValidateSuperUpdateFile(t *testing.T) {
-	lfs := []*anime.LocalFile{
+	lfs := []*localfile.LocalFile{
 		{Path: "/library/show/episode-01.mkv"},
 	}
 

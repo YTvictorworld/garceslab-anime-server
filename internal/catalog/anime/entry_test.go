@@ -4,10 +4,11 @@ import (
 	"errors"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/extension"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/anilist_platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"
 
@@ -20,7 +21,7 @@ func TestEntryWithoutMetadata(t *testing.T) {
 		name     string
 		count    *int
 		progress int
-		local    []anime.TestLocalFileEpisode
+		local    []localfile.TestLocalFileEpisode
 		airing   int
 		want     []int
 	}{
@@ -29,7 +30,7 @@ func TestEntryWithoutMetadata(t *testing.T) {
 			name:     "watched and downloaded episodes",
 			count:    new(4),
 			progress: 1,
-			local:    []anime.TestLocalFileEpisode{{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain}},
+			local:    []localfile.TestLocalFileEpisode{{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain}},
 			want:     []int{2, 4},
 		},
 		{name: "unknown count"},
@@ -51,7 +52,7 @@ func TestEntryWithoutMetadata(t *testing.T) {
 				listEntry.Media.NextAiringEpisode = &anilist.BaseAnime_NextAiringEpisode{Episode: tt.airing}
 			}
 			h.metadataProvider.errors[mediaID] = errors.New("metadata not found")
-			localFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+			localFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 				LibraryPath:      "/anime",
 				FilePathTemplate: "/anime/Frieren/episode-%ep.mkv",
 				MediaID:          mediaID,
@@ -97,7 +98,7 @@ func TestNewAnimeEntry(t *testing.T) {
 	tests := []struct {
 		name                              string
 		mediaId                           int
-		localFiles                        []*anime.LocalFile
+		localFiles                        []*localfile.LocalFile
 		currentProgress                   int
 		expectedNextEpisodeNumber         int
 		expectedNextEpisodeProgressNumber int
@@ -105,17 +106,17 @@ func TestNewAnimeEntry(t *testing.T) {
 		{
 			name:    "Sousou no Frieren",
 			mediaId: 154587,
-			localFiles: anime.NewTestLocalFiles(
-				anime.TestLocalFileGroup{
+			localFiles: localfile.NewTestLocalFiles(
+				localfile.TestLocalFileGroup{
 					LibraryPath:      "E:/Anime",
 					FilePathTemplate: "E:\\Anime\\Sousou no Frieren\\[SubsPlease] Sousou no Frieren - %ep (1080p) [F02B9CEE].mkv",
 					MediaID:          154587,
-					Episodes: []anime.TestLocalFileEpisode{
-						{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-						{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
-						{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
-						{Episode: 4, AniDBEpisode: "4", Type: anime.LocalFileTypeMain},
-						{Episode: 5, AniDBEpisode: "5", Type: anime.LocalFileTypeMain},
+					Episodes: []localfile.TestLocalFileEpisode{
+						{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+						{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
+						{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
+						{Episode: 4, AniDBEpisode: "4", Type: localfile.LocalFileTypeMain},
+						{Episode: 5, AniDBEpisode: "5", Type: localfile.LocalFileTypeMain},
 					},
 				},
 			),
@@ -126,25 +127,25 @@ func TestNewAnimeEntry(t *testing.T) {
 		{
 			name:    "Mushoku Tensei II Isekai Ittara Honki Dasu",
 			mediaId: 146065,
-			localFiles: anime.NewTestLocalFiles(
-				anime.TestLocalFileGroup{
+			localFiles: localfile.NewTestLocalFiles(
+				localfile.TestLocalFileGroup{
 					LibraryPath:      "E:/Anime",
 					FilePathTemplate: "E:/Anime/Mushoku Tensei II Isekai Ittara Honki Dasu/[SubsPlease] Mushoku Tensei S2 - 00 (1080p) [9C362DC3].mkv",
 					MediaID:          146065,
-					Episodes: []anime.TestLocalFileEpisode{
-						{Episode: 0, AniDBEpisode: "S1", Type: anime.LocalFileTypeMain},
-						{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-						{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
-						{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
-						{Episode: 4, AniDBEpisode: "4", Type: anime.LocalFileTypeMain},
-						{Episode: 5, AniDBEpisode: "5", Type: anime.LocalFileTypeMain},
-						{Episode: 6, AniDBEpisode: "6", Type: anime.LocalFileTypeMain},
-						{Episode: 7, AniDBEpisode: "7", Type: anime.LocalFileTypeMain},
-						{Episode: 8, AniDBEpisode: "8", Type: anime.LocalFileTypeMain},
-						{Episode: 9, AniDBEpisode: "9", Type: anime.LocalFileTypeMain},
-						{Episode: 10, AniDBEpisode: "10", Type: anime.LocalFileTypeMain},
-						{Episode: 11, AniDBEpisode: "11", Type: anime.LocalFileTypeMain},
-						{Episode: 12, AniDBEpisode: "12", Type: anime.LocalFileTypeMain},
+					Episodes: []localfile.TestLocalFileEpisode{
+						{Episode: 0, AniDBEpisode: "S1", Type: localfile.LocalFileTypeMain},
+						{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+						{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
+						{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
+						{Episode: 4, AniDBEpisode: "4", Type: localfile.LocalFileTypeMain},
+						{Episode: 5, AniDBEpisode: "5", Type: localfile.LocalFileTypeMain},
+						{Episode: 6, AniDBEpisode: "6", Type: localfile.LocalFileTypeMain},
+						{Episode: 7, AniDBEpisode: "7", Type: localfile.LocalFileTypeMain},
+						{Episode: 8, AniDBEpisode: "8", Type: localfile.LocalFileTypeMain},
+						{Episode: 9, AniDBEpisode: "9", Type: localfile.LocalFileTypeMain},
+						{Episode: 10, AniDBEpisode: "10", Type: localfile.LocalFileTypeMain},
+						{Episode: 11, AniDBEpisode: "11", Type: localfile.LocalFileTypeMain},
+						{Episode: 12, AniDBEpisode: "12", Type: localfile.LocalFileTypeMain},
 					},
 				},
 			),

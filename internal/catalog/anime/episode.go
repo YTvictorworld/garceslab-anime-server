@@ -4,6 +4,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/releases/localfile"
 	"strconv"
 	"strings"
 )
@@ -11,24 +12,29 @@ import (
 type (
 	EpisodeTorrentAvailability string
 
+	// LocalFileType is localfile.LocalFileType (S-17a moved LocalFile to internal/releases/localfile).
+	// Episode.Type keeps this unqualified name because codegen makes a field with a package-qualified
+	// type optional, which would turn "type" into "type?" in the generated TypeScript.
+	LocalFileType = localfile.LocalFileType
+
 	// Episode represents a single episode of a media entry.
 	Episode struct {
-		Type                  LocalFileType              `json:"type"`
-		DisplayTitle          string                     `json:"displayTitle"` // e.g, Show: "Episode 1", Movie: "Violet Evergarden The Movie"
-		EpisodeTitle          string                     `json:"episodeTitle"` // e.g, "Shibuya Incident - Gate, Open"
-		EpisodeNumber         int                        `json:"episodeNumber"`
-		AniDBEpisode          string                     `json:"aniDBEpisode,omitempty"` // AniDB episode number
-		AbsoluteEpisodeNumber int                        `json:"absoluteEpisodeNumber"`
-		ProgressNumber        int                        `json:"progressNumber"` // Usually the same as EpisodeNumber, unless there is a discrepancy between AniList and AniDB
-		LocalFile             *LocalFile                 `json:"localFile"`
-		IsDownloaded          bool                       `json:"isDownloaded"`            // Is in the local files
-		EpisodeMetadata       *EpisodeMetadata           `json:"episodeMetadata"`         // (image, airDate, length, summary, overview)
-		FileMetadata          *LocalFileMetadata         `json:"fileMetadata"`            // (episode, aniDBEpisode, type...)
-		IsInvalid             bool                       `json:"isInvalid"`               // No AniDB data
-		MetadataIssue         string                     `json:"metadataIssue,omitempty"` // Alerts the user that there is a discrepancy between AniList and AniDB
-		BaseAnime             *anilist.BaseAnime         `json:"baseAnime,omitempty"`
-		TorrentAvailability   EpisodeTorrentAvailability `json:"torrentAvailability,omitempty"`
-		IsMissingGroup        bool                       `json:"isMissingGroup,omitempty"`
+		Type                  LocalFileType                `json:"type"`
+		DisplayTitle          string                       `json:"displayTitle"` // e.g, Show: "Episode 1", Movie: "Violet Evergarden The Movie"
+		EpisodeTitle          string                       `json:"episodeTitle"` // e.g, "Shibuya Incident - Gate, Open"
+		EpisodeNumber         int                          `json:"episodeNumber"`
+		AniDBEpisode          string                       `json:"aniDBEpisode,omitempty"` // AniDB episode number
+		AbsoluteEpisodeNumber int                          `json:"absoluteEpisodeNumber"`
+		ProgressNumber        int                          `json:"progressNumber"` // Usually the same as EpisodeNumber, unless there is a discrepancy between AniList and AniDB
+		LocalFile             *localfile.LocalFile         `json:"localFile"`
+		IsDownloaded          bool                         `json:"isDownloaded"`            // Is in the local files
+		EpisodeMetadata       *EpisodeMetadata             `json:"episodeMetadata"`         // (image, airDate, length, summary, overview)
+		FileMetadata          *localfile.LocalFileMetadata `json:"fileMetadata"`            // (episode, aniDBEpisode, type...)
+		IsInvalid             bool                         `json:"isInvalid"`               // No AniDB data
+		MetadataIssue         string                       `json:"metadataIssue,omitempty"` // Alerts the user that there is a discrepancy between AniList and AniDB
+		BaseAnime             *anilist.BaseAnime           `json:"baseAnime,omitempty"`
+		TorrentAvailability   EpisodeTorrentAvailability   `json:"torrentAvailability,omitempty"`
+		IsMissingGroup        bool                         `json:"isMissingGroup,omitempty"`
 		// IsNakamaEpisode indicates that this episode is from the Nakama host's anime library.
 		IsNakamaEpisode bool `json:"_isNakamaEpisode"`
 	}
@@ -58,7 +64,7 @@ const (
 type (
 	// NewEpisodeOptions hold data used to create a new Episode.
 	NewEpisodeOptions struct {
-		LocalFile            *LocalFile
+		LocalFile            *localfile.LocalFile
 		AnimeMetadata        *metadata.AnimeMetadata // optional
 		Media                *anilist.BaseAnime
 		MetadataWrapper      metadata_provider.AnimeMetadataWrapper
@@ -74,7 +80,7 @@ type (
 	// NewSimpleEpisodeOptions hold data used to create a new Episode.
 	// Unlike NewEpisodeOptions, this struct does not require Animap data. It is used to list episodes without AniDB metadata.
 	NewSimpleEpisodeOptions struct {
-		LocalFile       *LocalFile
+		LocalFile       *localfile.LocalFile
 		Media           *anilist.BaseAnime
 		IsDownloaded    bool
 		MetadataWrapper metadata_provider.AnimeMetadataWrapper
@@ -104,7 +110,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 		// The hydrator ASSUMES that AniDB will not include episode 0 as part of main episodes.
 		// We will remap "S1" to "1" and offset other AniDB episodes by 1
 		// e.g, ["S1", "1", "2", "3",...,"12"] -> ["1", "2", "3", "4",...,"13"]
-		if opts.ProgressOffset == -1 && opts.LocalFile.GetType() == LocalFileTypeMain {
+		if opts.ProgressOffset == -1 && opts.LocalFile.GetType() == localfile.LocalFileTypeMain {
 			if aniDBEp == "S1" {
 				aniDBEp = "1"
 				opts.ProgressOffset = 0
@@ -129,17 +135,17 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 
 		// Set episode number and progress number
 		switch opts.LocalFile.Metadata.Type {
-		case LocalFileTypeMain:
+		case localfile.LocalFileTypeMain:
 			entryEp.EpisodeNumber = opts.LocalFile.GetEpisodeNumber()
 			entryEp.ProgressNumber = opts.LocalFile.GetEpisodeNumber() + opts.ProgressOffset
 			if foundAnimapEpisode {
 				entryEp.AniDBEpisode = aniDBEp
 				entryEp.AbsoluteEpisodeNumber = entryEp.EpisodeNumber + opts.AnimeMetadata.GetOffset()
 			}
-		case LocalFileTypeSpecial:
+		case localfile.LocalFileTypeSpecial:
 			entryEp.EpisodeNumber = opts.LocalFile.GetEpisodeNumber()
 			entryEp.ProgressNumber = 0
-		case LocalFileTypeNC:
+		case localfile.LocalFileTypeNC:
 			entryEp.EpisodeNumber = 0
 			entryEp.ProgressNumber = 0
 		}
@@ -147,7 +153,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 		// Set titles
 		if len(entryEp.DisplayTitle) == 0 {
 			switch opts.LocalFile.Metadata.Type {
-			case LocalFileTypeMain:
+			case localfile.LocalFileTypeMain:
 				if foundAnimapEpisode {
 					entryEp.AniDBEpisode = aniDBEp
 					if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
@@ -167,7 +173,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 					}
 				}
 				hydrated = true // Hydrated
-			case LocalFileTypeSpecial:
+			case localfile.LocalFileTypeSpecial:
 				if foundAnimapEpisode {
 					entryEp.AniDBEpisode = aniDBEp
 					episodeInt, found := metadata_provider.ExtractEpisodeInteger(aniDBEp)
@@ -181,7 +187,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 					entryEp.DisplayTitle = "Special " + strconv.Itoa(opts.LocalFile.GetEpisodeNumber())
 				}
 				hydrated = true // Hydrated
-			case LocalFileTypeNC:
+			case localfile.LocalFileTypeNC:
 				if foundAnimapEpisode {
 					entryEp.AniDBEpisode = aniDBEp
 					entryEp.DisplayTitle = episodeMetadata.GetTitle()
@@ -209,11 +215,11 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 		if episodeMetadata, foundAnimapEpisode := opts.AnimeMetadata.FindEpisode(opts.OptionalAniDBEpisode); foundAnimapEpisode {
 
 			entryEp.IsDownloaded = false
-			entryEp.Type = LocalFileTypeMain
+			entryEp.Type = localfile.LocalFileTypeMain
 			if strings.HasPrefix(opts.OptionalAniDBEpisode, "S") {
-				entryEp.Type = LocalFileTypeSpecial
+				entryEp.Type = localfile.LocalFileTypeSpecial
 			} else if strings.HasPrefix(opts.OptionalAniDBEpisode, "OP") || strings.HasPrefix(opts.OptionalAniDBEpisode, "ED") {
-				entryEp.Type = LocalFileTypeNC
+				entryEp.Type = localfile.LocalFileTypeNC
 			}
 			entryEp.EpisodeNumber = 0
 			entryEp.ProgressNumber = 0
@@ -224,7 +230,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 				entryEp.AniDBEpisode = opts.OptionalAniDBEpisode
 				entryEp.AbsoluteEpisodeNumber = entryEp.EpisodeNumber + opts.AnimeMetadata.GetOffset()
 				switch entryEp.Type {
-				case LocalFileTypeMain:
+				case localfile.LocalFileTypeMain:
 					if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
 						entryEp.DisplayTitle = opts.Media.GetPreferredTitle()
 						entryEp.EpisodeTitle = "Complete Movie"
@@ -232,10 +238,10 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 						entryEp.DisplayTitle = "Episode " + strconv.Itoa(episodeInt)
 						entryEp.EpisodeTitle = episodeMetadata.GetTitle()
 					}
-				case LocalFileTypeSpecial:
+				case localfile.LocalFileTypeSpecial:
 					entryEp.DisplayTitle = "Special " + strconv.Itoa(episodeInt)
 					entryEp.EpisodeTitle = episodeMetadata.GetTitle()
-				case LocalFileTypeNC:
+				case localfile.LocalFileTypeNC:
 					entryEp.DisplayTitle = opts.OptionalAniDBEpisode
 					entryEp.EpisodeTitle = ""
 				}
@@ -317,15 +323,15 @@ func NewSimpleEpisode(opts *NewSimpleEpisodeOptions) *Episode {
 
 		// Set episode number and progress number
 		switch opts.LocalFile.Metadata.Type {
-		case LocalFileTypeMain:
+		case localfile.LocalFileTypeMain:
 			entryEp.EpisodeNumber = opts.LocalFile.GetEpisodeNumber()
 			entryEp.ProgressNumber = opts.LocalFile.GetEpisodeNumber()
 			hydrated = true // Hydrated
-		case LocalFileTypeSpecial:
+		case localfile.LocalFileTypeSpecial:
 			entryEp.EpisodeNumber = opts.LocalFile.GetEpisodeNumber()
 			entryEp.ProgressNumber = 0
 			hydrated = true // Hydrated
-		case LocalFileTypeNC:
+		case localfile.LocalFileTypeNC:
 			entryEp.EpisodeNumber = 0
 			entryEp.ProgressNumber = 0
 			hydrated = true // Hydrated
@@ -334,7 +340,7 @@ func NewSimpleEpisode(opts *NewSimpleEpisodeOptions) *Episode {
 		// Set titles
 		if len(entryEp.DisplayTitle) == 0 {
 			switch opts.LocalFile.Metadata.Type {
-			case LocalFileTypeMain:
+			case localfile.LocalFileTypeMain:
 				if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
 					entryEp.DisplayTitle = opts.Media.GetPreferredTitle()
 					entryEp.EpisodeTitle = "Complete Movie"
@@ -344,10 +350,10 @@ func NewSimpleEpisode(opts *NewSimpleEpisodeOptions) *Episode {
 				}
 
 				hydrated = true // Hydrated
-			case LocalFileTypeSpecial:
+			case localfile.LocalFileTypeSpecial:
 				entryEp.DisplayTitle = "Special " + strconv.Itoa(opts.LocalFile.GetEpisodeNumber())
 				hydrated = true // Hydrated
-			case LocalFileTypeNC:
+			case localfile.LocalFileTypeNC:
 				entryEp.DisplayTitle = opts.LocalFile.GetParsedTitle()
 				entryEp.EpisodeTitle = ""
 				hydrated = true // Hydrated

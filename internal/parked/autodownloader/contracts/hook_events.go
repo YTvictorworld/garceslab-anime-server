@@ -2,10 +2,11 @@ package contracts
 
 import (
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/models"
 	"seanime/internal/hook_resolver"
-	"seanime/internal/library/anime"
 	admodels "seanime/internal/parked/autodownloader/models"
+	"seanime/internal/releases/localfile"
 )
 
 // The auto-downloader fired these hooks (internal/library/autodownloader before it was parked).
@@ -56,10 +57,10 @@ type AutoDownloaderTorrentsFetchedEvent struct {
 type AutoDownloaderMatchVerifiedEvent struct {
 	hook_resolver.Event
 	// Fetched torrent
-	Torrent    *NormalizedTorrent           `json:"torrent"`
-	Rule       *anime.AutoDownloaderRule    `json:"rule"`
-	ListEntry  *anilist.AnimeListEntry      `json:"listEntry"`
-	LocalEntry *anime.LocalFileWrapperEntry `json:"localEntry"`
+	Torrent    *NormalizedTorrent               `json:"torrent"`
+	Rule       *anime.AutoDownloaderRule        `json:"rule"`
+	ListEntry  *anilist.AnimeListEntry          `json:"listEntry"`
+	LocalEntry *localfile.LocalFileWrapperEntry `json:"localEntry"`
 	// The episode number found for the match
 	// If the match failed, this will be 0
 	Episode int `json:"episode"`

@@ -3,11 +3,11 @@ package plugin
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

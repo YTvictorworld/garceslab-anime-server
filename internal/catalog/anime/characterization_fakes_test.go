@@ -14,8 +14,9 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"strconv"
@@ -214,18 +215,18 @@ func charMetadata(media *anilist.BaseAnime, mainEpisodes int, specials ...string
 }
 
 // charFile builds a hydrated local file the way the scanner leaves it.
-func charFile(mediaID int, path string, episode int, aniDBEpisode string, fileType anime.LocalFileType) *anime.LocalFile {
-	lf := anime.NewLocalFile(path, "/library")
+func charFile(mediaID int, path string, episode int, aniDBEpisode string, fileType localfile.LocalFileType) *localfile.LocalFile {
+	lf := localfile.NewLocalFile(path, "/library")
 	lf.MediaId = mediaID
-	lf.Metadata = &anime.LocalFileMetadata{Episode: episode, AniDBEpisode: aniDBEpisode, Type: fileType}
+	lf.Metadata = &localfile.LocalFileMetadata{Episode: episode, AniDBEpisode: aniDBEpisode, Type: fileType}
 	return lf
 }
 
-func charMainFiles(mediaID int, title string, episodes ...int) []*anime.LocalFile {
-	ret := make([]*anime.LocalFile, 0, len(episodes))
+func charMainFiles(mediaID int, title string, episodes ...int) []*localfile.LocalFile {
+	ret := make([]*localfile.LocalFile, 0, len(episodes))
 	for _, ep := range episodes {
 		path := fmt.Sprintf("/library/%s/[Group] %s - %02d [1080p].mkv", title, title, ep)
-		ret = append(ret, charFile(mediaID, path, ep, strconv.Itoa(ep), anime.LocalFileTypeMain))
+		ret = append(ret, charFile(mediaID, path, ep, strconv.Itoa(ep), localfile.LocalFileTypeMain))
 	}
 	return ret
 }

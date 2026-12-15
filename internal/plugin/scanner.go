@@ -6,9 +6,9 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
+	"seanime/internal/releases/localfile"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
@@ -125,7 +125,7 @@ func (a *AppContextImpl) BindScannerToContextObj(vm *goja.Runtime, obj *goja.Obj
 			if err != nil {
 				if errors.Is(err, scanner.ErrNoLocalFiles) {
 					scheduler.ScheduleAsync(func() error {
-						resolve(vm.ToValue([]*anime.LocalFile{}))
+						resolve(vm.ToValue([]*localfile.LocalFile{}))
 						return nil
 					})
 					return

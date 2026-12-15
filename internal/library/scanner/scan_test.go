@@ -2,8 +2,8 @@ package scanner
 
 import (
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"
 )
@@ -34,9 +34,9 @@ func TestScanner_Scan(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 
-			existingLfs := make([]*anime.LocalFile, 0)
+			existingLfs := make([]*localfile.LocalFile, 0)
 			for _, path := range tt.paths {
-				lf := anime.NewLocalFile(path, dir)
+				lf := localfile.NewLocalFile(path, dir)
 				existingLfs = append(existingLfs, lf)
 			}
 

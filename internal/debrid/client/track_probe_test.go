@@ -2,7 +2,7 @@ package debrid_client
 
 import (
 	"context"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"testing"
 
 	"github.com/stretchr/testify/assert"

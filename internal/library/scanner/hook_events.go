@@ -1,8 +1,9 @@
 package scanner
 
 import (
+	"seanime/internal/catalog/anime"
 	"seanime/internal/hook_resolver"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 )
 
 // ScanStartedEvent is triggered when the scanning process begins.
@@ -22,7 +23,7 @@ type ScanStartedEvent struct {
 	// Whether to skip ignored files
 	SkipIgnored bool `json:"skipIgnored"`
 	// All previously scanned local files
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
 }
 
 // ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.
@@ -37,7 +38,7 @@ type ScanFilePathsRetrievedEvent struct {
 // The event does not include local files that are skipped.
 type ScanLocalFilesParsedEvent struct {
 	hook_resolver.Event
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
 }
 
 // ScanCompletedEvent is triggered when the scanning process finishes.
@@ -45,8 +46,8 @@ type ScanLocalFilesParsedEvent struct {
 // Right after this event, the local files will be inserted as a new entry.
 type ScanCompletedEvent struct {
 	hook_resolver.Event
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
-	Duration   int                `json:"duration"` // in milliseconds
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
+	Duration   int                    `json:"duration"` // in milliseconds
 }
 
 // ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files.
@@ -80,7 +81,7 @@ type ScanMatchingStartedEvent struct {
 	hook_resolver.Event
 	// Local files to be matched.
 	// If default is prevented, these local files will be returned.
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
 	// Media to be matched against the local files.
 	NormalizedMedia []*anime.NormalizedMedia `json:"normalizedMedia"`
 	// Legacy matching algorithm.
@@ -98,14 +99,14 @@ type ScanLocalFileMatchedEvent struct {
 	// Can be nil if there's no match
 	Match     *anime.NormalizedMedia `json:"match"`
 	Found     bool                   `json:"found"`
-	LocalFile *anime.LocalFile       `json:"localFile"`
+	LocalFile *localfile.LocalFile   `json:"localFile"`
 	Score     float64                `json:"score"`
 }
 
 // ScanMatchingCompletedEvent is triggered when the matching process completes.
 type ScanMatchingCompletedEvent struct {
 	hook_resolver.Event
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
 }
 
 // ScanHydrationStartedEvent is triggered when the file hydration process begins.
@@ -113,7 +114,7 @@ type ScanMatchingCompletedEvent struct {
 type ScanHydrationStartedEvent struct {
 	hook_resolver.Event
 	// Local files to be hydrated.
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
 	// Media to be hydrated.
 	AllMedia []*anime.NormalizedMedia `json:"allMedia"`
 }
@@ -122,14 +123,14 @@ type ScanHydrationStartedEvent struct {
 // Prevent default to skip the default hydration and override the hydration.
 type ScanLocalFileHydrationStartedEvent struct {
 	hook_resolver.Event
-	LocalFile *anime.LocalFile       `json:"localFile"`
+	LocalFile *localfile.LocalFile   `json:"localFile"`
 	Media     *anime.NormalizedMedia `json:"media"`
 }
 
 // ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated
 type ScanLocalFileHydratedEvent struct {
 	hook_resolver.Event
-	LocalFile *anime.LocalFile `json:"localFile"`
-	MediaId   int              `json:"mediaId"`
-	Episode   int              `json:"episode"`
+	LocalFile *localfile.LocalFile `json:"localFile"`
+	MediaId   int                  `json:"mediaId"`
+	Episode   int                  `json:"episode"`
 }

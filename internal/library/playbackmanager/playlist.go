@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"sync"
 	"sync/atomic"
 
@@ -20,11 +21,11 @@ type (
 		wsEventManager  events.WSEventManagerInterface
 		logger          *zerolog.Logger
 		currentPlaylist *anime.LegacyPlaylist // The current playlist that is being played (can be nil)
-		nextLocalFile   *anime.LocalFile      // The next episode that will be played (can be nil)
+		nextLocalFile   *localfile.LocalFile  // The next episode that will be played (can be nil)
 		cancel          context.CancelFunc    // The cancel function for the current playlist
 		mu              sync.Mutex            // The mutex
 
-		playingLf             *anime.LocalFile        // The currently playing local file
+		playingLf             *localfile.LocalFile    // The currently playing local file
 		playingMediaListEntry *anilist.AnimeListEntry // The currently playing media entry
 		completedCurrent      atomic.Bool             // Whether the current episode has been completed
 
@@ -83,7 +84,7 @@ func (h *playlistHub) reset() {
 	return
 }
 
-func (h *playlistHub) check(currListEntry *anilist.AnimeListEntry, currLf *anime.LocalFile, ps PlaybackState) bool {
+func (h *playlistHub) check(currListEntry *anilist.AnimeListEntry, currLf *localfile.LocalFile, ps PlaybackState) bool {
 	if h.currentPlaylist == nil || currLf == nil || currListEntry == nil {
 		h.currentPlaylist = nil
 		h.playingLf = nil
@@ -93,7 +94,7 @@ func (h *playlistHub) check(currListEntry *anilist.AnimeListEntry, currLf *anime
 	return true
 }
 
-func (h *playlistHub) findNextFile() (*anime.LocalFile, bool) {
+func (h *playlistHub) findNextFile() (*localfile.LocalFile, bool) {
 	if h.currentPlaylist == nil || h.playingLf == nil {
 		return nil, false
 	}
@@ -110,7 +111,7 @@ func (h *playlistHub) findNextFile() (*anime.LocalFile, bool) {
 	return nil, false
 }
 
-func (h *playlistHub) playNextFile() (*anime.LocalFile, bool) {
+func (h *playlistHub) playNextFile() (*localfile.LocalFile, bool) {
 	if h.currentPlaylist == nil || h.playingLf == nil || h.nextLocalFile == nil {
 		return nil, false
 	}
@@ -122,7 +123,7 @@ func (h *playlistHub) playNextFile() (*anime.LocalFile, bool) {
 	return nil, false
 }
 
-func (h *playlistHub) onVideoStart(currListEntry *anilist.AnimeListEntry, currLf *anime.LocalFile, ps PlaybackState) {
+func (h *playlistHub) onVideoStart(currListEntry *anilist.AnimeListEntry, currLf *localfile.LocalFile, ps PlaybackState) {
 	if !h.check(currListEntry, currLf, ps) {
 		return
 	}
@@ -167,7 +168,7 @@ func (h *playlistHub) onVideoStart(currListEntry *anilist.AnimeListEntry, currLf
 	return
 }
 
-func (h *playlistHub) onVideoCompleted(currListEntry *anilist.AnimeListEntry, currLf *anime.LocalFile, ps PlaybackState) {
+func (h *playlistHub) onVideoCompleted(currListEntry *anilist.AnimeListEntry, currLf *localfile.LocalFile, ps PlaybackState) {
 	if !h.check(currListEntry, currLf, ps) {
 		return
 	}
@@ -178,7 +179,7 @@ func (h *playlistHub) onVideoCompleted(currListEntry *anilist.AnimeListEntry, cu
 	return
 }
 
-func (h *playlistHub) onPlaybackStatus(currListEntry *anilist.AnimeListEntry, currLf *anime.LocalFile, ps PlaybackState) {
+func (h *playlistHub) onPlaybackStatus(currListEntry *anilist.AnimeListEntry, currLf *localfile.LocalFile, ps PlaybackState) {
 	if !h.check(currListEntry, currLf, ps) {
 		return
 	}

@@ -1,10 +1,10 @@
 package plugin
 
 import (
+	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
-	"seanime/internal/library/anime"
 	"seanime/internal/shared/parking"
 	gojautil "seanime/internal/util/goja"
 	"strconv"

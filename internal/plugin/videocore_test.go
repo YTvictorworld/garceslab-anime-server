@@ -2,8 +2,8 @@ package plugin
 
 import (
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/extension"
-	"seanime/internal/library/anime"
 	"seanime/internal/mediacore"
 	"seanime/internal/player"
 	gojautil "seanime/internal/util/goja"

@@ -16,7 +16,7 @@ import (
 //	@desc This will scan the user's library.
 //	@desc The response is ignored, the client should re-fetch the library after this.
 //	@route /api/v1/library/scan [POST]
-//	@returns []anime.LocalFile
+//	@returns []localfile.LocalFile
 func (h *Handler) HandleScanLocalFiles(c echo.Context) error {
 	if err := h.guardStrictLocalOnlyAction(c); err != nil {
 		return err

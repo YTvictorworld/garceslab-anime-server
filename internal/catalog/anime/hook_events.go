@@ -4,6 +4,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
 	"seanime/internal/hook_resolver"
+	"seanime/internal/releases/localfile"
 )
 
 /////////////////////////////
@@ -17,7 +18,7 @@ import (
 type AnimeEntryRequestedEvent struct {
 	hook_resolver.Event
 	MediaId         int                      `json:"mediaId"`
-	LocalFiles      []*LocalFile             `json:"localFiles"`
+	LocalFiles      []*localfile.LocalFile   `json:"localFiles"`
 	AnimeCollection *anilist.AnimeCollection `json:"animeCollection"`
 	// Empty entry object, will be used if the hook prevents the default behavior
 	Entry *Entry `json:"entry"`
@@ -42,9 +43,9 @@ type AnimeEntryFillerHydrationEvent struct {
 // This is triggered before [AnimeEntryLibraryDataEvent].
 type AnimeEntryLibraryDataRequestedEvent struct {
 	hook_resolver.Event
-	EntryLocalFiles []*LocalFile `json:"entryLocalFiles"`
-	MediaId         int          `json:"mediaId"`
-	CurrentProgress int          `json:"currentProgress"`
+	EntryLocalFiles []*localfile.LocalFile `json:"entryLocalFiles"`
+	MediaId         int                    `json:"mediaId"`
+	CurrentProgress int                    `json:"currentProgress"`
 }
 
 // AnimeEntryLibraryDataEvent is triggered when the library data is being added to the media entry.
@@ -63,7 +64,7 @@ type AnimeEntryManualMatchBeforeSaveEvent struct {
 	// The paths of the local files that are being matched
 	Paths []string `json:"paths"`
 	// The local files that are being matched
-	MatchedLocalFiles []*LocalFile `json:"matchedLocalFiles"`
+	MatchedLocalFiles []*localfile.LocalFile `json:"matchedLocalFiles"`
 }
 
 // MissingEpisodesRequestedEvent is triggered when the user requests the missing episodes for the entire library.
@@ -71,7 +72,7 @@ type AnimeEntryManualMatchBeforeSaveEvent struct {
 type MissingEpisodesRequestedEvent struct {
 	hook_resolver.Event
 	AnimeCollection  *anilist.AnimeCollection `json:"animeCollection"`
-	LocalFiles       []*LocalFile             `json:"localFiles"`
+	LocalFiles       []*localfile.LocalFile   `json:"localFiles"`
 	SilencedMediaIds []int                    `json:"silencedMediaIds"`
 	// Empty missing episodes object, will be used if the hook prevents the default behavior
 	MissingEpisodes *MissingEpisodes `json:"missingEpisodes"`
@@ -88,7 +89,7 @@ type MissingEpisodesEvent struct {
 type UpcomingEpisodesRequestedEvent struct {
 	hook_resolver.Event
 	AnimeCollection *anilist.AnimeCollection `json:"animeCollection"`
-	LocalFiles      []*LocalFile             `json:"localFiles"`
+	LocalFiles      []*localfile.LocalFile   `json:"localFiles"`
 	// Empty upcoming episodes object, will be used if the hook prevents the default behavior
 	UpcomingEpisodes *UpcomingEpisodes `json:"upcomingEpisodes"`
 }
@@ -109,7 +110,7 @@ type UpcomingEpisodesEvent struct {
 type AnimeLibraryCollectionRequestedEvent struct {
 	hook_resolver.Event
 	AnimeCollection *anilist.AnimeCollection `json:"animeCollection"`
-	LocalFiles      []*LocalFile             `json:"localFiles"`
+	LocalFiles      []*localfile.LocalFile   `json:"localFiles"`
 	// Empty library collection object, will be used if the hook prevents the default behavior
 	LibraryCollection *LibraryCollection `json:"libraryCollection"`
 }
@@ -140,7 +141,7 @@ type AnimeLibraryStreamCollectionEvent struct {
 // This is triggered before [AnimeEntryDownloadInfoEvent].
 type AnimeEntryDownloadInfoRequestedEvent struct {
 	hook_resolver.Event
-	LocalFiles    []*LocalFile             `json:"localFiles"`
+	LocalFiles    []*localfile.LocalFile   `json:"localFiles"`
 	AnimeMetadata *metadata.AnimeMetadata  `json:"animeMetadata"`
 	Media         *anilist.BaseAnime       `json:"media"`
 	Progress      *int                     `json:"progress"`

@@ -2,7 +2,8 @@ package anime_test
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
+	"seanime/internal/releases/localfile"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -11,33 +12,33 @@ import (
 func TestNewLibraryCollectionContinueWatchingList(t *testing.T) {
 	h := newAnimeTestWrapper(t)
 
-	localFiles := make([]*anime.LocalFile, 0)
-	localFiles = append(localFiles, anime.NewTestLocalFiles(
-		anime.TestLocalFileGroup{
+	localFiles := make([]*localfile.LocalFile, 0)
+	localFiles = append(localFiles, localfile.NewTestLocalFiles(
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Sousou no Frieren/[SubsPlease] Sousou no Frieren - %ep.mkv",
 			MediaID:          154587,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
-				{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
-				{Episode: 4, AniDBEpisode: "4", Type: anime.LocalFileTypeMain},
-				{Episode: 5, AniDBEpisode: "5", Type: anime.LocalFileTypeMain},
-				{Episode: 6, AniDBEpisode: "6", Type: anime.LocalFileTypeMain},
-				{Episode: 7, AniDBEpisode: "7", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
+				{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
+				{Episode: 4, AniDBEpisode: "4", Type: localfile.LocalFileTypeMain},
+				{Episode: 5, AniDBEpisode: "5", Type: localfile.LocalFileTypeMain},
+				{Episode: 6, AniDBEpisode: "6", Type: localfile.LocalFileTypeMain},
+				{Episode: 7, AniDBEpisode: "7", Type: localfile.LocalFileTypeMain},
 			},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Mushoku Tensei/[SubsPlease] Mushoku Tensei S2 - %ep.mkv",
 			MediaID:          146065,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 0, AniDBEpisode: "S1", Type: anime.LocalFileTypeMain},
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
-				{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
-				{Episode: 4, AniDBEpisode: "4", Type: anime.LocalFileTypeMain},
-				{Episode: 5, AniDBEpisode: "5", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 0, AniDBEpisode: "S1", Type: localfile.LocalFileTypeMain},
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
+				{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
+				{Episode: 4, AniDBEpisode: "4", Type: localfile.LocalFileTypeMain},
+				{Episode: 5, AniDBEpisode: "5", Type: localfile.LocalFileTypeMain},
 			},
 		},
 	)...)
@@ -70,24 +71,24 @@ func TestNewLibraryCollectionContinueWatchingList(t *testing.T) {
 func TestNewLibraryCollectionMergesRepeatingAndHydratesStats(t *testing.T) {
 	h := newAnimeTestWrapper(t)
 
-	localFiles := anime.NewTestLocalFiles(
-		anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Sousou no Frieren/%ep.mkv",
 			MediaID:          154587,
-			Episodes:         []anime.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain}},
+			Episodes:         []localfile.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain}},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/One Piece/%ep.mkv",
 			MediaID:          21,
-			Episodes:         []anime.TestLocalFileEpisode{{Episode: 1070, AniDBEpisode: "1070", Type: anime.LocalFileTypeMain}},
+			Episodes:         []localfile.TestLocalFileEpisode{{Episode: 1070, AniDBEpisode: "1070", Type: localfile.LocalFileTypeMain}},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Mushoku/%ep.mkv",
 			MediaID:          146065,
-			Episodes:         []anime.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain}},
+			Episodes:         []localfile.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain}},
 		},
 	)
 
@@ -140,42 +141,42 @@ func TestNewLibraryCollectionMergesRepeatingAndHydratesStats(t *testing.T) {
 func TestNewLibraryCollectionGroupsUnknownIgnoredAndUnmatchedFiles(t *testing.T) {
 	h := newAnimeTestWrapper(t)
 
-	localFiles := anime.NewTestLocalFiles(
-		anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Unknown Show/%ep.mkv",
 			MediaID:          999999,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 			},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Resolve/A/%ep.mkv",
 			MediaID:          0,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 			},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Resolve/B/%ep.mkv",
 			MediaID:          0,
-			Episodes:         []anime.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain}},
+			Episodes:         []localfile.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain}},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Ignored/Z/%ep.mkv",
 			MediaID:          0,
-			Episodes:         []anime.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain}},
+			Episodes:         []localfile.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain}},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Ignored/A/%ep.mkv",
 			MediaID:          0,
-			Episodes:         []anime.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain}},
+			Episodes:         []localfile.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain}},
 		},
 	)
 

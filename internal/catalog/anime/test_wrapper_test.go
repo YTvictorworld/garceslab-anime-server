@@ -4,10 +4,11 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/extension"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"sort"
@@ -142,7 +143,7 @@ func (h *animeTestWrapper) clearEpisodeCount(t *testing.T, mediaID int) {
 	h.findEntry(t, mediaID).Media.Episodes = nil
 }
 
-func (h *animeTestWrapper) newLibraryCollection(t *testing.T, localFiles []*anime.LocalFile) *anime.LibraryCollection {
+func (h *animeTestWrapper) newLibraryCollection(t *testing.T, localFiles []*localfile.LocalFile) *anime.LibraryCollection {
 	t.Helper()
 
 	libraryCollection, err := anime.NewLibraryCollection(t.Context(), &anime.NewLibraryCollectionOptions{
@@ -155,7 +156,7 @@ func (h *animeTestWrapper) newLibraryCollection(t *testing.T, localFiles []*anim
 	return libraryCollection
 }
 
-func (h *animeTestWrapper) newEntryDownloadInfo(t *testing.T, mediaID int, localFiles []*anime.LocalFile, progress int, status anilist.MediaListStatus) *anime.EntryDownloadInfo {
+func (h *animeTestWrapper) newEntryDownloadInfo(t *testing.T, mediaID int, localFiles []*localfile.LocalFile, progress int, status anilist.MediaListStatus) *anime.EntryDownloadInfo {
 	t.Helper()
 
 	animeMetadata, err := h.metadataProvider.GetAnimeMetadata(metadata.AnilistPlatform, mediaID)
@@ -174,7 +175,7 @@ func (h *animeTestWrapper) newEntryDownloadInfo(t *testing.T, mediaID int, local
 	return info
 }
 
-func (h *animeTestWrapper) newMissingEpisodes(t *testing.T, localFiles []*anime.LocalFile, silencedMediaIDs []int) *anime.MissingEpisodes {
+func (h *animeTestWrapper) newMissingEpisodes(t *testing.T, localFiles []*localfile.LocalFile, silencedMediaIDs []int) *anime.MissingEpisodes {
 	t.Helper()
 
 	missingEpisodes := anime.NewMissingEpisodes(&anime.NewMissingEpisodesOptions{

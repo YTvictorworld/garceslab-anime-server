@@ -3,7 +3,8 @@ package anime_test
 import (
 	"fmt"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
+	"seanime/internal/releases/localfile"
 	"strconv"
 	"testing"
 
@@ -30,7 +31,7 @@ func downloadAniDBEpisodes(info *anime.EntryDownloadInfo) []string {
 // downloaded ones.
 func TestCharNewEntryDownloadInfo(t *testing.T) {
 	mp := newCharMetadataProvider(t)
-	info := func(media *anilist.BaseAnime, mainEps int, specials []string, files []*anime.LocalFile, progress *int, status *anilist.MediaListStatus) *anime.EntryDownloadInfo {
+	info := func(media *anilist.BaseAnime, mainEps int, specials []string, files []*localfile.LocalFile, progress *int, status *anilist.MediaListStatus) *anime.EntryDownloadInfo {
 		t.Helper()
 		ret, err := anime.NewEntryDownloadInfo(&anime.NewEntryDownloadInfoOptions{
 			LocalFiles:          files,
@@ -106,7 +107,7 @@ func TestCharNewEntryDownloadInfo(t *testing.T) {
 		require.Equal(t, []int{0, 1, 2, 3}, downloadEpisodeNumbers(got))
 		require.Equal(t, []string{"S1", "1", "2", "3"}, downloadAniDBEpisodes(got))
 		// Episode 0 maps to S1: a file with AniDB episode S1 counts as downloaded.
-		files := []*anime.LocalFile{charFile(media.ID, "/library/Zero/Zero - 00.mkv", 99, "S1", anime.LocalFileTypeMain)}
+		files := []*localfile.LocalFile{charFile(media.ID, "/library/Zero/Zero - 00.mkv", 99, "S1", localfile.LocalFileTypeMain)}
 		got = info(media, 3, []string{"S1"}, files, nil, nil)
 		require.Equal(t, []int{1, 2, 3}, downloadEpisodeNumbers(got))
 	})

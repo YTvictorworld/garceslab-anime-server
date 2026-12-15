@@ -1,9 +1,9 @@
-package anime_test
+package localfile_test
 
 import (
 	"path/filepath"
 	"runtime"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"strings"
 	"testing"
@@ -36,7 +36,7 @@ func TestLocalFile_GetNormalizedPath(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 
@@ -80,7 +80,7 @@ func TestLocalFile_IsInDir(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 
@@ -124,7 +124,7 @@ func TestLocalFile_IsAtRootOf(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 
@@ -164,8 +164,8 @@ func TestLocalFile_Equals(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath1, func(t *testing.T) {
-			lf1 := anime.NewLocalFile(tt.filePath1, tt.libraryPath)
-			lf2 := anime.NewLocalFile(tt.filePath2, tt.libraryPath)
+			lf1 := localfile.NewLocalFile(tt.filePath1, tt.libraryPath)
+			lf2 := localfile.NewLocalFile(tt.filePath2, tt.libraryPath)
 
 			if assert.NotNil(t, lf1) && assert.NotNil(t, lf2) {
 				assert.Equal(t, tt.expectedResult, lf1.Equals(lf2))
@@ -238,7 +238,7 @@ func TestLocalFile_GetTitleVariations(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 				tv := lo.Map(lf.GetTitleVariations(), func(item *string, _ int) string { return *item })
@@ -272,7 +272,7 @@ func TestLocalFile_GetTitleVariations_Includes(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 				tv := lo.Map(lf.GetTitleVariations(), func(item *string, _ int) string { return *item })
@@ -308,7 +308,7 @@ func TestLocalFile_GetParsedTitle(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 
@@ -343,7 +343,7 @@ func TestLocalFile_GetFolderTitle(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filePath, func(t *testing.T) {
-			lf := anime.NewLocalFile(tt.filePath, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.filePath, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 

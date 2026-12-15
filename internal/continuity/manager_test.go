@@ -2,7 +2,7 @@ package continuity
 
 import (
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util/filecache"
 	"strconv"
@@ -222,14 +222,14 @@ func TestGetExternalPlayerEpisodeWatchHistoryItemLocalFile(t *testing.T) {
 	manager.SetSettings(&Settings{WatchContinuityEnabled: true})
 	resetLocalFilesCache(t)
 
-	localFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 		LibraryPath:      "/library",
 		FilePathTemplate: "/library/show/episode-%ep.mkv",
 		MediaID:          50,
-		Episodes: []anime.TestLocalFileEpisode{{
+		Episodes: []localfile.TestLocalFileEpisode{{
 			Episode:      3,
 			AniDBEpisode: "3",
-			Type:         anime.LocalFileTypeMain,
+			Type:         localfile.LocalFileTypeMain,
 		}},
 	})
 
@@ -294,7 +294,7 @@ func resetLocalFilesCache(t *testing.T) {
 
 	originalFiles := db_bridge.CurrLocalFiles
 	originalID := db_bridge.CurrLocalFilesDbId
-	db_bridge.CurrLocalFiles = mo.None[[]*anime.LocalFile]()
+	db_bridge.CurrLocalFiles = mo.None[[]*localfile.LocalFile]()
 	db_bridge.CurrLocalFilesDbId = 0
 
 	t.Cleanup(func() {

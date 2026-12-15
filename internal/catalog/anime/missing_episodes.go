@@ -6,6 +6,7 @@ import (
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"sort"
@@ -66,7 +67,7 @@ type (
 
 	NewMissingEpisodesOptions struct {
 		AnimeCollection     *anilist.AnimeCollection
-		LocalFiles          []*LocalFile
+		LocalFiles          []*localfile.LocalFile
 		SilencedMediaIds    []int
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	}
@@ -100,7 +101,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 		return event.MissingEpisodes
 	}
 
-	groupedLfs := GroupLocalFilesByMediaID(opts.LocalFiles)
+	groupedLfs := localfile.GroupLocalFilesByMediaID(opts.LocalFiles)
 
 	rateLimiter := limiter.NewLimiter(time.Second, 20)
 	var epsToDownload [][]*EntryDownloadEpisode
@@ -109,7 +110,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 
 	for mId, lfs := range groupedLfs {
 		wg.Add(1)
-		go func(mId int, lfs []*LocalFile) {
+		go func(mId int, lfs []*localfile.LocalFile) {
 			defer wg.Done()
 
 			entry, found := opts.AnimeCollection.GetListEntryFromAnimeId(mId)
@@ -122,7 +123,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 				return
 			}
 
-			latestLf, found := FindLatestLocalFileFromGroup(lfs)
+			latestLf, found := localfile.FindLatestLocalFileFromGroup(lfs)
 			if !found {
 				return
 			}

@@ -57,7 +57,7 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 		"\"seanime/internal/extension_playground\"",
 		"\"seanime/internal/extension_repo\"",
 		"\"seanime/internal/hook_resolver\"",
-		"\"seanime/internal/library/anime\"",
+		"\"seanime/internal/catalog/anime\"",
 		"\"seanime/internal/library/summary\"",
 		"\"seanime/internal/manga\"",
 		"\"seanime/internal/manga/downloader\"",

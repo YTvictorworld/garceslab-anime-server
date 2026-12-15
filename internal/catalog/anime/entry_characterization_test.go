@@ -3,7 +3,8 @@ package anime_test
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
+	"seanime/internal/releases/localfile"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -24,7 +25,7 @@ func TestCharNewEntryInCollection(t *testing.T) {
 	plat := newCharPlatform()
 
 	files := append(charMainFiles(show.ID, "Entry Show", 3, 1, 2), charMainFiles(other.ID, "Other Show", 1)...)
-	files = append(files, charFile(show.ID, "/library/Entry Show/Entry Show - S01.mkv", 1, "S1", anime.LocalFileTypeSpecial))
+	files = append(files, charFile(show.ID, "/library/Entry Show/Entry Show - S01.mkv", 1, "S1", localfile.LocalFileTypeSpecial))
 
 	entry, err := anime.NewEntry(t.Context(), &anime.NewEntryOptions{
 		MediaId:             show.ID,
@@ -156,9 +157,9 @@ func TestCharNewEntryEpisodeZeroDiscrepancy(t *testing.T) {
 	require.Equal(t, anime.DiscrepancyAniListCountsEpisodeZero, anime.FindDiscrepancy(show, m))
 	collection := charCollection(charEntry{media: show, status: anilist.MediaListStatusCurrent, progress: 1})
 
-	files := []*anime.LocalFile{
-		charFile(show.ID, "/library/Zero Show/Zero Show - 00.mkv", 0, "S1", anime.LocalFileTypeMain),
-		charFile(show.ID, "/library/Zero Show/Zero Show - 01.mkv", 1, "1", anime.LocalFileTypeMain),
+	files := []*localfile.LocalFile{
+		charFile(show.ID, "/library/Zero Show/Zero Show - 00.mkv", 0, "S1", localfile.LocalFileTypeMain),
+		charFile(show.ID, "/library/Zero Show/Zero Show - 01.mkv", 1, "1", localfile.LocalFileTypeMain),
 	}
 	entry, err := anime.NewEntry(t.Context(), &anime.NewEntryOptions{
 		MediaId: show.ID, LocalFiles: files, AnimeCollection: collection,
@@ -248,14 +249,14 @@ func startedAtString(year, month, day int) string {
 // The Entry helpers that pick the next and the latest episode.
 func TestCharEntryHelpers(t *testing.T) {
 	show := charMedia(9107, "Helpers")
-	mainFile := func(ep int) *anime.LocalFile {
-		return charFile(show.ID, "/library/H/H - x.mkv", ep, "", anime.LocalFileTypeMain)
+	mainFile := func(ep int) *localfile.LocalFile {
+		return charFile(show.ID, "/library/H/H - x.mkv", ep, "", localfile.LocalFileTypeMain)
 	}
-	special := &anime.Episode{EpisodeNumber: 1, ProgressNumber: 0, LocalFile: charFile(show.ID, "/library/H/H - S1.mkv", 1, "S1", anime.LocalFileTypeSpecial)}
+	special := &anime.Episode{EpisodeNumber: 1, ProgressNumber: 0, LocalFile: charFile(show.ID, "/library/H/H - S1.mkv", 1, "S1", localfile.LocalFileTypeSpecial)}
 	ep1 := &anime.Episode{EpisodeNumber: 1, ProgressNumber: 1, LocalFile: mainFile(1)}
 	ep2 := &anime.Episode{EpisodeNumber: 2, ProgressNumber: 2, LocalFile: mainFile(2)}
 
-	e := &anime.Entry{Episodes: []*anime.Episode{special, ep1, ep2}, EntryListData: &anime.EntryListData{Progress: 1}, LocalFiles: []*anime.LocalFile{special.LocalFile, ep1.LocalFile, ep2.LocalFile}}
+	e := &anime.Entry{Episodes: []*anime.Episode{special, ep1, ep2}, EntryListData: &anime.EntryListData{Progress: 1}, LocalFiles: []*localfile.LocalFile{special.LocalFile, ep1.LocalFile, ep2.LocalFile}}
 
 	// Odd: FindMainEpisodes filters the main episodes but returns all of them.
 	mainEps, ok := e.FindMainEpisodes()
@@ -345,7 +346,7 @@ func TestCharNewSimpleEntry(t *testing.T) {
 // NewEntryLibraryData summarises an anime's files.
 func TestCharNewEntryLibraryData(t *testing.T) {
 	files := charMainFiles(9109, "Lib Show", 1, 2, 3)
-	files = append(files, charFile(9109, "/library/Lib Show/Lib Show - S01.mkv", 1, "S1", anime.LocalFileTypeSpecial))
+	files = append(files, charFile(9109, "/library/Lib Show/Lib Show - S01.mkv", 1, "S1", localfile.LocalFileTypeSpecial))
 	for _, lf := range files {
 		lf.Locked = true
 	}

@@ -8,9 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/mkvparser"
 	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"time"
@@ -30,7 +31,7 @@ const maxLocalSubtitleFileSize int64 = 20 * 1024 * 1024
 // LocalFileStream is a stream that is a local file.
 type LocalFileStream struct {
 	BaseStream
-	localFile *anime.LocalFile
+	localFile *localfile.LocalFile
 }
 
 func (s *LocalFileStream) newReader() (io.ReadSeekCloser, error) {
@@ -288,7 +289,7 @@ func ServeLocalFile(w http.ResponseWriter, r *http.Request, lfStream *LocalFileS
 type PlayLocalFileOptions struct {
 	ClientId   string
 	Path       string
-	LocalFiles []*anime.LocalFile
+	LocalFiles []*localfile.LocalFile
 }
 
 // PlayLocalFile is used by a module to load a new torrent stream.
@@ -308,7 +309,7 @@ func (m *Manager) PlayLocalFile(ctx context.Context, opts PlayLocalFileOptions) 
 	}
 
 	// Get the local file
-	var lf *anime.LocalFile
+	var lf *localfile.LocalFile
 	for _, l := range opts.LocalFiles {
 		if util.NormalizePath(l.Path) == util.NormalizePath(opts.Path) {
 			lf = l

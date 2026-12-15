@@ -1,6 +1,6 @@
 package playbackmanager
 
-import "seanime/internal/library/anime"
+import "seanime/internal/catalog/anime"
 
 type (
 	StreamMagnetRequestOptions struct {

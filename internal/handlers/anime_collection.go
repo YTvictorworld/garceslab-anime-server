@@ -3,9 +3,10 @@ package handlers
 import (
 	"errors"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"strings"
@@ -35,7 +36,7 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 
 	originalAnimeCollection := animeCollection
 
-	var lfs []*anime.LocalFile
+	var lfs []*localfile.LocalFile
 	// If using Nakama's library, fetch it
 	nakamaLibrary, fromNakama := h.App.NakamaManager.GetHostAnimeLibrary(c.Request().Context())
 	if fromNakama {

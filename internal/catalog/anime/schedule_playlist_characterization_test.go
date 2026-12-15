@@ -5,8 +5,9 @@ import (
 	"errors"
 	"runtime"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util/limiter"
 	"sync/atomic"
 	"testing"
@@ -158,7 +159,7 @@ func TestCharMissingEpisodesCache(t *testing.T) {
 func playlistEpisode(mediaID int, number, progress int, aniDB string, withFile bool) *anime.PlaylistEpisode {
 	ep := &anime.Episode{EpisodeNumber: number, ProgressNumber: progress, AniDBEpisode: aniDB, BaseAnime: &anilist.BaseAnime{ID: mediaID}}
 	if withFile {
-		ep.LocalFile = charFile(mediaID, "/library/P/P.mkv", number, aniDB, anime.LocalFileTypeMain)
+		ep.LocalFile = charFile(mediaID, "/library/P/P.mkv", number, aniDB, localfile.LocalFileTypeMain)
 	}
 	return &anime.PlaylistEpisode{Episode: ep, WatchType: anime.WatchTypeLocalFile}
 }
@@ -220,11 +221,11 @@ func TestCharLegacyPlaylist(t *testing.T) {
 	require.Equal(t, "Old", p.Name)
 	require.Empty(t, p.LocalFiles)
 
-	f1 := charFile(1, "/library/A/One.mkv", 1, "1", anime.LocalFileTypeMain)
-	f2 := charFile(1, "/library/A/Two.mkv", 2, "2", anime.LocalFileTypeMain)
-	p.SetLocalFiles([]*anime.LocalFile{f1})
+	f1 := charFile(1, "/library/A/One.mkv", 1, "1", localfile.LocalFileTypeMain)
+	f2 := charFile(1, "/library/A/Two.mkv", 2, "2", localfile.LocalFileTypeMain)
+	p.SetLocalFiles([]*localfile.LocalFile{f1})
 	p.AddLocalFile(f2)
-	require.Equal(t, []*anime.LocalFile{f1, f2}, p.LocalFiles)
+	require.Equal(t, []*localfile.LocalFile{f1, f2}, p.LocalFiles)
 
 	// Paths are compared with util.NormalizePath: as they are on Linux, lower case with forward
 	// slashes on Windows.
@@ -236,7 +237,7 @@ func TestCharLegacyPlaylist(t *testing.T) {
 	require.False(t, p.LocalFileExists("/library/A/One.mkv", nil))
 
 	p.RemoveLocalFile("/library/A/One.mkv")
-	require.Equal(t, []*anime.LocalFile{f2}, p.LocalFiles)
+	require.Equal(t, []*localfile.LocalFile{f2}, p.LocalFiles)
 	p.RemoveLocalFile("/not/there.mkv")
 	require.Len(t, p.LocalFiles, 1)
 }
@@ -360,8 +361,8 @@ func TestCharAutoSelectProfileWaitsForLanguage(t *testing.T) {
 func TestCharNewAnimeMetadataFromEntry(t *testing.T) {
 	media := charMedia(9805, "From Entry")
 	eps := []*anime.Episode{
-		{EpisodeNumber: 1, DisplayTitle: "Episode 1", FileMetadata: &anime.LocalFileMetadata{AniDBEpisode: "1"}, EpisodeMetadata: &anime.EpisodeMetadata{Image: "https://img.invalid/1.jpg"}},
-		{EpisodeNumber: 2, DisplayTitle: "Episode 2", FileMetadata: &anime.LocalFileMetadata{AniDBEpisode: "2"}, EpisodeMetadata: &anime.EpisodeMetadata{}},
+		{EpisodeNumber: 1, DisplayTitle: "Episode 1", FileMetadata: &localfile.LocalFileMetadata{AniDBEpisode: "1"}, EpisodeMetadata: &anime.EpisodeMetadata{Image: "https://img.invalid/1.jpg"}},
+		{EpisodeNumber: 2, DisplayTitle: "Episode 2", FileMetadata: &localfile.LocalFileMetadata{AniDBEpisode: "2"}, EpisodeMetadata: &anime.EpisodeMetadata{}},
 	}
 	m := anime.NewAnimeMetadataFromEntry(media, eps)
 	require.Equal(t, 2, m.EpisodeCount)

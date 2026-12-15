@@ -3,7 +3,7 @@ package playbackmanager
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/hook_resolver"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 )
 
 // LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.
@@ -39,13 +39,13 @@ type PlaybackLocalFileDetailsRequestedEvent struct {
 	hook_resolver.Event
 	Path string `json:"path"`
 	// List of all local files
-	LocalFiles []*anime.LocalFile `json:"localFiles"`
+	LocalFiles []*localfile.LocalFile `json:"localFiles"`
 	// Empty anime list entry
 	AnimeListEntry *anilist.AnimeListEntry `json:"animeListEntry"`
 	// Empty local file
-	LocalFile *anime.LocalFile `json:"localFile"`
+	LocalFile *localfile.LocalFile `json:"localFile"`
 	// Empty local file wrapper entry
-	LocalFileWrapperEntry *anime.LocalFileWrapperEntry `json:"localFileWrapperEntry"`
+	LocalFileWrapperEntry *localfile.LocalFileWrapperEntry `json:"localFileWrapperEntry"`
 }
 
 // PlaybackStreamDetailsRequestedEvent is triggered when the stream details are requested.

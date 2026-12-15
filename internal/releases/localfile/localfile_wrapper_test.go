@@ -1,8 +1,8 @@
-package anime_test
+package localfile_test
 
 import (
 	"cmp"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"slices"
 	"testing"
 
@@ -11,37 +11,37 @@ import (
 
 func TestLocalFileWrapperEntry(t *testing.T) {
 
-	lfs := anime.NewTestLocalFiles(
-		anime.TestLocalFileGroup{
+	lfs := localfile.NewTestLocalFiles(
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/mnt/anime/",
 			FilePathTemplate: "/mnt/anime/One Piece/One Piece - %ep.mkv",
 			MediaID:          21,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1070, AniDBEpisode: "1070", Type: anime.LocalFileTypeMain},
-				{Episode: 1071, AniDBEpisode: "1071", Type: anime.LocalFileTypeMain},
-				{Episode: 1072, AniDBEpisode: "1072", Type: anime.LocalFileTypeMain},
-				{Episode: 1073, AniDBEpisode: "1073", Type: anime.LocalFileTypeMain},
-				{Episode: 1074, AniDBEpisode: "1074", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1070, AniDBEpisode: "1070", Type: localfile.LocalFileTypeMain},
+				{Episode: 1071, AniDBEpisode: "1071", Type: localfile.LocalFileTypeMain},
+				{Episode: 1072, AniDBEpisode: "1072", Type: localfile.LocalFileTypeMain},
+				{Episode: 1073, AniDBEpisode: "1073", Type: localfile.LocalFileTypeMain},
+				{Episode: 1074, AniDBEpisode: "1074", Type: localfile.LocalFileTypeMain},
 			},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/mnt/anime/",
 			FilePathTemplate: "/mnt/anime/Blue Lock/Blue Lock - %ep.mkv",
 			MediaID:          22222,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
-				{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
+				{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
 			},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/mnt/anime/",
 			FilePathTemplate: "/mnt/anime/Kimi ni Todoke/Kimi ni Todoke - %ep.mkv",
 			MediaID:          9656,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 0, AniDBEpisode: "S1", Type: anime.LocalFileTypeMain},
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 0, AniDBEpisode: "S1", Type: localfile.LocalFileTypeMain},
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 			},
 		},
 	)
@@ -69,7 +69,7 @@ func TestLocalFileWrapperEntry(t *testing.T) {
 		},
 	}
 
-	lfw := anime.NewLocalFileWrapper(lfs)
+	lfw := localfile.NewLocalFileWrapper(lfs)
 
 	// Not empty
 	if assert.Greater(t, len(lfw.GetLocalEntries()), 0) {
@@ -116,25 +116,25 @@ func TestLocalFileWrapperEntry(t *testing.T) {
 
 func TestLocalFileWrapperEntryProgressNumber(t *testing.T) {
 
-	lfs := anime.NewTestLocalFiles(
-		anime.TestLocalFileGroup{
+	lfs := localfile.NewTestLocalFiles(
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/mnt/anime/",
 			FilePathTemplate: "/mnt/anime/Kimi ni Todoke/Kimi ni Todoke - %ep.mkv",
 			MediaID:          9656,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 0, AniDBEpisode: "S1", Type: anime.LocalFileTypeMain},
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 0, AniDBEpisode: "S1", Type: localfile.LocalFileTypeMain},
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 			},
 		},
-		anime.TestLocalFileGroup{
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/mnt/anime/",
 			FilePathTemplate: "/mnt/anime/Kimi ni Todoke/Kimi ni Todoke - %ep.mkv",
 			MediaID:          9656_2,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1, AniDBEpisode: "S1", Type: anime.LocalFileTypeMain},
-				{Episode: 2, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 3, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1, AniDBEpisode: "S1", Type: localfile.LocalFileTypeMain},
+				{Episode: 2, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 3, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 			},
 		},
 	)
@@ -165,7 +165,7 @@ func TestLocalFileWrapperEntryProgressNumber(t *testing.T) {
 		},
 	}
 
-	lfw := anime.NewLocalFileWrapper(lfs)
+	lfw := localfile.NewLocalFileWrapper(lfs)
 
 	// Not empty
 	if assert.Greater(t, len(lfw.GetLocalEntries()), 0) {
@@ -200,7 +200,7 @@ func TestLocalFileWrapperEntryProgressNumber(t *testing.T) {
 						}
 					}
 
-					slices.SortStableFunc(mainLfs, func(i *anime.LocalFile, j *anime.LocalFile) int {
+					slices.SortStableFunc(mainLfs, func(i *localfile.LocalFile, j *localfile.LocalFile) int {
 						return cmp.Compare(i.GetEpisodeNumber(), j.GetEpisodeNumber())
 					})
 					for idx, lf := range mainLfs {

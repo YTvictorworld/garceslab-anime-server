@@ -2,7 +2,8 @@ package anime_test
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
+	"seanime/internal/releases/localfile"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -84,14 +85,14 @@ func TestNewEntryDownloadInfoCompletedRewatchFiltersDownloadedEpisodes(t *testin
 	patchEntryMediaStatus(t, h.animeCollection, mediaID, anilist.MediaStatusFinished)
 	h.setEpisodeMetadata(t, mediaID, []int{1, 2, 3, 4, 5}, nil)
 
-	localFiles := anime.NewTestLocalFiles(
-		anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(
+		localfile.TestLocalFileGroup{
 			LibraryPath:      "/Anime",
 			FilePathTemplate: "/Anime/Frieren/%ep.mkv",
 			MediaID:          mediaID,
-			Episodes: []anime.TestLocalFileEpisode{
-				{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-				{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
+			Episodes: []localfile.TestLocalFileEpisode{
+				{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+				{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
 			},
 		},
 	)

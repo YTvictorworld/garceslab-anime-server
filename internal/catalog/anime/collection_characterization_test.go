@@ -2,7 +2,8 @@ package anime_test
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
+	"seanime/internal/releases/localfile"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -51,7 +52,7 @@ func TestCharNewLibraryCollection(t *testing.T) {
 		charEntry{media: paused, status: anilist.MediaListStatusPaused},
 	)
 
-	files := []*anime.LocalFile{}
+	files := []*localfile.LocalFile{}
 	files = append(files, charMainFiles(watching.ID, "B Watching", 1, 2)...)
 	files = append(files, charMainFiles(watchingDone.ID, "C Watched All", 1, 2)...)
 	files = append(files, charMainFiles(rewatching.ID, "A Rewatching", 1, 2)...)
@@ -59,12 +60,12 @@ func TestCharNewLibraryCollection(t *testing.T) {
 	files = append(files, charMainFiles(ova.ID, "E OVA", 1)...)
 	files = append(files, charMainFiles(paused.ID, "G Paused", 1)...)
 	files = append(files, charMainFiles(8888, "Not In List", 1)...)
-	unmatchedB := charFile(0, "/library/Unmatched B/b.mkv", 0, "", anime.LocalFileTypeMain)
-	unmatchedA1 := charFile(0, "/library/Unmatched A/a1.mkv", 0, "", anime.LocalFileTypeMain)
-	unmatchedA2 := charFile(0, "/library/Unmatched A/a2.mkv", 0, "", anime.LocalFileTypeMain)
-	ignoredZ := charFile(0, "/library/Ignored/z.mkv", 0, "", anime.LocalFileTypeMain)
+	unmatchedB := charFile(0, "/library/Unmatched B/b.mkv", 0, "", localfile.LocalFileTypeMain)
+	unmatchedA1 := charFile(0, "/library/Unmatched A/a1.mkv", 0, "", localfile.LocalFileTypeMain)
+	unmatchedA2 := charFile(0, "/library/Unmatched A/a2.mkv", 0, "", localfile.LocalFileTypeMain)
+	ignoredZ := charFile(0, "/library/Ignored/z.mkv", 0, "", localfile.LocalFileTypeMain)
 	ignoredZ.Ignored = true
-	ignoredMatched := charFile(watching.ID, "/library/Ignored/a.mkv", 9, "9", anime.LocalFileTypeMain)
+	ignoredMatched := charFile(watching.ID, "/library/Ignored/a.mkv", 9, "9", localfile.LocalFileTypeMain)
 	ignoredMatched.Ignored = true
 	files = append(files, unmatchedB, unmatchedA1, unmatchedA2, ignoredZ, ignoredMatched)
 
@@ -110,7 +111,7 @@ func TestCharNewLibraryCollection(t *testing.T) {
 	require.Equal(t, watching.ID, lc.ContinueWatchingList[0].BaseAnime.ID, "progress 1 comes before progress 0")
 
 	// Unmatched: media ID 0 and not ignored, grouped by folder, sorted.
-	require.ElementsMatch(t, []*anime.LocalFile{unmatchedB, unmatchedA1, unmatchedA2}, lc.UnmatchedLocalFiles)
+	require.ElementsMatch(t, []*localfile.LocalFile{unmatchedB, unmatchedA1, unmatchedA2}, lc.UnmatchedLocalFiles)
 	require.Len(t, lc.UnmatchedGroups, 2)
 	require.Equal(t, "/library/Unmatched A", lc.UnmatchedGroups[0].Dir)
 	require.Len(t, lc.UnmatchedGroups[0].LocalFiles, 2)
@@ -118,7 +119,7 @@ func TestCharNewLibraryCollection(t *testing.T) {
 	require.Equal(t, "/library/Unmatched B", lc.UnmatchedGroups[1].Dir)
 
 	// Ignored: sorted by path, matched or not.
-	require.Equal(t, []*anime.LocalFile{ignoredMatched, ignoredZ}, lc.IgnoredLocalFiles)
+	require.Equal(t, []*localfile.LocalFile{ignoredMatched, ignoredZ}, lc.IgnoredLocalFiles)
 
 	// Unknown: files of an anime that isn't in any list.
 	require.Len(t, lc.UnknownGroups, 1)
@@ -190,7 +191,7 @@ func TestCharNewMissingEpisodes(t *testing.T) {
 		charEntry{media: silenced, status: anilist.MediaListStatusCurrent},
 		charEntry{media: noMeta, status: anilist.MediaListStatusCurrent},
 	)
-	files := []*anime.LocalFile{}
+	files := []*localfile.LocalFile{}
 	files = append(files, charMainFiles(behind.ID, "Behind", 1, 2)...)
 	files = append(files, charMainFiles(upToDate.ID, "Up To Date", 1, 2)...)
 	files = append(files, charMainFiles(dropped.ID, "Dropped", 1)...)

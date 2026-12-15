@@ -5,7 +5,7 @@ package contracts
 
 import (
 	"context"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 )
 
 // Explorer shows the library folders as a tree, with the local file and the anime of each file.
@@ -34,7 +34,7 @@ type (
 		Children       []*FileTreeNodeJSON `json:"children"`
 		Size           int64               `json:"size,omitempty"`
 		// Only present if the node is a file
-		LocalFile *anime.LocalFile `json:"localFile,omitempty"`
+		LocalFile *localfile.LocalFile `json:"localFile,omitempty"`
 		// Media Ids of the files in this directory
 		MediaIds              []int `json:"mediaIds,omitempty"`
 		LocalFileCount        int   `json:"localFileCount,omitempty"`
@@ -42,7 +42,7 @@ type (
 	}
 
 	FileTreeJSON struct {
-		Root       *FileTreeNodeJSON           `json:"root"`
-		LocalFiles map[string]*anime.LocalFile `json:"localFiles"`
+		Root       *FileTreeNodeJSON               `json:"root"`
+		LocalFiles map[string]*localfile.LocalFile `json:"localFiles"`
 	}
 )

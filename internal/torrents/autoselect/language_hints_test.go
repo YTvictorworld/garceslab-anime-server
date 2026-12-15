@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
+	"seanime/internal/catalog/anime"
 	"seanime/internal/debrid/debrid"
 	hibiketorrent "seanime/internal/extension/hibike/torrent"
-	"seanime/internal/library/anime"
 	"seanime/internal/torrents/trackprobe"
 
 	"github.com/stretchr/testify/assert"

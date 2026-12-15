@@ -6,8 +6,8 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/extension"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/anilist_platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
@@ -75,10 +75,10 @@ func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.Anili
 	}
 }
 
-func (h *scannerTestWrapper) LocalFiles(paths ...string) []*anime.LocalFile {
-	localFiles := make([]*anime.LocalFile, 0, len(paths))
+func (h *scannerTestWrapper) LocalFiles(paths ...string) []*localfile.LocalFile {
+	localFiles := make([]*localfile.LocalFile, 0, len(paths))
 	for _, path := range paths {
-		localFiles = append(localFiles, anime.NewLocalFile(path, h.LibraryDir))
+		localFiles = append(localFiles, localfile.NewLocalFile(path, h.LibraryDir))
 	}
 
 	return localFiles

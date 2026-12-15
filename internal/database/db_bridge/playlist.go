@@ -1,9 +1,9 @@
 package db_bridge
 
 import (
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/library/anime"
 
 	"github.com/goccy/go-json"
 )

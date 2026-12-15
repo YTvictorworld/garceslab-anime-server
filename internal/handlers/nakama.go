@@ -9,10 +9,11 @@ import (
 	"net/http"
 	"path/filepath"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
 	"seanime/internal/nakama"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -111,7 +112,7 @@ func (h *Handler) HandleGetNakamaAnimeLibrary(c echo.Context) error {
 	for _, id := range unsharedAnimeIds {
 		unsharedAnimeIdsMap[id] = struct{}{}
 	}
-	lfs = lo.Filter(lfs, func(lf *anime.LocalFile, _ int) bool {
+	lfs = lo.Filter(lfs, func(lf *localfile.LocalFile, _ int) bool {
 		_, ok := unsharedAnimeIdsMap[lf.MediaId]
 		return !ok
 	})
@@ -207,7 +208,7 @@ func (h *Handler) HandleGetNakamaAnimeAllLibraryFiles(c echo.Context) error {
 
 // getFilteredLocalFiles retrieves and filters local files based on unshared anime IDs.
 // If mediaId is 0, returns all shared files. Otherwise, returns files for the specified media ID.
-func (h *Handler) getFilteredLocalFiles(mediaId int) ([]*anime.LocalFile, error) {
+func (h *Handler) getFilteredLocalFiles(mediaId int) ([]*localfile.LocalFile, error) {
 	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
 	if err != nil {
 		return nil, err
@@ -220,7 +221,7 @@ func (h *Handler) getFilteredLocalFiles(mediaId int) ([]*anime.LocalFile, error)
 		unsharedAnimeIdsMap[id] = struct{}{}
 	}
 
-	return lo.Filter(lfs, func(lf *anime.LocalFile, _ int) bool {
+	return lo.Filter(lfs, func(lf *localfile.LocalFile, _ int) bool {
 		if _, ok := unsharedAnimeIdsMap[lf.MediaId]; ok {
 			return false
 		}
@@ -232,7 +233,7 @@ func (h *Handler) getFilteredLocalFiles(mediaId int) ([]*anime.LocalFile, error)
 }
 
 // buildNakamaLocalFiles constructs a NakamaLocalFiles response with custom source mappings.
-func (h *Handler) buildNakamaLocalFiles(lfs []*anime.LocalFile) (*nakama.NakamaLocalFiles, error) {
+func (h *Handler) buildNakamaLocalFiles(lfs []*localfile.LocalFile) (*nakama.NakamaLocalFiles, error) {
 	animeCollection, err := h.App.GlobalAnimeCollection(context.Background()) // profiles-hook: shared with peers
 	if err != nil {
 		return nil, err

@@ -8,6 +8,7 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"sort"
 
@@ -19,16 +20,16 @@ type (
 	// Entry is a container for all data related to a media.
 	// It is the primary data structure used by the frontend.
 	Entry struct {
-		MediaId             int                `json:"mediaId"`
-		Media               *anilist.BaseAnime `json:"media"`
-		EntryListData       *EntryListData     `json:"listData"`
-		EntryLibraryData    *EntryLibraryData  `json:"libraryData"`
-		EntryDownloadInfo   *EntryDownloadInfo `json:"downloadInfo,omitempty"`
-		Episodes            []*Episode         `json:"episodes"`
-		NextEpisode         *Episode           `json:"nextEpisode"`
-		LocalFiles          []*LocalFile       `json:"localFiles"`
-		AnidbId             int                `json:"anidbId"`
-		CurrentEpisodeCount int                `json:"currentEpisodeCount"`
+		MediaId             int                    `json:"mediaId"`
+		Media               *anilist.BaseAnime     `json:"media"`
+		EntryListData       *EntryListData         `json:"listData"`
+		EntryLibraryData    *EntryLibraryData      `json:"libraryData"`
+		EntryDownloadInfo   *EntryDownloadInfo     `json:"downloadInfo,omitempty"`
+		Episodes            []*Episode             `json:"episodes"`
+		NextEpisode         *Episode               `json:"nextEpisode"`
+		LocalFiles          []*localfile.LocalFile `json:"localFiles"`
+		AnidbId             int                    `json:"anidbId"`
+		CurrentEpisodeCount int                    `json:"currentEpisodeCount"`
 
 		IsNakamaEntry     bool                    `json:"_isNakamaEntry"`
 		NakamaLibraryData *NakamaEntryLibraryData `json:"nakamaLibraryData,omitempty"`
@@ -51,7 +52,7 @@ type (
 	// NewEntryOptions is a constructor for Entry.
 	NewEntryOptions struct {
 		MediaId             int
-		LocalFiles          []*LocalFile // All local files
+		LocalFiles          []*localfile.LocalFile // All local files
 		AnimeCollection     *anilist.AnimeCollection
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
@@ -159,7 +160,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 	// +---------------------+
 
 	// Get the entry's local files
-	lfs := GetLocalFilesFromMediaId(opts.LocalFiles, opts.MediaId)
+	lfs := localfile.GetLocalFilesFromMediaId(opts.LocalFiles, opts.MediaId)
 	entry.LocalFiles = lfs // Returns empty slice if no local files are found
 
 	libraryData, _ := NewEntryLibraryData(&NewEntryLibraryDataOptions{
@@ -283,7 +284,7 @@ func (e *Entry) hydrateEntryEpisodeData(
 	if FindDiscrepancy(e.Media, animeMetadata) == DiscrepancyAniListCountsEpisodeZero {
 		progressOffset = 1
 
-		_, ok := lo.Find(e.LocalFiles, func(lf *LocalFile) bool {
+		_, ok := lo.Find(e.LocalFiles, func(lf *localfile.LocalFile) bool {
 			return lf.Metadata.Episode == 0
 		})
 		// Remove the offset if episode 0 is not found

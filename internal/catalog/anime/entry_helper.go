@@ -1,6 +1,10 @@
 package anime
 
-import "github.com/samber/lo"
+import (
+	"seanime/internal/releases/localfile"
+
+	"github.com/samber/lo"
+)
 
 // HasWatchedAll returns true if all episodes have been watched.
 // Returns false if there are no downloaded episodes.
@@ -51,7 +55,7 @@ func (e *Entry) FindLatestEpisode() (*Episode, bool) {
 
 // FindLatestLocalFile returns the *main* local file with the highest episode number.
 // Returns false if there are no local files.
-func (e *Entry) FindLatestLocalFile() (*LocalFile, bool) {
+func (e *Entry) FindLatestLocalFile() (*localfile.LocalFile, bool) {
 	lfs, ok := e.FindMainLocalFiles()
 	// If there are no local files, return nil
 	if !ok {
@@ -105,7 +109,7 @@ func (e *Entry) FindMainEpisodes() ([]*Episode, bool) {
 
 // FindLocalFiles returns the local files.
 // Returns false if there are no local files.
-func (e *Entry) FindLocalFiles() ([]*LocalFile, bool) {
+func (e *Entry) FindLocalFiles() ([]*localfile.LocalFile, bool) {
 	if !e.IsDownloaded() {
 		return nil, false
 	}
@@ -114,11 +118,11 @@ func (e *Entry) FindLocalFiles() ([]*LocalFile, bool) {
 
 // FindMainLocalFiles returns *main* local files.
 // Returns false if there are no local files.
-func (e *Entry) FindMainLocalFiles() ([]*LocalFile, bool) {
+func (e *Entry) FindMainLocalFiles() ([]*localfile.LocalFile, bool) {
 	if !e.IsDownloaded() {
 		return nil, false
 	}
-	lfs := make([]*LocalFile, 0)
+	lfs := make([]*localfile.LocalFile, 0)
 	for _, lf := range e.LocalFiles {
 		if lf.IsMain() {
 			lfs = append(lfs, lf)
@@ -203,7 +207,7 @@ func (e *SimpleEntry) FindLatestEpisode() (*Episode, bool) {
 	return latest, true
 }
 
-func (e *SimpleEntry) FindLatestLocalFile() (*LocalFile, bool) {
+func (e *SimpleEntry) FindLatestLocalFile() (*localfile.LocalFile, bool) {
 	lfs, ok := e.FindMainLocalFiles()
 	// If there are no local files, return nil
 	if !ok {
@@ -219,14 +223,14 @@ func (e *SimpleEntry) FindLatestLocalFile() (*LocalFile, bool) {
 	return latest, true
 }
 
-func (e *SimpleEntry) FindMainLocalFiles() ([]*LocalFile, bool) {
+func (e *SimpleEntry) FindMainLocalFiles() ([]*localfile.LocalFile, bool) {
 	if e.LocalFiles == nil {
 		return nil, false
 	}
 	if len(e.LocalFiles) == 0 {
 		return nil, false
 	}
-	lfs := make([]*LocalFile, 0)
+	lfs := make([]*localfile.LocalFile, 0)
 	for _, lf := range e.LocalFiles {
 		if lf.IsMain() {
 			lfs = append(lfs, lf)

@@ -8,6 +8,7 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"slices"
 	"sort"
@@ -29,9 +30,9 @@ type (
 	LibraryCollection struct {
 		ContinueWatchingList []*Episode               `json:"continueWatchingList"`
 		Lists                []*LibraryCollectionList `json:"lists"`
-		UnmatchedLocalFiles  []*LocalFile             `json:"unmatchedLocalFiles"`
+		UnmatchedLocalFiles  []*localfile.LocalFile   `json:"unmatchedLocalFiles"`
 		UnmatchedGroups      []*UnmatchedGroup        `json:"unmatchedGroups"`
-		IgnoredLocalFiles    []*LocalFile             `json:"ignoredLocalFiles"`
+		IgnoredLocalFiles    []*localfile.LocalFile   `json:"ignoredLocalFiles"`
 		UnknownGroups        []*UnknownGroup          `json:"unknownGroups"`
 		Stats                *LibraryCollectionStats  `json:"stats"`
 		Stream               *StreamCollection        `json:"stream,omitempty"` // Hydrated by the route handler
@@ -72,15 +73,15 @@ type (
 
 	// UnmatchedGroup holds the data for a group of unmatched local files.
 	UnmatchedGroup struct {
-		Dir         string               `json:"dir"`
-		LocalFiles  []*LocalFile         `json:"localFiles"`
-		Suggestions []*anilist.BaseAnime `json:"suggestions"`
+		Dir         string                 `json:"dir"`
+		LocalFiles  []*localfile.LocalFile `json:"localFiles"`
+		Suggestions []*anilist.BaseAnime   `json:"suggestions"`
 	}
 	// UnknownGroup holds the data for a group of local files whose media is not in the user's AniList.
 	// The client will use this data to suggest media to the user, so they can add it to their AniList.
 	UnknownGroup struct {
-		MediaId    int          `json:"mediaId"`
-		LocalFiles []*LocalFile `json:"localFiles"`
+		MediaId    int                    `json:"mediaId"`
+		LocalFiles []*localfile.LocalFile `json:"localFiles"`
 	}
 )
 
@@ -88,7 +89,7 @@ type (
 	// NewLibraryCollectionOptions is a struct that holds the data needed for creating a new LibraryCollection.
 	NewLibraryCollectionOptions struct {
 		AnimeCollection     *anilist.AnimeCollection
-		LocalFiles          []*LocalFile
+		LocalFiles          []*localfile.LocalFile
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	}
@@ -144,15 +145,15 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 		opts.MetadataProviderRef,
 	)
 
-	lc.UnmatchedLocalFiles = lo.Filter(opts.LocalFiles, func(lf *LocalFile, index int) bool {
+	lc.UnmatchedLocalFiles = lo.Filter(opts.LocalFiles, func(lf *localfile.LocalFile, index int) bool {
 		return lf.MediaId == 0 && !lf.Ignored
 	})
 
-	lc.IgnoredLocalFiles = lo.Filter(opts.LocalFiles, func(lf *LocalFile, index int) bool {
+	lc.IgnoredLocalFiles = lo.Filter(opts.LocalFiles, func(lf *localfile.LocalFile, index int) bool {
 		return lf.Ignored == true
 	})
 
-	slices.SortStableFunc(lc.IgnoredLocalFiles, func(i, j *LocalFile) int {
+	slices.SortStableFunc(lc.IgnoredLocalFiles, func(i, j *localfile.LocalFile) int {
 		return cmp.Compare(i.GetPath(), j.GetPath())
 	})
 
@@ -171,14 +172,14 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 //----------------------------------------------------------------------------------------------------------------------
 
 func (lc *LibraryCollection) hydrateCollectionLists(
-	localFiles []*LocalFile,
+	localFiles []*localfile.LocalFile,
 	aniLists []*anilist.AnimeCollection_MediaListCollection_Lists,
 ) {
 
 	// Group local files by media id
-	groupedLfs := GroupLocalFilesByMediaID(localFiles)
+	groupedLfs := localfile.GroupLocalFilesByMediaID(localFiles)
 	// Get slice of media ids from local files
-	mIds := GetMediaIdsFromLocalFiles(localFiles)
+	mIds := localfile.GetMediaIdsFromLocalFiles(localFiles)
 	foundIds := make([]int, 0)
 
 	for _, list := range aniLists {
@@ -316,7 +317,7 @@ func (lc *LibraryCollection) hydrateCollectionLists(
 
 //----------------------------------------------------------------------------------------------------------------------
 
-func (lc *LibraryCollection) hydrateStats(lfs []*LocalFile) {
+func (lc *LibraryCollection) hydrateStats(lfs []*localfile.LocalFile) {
 	stats := &LibraryCollectionStats{
 		TotalFiles:    len(lfs),
 		TotalEntries:  0,
@@ -350,7 +351,7 @@ func (lc *LibraryCollection) hydrateStats(lfs []*LocalFile) {
 // This should be called after the LibraryCollectionList's have been created.
 func (lc *LibraryCollection) hydrateContinueWatchingList(
 	ctx context.Context,
-	localFiles []*LocalFile,
+	localFiles []*localfile.LocalFile,
 	animeCollection *anilist.AnimeCollection,
 	platformRef *util.Ref[platform.Platform],
 	metadataProviderRef *util.Ref[metadata_provider.Provider],
@@ -437,7 +438,7 @@ func (lc *LibraryCollection) hydrateUnmatchedGroups() {
 	groups := make([]*UnmatchedGroup, 0)
 
 	// Group by directory
-	groupedLfs := lop.GroupBy(lc.UnmatchedLocalFiles, func(lf *LocalFile) string {
+	groupedLfs := lop.GroupBy(lc.UnmatchedLocalFiles, func(lf *localfile.LocalFile) string {
 		return filepath.Dir(lf.GetPath())
 	})
 

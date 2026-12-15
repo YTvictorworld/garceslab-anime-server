@@ -39,6 +39,13 @@ Planned modules: `subtranslate` (the pilot, born in this layout), `profiles`, `p
 `extensions`, `settings`, `auth`, `status` and `webui`. The exact borders of `catalog`, `library`
 and `playback` are set when they move.
 
+**Transitional folders.** `internal/catalog/anime` (the anime and episode model) and
+`internal/releases/localfile` (`LocalFile` and its helpers) were split out of
+`internal/library/anime` in S-17a, so the catalog no longer imports the library. They sit outside
+`internal/modules` on purpose: they still import legacy packages (`api/anilist`, `hook`, `util`…),
+which `archtest` forbids inside a module. S-17b moves the model into the `catalog` module and S-14
+turns `LocalFile` into a `releases` type.
+
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
   or disk; `application/` when there is more than one use case or ports to fake in tests;

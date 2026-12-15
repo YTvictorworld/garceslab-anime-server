@@ -7,8 +7,8 @@ package contracts
 import (
 	"context"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	hibikeonlinestream "seanime/internal/extension/hibike/onlinestream"
-	"seanime/internal/library/anime"
 )
 
 // OnlineStreaming finds an anime on a streaming website through an online streaming provider

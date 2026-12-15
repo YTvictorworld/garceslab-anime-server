@@ -1,15 +1,16 @@
 package anime
 
 import (
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 )
 
 type (
 	// LegacyPlaylist holds the data from models.PlaylistEntry
 	LegacyPlaylist struct {
-		DbId       uint         `json:"dbId"`       // DbId is the database ID of the models.PlaylistEntry
-		Name       string       `json:"name"`       // Name is the name of the playlist
-		LocalFiles []*LocalFile `json:"localFiles"` // LocalFiles is a list of local files in the playlist, in order
+		DbId       uint                   `json:"dbId"`       // DbId is the database ID of the models.PlaylistEntry
+		Name       string                 `json:"name"`       // Name is the name of the playlist
+		LocalFiles []*localfile.LocalFile `json:"localFiles"` // LocalFiles is a list of local files in the playlist, in order
 	}
 )
 
@@ -17,16 +18,16 @@ type (
 func NewLegacyPlaylist(name string) *LegacyPlaylist {
 	return &LegacyPlaylist{
 		Name:       name,
-		LocalFiles: make([]*LocalFile, 0),
+		LocalFiles: make([]*localfile.LocalFile, 0),
 	}
 }
 
-func (pd *LegacyPlaylist) SetLocalFiles(lfs []*LocalFile) {
+func (pd *LegacyPlaylist) SetLocalFiles(lfs []*localfile.LocalFile) {
 	pd.LocalFiles = lfs
 }
 
 // AddLocalFile adds a local file to the playlist
-func (pd *LegacyPlaylist) AddLocalFile(localFile *LocalFile) {
+func (pd *LegacyPlaylist) AddLocalFile(localFile *localfile.LocalFile) {
 	pd.LocalFiles = append(pd.LocalFiles, localFile)
 }
 
@@ -40,7 +41,7 @@ func (pd *LegacyPlaylist) RemoveLocalFile(path string) {
 	}
 }
 
-func (pd *LegacyPlaylist) LocalFileExists(path string, lfs []*LocalFile) bool {
+func (pd *LegacyPlaylist) LocalFileExists(path string, lfs []*localfile.LocalFile) bool {
 	for _, lf := range lfs {
 		if lf.GetNormalizedPath() == util.NormalizePath(path) {
 			return true

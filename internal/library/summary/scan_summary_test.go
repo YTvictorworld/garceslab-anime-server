@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 
 	"github.com/stretchr/testify/require"
 )
@@ -17,9 +17,9 @@ func TestScanSummaryLogger_ConcurrentLogsAreAllKept(t *testing.T) {
 
 	const files = 50
 	const logsPerFile = 20
-	lfs := make([]*anime.LocalFile, 0, files)
+	lfs := make([]*localfile.LocalFile, 0, files)
 	for i := 0; i < files; i++ {
-		lfs = append(lfs, anime.NewLocalFile(fmt.Sprintf("/anime/Show/Show - %02d.mkv", i+1), "/anime"))
+		lfs = append(lfs, localfile.NewLocalFile(fmt.Sprintf("/anime/Show/Show - %02d.mkv", i+1), "/anime"))
 	}
 
 	var wg sync.WaitGroup

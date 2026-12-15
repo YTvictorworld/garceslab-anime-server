@@ -3,7 +3,8 @@ package summary
 import (
 	"fmt"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
+	"seanime/internal/releases/localfile"
 	"sync"
 	"time"
 
@@ -37,7 +38,7 @@ type (
 		// Garceslab Anime: the matcher and the hydrator log from many goroutines at once.
 		logsMu          sync.Mutex
 		Logs            []*ScanSummaryLog
-		LocalFiles      []*anime.LocalFile
+		LocalFiles      []*localfile.LocalFile
 		AllMedia        []*anime.NormalizedMedia
 		AnimeCollection *anilist.AnimeCollectionWithRelations
 	}
@@ -56,9 +57,9 @@ type (
 	}
 
 	ScanSummaryFile struct {
-		ID        string            `json:"id"`
-		LocalFile *anime.LocalFile  `json:"localFile"`
-		Logs      []*ScanSummaryLog `json:"logs"`
+		ID        string               `json:"id"`
+		LocalFile *localfile.LocalFile `json:"localFile"`
+		Logs      []*ScanSummaryLog    `json:"logs"`
 	}
 
 	ScanSummaryGroup struct {
@@ -83,7 +84,7 @@ func NewScanSummaryLogger() *ScanSummaryLogger {
 }
 
 // HydrateData will hydrate the data needed to generate the summary.
-func (l *ScanSummaryLogger) HydrateData(lfs []*anime.LocalFile, media []*anime.NormalizedMedia, animeCollection *anilist.AnimeCollectionWithRelations) {
+func (l *ScanSummaryLogger) HydrateData(lfs []*localfile.LocalFile, media []*anime.NormalizedMedia, animeCollection *anilist.AnimeCollectionWithRelations) {
 	l.LocalFiles = lfs
 	l.AllMedia = media
 	l.AnimeCollection = animeCollection
@@ -162,7 +163,7 @@ func (l *ScanSummaryLogger) GenerateSummary() *ScanSummary {
 	return summary
 }
 
-func (l *ScanSummaryLogger) LogComparison(lf *anime.LocalFile, algo string, bestTitle string, ratingType string, rating string) {
+func (l *ScanSummaryLogger) LogComparison(lf *localfile.LocalFile, algo string, bestTitle string, ratingType string, rating string) {
 	if l == nil {
 		return
 	}
@@ -171,7 +172,7 @@ func (l *ScanSummaryLogger) LogComparison(lf *anime.LocalFile, algo string, best
 	l.logType(LogComparison, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogSuccessfullyMatched(lf *anime.LocalFile, mediaId int) {
+func (l *ScanSummaryLogger) LogSuccessfullyMatched(lf *localfile.LocalFile, mediaId int) {
 	if l == nil {
 		return
 	}
@@ -179,7 +180,7 @@ func (l *ScanSummaryLogger) LogSuccessfullyMatched(lf *anime.LocalFile, mediaId 
 	l.logType(LogSuccessfullyMatched, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogPanic(lf *anime.LocalFile, stackTrace string) {
+func (l *ScanSummaryLogger) LogPanic(lf *localfile.LocalFile, stackTrace string) {
 	if l == nil {
 		return
 	}
@@ -187,7 +188,7 @@ func (l *ScanSummaryLogger) LogPanic(lf *anime.LocalFile, stackTrace string) {
 	l.logType(LogPanic, lf, "PANIC! "+stackTrace)
 }
 
-func (l *ScanSummaryLogger) LogFailedMatch(lf *anime.LocalFile, reason string) {
+func (l *ScanSummaryLogger) LogFailedMatch(lf *localfile.LocalFile, reason string) {
 	if l == nil {
 		return
 	}
@@ -195,7 +196,7 @@ func (l *ScanSummaryLogger) LogFailedMatch(lf *anime.LocalFile, reason string) {
 	l.logType(LogFailedMatch, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMatchValidated(lf *anime.LocalFile, mediaId int) {
+func (l *ScanSummaryLogger) LogMatchValidated(lf *localfile.LocalFile, mediaId int) {
 	if l == nil {
 		return
 	}
@@ -203,7 +204,7 @@ func (l *ScanSummaryLogger) LogMatchValidated(lf *anime.LocalFile, mediaId int) 
 	l.logType(LogMatchValidated, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogUnmatched(lf *anime.LocalFile, reason string) {
+func (l *ScanSummaryLogger) LogUnmatched(lf *localfile.LocalFile, reason string) {
 	if l == nil {
 		return
 	}
@@ -211,7 +212,7 @@ func (l *ScanSummaryLogger) LogUnmatched(lf *anime.LocalFile, reason string) {
 	l.logType(LogUnmatched, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogFileNotMatched(lf *anime.LocalFile, reason string) {
+func (l *ScanSummaryLogger) LogFileNotMatched(lf *localfile.LocalFile, reason string) {
 	if l == nil {
 		return
 	}
@@ -219,7 +220,7 @@ func (l *ScanSummaryLogger) LogFileNotMatched(lf *anime.LocalFile, reason string
 	l.logType(LogFileNotMatched, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataMediaTreeFetched(lf *anime.LocalFile, ms int64, branches int) {
+func (l *ScanSummaryLogger) LogMetadataMediaTreeFetched(lf *localfile.LocalFile, ms int64, branches int) {
 	if l == nil {
 		return
 	}
@@ -227,7 +228,7 @@ func (l *ScanSummaryLogger) LogMetadataMediaTreeFetched(lf *anime.LocalFile, ms 
 	l.logType(LogMetadataMediaTreeFetched, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataMediaTreeFetchFailed(lf *anime.LocalFile, err error, ms int64) {
+func (l *ScanSummaryLogger) LogMetadataMediaTreeFetchFailed(lf *localfile.LocalFile, err error, ms int64) {
 	if l == nil {
 		return
 	}
@@ -235,7 +236,7 @@ func (l *ScanSummaryLogger) LogMetadataMediaTreeFetchFailed(lf *anime.LocalFile,
 	l.logType(LogMetadataMediaTreeFetchFailed, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataEpisodeNormalized(lf *anime.LocalFile, mediaId int, episode int, newEpisode int, newMediaId int, aniDBEpisode string) {
+func (l *ScanSummaryLogger) LogMetadataEpisodeNormalized(lf *localfile.LocalFile, mediaId int, episode int, newEpisode int, newMediaId int, aniDBEpisode string) {
 	if l == nil {
 		return
 	}
@@ -243,7 +244,7 @@ func (l *ScanSummaryLogger) LogMetadataEpisodeNormalized(lf *anime.LocalFile, me
 	l.logType(LogMetadataEpisodeNormalized, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataEpisodeNormalizationFailed(lf *anime.LocalFile, err error, episode int, aniDBEpisode string) {
+func (l *ScanSummaryLogger) LogMetadataEpisodeNormalizationFailed(lf *localfile.LocalFile, err error, episode int, aniDBEpisode string) {
 	if l == nil {
 		return
 	}
@@ -251,7 +252,7 @@ func (l *ScanSummaryLogger) LogMetadataEpisodeNormalizationFailed(lf *anime.Loca
 	l.logType(LogMetadataEpisodeNormalizationFailed, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataNC(lf *anime.LocalFile) {
+func (l *ScanSummaryLogger) LogMetadataNC(lf *localfile.LocalFile) {
 	if l == nil {
 		return
 	}
@@ -259,7 +260,7 @@ func (l *ScanSummaryLogger) LogMetadataNC(lf *anime.LocalFile) {
 	l.logType(LogMetadataNC, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataSpecial(lf *anime.LocalFile, episode int, aniDBEpisode string) {
+func (l *ScanSummaryLogger) LogMetadataSpecial(lf *localfile.LocalFile, episode int, aniDBEpisode string) {
 	if l == nil {
 		return
 	}
@@ -267,7 +268,7 @@ func (l *ScanSummaryLogger) LogMetadataSpecial(lf *anime.LocalFile, episode int,
 	l.logType(LogMetadataSpecial, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataMain(lf *anime.LocalFile, episode int, aniDBEpisode string) {
+func (l *ScanSummaryLogger) LogMetadataMain(lf *localfile.LocalFile, episode int, aniDBEpisode string) {
 	if l == nil {
 		return
 	}
@@ -275,7 +276,7 @@ func (l *ScanSummaryLogger) LogMetadataMain(lf *anime.LocalFile, episode int, an
 	l.logType(LogMetadataMain, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataEpisodeZero(lf *anime.LocalFile, episode int, aniDBEpisode string) {
+func (l *ScanSummaryLogger) LogMetadataEpisodeZero(lf *localfile.LocalFile, episode int, aniDBEpisode string) {
 	if l == nil {
 		return
 	}
@@ -283,7 +284,7 @@ func (l *ScanSummaryLogger) LogMetadataEpisodeZero(lf *anime.LocalFile, episode 
 	l.logType(LogMetadataEpisodeZero, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogMetadataHydrated(lf *anime.LocalFile, mediaId int) {
+func (l *ScanSummaryLogger) LogMetadataHydrated(lf *localfile.LocalFile, mediaId int) {
 	if l == nil {
 		return
 	}
@@ -291,14 +292,14 @@ func (l *ScanSummaryLogger) LogMetadataHydrated(lf *anime.LocalFile, mediaId int
 	l.logType(LogMetadataHydrated, lf, msg)
 }
 
-func (l *ScanSummaryLogger) LogDebug(lf *anime.LocalFile, message string) {
+func (l *ScanSummaryLogger) LogDebug(lf *localfile.LocalFile, message string) {
 	if l == nil {
 		return
 	}
 	l.log(lf, "info", message)
 }
 
-func (l *ScanSummaryLogger) logType(logType LogType, lf *anime.LocalFile, message string) {
+func (l *ScanSummaryLogger) logType(logType LogType, lf *localfile.LocalFile, message string) {
 	if l == nil {
 		return
 	}
@@ -340,7 +341,7 @@ func (l *ScanSummaryLogger) logType(logType LogType, lf *anime.LocalFile, messag
 	}
 }
 
-func (l *ScanSummaryLogger) log(lf *anime.LocalFile, level string, message string) {
+func (l *ScanSummaryLogger) log(lf *localfile.LocalFile, level string, message string) {
 	if l == nil {
 		return
 	}
@@ -354,7 +355,7 @@ func (l *ScanSummaryLogger) log(lf *anime.LocalFile, level string, message strin
 	})
 }
 
-func (l *ScanSummaryLogger) getFileLogs(lf *anime.LocalFile) []*ScanSummaryLog {
+func (l *ScanSummaryLogger) getFileLogs(lf *localfile.LocalFile) []*ScanSummaryLog {
 	logs := make([]*ScanSummaryLog, 0)
 	if l == nil {
 		return logs

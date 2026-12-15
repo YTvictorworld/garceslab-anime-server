@@ -6,7 +6,7 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
 	"seanime/internal/extension"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"time"
@@ -73,7 +73,7 @@ func (a *AppContextImpl) BindDatabase(vm *goja.Runtime, logger *zerolog.Logger, 
 	_ = vm.Set("$database", dbObj)
 }
 
-func (d *Database) getAllLocalFiles() ([]*anime.LocalFile, error) {
+func (d *Database) getAllLocalFiles() ([]*localfile.LocalFile, error) {
 	db, ok := d.ctx.database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
@@ -87,7 +87,7 @@ func (d *Database) getAllLocalFiles() ([]*anime.LocalFile, error) {
 	return files, nil
 }
 
-func (d *Database) findLocalFilesBy(filterFn func(*anime.LocalFile) bool) ([]*anime.LocalFile, error) {
+func (d *Database) findLocalFilesBy(filterFn func(*localfile.LocalFile) bool) ([]*localfile.LocalFile, error) {
 	db, ok := d.ctx.database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
@@ -98,7 +98,7 @@ func (d *Database) findLocalFilesBy(filterFn func(*anime.LocalFile) bool) ([]*an
 		return nil, err
 	}
 
-	filteredFiles := make([]*anime.LocalFile, 0)
+	filteredFiles := make([]*localfile.LocalFile, 0)
 	for _, file := range files {
 		if filterFn(file) {
 			filteredFiles = append(filteredFiles, file)
@@ -107,7 +107,7 @@ func (d *Database) findLocalFilesBy(filterFn func(*anime.LocalFile) bool) ([]*an
 	return filteredFiles, nil
 }
 
-func (d *Database) saveLocalFiles(filesToSave []*anime.LocalFile) error {
+func (d *Database) saveLocalFiles(filesToSave []*localfile.LocalFile) error {
 	db, ok := d.ctx.database.Get()
 	if !ok {
 		return errors.New("database not initialized")
@@ -118,7 +118,7 @@ func (d *Database) saveLocalFiles(filesToSave []*anime.LocalFile) error {
 		return err
 	}
 
-	filesToSaveMap := make(map[string]*anime.LocalFile)
+	filesToSaveMap := make(map[string]*localfile.LocalFile)
 	for _, file := range filesToSave {
 		filesToSaveMap[util.NormalizePath(file.Path)] = file
 	}
@@ -142,7 +142,7 @@ func (d *Database) saveLocalFiles(filesToSave []*anime.LocalFile) error {
 	return nil
 }
 
-func (d *Database) insertLocalFiles(files []*anime.LocalFile) ([]*anime.LocalFile, error) {
+func (d *Database) insertLocalFiles(files []*localfile.LocalFile) ([]*localfile.LocalFile, error) {
 	db, ok := d.ctx.database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")

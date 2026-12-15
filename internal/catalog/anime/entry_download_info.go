@@ -7,6 +7,7 @@ import (
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"strconv"
 
@@ -35,7 +36,7 @@ type (
 type (
 	NewEntryDownloadInfoOptions struct {
 		// Media's local files
-		LocalFiles          []*LocalFile
+		LocalFiles          []*localfile.LocalFile
 		AnimeMetadata       *metadata.AnimeMetadata
 		Media               *anilist.BaseAnime
 		Progress            *int
@@ -158,7 +159,7 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 	if opts.LocalFiles != nil {
 		// Get all episode numbers of main local files
 		for _, lf := range opts.LocalFiles {
-			if lf.Metadata.Type == LocalFileTypeMain {
+			if lf.Metadata.Type == localfile.LocalFileTypeMain {
 				lfsEpSlice.add(lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			}
 		}
@@ -168,7 +169,7 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 	toDownloadSlice.filter(func(item *episodeSliceItem, index int) bool {
 		isDownloaded := false
 		for _, lf := range opts.LocalFiles {
-			if lf.Metadata.Type != LocalFileTypeMain {
+			if lf.Metadata.Type != localfile.LocalFileTypeMain {
 				continue
 			}
 			// If the file episode number matches that of the episode slice item
@@ -209,12 +210,12 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 			// We pass that placeholder local file so that all episodes are hydrated as main episodes for consistency
 			str.Episode = NewEpisode(&NewEpisodeOptions{
 				MetadataWrapper: mediaWrapper,
-				LocalFile: &LocalFile{
-					ParsedData:       &LocalFileParsedData{},
-					ParsedFolderData: []*LocalFileParsedData{},
-					Metadata: &LocalFileMetadata{
+				LocalFile: &localfile.LocalFile{
+					ParsedData:       &localfile.LocalFileParsedData{},
+					ParsedFolderData: []*localfile.LocalFileParsedData{},
+					Metadata: &localfile.LocalFileMetadata{
 						Episode:      ep.episodeNumber,
-						Type:         LocalFileTypeMain,
+						Type:         localfile.LocalFileTypeMain,
 						AniDBEpisode: ep.aniDBEpisode,
 					},
 				},

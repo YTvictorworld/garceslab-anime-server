@@ -1,9 +1,10 @@
 package handlers
 
 import (
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -145,12 +146,12 @@ func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
 		lfs = nakamaLfs
 		// Filter out custom source local files
 		// TODO: Handle custom source local files (IDs to be converted to local use and back)
-		lfs = lo.Filter(lfs, func(item *anime.LocalFile, _ int) bool {
+		lfs = lo.Filter(lfs, func(item *localfile.LocalFile, _ int) bool {
 			return !customsource.IsExtensionId(item.MediaId)
 		})
 	}
 
-	lfw := anime.NewLocalFileWrapper(lfs)
+	lfw := localfile.NewLocalFileWrapper(lfs)
 
 	_, hasLocalEntry := lfw.GetLocalEntryById(mId)
 

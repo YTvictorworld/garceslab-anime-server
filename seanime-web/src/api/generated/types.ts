@@ -1332,7 +1332,7 @@ export type AL_UserStudioStats_Studio = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/library/anime/autodownloader_types.go
+ * - Filepath: internal/catalog/anime/autodownloader_types.go
  * - Filename: autodownloader_types.go
  * - Package: anime
  */
@@ -1348,7 +1348,7 @@ export type Anime_AutoDownloaderCondition = {
 }
 
 /**
- * - Filepath: internal/library/anime/autodownloader_types.go
+ * - Filepath: internal/catalog/anime/autodownloader_types.go
  * - Filename: autodownloader_types.go
  * - Package: anime
  */
@@ -1369,14 +1369,14 @@ export type Anime_AutoDownloaderProfile = {
 }
 
 /**
- * - Filepath: internal/library/anime/autodownloader_types.go
+ * - Filepath: internal/catalog/anime/autodownloader_types.go
  * - Filename: autodownloader_types.go
  * - Package: anime
  */
 export type Anime_AutoDownloaderProfileRuleFormatAction = "score" | "block" | "require"
 
 /**
- * - Filepath: internal/library/anime/autodownloader_types.go
+ * - Filepath: internal/catalog/anime/autodownloader_types.go
  * - Filename: autodownloader_types.go
  * - Package: anime
  */
@@ -1402,28 +1402,28 @@ export type Anime_AutoDownloaderRule = {
 }
 
 /**
- * - Filepath: internal/library/anime/autodownloader_types.go
+ * - Filepath: internal/catalog/anime/autodownloader_types.go
  * - Filename: autodownloader_types.go
  * - Package: anime
  */
 export type Anime_AutoDownloaderRuleEpisodeType = "recent" | "selected"
 
 /**
- * - Filepath: internal/library/anime/autodownloader_types.go
+ * - Filepath: internal/catalog/anime/autodownloader_types.go
  * - Filename: autodownloader_types.go
  * - Package: anime
  */
 export type Anime_AutoDownloaderRuleTitleComparisonType = "contains" | "likely"
 
 /**
- * - Filepath: internal/library/anime/autoselect_types.go
+ * - Filepath: internal/catalog/anime/autoselect_types.go
  * - Filename: autoselect_types.go
  * - Package: anime
  */
 export type Anime_AutoSelectPreference = "neutral" | "prefer" | "avoid" | "only" | "never"
 
 /**
- * - Filepath: internal/library/anime/autoselect_types.go
+ * - Filepath: internal/catalog/anime/autoselect_types.go
  * - Filename: autoselect_types.go
  * - Package: anime
  */
@@ -1480,14 +1480,14 @@ export type Anime_AutoSelectProfile = {
 }
 
 /**
- * - Filepath: internal/library/anime/autoselect_types.go
+ * - Filepath: internal/catalog/anime/autoselect_types.go
  * - Filename: autoselect_types.go
  * - Package: anime
  */
 export type Anime_AutoSelectUncachedLanguage = "instant" | "wait"
 
 /**
- * - Filepath: internal/library/anime/entry.go
+ * - Filepath: internal/catalog/anime/entry.go
  * - Filename: entry.go
  * - Package: anime
  */
@@ -1507,7 +1507,7 @@ export type Anime_Entry = {
 }
 
 /**
- * - Filepath: internal/library/anime/entry_download_info.go
+ * - Filepath: internal/catalog/anime/entry_download_info.go
  * - Filename: entry_download_info.go
  * - Package: anime
  */
@@ -1518,7 +1518,7 @@ export type Anime_EntryDownloadEpisode = {
 }
 
 /**
- * - Filepath: internal/library/anime/entry_download_info.go
+ * - Filepath: internal/catalog/anime/entry_download_info.go
  * - Filename: entry_download_info.go
  * - Package: anime
  */
@@ -1532,7 +1532,7 @@ export type Anime_EntryDownloadInfo = {
 }
 
 /**
- * - Filepath: internal/library/anime/entry_library_data.go
+ * - Filepath: internal/catalog/anime/entry_library_data.go
  * - Filename: entry_library_data.go
  * - Package: anime
  */
@@ -1544,7 +1544,7 @@ export type Anime_EntryLibraryData = {
 }
 
 /**
- * - Filepath: internal/library/anime/entry.go
+ * - Filepath: internal/catalog/anime/entry.go
  * - Filename: entry.go
  * - Package: anime
  */
@@ -1560,7 +1560,7 @@ export type Anime_EntryListData = {
 }
 
 /**
- * - Filepath: internal/library/anime/episode.go
+ * - Filepath: internal/catalog/anime/episode.go
  * - Filename: episode.go
  * - Package: anime
  */
@@ -1612,7 +1612,7 @@ export type Anime_Episode = {
 }
 
 /**
- * - Filepath: internal/library/anime/episode_collection.go
+ * - Filepath: internal/catalog/anime/episode_collection.go
  * - Filename: episode_collection.go
  * - Package: anime
  */
@@ -1623,7 +1623,7 @@ export type Anime_EpisodeCollection = {
 }
 
 /**
- * - Filepath: internal/library/anime/episode.go
+ * - Filepath: internal/catalog/anime/episode.go
  * - Filename: episode.go
  * - Package: anime
  */
@@ -1643,14 +1643,14 @@ export type Anime_EpisodeMetadata = {
 }
 
 /**
- * - Filepath: internal/library/anime/episode.go
+ * - Filepath: internal/catalog/anime/episode.go
  * - Filename: episode.go
  * - Package: anime
  */
 export type Anime_EpisodeTorrentAvailability = "available" | "checking" | "waiting" | "unknown"
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1669,7 +1669,7 @@ export type Anime_LibraryCollection = {
 }
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1691,7 +1691,7 @@ export type Anime_LibraryCollectionEntry = {
 }
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1702,7 +1702,7 @@ export type Anime_LibraryCollectionList = {
 }
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1716,63 +1716,7 @@ export type Anime_LibraryCollectionStats = {
 }
 
 /**
- * - Filepath: internal/library/anime/localfile.go
- * - Filename: localfile.go
- * - Package: anime
- */
-export type Anime_LocalFile = {
-    path: string
-    name: string
-    parsedInfo?: Anime_LocalFileParsedData
-    parsedFolderInfo?: Array<Anime_LocalFileParsedData>
-    metadata?: Anime_LocalFileMetadata
-    locked: boolean
-    /**
-     * Unused for now
-     */
-    ignored: boolean
-    mediaId: number
-}
-
-/**
- * - Filepath: internal/library/anime/localfile.go
- * - Filename: localfile.go
- * - Package: anime
- */
-export type Anime_LocalFileMetadata = {
-    episode: number
-    aniDBEpisode: string
-    type: Anime_LocalFileType
-}
-
-/**
- * - Filepath: internal/library/anime/localfile.go
- * - Filename: localfile.go
- * - Package: anime
- */
-export type Anime_LocalFileParsedData = {
-    original: string
-    title?: string
-    releaseGroup?: string
-    season?: string
-    seasonRange?: Array<string>
-    part?: string
-    partRange?: Array<string>
-    episode?: string
-    episodeRange?: Array<string>
-    episodeTitle?: string
-    year?: string
-}
-
-/**
- * - Filepath: internal/library/anime/localfile.go
- * - Filename: localfile.go
- * - Package: anime
- */
-export type Anime_LocalFileType = "main" | "special" | "nc"
-
-/**
- * - Filepath: internal/library/anime/missing_episodes.go
+ * - Filepath: internal/catalog/anime/missing_episodes.go
  * - Filename: missing_episodes.go
  * - Package: anime
  */
@@ -1782,7 +1726,7 @@ export type Anime_MissingEpisodes = {
 }
 
 /**
- * - Filepath: internal/library/anime/entry_library_data.go
+ * - Filepath: internal/catalog/anime/entry_library_data.go
  * - Filename: entry_library_data.go
  * - Package: anime
  */
@@ -1792,7 +1736,7 @@ export type Anime_NakamaEntryLibraryData = {
 }
 
 /**
- * - Filepath: internal/library/anime/playlist.go
+ * - Filepath: internal/catalog/anime/playlist.go
  * - Filename: playlist.go
  * - Package: anime
  */
@@ -1809,7 +1753,7 @@ export type Anime_Playlist = {
 }
 
 /**
- * - Filepath: internal/library/anime/playlist.go
+ * - Filepath: internal/catalog/anime/playlist.go
  * - Filename: playlist.go
  * - Package: anime
  */
@@ -1821,7 +1765,7 @@ export type Anime_PlaylistEpisode = {
 }
 
 /**
- * - Filepath: internal/library/anime/schedule.go
+ * - Filepath: internal/catalog/anime/schedule.go
  * - Filename: schedule.go
  * - Package: anime
  */
@@ -1837,7 +1781,7 @@ export type Anime_ScheduleItem = {
 }
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1848,7 +1792,7 @@ export type Anime_StreamCollection = {
 }
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1858,7 +1802,7 @@ export type Anime_UnknownGroup = {
 }
 
 /**
- * - Filepath: internal/library/anime/collection.go
+ * - Filepath: internal/catalog/anime/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -1869,7 +1813,7 @@ export type Anime_UnmatchedGroup = {
 }
 
 /**
- * - Filepath: internal/library/anime/upcoming_episodes.go
+ * - Filepath: internal/catalog/anime/upcoming_episodes.go
  * - Filename: upcoming_episodes.go
  * - Package: anime
  */
@@ -1883,7 +1827,7 @@ export type Anime_UpcomingEpisode = {
 }
 
 /**
- * - Filepath: internal/library/anime/upcoming_episodes.go
+ * - Filepath: internal/catalog/anime/upcoming_episodes.go
  * - Filename: upcoming_episodes.go
  * - Package: anime
  */
@@ -1892,7 +1836,7 @@ export type Anime_UpcomingEpisodes = {
 }
 
 /**
- * - Filepath: internal/library/anime/playlist.go
+ * - Filepath: internal/catalog/anime/playlist.go
  * - Filename: playlist.go
  * - Package: anime
  */
@@ -3350,6 +3294,66 @@ export type LibraryExplorer_SuperUpdateFileOptions = {
     newName?: string
     metadata?: Anime_LocalFileMetadata
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Localfile
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/releases/localfile/localfile.go
+ * - Filename: localfile.go
+ * - Package: localfile
+ */
+export type Anime_LocalFile = {
+    path: string
+    name: string
+    parsedInfo?: Anime_LocalFileParsedData
+    parsedFolderInfo?: Array<Anime_LocalFileParsedData>
+    metadata?: Anime_LocalFileMetadata
+    locked: boolean
+    /**
+     * Unused for now
+     */
+    ignored: boolean
+    mediaId: number
+}
+
+/**
+ * - Filepath: internal/releases/localfile/localfile.go
+ * - Filename: localfile.go
+ * - Package: localfile
+ */
+export type Anime_LocalFileMetadata = {
+    episode: number
+    aniDBEpisode: string
+    type: Anime_LocalFileType
+}
+
+/**
+ * - Filepath: internal/releases/localfile/localfile.go
+ * - Filename: localfile.go
+ * - Package: localfile
+ */
+export type Anime_LocalFileParsedData = {
+    original: string
+    title?: string
+    releaseGroup?: string
+    season?: string
+    seasonRange?: Array<string>
+    part?: string
+    partRange?: Array<string>
+    episode?: string
+    episodeRange?: Array<string>
+    episodeTitle?: string
+    year?: string
+}
+
+/**
+ * - Filepath: internal/releases/localfile/localfile.go
+ * - Filename: localfile.go
+ * - Package: localfile
+ */
+export type Anime_LocalFileType = "main" | "special" | "nc"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Localplatform

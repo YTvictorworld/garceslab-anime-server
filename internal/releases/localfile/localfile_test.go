@@ -1,8 +1,8 @@
-package anime_test
+package localfile_test
 
 import (
 	"runtime"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -48,7 +48,7 @@ func TestNewLocalFile(t *testing.T) {
 				}
 			}
 
-			lf := anime.NewLocalFile(tt.path, tt.libraryPath)
+			lf := localfile.NewLocalFile(tt.path, tt.libraryPath)
 
 			if assert.NotNil(t, lf) {
 				assert.Equal(t, tt.expectedNbFolders, len(lf.ParsedFolderData))

@@ -81,7 +81,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryRequestedEvent is triggered when an anime entry is requested.
      * Prevent default to skip the default behavior and return the modified entry.
@@ -103,7 +103,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryEvent is triggered when the media entry is being returned.
      * This event is triggered after [AnimeEntryRequestedEvent].
@@ -118,7 +118,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryFillerHydrationEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryFillerHydrationEvent is triggered when the filler data is being added to the media entry.
      * This event is triggered after [AnimeEntryEvent].
@@ -136,7 +136,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryLibraryDataRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryLibraryDataRequestedEvent is triggered when the app requests the library data for a media entry.
      * This is triggered before [AnimeEntryLibraryDataEvent].
@@ -153,7 +153,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryLibraryDataEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryLibraryDataEvent is triggered when the library data is being added to the media entry.
      * This is triggered after [AnimeEntryLibraryDataRequestedEvent].
@@ -168,7 +168,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryManualMatchBeforeSaveEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryManualMatchBeforeSaveEvent is triggered when the user manually matches local files to a media entry.
      * Prevent default to skip saving the local files.
@@ -187,7 +187,7 @@ declare namespace $app {
 
     /**
      * @event MissingEpisodesRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * MissingEpisodesRequestedEvent is triggered when the user requests the missing episodes for the entire library.
      * Prevent default to skip the default process and return the modified missing episodes.
@@ -207,7 +207,7 @@ declare namespace $app {
 
     /**
      * @event MissingEpisodesEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * MissingEpisodesEvent is triggered when the missing episodes are being returned.
      */
@@ -221,7 +221,7 @@ declare namespace $app {
 
     /**
      * @event UpcomingEpisodesRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * UpcomingEpisodesRequestedEvent is triggered when the user requests upcoming episodes.
      * Prevent default to skip the default process and return the modified upcoming episodes.
@@ -240,7 +240,7 @@ declare namespace $app {
 
     /**
      * @event UpcomingEpisodesEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * UpcomingEpisodesEvent is triggered when the upcoming episodes are being returned.
      */
@@ -254,7 +254,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryCollectionRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeLibraryCollectionRequestedEvent is triggered when the user requests the library collection.
      * Prevent default to skip the default process and return the modified library collection.
@@ -274,7 +274,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryCollectionEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeLibraryCollectionEvent is triggered when the user requests the library collection.
      */
@@ -288,7 +288,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryStreamCollectionRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeLibraryStreamCollectionRequestedEvent is triggered when the user requests the library stream collection.
      * This is called when the user enables "Include in library" for either debrid/online/torrent streamings.
@@ -304,7 +304,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryStreamCollectionEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeLibraryStreamCollectionEvent is triggered when the library stream collection is being returned.
      */
@@ -318,7 +318,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryDownloadInfoRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryDownloadInfoRequestedEvent is triggered when the app requests the download info for a media entry.
      * This is triggered before [AnimeEntryDownloadInfoEvent].
@@ -338,7 +338,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryDownloadInfoEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEntryDownloadInfoEvent is triggered when the download info is being returned.
      */
@@ -352,7 +352,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeCollectionRequestedEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEpisodeCollectionRequestedEvent is triggered when the episode collection is being requested.
      * Prevent default to skip the default behavior and return your own data.
@@ -371,7 +371,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeCollectionEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeEpisodeCollectionEvent is triggered when the episode collection is being returned.
      */
@@ -385,7 +385,7 @@ declare namespace $app {
 
     /**
      * @event AnimeScheduleItemsEvent
-     * @file internal/library/anime/hook_events.go
+     * @file internal/catalog/anime/hook_events.go
      * @description
      * AnimeScheduleItemsEvent is triggered when the schedule items are being returned.
      */
@@ -3188,7 +3188,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/autodownloader_types.go
+     * - Filepath: internal/catalog/anime/autodownloader_types.go
      */
     interface Anime_AutoDownloaderCondition {
         id: string;
@@ -3202,7 +3202,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/autodownloader_types.go
+     * - Filepath: internal/catalog/anime/autodownloader_types.go
      */
     interface Anime_AutoDownloaderProfile {
         dbId: number;
@@ -3221,12 +3221,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/autodownloader_types.go
+     * - Filepath: internal/catalog/anime/autodownloader_types.go
      */
     export type Anime_AutoDownloaderProfileRuleFormatAction = "score" | "block" | "require";
 
     /**
-     * - Filepath: internal/library/anime/autodownloader_types.go
+     * - Filepath: internal/catalog/anime/autodownloader_types.go
      */
     interface Anime_AutoDownloaderRule {
         dbId: number;
@@ -3250,17 +3250,17 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/autodownloader_types.go
+     * - Filepath: internal/catalog/anime/autodownloader_types.go
      */
     export type Anime_AutoDownloaderRuleEpisodeType = "recent" | "selected";
 
     /**
-     * - Filepath: internal/library/anime/autodownloader_types.go
+     * - Filepath: internal/catalog/anime/autodownloader_types.go
      */
     export type Anime_AutoDownloaderRuleTitleComparisonType = "contains" | "likely";
 
     /**
-     * - Filepath: internal/library/anime/entry.go
+     * - Filepath: internal/catalog/anime/entry.go
      */
     interface Anime_Entry {
         mediaId: number;
@@ -3278,7 +3278,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/entry_download_info.go
+     * - Filepath: internal/catalog/anime/entry_download_info.go
      */
     interface Anime_EntryDownloadEpisode {
         episodeNumber: number;
@@ -3287,7 +3287,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/entry_download_info.go
+     * - Filepath: internal/catalog/anime/entry_download_info.go
      */
     interface Anime_EntryDownloadInfo {
         episodesToDownload?: Array<Anime_EntryDownloadEpisode>;
@@ -3299,7 +3299,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/entry_library_data.go
+     * - Filepath: internal/catalog/anime/entry_library_data.go
      */
     interface Anime_EntryLibraryData {
         allFilesLocked: boolean;
@@ -3309,7 +3309,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/entry.go
+     * - Filepath: internal/catalog/anime/entry.go
      */
     interface Anime_EntryListData {
         progress?: number;
@@ -3323,7 +3323,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/episode.go
+     * - Filepath: internal/catalog/anime/episode.go
      */
     interface Anime_Episode {
         type: Anime_LocalFileType;
@@ -3373,7 +3373,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/episode_collection.go
+     * - Filepath: internal/catalog/anime/episode_collection.go
      */
     interface Anime_EpisodeCollection {
         hasMappingError: boolean;
@@ -3382,7 +3382,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/episode.go
+     * - Filepath: internal/catalog/anime/episode.go
      */
     interface Anime_EpisodeMetadata {
         anidbId?: number;
@@ -3400,12 +3400,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/episode.go
+     * - Filepath: internal/catalog/anime/episode.go
      */
     export type Anime_EpisodeTorrentAvailability = "available" | "checking" | "waiting" | "unknown";
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_LibraryCollection {
         continueWatchingList?: Array<Anime_Episode>;
@@ -3422,7 +3422,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_LibraryCollectionEntry {
         media?: AL_BaseAnime;
@@ -3442,7 +3442,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_LibraryCollectionList {
         type?: AL_MediaListStatus;
@@ -3451,7 +3451,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_LibraryCollectionStats {
         totalEntries: number;
@@ -3463,7 +3463,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/localfile.go
+     * - Filepath: internal/releases/localfile/localfile.go
      */
     interface Anime_LocalFile {
         path: string;
@@ -3480,7 +3480,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/localfile.go
+     * - Filepath: internal/releases/localfile/localfile.go
      */
     interface Anime_LocalFileMetadata {
         episode: number;
@@ -3489,7 +3489,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/localfile.go
+     * - Filepath: internal/releases/localfile/localfile.go
      */
     interface Anime_LocalFileParsedData {
         original: string;
@@ -3506,12 +3506,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/localfile.go
+     * - Filepath: internal/releases/localfile/localfile.go
      */
     export type Anime_LocalFileType = "main" | "special" | "nc";
 
     /**
-     * - Filepath: internal/library/anime/localfile_wrapper.go
+     * - Filepath: internal/releases/localfile/localfile_wrapper.go
      */
     interface Anime_LocalFileWrapperEntry {
         mediaId: number;
@@ -3519,7 +3519,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/missing_episodes.go
+     * - Filepath: internal/catalog/anime/missing_episodes.go
      */
     interface Anime_MissingEpisodes {
         episodes?: Array<Anime_Episode>;
@@ -3527,7 +3527,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/entry_library_data.go
+     * - Filepath: internal/catalog/anime/entry_library_data.go
      */
     interface Anime_NakamaEntryLibraryData {
         unwatchedCount: number;
@@ -3535,7 +3535,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/normalized_media.go
+     * - Filepath: internal/catalog/anime/normalized_media.go
      */
     interface Anime_NormalizedMedia {
         ID: number;
@@ -3555,7 +3555,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/normalized_media.go
+     * - Filepath: internal/catalog/anime/normalized_media.go
      */
     interface Anime_NormalizedMediaCoverImage {
         ExtraLarge?: string;
@@ -3565,7 +3565,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/normalized_media.go
+     * - Filepath: internal/catalog/anime/normalized_media.go
      */
     interface Anime_NormalizedMediaDate {
         Year?: number;
@@ -3574,7 +3574,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/normalized_media.go
+     * - Filepath: internal/catalog/anime/normalized_media.go
      */
     interface Anime_NormalizedMediaNextAiringEpisode {
         AiringAt: number;
@@ -3583,7 +3583,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/normalized_media.go
+     * - Filepath: internal/catalog/anime/normalized_media.go
      */
     interface Anime_NormalizedMediaTitle {
         Romaji?: string;
@@ -3593,7 +3593,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/schedule.go
+     * - Filepath: internal/catalog/anime/schedule.go
      */
     interface Anime_ScheduleItem {
         mediaId: number;
@@ -3607,7 +3607,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_StreamCollection {
         continueWatchingList?: Array<Anime_Episode>;
@@ -3616,7 +3616,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_UnknownGroup {
         mediaId: number;
@@ -3624,7 +3624,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/collection.go
+     * - Filepath: internal/catalog/anime/collection.go
      */
     interface Anime_UnmatchedGroup {
         dir: string;
@@ -3633,7 +3633,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/upcoming_episodes.go
+     * - Filepath: internal/catalog/anime/upcoming_episodes.go
      */
     interface Anime_UpcomingEpisode {
         mediaId: number;
@@ -3645,7 +3645,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/library/anime/upcoming_episodes.go
+     * - Filepath: internal/catalog/anime/upcoming_episodes.go
      */
     interface Anime_UpcomingEpisodes {
         episodes?: Array<Anime_UpcomingEpisode>;

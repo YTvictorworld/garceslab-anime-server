@@ -15,7 +15,6 @@ import (
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediaplayers/mediaplayer"
@@ -24,6 +23,7 @@ import (
 	"seanime/internal/platforms/platform"
 	"seanime/internal/plugin"
 	plugin_ui "seanime/internal/plugin/ui"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -178,7 +178,7 @@ func TestGojaPluginAnime(t *testing.T) {
 	logger := util.NewLogger()
 	database := env.MustNewDatabase(logger)
 	// getAnimeEntry reads the library's local files; an empty library has an empty list.
-	_, err := db_bridge.InsertLocalFiles(database, []*anime.LocalFile{})
+	_, err := db_bridge.InsertLocalFiles(database, []*localfile.LocalFile{})
 	require.NoError(t, err)
 	opts.Database = database
 

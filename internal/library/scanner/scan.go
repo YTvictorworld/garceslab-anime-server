@@ -9,12 +9,13 @@ import (
 	"runtime/debug"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/filesystem"
 	"seanime/internal/library/summary"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"sort"
@@ -35,7 +36,7 @@ type Scanner struct {
 	PlatformRef                *util.Ref[platform.Platform]
 	Logger                     *zerolog.Logger
 	WSEventManager             events.WSEventManagerInterface
-	ExistingLocalFiles         []*anime.LocalFile
+	ExistingLocalFiles         []*localfile.LocalFile
 	SkipLockedFiles            bool
 	SkipIgnoredFiles           bool
 	ScanSummaryLogger          *summary.ScanSummaryLogger
@@ -46,16 +47,16 @@ type Scanner struct {
 	MatchingAlgorithm          string  // only used by legacy
 	// If true, locked files whose library path doesn't exist will be put aside
 	WithShelving         bool
-	ExistingShelvedFiles []*anime.LocalFile
-	shelvedLocalFiles    []*anime.LocalFile
+	ExistingShelvedFiles []*localfile.LocalFile
+	shelvedLocalFiles    []*localfile.LocalFile
 	Config               *Config
 	ConfigAsString       string
 	// Optional, used to add custom sources
 	AnimeCollection *anilist.AnimeCollection
 }
 
-// Scan will scan the directory and return a list of anime.LocalFile.
-func (scn *Scanner) Scan(ctx context.Context) (lfs []*anime.LocalFile, err error) {
+// Scan will scan the directory and return a list of localfile.LocalFile.
+func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err error) {
 	defer util.HandlePanicWithError(&err)
 
 	go anime.EpisodeCollectionFromLocalFilesCache.Clear()
@@ -203,10 +204,10 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*anime.LocalFile, err error
 	// |    Local files      |
 	// +---------------------+
 
-	localFiles := make([]*anime.LocalFile, 0)
+	localFiles := make([]*localfile.LocalFile, 0)
 
 	// Get skipped files depending on options
-	skippedLfs := make(map[string]*anime.LocalFile)
+	skippedLfs := make(map[string]*localfile.LocalFile)
 	if (scn.SkipLockedFiles || scn.SkipIgnoredFiles) && scn.ExistingLocalFiles != nil {
 		// Retrieve skipped files from existing local files
 		for _, lf := range scn.ExistingLocalFiles {
@@ -240,17 +241,17 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*anime.LocalFile, err error
 	scn.WSEventManager.SendEvent(events.EventScanStatus, "Scanning local files...")
 
 	// Create local files from paths (skipping skipped files)
-	localFiles = lop.Map(paths, func(path string, _ int) *anime.LocalFile {
+	localFiles = lop.Map(paths, func(path string, _ int) *localfile.LocalFile {
 		if _, ok := skippedLfs[util.NormalizePath(path)]; !ok {
 			// Create a new local file
-			return anime.NewLocalFileS(path, libraryPaths)
+			return localfile.NewLocalFileS(path, libraryPaths)
 		}
 
 		return nil
 	})
 
 	// Remove nil values
-	localFiles = lo.Filter(localFiles, func(lf *anime.LocalFile, _ int) bool {
+	localFiles = lo.Filter(localFiles, func(lf *localfile.LocalFile, _ int) bool {
 		return lf != nil
 	})
 
@@ -491,19 +492,19 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*anime.LocalFile, err error
 }
 
 // InLibrariesOnly removes files are not under the library paths
-func (scn *Scanner) InLibrariesOnly(lfs []*anime.LocalFile) {
+func (scn *Scanner) InLibrariesOnly(lfs []*localfile.LocalFile) {
 
 }
 
-func (scn *Scanner) GetShelvedLocalFiles() []*anime.LocalFile {
+func (scn *Scanner) GetShelvedLocalFiles() []*localfile.LocalFile {
 	return scn.shelvedLocalFiles
 }
 
 func (scn *Scanner) mergeSkippedLfsF(
-	localFiles []*anime.LocalFile,
-	skippedLfs map[string]*anime.LocalFile,
+	localFiles []*localfile.LocalFile,
+	skippedLfs map[string]*localfile.LocalFile,
 	fileExists func(string) bool,
-) []*anime.LocalFile {
+) []*localfile.LocalFile {
 	if len(skippedLfs) == 0 {
 		return localFiles
 	}
@@ -511,8 +512,8 @@ func (scn *Scanner) mergeSkippedLfsF(
 	var (
 		wg           sync.WaitGroup
 		mu           sync.Mutex
-		mergedFiles  = make([]*anime.LocalFile, 0, len(skippedLfs))
-		shelvedFiles []*anime.LocalFile
+		mergedFiles  = make([]*localfile.LocalFile, 0, len(skippedLfs))
+		shelvedFiles []*localfile.LocalFile
 	)
 	// using a semaphore to limit concurrency when calling os.Stat
 	sem := make(chan struct{}, 64)
@@ -520,7 +521,7 @@ func (scn *Scanner) mergeSkippedLfsF(
 	for _, skippedLf := range skippedLfs {
 		wg.Add(1)
 		sem <- struct{}{}
-		go func(skippedLf *anime.LocalFile) {
+		go func(skippedLf *localfile.LocalFile) {
 			defer wg.Done()
 			defer func() { <-sem }()
 
@@ -545,7 +546,7 @@ func (scn *Scanner) mergeSkippedLfsF(
 	return append(localFiles, mergedFiles...)
 }
 
-func (scn *Scanner) addRemainingShelvedFiles(skippedLfs map[string]*anime.LocalFile, sortedLibraryPaths []string) {
+func (scn *Scanner) addRemainingShelvedFiles(skippedLfs map[string]*localfile.LocalFile, sortedLibraryPaths []string) {
 	// If a shelved file was not unshelved, it should either:
 	// be kept shelved or
 	// removed (if its library path exists)

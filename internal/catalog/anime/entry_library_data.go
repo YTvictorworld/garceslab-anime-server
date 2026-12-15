@@ -2,6 +2,7 @@ package anime
 
 import (
 	"seanime/internal/hook"
+	"seanime/internal/releases/localfile"
 	"strings"
 
 	"github.com/samber/lo"
@@ -21,7 +22,7 @@ type (
 	}
 
 	NewEntryLibraryDataOptions struct {
-		EntryLocalFiles []*LocalFile
+		EntryLocalFiles []*localfile.LocalFile
 		MediaId         int
 		CurrentProgress int
 	}
@@ -48,12 +49,12 @@ func NewEntryLibraryData(opts *NewEntryLibraryDataOptions) (ret *EntryLibraryDat
 	sharedPath = strings.TrimSuffix(strings.TrimSuffix(sharedPath, "\\"), "/")
 
 	ret = &EntryLibraryData{
-		AllFilesLocked: lo.EveryBy(reqEvent.EntryLocalFiles, func(item *LocalFile) bool { return item.Locked }),
+		AllFilesLocked: lo.EveryBy(reqEvent.EntryLocalFiles, func(item *localfile.LocalFile) bool { return item.Locked }),
 		SharedPath:     sharedPath,
 	}
 	ok = true
 
-	lfw := NewLocalFileWrapper(reqEvent.EntryLocalFiles)
+	lfw := localfile.NewLocalFileWrapper(reqEvent.EntryLocalFiles)
 	lfwe, ok := lfw.GetLocalEntryById(reqEvent.MediaId)
 	if !ok {
 		return ret, true

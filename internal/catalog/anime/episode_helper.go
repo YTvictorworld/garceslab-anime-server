@@ -1,5 +1,7 @@
 package anime
 
+import "seanime/internal/releases/localfile"
+
 func (e *Episode) GetEpisodeNumber() int {
 	if e == nil {
 		return -1
@@ -20,7 +22,7 @@ func (e *Episode) IsMain() bool {
 	return e.LocalFile.IsMain()
 }
 
-func (e *Episode) GetLocalFile() *LocalFile {
+func (e *Episode) GetLocalFile() *localfile.LocalFile {
 	if e == nil {
 		return nil
 	}

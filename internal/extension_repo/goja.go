@@ -9,8 +9,8 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	goja_bindings "seanime/internal/goja/goja_bindings"
-	"seanime/internal/library/anime"
 	"seanime/internal/plugin"
+	"seanime/internal/releases/localfile"
 	"sync"
 	"time"
 
@@ -229,8 +229,8 @@ func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extensi
 	// Anime Utils
 	//
 	animeUtilsObj := vm.NewObject()
-	_ = animeUtilsObj.Set("newLocalFileWrapper", func(lfs []*anime.LocalFile) *anime.LocalFileWrapper {
-		return anime.NewLocalFileWrapper(lfs)
+	_ = animeUtilsObj.Set("newLocalFileWrapper", func(lfs []*localfile.LocalFile) *localfile.LocalFileWrapper {
+		return localfile.NewLocalFileWrapper(lfs)
 	})
 	vm.Set("$animeUtils", animeUtilsObj)
 

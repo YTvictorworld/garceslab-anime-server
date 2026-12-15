@@ -3,12 +3,12 @@ package scanner
 import (
 	"github.com/rs/zerolog"
 	lop "github.com/samber/lo/parallel"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/filesystem"
+	"seanime/internal/releases/localfile"
 )
 
 // GetLocalFilesFromDir creates a new LocalFile for each video file
-func GetLocalFilesFromDir(dirPath string, logger *zerolog.Logger) ([]*anime.LocalFile, error) {
+func GetLocalFilesFromDir(dirPath string, logger *zerolog.Logger) ([]*localfile.LocalFile, error) {
 	paths, err := filesystem.GetMediaFilePathsFromDirS(dirPath)
 
 	logger.Trace().
@@ -16,8 +16,8 @@ func GetLocalFilesFromDir(dirPath string, logger *zerolog.Logger) ([]*anime.Loca
 		Msg("localfile: Retrieving and creating local files")
 
 	// Concurrently populate localFiles
-	localFiles := lop.Map(paths, func(path string, index int) *anime.LocalFile {
-		return anime.NewLocalFile(path, dirPath)
+	localFiles := lop.Map(paths, func(path string, index int) *localfile.LocalFile {
+		return localfile.NewLocalFile(path, dirPath)
 	})
 
 	logger.Trace().

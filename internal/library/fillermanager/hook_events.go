@@ -1,8 +1,8 @@
 package fillermanager
 
 import (
+	"seanime/internal/catalog/anime"
 	"seanime/internal/hook_resolver"
-	"seanime/internal/library/anime"
 )
 
 // HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.
