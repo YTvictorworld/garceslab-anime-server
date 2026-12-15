@@ -8,7 +8,7 @@ package contracts
 import (
 	"context"
 	"seanime/internal/api/anilist"
-	hibikemanga "seanime/internal/extension/hibike/manga"
+	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 )
 
 // Reader finds a manga on a source (a manga provider extension), lists its chapters, returns the

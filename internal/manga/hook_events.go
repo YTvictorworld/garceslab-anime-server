@@ -2,7 +2,7 @@ package manga
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // MangaEntryRequestedEvent is triggered when a manga entry is requested.

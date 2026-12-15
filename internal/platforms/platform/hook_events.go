@@ -2,7 +2,7 @@ package platform
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 /////////////////////////////

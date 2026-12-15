@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/plugin"
 	"seanime/internal/util"
 	gojautil "seanime/internal/util/goja"

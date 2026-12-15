@@ -2,22 +2,23 @@ package extension
 
 import (
 	hibikecustomsource "seanime/internal/extension/hibike/customsource"
+	contracts "seanime/internal/modules/extensions/contracts"
 )
 
 type CustomSourceExtension interface {
-	BaseExtension
+	contracts.BaseExtension
 	GetProvider() hibikecustomsource.Provider
 	GetExtensionIdentifier() int
 	SetExtensionIdentifier(int)
 }
 
 type CustomSourceExtensionImpl struct {
-	ext                 *Extension
+	ext                 *contracts.Extension
 	provider            hibikecustomsource.Provider
 	extensionIdentifier int
 }
 
-func NewCustomSourceExtension(ext *Extension, provider hibikecustomsource.Provider) CustomSourceExtension {
+func NewCustomSourceExtension(ext *contracts.Extension, provider hibikecustomsource.Provider) CustomSourceExtension {
 	return &CustomSourceExtensionImpl{
 		ext:      ext,
 		provider: provider,
@@ -36,11 +37,11 @@ func (m *CustomSourceExtensionImpl) GetExtensionIdentifier() int {
 	return m.extensionIdentifier
 }
 
-func (m *CustomSourceExtensionImpl) GetExtension() *Extension {
+func (m *CustomSourceExtensionImpl) GetExtension() *contracts.Extension {
 	return m.ext
 }
 
-func (m *CustomSourceExtensionImpl) GetType() Type {
+func (m *CustomSourceExtensionImpl) GetType() contracts.Type {
 	return m.ext.Type
 }
 
@@ -60,12 +61,12 @@ func (m *CustomSourceExtensionImpl) GetManifestURI() string {
 	return m.ext.ManifestURI
 }
 
-func (m *CustomSourceExtensionImpl) GetLanguage() Language {
+func (m *CustomSourceExtensionImpl) GetLanguage() contracts.Language {
 	return m.ext.Language
 }
 
 func (m *CustomSourceExtensionImpl) GetLang() string {
-	return GetExtensionLang(m.ext.Lang)
+	return contracts.GetExtensionLang(m.ext.Lang)
 }
 
 func (m *CustomSourceExtensionImpl) GetDescription() string {
@@ -100,11 +101,11 @@ func (m *CustomSourceExtensionImpl) GetPermissions() []string {
 	return m.ext.Permissions
 }
 
-func (m *CustomSourceExtensionImpl) GetUserConfig() *UserConfig {
+func (m *CustomSourceExtensionImpl) GetUserConfig() *contracts.UserConfig {
 	return m.ext.UserConfig
 }
 
-func (m *CustomSourceExtensionImpl) GetSavedUserConfig() *SavedUserConfig {
+func (m *CustomSourceExtensionImpl) GetSavedUserConfig() *contracts.SavedUserConfig {
 	return m.ext.SavedUserConfig
 }
 
@@ -116,6 +117,6 @@ func (m *CustomSourceExtensionImpl) GetIsDevelopment() bool {
 	return m.ext.IsDevelopment
 }
 
-func (m *CustomSourceExtensionImpl) GetPluginManifest() *PluginManifest {
+func (m *CustomSourceExtensionImpl) GetPluginManifest() *contracts.PluginManifest {
 	return m.ext.Plugin
 }

@@ -8,7 +8,7 @@ import (
 
 	"seanime/internal/database/models"
 	"seanime/internal/debrid/debrid"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	gojautil "seanime/internal/util/goja"

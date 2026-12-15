@@ -2,8 +2,8 @@ package plugin
 
 import (
 	"context"
-	"seanime/internal/extension"
 	"seanime/internal/extension_repo/prompt"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util/result"
 	"strings"
 )

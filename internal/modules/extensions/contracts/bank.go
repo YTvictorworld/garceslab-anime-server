@@ -1,14 +1,13 @@
 package extension
 
 import (
-	"seanime/internal/util/result"
 	"sync"
 	"sync/atomic"
 )
 
 type UnifiedBank struct {
-	extensions  *result.Map[string, BaseExtension]
-	subscribers *result.Map[string, *BankSubscriber]
+	extensions  *bankMap[string, BaseExtension]
+	subscribers *bankMap[string, *BankSubscriber]
 	mu          sync.RWMutex
 }
 
@@ -24,8 +23,8 @@ type BankSubscriber struct {
 
 func NewUnifiedBank() *UnifiedBank {
 	return &UnifiedBank{
-		extensions:  result.NewMap[string, BaseExtension](),
-		subscribers: result.NewMap[string, *BankSubscriber](),
+		extensions:  newBankMap[string, BaseExtension](),
+		subscribers: newBankMap[string, *BankSubscriber](),
 		mu:          sync.RWMutex{},
 	}
 }
@@ -41,7 +40,7 @@ func (b *UnifiedBank) Unlock() {
 func (b *UnifiedBank) Reset() {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.extensions = result.NewMap[string, BaseExtension]()
+	b.extensions = newBankMap[string, BaseExtension]()
 }
 
 func (b *UnifiedBank) Subscribe(id string) *BankSubscriber {
@@ -158,12 +157,6 @@ func (sub *BankSubscriber) notify(ch chan struct{}, customSource bool) {
 		default:
 		}
 	}
-}
-
-func (b *UnifiedBank) GetExtensionMap() *result.Map[string, BaseExtension] {
-	b.mu.RLock()
-	defer b.mu.RUnlock()
-	return b.extensions
 }
 
 func (b *UnifiedBank) Range(f func(id string, ext BaseExtension) bool) {

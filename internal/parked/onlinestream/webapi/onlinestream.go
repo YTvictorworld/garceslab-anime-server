@@ -7,7 +7,7 @@
 package webapi
 
 import (
-	hibikeonlinestream "seanime/internal/extension/hibike/onlinestream"
+	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"
 	"seanime/internal/parked/onlinestream/contracts"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/parking"

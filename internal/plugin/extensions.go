@@ -2,9 +2,9 @@ package plugin
 
 import (
 	"errors"
-	"seanime/internal/extension"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_bindings"
+	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 

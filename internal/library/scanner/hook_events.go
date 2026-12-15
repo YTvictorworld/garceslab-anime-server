@@ -1,8 +1,8 @@
 package scanner
 
 import (
-	"seanime/internal/hook_resolver"
 	"seanime/internal/library/anime"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // ScanStartedEvent is triggered when the scanning process begins.

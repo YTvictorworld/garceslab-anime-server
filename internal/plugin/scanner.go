@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/library/anime"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
+	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

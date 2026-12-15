@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	wsevents "seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"strings"
 	"sync"
 	"time"

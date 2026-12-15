@@ -2,7 +2,7 @@ package metadata_provider
 
 import (
 	"seanime/internal/database/db"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"testing"

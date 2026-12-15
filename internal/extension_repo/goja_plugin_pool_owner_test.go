@@ -10,9 +10,9 @@ import (
 
 	"seanime/internal/api/anilist"
 	"seanime/internal/events"
-	"seanime/internal/extension"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 

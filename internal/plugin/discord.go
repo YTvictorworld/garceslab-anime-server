@@ -1,8 +1,8 @@
 package plugin
 
 import (
-	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/shared/parking"
 	gojautil "seanime/internal/util/goja"
 

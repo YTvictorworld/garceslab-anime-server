@@ -1,8 +1,8 @@
 package continuity
 
 import (
-	"seanime/internal/hook_resolver"
 	"seanime/internal/library/anime"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // WatchHistoryItemRequestedEvent is triggered when a watch history item is requested.

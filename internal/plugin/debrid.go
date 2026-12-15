@@ -8,9 +8,9 @@ import (
 	"seanime/internal/api/metadata"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/debrid/debrid"
-	"seanime/internal/extension"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	"seanime/internal/goja/goja_bindings"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrentstream"
 	gojautil "seanime/internal/util/goja"
 

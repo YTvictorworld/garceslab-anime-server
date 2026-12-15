@@ -41,7 +41,7 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 	// Write package declaration and imports
 	f.WriteString("package handlers\n\n")
 	f.WriteString("import (\n")
-	//f.WriteString("\t\"seanime/internal/hook_resolver\"\n")
+	//f.WriteString("\t\"seanime/internal/modules/extensions/contracts/hook_resolver\"\n")
 
 	imports := []string{
 		"\"seanime/internal/api/anilist\"",
@@ -50,13 +50,13 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 		"\"seanime/internal/database/models\"",
 		"\"seanime/internal/debrid/client\"",
 		"\"seanime/internal/debrid/debrid\"",
-		"\"seanime/internal/extension\"",
-		"hibikemanga \"seanime/internal/extension/hibike/manga\"",
-		"hibikeonlinestream \"seanime/internal/extension/hibike/onlinestream\"",
-		"hibiketorrent \"seanime/internal/extension/hibike/torrent\"",
+		"extension \"seanime/internal/modules/extensions/contracts\"",
+		"hibikemanga \"seanime/internal/modules/extensions/contracts/hibike/manga\"",
+		"hibikeonlinestream \"seanime/internal/modules/extensions/contracts/hibike/onlinestream\"",
+		"hibiketorrent \"seanime/internal/modules/extensions/contracts/hibike/torrent\"",
 		"\"seanime/internal/extension_playground\"",
 		"\"seanime/internal/extension_repo\"",
-		"\"seanime/internal/hook_resolver\"",
+		"\"seanime/internal/modules/extensions/contracts/hook_resolver\"",
 		"\"seanime/internal/library/anime\"",
 		"\"seanime/internal/library/summary\"",
 		"\"seanime/internal/manga\"",

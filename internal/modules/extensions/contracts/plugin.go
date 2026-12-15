@@ -11,7 +11,7 @@ const (
 	PluginManifestVersion = "1"
 )
 
-var (
+const (
 	PluginPermissionStorage       PluginPermissionScope = "storage"        // Allows the plugin to store its own data
 	PluginPermissionDatabase      PluginPermissionScope = "database"       // Allows the plugin to read non-auth data from the database and write to it
 	PluginPermissionPlayback      PluginPermissionScope = "playback"       // Allows the plugin to use the playback manager
