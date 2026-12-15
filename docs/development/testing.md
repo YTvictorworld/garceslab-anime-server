@@ -138,6 +138,32 @@ each with a regression test next to its package that fails under `-race` without
 | Discord presence: `SetSettings` wrote into the shared settings value it was given | works on its own copy (build the new value apart, never change a shared one in place) | `internal/discordrpc/presence/settings_test.go`; Discord presence is parked since S-16a (#123), the test is under the git tag `before-parking` |
 | Torrent streaming: the media player listener read the subscriber field that the next call replaces | the listener gets its subscriber as an argument | `internal/torrentstream/playback_test.go` |
 
+## Characterization tests of the anime library (#165)
+
+Before step S-17a splits `internal/library/anime` (the anime and episode model to `catalog`,
+`LocalFile` to `releases`), the `*_characterization_test.go` files of that package lock what it
+does today, right or wrong. They build their data in memory (`characterization_fakes_test.go`):
+the AniList fixtures in `test/testdata` are kept out of git, and nothing calls the network. The
+metadata provider is the real one with `GetAnimeMetadata` answered from a map (a media without an
+entry gets an error, never a request), and the platform only answers `GetAnime`.
+
+They cover the episode model, entries, download info, episode collections, the library
+collection, missing and upcoming episodes, the schedule and its caches, playlists,
+`NormalizedMedia` and `LocalFile`. In CI the package's coverage went from 12.7 % to 92.0 %.
+
+When a test locks something that looks wrong, a comment in the test says so. The main ones:
+
+- **The schedule shows Completed and Paused anime** (#158): `TestCharGetScheduleItemsByListStatus`
+  has one row per list status; S-17a fixes the bug and changes those two rows.
+- **An anime being rewatched vanishes when nothing is in "Watching"** (#163):
+  `TestCharNewLibraryCollectionRepeatingOnly`.
+- `Entry.FindMainEpisodes` filters the main episodes but returns all of them, and
+  `Entry.HasWatchedAll` panics on an empty (not nil) episode list.
+- Missing episodes leave out Completed and Dropped anime, but not Paused ones; upcoming episodes
+  only leave out Dropped ones.
+- `GetMediaIdsFromLocalFiles` returns one `0` per group before the IDs.
+- `FetchNormalizedMedia` still calls AniList after a cache hit.
+
 ## Playlists without a desktop media player (#10)
 
 `TestPlaylistManagerPlayEpisodeNextWithoutCurrentEpisode` and `TestPlaylistManagerPlayEpisodePrevious`
