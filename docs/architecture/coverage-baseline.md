@@ -145,6 +145,8 @@ desktop session. The cause of each one wasn't checked again in this step.
 
 `internal/extension_repo` stands out: 31 plugin tests (the plugin system, storage, hooks, UI)
 never run in CI, so its coverage is lower than its tests suggest. That matters for S-18.
+**Since #164** 29 of them run in CI, offline; the two media player tests still skip
+([plugin tests](../development/testing.md#plugin-tests-run-offline-164)).
 
 ## Every package
 

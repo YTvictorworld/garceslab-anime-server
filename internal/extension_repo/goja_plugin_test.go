@@ -1,6 +1,7 @@
 package extension_repo
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -8,10 +9,13 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/continuity"
+	"seanime/internal/database/db"
+	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
 	"seanime/internal/extension"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
+	"seanime/internal/library/anime"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediaplayers/mediaplayer"
@@ -24,6 +28,7 @@ import (
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -60,6 +65,8 @@ type TestPluginOptions struct {
 	PoolSize    int
 	SetupHooks  bool
 	Development bool
+	// Database is the database the plugin uses; nil means a new empty one.
+	Database *db.Database
 }
 
 // DefaultTestPluginOptions returns default options for a test plugin
@@ -77,9 +84,6 @@ func DefaultTestPluginOptions() TestPluginOptions {
 // InitTestPlugin initializes a test plugin with the given options
 func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog.Logger, *goja_runtime.Manager, *anilist_platform.AnilistPlatform, events.WSEventManagerInterface, error) {
 	env := testutil.NewTestEnv(t)
-	if opts.SetupHooks {
-		env = testutil.NewTestEnv(t, testutil.Anilist())
-	}
 
 	ext := &extension.Extension{
 		ID:            opts.ID,
@@ -98,11 +102,17 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	ext.Plugin.Permissions.Allow = opts.Permissions.Allow
 
 	logger := util.NewLogger()
-	database := env.MustNewDatabase(logger)
+	database := opts.Database
+	if database == nil {
+		database = env.MustNewDatabase(logger)
+	}
 	wsEventManager := events.NewMockWSEventManager(logger)
-	anilistClientRef := util.NewRef[anilist.AnilistClient](anilist.NewFixtureAnilistClient())
+	anilistClientRef := util.NewRef[anilist.AnilistClient](newPluginTestAnilistClient())
 	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
 	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	// The platform treats the fixture client as a logged-in user; the test client wraps
+	// it, so set a user the same way.
+	anilistPlatform.SetUsername("plugin-test")
 	anilistPlatformRef := util.NewRef[platform.Platform](anilistPlatform)
 
 	// Initialize hook manager if needed
@@ -136,6 +146,7 @@ func TestGojaPluginAnime(t *testing.T) {
 				console.log("Fetching anime entry");
 				ctx.anime.getAnimeMetadata("anilist", 21).then((metadata) => {
 					console.log("Metadata", metadata)
+					$store.set("metadataTitle", metadata.titles["en"])
 				}).catch((e) => {
 					console.error("Error fetching metadata", e)
 				})
@@ -145,6 +156,7 @@ func TestGojaPluginAnime(t *testing.T) {
 			try {
 				ctx.anime.getAnimeEntry(21).then((anime) => {
 					console.log("Anime", anime)
+					$store.set("entryMediaId", anime.mediaId)
 				}).catch((e) => {
 					console.error("Error fetching anime entry", e)
 				})
@@ -162,17 +174,21 @@ func TestGojaPluginAnime(t *testing.T) {
 			extension.PluginPermissionDatabase,
 		},
 	}
-	env := testutil.NewTestEnv(t, testutil.Anilist())
+	env := testutil.NewTestEnv(t)
 	logger := util.NewLogger()
 	database := env.MustNewDatabase(logger)
+	// getAnimeEntry reads the library's local files; an empty library has an empty list.
+	_, err := db_bridge.InsertLocalFiles(database, []*anime.LocalFile{})
+	require.NoError(t, err)
+	opts.Database = database
 
-	metadataProvider := metadata_provider.NewProvider(&metadata_provider.NewProviderImplOptions{
+	metadataProvider := &pluginTestMetadataProvider{Provider: metadata_provider.NewProvider(&metadata_provider.NewProviderImplOptions{
 		Logger:           logger,
 		FileCacher:       lo.Must(filecache.NewCacher(t.TempDir())),
 		Database:         database,
 		ExtensionBankRef: util.NewRef(extension.NewUnifiedBank()),
-	})
-	metadataProviderRef := util.NewRef(metadataProvider)
+	})}
+	metadataProviderRef := util.NewRef[metadata_provider.Provider](metadataProvider)
 
 	fillerManager := fillermanager.New(&fillermanager.NewFillerManagerOptions{
 		Logger: logger,
@@ -185,12 +201,16 @@ func TestGojaPluginAnime(t *testing.T) {
 		FillerManager:       fillerManager,
 	})
 
-	_, logger, manager, _, _, err := InitTestPlugin(t, opts)
+	plugin, _, manager, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 
 	manager.PrintPluginPoolMetrics(opts.ID)
 
-	time.Sleep(3 * time.Second)
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("metadataTitle") != nil && plugin.store.Get("entryMediaId") != nil
+	}, 5*time.Second, 20*time.Millisecond)
+	require.Equal(t, "One Piece", plugin.store.Get("metadataTitle"))
+	require.EqualValues(t, 21, plugin.store.Get("entryMediaId"))
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -354,6 +374,13 @@ func TestGojaPluginUIAndHooks(t *testing.T) {
 	}))
 	defer server.Close()
 
+	// Stands in for a public JSON API, so the test doesn't need the network.
+	todos := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintf(w, `{"id": %q, "title": "todo"}`, strings.TrimPrefix(r.URL.Path, "/todos/"))
+	}))
+	defer todos.Close()
+
 	payload := fmt.Sprintf(`
 	function init() {
 
@@ -379,6 +406,7 @@ func TestGojaPluginUIAndHooks(t *testing.T) {
 
 		$ui.register((ctx) => {
 			const url = "%s"
+			const todosUrl = "%s/todos"
 			console.log("this is the start");
 
 			const count = ctx.state(0)
@@ -388,15 +416,24 @@ func TestGojaPluginUIAndHooks(t *testing.T) {
 				ctx.setTimeout(() => {
 					console.log("1s elapsed since first effect called")
 				}, 1000)
-				const [a, b, c, d, e, f] = await Promise.all([
-					ctx.fetch("https://jsonplaceholder.typicode.com/todos/1"),
-					ctx.fetch("https://jsonplaceholder.typicode.com/todos/2"),
-					ctx.fetch("https://jsonplaceholder.typicode.com/todos/3"),
-					ctx.fetch("https://jsonplaceholder.typicode.com/todos/3"),
-					ctx.fetch("https://jsonplaceholder.typicode.com/todos/3"),
+				let results
+				try {
+					results = await Promise.all([
+					ctx.fetch(todosUrl + "/1"),
+					ctx.fetch(todosUrl + "/2"),
+					ctx.fetch(todosUrl + "/3"),
+					ctx.fetch(todosUrl + "/3"),
+					ctx.fetch(todosUrl + "/3"),
 					ctx.fetch(url),
-				])
+					])
+				} catch (err) {
+					$store.set("uiFetchError", String(err))
+					return
+				}
+				const [a, b, c, d, e, f] = results
 				console.log("fetch results", a.json(), b.json(), c.json(), d.json(), e.json(), f.json())
+				$store.set("todo1", a.json().id)
+				$store.set("uiFetch", f.json().test)
 			}, [count])
 
 			ctx.effect(() => {
@@ -409,30 +446,41 @@ func TestGojaPluginUIAndHooks(t *testing.T) {
 		});
 
 	}
-	`, server.URL, server.URL)
+	`, server.URL, server.URL, todos.URL)
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
+	// ctx.fetch only reaches allowed domains; both test servers listen on 127.0.0.1.
+	opts.Permissions.Allow.NetworkAccess = extension.PluginNetworkAcess{AllowedDomains: []string{"127.0.0.1"}}
 
-	_, _, manager, anilistPlatform, _, err := InitTestPlugin(t, opts)
+	plugin, _, manager, anilistPlatform, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 
+	getAnimeDone := make(chan error, 1)
 	go func() {
 		time.Sleep(time.Second)
 		_, err := anilistPlatform.GetAnime(t.Context(), 178022)
-		if err != nil {
-			t.Errorf("GetAnime returned error: %v", err)
-		}
-
-		// _, err = anilistPlatform.GetAnime(177709)
-		// if err != nil {
-		// 	t.Errorf("GetAnime returned error: %v", err)
-		// }
+		getAnimeDone <- err
 	}()
 
 	manager.PrintPluginPoolMetrics(opts.ID)
 
-	time.Sleep(3 * time.Second)
+	select {
+	case err := <-getAnimeDone:
+		require.NoError(t, err, "GetAnime returned an error")
+	case <-time.After(10 * time.Second):
+		t.Fatal("GetAnime did not return")
+	}
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("uiFetchError") != nil || (plugin.store.Get("todo1") != nil && plugin.store.Get("uiFetch") != nil)
+	}, 10*time.Second, 20*time.Millisecond)
+	require.Nil(t, plugin.store.Get("uiFetchError"))
+	require.Equal(t, "1", plugin.store.Get("todo1"))
+	require.Equal(t, "data", plugin.store.Get("uiFetch"))
+	// The first onGetAnime hook is async: GetAnime returns before its fetch (2 s) finishes.
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("data") != nil
+	}, 10*time.Second, 20*time.Millisecond, "the first onGetAnime hook stores what it fetched")
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -930,12 +978,32 @@ func TestGojaPluginAnilistCustomQuery(t *testing.T) {
 				` + "`" + `, variables: {}}, token);
 
 				console.log("res", res)
+				$store.set("customQueryTitle", res.Media.title.romaji)
 			} catch (e) {
 				console.error("Error fetching anime list", e);
 			}
 		});
 	}
 	`
+
+	// $anilist.customQuery posts to the current AniList endpoint; point it at a local
+	// server so the test doesn't call AniList.
+	var gotQuery string
+	var gotQueryMu sync.Mutex
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Query string `json:"query"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		gotQueryMu.Lock()
+		gotQuery = body.Query
+		gotQueryMu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data": {"Media": {"id": 21, "title": {"romaji": "One Piece"}}}}`)
+	}))
+	defer server.Close()
+	require.NoError(t, anilist.UseCustomAPI(anilist.CustomClientConfig{Endpoint: server.URL}))
+	t.Cleanup(anilist.UseOfficialAPI)
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
@@ -951,9 +1019,12 @@ func TestGojaPluginAnilistCustomQuery(t *testing.T) {
 	plugin, _, manager, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 
-	_ = plugin
-
 	manager.PrintPluginPoolMetrics(opts.ID)
+
+	require.Equal(t, "One Piece", plugin.store.Get("customQueryTitle"))
+	gotQueryMu.Lock()
+	defer gotQueryMu.Unlock()
+	require.Contains(t, gotQuery, "query GetOnePiece")
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -967,6 +1038,7 @@ func TestGojaPluginAnilistListAnime(t *testing.T) {
 		try {
 			const res = $anilist.listRecentAnime(1, 15, undefined, undefined, undefined)
 			console.log("res", res)
+			$store.set("recentEpisode", res.Page.airingSchedules[0].episode)
 		} catch (e) {
 			console.error("Error fetching anime list", e)
 		}
@@ -986,9 +1058,9 @@ func TestGojaPluginAnilistListAnime(t *testing.T) {
 	plugin, _, manager, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 
-	_ = plugin
-
 	manager.PrintPluginPoolMetrics(opts.ID)
+
+	require.EqualValues(t, 3, plugin.store.Get("recentEpisode"))
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
