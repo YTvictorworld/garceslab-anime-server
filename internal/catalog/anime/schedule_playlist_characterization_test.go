@@ -19,9 +19,8 @@ import (
 
 // GetScheduleItems for each list status.
 //
-// #158: today GetScheduleItems only leaves out Dropped entries, so Completed and Paused anime
-// still show up in the schedule. Step S-17a fixes it (Completed and Paused hidden too): update
-// the "shown" column of this table there.
+// #158 (fixed in S-17a): Completed, Paused and Dropped anime stay out of the schedule. Before the
+// fix only Dropped ones did, so finished and paused anime still showed up.
 func TestCharGetScheduleItemsByListStatus(t *testing.T) {
 	cases := []struct {
 		status anilist.MediaListStatus
@@ -30,8 +29,8 @@ func TestCharGetScheduleItemsByListStatus(t *testing.T) {
 		{anilist.MediaListStatusCurrent, true},
 		{anilist.MediaListStatusPlanning, true},
 		{anilist.MediaListStatusRepeating, true},
-		{anilist.MediaListStatusCompleted, true}, // #158: S-17a hides it
-		{anilist.MediaListStatusPaused, true},    // #158: S-17a hides it
+		{anilist.MediaListStatusCompleted, false}, // #158 (fixed): was shown
+		{anilist.MediaListStatusPaused, false},    // #158 (fixed): was shown
 		{anilist.MediaListStatusDropped, false},
 	}
 	for _, c := range cases {
