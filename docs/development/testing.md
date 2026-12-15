@@ -171,6 +171,26 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
   read the manager's state through the same locked getters, and
   `go test -race -count=200 ./internal/playlist/` passes.
 
+## Plugin tests run offline (#164)
+
+The plugin tests of `internal/extension_repo` (`goja_plugin_test.go`, `goja_plugin_system_test.go`)
+run in CI like every other test. Until #164, 31 of them skipped themselves: `InitTestPlugin`
+asked `testutil.NewTestEnv` for the AniList flag, and any flag makes it read `test/config.toml`,
+which is kept out of git. They never needed that config.
+
+- **No network.** AniList answers come from `pluginTestAnilistClient` and metadata from
+  `pluginTestMetadataProvider` (`plugin_fakes_test.go`, in memory); `ctx.fetch` and `fetch` go to
+  `httptest` servers, and `$anilist.customQuery` goes to one through `anilist.UseCustomAPI`
+  (restored with `anilist.UseOfficialAPI` in `t.Cleanup`). Checked by running the package in a
+  network namespace with only loopback (`unshare -rn`, then `ip link set lo up`): no request
+  leaves the machine.
+- **A plugin's `ctx.fetch` needs allowed domains** (`Allow.NetworkAccess.AllowedDomains`), even
+  for a local test server; without them the request is refused.
+- **Async hooks finish after the call that fired them**: `GetAnime` returns before an
+  `async` `onGetAnime` hook's `await` resolves, so wait for its effect with `require.Eventually`.
+- **Still skipped:** `TestGojaPluginMpv` and `TestGojaPluginPlaybackEvents` drive a real `mpv`
+  with a sample video (`flags.enable_live_tests`, `path.sampleVideoPath`); CI has neither.
+
 ## Custom sources during an extension reload (#72)
 
 `TestWatchPartyCustomSourceTranslation` failed now and then in the race detector job (about 1 run
