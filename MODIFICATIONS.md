@@ -64,6 +64,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### catalog
 
 - [2026-12 · Custom sources stay available during an extension reload (#72)](modifications/catalog/2026-12-custom-sources-reload-72.md)
+- [2026-12 · Completed and paused anime leave the schedule; rewatched anime stay in the library lists (#158, #163)](modifications/catalog/2026-12-schedule-statuses-and-rewatching-158-163.md)
 - [2026-11 · Canon, filler and recap episode tags](modifications/catalog/2026-11-episode-tags.md)
 - [2026-11 · Search suggestions from the first letters of a title](modifications/catalog/2026-11-search-suggestions.md)
 
