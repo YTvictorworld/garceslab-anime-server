@@ -20,6 +20,7 @@ type cacheLayerTestClient struct {
 	cacheDir            string
 	animeCollection     *anilist.AnimeCollection
 	mangaCollection     *anilist.MangaCollection
+	relations           *anilist.AnimeCollectionWithRelations
 	updateEntryCalls    []cacheLayerUpdateEntryCall
 	updateProgressCalls []cacheLayerUpdateProgressCall
 	// progressUpdateHook, when set, runs first in UpdateMediaListEntryProgress; an error
@@ -60,6 +61,10 @@ func (c *cacheLayerTestClient) BaseAnimeByID(_ context.Context, id *int, _ ...cl
 
 func (c *cacheLayerTestClient) AnimeCollection(_ context.Context, _ *string, _ ...clientv2.RequestInterceptor) (*anilist.AnimeCollection, error) {
 	return c.animeCollection, nil
+}
+
+func (c *cacheLayerTestClient) AnimeCollectionWithRelations(_ context.Context, _ *string, _ ...clientv2.RequestInterceptor) (*anilist.AnimeCollectionWithRelations, error) {
+	return c.relations, nil
 }
 
 func (c *cacheLayerTestClient) MangaCollection(_ context.Context, _ *string, _ ...clientv2.RequestInterceptor) (*anilist.MangaCollection, error) {

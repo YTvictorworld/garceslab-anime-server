@@ -166,6 +166,15 @@ When a test locks something that looks wrong, a comment in the test says so. The
 - `GetMediaIdsFromLocalFiles` returns one `0` per group before the IDs.
 - `FetchNormalizedMedia` still calls AniList after a cache hit.
 
+## The AniList cache and the collection it returns (#181)
+
+The AniList cache layer (`internal/platforms/shared_platform/cachelayer.go`) used to walk a
+fetched collection in a background goroutine (to track which media are in it) while the AniList
+platform was already changing that collection (merging custom sources, removing custom lists and
+novels): a data race on every list refresh. It now reads the ids before returning. Rule for that
+code: a goroutine started by the cache layer never keeps a reference to a value it returns.
+Regression test: `TestCacheLayerCollectionTrackingIsDoneBeforeReturning`.
+
 ## Playlists without a desktop media player (#10)
 
 `TestPlaylistManagerPlayEpisodeNextWithoutCurrentEpisode` and `TestPlaylistManagerPlayEpisodePrevious`
