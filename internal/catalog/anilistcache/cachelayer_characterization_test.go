@@ -174,8 +174,8 @@ func charAnimeEntry(mediaID int, title string) *anilist.AnimeCollection_MediaLis
 	}
 }
 
-// TestCharCacheLayerCollections locks the collection caches: one key for every user, and the
-// media of a cached collection answer a single media request when nothing else works.
+// TestCharCacheLayerCollections locks the collection caches: one key per user name, and the
+// media of the user's cached collections answer a single media request when nothing else works.
 func TestCharCacheLayerCollections(t *testing.T) {
 	client := newCharClient(t)
 	client.animeCollection = charAnimeCollection(charAnimeEntry(21, "from collection"))
@@ -201,10 +201,11 @@ func TestCharCacheLayerCollections(t *testing.T) {
 	_, err = c.AnimeCollectionTags(ctx, new("alice"))
 	require.NoError(t, err)
 
-	// The collections are cached under one key whatever the user name; the tags include it.
-	assert.Equal(t, []string{"collection-nil"}, bucketKeys(t, c, AnimeCollectionBucket))
-	assert.Equal(t, []string{"collection-relations-nil"}, bucketKeys(t, c, AnimeCollectionRelationsBucket))
-	assert.Equal(t, []string{"collection-nil"}, bucketKeys(t, c, MangaCollectionBucket))
+	// Every collection is cached under the user name. Regression test for #185: the anime and
+	// manga collections had one key ("collection-nil") for every user.
+	assert.Equal(t, []string{"collection-alice"}, bucketKeys(t, c, AnimeCollectionBucket))
+	assert.Equal(t, []string{"collection-relations-alice"}, bucketKeys(t, c, AnimeCollectionRelationsBucket))
+	assert.Equal(t, []string{"collection-alice"}, bucketKeys(t, c, MangaCollectionBucket))
 	assert.Equal(t, []string{"collection-tags-alice"}, bucketKeys(t, c, AnimeCollectionTagsBucket))
 
 	// The collection's media are tracked as "in the collection".
@@ -213,27 +214,35 @@ func TestCharCacheLayerCollections(t *testing.T) {
 	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(40); return ok }, "40 tracked")
 	assert.False(t, c.lastCollectionUpdateTime().IsZero())
 
-	// AniList fails: another user's collection request gets the cached one.
+	// AniList fails: another user doesn't get alice's cached collections (#185).
 	client.down.Store(true)
 	c.health.IsWorking.Store(false)
-	coll, err := c.AnimeCollection(ctx, new("bob"))
-	require.NoError(t, err)
-	assert.Equal(t, 21, coll.MediaListCollection.Lists[0].Entries[0].Media.ID)
+	_, err = c.AnimeCollection(ctx, new("bob"))
+	assert.EqualError(t, err, "no cached data available", "not alice's anime list")
+	_, err = c.MangaCollection(ctx, new("bob"))
+	assert.EqualError(t, err, "no cached data available", "not alice's manga list")
 	_, err = c.AnimeCollectionTags(ctx, new("bob"))
 	assert.EqualError(t, err, "no cached data available", "the tags are per user")
+	// While bob is the user asked for, alice's collections don't answer media requests either.
+	_, err = c.BaseAnimeByID(ctx, new(21))
+	assert.EqualError(t, err, "no cached data available")
 
-	// A media request with nothing cached for it is answered from the cached collections.
+	// alice again: her cached collection.
+	coll, err := c.AnimeCollection(ctx, new("alice"))
+	require.NoError(t, err)
+	assert.Equal(t, 21, coll.MediaListCollection.Lists[0].Entries[0].Media.ID)
+
+	// A media request with nothing cached for it is answered from the cached collections of
+	// the last user asked for.
 	media, err := c.BaseAnimeByID(ctx, new(21))
 	require.NoError(t, err)
 	assert.Equal(t, "from collection", *media.Media.Title.English)
-	// The relations collection is meant to be a second fallback, but it is looked up under
-	// "collection-nil" while it is cached under "collection-relations-nil": never found.
-	_, err = c.BaseAnimeByID(ctx, new(31))
-	assert.EqualError(t, err, "no cached data available")
-	require.NoError(t, c.fileCacher.SetPerm(c.buckets[AnimeCollectionRelationsBucket], "collection-nil", client.relations))
+	// The relations collection is the second fallback. Regression test for #184: it was looked
+	// up under the plain collection's key ("collection-nil") while it is cached under
+	// "collection-relations-...", so it was never found.
 	media, err = c.BaseAnimeByID(ctx, new(31))
 	require.NoError(t, err)
-	assert.Equal(t, "from relations", *media.Media.Title.English, "found only under the key it is looked up with")
+	assert.Equal(t, "from relations", *media.Media.Title.English)
 	_, err = c.BaseAnimeByID(ctx, new(99))
 	assert.EqualError(t, err, "no cached data available")
 	manga, err := c.BaseMangaByID(ctx, new(40))
@@ -241,6 +250,14 @@ func TestCharCacheLayerCollections(t *testing.T) {
 	assert.Equal(t, "from manga collection", *manga.Media.Title.English)
 	_, err = c.BaseMangaByID(ctx, new(99))
 	assert.Error(t, err)
+
+	// A list change queued while AniList is down patches the user's cached collection.
+	res, err := c.UpdateMediaListEntryProgress(ctx, new(21), new(5), new(anilist.MediaListStatusCurrent))
+	require.NoError(t, err)
+	assert.Equal(t, 121, res.SaveMediaListEntry.ID, "the entry id of alice's cached entry")
+	patched, ok := cached[anilist.AnimeCollection](t, c, AnimeCollectionBucket, "collection-alice")
+	require.True(t, ok)
+	assert.Equal(t, 5, *patched.MediaListCollection.Lists[0].Entries[0].Progress)
 
 	// With caching switched off only the manga fallback is skipped.
 	c.health.ShouldCache.Store(false)

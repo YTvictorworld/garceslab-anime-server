@@ -332,7 +332,7 @@ func newTestMangaEntry(mediaID int, entryID int, status anilist.MediaListStatus,
 func getCachedAnimeCollection(t *testing.T, cacheLayer *CacheLayer) *anilist.AnimeCollection {
 	t.Helper()
 	var cached anilist.AnimeCollection
-	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[AnimeCollectionBucket], cacheLayer.generateCacheKey("collection", nil), &cached)
+	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[AnimeCollectionBucket], cacheLayer.collectionCacheKey("collection"), &cached) // the user's collection (#185)
 	require.NoError(t, err)
 	require.True(t, found)
 	return &cached
@@ -341,7 +341,7 @@ func getCachedAnimeCollection(t *testing.T, cacheLayer *CacheLayer) *anilist.Ani
 func getCachedMangaCollection(t *testing.T, cacheLayer *CacheLayer) *anilist.MangaCollection {
 	t.Helper()
 	var cached anilist.MangaCollection
-	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[MangaCollectionBucket], cacheLayer.generateCacheKey("collection", nil), &cached)
+	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[MangaCollectionBucket], cacheLayer.collectionCacheKey("collection"), &cached) // the user's collection (#185)
 	require.NoError(t, err)
 	require.True(t, found)
 	return &cached

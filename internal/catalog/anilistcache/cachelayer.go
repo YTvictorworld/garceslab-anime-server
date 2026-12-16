@@ -39,8 +39,12 @@ type (
 		// Garceslab Anime: when collections were last fetched (Unix nanoseconds, 0 = never).
 		// Atomic because the collection tracking goroutines and the cache invalidation of a list
 		// update write it concurrently (a data race when it was a plain time.Time).
-		lastCollectionUpdate   atomic.Int64
-		logoutFunc             func() // called when an invalid token is detected
+		lastCollectionUpdate atomic.Int64
+		logoutFunc           func() // called when an invalid token is detected
+		// Garceslab Anime (#185): the user name of the last collection request (nil: none yet, or
+		// asked without a name). The collections are cached per user name; the fallbacks that read
+		// a cached collection back (a single media, a queued list change) use this user's.
+		collectionUser         atomic.Pointer[string]
 		pendingUpdateSyncMutex sync.Mutex
 
 		// Garceslab Anime (#118): the background work (queued update sync, cache writes,
@@ -395,6 +399,25 @@ func (c *CacheLayer) generateCacheKey(params ...interface{}) string {
 	}, "")
 }
 
+// rememberCollectionUser records the user name of a collection request (a copy of it).
+func (c *CacheLayer) rememberCollectionUser(userName *string) {
+	if userName == nil {
+		c.collectionUser.Store(nil)
+		return
+	}
+	name := *userName
+	c.collectionUser.Store(&name)
+}
+
+// collectionCacheKey is the cache key of a collection ("collection", "collection-relations")
+// of the last user a collection was asked for. Garceslab Anime (#185): the anime and manga
+// collections had one key for every user name ("collection-nil"), so another account's cached
+// list could be shown while AniList was down. Collections cached before that are under
+// "collection-nil" and are found again only for requests without a user name.
+func (c *CacheLayer) collectionCacheKey(prefix string) string {
+	return c.generateCacheKey(prefix, c.collectionUser.Load())
+}
+
 // isInCollection checks if a media ID is in the user's collection
 func (c *CacheLayer) isInCollection(mediaID int) bool {
 	// Update collection tracking if needed
@@ -651,7 +674,7 @@ func (c *CacheLayer) invalidateCollectionCaches() {
 func (c *CacheLayer) extractBaseAnimeFromCollection(mediaID int) *anilist.BaseAnimeByID {
 	// Try anime collection
 	bucket := c.buckets[AnimeCollectionBucket]
-	cacheKey := c.generateCacheKey("collection", nil)
+	cacheKey := c.collectionCacheKey("collection")
 	var animeCollection anilist.AnimeCollection
 	found, err := c.fileCacher.GetPerm(bucket, cacheKey, &animeCollection)
 	if err == nil && found && animeCollection.MediaListCollection != nil {
@@ -671,7 +694,9 @@ func (c *CacheLayer) extractBaseAnimeFromCollection(mediaID int) *anilist.BaseAn
 	// Try anime collection with relations
 	relBucket := c.buckets[AnimeCollectionRelationsBucket]
 	var animeCollectionRel anilist.AnimeCollectionWithRelations
-	found, err = c.fileCacher.GetPerm(relBucket, cacheKey, &animeCollectionRel)
+	// Garceslab Anime (#184): the key it is cached under (it was looked up under the plain
+	// collection's key, so this fallback never found anything).
+	found, err = c.fileCacher.GetPerm(relBucket, c.collectionCacheKey("collection-relations"), &animeCollectionRel)
 	if err == nil && found && animeCollectionRel.MediaListCollection != nil {
 		for _, list := range animeCollectionRel.MediaListCollection.Lists {
 			if list != nil {
@@ -696,7 +721,7 @@ func (c *CacheLayer) extractBaseMangaFromCollection(mediaID int) *anilist.BaseMa
 	}
 
 	bucket := c.buckets[MangaCollectionBucket]
-	cacheKey := c.generateCacheKey("collection", nil)
+	cacheKey := c.collectionCacheKey("collection")
 	var mangaCollection anilist.MangaCollection
 	found, err := c.fileCacher.GetPerm(bucket, cacheKey, &mangaCollection)
 	if err == nil && found && mangaCollection.MediaListCollection != nil {
@@ -774,7 +799,8 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 }
 
 func (c *CacheLayer) AnimeCollection(ctx context.Context, userName *string, interceptors ...clientv2.RequestInterceptor) (*anilist.AnimeCollection, error) {
-	cacheKey := c.generateCacheKey("collection", nil)
+	c.rememberCollectionUser(userName)
+	cacheKey := c.generateCacheKey("collection", userName) // per user (#185)
 	res, err := networkFirstGet(c, AnimeCollectionBucket, cacheKey, func() (*anilist.AnimeCollection, error) {
 		return c.anilistClientRef.Get().AnimeCollection(ctx, userName, interceptors...)
 	})
@@ -804,7 +830,8 @@ func (c *CacheLayer) AnimeCollectionTags(ctx context.Context, userName *string, 
 }
 
 func (c *CacheLayer) AnimeCollectionWithRelations(ctx context.Context, userName *string, interceptors ...clientv2.RequestInterceptor) (*anilist.AnimeCollectionWithRelations, error) {
-	cacheKey := c.generateCacheKey("collection-relations", nil)
+	c.rememberCollectionUser(userName)
+	cacheKey := c.generateCacheKey("collection-relations", userName) // per user (#185)
 	res, err := networkFirstGet(c, AnimeCollectionRelationsBucket, cacheKey, func() (*anilist.AnimeCollectionWithRelations, error) {
 		return c.anilistClientRef.Get().AnimeCollectionWithRelations(ctx, userName, interceptors...)
 	})
@@ -1023,7 +1050,8 @@ func (c *CacheLayer) DeleteEntry(ctx context.Context, mediaListEntryID *int, int
 }
 
 func (c *CacheLayer) MangaCollection(ctx context.Context, userName *string, interceptors ...clientv2.RequestInterceptor) (*anilist.MangaCollection, error) {
-	cacheKey := c.generateCacheKey("collection", nil)
+	c.rememberCollectionUser(userName)
+	cacheKey := c.generateCacheKey("collection", userName) // per user (#185)
 	res, err := networkFirstGet(c, MangaCollectionBucket, cacheKey, func() (*anilist.MangaCollection, error) {
 		return c.anilistClientRef.Get().MangaCollection(ctx, userName, interceptors...)
 	})

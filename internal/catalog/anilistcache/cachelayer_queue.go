@@ -380,7 +380,7 @@ func sameQueuedUpdate(a, b queuedMediaListUpdate) bool {
 }
 
 func (c *CacheLayer) applyQueuedUpdateToCache(update queuedMediaListUpdate) (int, bool, error) {
-	cacheKey := c.generateCacheKey("collection", nil)
+	cacheKey := c.collectionCacheKey("collection") // the current user's collections (#185)
 	entryID := 0
 	patched := false
 
