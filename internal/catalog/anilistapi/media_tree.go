@@ -71,9 +71,10 @@ func FetchCompleteAnimeMediaTree(m *anilist.CompleteAnime, rel FetchMediaTreeRel
 
 	// Get all edges
 	edges := m.GetRelations().GetEdges()
-	// Filter edges
+	// Filter edges: the requested direction (Garceslab Anime, #194: "sequels" and "prequels"
+	// followed both directions), released nodes with a broad format, not in the tree yet.
 	edges = lo.Filter(edges, func(_edge *anilist.CompleteAnime_Relations_Edges, _ int) bool {
-		return (*_edge.RelationType == anilist.MediaRelationSequel || *_edge.RelationType == anilist.MediaRelationPrequel) &&
+		return followsRelation(_edge, rel) &&
 			*_edge.GetNode().Status != anilist.MediaStatusNotYetReleased &&
 			_edge.IsBroadRelationFormat() && !tree.Has(_edge.GetNode().ID)
 	})
@@ -82,20 +83,32 @@ func FetchCompleteAnimeMediaTree(m *anilist.CompleteAnime, rel FetchMediaTreeRel
 		return nil
 	}
 
-	doneCh := make(chan struct{})
-	processEdges(edges, rel, anilistClient, rl, tree, cache, doneCh)
+	// Garceslab Anime (#194): wait for the edges without a busy loop (it spun a CPU core
+	// until the goroutines were done).
+	processEdges(edges, rel, anilistClient, rl, tree, cache)
+	return nil
+}
 
-	for {
-		select {
-		case <-doneCh:
-			return nil
-		default:
-		}
+// followsRelation reports whether the edge is followed for the requested relation: SEQUEL edges
+// for "sequels", PREQUEL edges for "prequels", both for "all". The relation is kept for every
+// level of the tree, so "all" still finds, for example, the other prequels of a sequel.
+func followsRelation(edge *anilist.CompleteAnime_Relations_Edges, rel FetchMediaTreeRelation) bool {
+	relationType := edge.GetRelationType()
+	if relationType == nil {
+		return false
+	}
+	switch rel {
+	case FetchMediaTreeSequels:
+		return *relationType == anilist.MediaRelationSequel
+	case FetchMediaTreePrequels:
+		return *relationType == anilist.MediaRelationPrequel
+	default:
+		return *relationType == anilist.MediaRelationSequel || *relationType == anilist.MediaRelationPrequel
 	}
 }
 
-// processEdges fetches the next node(s) for each edge in parallel.
-func processEdges(edges []*anilist.CompleteAnime_Relations_Edges, rel FetchMediaTreeRelation, anilistClient anilist.AnilistClient, rl *limiter.Limiter, tree *CompleteAnimeRelationTree, cache *CompleteAnimeCache, doneCh chan struct{}) {
+// processEdges fetches the next node(s) for each edge in parallel and returns when all are done.
+func processEdges(edges []*anilist.CompleteAnime_Relations_Edges, rel FetchMediaTreeRelation, anilistClient anilist.AnilistClient, rl *limiter.Limiter, tree *CompleteAnimeRelationTree, cache *CompleteAnimeCache) {
 	var wg sync.WaitGroup
 	wg.Add(len(edges))
 
@@ -110,10 +123,6 @@ func processEdges(edges []*anilist.CompleteAnime_Relations_Edges, rel FetchMedia
 	}
 
 	wg.Wait()
-
-	go func() {
-		close(doneCh)
-	}()
 }
 
 func processEdge(edge *anilist.CompleteAnime_Relations_Edges, rel FetchMediaTreeRelation, anilistClient anilist.AnilistClient, rl *limiter.Limiter, tree *CompleteAnimeRelationTree, cache *CompleteAnimeCache) {
@@ -132,28 +141,9 @@ func processEdge(edge *anilist.CompleteAnime_Relations_Edges, rel FetchMediaTree
 	if edgeCompleteAnime == nil {
 		return
 	}
-	// Get the relation type to fetch for the next node
-	edgeRel := getEdgeRelation(edge, rel)
-	// Fetch the next node(s)
-	err := FetchCompleteAnimeMediaTree(edgeCompleteAnime, edgeRel, anilistClient, rl, tree, cache)
+	// Fetch the next node(s), in the same direction
+	err := FetchCompleteAnimeMediaTree(edgeCompleteAnime, rel, anilistClient, rl, tree, cache)
 	if err != nil {
 		return
 	}
-}
-
-// getEdgeRelation returns the relation to fetch for the next node based on the current edge and the relation to fetch.
-// If the relation to fetch is FetchMediaTreeAll, it will return FetchMediaTreePrequels for prequels and FetchMediaTreeSequels for sequels.
-//
-// For example, if the current node is a sequel and the relation to fetch is FetchMediaTreeAll, it will return FetchMediaTreeSequels so that
-// only sequels are fetched for the next node.
-func getEdgeRelation(edge *anilist.CompleteAnime_Relations_Edges, rel FetchMediaTreeRelation) FetchMediaTreeRelation {
-	if rel == FetchMediaTreeAll {
-		if *edge.RelationType == anilist.MediaRelationPrequel {
-			return FetchMediaTreePrequels
-		}
-		if *edge.RelationType == anilist.MediaRelationSequel {
-			return FetchMediaTreeSequels
-		}
-	}
-	return rel
 }
