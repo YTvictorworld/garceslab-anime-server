@@ -3,8 +3,8 @@ package contracts
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/database/models"
-	"seanime/internal/hook_resolver"
 	"seanime/internal/library/anime"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	admodels "seanime/internal/parked/autodownloader/models"
 )
 

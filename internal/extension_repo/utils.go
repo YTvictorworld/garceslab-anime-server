@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"strings"
 )

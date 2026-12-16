@@ -1,7 +1,7 @@
 package extension
 
 import (
-	hibikeonlinestream "seanime/internal/extension/hibike/onlinestream"
+	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"
 )
 
 type OnlinestreamProviderExtension interface {

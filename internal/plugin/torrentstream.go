@@ -2,8 +2,8 @@ package plugin
 
 import (
 	"context"
-	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/torrentstream"
 	gojautil "seanime/internal/util/goja"
 

@@ -14,8 +14,8 @@ import (
 	"time"
 
 	"seanime/internal/debrid/debrid"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	"seanime/internal/library/anime"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/trackprobe"
 
 	"github.com/stretchr/testify/assert"

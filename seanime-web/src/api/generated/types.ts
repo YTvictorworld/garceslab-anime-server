@@ -2268,253 +2268,6 @@ export type DebridClient_StreamState = {
 export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Extension
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- * @description
- *  CommandArg represents an argument for a command
- */
-export type Extension_CommandArg = {
-    value?: string
-    validator?: string
-}
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- * @description
- *  CommandScope defines a specific command or set of commands that can be executed
- *  with specific arguments and validation rules.
- */
-export type Extension_CommandScope = {
-    description?: string
-    command: string
-    args?: Array<Extension_CommandArg>
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_ConfigField = {
-    type: Extension_ConfigFieldType
-    name: string
-    label: string
-    options?: Array<Extension_ConfigFieldSelectOption>
-    default?: string
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_ConfigFieldSelectOption = {
-    value: string
-    label: string
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_ConfigFieldType = "text" | "switch" | "select"
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_Extension = {
-    /**
-     * e.g. "extension-example"
-     */
-    id: string
-    /**
-     * e.g. "Extension"
-     */
-    name: string
-    /**
-     * e.g. "1.0.0"
-     */
-    version: string
-    semverConstraint?: string
-    /**
-     * e.g. "http://cdn.something.app/extensions/extension-example/manifest.json"
-     */
-    manifestURI: string
-    /**
-     * e.g. "go"
-     */
-    language: Extension_Language
-    /**
-     * e.g. "anime-torrent-provider"
-     */
-    type: Extension_Type
-    /**
-     * e.g. "This extension provides torrents"
-     */
-    description: string
-    /**
-     * e.g. "Seanime"
-     */
-    author: string
-    icon: string
-    website: string
-    readme: string
-    notes?: string
-    lang: string
-    /**
-     * NOT IMPLEMENTED
-     */
-    permissions?: Array<string>
-    userConfig?: Extension_UserConfig
-    payload: string
-    payloadURI?: string
-    plugin?: Extension_PluginManifest
-    isDevelopment?: boolean
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_InvalidExtension = {
-    id: string
-    path: string
-    extension: Extension_Extension
-    reason: string
-    code: Extension_InvalidExtensionErrorCode
-    pluginPermissionDescription?: string
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_InvalidExtensionErrorCode = "invalid_manifest" |
-    "invalid_payload" |
-    "user_config_error" |
-    "invalid_authorization" |
-    "plugin_permissions_not_granted" |
-    "invalid_semver_constraint"
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_Language = "javascript" | "typescript" | "go"
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- * @description
- *  PluginAllowlist is a list of system permissions that the plugin is asking for.
- *  
- *  The user must acknowledge these permissions before the plugin can be loaded.
- */
-export type Extension_PluginAllowlist = {
-    networkAccess: Extension_PluginNetworkAcess
-    unsafeFlags?: Array<Extension_PluginUnsafe>
-    readPaths?: Array<string>
-    writePaths?: Array<string>
-    commandScopes?: Array<Extension_CommandScope>
-}
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- */
-export type Extension_PluginManifest = {
-    version: string
-    permissions?: Extension_PluginPermissions
-}
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- */
-export type Extension_PluginNetworkAcess = {
-    allowedDomains?: Array<string>
-    reasoning?: string
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_PluginPermissionScope = string
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- */
-export type Extension_PluginPermissions = {
-    scopes?: Array<Extension_PluginPermissionScope>
-    allow: Extension_PluginAllowlist
-}
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- */
-export type Extension_PluginUnsafe = {
-    flag: Extension_PluginUnsafeFlag
-    reason: string
-}
-
-/**
- * - Filepath: internal/extension/plugin.go
- * - Filename: plugin.go
- * - Package: extension
- */
-export type Extension_PluginUnsafeFlag = "dom-script-manipulation" | "dom-link-manipulation"
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_SavedUserConfig = {
-    version: number
-    values?: Record<string, string>
-}
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_Type = "anime-torrent-provider" | "manga-provider" | "onlinestream-provider" | "custom-source" | "plugin"
-
-/**
- * - Filepath: internal/extension/extension.go
- * - Filename: extension.go
- * - Package: extension
- */
-export type Extension_UserConfig = {
-    version: number
-    requiresConfig: boolean
-    fields?: Array<Extension_ConfigField>
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ExtensionRepo
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3046,180 +2799,6 @@ export type HibikeCustomSource_ListMangaResponse = {
 export type HibikeCustomSource_Settings = {
     supportsAnime: boolean
     supportsManga: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Hibikemanga
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/extension/hibike/manga/types.go
- * - Filename: types.go
- * - Package: hibikemanga
- */
-export type HibikeManga_ChapterDetails = {
-    provider: string
-    id: string
-    url: string
-    title: string
-    chapter: string
-    index: number
-    scanlator?: string
-    language?: string
-    rating?: number
-    updatedAt?: string
-    localIsPDF?: boolean
-}
-
-/**
- * - Filepath: internal/extension/hibike/manga/types.go
- * - Filename: types.go
- * - Package: hibikemanga
- */
-export type HibikeManga_ChapterPage = {
-    provider: string
-    url: string
-    index: number
-    headers?: Record<string, string>
-}
-
-/**
- * - Filepath: internal/extension/hibike/manga/types.go
- * - Filename: types.go
- * - Package: hibikemanga
- */
-export type HibikeManga_SearchResult = {
-    provider: string
-    id: string
-    title: string
-    synonyms?: Array<string>
-    year?: number
-    image?: string
-    imageHeaders?: Record<string, string>
-    searchRating?: number
-}
-
-/**
- * - Filepath: internal/extension/hibike/manga/types.go
- * - Filename: types.go
- * - Package: hibikemanga
- */
-export type HibikeManga_Settings = {
-    supportsMultiScanlator: boolean
-    supportsMultiLanguage: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Hibikeonlinestream
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/extension/hibike/onlinestream/types.go
- * - Filename: types.go
- * - Package: hibikeonlinestream
- */
-export type HibikeOnlinestream_SearchResult = {
-    id: string
-    title: string
-    url: string
-    subOrDub: HibikeOnlinestream_SubOrDub
-}
-
-/**
- * - Filepath: internal/extension/hibike/onlinestream/types.go
- * - Filename: types.go
- * - Package: hibikeonlinestream
- */
-export type HibikeOnlinestream_SubOrDub = "sub" | "dub" | "both"
-
-/**
- * - Filepath: internal/extension/hibike/onlinestream/types.go
- * - Filename: types.go
- * - Package: hibikeonlinestream
- */
-export type HibikeOnlinestream_VideoSourceType = "mp4" | "m3u8" | "unknown"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Hibiketorrent
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/extension/hibike/torrent/types.go
- * - Filename: types.go
- * - Package: hibiketorrent
- */
-export type HibikeTorrent_AnimeProviderSettings = {
-    canSmartSearch: boolean
-    smartSearchFilters?: Array<HibikeTorrent_AnimeProviderSmartSearchFilter>
-    supportsAdult: boolean
-    type: HibikeTorrent_AnimeProviderType
-}
-
-/**
- * - Filepath: internal/extension/hibike/torrent/types.go
- * - Filename: types.go
- * - Package: hibiketorrent
- */
-export type HibikeTorrent_AnimeProviderSmartSearchFilter = "batch" | "episodeNumber" | "resolution" | "query" | "bestReleases"
-
-/**
- * - Filepath: internal/extension/hibike/torrent/types.go
- * - Filename: types.go
- * - Package: hibiketorrent
- */
-export type HibikeTorrent_AnimeProviderType = "main" | "special"
-
-/**
- * - Filepath: internal/extension/hibike/torrent/types.go
- * - Filename: types.go
- * - Package: hibiketorrent
- */
-export type HibikeTorrent_AnimeTorrent = {
-    provider?: string
-    name: string
-    date: string
-    size: number
-    formattedSize: string
-    seeders: number
-    leechers: number
-    downloadCount: number
-    link: string
-    downloadUrl: string
-    magnetLink?: string
-    infoHash?: string
-    resolution?: string
-    isBatch?: boolean
-    episodeNumber?: number
-    releaseGroup?: string
-    isBestRelease: boolean
-    confirmed: boolean
-    indexer?: string
-    network?: string
-    durationMs?: number
-}
-
-/**
- * - Filepath: internal/extension/hibike/torrent/types.go
- * - Filename: types.go
- * - Package: hibiketorrent
- */
-export type HibikeTorrent_AnimeTorrentFile = {
-    index: number
-    path: string
-    name: string
-    episodeNumber?: number
-}
-
-/**
- * - Filepath: internal/extension/hibike/torrent/types.go
- * - Filename: types.go
- * - Package: hibiketorrent
- */
-export type HibikeTorrent_BatchEpisodeFiles = {
-    current: number
-    currentEpisodeNumber: number
-    currentAniDBEpisode: string
-    files?: Array<HibikeTorrent_AnimeTorrentFile>
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4379,6 +3958,427 @@ export type EpisodeTags_Status = "ready" | "pending" | "unavailable"
  *  Kind is what an episode is.
  */
 export type EpisodeTags_Kind = "canon" | "filler" | "recap" | "mixed"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ * @description
+ *  CommandArg represents an argument for a command
+ */
+export type Extension_CommandArg = {
+    value?: string
+    validator?: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ * @description
+ *  CommandScope defines a specific command or set of commands that can be executed
+ *  with specific arguments and validation rules.
+ */
+export type Extension_CommandScope = {
+    description?: string
+    command: string
+    args?: Array<Extension_CommandArg>
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_ConfigField = {
+    type: Extension_ConfigFieldType
+    name: string
+    label: string
+    options?: Array<Extension_ConfigFieldSelectOption>
+    default?: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_ConfigFieldSelectOption = {
+    value: string
+    label: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_ConfigFieldType = "text" | "switch" | "select"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_Extension = {
+    /**
+     * e.g. "extension-example"
+     */
+    id: string
+    /**
+     * e.g. "Extension"
+     */
+    name: string
+    /**
+     * e.g. "1.0.0"
+     */
+    version: string
+    semverConstraint?: string
+    /**
+     * e.g. "http://cdn.something.app/extensions/extension-example/manifest.json"
+     */
+    manifestURI: string
+    /**
+     * e.g. "go"
+     */
+    language: Extension_Language
+    /**
+     * e.g. "anime-torrent-provider"
+     */
+    type: Extension_Type
+    /**
+     * e.g. "This extension provides torrents"
+     */
+    description: string
+    /**
+     * e.g. "Seanime"
+     */
+    author: string
+    icon: string
+    website: string
+    readme: string
+    notes?: string
+    lang: string
+    /**
+     * NOT IMPLEMENTED
+     */
+    permissions?: Array<string>
+    userConfig?: Extension_UserConfig
+    payload: string
+    payloadURI?: string
+    plugin?: Extension_PluginManifest
+    isDevelopment?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_InvalidExtension = {
+    id: string
+    path: string
+    extension: Extension_Extension
+    reason: string
+    code: Extension_InvalidExtensionErrorCode
+    pluginPermissionDescription?: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_InvalidExtensionErrorCode = "invalid_manifest" |
+    "invalid_payload" |
+    "user_config_error" |
+    "invalid_authorization" |
+    "plugin_permissions_not_granted" |
+    "invalid_semver_constraint"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_Language = "javascript" | "typescript" | "go"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ * @description
+ *  PluginAllowlist is a list of system permissions that the plugin is asking for.
+ *  
+ *  The user must acknowledge these permissions before the plugin can be loaded.
+ */
+export type Extension_PluginAllowlist = {
+    networkAccess: Extension_PluginNetworkAcess
+    unsafeFlags?: Array<Extension_PluginUnsafe>
+    readPaths?: Array<string>
+    writePaths?: Array<string>
+    commandScopes?: Array<Extension_CommandScope>
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_PluginManifest = {
+    version: string
+    permissions?: Extension_PluginPermissions
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_PluginNetworkAcess = {
+    allowedDomains?: Array<string>
+    reasoning?: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_PluginPermissionScope = string
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_PluginPermissions = {
+    scopes?: Array<Extension_PluginPermissionScope>
+    allow: Extension_PluginAllowlist
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_PluginUnsafe = {
+    flag: Extension_PluginUnsafeFlag
+    reason: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/plugin.go
+ * - Filename: plugin.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_PluginUnsafeFlag = "dom-script-manipulation" | "dom-link-manipulation"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_SavedUserConfig = {
+    version: number
+    values?: Record<string, string>
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_Type = "anime-torrent-provider" | "manga-provider" | "onlinestream-provider" | "custom-source" | "plugin"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/extension.go
+ * - Filename: extension.go
+ * - Package: modules/extensions/contracts
+ */
+export type Extension_UserConfig = {
+    version: number
+    requiresConfig: boolean
+    fields?: Array<Extension_ConfigField>
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Contracts/Hibike/Manga
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/manga/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/manga
+ */
+export type HibikeManga_ChapterDetails = {
+    provider: string
+    id: string
+    url: string
+    title: string
+    chapter: string
+    index: number
+    scanlator?: string
+    language?: string
+    rating?: number
+    updatedAt?: string
+    localIsPDF?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/manga/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/manga
+ */
+export type HibikeManga_ChapterPage = {
+    provider: string
+    url: string
+    index: number
+    headers?: Record<string, string>
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/manga/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/manga
+ */
+export type HibikeManga_SearchResult = {
+    provider: string
+    id: string
+    title: string
+    synonyms?: Array<string>
+    year?: number
+    image?: string
+    imageHeaders?: Record<string, string>
+    searchRating?: number
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/manga/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/manga
+ */
+export type HibikeManga_Settings = {
+    supportsMultiScanlator: boolean
+    supportsMultiLanguage: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Contracts/Hibike/Onlinestream
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/onlinestream/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/onlinestream
+ */
+export type HibikeOnlinestream_SearchResult = {
+    id: string
+    title: string
+    url: string
+    subOrDub: HibikeOnlinestream_SubOrDub
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/onlinestream/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/onlinestream
+ */
+export type HibikeOnlinestream_SubOrDub = "sub" | "dub" | "both"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/onlinestream/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/onlinestream
+ */
+export type HibikeOnlinestream_VideoSourceType = "mp4" | "m3u8" | "unknown"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Contracts/Hibike/Torrent
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/torrent
+ */
+export type HibikeTorrent_AnimeProviderSettings = {
+    canSmartSearch: boolean
+    smartSearchFilters?: Array<HibikeTorrent_AnimeProviderSmartSearchFilter>
+    supportsAdult: boolean
+    type: HibikeTorrent_AnimeProviderType
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/torrent
+ */
+export type HibikeTorrent_AnimeProviderSmartSearchFilter = "batch" | "episodeNumber" | "resolution" | "query" | "bestReleases"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/torrent
+ */
+export type HibikeTorrent_AnimeProviderType = "main" | "special"
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/torrent
+ */
+export type HibikeTorrent_AnimeTorrent = {
+    provider?: string
+    name: string
+    date: string
+    size: number
+    formattedSize: string
+    seeders: number
+    leechers: number
+    downloadCount: number
+    link: string
+    downloadUrl: string
+    magnetLink?: string
+    infoHash?: string
+    resolution?: string
+    isBatch?: boolean
+    episodeNumber?: number
+    releaseGroup?: string
+    isBestRelease: boolean
+    confirmed: boolean
+    indexer?: string
+    network?: string
+    durationMs?: number
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/torrent
+ */
+export type HibikeTorrent_AnimeTorrentFile = {
+    index: number
+    path: string
+    name: string
+    episodeNumber?: number
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/torrent
+ */
+export type HibikeTorrent_BatchEpisodeFiles = {
+    current: number
+    currentEpisodeNumber: number
+    currentAniDBEpisode: string
+    files?: Array<HibikeTorrent_AnimeTorrentFile>
+}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Mpvcore

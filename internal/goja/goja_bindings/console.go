@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"strings"
 
 	"github.com/dop251/goja"

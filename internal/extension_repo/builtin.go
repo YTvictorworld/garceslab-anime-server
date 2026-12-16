@@ -2,10 +2,10 @@ package extension_repo
 
 import (
 	"seanime/internal/events"
-	"seanime/internal/extension"
-	hibikemanga "seanime/internal/extension/hibike/manga"
-	hibikeonlinestream "seanime/internal/extension/hibike/onlinestream"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
+	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 )
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

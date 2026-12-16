@@ -3,7 +3,7 @@ package db_bridge
 import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 
 	"github.com/goccy/go-json"
 )

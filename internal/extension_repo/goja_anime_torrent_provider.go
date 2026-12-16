@@ -3,9 +3,9 @@ package extension_repo
 import (
 	"context"
 	"seanime/internal/events"
-	"seanime/internal/extension"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	"seanime/internal/goja/goja_runtime"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"

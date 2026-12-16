@@ -2,7 +2,7 @@ package hook
 
 import (
 	"errors"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"testing"
 )
 

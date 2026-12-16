@@ -2,8 +2,8 @@ package playbackmanager
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/hook_resolver"
 	"seanime/internal/library/anime"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.

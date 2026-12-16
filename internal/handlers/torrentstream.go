@@ -7,7 +7,7 @@ import (
 	"seanime/internal/api/metadata"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 

@@ -3,7 +3,7 @@ package torrentstream
 import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
 
 	"github.com/5rahim/habari"

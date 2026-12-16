@@ -1,6 +1,6 @@
 package torrent
 
-import "seanime/internal/hook_resolver"
+import "seanime/internal/modules/extensions/contracts/hook_resolver"
 
 // TorrentSearchRequestedEvent is triggered before Seanime searches anime torrents.
 // Prevent default to skip the native search and return SearchData.

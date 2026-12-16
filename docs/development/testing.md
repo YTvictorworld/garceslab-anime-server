@@ -232,7 +232,7 @@ source manager didn't find an extension that was installed.
   see a whole list, old or new. Pattern: **don't empty a shared lookup and refill it** while
   others read it; build the new one aside and swap it in. (Clearing in place is fine for a cache,
   where a miss only costs a refetch, as in #58; it isn't for a list of what is installed.)
-- **Bank notifications** (`internal/extension/bank.go`):
+- **Bank notifications** (`internal/modules/extensions/contracts/bank.go`):
   - `Set` and `Delete` notified from a goroutine, which could run after a newer subscriber had
     joined: that subscriber was told about a change it had already seen and reloaded for nothing.
     That is what started the reload in the watch party test, and it also made

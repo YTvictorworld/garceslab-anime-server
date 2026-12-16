@@ -12,7 +12,7 @@ import (
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
 	"seanime/internal/hook"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/result"

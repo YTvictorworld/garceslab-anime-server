@@ -14,7 +14,7 @@ import (
 	"regexp"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	torrentanalyzer "seanime/internal/torrents/analyzer"
 	"seanime/internal/util"
 	"strconv"

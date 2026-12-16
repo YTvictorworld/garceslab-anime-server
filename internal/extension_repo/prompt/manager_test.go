@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"testing"

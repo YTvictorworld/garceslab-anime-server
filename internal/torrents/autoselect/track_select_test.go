@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/debrid/debrid"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/trackprobe"
 	"strings"
 	"sync"

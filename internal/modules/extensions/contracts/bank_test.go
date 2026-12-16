@@ -8,8 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func newBankTestCustomSource(id string) CustomSourceExtension {
-	return NewCustomSourceExtension(&Extension{ID: id, Type: TypeCustomSource}, nil)
+// newBankTestCustomSource returns an extension the bank treats as a custom source: the bank only
+// looks at its type. (The custom source wrapper stays in internal/extension until the AniList
+// types it uses have a contracts package, so this package can't import it.)
+func newBankTestCustomSource(id string) BaseExtension {
+	return NewAnimeTorrentProviderExtension(&Extension{ID: id, Type: TypeCustomSource}, nil)
 }
 
 // Verifies that a subscriber whose buffers are full doesn't block the bank's notifications, and that

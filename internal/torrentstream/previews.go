@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"seanime/internal/api/anilist"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"slices"

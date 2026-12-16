@@ -87,6 +87,11 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
    - A longer row can give one sub-package its own prefix, for a package that keeps its old names.
      Example: `{ImportPath: modulesImportPath + "/playback/infrastructure/directstream", TSPrefix: "Directstream_"}`.
      Use `""` for a package that had no prefix (e.g. today's `profiles`).
+   - If a moved package keeps a package name that isn't its folder name (the extension
+     contracts keep `package extension` in `contracts/`, `package hibiketorrent` in
+     `hibike/torrent/`), every file must import it **with that name written out**
+     (`extension "seanime/internal/modules/extensions/contracts"`): codegen reads the name from
+     the import line, or else assumes the folder name, and wouldn't find the types.
 2. Put route handlers in `internal/modules/<module>/webapi/`. Keep the **file name** when you
    move a handler file (`git mv`): the web groups endpoints by file name
    (`API_ENDPOINTS.<FILE NAME>`). Keep the handler's name and its `@summary`, `@desc`, `@param`

@@ -13,7 +13,7 @@ import (
 
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/torrents/trackprobe"
 	"seanime/internal/util"
