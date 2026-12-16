@@ -2693,6 +2693,15 @@
         ]
       },
       {
+        "name": "collectionUser",
+        "jsonName": "collectionUser",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "pendingUpdateSyncMutex",
         "jsonName": "pendingUpdateSyncMutex",
         "goType": "sync.Mutex",
