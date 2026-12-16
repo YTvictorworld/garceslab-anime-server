@@ -15,6 +15,15 @@ import (
 	gormlogger "gorm.io/gorm/logger"
 )
 
+// dsnPragmas are run on every new connection by the glebarez/modernc driver, which only reads
+// `_pragma=` (plus `_time_format`, `_txlock`). Seanime wrote mattn-style options here
+// (`_busy_timeout=30000&_journal_mode=WAL&_synchronous=NORMAL&_cache_size=1000&_foreign_keys=on`)
+// and the driver ignored all of them, so seanime.db really ran in rollback-journal mode
+// (DELETE) with synchronous=FULL and a 5 s busy timeout: every save created, fsynced and
+// deleted a `-journal` file (issue #162). Foreign keys stay off and the cache size stays the
+// default, as they always were in practice.
+const dsnPragmas = "_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)"
+
 type Database struct {
 	gormdb           *gorm.DB
 	Logger           *zerolog.Logger
@@ -66,7 +75,7 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	}
 
 	// Connect to the SQLite database with optimized settings
-	db, err := gorm.Open(sqlite.Open(sqlitePath+"?_busy_timeout=30000&_journal_mode=WAL&_synchronous=NORMAL&_cache_size=1000&_foreign_keys=on"), &gorm.Config{
+	db, err := gorm.Open(sqlite.Open(sqlitePath+"?"+dsnPragmas), &gorm.Config{
 		Logger: gormlogger.New(
 			logger,
 			gormlogger.Config{

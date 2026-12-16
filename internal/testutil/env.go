@@ -9,12 +9,17 @@ import (
 	"seanime/internal/util/filecache"
 	"strings"
 	"testing"
+	"time"
 	"unicode"
 
 	"github.com/rs/zerolog"
 )
 
 const defaultTestDatabaseName = "seanime-test"
+
+// closeDatabaseTimeout bounds how long a test's cleanup waits for a save still running on its
+// database (see TestEnv.NewDatabase).
+const closeDatabaseTimeout = 10 * time.Second
 
 type TestEnv struct {
 	t        testing.TB
@@ -142,6 +147,20 @@ func (env *TestEnv) NewDatabase(name string) *db.Database {
 	database, err := db.NewDatabase(env.DataDir, name, env.logger)
 	if err != nil {
 		env.t.Fatalf("testutil: could not create database: %v", err)
+	}
+	// Close the database before t.TempDir is removed (cleanups run last-in first-out, and the
+	// temp dir was registered first), so the folder isn't deleted under SQLite in the middle of
+	// a save still running in the background (e.g. the playlist's), which showed up as
+	// "disk I/O error (5898)" (issue #162). sql.DB.Close doesn't wait for a connection in use,
+	// so wait (bounded) until it is given back and closed.
+	if sqlDB, err := database.Gorm().DB(); err == nil {
+		env.t.Cleanup(func() {
+			_ = sqlDB.Close()
+			deadline := time.Now().Add(closeDatabaseTimeout)
+			for sqlDB.Stats().OpenConnections > 0 && time.Now().Before(deadline) {
+				time.Sleep(5 * time.Millisecond)
+			}
+		})
 	}
 
 	return database

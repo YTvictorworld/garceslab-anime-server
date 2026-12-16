@@ -1,5 +1,5 @@
 # Go tests
-<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup and settings, the playlist / media player flake (#10), custom sources during an extension reload (#72) -->
+<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup and settings, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162) -->
 
 How the Go test suite runs, which tests are skipped, and how to keep new tests deterministic.
 Running the checks themselves is described in
@@ -252,6 +252,34 @@ source manager didn't find an extension that was installed.
   `TestBankNotifiesCustomSourceChangesAfterManyChanges` (extension) fail on the old code every
   time; `go test -race -count=500 -run TestWatchPartyCustomSourceTranslation ./internal/nakama/`
   and `go test -cpu=1,2,4 -count=300 ./internal/torrents/torrent/` pass.
+
+## SQLite "disk I/O error (5898)" under load (#162)
+
+Under heavy parallel test load, saves through `internal/database/db` took over a second and
+logged `disk I/O error (5898)` (`SQLITE_IOERR_DELETE_NOENT`); `internal/playlist` and
+`TestAppSettingsPatchSavesSecondaryRoots` / `TestAppSettingsSetPathSavesSecondaryRoot`
+(`internal/plugin`) then failed with "Condition never satisfied".
+
+- **Cause:** `seanime.db` was opened with mattn-style options (`_journal_mode=WAL`,
+  `_busy_timeout=30000`, `_synchronous=NORMAL`, …) that the glebarez/modernc driver ignores; it
+  only reads `_pragma=`. So the database ran in rollback-journal mode (DELETE) with
+  synchronous=FULL: every save created, fsynced and deleted a `-journal` file, which is slow on a
+  busy disk and longer than the tests' 1 s wait. The 5898 itself came after that: the test had
+  ended, `t.TempDir()` was removed under a save still running in the background (the playlist
+  saves from a goroutine), and SQLite found its `-journal` already gone when it went to delete it.
+- **Fix:** the options are passed as `_pragma=busy_timeout(30000)`, `_pragma=journal_mode(WAL)`,
+  `_pragma=synchronous(NORMAL)` (`dsnPragmas` in `db.go`, like `profiles.db`), and
+  `TestEnv.NewDatabase` closes the database in `t.Cleanup` before the temp dir is removed and
+  waits (up to 10 s) for a connection still in use to be given back: `sql.DB.Close` alone
+  doesn't wait for it. Tests: `TestNewDatabaseAppliesOpenOptions` checks the pragmas on every
+  pooled connection; `TestNewDatabaseCleanupWaitsForRunningSave` (`internal/testutil`) checks
+  that a save running when the test ends finishes before the folder is removed.
+- **Pattern:** with this driver, only `_pragma=name(value)` options work; check new ones with a
+  `PRAGMA name` query in a test.
+- **Numbers** (36 processes of `internal/playlist` and 36 of `internal/plugin` tests in parallel,
+  `-cpu` 1/2/4/8, four `dd … conv=fsync` writers on the same disk): before, 31 of 72 runs failed
+  and 162 `disk I/O error (5898)` lines were logged, in 11 min 49 s; after, 0 of 72 failed and
+  none were logged, in 1 min 2 s.
 
 ## Race detector in CI
 
