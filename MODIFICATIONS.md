@@ -91,6 +91,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Data races: plugin callbacks and hooks on the same runtime (#154)](modifications/concurrency/2026-12-plugin-runtime-owner-154.md)
 - [2026-12 · Data races: plugins (#62)](modifications/concurrency/2026-12-plugins-62.md)
 - [2026-12 · Data races when the settings are saved (#109)](modifications/concurrency/2026-12-saving-settings-races-109.md)
+- [2026-12 · seanime.db really uses WAL mode and the 30 s busy timeout (#162)](modifications/concurrency/2026-12-sqlite-open-options-applied-162.md)
 - [2026-12 · Data race: torrent search caches (#58)](modifications/concurrency/2026-12-torrent-search-caches-58.md)
 
 ### dependencies
