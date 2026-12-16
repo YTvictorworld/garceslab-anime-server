@@ -193,9 +193,7 @@ func TestCharPlatformHelperHooks(t *testing.T) {
 	})
 
 	t.Run("update progress", func(t *testing.T) {
-		// The status starts as CURRENT; the hooks' errors are ignored.
-		hm.OnPreUpdateEntryProgress().BindFunc(func(hook_resolver.Resolver) error { return errors.New("pre failed") })
-		hm.OnPostUpdateEntryProgress().BindFunc(func(hook_resolver.Resolver) error { return errors.New("post failed") })
+		// The status starts as CURRENT.
 		var status anilist.MediaListStatus
 		var total *int
 		err := h.TriggerUpdateEntryProgressHooks(ctx, 21, 4, new(12), func(ev *platform.PreUpdateEntryProgressEvent) error {
@@ -207,13 +205,25 @@ func TestCharPlatformHelperHooks(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, anilist.MediaListStatusCurrent, status)
 		assert.Equal(t, 12, *total)
+
+		// Regression test for #192: the hooks' errors are returned like the other list
+		// changes' (they were ignored). A pre hook error stops everything.
+		hm.OnPreUpdateEntryProgress().BindFunc(func(hook_resolver.Resolver) error { return errors.New("pre failed") })
+		ran := false
+		assert.EqualError(t, h.TriggerUpdateEntryProgressHooks(ctx, 21, 4, nil, func(*platform.PreUpdateEntryProgressEvent) error { ran = true; return nil }), "pre failed")
+		assert.False(t, ran)
 		hm.OnPreUpdateEntryProgress().UnbindAll()
+		// A post hook error is returned (after the update ran).
+		hm.OnPostUpdateEntryProgress().BindFunc(func(hook_resolver.Resolver) error { return errors.New("post failed") })
+		ran = false
+		assert.EqualError(t, h.TriggerUpdateEntryProgressHooks(ctx, 21, 4, nil, func(*platform.PreUpdateEntryProgressEvent) error { ran = true; return nil }), "post failed")
+		assert.True(t, ran)
 		hm.OnPostUpdateEntryProgress().UnbindAll()
 
 		assert.EqualError(t, h.TriggerUpdateEntryProgressHooks(ctx, 21, 4, nil, func(*platform.PreUpdateEntryProgressEvent) error { return errors.New("update failed") }), "update failed")
 
 		hm.OnPreUpdateEntryProgress().BindFunc(func(e hook_resolver.Resolver) error { e.PreventDefault(); return e.Next() })
-		ran := false
+		ran = false
 		require.NoError(t, h.TriggerUpdateEntryProgressHooks(ctx, 21, 4, nil, func(*platform.PreUpdateEntryProgressEvent) error { ran = true; return nil }))
 		assert.False(t, ran)
 		hm.OnPreUpdateEntryProgress().UnbindAll()

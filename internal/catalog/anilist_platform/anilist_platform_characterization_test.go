@@ -460,17 +460,22 @@ func TestCharUpdateEntryProgress(t *testing.T) {
 		assert.Equal(t, tt.want, p.client.progressCalls[len(p.client.progressCalls)-1], tt.name)
 	}
 
-	// Hooks: a pre hook can change the event; its error is ignored; prevented: nothing sent.
+	// Hooks: a pre hook can change the event; prevented: nothing sent.
 	p.hooks.OnPreUpdateEntryProgress().BindFunc(func(e hook_resolver.Resolver) error {
 		ev := e.(*platform.PreUpdateEntryProgressEvent)
 		*ev.Progress = 5
 		*ev.Status = anilist.MediaListStatusPaused
-		return errors.New("ignored")
+		return e.Next()
 	})
 	require.NoError(t, p.UpdateEntryProgress(ctx, 21, 3, nil))
-	// The hook's error stops the chain before Next, so the update itself still runs with
-	// the hook's changes.
 	assert.Equal(t, progressCall{21, 5, anilist.MediaListStatusPaused}, p.client.progressCalls[len(p.client.progressCalls)-1])
+	p.hooks.OnPreUpdateEntryProgress().UnbindAll()
+	// Regression test for #192: a pre hook's error stops the update and is returned (it was
+	// ignored and the progress was still sent).
+	p.hooks.OnPreUpdateEntryProgress().BindFunc(func(hook_resolver.Resolver) error { return errors.New("stopped by a plugin") })
+	before := len(p.client.progressCalls)
+	assert.EqualError(t, p.UpdateEntryProgress(ctx, 21, 3, nil), "stopped by a plugin")
+	assert.Len(t, p.client.progressCalls, before, "nothing sent")
 	p.hooks.OnPreUpdateEntryProgress().UnbindAll()
 	p.hooks.OnPreUpdateEntryProgress().BindFunc(func(e hook_resolver.Resolver) error { e.PreventDefault(); return e.Next() })
 	n := len(p.client.progressCalls)
