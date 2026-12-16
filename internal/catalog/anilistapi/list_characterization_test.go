@@ -6,6 +6,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/util"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -23,7 +24,8 @@ func useTestHookManager(t *testing.T) hook.Manager {
 }
 
 // TestCharListAnimeM locks the variables of the anime search page's query: only the
-// arguments that are set are sent.
+// arguments that are set are sent. The query is ListAnimeQuery: the generated ListAnime query
+// with the country filter added (#188).
 func TestCharListAnimeM(t *testing.T) {
 	client := &customQueryRecorder{answer: decodeAnswer(t, `{"Page":{"pageInfo":{"total":1},"media":[{"id":21}]}}`)}
 
@@ -31,7 +33,6 @@ func TestCharListAnimeM(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 21, res.Page.Media[0].ID)
 	query, vars := client.lastRequest(t)
-	assert.Equal(t, anilist.ListAnimeDocument, query)
 	assert.Empty(t, vars, "no argument: no variable")
 	assert.Equal(t, []string{"tok"}, client.tokens[0])
 
@@ -41,7 +42,7 @@ func TestCharListAnimeM(t *testing.T) {
 		[]*string{new("Action")}, []*string{new("Isekai")}, new(70), new(anilist.MediaSeasonSummer), new(2024),
 		new(anilist.MediaFormatTv), new(true), new("JP"), testLogger(), "")
 	require.NoError(t, err)
-	_, vars = client.lastRequest(t)
+	query, vars = client.lastRequest(t)
 	assert.Equal(t, map[string]interface{}{
 		"page":                 float64(2),
 		"search":               "fake",
@@ -55,10 +56,15 @@ func TestCharListAnimeM(t *testing.T) {
 		"seasonYear":           float64(2024),
 		"format":               "TV",
 		"isAdult":              true,
-		// Sent, but the ListAnime query doesn't declare $countryOfOrigin, so AniList never
-		// filters anime by country.
-		"countryOfOrigin": "JP",
+		"countryOfOrigin":      "JP",
 	}, vars)
+	// Regression test for #188: the query sent declares $countryOfOrigin and passes it to
+	// media(...); the generated ListAnime query didn't, so AniList ignored the country. Apart
+	// from that, it is the generated query (same fields, same answer type). The generated
+	// document itself is unchanged (the plugins' ListAnime has no country argument).
+	assert.Contains(t, query, "$isAdult: Boolean, $countryOfOrigin: CountryCode)")
+	assert.Contains(t, query, "isAdult: $isAdult, countryOfOrigin: $countryOfOrigin,")
+	assert.Equal(t, anilist.ListAnimeDocument, strings.NewReplacer(", $countryOfOrigin: CountryCode", "", " countryOfOrigin: $countryOfOrigin,", "").Replace(query))
 	assert.NotContains(t, anilist.ListAnimeDocument, "$countryOfOrigin")
 
 	client.err = errors.New("offline")

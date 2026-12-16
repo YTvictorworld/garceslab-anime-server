@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"strings"
 
 	"github.com/goccy/go-json"
 	"github.com/rs/zerolog"
@@ -133,6 +134,20 @@ func ListMissedSequels(
 	return event.List, nil
 }
 
+// ListAnimeQuery is the query of the anime search page (ListAnimeM): the generated ListAnime
+// query with the country filter. Garceslab Anime (#188): ListAnimeM sent a countryOfOrigin
+// variable, but the generated query neither declared nor used it, so AniList ignored it and the
+// country filter did nothing. The generated query (queries/anime.graphql, client_gen.go) is left
+// as it is: regenerating it with the new variable would also give the generated ListAnime method
+// (the plugins' "list anime") a country argument it would send as null when unset, and whether
+// AniList treats an explicit null like a missing filter can't be checked here (the generated
+// client already avoids sending isAdult as null, through ListAnimeAll). ListAnimeM sends only the
+// variables that are set, so an unset country is absent, as the other filters already are.
+var ListAnimeQuery = strings.NewReplacer(
+	"$isAdult: Boolean)", "$isAdult: Boolean, $countryOfOrigin: CountryCode)",
+	"isAdult: $isAdult,", "isAdult: $isAdult, countryOfOrigin: $countryOfOrigin,",
+).Replace(anilist.ListAnimeDocument)
+
 func ListAnimeM(
 	client anilist.AnilistClient,
 	Page *int,
@@ -193,7 +208,7 @@ func ListAnimeM(
 		variables["countryOfOrigin"] = *CountryOfOrigin
 	}
 	requestBody, err := json.Marshal(map[string]interface{}{
-		"query":     anilist.ListAnimeDocument,
+		"query":     ListAnimeQuery,
 		"variables": variables,
 	})
 	if err != nil {

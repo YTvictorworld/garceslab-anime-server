@@ -89,7 +89,7 @@ func (ac *FixtureAnilistClient) CustomQuery(body []byte, logger *zerolog.Logger,
 	}
 
 	switch strings.TrimSpace(req.Query) {
-	case strings.TrimSpace(anilist.ListAnimeDocument):
+	case strings.TrimSpace(anilist.ListAnimeDocument), strings.TrimSpace(anilistapi.ListAnimeQuery): // the fixtures ignore the country
 		var vars fixtureListAnimeVariables
 		if len(req.Variables) > 0 && string(req.Variables) != "null" {
 			if err := json.Unmarshal(req.Variables, &vars); err != nil {
