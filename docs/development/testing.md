@@ -175,6 +175,15 @@ novels): a data race on every list refresh. It now reads the ids before returnin
 code: a goroutine started by the cache layer never keeps a reference to a value it returns.
 Regression test: `TestCacheLayerCollectionTrackingIsDoneBeforeReturning`.
 
+## The AniList rate-limit warning (#195)
+
+Every AniList request that gets a "rate limited" answer calls `notifyAniListRateLimit`
+(`internal/api/anilist/client.go`). The time of the last warning toast was a plain package
+variable read and written by all of them: a data race when several requests were limited at once.
+It is now an atomic value claimed with compare-and-swap (`claimRateLimitWarning`). Regression test:
+`TestRateLimitWarningIsClaimedOncePer10Seconds`, which runs the notification from 16 goroutines
+under `-race`.
+
 ## Playlists without a desktop media player (#10)
 
 `TestPlaylistManagerPlayEpisodeNextWithoutCurrentEpisode` and `TestPlaylistManagerPlayEpisodePrevious`

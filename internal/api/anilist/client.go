@@ -458,7 +458,6 @@ func getRetryWindow(resp *http.Response, remaining string) (time.Time, time.Time
 }
 
 var (
-	sentRateLimitWarningTime                    = time.Now().Add(-10 * time.Second)
 	sharedAniListRateBlocker requestRateBlocker = newAniListRateBlocker()
 )
 
@@ -557,14 +556,28 @@ func notifyAniListRateLimit(logger *zerolog.Logger, waitSeconds int) {
 		events.GlobalWSEventManager.SendEvent(events.AnilistRateLimit, waitSeconds)
 	}
 
-	if time.Since(sentRateLimitWarningTime) <= 10*time.Second {
+	if !claimRateLimitWarning(time.Now()) {
 		return
 	}
 
 	if events.GlobalWSEventManager != nil {
 		events.GlobalWSEventManager.SendEvent(events.WarningToast, "anilist: Rate limited, retrying in "+strconv.Itoa(waitSeconds)+" seconds")
 	}
-	sentRateLimitWarningTime = time.Now()
+}
+
+// sentRateLimitWarningAt is when the last rate-limit toast was sent (Unix nanoseconds, 0 = never).
+// Garceslab Anime (#195): every rate-limited request goroutine reads and writes it; it was a plain
+// time.Time (a data race).
+var sentRateLimitWarningAt atomic.Int64
+
+// claimRateLimitWarning reports whether a toast may be sent now (none in the last 10 seconds) and,
+// if so, records now. Only one of several concurrent callers wins.
+func claimRateLimitWarning(now time.Time) bool {
+	last := sentRateLimitWarningAt.Load()
+	if last != 0 && now.Sub(time.Unix(0, last)) <= 10*time.Second {
+		return false
+	}
+	return sentRateLimitWarningAt.CompareAndSwap(last, now.UnixNano())
 }
 
 // customDoFunc is a custom request interceptor function that handles rate limiting and retries.
