@@ -207,7 +207,7 @@ func TestCharCacheLayerCollections(t *testing.T) {
 	assert.Equal(t, []string{"collection-nil"}, bucketKeys(t, c, MangaCollectionBucket))
 	assert.Equal(t, []string{"collection-tags-alice"}, bucketKeys(t, c, AnimeCollectionTagsBucket))
 
-	// The collection's media are tracked as "in the collection" (in the background).
+	// The collection's media are tracked as "in the collection".
 	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(21); return ok }, "21 tracked")
 	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(31); return ok }, "31 tracked")
 	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(40); return ok }, "40 tracked")
@@ -445,7 +445,7 @@ func TestCharCacheLayerListChangeForgetsTheCollection(t *testing.T) {
 
 	_, err := c.AnimeCollection(ctx, nil)
 	require.NoError(t, err)
-	// Storing the time is the last thing the (background) tracking does.
+	// Storing the time is the last thing the tracking does.
 	eventually(t, func() bool { return !c.lastCollectionUpdateTime().IsZero() }, "tracked")
 	_, tracked := c.collectionMediaIDs.Get(21)
 	require.True(t, tracked)

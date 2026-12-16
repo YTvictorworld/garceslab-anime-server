@@ -912,7 +912,10 @@ func (c *CacheLayer) AnimeCollection(ctx context.Context, userName *string, inte
 
 	// Update collection tracking with the fetched data
 	if err == nil && res != nil {
-		c.goBackground(func() { c.updateCollectionTrackingFromAnimeCollection(res) })
+		// Garceslab Anime (#181): read the media ids before returning. The caller owns res and
+		// changes it (the platform merges custom sources and removes custom lists); a background
+		// goroutine reading it was a data race.
+		c.updateCollectionTrackingFromAnimeCollection(res)
 	}
 
 	return res, err
@@ -933,7 +936,10 @@ func (c *CacheLayer) AnimeCollectionWithRelations(ctx context.Context, userName 
 
 	// Update collection tracking with the fetched data
 	if err == nil && res != nil {
-		c.goBackground(func() { c.updateCollectionTrackingFromAnimeCollectionWithRelations(res) })
+		// Garceslab Anime (#181): read the media ids before returning. The caller owns res and
+		// changes it (the platform merges custom sources and removes custom lists); a background
+		// goroutine reading it was a data race.
+		c.updateCollectionTrackingFromAnimeCollectionWithRelations(res)
 	}
 
 	return res, err
@@ -1153,7 +1159,10 @@ func (c *CacheLayer) MangaCollection(ctx context.Context, userName *string, inte
 
 	// Update collection tracking with the fetched data
 	if err == nil && res != nil {
-		c.goBackground(func() { c.updateCollectionTrackingFromMangaCollection(res) })
+		// Garceslab Anime (#181): read the media ids before returning. The caller owns res and
+		// changes it (the platform merges custom sources and removes custom lists); a background
+		// goroutine reading it was a data race.
+		c.updateCollectionTrackingFromMangaCollection(res)
 	}
 
 	return res, err

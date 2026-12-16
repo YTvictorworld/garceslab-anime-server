@@ -206,9 +206,17 @@ When a test locks something that looks wrong, a comment in the test says so. The
   search with a genre or a tag is never served from them.
 - The anime search sends the country filter, but its query doesn't use it.
 - `SetAnilistClient` doesn't close the cache layer it replaces (a #148 leftover).
-- **Data race #181:** the cache layer reads the collection it returns in a background
-  goroutine while the platform is still changing it. The platform tests read collections
-  without the cache layer until it is fixed.
+- **Data race #181 (fixed in #183):** the cache layer read the collection it returned in a
+  background goroutine while the platform was still changing it. The platform tests now read
+  collections through the cache layer, as the app does.
+## The AniList cache and the collection it returns (#181)
+
+The AniList cache layer (`internal/platforms/shared_platform/cachelayer.go`) used to walk a
+fetched collection in a background goroutine (to track which media are in it) while the AniList
+platform was already changing that collection (merging custom sources, removing custom lists and
+novels): a data race on every list refresh. It now reads the ids before returning. Rule for that
+code: a goroutine started by the cache layer never keeps a reference to a value it returns.
+Regression test: `TestCacheLayerCollectionTrackingIsDoneBeforeReturning`.
 
 ## Playlists without a desktop media player (#10)
 

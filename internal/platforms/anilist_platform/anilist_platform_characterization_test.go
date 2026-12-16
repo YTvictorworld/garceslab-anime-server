@@ -26,10 +26,7 @@ func TestCharPlatformConstruction(t *testing.T) {
 	assert.True(t, isCacheLayer)
 	assert.NotNil(t, p.GetCustomSourceManager())
 
-	// The collection reads below go to the fake directly: through the cache layer they race
-	// with its background collection tracking (#181).
-	shared_platform.CloseCacheLayer(p.anilistClient)
-	p.anilistClient = p.client
+	// The collection reads below go through the cache layer, as in the app (#181 is fixed).
 
 	// No user name yet: collections are not fetched (nil, no error, no request).
 	coll, err := p.GetAnimeCollection(context.Background(), false)
