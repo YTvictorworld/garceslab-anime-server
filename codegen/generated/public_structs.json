@@ -12556,7 +12556,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -12580,7 +12580,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -25443,7 +25443,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -25469,7 +25469,7 @@
       " AnimapMediaEvent is triggered after processing AnimapMedia."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -25839,7 +25839,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -25865,7 +25865,7 @@
       " AnizipMediaEvent is triggered after processing AnizipMedia."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -27201,7 +27201,7 @@
       " If the modified metadata is nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -27239,7 +27239,7 @@
       " If the modified metadata is nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -27295,7 +27295,7 @@
       " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -27351,7 +27351,7 @@
       " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30548,7 +30548,7 @@
       " If the modified entry is nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30575,7 +30575,7 @@
       " This event is triggered after [AnimeEntryRequestedEvent]."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30603,7 +30603,7 @@
       " Prevent default to skip the filler data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30648,7 +30648,7 @@
       " This is triggered before [AnimeEntryLibraryDataEvent]."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30675,7 +30675,7 @@
       " This is triggered after [AnimeEntryLibraryDataRequestedEvent]."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30720,7 +30720,7 @@
       " Prevent default to skip saving the local files."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30778,7 +30778,7 @@
       " Prevent default to skip the default process and return the modified missing episodes."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30804,7 +30804,7 @@
       " MissingEpisodesEvent is triggered when the missing episodes are being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30853,7 +30853,7 @@
       " Prevent default to skip the default process and return the modified upcoming episodes."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30879,7 +30879,7 @@
       " UpcomingEpisodesEvent is triggered when the upcoming episodes are being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30929,7 +30929,7 @@
       " If the modified library collection is nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30955,7 +30955,7 @@
       " AnimeLibraryCollectionEvent is triggered when the user requests the library collection."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -30993,7 +30993,7 @@
       " This is called when the user enables \"Include in library\" for either debrid/online/torrent streamings."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -31019,7 +31019,7 @@
       " AnimeLibraryStreamCollectionEvent is triggered when the library stream collection is being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -31099,7 +31099,7 @@
       " This is triggered before [AnimeEntryDownloadInfoEvent]."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -31125,7 +31125,7 @@
       " AnimeEntryDownloadInfoEvent is triggered when the download info is being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -31174,7 +31174,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -31200,7 +31200,7 @@
       " AnimeEpisodeCollectionEvent is triggered when the episode collection is being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -31237,7 +31237,7 @@
       " AnimeScheduleItemsEvent is triggered when the schedule items are being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -32240,7 +32240,7 @@
       " Prevent default to skip getting the watch history item from the file cache, in this case the event should have a valid WatchHistoryItem object or set it to nil to indicate that the watch history item was not found."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -32266,7 +32266,7 @@
       " WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -32310,7 +32310,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -32352,7 +32352,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -34434,7 +34434,7 @@
         "goType": "extension.BankSubscriber",
         "typescriptType": "Extension_BankSubscriber",
         "usedTypescriptType": "Extension_BankSubscriber",
-        "usedStructName": "extension.BankSubscriber",
+        "usedStructName": "modules/extensions/contracts.BankSubscriber",
         "required": false,
         "public": false,
         "comments": []
@@ -38053,7 +38053,7 @@
         "goType": "[]hibiketorrent.AnimeTorrent",
         "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -38065,7 +38065,7 @@
       " This event is triggered before the top 3 torrents are analyzed."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38110,7 +38110,7 @@
       " Prevent default to enable the stream check."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38173,7 +38173,7 @@
       " Prevent default to skip the playback."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38227,7 +38227,7 @@
       " Prevent default to bypass the native add call and provide TorrentItemID yourself."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38280,7 +38280,7 @@
       " DebridAddTorrentEvent is triggered after Seanime adds a torrent to the debrid provider and queues it locally."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38323,7 +38323,7 @@
       " Prevent default to skip the default download and override the download."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38374,7 +38374,7 @@
       " DebridLocalDownloadStartedEvent is triggered right after Seanime accepts a local debrid download."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38416,7 +38416,7 @@
       " DebridLocalDownloadCompletedEvent is triggered when Seanime finishes a local debrid download."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -38514,7 +38514,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -39123,7 +39123,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": [
@@ -39196,7 +39196,7 @@
         "goType": "hibiketorrent.BatchEpisodeFiles",
         "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
         "usedTypescriptType": "HibikeTorrent_BatchEpisodeFiles",
-        "usedStructName": "hibiketorrent.BatchEpisodeFiles",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
         "required": false,
         "public": true,
         "comments": []
@@ -39253,7 +39253,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -41033,7 +41033,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": false,
         "comments": []
@@ -41110,7 +41110,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": [
@@ -41734,7 +41734,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": false,
         "comments": []
@@ -42881,124 +42881,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/extension/bank.go",
-    "filename": "bank.go",
-    "name": "UnifiedBank",
-    "formattedName": "Extension_UnifiedBank",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "extensions",
-        "jsonName": "extensions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/bank.go",
-    "filename": "bank.go",
-    "name": "BankSubscriber",
-    "formattedName": "Extension_BankSubscriber",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "id",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionAddedCh",
-        "jsonName": "extensionAddedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionRemovedCh",
-        "jsonName": "extensionRemovedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "customSourcesChangedCh",
-        "jsonName": "customSourcesChangedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closed",
-        "jsonName": "closed",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/extension/custom_source.go",
     "filename": "custom_source.go",
     "name": "CustomSourceExtensionImpl",
@@ -43008,10 +42890,10 @@
       {
         "name": "ext",
         "jsonName": "ext",
-        "goType": "Extension",
+        "goType": "contracts.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -43034,569 +42916,6 @@
         "typescriptType": "number",
         "required": true,
         "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "Type",
-    "formattedName": "Extension_Type",
-    "package": "extension",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"anime-torrent-provider\"",
-        "\"manga-provider\"",
-        "\"onlinestream-provider\"",
-        "\"custom-source\"",
-        "\"plugin\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "Language",
-    "formattedName": "Extension_Language",
-    "package": "extension",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"javascript\"",
-        "\"typescript\"",
-        "\"go\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "PluginPermissionScope",
-    "formattedName": "Extension_PluginPermissionScope",
-    "package": "extension",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": []
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "Extension",
-    "formattedName": "Extension_Extension",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"extension-example\""
-        ]
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"Extension\""
-        ]
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"1.0.0\""
-        ]
-      },
-      {
-        "name": "SemverConstraint",
-        "jsonName": "semverConstraint",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ManifestURI",
-        "jsonName": "manifestURI",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"http://cdn.something.app/extensions/extension-example/manifest.json\""
-        ]
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "Language",
-        "typescriptType": "Extension_Language",
-        "usedTypescriptType": "Extension_Language",
-        "usedStructName": "extension.Language",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"go\""
-        ]
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "Type",
-        "typescriptType": "Extension_Type",
-        "usedTypescriptType": "Extension_Type",
-        "usedStructName": "extension.Type",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"anime-torrent-provider\""
-        ]
-      },
-      {
-        "name": "Description",
-        "jsonName": "description",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"This extension provides torrents\""
-        ]
-      },
-      {
-        "name": "Author",
-        "jsonName": "author",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"Seanime\""
-        ]
-      },
-      {
-        "name": "Icon",
-        "jsonName": "icon",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Website",
-        "jsonName": "website",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Readme",
-        "jsonName": "readme",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Notes",
-        "jsonName": "notes",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Lang",
-        "jsonName": "lang",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Permissions",
-        "jsonName": "permissions",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " NOT IMPLEMENTED"
-        ]
-      },
-      {
-        "name": "UserConfig",
-        "jsonName": "userConfig",
-        "goType": "UserConfig",
-        "typescriptType": "Extension_UserConfig",
-        "usedTypescriptType": "Extension_UserConfig",
-        "usedStructName": "extension.UserConfig",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PayloadURI",
-        "jsonName": "payloadURI",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Plugin",
-        "jsonName": "plugin",
-        "goType": "PluginManifest",
-        "typescriptType": "Extension_PluginManifest",
-        "usedTypescriptType": "Extension_PluginManifest",
-        "usedStructName": "extension.PluginManifest",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsDevelopment",
-        "jsonName": "isDevelopment",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SavedUserConfig",
-        "jsonName": "",
-        "goType": "SavedUserConfig",
-        "typescriptType": "Extension_SavedUserConfig",
-        "usedTypescriptType": "Extension_SavedUserConfig",
-        "usedStructName": "extension.SavedUserConfig",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Contains the saved user config for the extension"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "InvalidExtensionErrorCode",
-    "formattedName": "Extension_InvalidExtensionErrorCode",
-    "package": "extension",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"invalid_manifest\"",
-        "\"invalid_payload\"",
-        "\"user_config_error\"",
-        "\"invalid_authorization\"",
-        "\"plugin_permissions_not_granted\"",
-        "\"invalid_semver_constraint\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "InvalidExtension",
-    "formattedName": "Extension_InvalidExtension",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Extension",
-        "jsonName": "extension",
-        "goType": "Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reason",
-        "jsonName": "reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Code",
-        "jsonName": "code",
-        "goType": "InvalidExtensionErrorCode",
-        "typescriptType": "Extension_InvalidExtensionErrorCode",
-        "usedTypescriptType": "Extension_InvalidExtensionErrorCode",
-        "usedStructName": "extension.InvalidExtensionErrorCode",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PluginPermissionDescription",
-        "jsonName": "pluginPermissionDescription",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "UserConfig",
-    "formattedName": "Extension_UserConfig",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RequiresConfig",
-        "jsonName": "requiresConfig",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Fields",
-        "jsonName": "fields",
-        "goType": "[]ConfigField",
-        "typescriptType": "Array\u003cExtension_ConfigField\u003e",
-        "usedTypescriptType": "Extension_ConfigField",
-        "usedStructName": "extension.ConfigField",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "Preferences",
-    "formattedName": "Extension_Preferences",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Fields",
-        "jsonName": "fields",
-        "goType": "[]ConfigField",
-        "typescriptType": "Array\u003cExtension_ConfigField\u003e",
-        "usedTypescriptType": "Extension_ConfigField",
-        "usedStructName": "extension.ConfigField",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "SavedUserConfig",
-    "formattedName": "Extension_SavedUserConfig",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Values",
-        "jsonName": "values",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "ConfigField",
-    "formattedName": "Extension_ConfigField",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "ConfigFieldType",
-        "typescriptType": "Extension_ConfigFieldType",
-        "usedTypescriptType": "Extension_ConfigFieldType",
-        "usedStructName": "extension.ConfigFieldType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Options",
-        "jsonName": "options",
-        "goType": "[]ConfigFieldSelectOption",
-        "typescriptType": "Array\u003cExtension_ConfigFieldSelectOption\u003e",
-        "usedTypescriptType": "Extension_ConfigFieldSelectOption",
-        "usedStructName": "extension.ConfigFieldSelectOption",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Default",
-        "jsonName": "default",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "ConfigFieldType",
-    "formattedName": "Extension_ConfigFieldType",
-    "package": "extension",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"text\"",
-        "\"switch\"",
-        "\"select\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/extension.go",
-    "filename": "extension.go",
-    "name": "ConfigFieldSelectOption",
-    "formattedName": "Extension_ConfigFieldSelectOption",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
         "comments": []
       }
     ],
@@ -43720,1457 +43039,6 @@
         "goType": "int",
         "typescriptType": "number",
         "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/manga/types.go",
-    "filename": "types.go",
-    "name": "Settings",
-    "formattedName": "HibikeManga_Settings",
-    "package": "hibikemanga",
-    "fields": [
-      {
-        "name": "SupportsMultiScanlator",
-        "jsonName": "supportsMultiScanlator",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SupportsMultiLanguage",
-        "jsonName": "supportsMultiLanguage",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/manga/types.go",
-    "filename": "types.go",
-    "name": "SearchOptions",
-    "formattedName": "HibikeManga_SearchOptions",
-    "package": "hibikemanga",
-    "fields": [
-      {
-        "name": "Query",
-        "jsonName": "query",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/manga/types.go",
-    "filename": "types.go",
-    "name": "SearchResult",
-    "formattedName": "HibikeManga_SearchResult",
-    "package": "hibikemanga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Synonyms",
-        "jsonName": "synonyms",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ImageHeaders",
-        "jsonName": "imageHeaders",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SearchRating",
-        "jsonName": "searchRating",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/manga/types.go",
-    "filename": "types.go",
-    "name": "ChapterDetails",
-    "formattedName": "HibikeManga_ChapterDetails",
-    "package": "hibikemanga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Chapter",
-        "jsonName": "chapter",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Scanlator",
-        "jsonName": "scanlator",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Rating",
-        "jsonName": "rating",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalIsPDF",
-        "jsonName": "localIsPDF",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/manga/types.go",
-    "filename": "types.go",
-    "name": "ChapterPage",
-    "formattedName": "HibikeManga_ChapterPage",
-    "package": "hibikemanga",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Headers",
-        "jsonName": "headers",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Buf",
-        "jsonName": "",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "SearchOptions",
-    "formattedName": "HibikeOnlinestream_SearchOptions",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "Media",
-        "typescriptType": "HibikeOnlinestream_Media",
-        "usedTypescriptType": "HibikeOnlinestream_Media",
-        "usedStructName": "hibikeonlinestream.Media",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Query",
-        "jsonName": "query",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Dub",
-        "jsonName": "dub",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "Media",
-    "formattedName": "HibikeOnlinestream_Media",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IDMal",
-        "jsonName": "idMal",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Format",
-        "jsonName": "format",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnglishTitle",
-        "jsonName": "englishTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RomajiTitle",
-        "jsonName": "romajiTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeCount",
-        "jsonName": "episodeCount",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Synonyms",
-        "jsonName": "synonyms",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsAdult",
-        "jsonName": "isAdult",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartDate",
-        "jsonName": "startDate",
-        "goType": "FuzzyDate",
-        "typescriptType": "HibikeOnlinestream_FuzzyDate",
-        "usedTypescriptType": "HibikeOnlinestream_FuzzyDate",
-        "usedStructName": "hibikeonlinestream.FuzzyDate",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "FuzzyDate",
-    "formattedName": "HibikeOnlinestream_FuzzyDate",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Month",
-        "jsonName": "month",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Day",
-        "jsonName": "day",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "Settings",
-    "formattedName": "HibikeOnlinestream_Settings",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "EpisodeServers",
-        "jsonName": "episodeServers",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SupportsDub",
-        "jsonName": "supportsDub",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "SearchResult",
-    "formattedName": "HibikeOnlinestream_SearchResult",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SubOrDub",
-        "jsonName": "subOrDub",
-        "goType": "SubOrDub",
-        "typescriptType": "HibikeOnlinestream_SubOrDub",
-        "usedTypescriptType": "HibikeOnlinestream_SubOrDub",
-        "usedStructName": "hibikeonlinestream.SubOrDub",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "EpisodeDetails",
-    "formattedName": "HibikeOnlinestream_EpisodeDetails",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Number",
-        "jsonName": "number",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "EpisodeServer",
-    "formattedName": "HibikeOnlinestream_EpisodeServer",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Server",
-        "jsonName": "server",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Headers",
-        "jsonName": "headers",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VideoSources",
-        "jsonName": "videoSources",
-        "goType": "[]VideoSource",
-        "typescriptType": "Array\u003cHibikeOnlinestream_VideoSource\u003e",
-        "usedTypescriptType": "HibikeOnlinestream_VideoSource",
-        "usedStructName": "hibikeonlinestream.VideoSource",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "SubOrDub",
-    "formattedName": "HibikeOnlinestream_SubOrDub",
-    "package": "hibikeonlinestream",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"sub\"",
-        "\"dub\"",
-        "\"both\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "VideoSourceType",
-    "formattedName": "HibikeOnlinestream_VideoSourceType",
-    "package": "hibikeonlinestream",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"mp4\"",
-        "\"m3u8\"",
-        "\"unknown\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "VideoSource",
-    "formattedName": "HibikeOnlinestream_VideoSource",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "VideoSourceType",
-        "typescriptType": "HibikeOnlinestream_VideoSourceType",
-        "usedTypescriptType": "HibikeOnlinestream_VideoSourceType",
-        "usedStructName": "hibikeonlinestream.VideoSourceType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Quality",
-        "jsonName": "quality",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Subtitles",
-        "jsonName": "subtitles",
-        "goType": "[]VideoSubtitle",
-        "typescriptType": "Array\u003cHibikeOnlinestream_VideoSubtitle\u003e",
-        "usedTypescriptType": "HibikeOnlinestream_VideoSubtitle",
-        "usedStructName": "hibikeonlinestream.VideoSubtitle",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/onlinestream/types.go",
-    "filename": "types.go",
-    "name": "VideoSubtitle",
-    "formattedName": "HibikeOnlinestream_VideoSubtitle",
-    "package": "hibikeonlinestream",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsDefault",
-        "jsonName": "isDefault",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeProviderType",
-    "formattedName": "HibikeTorrent_AnimeProviderType",
-    "package": "hibiketorrent",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"main\"",
-        "\"special\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeProviderSmartSearchFilter",
-    "formattedName": "HibikeTorrent_AnimeProviderSmartSearchFilter",
-    "package": "hibiketorrent",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"batch\"",
-        "\"episodeNumber\"",
-        "\"resolution\"",
-        "\"query\"",
-        "\"bestReleases\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeProviderSettings",
-    "formattedName": "HibikeTorrent_AnimeProviderSettings",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "CanSmartSearch",
-        "jsonName": "canSmartSearch",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SmartSearchFilters",
-        "jsonName": "smartSearchFilters",
-        "goType": "[]AnimeProviderSmartSearchFilter",
-        "typescriptType": "Array\u003cHibikeTorrent_AnimeProviderSmartSearchFilter\u003e",
-        "usedTypescriptType": "HibikeTorrent_AnimeProviderSmartSearchFilter",
-        "usedStructName": "hibiketorrent.AnimeProviderSmartSearchFilter",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SupportsAdult",
-        "jsonName": "supportsAdult",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "AnimeProviderType",
-        "typescriptType": "HibikeTorrent_AnimeProviderType",
-        "usedTypescriptType": "HibikeTorrent_AnimeProviderType",
-        "usedStructName": "hibiketorrent.AnimeProviderType",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "Media",
-    "formattedName": "HibikeTorrent_Media",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IDMal",
-        "jsonName": "idMal",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Format",
-        "jsonName": "format",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnglishTitle",
-        "jsonName": "englishTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RomajiTitle",
-        "jsonName": "romajiTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeCount",
-        "jsonName": "episodeCount",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AbsoluteSeasonOffset",
-        "jsonName": "absoluteSeasonOffset",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Synonyms",
-        "jsonName": "synonyms",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsAdult",
-        "jsonName": "isAdult",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartDate",
-        "jsonName": "startDate",
-        "goType": "FuzzyDate",
-        "typescriptType": "HibikeTorrent_FuzzyDate",
-        "usedTypescriptType": "HibikeTorrent_FuzzyDate",
-        "usedStructName": "hibiketorrent.FuzzyDate",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "FuzzyDate",
-    "formattedName": "HibikeTorrent_FuzzyDate",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Month",
-        "jsonName": "month",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Day",
-        "jsonName": "day",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeSearchOptions",
-    "formattedName": "HibikeTorrent_AnimeSearchOptions",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "Media",
-        "typescriptType": "HibikeTorrent_Media",
-        "usedTypescriptType": "HibikeTorrent_Media",
-        "usedStructName": "hibiketorrent.Media",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Query",
-        "jsonName": "query",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeSmartSearchOptions",
-    "formattedName": "HibikeTorrent_AnimeSmartSearchOptions",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "Media",
-        "typescriptType": "HibikeTorrent_Media",
-        "usedTypescriptType": "HibikeTorrent_Media",
-        "usedStructName": "hibiketorrent.Media",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Query",
-        "jsonName": "query",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Batch",
-        "jsonName": "batch",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Resolution",
-        "jsonName": "resolution",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnidbAID",
-        "jsonName": "anidbAID",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnidbEID",
-        "jsonName": "anidbEID",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BestReleases",
-        "jsonName": "bestReleases",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeTorrent",
-    "formattedName": "HibikeTorrent_AnimeTorrent",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Date",
-        "jsonName": "date",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FormattedSize",
-        "jsonName": "formattedSize",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Seeders",
-        "jsonName": "seeders",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Leechers",
-        "jsonName": "leechers",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadCount",
-        "jsonName": "downloadCount",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Link",
-        "jsonName": "link",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadUrl",
-        "jsonName": "downloadUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MagnetLink",
-        "jsonName": "magnetLink",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InfoHash",
-        "jsonName": "infoHash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Resolution",
-        "jsonName": "resolution",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsBatch",
-        "jsonName": "isBatch",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReleaseGroup",
-        "jsonName": "releaseGroup",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsBestRelease",
-        "jsonName": "isBestRelease",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Confirmed",
-        "jsonName": "confirmed",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Indexer",
-        "jsonName": "indexer",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Network",
-        "jsonName": "network",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DurationMs",
-        "jsonName": "durationMs",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "AnimeTorrentFile",
-    "formattedName": "HibikeTorrent_AnimeTorrentFile",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/hibike/torrent/types.go",
-    "filename": "types.go",
-    "name": "BatchEpisodeFiles",
-    "formattedName": "HibikeTorrent_BatchEpisodeFiles",
-    "package": "hibiketorrent",
-    "fields": [
-      {
-        "name": "Current",
-        "jsonName": "current",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentEpisodeNumber",
-        "jsonName": "currentEpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentAniDBEpisode",
-        "jsonName": "currentAniDBEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]AnimeTorrentFile",
-        "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrentFile\u003e",
-        "usedTypescriptType": "HibikeTorrent_AnimeTorrentFile",
-        "usedStructName": "hibiketorrent.AnimeTorrentFile",
-        "required": false,
         "public": true,
         "comments": []
       }
@@ -45500,425 +43368,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/extension/hibike/vendor_extension.go",
-    "filename": "vendor_extension.go",
-    "name": "SelectOption",
-    "formattedName": "SelectOption",
-    "package": "hibikextension",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/manga_provider.go",
-    "filename": "manga_provider.go",
-    "name": "MangaProviderExtensionImpl",
-    "formattedName": "Extension_MangaProviderExtensionImpl",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "ext",
-        "jsonName": "ext",
-        "goType": "Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "provider",
-        "jsonName": "provider",
-        "goType": "hibikemanga.Provider",
-        "typescriptType": "HibikeManga_Provider",
-        "usedTypescriptType": "HibikeManga_Provider",
-        "usedStructName": "hibikemanga.Provider",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/onlinestream_provider.go",
-    "filename": "onlinestream_provider.go",
-    "name": "OnlinestreamProviderExtensionImpl",
-    "formattedName": "Extension_OnlinestreamProviderExtensionImpl",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "ext",
-        "jsonName": "ext",
-        "goType": "Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "provider",
-        "jsonName": "provider",
-        "goType": "hibikeonlinestream.Provider",
-        "typescriptType": "HibikeOnlinestream_Provider",
-        "usedTypescriptType": "HibikeOnlinestream_Provider",
-        "usedStructName": "hibikeonlinestream.Provider",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginManifest",
-    "formattedName": "Extension_PluginManifest",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Permissions",
-        "jsonName": "permissions",
-        "goType": "PluginPermissions",
-        "typescriptType": "Extension_PluginPermissions",
-        "usedTypescriptType": "Extension_PluginPermissions",
-        "usedStructName": "extension.PluginPermissions",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginPermissions",
-    "formattedName": "Extension_PluginPermissions",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Scopes",
-        "jsonName": "scopes",
-        "goType": "[]PluginPermissionScope",
-        "typescriptType": "Array\u003cExtension_PluginPermissionScope\u003e",
-        "usedTypescriptType": "Extension_PluginPermissionScope",
-        "usedStructName": "extension.PluginPermissionScope",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Allow",
-        "jsonName": "allow",
-        "goType": "PluginAllowlist",
-        "typescriptType": "Extension_PluginAllowlist",
-        "usedTypescriptType": "Extension_PluginAllowlist",
-        "usedStructName": "extension.PluginAllowlist",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginAllowlist",
-    "formattedName": "Extension_PluginAllowlist",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "NetworkAccess",
-        "jsonName": "networkAccess",
-        "goType": "PluginNetworkAcess",
-        "typescriptType": "Extension_PluginNetworkAcess",
-        "usedTypescriptType": "Extension_PluginNetworkAcess",
-        "usedStructName": "extension.PluginNetworkAcess",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UnsafeFlags",
-        "jsonName": "unsafeFlags",
-        "goType": "[]PluginUnsafe",
-        "typescriptType": "Array\u003cExtension_PluginUnsafe\u003e",
-        "usedTypescriptType": "Extension_PluginUnsafe",
-        "usedStructName": "extension.PluginUnsafe",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReadPaths",
-        "jsonName": "readPaths",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WritePaths",
-        "jsonName": "writePaths",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CommandScopes",
-        "jsonName": "commandScopes",
-        "goType": "[]CommandScope",
-        "typescriptType": "Array\u003cExtension_CommandScope\u003e",
-        "usedTypescriptType": "Extension_CommandScope",
-        "usedStructName": "extension.CommandScope",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PluginAllowlist is a list of system permissions that the plugin is asking for.",
-      "",
-      " The user must acknowledge these permissions before the plugin can be loaded."
-    ]
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginUnsafeFlag",
-    "formattedName": "Extension_PluginUnsafeFlag",
-    "package": "extension",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"dom-script-manipulation\"",
-        "\"dom-link-manipulation\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginUnsafe",
-    "formattedName": "Extension_PluginUnsafe",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Flag",
-        "jsonName": "flag",
-        "goType": "PluginUnsafeFlag",
-        "typescriptType": "Extension_PluginUnsafeFlag",
-        "usedTypescriptType": "Extension_PluginUnsafeFlag",
-        "usedStructName": "extension.PluginUnsafeFlag",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reason",
-        "jsonName": "reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginNetworkAcess",
-    "formattedName": "Extension_PluginNetworkAcess",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "AllowedDomains",
-        "jsonName": "allowedDomains",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reasoning",
-        "jsonName": "reasoning",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "CommandScope",
-    "formattedName": "Extension_CommandScope",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Description",
-        "jsonName": "description",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Command",
-        "jsonName": "command",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Args",
-        "jsonName": "args",
-        "goType": "[]CommandArg",
-        "typescriptType": "Array\u003cExtension_CommandArg\u003e",
-        "usedTypescriptType": "Extension_CommandArg",
-        "usedStructName": "extension.CommandArg",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " CommandScope defines a specific command or set of commands that can be executed",
-      " with specific arguments and validation rules."
-    ]
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "CommandArg",
-    "formattedName": "Extension_CommandArg",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Validator",
-        "jsonName": "validator",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " CommandArg represents an argument for a command"
-    ]
-  },
-  {
-    "filepath": "../internal/extension/plugin.go",
-    "filename": "plugin.go",
-    "name": "PluginExtensionImpl",
-    "formattedName": "Extension_PluginExtensionImpl",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "ext",
-        "jsonName": "ext",
-        "goType": "Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension/torrent_provider.go",
-    "filename": "torrent_provider.go",
-    "name": "AnimeTorrentProviderExtensionImpl",
-    "formattedName": "Extension_AnimeTorrentProviderExtensionImpl",
-    "package": "extension",
-    "fields": [
-      {
-        "name": "ext",
-        "jsonName": "ext",
-        "goType": "Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "provider",
-        "jsonName": "provider",
-        "goType": "hibiketorrent.AnimeProvider",
-        "typescriptType": "HibikeTorrent_AnimeProvider",
-        "usedTypescriptType": "HibikeTorrent_AnimeProvider",
-        "usedStructName": "hibiketorrent.AnimeProvider",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/extension_repo/external.go",
     "filename": "external.go",
     "name": "ExtensionInstallResponse",
@@ -45950,7 +43399,7 @@
         "goType": "[]extension.Extension",
         "typescriptType": "Array\u003cExtension_Extension\u003e",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": true,
         "comments": []
@@ -46162,7 +43611,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -46327,7 +43776,7 @@
         "goType": "extension.Language",
         "typescriptType": "Extension_Language",
         "usedTypescriptType": "Extension_Language",
-        "usedStructName": "extension.Language",
+        "usedStructName": "modules/extensions/contracts.Language",
         "required": false,
         "public": true,
         "comments": []
@@ -46338,7 +43787,7 @@
         "goType": "extension.PluginPermissions",
         "typescriptType": "Extension_PluginPermissions",
         "usedTypescriptType": "Extension_PluginPermissions",
-        "usedStructName": "extension.PluginPermissions",
+        "usedStructName": "modules/extensions/contracts.PluginPermissions",
         "required": false,
         "public": true,
         "comments": []
@@ -46984,7 +44433,7 @@
         "goType": "[]extension.Extension",
         "typescriptType": "Array\u003cExtension_Extension\u003e",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": true,
         "comments": []
@@ -46995,7 +44444,7 @@
         "goType": "[]extension.InvalidExtension",
         "typescriptType": "Array\u003cExtension_InvalidExtension\u003e",
         "usedTypescriptType": "Extension_InvalidExtension",
-        "usedStructName": "extension.InvalidExtension",
+        "usedStructName": "modules/extensions/contracts.InvalidExtension",
         "required": false,
         "public": true,
         "comments": []
@@ -47006,7 +44455,7 @@
         "goType": "[]extension.Extension",
         "typescriptType": "Array\u003cExtension_Extension\u003e",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": true,
         "comments": []
@@ -47017,7 +44466,7 @@
         "goType": "[]extension.InvalidExtension",
         "typescriptType": "Array\u003cExtension_InvalidExtension\u003e",
         "usedTypescriptType": "Extension_InvalidExtension",
-        "usedStructName": "extension.InvalidExtension",
+        "usedStructName": "modules/extensions/contracts.InvalidExtension",
         "required": false,
         "public": true,
         "comments": []
@@ -47133,7 +44582,7 @@
         "goType": "hibikemanga.Settings",
         "typescriptType": "HibikeManga_Settings",
         "usedTypescriptType": "HibikeManga_Settings",
-        "usedStructName": "hibikemanga.Settings",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.Settings",
         "required": false,
         "public": true,
         "comments": []
@@ -47240,7 +44689,7 @@
         "goType": "hibiketorrent.AnimeProviderSettings",
         "typescriptType": "HibikeTorrent_AnimeProviderSettings",
         "usedTypescriptType": "HibikeTorrent_AnimeProviderSettings",
-        "usedStructName": "hibiketorrent.AnimeProviderSettings",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeProviderSettings",
         "required": false,
         "public": true,
         "comments": []
@@ -47392,7 +44841,7 @@
         "goType": "extension.UserConfig",
         "typescriptType": "Extension_UserConfig",
         "usedTypescriptType": "Extension_UserConfig",
-        "usedStructName": "extension.UserConfig",
+        "usedStructName": "modules/extensions/contracts.UserConfig",
         "required": false,
         "public": true,
         "comments": []
@@ -47403,7 +44852,7 @@
         "goType": "extension.SavedUserConfig",
         "typescriptType": "Extension_SavedUserConfig",
         "usedTypescriptType": "Extension_SavedUserConfig",
-        "usedStructName": "extension.SavedUserConfig",
+        "usedStructName": "modules/extensions/contracts.SavedUserConfig",
         "required": false,
         "public": true,
         "comments": []
@@ -50441,54 +47890,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/hook_resolver/hook_resolver.go",
-    "filename": "hook_resolver.go",
-    "name": "Event",
-    "formattedName": "Event",
-    "package": "hook_resolver",
-    "fields": [
-      {
-        "name": "next",
-        "jsonName": "next",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "preventDefault",
-        "jsonName": "preventDefault",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "DefaultPrevented",
-        "jsonName": "defaultPrevented",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Event implements [Resolver] and it is intended to be used as a base",
-      " Hook event that you can embed in your custom typed event structs.",
-      "",
-      " Example:",
-      "",
-      "\ttype CustomEvent struct {",
-      "\t\thook.Event",
-      "",
-      "\t\tSomeField int",
-      "\t}"
-    ]
-  },
-  {
     "filepath": "../internal/host/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -50978,7 +48379,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -51006,7 +48407,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -51031,7 +48432,7 @@
       " Prevent default to skip the default playback and override the playback."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -51085,7 +48486,7 @@
       " Prevent default to skip the default playback and override the playback."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -51110,7 +48511,7 @@
       " Prevent default to skip playback tracking."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -51182,7 +48583,7 @@
       " Prevent default to skip the default fetching and override the details."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -51230,7 +48631,7 @@
       " In the current implementation, the details are fetched by selecting the anime from the anime collection. If nothing is found, the stream is still tracked."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -52882,7 +50283,7 @@
       " Prevent default to skip the rest of the scanning process and return the local files."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -52908,7 +50309,7 @@
       " The event includes file paths of local files that will be skipped."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -52935,7 +50336,7 @@
       " The event does not include local files that are skipped."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -52974,7 +50375,7 @@
       " Right after this event, the local files will be inserted as a new entry."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53016,7 +50417,7 @@
       " ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53053,7 +50454,7 @@
       " The event includes the media IDs that are not in the user's collection."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53109,7 +50510,7 @@
       " Prevent default to skip the default matching, in which case modified local files will be used."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53165,7 +50566,7 @@
       " Prevent default to skip the default analysis and override the match."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53191,7 +50592,7 @@
       " ScanMatchingCompletedEvent is triggered when the matching process completes."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53229,7 +50630,7 @@
       " Prevent default to skip the rest of the hydration process, in which case the event's local files will be used."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53267,7 +50668,7 @@
       " Prevent default to skip the default hydration and override the hydration."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -53311,7 +50712,7 @@
       " ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated"
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -55183,7 +52584,7 @@
       " If the modified entry is nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -55209,7 +52610,7 @@
       " MangaEntryEvent is triggered when the manga entry is being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -55235,7 +52636,7 @@
       " MangaLibraryCollectionRequestedEvent is triggered when the manga library collection is being requested."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -55261,7 +52662,7 @@
       " MangaLibraryCollectionEvent is triggered when the manga library collection is being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -58035,7 +55436,7 @@
       " Prevent default to stop tracking."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -58087,7 +55488,7 @@
       " Prevent default to stop tracking."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -65628,6 +63029,2605 @@
     ]
   },
   {
+    "filepath": "../internal/modules/extensions/contracts/bank.go",
+    "filename": "bank.go",
+    "name": "UnifiedBank",
+    "formattedName": "Extension_UnifiedBank",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "extensions",
+        "jsonName": "extensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "subscribers",
+        "jsonName": "subscribers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/bank.go",
+    "filename": "bank.go",
+    "name": "BankSubscriber",
+    "formattedName": "Extension_BankSubscriber",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "id",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionAddedCh",
+        "jsonName": "extensionAddedCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionRemovedCh",
+        "jsonName": "extensionRemovedCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "customSourcesChangedCh",
+        "jsonName": "customSourcesChangedCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closeOnce",
+        "jsonName": "closeOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "Type",
+    "formattedName": "Extension_Type",
+    "package": "modules/extensions/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"anime-torrent-provider\"",
+        "\"manga-provider\"",
+        "\"onlinestream-provider\"",
+        "\"custom-source\"",
+        "\"plugin\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "Language",
+    "formattedName": "Extension_Language",
+    "package": "modules/extensions/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"javascript\"",
+        "\"typescript\"",
+        "\"go\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "PluginPermissionScope",
+    "formattedName": "Extension_PluginPermissionScope",
+    "package": "modules/extensions/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": []
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "Extension",
+    "formattedName": "Extension_Extension",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"extension-example\""
+        ]
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"Extension\""
+        ]
+      },
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"1.0.0\""
+        ]
+      },
+      {
+        "name": "SemverConstraint",
+        "jsonName": "semverConstraint",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ManifestURI",
+        "jsonName": "manifestURI",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"http://cdn.something.app/extensions/extension-example/manifest.json\""
+        ]
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "Language",
+        "typescriptType": "Extension_Language",
+        "usedTypescriptType": "Extension_Language",
+        "usedStructName": "modules/extensions/contracts.Language",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"go\""
+        ]
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "Type",
+        "typescriptType": "Extension_Type",
+        "usedTypescriptType": "Extension_Type",
+        "usedStructName": "modules/extensions/contracts.Type",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"anime-torrent-provider\""
+        ]
+      },
+      {
+        "name": "Description",
+        "jsonName": "description",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"This extension provides torrents\""
+        ]
+      },
+      {
+        "name": "Author",
+        "jsonName": "author",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"Seanime\""
+        ]
+      },
+      {
+        "name": "Icon",
+        "jsonName": "icon",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Website",
+        "jsonName": "website",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Readme",
+        "jsonName": "readme",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notes",
+        "jsonName": "notes",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Permissions",
+        "jsonName": "permissions",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": [
+          " NOT IMPLEMENTED"
+        ]
+      },
+      {
+        "name": "UserConfig",
+        "jsonName": "userConfig",
+        "goType": "UserConfig",
+        "typescriptType": "Extension_UserConfig",
+        "usedTypescriptType": "Extension_UserConfig",
+        "usedStructName": "modules/extensions/contracts.UserConfig",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PayloadURI",
+        "jsonName": "payloadURI",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Plugin",
+        "jsonName": "plugin",
+        "goType": "PluginManifest",
+        "typescriptType": "Extension_PluginManifest",
+        "usedTypescriptType": "Extension_PluginManifest",
+        "usedStructName": "modules/extensions/contracts.PluginManifest",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsDevelopment",
+        "jsonName": "isDevelopment",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SavedUserConfig",
+        "jsonName": "",
+        "goType": "SavedUserConfig",
+        "typescriptType": "Extension_SavedUserConfig",
+        "usedTypescriptType": "Extension_SavedUserConfig",
+        "usedStructName": "modules/extensions/contracts.SavedUserConfig",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Contains the saved user config for the extension"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "InvalidExtensionErrorCode",
+    "formattedName": "Extension_InvalidExtensionErrorCode",
+    "package": "modules/extensions/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"invalid_manifest\"",
+        "\"invalid_payload\"",
+        "\"user_config_error\"",
+        "\"invalid_authorization\"",
+        "\"plugin_permissions_not_granted\"",
+        "\"invalid_semver_constraint\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "InvalidExtension",
+    "formattedName": "Extension_InvalidExtension",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extension",
+        "jsonName": "extension",
+        "goType": "Extension",
+        "typescriptType": "Extension_Extension",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "reason",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Code",
+        "jsonName": "code",
+        "goType": "InvalidExtensionErrorCode",
+        "typescriptType": "Extension_InvalidExtensionErrorCode",
+        "usedTypescriptType": "Extension_InvalidExtensionErrorCode",
+        "usedStructName": "modules/extensions/contracts.InvalidExtensionErrorCode",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PluginPermissionDescription",
+        "jsonName": "pluginPermissionDescription",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "UserConfig",
+    "formattedName": "Extension_UserConfig",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RequiresConfig",
+        "jsonName": "requiresConfig",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Fields",
+        "jsonName": "fields",
+        "goType": "[]ConfigField",
+        "typescriptType": "Array\u003cExtension_ConfigField\u003e",
+        "usedTypescriptType": "Extension_ConfigField",
+        "usedStructName": "modules/extensions/contracts.ConfigField",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "Preferences",
+    "formattedName": "Extension_Preferences",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Fields",
+        "jsonName": "fields",
+        "goType": "[]ConfigField",
+        "typescriptType": "Array\u003cExtension_ConfigField\u003e",
+        "usedTypescriptType": "Extension_ConfigField",
+        "usedStructName": "modules/extensions/contracts.ConfigField",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "SavedUserConfig",
+    "formattedName": "Extension_SavedUserConfig",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Values",
+        "jsonName": "values",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "ConfigField",
+    "formattedName": "Extension_ConfigField",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "ConfigFieldType",
+        "typescriptType": "Extension_ConfigFieldType",
+        "usedTypescriptType": "Extension_ConfigFieldType",
+        "usedStructName": "modules/extensions/contracts.ConfigFieldType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Options",
+        "jsonName": "options",
+        "goType": "[]ConfigFieldSelectOption",
+        "typescriptType": "Array\u003cExtension_ConfigFieldSelectOption\u003e",
+        "usedTypescriptType": "Extension_ConfigFieldSelectOption",
+        "usedStructName": "modules/extensions/contracts.ConfigFieldSelectOption",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "default",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "ConfigFieldType",
+    "formattedName": "Extension_ConfigFieldType",
+    "package": "modules/extensions/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"text\"",
+        "\"switch\"",
+        "\"select\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/extension.go",
+    "filename": "extension.go",
+    "name": "ConfigFieldSelectOption",
+    "formattedName": "Extension_ConfigFieldSelectOption",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/manga/types.go",
+    "filename": "types.go",
+    "name": "Settings",
+    "formattedName": "HibikeManga_Settings",
+    "package": "modules/extensions/contracts/hibike/manga",
+    "fields": [
+      {
+        "name": "SupportsMultiScanlator",
+        "jsonName": "supportsMultiScanlator",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SupportsMultiLanguage",
+        "jsonName": "supportsMultiLanguage",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/manga/types.go",
+    "filename": "types.go",
+    "name": "SearchOptions",
+    "formattedName": "HibikeManga_SearchOptions",
+    "package": "modules/extensions/contracts/hibike/manga",
+    "fields": [
+      {
+        "name": "Query",
+        "jsonName": "query",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/manga/types.go",
+    "filename": "types.go",
+    "name": "SearchResult",
+    "formattedName": "HibikeManga_SearchResult",
+    "package": "modules/extensions/contracts/hibike/manga",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Synonyms",
+        "jsonName": "synonyms",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ImageHeaders",
+        "jsonName": "imageHeaders",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SearchRating",
+        "jsonName": "searchRating",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/manga/types.go",
+    "filename": "types.go",
+    "name": "ChapterDetails",
+    "formattedName": "HibikeManga_ChapterDetails",
+    "package": "modules/extensions/contracts/hibike/manga",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Chapter",
+        "jsonName": "chapter",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "uint",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Scanlator",
+        "jsonName": "scanlator",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Rating",
+        "jsonName": "rating",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalIsPDF",
+        "jsonName": "localIsPDF",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/manga/types.go",
+    "filename": "types.go",
+    "name": "ChapterPage",
+    "formattedName": "HibikeManga_ChapterPage",
+    "package": "modules/extensions/contracts/hibike/manga",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Headers",
+        "jsonName": "headers",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Buf",
+        "jsonName": "",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "SearchOptions",
+    "formattedName": "HibikeOnlinestream_SearchOptions",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "Media",
+        "typescriptType": "HibikeOnlinestream_Media",
+        "usedTypescriptType": "HibikeOnlinestream_Media",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.Media",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Query",
+        "jsonName": "query",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Dub",
+        "jsonName": "dub",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "Media",
+    "formattedName": "HibikeOnlinestream_Media",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IDMal",
+        "jsonName": "idMal",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Format",
+        "jsonName": "format",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EnglishTitle",
+        "jsonName": "englishTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RomajiTitle",
+        "jsonName": "romajiTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeCount",
+        "jsonName": "episodeCount",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Synonyms",
+        "jsonName": "synonyms",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsAdult",
+        "jsonName": "isAdult",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartDate",
+        "jsonName": "startDate",
+        "goType": "FuzzyDate",
+        "typescriptType": "HibikeOnlinestream_FuzzyDate",
+        "usedTypescriptType": "HibikeOnlinestream_FuzzyDate",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.FuzzyDate",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "FuzzyDate",
+    "formattedName": "HibikeOnlinestream_FuzzyDate",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Month",
+        "jsonName": "month",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Day",
+        "jsonName": "day",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "Settings",
+    "formattedName": "HibikeOnlinestream_Settings",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "EpisodeServers",
+        "jsonName": "episodeServers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SupportsDub",
+        "jsonName": "supportsDub",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "SearchResult",
+    "formattedName": "HibikeOnlinestream_SearchResult",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubOrDub",
+        "jsonName": "subOrDub",
+        "goType": "SubOrDub",
+        "typescriptType": "HibikeOnlinestream_SubOrDub",
+        "usedTypescriptType": "HibikeOnlinestream_SubOrDub",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.SubOrDub",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "EpisodeDetails",
+    "formattedName": "HibikeOnlinestream_EpisodeDetails",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Number",
+        "jsonName": "number",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "EpisodeServer",
+    "formattedName": "HibikeOnlinestream_EpisodeServer",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Server",
+        "jsonName": "server",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Headers",
+        "jsonName": "headers",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoSources",
+        "jsonName": "videoSources",
+        "goType": "[]VideoSource",
+        "typescriptType": "Array\u003cHibikeOnlinestream_VideoSource\u003e",
+        "usedTypescriptType": "HibikeOnlinestream_VideoSource",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.VideoSource",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "SubOrDub",
+    "formattedName": "HibikeOnlinestream_SubOrDub",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"sub\"",
+        "\"dub\"",
+        "\"both\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "VideoSourceType",
+    "formattedName": "HibikeOnlinestream_VideoSourceType",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"mp4\"",
+        "\"m3u8\"",
+        "\"unknown\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "VideoSource",
+    "formattedName": "HibikeOnlinestream_VideoSource",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "VideoSourceType",
+        "typescriptType": "HibikeOnlinestream_VideoSourceType",
+        "usedTypescriptType": "HibikeOnlinestream_VideoSourceType",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.VideoSourceType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "subtitles",
+        "goType": "[]VideoSubtitle",
+        "typescriptType": "Array\u003cHibikeOnlinestream_VideoSubtitle\u003e",
+        "usedTypescriptType": "HibikeOnlinestream_VideoSubtitle",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.VideoSubtitle",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/onlinestream/types.go",
+    "filename": "types.go",
+    "name": "VideoSubtitle",
+    "formattedName": "HibikeOnlinestream_VideoSubtitle",
+    "package": "modules/extensions/contracts/hibike/onlinestream",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsDefault",
+        "jsonName": "isDefault",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeProviderType",
+    "formattedName": "HibikeTorrent_AnimeProviderType",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"main\"",
+        "\"special\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeProviderSmartSearchFilter",
+    "formattedName": "HibikeTorrent_AnimeProviderSmartSearchFilter",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"batch\"",
+        "\"episodeNumber\"",
+        "\"resolution\"",
+        "\"query\"",
+        "\"bestReleases\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeProviderSettings",
+    "formattedName": "HibikeTorrent_AnimeProviderSettings",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "CanSmartSearch",
+        "jsonName": "canSmartSearch",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SmartSearchFilters",
+        "jsonName": "smartSearchFilters",
+        "goType": "[]AnimeProviderSmartSearchFilter",
+        "typescriptType": "Array\u003cHibikeTorrent_AnimeProviderSmartSearchFilter\u003e",
+        "usedTypescriptType": "HibikeTorrent_AnimeProviderSmartSearchFilter",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeProviderSmartSearchFilter",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SupportsAdult",
+        "jsonName": "supportsAdult",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "AnimeProviderType",
+        "typescriptType": "HibikeTorrent_AnimeProviderType",
+        "usedTypescriptType": "HibikeTorrent_AnimeProviderType",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeProviderType",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "Media",
+    "formattedName": "HibikeTorrent_Media",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IDMal",
+        "jsonName": "idMal",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Format",
+        "jsonName": "format",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EnglishTitle",
+        "jsonName": "englishTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RomajiTitle",
+        "jsonName": "romajiTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeCount",
+        "jsonName": "episodeCount",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AbsoluteSeasonOffset",
+        "jsonName": "absoluteSeasonOffset",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Synonyms",
+        "jsonName": "synonyms",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsAdult",
+        "jsonName": "isAdult",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartDate",
+        "jsonName": "startDate",
+        "goType": "FuzzyDate",
+        "typescriptType": "HibikeTorrent_FuzzyDate",
+        "usedTypescriptType": "HibikeTorrent_FuzzyDate",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.FuzzyDate",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "FuzzyDate",
+    "formattedName": "HibikeTorrent_FuzzyDate",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Month",
+        "jsonName": "month",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Day",
+        "jsonName": "day",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeSearchOptions",
+    "formattedName": "HibikeTorrent_AnimeSearchOptions",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "Media",
+        "typescriptType": "HibikeTorrent_Media",
+        "usedTypescriptType": "HibikeTorrent_Media",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.Media",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Query",
+        "jsonName": "query",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeSmartSearchOptions",
+    "formattedName": "HibikeTorrent_AnimeSmartSearchOptions",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "Media",
+        "typescriptType": "HibikeTorrent_Media",
+        "usedTypescriptType": "HibikeTorrent_Media",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.Media",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Query",
+        "jsonName": "query",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Batch",
+        "jsonName": "batch",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Resolution",
+        "jsonName": "resolution",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnidbAID",
+        "jsonName": "anidbAID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnidbEID",
+        "jsonName": "anidbEID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BestReleases",
+        "jsonName": "bestReleases",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeTorrent",
+    "formattedName": "HibikeTorrent_AnimeTorrent",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Date",
+        "jsonName": "date",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FormattedSize",
+        "jsonName": "formattedSize",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Leechers",
+        "jsonName": "leechers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadCount",
+        "jsonName": "downloadCount",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Link",
+        "jsonName": "link",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadUrl",
+        "jsonName": "downloadUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MagnetLink",
+        "jsonName": "magnetLink",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "infoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Resolution",
+        "jsonName": "resolution",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsBatch",
+        "jsonName": "isBatch",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReleaseGroup",
+        "jsonName": "releaseGroup",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsBestRelease",
+        "jsonName": "isBestRelease",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Confirmed",
+        "jsonName": "confirmed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Indexer",
+        "jsonName": "indexer",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "network",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DurationMs",
+        "jsonName": "durationMs",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "AnimeTorrentFile",
+    "formattedName": "HibikeTorrent_AnimeTorrentFile",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/torrent/types.go",
+    "filename": "types.go",
+    "name": "BatchEpisodeFiles",
+    "formattedName": "HibikeTorrent_BatchEpisodeFiles",
+    "package": "modules/extensions/contracts/hibike/torrent",
+    "fields": [
+      {
+        "name": "Current",
+        "jsonName": "current",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentEpisodeNumber",
+        "jsonName": "currentEpisodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentAniDBEpisode",
+        "jsonName": "currentAniDBEpisode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]AnimeTorrentFile",
+        "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrentFile\u003e",
+        "usedTypescriptType": "HibikeTorrent_AnimeTorrentFile",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrentFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hibike/vendor_extension.go",
+    "filename": "vendor_extension.go",
+    "name": "SelectOption",
+    "formattedName": "SelectOption",
+    "package": "modules/extensions/contracts/hibike",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook_resolver/hook_resolver.go",
+    "filename": "hook_resolver.go",
+    "name": "Event",
+    "formattedName": "Event",
+    "package": "modules/extensions/contracts/hook_resolver",
+    "fields": [
+      {
+        "name": "next",
+        "jsonName": "next",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "preventDefault",
+        "jsonName": "preventDefault",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "DefaultPrevented",
+        "jsonName": "defaultPrevented",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Event implements [Resolver] and it is intended to be used as a base",
+      " Hook event that you can embed in your custom typed event structs.",
+      "",
+      " Example:",
+      "",
+      "\ttype CustomEvent struct {",
+      "\t\thook.Event",
+      "",
+      "\t\tSomeField int",
+      "\t}"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/manga_provider.go",
+    "filename": "manga_provider.go",
+    "name": "MangaProviderExtensionImpl",
+    "formattedName": "Extension_MangaProviderExtensionImpl",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ext",
+        "jsonName": "ext",
+        "goType": "Extension",
+        "typescriptType": "Extension_Extension",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "provider",
+        "jsonName": "provider",
+        "goType": "hibikemanga.Provider",
+        "typescriptType": "HibikeManga_Provider",
+        "usedTypescriptType": "HibikeManga_Provider",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.Provider",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/onlinestream_provider.go",
+    "filename": "onlinestream_provider.go",
+    "name": "OnlinestreamProviderExtensionImpl",
+    "formattedName": "Extension_OnlinestreamProviderExtensionImpl",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ext",
+        "jsonName": "ext",
+        "goType": "Extension",
+        "typescriptType": "Extension_Extension",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "provider",
+        "jsonName": "provider",
+        "goType": "hibikeonlinestream.Provider",
+        "typescriptType": "HibikeOnlinestream_Provider",
+        "usedTypescriptType": "HibikeOnlinestream_Provider",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.Provider",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginManifest",
+    "formattedName": "Extension_PluginManifest",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Permissions",
+        "jsonName": "permissions",
+        "goType": "PluginPermissions",
+        "typescriptType": "Extension_PluginPermissions",
+        "usedTypescriptType": "Extension_PluginPermissions",
+        "usedStructName": "modules/extensions/contracts.PluginPermissions",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginPermissions",
+    "formattedName": "Extension_PluginPermissions",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Scopes",
+        "jsonName": "scopes",
+        "goType": "[]PluginPermissionScope",
+        "typescriptType": "Array\u003cExtension_PluginPermissionScope\u003e",
+        "usedTypescriptType": "Extension_PluginPermissionScope",
+        "usedStructName": "modules/extensions/contracts.PluginPermissionScope",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Allow",
+        "jsonName": "allow",
+        "goType": "PluginAllowlist",
+        "typescriptType": "Extension_PluginAllowlist",
+        "usedTypescriptType": "Extension_PluginAllowlist",
+        "usedStructName": "modules/extensions/contracts.PluginAllowlist",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginAllowlist",
+    "formattedName": "Extension_PluginAllowlist",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "NetworkAccess",
+        "jsonName": "networkAccess",
+        "goType": "PluginNetworkAcess",
+        "typescriptType": "Extension_PluginNetworkAcess",
+        "usedTypescriptType": "Extension_PluginNetworkAcess",
+        "usedStructName": "modules/extensions/contracts.PluginNetworkAcess",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UnsafeFlags",
+        "jsonName": "unsafeFlags",
+        "goType": "[]PluginUnsafe",
+        "typescriptType": "Array\u003cExtension_PluginUnsafe\u003e",
+        "usedTypescriptType": "Extension_PluginUnsafe",
+        "usedStructName": "modules/extensions/contracts.PluginUnsafe",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReadPaths",
+        "jsonName": "readPaths",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WritePaths",
+        "jsonName": "writePaths",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CommandScopes",
+        "jsonName": "commandScopes",
+        "goType": "[]CommandScope",
+        "typescriptType": "Array\u003cExtension_CommandScope\u003e",
+        "usedTypescriptType": "Extension_CommandScope",
+        "usedStructName": "modules/extensions/contracts.CommandScope",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PluginAllowlist is a list of system permissions that the plugin is asking for.",
+      "",
+      " The user must acknowledge these permissions before the plugin can be loaded."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginUnsafeFlag",
+    "formattedName": "Extension_PluginUnsafeFlag",
+    "package": "modules/extensions/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"dom-script-manipulation\"",
+        "\"dom-link-manipulation\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginUnsafe",
+    "formattedName": "Extension_PluginUnsafe",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Flag",
+        "jsonName": "flag",
+        "goType": "PluginUnsafeFlag",
+        "typescriptType": "Extension_PluginUnsafeFlag",
+        "usedTypescriptType": "Extension_PluginUnsafeFlag",
+        "usedStructName": "modules/extensions/contracts.PluginUnsafeFlag",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "reason",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginNetworkAcess",
+    "formattedName": "Extension_PluginNetworkAcess",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "AllowedDomains",
+        "jsonName": "allowedDomains",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reasoning",
+        "jsonName": "reasoning",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "CommandScope",
+    "formattedName": "Extension_CommandScope",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Description",
+        "jsonName": "description",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Command",
+        "jsonName": "command",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Args",
+        "jsonName": "args",
+        "goType": "[]CommandArg",
+        "typescriptType": "Array\u003cExtension_CommandArg\u003e",
+        "usedTypescriptType": "Extension_CommandArg",
+        "usedStructName": "modules/extensions/contracts.CommandArg",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CommandScope defines a specific command or set of commands that can be executed",
+      " with specific arguments and validation rules."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "CommandArg",
+    "formattedName": "Extension_CommandArg",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Validator",
+        "jsonName": "validator",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CommandArg represents an argument for a command"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/plugin.go",
+    "filename": "plugin.go",
+    "name": "PluginExtensionImpl",
+    "formattedName": "Extension_PluginExtensionImpl",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ext",
+        "jsonName": "ext",
+        "goType": "Extension",
+        "typescriptType": "Extension_Extension",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/torrent_provider.go",
+    "filename": "torrent_provider.go",
+    "name": "AnimeTorrentProviderExtensionImpl",
+    "formattedName": "Extension_AnimeTorrentProviderExtensionImpl",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ext",
+        "jsonName": "ext",
+        "goType": "Extension",
+        "typescriptType": "Extension_Extension",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "provider",
+        "jsonName": "provider",
+        "goType": "hibiketorrent.AnimeProvider",
+        "typescriptType": "HibikeTorrent_AnimeProvider",
+        "usedTypescriptType": "HibikeTorrent_AnimeProvider",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeProvider",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
     "filepath": "../internal/mpvcore/adapter.go",
     "filename": "adapter.go",
     "name": "Adapter",
@@ -71029,7 +71029,7 @@
       " It is used to normalize the data from different providers so that it can be used by the AutoDownloader."
     ],
     "embeddedStructNames": [
-      "hibiketorrent.AnimeTorrent"
+      "modules/extensions/contracts/hibike/torrent.AnimeTorrent"
     ]
   },
   {
@@ -71076,7 +71076,7 @@
       " Prevent default to abort the run."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71149,7 +71149,7 @@
       " AutoDownloaderRunCompletedEvent is triggered when the autodownloader finishes a run."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71216,7 +71216,7 @@
       " Prevent default to skip native provider retrieval."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71242,7 +71242,7 @@
       " AutoDownloaderTorrentsFetchedEvent is triggered at the beginning of a run, when the autodownloader fetches torrents from the provider."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71321,7 +71321,7 @@
       " Prevent default to reject the match."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71399,7 +71399,7 @@
       " Prevent default to skip handling the episode."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71425,7 +71425,7 @@
       " AutoDownloaderSettingsUpdatedEvent is triggered when the autodownloader settings are updated"
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71490,7 +71490,7 @@
       " Prevent default to skip the delayed queue behavior."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71577,7 +71577,7 @@
       " Prevent default to abort the download."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -71661,7 +71661,7 @@
       " AutoDownloaderAfterDownloadTorrentEvent is triggered after the autodownloader queues or downloads a torrent."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -72382,7 +72382,7 @@
       " Prevent default to stop the activity from being sent to discord."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -72561,7 +72561,7 @@
       " Prevent default to stop the activity from being sent to discord."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -72575,7 +72575,7 @@
       " DiscordPresenceClientClosedEvent is triggered when the discord rpc client is closed."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -72653,7 +72653,7 @@
         "goType": "extension.Type",
         "typescriptType": "Extension_Type",
         "usedTypescriptType": "Extension_Type",
-        "usedStructName": "extension.Type",
+        "usedStructName": "modules/extensions/contracts.Type",
         "required": false,
         "public": true,
         "comments": []
@@ -72664,7 +72664,7 @@
         "goType": "extension.Language",
         "typescriptType": "Extension_Language",
         "usedTypescriptType": "Extension_Language",
-        "usedStructName": "extension.Language",
+        "usedStructName": "modules/extensions/contracts.Language",
         "required": false,
         "public": true,
         "comments": []
@@ -72992,7 +72992,7 @@
         "goType": "[]hibikemanga.ChapterDetails",
         "typescriptType": "Array\u003cHibikeManga_ChapterDetails\u003e",
         "usedTypescriptType": "HibikeManga_ChapterDetails",
-        "usedStructName": "hibikemanga.ChapterDetails",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.ChapterDetails",
         "required": false,
         "public": true,
         "comments": []
@@ -73154,7 +73154,7 @@
         "goType": "[]hibikemanga.ChapterPage",
         "typescriptType": "Array\u003cHibikeManga_ChapterPage\u003e",
         "usedTypescriptType": "HibikeManga_ChapterPage",
-        "usedStructName": "hibikemanga.ChapterPage",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.ChapterPage",
         "required": false,
         "public": true,
         "comments": []
@@ -73924,7 +73924,7 @@
       " If the modified chapter containers are nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -73950,7 +73950,7 @@
       " MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -73976,7 +73976,7 @@
       " MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -74003,7 +74003,7 @@
       " This map is used to tell the client which chapters have been downloaded."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -74068,7 +74068,7 @@
       " If the modified chapter container is nil, an error will be returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -74095,7 +74095,7 @@
       " This event happens after the chapter container is fetched from the cache or provider."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -74929,7 +74929,7 @@
         "goType": "hibikeonlinestream.VideoSourceType",
         "typescriptType": "HibikeOnlinestream_VideoSourceType",
         "usedTypescriptType": "HibikeOnlinestream_VideoSourceType",
-        "usedStructName": "hibikeonlinestream.VideoSourceType",
+        "usedStructName": "modules/extensions/contracts/hibike/onlinestream.VideoSourceType",
         "required": false,
         "public": true,
         "comments": []
@@ -75061,7 +75061,7 @@
       " Prevent default to skip the default behavior and return your own data."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77039,7 +77039,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77063,7 +77063,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77087,7 +77087,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77111,7 +77111,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77135,7 +77135,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77159,7 +77159,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77183,7 +77183,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77207,7 +77207,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77231,7 +77231,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77255,7 +77255,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77279,7 +77279,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77303,7 +77303,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77327,7 +77327,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77403,7 +77403,7 @@
       " Prevent default to skip the default update and override the update."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77425,7 +77425,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77479,7 +77479,7 @@
       " Prevent default to skip the default update and override the update."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77501,7 +77501,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77535,7 +77535,7 @@
       " Prevent default to skip the default update and override the update."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77557,7 +77557,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77591,7 +77591,7 @@
       " Prevent default to skip the default deletion and override the deletion."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -77622,7 +77622,7 @@
     ],
     "comments": [],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -79897,7 +79897,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -79973,7 +79973,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -81008,7 +81008,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -81212,7 +81212,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -81277,7 +81277,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -81505,7 +81505,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -82666,7 +82666,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -86660,7 +86660,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -86893,7 +86893,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": true,
         "comments": []
@@ -87401,7 +87401,7 @@
         "goType": "extension.Extension",
         "typescriptType": "Extension_Extension",
         "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "extension.Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
         "required": false,
         "public": false,
         "comments": []
@@ -92856,7 +92856,7 @@
         "goType": "[]hibikemanga.SearchResult",
         "typescriptType": "Array\u003cHibikeManga_SearchResult\u003e",
         "usedTypescriptType": "HibikeManga_SearchResult",
-        "usedStructName": "hibikemanga.SearchResult",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.SearchResult",
         "required": false,
         "public": false,
         "comments": []
@@ -92867,7 +92867,7 @@
         "goType": "map[string][]hibikemanga.ChapterDetails",
         "typescriptType": "Record\u003cstring, Array\u003cHibikeManga_ChapterDetails\u003e\u003e",
         "usedTypescriptType": "HibikeManga_ChapterDetails",
-        "usedStructName": "hibikemanga.ChapterDetails",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.ChapterDetails",
         "required": false,
         "public": false,
         "comments": []
@@ -92918,7 +92918,7 @@
         "goType": "hibikemanga.Settings",
         "typescriptType": "HibikeManga_Settings",
         "usedTypescriptType": "HibikeManga_Settings",
-        "usedStructName": "hibikemanga.Settings",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.Settings",
         "required": false,
         "public": false,
         "comments": []
@@ -94764,7 +94764,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": [
@@ -94981,7 +94981,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -95011,7 +95011,7 @@
         "goType": "map[string][]hibiketorrent.AnimeTorrent",
         "typescriptType": "Record\u003cstring, Array\u003cHibikeTorrent_AnimeTorrent\u003e\u003e",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": [
@@ -95404,7 +95404,7 @@
       " Prevent default to skip the native search and return SearchData."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -95442,7 +95442,7 @@
       " Handlers can mutate SearchData before it is cached and returned."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -95731,7 +95731,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -95782,7 +95782,7 @@
         "goType": "[]hibiketorrent.AnimeTorrent",
         "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": [
@@ -96774,7 +96774,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -96796,7 +96796,7 @@
         "goType": "hibiketorrent.BatchEpisodeFiles",
         "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
         "usedTypescriptType": "HibikeTorrent_BatchEpisodeFiles",
-        "usedStructName": "hibiketorrent.BatchEpisodeFiles",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
         "required": false,
         "public": true,
         "comments": []
@@ -96817,7 +96817,7 @@
         "goType": "[]hibiketorrent.AnimeTorrent",
         "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -96829,7 +96829,7 @@
       " This event is triggered before the top 3 torrents are analyzed."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -96892,7 +96892,7 @@
       " Prevent default to skip the default playback and override the playback."
     ],
     "embeddedStructNames": [
-      "hook_resolver.Event"
+      "modules/extensions/contracts/hook_resolver.Event"
     ]
   },
   {
@@ -96981,7 +96981,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": []
@@ -97577,7 +97577,7 @@
         "goType": "hibiketorrent.AnimeTorrent",
         "typescriptType": "HibikeTorrent_AnimeTorrent",
         "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "hibiketorrent.AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
         "required": false,
         "public": true,
         "comments": [
@@ -97630,7 +97630,7 @@
         "goType": "hibiketorrent.BatchEpisodeFiles",
         "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
         "usedTypescriptType": "HibikeTorrent_BatchEpisodeFiles",
-        "usedStructName": "hibiketorrent.BatchEpisodeFiles",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
         "required": false,
         "public": true,
         "comments": []

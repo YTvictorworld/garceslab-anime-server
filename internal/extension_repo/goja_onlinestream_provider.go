@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/events"
-	"seanime/internal/extension"
-	hibikeonlinestream "seanime/internal/extension/hibike/onlinestream"
 	"seanime/internal/goja/goja_runtime"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"

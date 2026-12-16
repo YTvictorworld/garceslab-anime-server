@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync"
 
-	hibikemanga "seanime/internal/extension/hibike/manga"
+	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 )
 
 type FakeMangaProvider struct {

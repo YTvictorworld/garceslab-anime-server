@@ -3,9 +3,9 @@ package extension_repo
 import (
 	"context"
 	"seanime/internal/events"
-	"seanime/internal/extension"
-	hibikemanga "seanime/internal/extension/hibike/manga"
 	"seanime/internal/goja/goja_runtime"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 

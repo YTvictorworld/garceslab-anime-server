@@ -1,8 +1,8 @@
 package core
 
 import (
-	"seanime/internal/extension"
 	"seanime/internal/extension_repo"
+	extension "seanime/internal/modules/extensions/contracts"
 
 	"github.com/rs/zerolog"
 )

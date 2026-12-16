@@ -2,7 +2,7 @@ package extension_repo
 
 import (
 	"fmt"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 )
 

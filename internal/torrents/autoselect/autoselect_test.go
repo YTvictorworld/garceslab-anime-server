@@ -3,7 +3,7 @@ package autoselect
 import (
 	"context"
 	"seanime/internal/catalog/anime"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"testing"
 
 	"github.com/rs/zerolog"

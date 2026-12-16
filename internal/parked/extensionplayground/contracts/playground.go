@@ -6,7 +6,7 @@ package contracts
 
 import (
 	"context"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 )
 
 // Playground runs the code of an extension being written (manga, online streaming or anime

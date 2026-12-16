@@ -3,7 +3,7 @@ package plugin
 import (
 	"os"
 	"path/filepath"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"testing"
 
 	"github.com/samber/mo"

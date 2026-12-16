@@ -4,8 +4,9 @@ import (
 	"context"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
-	"seanime/internal/extension"
+	customsourceext "seanime/internal/extension"
 	hibikecustomsource "seanime/internal/extension/hibike/customsource"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"testing"
@@ -149,7 +150,7 @@ func TestManagerProviderResolution(t *testing.T) {
 // party media ids were not translated, saved entries were skipped).
 func TestManagerLookupsDuringReloadNeverMiss(t *testing.T) {
 	provider := &fakeCustomSourceProvider{extensionIdentifier: 7}
-	ext := extension.NewCustomSourceExtension(&extension.Extension{
+	ext := customsourceext.NewCustomSourceExtension(&extension.Extension{
 		ID:          "demo-ext",
 		Name:        "demo-ext",
 		Version:     "1.0.0",
@@ -366,7 +367,7 @@ func newCustomSourceTestManager(t *testing.T, exts ...customSourceTestExtension)
 	bank := extension.NewUnifiedBank()
 	// The real manager listens to the unified extension bank, so the test wrapper builds the same wiring with a temp DB.
 	for _, spec := range exts {
-		ext := extension.NewCustomSourceExtension(&extension.Extension{
+		ext := customsourceext.NewCustomSourceExtension(&extension.Extension{
 			ID:          spec.id,
 			Name:        spec.id,
 			Version:     "1.0.0",

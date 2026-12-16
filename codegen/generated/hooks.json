@@ -81,7 +81,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -135,7 +135,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -210,7 +210,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -266,7 +266,7 @@
         " AnimapMediaEvent is triggered after processing AnimapMedia."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -341,7 +341,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -397,7 +397,7 @@
         " AnizipMediaEvent is triggered after processing AnizipMedia."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -465,7 +465,7 @@
         " If the modified metadata is nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -533,7 +533,7 @@
         " If the modified metadata is nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -619,7 +619,7 @@
         " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -705,7 +705,7 @@
         " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -795,7 +795,7 @@
         " If the modified entry is nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -852,7 +852,7 @@
         " This event is triggered after [AnimeEntryRequestedEvent]."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -910,7 +910,7 @@
         " Prevent default to skip the filler data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -985,7 +985,7 @@
         " This is triggered before [AnimeEntryLibraryDataEvent]."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1042,7 +1042,7 @@
         " This is triggered after [AnimeEntryLibraryDataRequestedEvent]."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1117,7 +1117,7 @@
         " Prevent default to skip saving the local files."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1205,7 +1205,7 @@
         " Prevent default to skip the default process and return the modified missing episodes."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1261,7 +1261,7 @@
         " MissingEpisodesEvent is triggered when the missing episodes are being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1340,7 +1340,7 @@
         " Prevent default to skip the default process and return the modified upcoming episodes."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1396,7 +1396,7 @@
         " UpcomingEpisodesEvent is triggered when the upcoming episodes are being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1476,7 +1476,7 @@
         " If the modified library collection is nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1532,7 +1532,7 @@
         " AnimeLibraryCollectionEvent is triggered when the user requests the library collection."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1600,7 +1600,7 @@
         " This is called when the user enables \"Include in library\" for either debrid/online/torrent streamings."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1656,7 +1656,7 @@
         " AnimeLibraryStreamCollectionEvent is triggered when the library stream collection is being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1766,7 +1766,7 @@
         " This is triggered before [AnimeEntryDownloadInfoEvent]."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1822,7 +1822,7 @@
         " AnimeEntryDownloadInfoEvent is triggered when the download info is being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1901,7 +1901,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -1957,7 +1957,7 @@
         " AnimeEpisodeCollectionEvent is triggered when the episode collection is being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2024,7 +2024,7 @@
         " AnimeScheduleItemsEvent is triggered when the schedule items are being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2090,7 +2090,7 @@
         " Prevent default to skip getting the watch history item from the file cache, in this case the event should have a valid WatchHistoryItem object or set it to nil to indicate that the watch history item was not found."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2146,7 +2146,7 @@
         " WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2220,7 +2220,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2292,7 +2292,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2311,7 +2311,7 @@
           "goType": "[]hibiketorrent.AnimeTorrent",
           "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
           "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-          "usedStructName": "hibiketorrent.AnimeTorrent",
+          "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "required": false,
           "public": true,
           "comments": []
@@ -2350,7 +2350,7 @@
         " This event is triggered before the top 3 torrents are analyzed."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2425,7 +2425,7 @@
         " Prevent default to enable the stream check."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2518,7 +2518,7 @@
         " Prevent default to skip the playback."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2602,7 +2602,7 @@
         " Prevent default to bypass the native add call and provide TorrentItemID yourself."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2685,7 +2685,7 @@
         " DebridAddTorrentEvent is triggered after Seanime adds a torrent to the debrid provider and queues it locally."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2758,7 +2758,7 @@
         " Prevent default to skip the default download and override the download."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2839,7 +2839,7 @@
         " DebridLocalDownloadStartedEvent is triggered right after Seanime accepts a local debrid download."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2911,7 +2911,7 @@
         " DebridLocalDownloadCompletedEvent is triggered when Seanime finishes a local debrid download."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -2969,7 +2969,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3027,7 +3027,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3082,7 +3082,7 @@
         " Prevent default to skip the default playback and override the playback."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3166,7 +3166,7 @@
         " Prevent default to skip the default playback and override the playback."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3221,7 +3221,7 @@
         " Prevent default to skip playback tracking."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3323,7 +3323,7 @@
         " Prevent default to skip the default fetching and override the details."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3401,7 +3401,7 @@
         " In the current implementation, the details are fetched by selecting the anime from the anime collection. If nothing is found, the stream is still tracked."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3503,7 +3503,7 @@
         " Prevent default to skip the rest of the scanning process and return the local files."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3559,7 +3559,7 @@
         " The event includes file paths of local files that will be skipped."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3616,7 +3616,7 @@
         " The event does not include local files that are skipped."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3685,7 +3685,7 @@
         " Right after this event, the local files will be inserted as a new entry."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3757,7 +3757,7 @@
         " ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3824,7 +3824,7 @@
         " The event includes the media IDs that are not in the user's collection."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3910,7 +3910,7 @@
         " Prevent default to skip the default matching, in which case modified local files will be used."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -3996,7 +3996,7 @@
         " Prevent default to skip the default analysis and override the match."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4052,7 +4052,7 @@
         " ScanMatchingCompletedEvent is triggered when the matching process completes."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4120,7 +4120,7 @@
         " Prevent default to skip the rest of the hydration process, in which case the event's local files will be used."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4188,7 +4188,7 @@
         " Prevent default to skip the default hydration and override the hydration."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4262,7 +4262,7 @@
         " ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated"
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4340,7 +4340,7 @@
         " If the modified entry is nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4396,7 +4396,7 @@
         " MangaEntryEvent is triggered when the manga entry is being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4452,7 +4452,7 @@
         " MangaLibraryCollectionRequestedEvent is triggered when the manga library collection is being requested."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4508,7 +4508,7 @@
         " MangaLibraryCollectionEvent is triggered when the manga library collection is being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4581,7 +4581,7 @@
         " Prevent default to stop tracking."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4663,7 +4663,7 @@
         " Prevent default to stop tracking."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4740,7 +4740,7 @@
         " Prevent default to abort the run."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4843,7 +4843,7 @@
         " AutoDownloaderRunCompletedEvent is triggered when the autodownloader finishes a run."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4940,7 +4940,7 @@
         " Prevent default to skip native provider retrieval."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -4996,7 +4996,7 @@
         " AutoDownloaderTorrentsFetchedEvent is triggered at the beginning of a run, when the autodownloader fetches torrents from the provider."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5105,7 +5105,7 @@
         " Prevent default to reject the match."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5213,7 +5213,7 @@
         " Prevent default to skip handling the episode."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5269,7 +5269,7 @@
         " AutoDownloaderSettingsUpdatedEvent is triggered when the autodownloader settings are updated"
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5364,7 +5364,7 @@
         " Prevent default to skip the delayed queue behavior."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5481,7 +5481,7 @@
         " Prevent default to abort the download."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5595,7 +5595,7 @@
         " AutoDownloaderAfterDownloadTorrentEvent is triggered after the autodownloader queues or downloads a torrent."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -5804,7 +5804,7 @@
         " Prevent default to stop the activity from being sent to discord."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6013,7 +6013,7 @@
         " Prevent default to stop the activity from being sent to discord."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6058,7 +6058,7 @@
         " DiscordPresenceClientClosedEvent is triggered when the discord rpc client is closed."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6127,7 +6127,7 @@
         " If the modified chapter containers are nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6183,7 +6183,7 @@
         " MangaDownloadedChapterContainersEvent is triggered when the manga downloaded chapter containers are being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6239,7 +6239,7 @@
         " MangaLatestChapterNumbersMapEvent is triggered when the manga latest chapter numbers map is being returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6296,7 +6296,7 @@
         " This map is used to tell the client which chapters have been downloaded."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6391,7 +6391,7 @@
         " If the modified chapter container is nil, an error will be returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6448,7 +6448,7 @@
         " This event happens after the chapter container is fetched from the cache or provider."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6506,7 +6506,7 @@
         " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6560,7 +6560,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6614,7 +6614,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6668,7 +6668,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6722,7 +6722,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6776,7 +6776,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6830,7 +6830,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6884,7 +6884,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6938,7 +6938,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -6992,7 +6992,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7046,7 +7046,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7100,7 +7100,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7154,7 +7154,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7208,7 +7208,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7314,7 +7314,7 @@
         " Prevent default to skip the default update and override the update."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7366,7 +7366,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7450,7 +7450,7 @@
         " Prevent default to skip the default update and override the update."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7502,7 +7502,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7566,7 +7566,7 @@
         " Prevent default to skip the default update and override the update."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7618,7 +7618,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7682,7 +7682,7 @@
         " Prevent default to skip the default deletion and override the deletion."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7743,7 +7743,7 @@
       ],
       "comments": [],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7811,7 +7811,7 @@
         " Prevent default to skip the native search and return SearchData."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7879,7 +7879,7 @@
         " Handlers can mutate SearchData before it is cached and returned."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -7898,7 +7898,7 @@
           "goType": "[]hibiketorrent.AnimeTorrent",
           "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
           "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-          "usedStructName": "hibiketorrent.AnimeTorrent",
+          "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "required": false,
           "public": true,
           "comments": []
@@ -7937,7 +7937,7 @@
         " This event is triggered before the top 3 torrents are analyzed."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   },
@@ -8030,7 +8030,7 @@
         " Prevent default to skip the default playback and override the playback."
       ],
       "embeddedStructNames": [
-        "hook_resolver.Event"
+        "modules/extensions/contracts/hook_resolver.Event"
       ]
     }
   }

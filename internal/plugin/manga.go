@@ -3,9 +3,9 @@ package plugin
 import (
 	"context"
 	"errors"
-	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/manga"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/shared/parking"
 	gojautil "seanime/internal/util/goja"
 

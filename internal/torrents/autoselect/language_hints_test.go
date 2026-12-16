@@ -15,7 +15,7 @@ import (
 
 	"seanime/internal/catalog/anime"
 	"seanime/internal/debrid/debrid"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/trackprobe"
 
 	"github.com/stretchr/testify/assert"

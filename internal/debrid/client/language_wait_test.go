@@ -10,7 +10,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"strings"
 	"sync"
 	"testing"

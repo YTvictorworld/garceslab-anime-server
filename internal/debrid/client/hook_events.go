@@ -3,8 +3,8 @@ package debrid_client
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/debrid/debrid"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
-	"seanime/internal/hook_resolver"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // DebridAutoSelectTorrentsFetchedEvent is triggered when the torrents are fetched for auto select.

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/plugin"
 	"seanime/internal/security"
 	gojautil "seanime/internal/util/goja"

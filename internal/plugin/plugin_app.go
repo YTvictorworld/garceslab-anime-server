@@ -3,7 +3,7 @@ package plugin
 import (
 	"seanime/internal/constants"
 	"seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"

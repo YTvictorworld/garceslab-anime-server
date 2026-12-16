@@ -8,7 +8,7 @@ import (
 	"seanime/internal/catalog/anime"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"

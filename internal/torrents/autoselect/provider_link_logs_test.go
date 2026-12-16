@@ -7,8 +7,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"seanime/internal/extension"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"testing"
 
 	"github.com/anacrolix/torrent"

@@ -1,7 +1,7 @@
 package contracts
 
 import (
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // The filler manager fired this hook for online streaming episodes (internal/library/fillermanager

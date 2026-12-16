@@ -2,7 +2,7 @@ package contracts
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // The manga reader fired these hooks (internal/manga before it was parked). They still exist for

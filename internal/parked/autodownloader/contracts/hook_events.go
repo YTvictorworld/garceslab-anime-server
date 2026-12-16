@@ -4,7 +4,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/database/models"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	admodels "seanime/internal/parked/autodownloader/models"
 	"seanime/internal/releases/localfile"
 )

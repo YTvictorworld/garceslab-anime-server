@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
 	"seanime/internal/mkvparser"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/player"
 	"seanime/internal/util/result"
 )

@@ -8,7 +8,7 @@ package contracts
 
 import (
 	"context"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 
 	"github.com/5rahim/habari"
 )

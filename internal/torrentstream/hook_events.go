@@ -2,8 +2,8 @@ package torrentstream
 
 import (
 	"seanime/internal/api/anilist"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
-	"seanime/internal/hook_resolver"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
 // TorrentStreamAutoSelectTorrentsFetchedEvent is triggered when the torrents are fetched for auto select.

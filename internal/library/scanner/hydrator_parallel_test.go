@@ -8,7 +8,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/hook"
-	"seanime/internal/hook_resolver"
+	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
