@@ -131,9 +131,9 @@ func TestCharListRecentAiringAnimeM(t *testing.T) {
 }
 
 // TestCharListCacheKeys locks the in-memory cache keys of the anime and manga search pages.
-// Enum pointers print their value (they are Stringers), but genres and tags are []*string and
-// print as pointer addresses: two equal searches with a genre or tag get different keys, so
-// such a search is never served from that cache.
+// Enum pointers print their value (they are Stringers), and so do genres and tags. Regression
+// test for #187: genres and tags ([]*string) printed as pointer addresses, so two equal searches
+// with a genre or tag got different keys and were never served from that cache.
 func TestCharListCacheKeys(t *testing.T) {
 	assert.Equal(t, "ListAnime", ListAnimeCacheKey(nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil))
 
@@ -145,15 +145,20 @@ func TestCharListCacheKeys(t *testing.T) {
 	assert.Equal(t, key(nil, nil), key(nil, nil), "equal searches without genres or tags share a key")
 
 	withGenre := key([]*string{new("Action")}, []*string{new("Isekai")})
-	assert.Regexp(t, `^ListAnime_1_fake_20_\[TRENDING_DESC\]_\[RELEASING\]_\[0x[0-9a-f]+\]_\[0x[0-9a-f]+\]_70_WINTER_2024_TV_false_JP$`, withGenre)
-	assert.NotEqual(t, withGenre, key([]*string{new("Action")}, []*string{new("Isekai")}), "the same search, another key")
+	assert.Equal(t, "ListAnime_1_fake_20_[TRENDING_DESC]_[RELEASING]_[Action]_[Isekai]_70_WINTER_2024_TV_false_JP", withGenre)
+	assert.Equal(t, withGenre, key([]*string{new("Action")}, []*string{new("Isekai")}), "the same search, the same key")
+	assert.NotEqual(t, withGenre, key([]*string{new("Action")}, []*string{new("Romance")}), "other tags, another key")
+	assert.NotEqual(t, withGenre, key([]*string{new("Isekai")}, []*string{new("Action")}), "a genre is not a tag")
 
 	assert.Equal(t, "ListManga", ListMangaCacheKey(nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil))
 	assert.Equal(t, "ListManga_2_x_10_[SCORE_DESC]_[FINISHED]_7_SPRING_2020_MANGA_KR_true",
 		ListMangaCacheKey(new(2), new("x"), new(10), []*anilist.MediaSort{new(anilist.MediaSortScoreDesc)}, []*anilist.MediaStatus{new(anilist.MediaStatusFinished)},
 			nil, nil, new(7), new(anilist.MediaSeasonSpring), new(2020), new(anilist.MediaFormatManga), new("KR"), new(true)))
-	assert.Regexp(t, `^ListManga_\[0x[0-9a-f]+\]_\[0x[0-9a-f]+\]$`,
-		ListMangaCacheKey(nil, nil, nil, nil, nil, []*string{new("Drama")}, []*string{new("Tragedy")}, nil, nil, nil, nil, nil, nil))
+	mangaKey := func() string {
+		return ListMangaCacheKey(nil, nil, nil, nil, nil, []*string{new("Drama"), new("Comedy")}, []*string{new("Tragedy")}, nil, nil, nil, nil, nil, nil)
+	}
+	assert.Equal(t, "ListManga_[Drama Comedy]_[Tragedy]", mangaKey())
+	assert.Equal(t, mangaKey(), mangaKey(), "the same search, the same key")
 }
 
 func missedSequelsCollection(entries ...*anilist.AnimeCollectionWithRelations_MediaListCollection_Lists_Entries) *anilist.AnimeCollectionWithRelations {

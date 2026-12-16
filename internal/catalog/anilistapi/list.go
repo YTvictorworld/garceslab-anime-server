@@ -397,10 +397,10 @@ func ListAnimeCacheKey(
 		key += fmt.Sprintf("_%v", Status)
 	}
 	if Genres != nil {
-		key += fmt.Sprintf("_%v", Genres)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Genres))
 	}
 	if Tags != nil {
-		key += fmt.Sprintf("_%v", Tags)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Tags))
 	}
 	if AverageScoreGreater != nil {
 		key += fmt.Sprintf("_%d", *AverageScoreGreater)
@@ -456,10 +456,10 @@ func ListMangaCacheKey(
 		key += fmt.Sprintf("_%v", Status)
 	}
 	if Genres != nil {
-		key += fmt.Sprintf("_%v", Genres)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Genres))
 	}
 	if Tags != nil {
-		key += fmt.Sprintf("_%v", Tags)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Tags))
 	}
 	if AverageScoreGreater != nil {
 		key += fmt.Sprintf("_%d", *AverageScoreGreater)
@@ -482,6 +482,19 @@ func ListMangaCacheKey(
 
 	return key
 
+}
+
+// cacheKeyStrings returns the values of a []*string for a cache key (nil entries left out).
+// Garceslab Anime (#187): the keys printed the slice itself, i.e. pointer addresses, so a search
+// with a genre or a tag got a new key every time and was never answered from the cache.
+func cacheKeyStrings(values []*string) []string {
+	ret := make([]string, 0, len(values))
+	for _, v := range values {
+		if v != nil {
+			ret = append(ret, *v)
+		}
+	}
+	return ret
 }
 
 const ListRecentAiringAnimeQuery = `query ListRecentAnime ($page: Int, $perPage: Int, $airingAt_greater: Int, $airingAt_lesser: Int, $sort: [AiringSort], $notYetAired: Boolean = false) {
