@@ -1,7 +1,7 @@
 package extension
 
 import (
-	hibikemanga "seanime/internal/extension/hibike/manga"
+	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 )
 
 type MangaProviderExtension interface {

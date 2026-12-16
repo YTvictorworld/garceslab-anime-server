@@ -3883,7 +3883,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/extension/hibike/manga/types.go
+     * - Filepath: internal/modules/extensions/contracts/hibike/manga/types.go
      */
     interface HibikeManga_ChapterDetails {
         provider: string;
@@ -3900,7 +3900,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/extension/hibike/torrent/types.go
+     * - Filepath: internal/modules/extensions/contracts/hibike/torrent/types.go
      */
     interface HibikeTorrent_AnimeTorrent {
         provider?: string;

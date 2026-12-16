@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"seanime/internal/database/models"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 	"strings"

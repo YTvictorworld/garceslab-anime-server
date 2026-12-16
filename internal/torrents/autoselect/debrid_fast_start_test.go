@@ -15,8 +15,8 @@ import (
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/debrid/debrid"
-	"seanime/internal/extension"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 

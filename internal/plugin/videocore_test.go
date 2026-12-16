@@ -3,8 +3,8 @@ package plugin
 import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/extension"
 	"seanime/internal/mediacore"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/player"
 	gojautil "seanime/internal/util/goja"
 	"testing"

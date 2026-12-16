@@ -208,7 +208,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)) |
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | |
 | Parking | S-16 one pull request per parked feature (below) | |
-| The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18 `extensions` (plugins and hooks, last because of their races and their public contract) | S-17a is #172 ([transitional folders](#target-layout)) |
+| The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)) |
 | Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |
 
 The new subtitle translation features (S-11) come after the refactor, as the first new work in

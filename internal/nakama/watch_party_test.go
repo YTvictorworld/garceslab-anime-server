@@ -4,7 +4,8 @@ import (
 	"context"
 	"seanime/internal/api/anilist"
 	"seanime/internal/customsource"
-	"seanime/internal/extension"
+	customsourceext "seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
@@ -51,7 +52,7 @@ func TestWatchPartyCustomSourceTranslation(t *testing.T) {
 		ID:   "demo-ext",
 		Type: extension.TypeCustomSource,
 	}
-	hostExt := extension.NewCustomSourceExtension(ext, nil)
+	hostExt := customsourceext.NewCustomSourceExtension(ext, nil)
 	hostExt.SetExtensionIdentifier(456)
 
 	hostBank := extension.NewUnifiedBank()

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/extension"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_bindings"
+	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

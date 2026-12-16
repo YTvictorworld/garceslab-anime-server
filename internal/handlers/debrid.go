@@ -10,7 +10,7 @@ import (
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/profiles/sessions"
 
 	"github.com/labstack/echo/v4"

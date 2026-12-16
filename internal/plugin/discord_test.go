@@ -1,7 +1,7 @@
 package plugin
 
 import (
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"testing"
 
 	"github.com/dop251/goja"

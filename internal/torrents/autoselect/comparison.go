@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"context"
 	"seanime/internal/catalog/anime"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
 	"slices"
 	"strings"

@@ -1843,7 +1843,7 @@
           "name": "Torrents",
           "jsonName": "torrents",
           "goType": "[]hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
           "required": true,
           "descriptions": []
@@ -2060,7 +2060,7 @@
           "name": "Torrent",
           "jsonName": "torrent",
           "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "HibikeTorrent_AnimeTorrent",
           "required": true,
           "descriptions": []
@@ -2097,7 +2097,7 @@
           "name": "Torrent",
           "jsonName": "torrent",
           "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "HibikeTorrent_AnimeTorrent",
           "required": false,
           "descriptions": []
@@ -2191,7 +2191,7 @@
           "name": "Torrent",
           "jsonName": "torrent",
           "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "HibikeTorrent_AnimeTorrent",
           "required": false,
           "descriptions": []
@@ -2236,7 +2236,7 @@
           "name": "BatchEpisodeFiles",
           "jsonName": "batchEpisodeFiles",
           "goType": "hibiketorrent.BatchEpisodeFiles",
-          "usedStructType": "hibiketorrent.BatchEpisodeFiles",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
           "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
           "required": false,
           "descriptions": []
@@ -2699,8 +2699,8 @@
           "descriptions": []
         }
       ],
-      "returns": "extension.Extension",
-      "returnGoType": "extension.Extension",
+      "returns": "modules/extensions/contracts.Extension",
+      "returnGoType": "modules/extensions/contracts.Extension",
       "returnTypescriptType": "Extension_Extension"
     }
   },
@@ -3002,8 +3002,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension.Extension",
-      "returnGoType": "extension.Extension",
+      "returns": "[]modules/extensions/contracts.Extension",
+      "returnGoType": "modules/extensions/contracts.Extension",
       "returnTypescriptType": "Array\u003cExtension_Extension\u003e"
     }
   },
@@ -3056,8 +3056,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension.Extension",
-      "returnGoType": "extension.Extension",
+      "returns": "[]modules/extensions/contracts.Extension",
+      "returnGoType": "modules/extensions/contracts.Extension",
       "returnTypescriptType": "Array\u003cExtension_Extension\u003e"
     }
   },
@@ -3474,8 +3474,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension.Extension",
-      "returnGoType": "extension.Extension",
+      "returns": "[]modules/extensions/contracts.Extension",
+      "returnGoType": "modules/extensions/contracts.Extension",
       "returnTypescriptType": "Array\u003cExtension_Extension\u003e"
     }
   },
@@ -9096,7 +9096,7 @@
           "name": "Torrent",
           "jsonName": "torrent",
           "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "HibikeTorrent_AnimeTorrent",
           "required": false,
           "descriptions": []
@@ -9190,7 +9190,7 @@
           "name": "Torrent",
           "jsonName": "torrent",
           "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "HibikeTorrent_AnimeTorrent",
           "required": false,
           "descriptions": []
@@ -9226,7 +9226,7 @@
           "name": "BatchEpisodeFiles",
           "jsonName": "batchEpisodeFiles",
           "goType": "hibiketorrent.BatchEpisodeFiles",
-          "usedStructType": "hibiketorrent.BatchEpisodeFiles",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
           "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
           "required": false,
           "descriptions": []
@@ -11264,8 +11264,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]hibikemanga.SearchResult",
-      "returnGoType": "hibikemanga.SearchResult",
+      "returns": "[]modules/extensions/contracts/hibike/manga.SearchResult",
+      "returnGoType": "modules/extensions/contracts/hibike/manga.SearchResult",
       "returnTypescriptType": "Array\u003cHibikeManga_SearchResult\u003e"
     }
   },
@@ -12489,8 +12489,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]hibikeonlinestream.SearchResult",
-      "returnGoType": "hibikeonlinestream.SearchResult",
+      "returns": "[]modules/extensions/contracts/hibike/onlinestream.SearchResult",
+      "returnGoType": "modules/extensions/contracts/hibike/onlinestream.SearchResult",
       "returnTypescriptType": "Array\u003cHibikeOnlinestream_SearchResult\u003e"
     }
   },
@@ -13072,7 +13072,7 @@
           "name": "Torrent",
           "jsonName": "torrent",
           "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "HibikeTorrent_AnimeTorrent",
           "required": false,
           "descriptions": []
@@ -13123,7 +13123,7 @@
           "name": "Torrents",
           "jsonName": "torrents",
           "goType": "[]hibiketorrent.AnimeTorrent",
-          "usedStructType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
           "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
           "required": true,
           "descriptions": []

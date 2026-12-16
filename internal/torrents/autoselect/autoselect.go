@@ -8,7 +8,7 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/debrid/debrid"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/platforms/platform"
 	torrent_analyzer "seanime/internal/torrents/analyzer"
 	itorrent "seanime/internal/torrents/torrent"

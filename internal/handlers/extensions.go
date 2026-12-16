@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"seanime/internal/constants"
 	"seanime/internal/core"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/security"
 	"seanime/internal/util"
 	"strings"

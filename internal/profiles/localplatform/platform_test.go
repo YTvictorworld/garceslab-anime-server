@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"seanime/internal/api/anilist"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"

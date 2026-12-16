@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/extension"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
 	gojautil "seanime/internal/util/goja"
 

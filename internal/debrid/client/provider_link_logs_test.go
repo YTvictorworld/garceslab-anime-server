@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"context"
 	"seanime/internal/debrid/debrid"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"sync"

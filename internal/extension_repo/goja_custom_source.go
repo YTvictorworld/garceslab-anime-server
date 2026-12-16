@@ -6,9 +6,9 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
 	"seanime/internal/events"
-	"seanime/internal/extension"
 	hibikecustomsource "seanime/internal/extension/hibike/customsource"
 	"seanime/internal/goja/goja_runtime"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"

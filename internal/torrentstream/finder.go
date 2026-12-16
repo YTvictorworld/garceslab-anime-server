@@ -6,7 +6,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	torrentanalyzer "seanime/internal/torrents/analyzer"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/util"

@@ -2,7 +2,7 @@ package codegen
 
 import (
 	"seanime/internal/api/anilist"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 )
 
 //type Struct1 struct {

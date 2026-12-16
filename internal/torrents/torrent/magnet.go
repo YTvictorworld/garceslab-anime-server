@@ -2,7 +2,7 @@ package torrent
 
 import (
 	"fmt"
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"strings"
 )
 

@@ -62,6 +62,14 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/episodetags", TSPrefix: "EpisodeTags_"},
 	{ImportPath: modulesImportPath + "/titleindex", TSPrefix: "TitleIndex_"},
 	{ImportPath: modulesImportPath + "/tvupdates", TSPrefix: "TVUpdates_"},
+	// The extension contracts (S-18a) keep the prefixes of internal/extension, its hibike
+	// packages and internal/hook_resolver.
+	{ImportPath: modulesImportPath + "/extensions", TSPrefix: "Extension_"},
+	{ImportPath: modulesImportPath + "/extensions/contracts/hibike", TSPrefix: ""}, // hibikextension had no prefix
+	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/manga", TSPrefix: "HibikeManga_"},
+	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/onlinestream", TSPrefix: "HibikeOnlinestream_"},
+	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/torrent", TSPrefix: "HibikeTorrent_"},
+	{ImportPath: modulesImportPath + "/extensions/contracts/hook_resolver", TSPrefix: ""}, // hook_resolver had no prefix
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

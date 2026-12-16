@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 	"seanime/internal/constants"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 
 	"github.com/goccy/go-json"

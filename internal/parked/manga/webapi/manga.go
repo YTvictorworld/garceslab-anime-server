@@ -7,7 +7,7 @@
 package webapi
 
 import (
-	hibikemanga "seanime/internal/extension/hibike/manga"
+	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 	"seanime/internal/parked/manga/contracts"
 	"seanime/internal/parked/manga/contracts/downloader"
 	"seanime/internal/parked/manga/models"

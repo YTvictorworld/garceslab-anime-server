@@ -5,7 +5,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
-	"seanime/internal/extension"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/user"
 	"seanime/internal/util"

@@ -18,7 +18,7 @@ func TestTSPrefixForPackage_TodayPathsKeepTheirPrefix(t *testing.T) {
 		{"seanime/internal/database/models", "models", "Models_"},
 		{"seanime/internal/debrid/client", "debrid_client", "DebridClient_"},
 		{"seanime/internal/debrid/debrid", "debrid", "Debrid_"},
-		{"seanime/internal/extension/hibike/torrent", "hibiketorrent", "HibikeTorrent_"},
+		{"seanime/internal/extension/hibike/customsource", "hibikecustomsource", "HibikeCustomSource_"},
 		{"seanime/internal/episodetags", "episodetags", "EpisodeTags_"},
 		{"seanime/internal/titleindex", "titleindex", "TitleIndex_"},
 		{"seanime/internal/tvupdates", "tvupdates", "TVUpdates_"},

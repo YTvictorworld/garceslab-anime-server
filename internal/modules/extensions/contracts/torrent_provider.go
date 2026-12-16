@@ -1,7 +1,7 @@
 package extension
 
 import (
-	hibiketorrent "seanime/internal/extension/hibike/torrent"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 )
 
 type AnimeTorrentProviderExtension interface {
