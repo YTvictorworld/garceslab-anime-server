@@ -173,8 +173,11 @@ files in `internal/api/anilist`, `internal/platforms/anilist_platform` and
 `internal/platforms/shared_platform` lock what it does, right or wrong. They move with the code:
 since S-17b phase 2, the ones of `internal/api/anilist` are in
 `internal/modules/catalog/contracts/anilist` (generated types and helpers) and
-`internal/catalog/anilistapi` (the client). Nothing calls the real AniList API and no real token
-is used:
+`internal/catalog/anilistapi` (the client); since phase 3, the cache layer's are in
+`internal/catalog/anilistcache` and the platform's and its shared helpers' in
+`internal/catalog/anilist_platform` (the helpers' tests have their own copy of the in-memory
+client, `shared_characterization_fakes_test.go`). Nothing calls the real AniList API and no real
+token is used:
 
 - The AniList client (`internal/catalog/anilistapi`) talks to a local test server (`characterization_fakes_test.go`,
   `newFakeAniListServer`), selected as a custom AniList endpoint on the test's own
@@ -194,7 +197,7 @@ what list changes invalidate, `Close`). In CI the coverage went from 3.3 % to 66
 
 Two things to know when you add tests there:
 
-- Each cache layer of a test gets its own health state (`shared_platform.NewHealth()`, the
+- Each cache layer of a test gets its own health state (`anilistcache.NewHealth()`, the
   loops not started); the app has one, shared by all its cache layers and started in
   `core.NewApp`. The fakes given to `NewCacheLayer` are all wrapped in one type (`boxedClient`):
   the health state keeps the last client in an `atomic.Value`, which panics when a later client
@@ -217,7 +220,8 @@ When a test locks something that looks wrong, a comment in the test says so. The
   collections through the cache layer, as the app does.
 ## The AniList cache and the collection it returns (#181)
 
-The AniList cache layer (`internal/platforms/shared_platform/cachelayer.go`) used to walk a
+The AniList cache layer (`internal/catalog/anilistcache/cachelayer.go`, was
+`internal/platforms/shared_platform/cachelayer.go`) used to walk a
 fetched collection in a background goroutine (to track which media are in it) while the AniList
 platform was already changing that collection (merging custom sources, removing custom lists and
 novels): a data race on every list refresh. It now reads the ids before returning. Rule for that

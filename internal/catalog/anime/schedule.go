@@ -2,7 +2,7 @@ package anime
 
 import (
 	"fmt"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util/result"

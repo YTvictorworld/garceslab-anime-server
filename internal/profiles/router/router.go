@@ -9,7 +9,7 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/metadata"

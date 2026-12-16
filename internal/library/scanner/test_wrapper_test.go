@@ -2,13 +2,13 @@ package scanner
 
 import (
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/testutil/anilistfixture"
@@ -58,7 +58,7 @@ func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.Anili
 	database := env.MustNewDatabase(logger)
 	anilistClientRef := util.NewRef(client)
 	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
-	platform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	platform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	if username != "" {
 		platform.SetUsername(username)
 	}

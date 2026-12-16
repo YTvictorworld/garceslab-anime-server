@@ -18,7 +18,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/library/playbackmanager"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrents/trackprobe"

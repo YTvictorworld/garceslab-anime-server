@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util/limiter"

@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"errors"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 
 	"github.com/labstack/echo/v4"

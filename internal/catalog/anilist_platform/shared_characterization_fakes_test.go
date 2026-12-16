@@ -1,25 +1,22 @@
-package shared_platform
+package anilist_platform
 
 import (
 	"context"
 	"errors"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/util"
-	"seanime/internal/util/filecache"
 	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/gqlgo/gqlgenc/clientv2"
 	"github.com/rs/zerolog"
-	"github.com/stretchr/testify/require"
 )
 
-// Characterization tests (refactor step S-17b, which moves this package into the catalog
-// module): they lock what the cache layer and the shared platform helpers do today, right or
-// wrong. The AniList client is an in-memory fake; nothing talks to the network.
+// The in-memory AniList client of the shared platform helpers' characterization tests
+// (shared_characterization_test.go). It is a copy of the one in internal/catalog/anilistcache
+// (characterization_fakes_test.go), where these tests lived with the cache layer until S-17b
+// moved the helpers next to the AniList platform. Nothing talks to the network.
 
 var errFakeNetworkDown = errors.New("fake network down")
 
@@ -299,53 +296,4 @@ func derefIDs(ids []*int) []int {
 		ret = append(ret, *id)
 	}
 	return ret
-}
-
-// boxedClient wraps every fake client these tests give to NewCacheLayer. NewCacheLayer stores
-// the client in the health state's last client (an atomic.Value, read by the health check),
-// and an atomic.Value panics when a later Store has another concrete type: with two fake
-// types given to one health state, the second NewCacheLayer would panic. One wrapper type for
-// all of them avoids that (see TestCharNewCacheLayerPanicsOnAnotherClientType).
-type boxedClient struct{ anilist.AnilistClient }
-
-// newCharCacheLayer builds a cache layer over the fake, online and with caching on (its own
-// health state, loops not started), and closes it (stopping its background work) when the
-// test ends.
-func newCharCacheLayer(t *testing.T, client *charClient) *CacheLayer {
-	t.Helper()
-
-	cl, ok := NewCacheLayer(NewHealth(), util.NewRef[anilist.AnilistClient](&boxedClient{client})).(*CacheLayer)
-	require.True(t, ok)
-	t.Cleanup(cl.Close)
-	return cl
-}
-
-// cached reads one entry of a cache bucket.
-func cached[T any](t *testing.T, c *CacheLayer, bucket string, key string) (*T, bool) {
-	t.Helper()
-	var out T
-	found, err := c.fileCacher.GetPerm(c.buckets[bucket], key, &out)
-	require.NoError(t, err)
-	if !found {
-		return nil, false
-	}
-	return &out, true
-}
-
-// bucketKeys lists the keys of a cache bucket.
-func bucketKeys(t *testing.T, c *CacheLayer, bucket string) []string {
-	t.Helper()
-	all, err := filecache.GetAll[interface{}](c.fileCacher, filecache.NewBucket(bucket, 0))
-	require.NoError(t, err)
-	keys := make([]string, 0, len(all))
-	for k := range all {
-		keys = append(keys, k)
-	}
-	return keys
-}
-
-// eventually waits for cond (background work of the cache layer).
-func eventually(t *testing.T, cond func() bool, msg string) {
-	t.Helper()
-	require.Eventually(t, cond, 5*time.Second, 5*time.Millisecond, msg)
 }

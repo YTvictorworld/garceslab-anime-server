@@ -2,13 +2,13 @@ package anime_test
 
 import (
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/testutil/anilistfixture"
@@ -46,7 +46,7 @@ func newAnimeTestWrapper(t *testing.T) *animeTestWrapper {
 		errors:    make(map[int]error),
 	}
 	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	require.NoError(t, err)
 

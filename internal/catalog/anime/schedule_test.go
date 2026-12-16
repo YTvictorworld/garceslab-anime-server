@@ -2,7 +2,7 @@ package anime_test
 
 import (
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/testutil/anilistfixture"
 	"testing"

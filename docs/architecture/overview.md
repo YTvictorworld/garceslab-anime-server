@@ -48,11 +48,17 @@ turns `LocalFile` into a `releases` type.
 
 The AniList types already moved (S-17b, phase 2): the generated GraphQL types, the
 `AnilistClient` interface and their helpers are `internal/modules/catalog/contracts/anilist`, and
-the metadata types `internal/modules/catalog/contracts/metadata`. The AniList client itself
-(requests, rate limiting, request providers, list and relation-tree helpers) is
-`internal/catalog/anilistapi`, outside the module for now: nine legacy packages (`core`,
-`handlers`, the scanner, …) call it, and legacy code may import a module only through its
-`contracts`. Phase 3 decides how the catalog module hands it out. The fixture client for tests is `internal/testutil/anilistfixture`. See
+the metadata types `internal/modules/catalog/contracts/metadata`. Since phase 3 the catalog
+module has its `module.go` and its first contract, `Catalog` (an anime's MyAnimeList id and
+status, from the active AniList platform), and the `Platform` interface with its hook events is
+`internal/modules/catalog/contracts/platform`. The code that legacy packages still build or call
+waits outside the module, next to each other in `internal/catalog/`: the AniList client
+(`anilistapi`; nine legacy packages call it), the AniList cache layer (`anilistcache`), the
+AniList platform with its shared helpers (`anilist_platform`; `core.NewApp` builds it, also
+from `mobile/`, which can't import a module) and the custom sources (`customsource`; seven
+legacy packages use its ids and its manager). Legacy code may import a module only through its
+`contracts`, so they move into the module's `infrastructure/` once `core` stops building them.
+The fixture client for tests is `internal/testutil/anilistfixture`. See
 `internal/modules/catalog/README.md`.
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
@@ -110,12 +116,13 @@ middleware, **the modules' `Start`** (in list order), the HTTP server and the cr
 
 - A module is a `host.Module` (`Name`, `Routes`, `Start`, `Stop`; `internal/host/module.go`),
   built from `host.Deps` and listed in `internal/host/modules.go`, which hands each module only
-  the fields it uses, in the module's own `Deps`. Since S-08 the list has one module,
-  [episode tags](#the-first-module-episode-tags).
+  the fields it uses, in the module's own `Deps`. Since S-08 the list has
+  [episode tags](#the-first-module-episode-tags); since S-17b the `catalog` module comes first,
+  and `activeModules` passes its `Catalog` contract to the modules after it (`Deps.Catalog`).
 - `internal/host/legacy.go` builds the modules' dependencies from `core.App` while it exists:
-  the logger, the event bus, the data folder, "is the server offline", and `Catalog` (an
-  anime's MyAnimeList id and status, read from the AniList platform until the catalog module
-  exists).
+  the logger, the event bus, the data folder, "is the server offline", and `ActivePlatform`
+  (the AniList platform in use, read from `core.App`'s `AnilistPlatformRef` on every call; the
+  catalog module answers its `Catalog` from it).
 - If a module can't start, the ones already started stop and the server exits, as it does when a
   database can't open.
 - **Shutdown** is unchanged: on SIGINT or SIGTERM (`docker stop`), the logger's signal handler
@@ -165,9 +172,9 @@ internal/modules/episodetags/
 - **Every folder has a reason**, written in the module's `README.md`; there are no files just
   to fill the template (one-function files go in the file they belong to).
 - **Talking by contract:** the module needs an anime's MyAnimeList id, which is the catalog's
-  data. It declares the port `application.Catalog`; `host.Catalog` has the same method, and
-  `legacy.go` answers it from the AniList platform. When the catalog module exists, `host`
-  passes its contracts instead and nothing in episode tags changes.
+  data. It declares the port `application.Catalog`; the catalog module's `contracts.Catalog` has
+  the same method, and `internal/host` passes it (until S-17b, `legacy.go` answered it from the
+  AniList platform; nothing in episode tags changed when the catalog module took over).
 - **Tests per layer:** `domain` (rules), `application` (with fakes of the ports),
   `infrastructure/jikan` (a fake provider over HTTP), `infrastructure/filecache` (a temporary
   folder), `webapi` (the exact bytes of each answer) and `module_test.go` (the whole module

@@ -2,10 +2,10 @@ package nakama
 
 import (
 	"context"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	"testing"

@@ -3,7 +3,7 @@ package scanner
 import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"testing"

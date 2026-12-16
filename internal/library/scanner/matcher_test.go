@@ -4,7 +4,7 @@ import (
 	"context"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"

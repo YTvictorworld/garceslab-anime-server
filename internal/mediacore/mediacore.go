@@ -6,7 +6,7 @@ import (
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/player"
 	"seanime/internal/util"
 	"seanime/internal/util/result"

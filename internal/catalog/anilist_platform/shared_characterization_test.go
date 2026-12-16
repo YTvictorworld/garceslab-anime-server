@@ -1,14 +1,14 @@
-package shared_platform
+package anilist_platform
 
 import (
 	"context"
 	"errors"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/result"

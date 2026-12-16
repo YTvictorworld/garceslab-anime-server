@@ -78,6 +78,7 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/catalog", TSPrefix: "Catalog_"},
 	{ImportPath: modulesImportPath + "/catalog/contracts/anilist", TSPrefix: "AL_"},
 	{ImportPath: modulesImportPath + "/catalog/contracts/metadata", TSPrefix: "Metadata_"},
+	{ImportPath: modulesImportPath + "/catalog/contracts/platform", TSPrefix: ""}, // internal/platforms/platform had no prefix
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

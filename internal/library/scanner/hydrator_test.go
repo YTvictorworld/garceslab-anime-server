@@ -3,7 +3,7 @@ package scanner
 import (
 	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"

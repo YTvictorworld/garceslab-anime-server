@@ -893,6 +893,294 @@ declare namespace $app {
 
 
     /**
+     * @package modules/catalog/contracts/platform
+     */
+
+    /**
+     * @event GetAnimeEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetAnime(cb: (event: GetAnimeEvent) => void): void;
+
+    interface GetAnimeEvent {
+        next(): void;
+
+        anime?: AL_BaseAnime;
+    }
+
+    /**
+     * @event GetAnimeDetailsEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetAnimeDetails(cb: (event: GetAnimeDetailsEvent) => void): void;
+
+    interface GetAnimeDetailsEvent {
+        next(): void;
+
+        anime?: AL_AnimeDetailsById_Media;
+    }
+
+    /**
+     * @event GetMangaEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetManga(cb: (event: GetMangaEvent) => void): void;
+
+    interface GetMangaEvent {
+        next(): void;
+
+        manga?: AL_BaseManga;
+    }
+
+    /**
+     * @event GetMangaDetailsEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetMangaDetails(cb: (event: GetMangaDetailsEvent) => void): void;
+
+    interface GetMangaDetailsEvent {
+        next(): void;
+
+        manga?: AL_MangaDetailsById_Media;
+    }
+
+    /**
+     * @event GetCachedAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedAnimeCollection(cb: (event: GetCachedAnimeCollectionEvent) => void): void;
+
+    interface GetCachedAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetCachedMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedMangaCollection(cb: (event: GetCachedMangaCollectionEvent) => void): void;
+
+    interface GetCachedMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetAnimeCollection(cb: (event: GetAnimeCollectionEvent) => void): void;
+
+    interface GetAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetMangaCollection(cb: (event: GetMangaCollectionEvent) => void): void;
+
+    interface GetMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetCachedRawAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedRawAnimeCollection(cb: (event: GetCachedRawAnimeCollectionEvent) => void): void;
+
+    interface GetCachedRawAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetCachedRawMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedRawMangaCollection(cb: (event: GetCachedRawMangaCollectionEvent) => void): void;
+
+    interface GetCachedRawMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetRawAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetRawAnimeCollection(cb: (event: GetRawAnimeCollectionEvent) => void): void;
+
+    interface GetRawAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetRawMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetRawMangaCollection(cb: (event: GetRawMangaCollectionEvent) => void): void;
+
+    interface GetRawMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetStudioDetailsEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetStudioDetails(cb: (event: GetStudioDetailsEvent) => void): void;
+
+    interface GetStudioDetailsEvent {
+        next(): void;
+
+        studio?: AL_StudioDetails;
+    }
+
+    /**
+     * @event PreUpdateEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreUpdateEntryEvent is triggered when an entry is about to be updated.
+     * Prevent default to skip the default update and override the update.
+     */
+    function onPreUpdateEntry(cb: (event: PreUpdateEntryEvent) => void): void;
+
+    interface PreUpdateEntryEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        status?: AL_MediaListStatus;
+        scoreRaw?: number;
+        progress?: number;
+        startedAt?: AL_FuzzyDateInput;
+        completedAt?: AL_FuzzyDateInput;
+    }
+
+    /**
+     * @event PostUpdateEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostUpdateEntry(cb: (event: PostUpdateEntryEvent) => void): void;
+
+    interface PostUpdateEntryEvent {
+        next(): void;
+
+        mediaId?: number;
+    }
+
+    /**
+     * @event PreUpdateEntryProgressEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreUpdateEntryProgressEvent is triggered when an entry's progress is about to be updated.
+     * Prevent default to skip the default update and override the update.
+     */
+    function onPreUpdateEntryProgress(cb: (event: PreUpdateEntryProgressEvent) => void): void;
+
+    interface PreUpdateEntryProgressEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        progress?: number;
+        totalCount?: number;
+        status?: AL_MediaListStatus;
+    }
+
+    /**
+     * @event PostUpdateEntryProgressEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostUpdateEntryProgress(cb: (event: PostUpdateEntryProgressEvent) => void): void;
+
+    interface PostUpdateEntryProgressEvent {
+        next(): void;
+
+        mediaId?: number;
+    }
+
+    /**
+     * @event PreUpdateEntryRepeatEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreUpdateEntryRepeatEvent is triggered when an entry's repeat is about to be updated.
+     * Prevent default to skip the default update and override the update.
+     */
+    function onPreUpdateEntryRepeat(cb: (event: PreUpdateEntryRepeatEvent) => void): void;
+
+    interface PreUpdateEntryRepeatEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        repeat?: number;
+    }
+
+    /**
+     * @event PostUpdateEntryRepeatEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostUpdateEntryRepeat(cb: (event: PostUpdateEntryRepeatEvent) => void): void;
+
+    interface PostUpdateEntryRepeatEvent {
+        next(): void;
+
+        mediaId?: number;
+    }
+
+    /**
+     * @event PreDeleteEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreDeleteEntryEvent is triggered when an entry is about to be deleted.
+     * Prevent default to skip the default deletion and override the deletion.
+     */
+    function onPreDeleteEntry(cb: (event: PreDeleteEntryEvent) => void): void;
+
+    interface PreDeleteEntryEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        entryId?: number;
+    }
+
+    /**
+     * @event PostDeleteEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostDeleteEntry(cb: (event: PostDeleteEntryEvent) => void): void;
+
+    interface PostDeleteEntryEvent {
+        next(): void;
+
+        mediaId?: number;
+        entryId?: number;
+    }
+
+
+    /**
      * @package parked/autodownloader/contracts
      */
 
@@ -1318,294 +1606,6 @@ declare namespace $app {
         preventDefault(): void;
 
         episodes?: Array<Onlinestream_Episode>;
-    }
-
-
-    /**
-     * @package platform
-     */
-
-    /**
-     * @event GetAnimeEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetAnime(cb: (event: GetAnimeEvent) => void): void;
-
-    interface GetAnimeEvent {
-        next(): void;
-
-        anime?: AL_BaseAnime;
-    }
-
-    /**
-     * @event GetAnimeDetailsEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetAnimeDetails(cb: (event: GetAnimeDetailsEvent) => void): void;
-
-    interface GetAnimeDetailsEvent {
-        next(): void;
-
-        anime?: AL_AnimeDetailsById_Media;
-    }
-
-    /**
-     * @event GetMangaEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetManga(cb: (event: GetMangaEvent) => void): void;
-
-    interface GetMangaEvent {
-        next(): void;
-
-        manga?: AL_BaseManga;
-    }
-
-    /**
-     * @event GetMangaDetailsEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetMangaDetails(cb: (event: GetMangaDetailsEvent) => void): void;
-
-    interface GetMangaDetailsEvent {
-        next(): void;
-
-        manga?: AL_MangaDetailsById_Media;
-    }
-
-    /**
-     * @event GetCachedAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedAnimeCollection(cb: (event: GetCachedAnimeCollectionEvent) => void): void;
-
-    interface GetCachedAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetCachedMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedMangaCollection(cb: (event: GetCachedMangaCollectionEvent) => void): void;
-
-    interface GetCachedMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetAnimeCollection(cb: (event: GetAnimeCollectionEvent) => void): void;
-
-    interface GetAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetMangaCollection(cb: (event: GetMangaCollectionEvent) => void): void;
-
-    interface GetMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetCachedRawAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedRawAnimeCollection(cb: (event: GetCachedRawAnimeCollectionEvent) => void): void;
-
-    interface GetCachedRawAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetCachedRawMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedRawMangaCollection(cb: (event: GetCachedRawMangaCollectionEvent) => void): void;
-
-    interface GetCachedRawMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetRawAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetRawAnimeCollection(cb: (event: GetRawAnimeCollectionEvent) => void): void;
-
-    interface GetRawAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetRawMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetRawMangaCollection(cb: (event: GetRawMangaCollectionEvent) => void): void;
-
-    interface GetRawMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetStudioDetailsEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetStudioDetails(cb: (event: GetStudioDetailsEvent) => void): void;
-
-    interface GetStudioDetailsEvent {
-        next(): void;
-
-        studio?: AL_StudioDetails;
-    }
-
-    /**
-     * @event PreUpdateEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreUpdateEntryEvent is triggered when an entry is about to be updated.
-     * Prevent default to skip the default update and override the update.
-     */
-    function onPreUpdateEntry(cb: (event: PreUpdateEntryEvent) => void): void;
-
-    interface PreUpdateEntryEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        status?: AL_MediaListStatus;
-        scoreRaw?: number;
-        progress?: number;
-        startedAt?: AL_FuzzyDateInput;
-        completedAt?: AL_FuzzyDateInput;
-    }
-
-    /**
-     * @event PostUpdateEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostUpdateEntry(cb: (event: PostUpdateEntryEvent) => void): void;
-
-    interface PostUpdateEntryEvent {
-        next(): void;
-
-        mediaId?: number;
-    }
-
-    /**
-     * @event PreUpdateEntryProgressEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreUpdateEntryProgressEvent is triggered when an entry's progress is about to be updated.
-     * Prevent default to skip the default update and override the update.
-     */
-    function onPreUpdateEntryProgress(cb: (event: PreUpdateEntryProgressEvent) => void): void;
-
-    interface PreUpdateEntryProgressEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        progress?: number;
-        totalCount?: number;
-        status?: AL_MediaListStatus;
-    }
-
-    /**
-     * @event PostUpdateEntryProgressEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostUpdateEntryProgress(cb: (event: PostUpdateEntryProgressEvent) => void): void;
-
-    interface PostUpdateEntryProgressEvent {
-        next(): void;
-
-        mediaId?: number;
-    }
-
-    /**
-     * @event PreUpdateEntryRepeatEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreUpdateEntryRepeatEvent is triggered when an entry's repeat is about to be updated.
-     * Prevent default to skip the default update and override the update.
-     */
-    function onPreUpdateEntryRepeat(cb: (event: PreUpdateEntryRepeatEvent) => void): void;
-
-    interface PreUpdateEntryRepeatEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        repeat?: number;
-    }
-
-    /**
-     * @event PostUpdateEntryRepeatEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostUpdateEntryRepeat(cb: (event: PostUpdateEntryRepeatEvent) => void): void;
-
-    interface PostUpdateEntryRepeatEvent {
-        next(): void;
-
-        mediaId?: number;
-    }
-
-    /**
-     * @event PreDeleteEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreDeleteEntryEvent is triggered when an entry is about to be deleted.
-     * Prevent default to skip the default deletion and override the deletion.
-     */
-    function onPreDeleteEntry(cb: (event: PreDeleteEntryEvent) => void): void;
-
-    interface PreDeleteEntryEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        entryId?: number;
-    }
-
-    /**
-     * @event PostDeleteEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostDeleteEntry(cb: (event: PostDeleteEntryEvent) => void): void;
-
-    interface PostDeleteEntryEvent {
-        next(): void;
-
-        mediaId?: number;
-        entryId?: number;
     }
 
 

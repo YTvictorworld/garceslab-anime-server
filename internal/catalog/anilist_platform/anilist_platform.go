@@ -3,13 +3,13 @@ package anilist_platform
 import (
 	"context"
 	"errors"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
@@ -32,18 +32,18 @@ type (
 		rawMangaCollection     mo.Option[*anilist.MangaCollection]
 		isOffline              bool
 		offlinePlatformEnabled bool
-		helper                 *shared_platform.PlatformHelper
+		helper                 *PlatformHelper
 		db                     *db.Database
 		extensionBankRef       *util.Ref[*extension.UnifiedBank]
 	}
 )
 
 // health is the process-wide AniList health state given to the platform's cache layer.
-func NewAnilistPlatform(health *shared_platform.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[*extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
+func NewAnilistPlatform(health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[*extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
 	_, useFixtureCollections := anilistClientRef.Get().(*anilistfixture.FixtureAnilistClient)
 
 	ap := &AnilistPlatform{
-		anilistClient:         shared_platform.NewCacheLayer(health, anilistClientRef, logoutFunc...),
+		anilistClient:         anilistcache.NewCacheLayer(health, anilistClientRef, logoutFunc...),
 		logger:                logger,
 		username:              mo.None[string](),
 		useFixtureCollections: useFixtureCollections,
@@ -52,7 +52,7 @@ func NewAnilistPlatform(health *shared_platform.Health, anilistClientRef *util.R
 		mangaCollection:       mo.None[*anilist.MangaCollection](),
 		rawMangaCollection:    mo.None[*anilist.MangaCollection](),
 		extensionBankRef:      extensionBankRef,
-		helper:                shared_platform.NewPlatformHelper(extensionBankRef, db, logger),
+		helper:                NewPlatformHelper(extensionBankRef, db, logger),
 		db:                    db,
 	}
 
@@ -65,7 +65,7 @@ func (ap *AnilistPlatform) ClearCache() {
 
 func (ap *AnilistPlatform) Close() {
 	ap.helper.Close()
-	shared_platform.CloseCacheLayer(ap.anilistClient) // Garceslab Anime (#118): stop its background sync
+	anilistcache.CloseCacheLayer(ap.anilistClient) // Garceslab Anime (#118): stop its background sync
 }
 
 func (ap *AnilistPlatform) GetCustomSourceManager() *customsource.Manager {

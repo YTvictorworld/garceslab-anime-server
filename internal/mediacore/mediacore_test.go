@@ -5,7 +5,7 @@ import (
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/player"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"

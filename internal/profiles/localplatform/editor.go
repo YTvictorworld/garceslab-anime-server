@@ -9,7 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"unicode/utf8"
 
 	"gorm.io/gorm"

@@ -24,8 +24,8 @@ type Cache interface {
 	Save(entry *domain.Entry) error
 }
 
-// Catalog tells what the tags need to know about an AniList anime. It is the catalog's job;
-// until the catalog module exists, internal/host answers from the AniList platform.
+// Catalog tells what the tags need to know about an AniList anime. It is the catalog's job:
+// internal/host passes the catalog module's contracts.Catalog (same method).
 type Catalog interface {
 	// MalID returns the anime's MyAnimeList id (0 when it has none or isn't found) and its
 	// AniList status ("RELEASING", "FINISHED", ...; "" when unknown).

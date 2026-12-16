@@ -3,10 +3,10 @@ package anilist_platform
 import (
 	"context"
 	"errors"
+	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
-	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/shared_platform"
 	"sort"
 	"strconv"
 	"testing"
@@ -22,7 +22,7 @@ func TestCharPlatformConstruction(t *testing.T) {
 	p := newTestPlatform(t, true)
 
 	// The AniList client is wrapped in a cache layer; GetAnilistClient returns that layer.
-	_, isCacheLayer := p.GetAnilistClient().(*shared_platform.CacheLayer)
+	_, isCacheLayer := p.GetAnilistClient().(*anilistcache.CacheLayer)
 	assert.True(t, isCacheLayer)
 	assert.NotNil(t, p.GetCustomSourceManager())
 
@@ -55,7 +55,7 @@ func TestCharPlatformConstruction(t *testing.T) {
 // the new client, so the old layer's background work keeps running.
 func TestCharSetAnilistClientDoesNotCloseTheCacheLayer(t *testing.T) {
 	p := newTestPlatform(t, true)
-	old := p.anilistClient.(*shared_platform.CacheLayer)
+	old := p.anilistClient.(*anilistcache.CacheLayer)
 	t.Cleanup(old.Close)
 
 	p.SetAnilistClient(newPlatClient(t))

@@ -7,7 +7,7 @@ import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/library/scanner"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"

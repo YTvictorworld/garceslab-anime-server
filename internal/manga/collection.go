@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
 	"slices"
 

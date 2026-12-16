@@ -4,14 +4,14 @@ import (
 	"context"
 	"errors"
 	"os"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"sync"
@@ -95,7 +95,7 @@ func (c *platClient) GetCacheDir() string   { return c.cacheDir }
 
 func (c *platClient) BaseAnimeByID(_ context.Context, id *int, _ ...clientv2.RequestInterceptor) (*anilist.BaseAnimeByID, error) {
 	if id != nil && *id == 1 {
-		// See shared_platform's charClient: keeps the process-wide health check from
+		// See anilistcache's charClient: keeps the process-wide health check from
 		// switching AniList back to "working" during a test.
 		return nil, errors.New("fake: media 1 is never available")
 	}
@@ -335,7 +335,7 @@ type testPlatform struct {
 // newTestPlatform builds the platform as the app does (NewAnilistPlatform, so the client is
 // wrapped in a cache layer), with one custom source extension. Unless keepCacheLayer is set,
 // the cache layer is closed and the platform talks to the fake directly, so these tests lock
-// the platform's own behaviour (the cache layer has its own tests in shared_platform).
+// the platform's own behaviour (the cache layer has its own tests in internal/catalog/anilistcache).
 func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	t.Helper()
 	prevHooks := hook.GlobalHookManager
@@ -362,10 +362,10 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	client.mangaCollection = &anilist.MangaCollection{MediaListCollection: &anilist.MangaCollection_MediaListCollection{}}
 
 	logger := zerolog.Nop()
-	p := NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
+	p := NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
 	t.Cleanup(p.Close)
 	if !keepCacheLayer {
-		shared_platform.CloseCacheLayer(p.anilistClient)
+		anilistcache.CloseCacheLayer(p.anilistClient)
 		p.anilistClient = client
 	}
 	return &testPlatform{AnilistPlatform: p, client: client, provider: provider, hooks: hm}

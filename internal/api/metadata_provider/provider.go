@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"seanime/internal/api/animap"
 	"seanime/internal/api/anizip"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"

@@ -2,6 +2,8 @@ package host
 
 import (
 	"context"
+	catalog "seanime/internal/modules/catalog/contracts"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/shared/eventbus"
 
 	"github.com/labstack/echo/v4"
@@ -39,16 +41,10 @@ type Deps struct {
 	DataDir string
 	// IsOffline reports whether the server is in offline mode; it can change while it runs.
 	IsOffline func() bool
-	// Catalog answers what the catalog knows about an anime. Until the catalog module exists
-	// (refactor step S-17), legacy.go reads it from core.App's AniList platform.
-	Catalog Catalog
-}
-
-// Catalog is the stand-in for the contracts of the future catalog module (PLAN §4.7 bis: a
-// module asks the owner of the data through its contracts). Modules declare the same method in
-// their own ports (e.g. episodetags' application.Catalog), so they don't import host.
-type Catalog interface {
-	// MalID returns the MyAnimeList id of an AniList anime (0 when it has none or isn't found)
-	// and its AniList status ("RELEASING", "FINISHED", ...; "" when unknown).
-	MalID(ctx context.Context, mediaID int) (malID int, status string, err error)
+	// ActivePlatform returns the AniList platform in use now; the catalog module calls it on
+	// every request (legacy.go reads core.App's AnilistPlatformRef).
+	ActivePlatform func() platform.Platform
+	// Catalog answers what the catalog knows about an anime. activeModules fills it from the
+	// catalog module, which it builds first, for the modules after it.
+	Catalog catalog.Catalog
 }

@@ -1,10 +1,10 @@
-package host
+package application
 
 import (
 	"context"
 	"errors"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
 	"testing"
 )
@@ -22,12 +22,13 @@ func (p *fakePlatform) GetAnime(ctx context.Context, mediaID int) (*anilist.Base
 	return p.anime, p.err
 }
 
-// legacyCatalog gives the episode tags what the old handler read from the AniList platform.
-func TestLegacyCatalogReadsTheActivePlatform(t *testing.T) {
+// The Catalog gives the episode tags what the old handler read from the AniList platform.
+// (S-17b: this was internal/host's test of legacyCatalog, the stand-in the Catalog replaced.)
+func TestCatalogReadsTheActivePlatform(t *testing.T) {
 	malID, releasing := 269, anilist.MediaStatusReleasing
 	first := &fakePlatform{anime: &anilist.BaseAnime{IDMal: &malID, Status: &releasing}}
 	ref := util.NewRef[platform.Platform](first)
-	c := legacyCatalog{platform: ref}
+	c := NewCatalog(ref.Get)
 
 	id, status, err := c.MalID(context.Background(), 21)
 	if err != nil || id != 269 || status != "RELEASING" {

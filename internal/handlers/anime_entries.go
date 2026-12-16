@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
 	"seanime/internal/library/scanner"

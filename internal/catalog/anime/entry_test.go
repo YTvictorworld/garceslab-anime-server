@@ -3,12 +3,12 @@ package anime_test
 import (
 	"errors"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
@@ -158,7 +158,7 @@ func TestNewAnimeEntry(t *testing.T) {
 	}
 
 	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	if err != nil {
 		t.Fatal(err)

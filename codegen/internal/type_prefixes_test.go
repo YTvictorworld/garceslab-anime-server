@@ -130,6 +130,7 @@ func TestTSPrefixForPackage_MovedPackagesKeepTheirPrefix(t *testing.T) {
 	}{
 		{modulesImportPath + "/catalog/contracts/anilist", "anilist", "AL_"},
 		{modulesImportPath + "/catalog/contracts/metadata", "metadata", "Metadata_"},
+		{modulesImportPath + "/catalog/contracts/platform", "platform", ""},
 		{modulesImportPath + "/extensions/contracts", "extension", "Extension_"},
 		{modulesImportPath + "/extensions/contracts/hibike/customsource", "hibikecustomsource", "HibikeCustomSource_"},
 		{modulesImportPath + "/extensions/contracts/hibike/tracker", "hibiketracker", ""},

@@ -1,4 +1,4 @@
-package shared_platform
+package anilistcache
 
 import (
 	"cmp"

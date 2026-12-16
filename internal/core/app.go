@@ -5,7 +5,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/constants"
 	"seanime/internal/continuity"
@@ -30,13 +32,11 @@ import (
 	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
@@ -81,7 +81,7 @@ type (
 		// The process-wide AniList state (S-17b): one request provider and rate limit for
 		// every AniList client, one health state for every AniList cache layer.
 		AnilistTransport *anilistapi.Transport
-		AnilistHealth    *shared_platform.Health
+		AnilistHealth    *anilistcache.Health
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
@@ -290,7 +290,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// The process-wide AniList state, shared by every AniList client and cache layer. The
 	// health check loops run for the life of the process.
 	anilistTransport := anilistapi.NewTransport()
-	anilistHealth := shared_platform.NewHealth()
+	anilistHealth := anilistcache.NewHealth()
 	anilistHealth.Start()
 
 	// Initialize Anilist API client with the token

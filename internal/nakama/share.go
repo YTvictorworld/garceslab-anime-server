@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/library/playbackmanager"

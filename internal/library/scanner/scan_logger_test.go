@@ -1,7 +1,7 @@
 package scanner
 
 import (
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
 	"testing"
 )

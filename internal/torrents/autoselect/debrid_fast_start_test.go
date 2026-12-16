@@ -15,9 +15,9 @@ import (
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 
 	"github.com/gqlgo/gqlgenc/clientv2"

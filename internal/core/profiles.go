@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
@@ -16,9 +18,8 @@ import (
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/platform"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/player"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
@@ -113,25 +114,25 @@ func profilesPlatformEnabled(cfg *Config) bool {
 
 // newProfilesRuntime builds the shared anonymous metadata service and the router.
 func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, database *db.Database,
-	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *shared_platform.Health,
+	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
 	anilistCacheDir string, logger *zerolog.Logger) *ProfilesRuntime {
 
 	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
-	helper := shared_platform.NewPlatformHelper(extensionBankRef, database, logger)
-	cacheLayer := shared_platform.NewCacheLayer(anilistHealth, anonRef)
+	helper := anilist_platform.NewPlatformHelper(extensionBankRef, database, logger)
+	cacheLayer := anilistcache.NewCacheLayer(anilistHealth, anonRef)
 	rt, err := NewProfilesRuntime(svc, wsEventManager, cacheLayer, direct, helper, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")
 	}
-	rt.closeAnilistCache = func() { shared_platform.CloseCacheLayer(cacheLayer) }
+	rt.closeAnilistCache = func() { anilistcache.CloseCacheLayer(cacheLayer) }
 	return rt
 }
 
 // NewProfilesRuntime builds the runtime on the given anonymous AniList clients
 // (cached for metadata, direct for public list imports). Tests pass a fake.
 func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, client anilist.AnilistClient,
-	direct anilist.AnilistClient, helper *shared_platform.PlatformHelper, logger *zerolog.Logger) (*ProfilesRuntime, error) {
+	direct anilist.AnilistClient, helper *anilist_platform.PlatformHelper, logger *zerolog.Logger) (*ProfilesRuntime, error) {
 	meta, err := metadata.New(metadata.Options{
 		Client: client,
 		DB:     svc.DB(),
@@ -596,7 +597,7 @@ func (a *App) ServerAccountAnimeCollection(ctx context.Context) (*anilist.AnimeC
 	if username != "" {
 		if fc, err := filecache.NewCacher(a.AnilistCacheDir); err == nil {
 			var col anilist.AnimeCollection
-			found, gerr := fc.GetPerm(filecache.NewPermanentBucket(shared_platform.AnimeCollectionBucket), serverAccountCollectionKey, &col)
+			found, gerr := fc.GetPerm(filecache.NewPermanentBucket(anilistcache.AnimeCollectionBucket), serverAccountCollectionKey, &col)
 			if gerr == nil && found && hasEntries(&col) {
 				return &col, "server-account-cache:" + username, nil
 			}

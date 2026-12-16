@@ -6,7 +6,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/util"

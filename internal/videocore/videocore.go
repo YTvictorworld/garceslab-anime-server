@@ -9,7 +9,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"strings"

@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/releases/localfile"
 	"strconv"

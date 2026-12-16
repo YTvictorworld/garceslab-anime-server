@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/nakama"

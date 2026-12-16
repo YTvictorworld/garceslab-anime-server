@@ -7,7 +7,7 @@ import (
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"sync"

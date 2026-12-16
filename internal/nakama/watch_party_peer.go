@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/player"
