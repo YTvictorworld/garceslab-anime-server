@@ -254,10 +254,12 @@ func TestCharCacheLayerListResults(t *testing.T) {
 	c := newCharCacheLayer(t, client)
 	ctx := context.Background()
 
-	// The ListAnime key leaves out the tags: a search with other tags gets the cached answer.
+	// The ListAnime key includes the tags (regression test for #186: it left them out, so a
+	// search with other tags got the cached answer of this one).
 	_, err := c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Isekai")}, nil, nil, nil, nil, nil)
 	require.NoError(t, err)
-	key := c.generateCacheKey(new(1), new("fake"), new(20), []*anilist.MediaSort(nil), []*anilist.MediaStatus(nil), []*string(nil), (*int)(nil), (*anilist.MediaSeason)(nil), (*int)(nil), (*anilist.MediaFormat)(nil), (*bool)(nil))
+	key := c.generateCacheKey(new(1), new("fake"), new(20), []*anilist.MediaSort(nil), []*anilist.MediaStatus(nil), []*string(nil), []*string{new("Isekai")}, (*int)(nil), (*anilist.MediaSeason)(nil), (*int)(nil), (*anilist.MediaFormat)(nil), (*bool)(nil))
+	assert.Equal(t, "1-fake-20-[]-[]-Isekai-nil-<nil>-nil-<nil>-nil", key)
 	eventually(t, func() bool { _, ok := cached[anilist.ListAnime](t, c, ListAnimeBucket, key); return ok }, "list cached in the background")
 
 	// The ListRecentAnime key leaves out the airing times.
@@ -267,9 +269,11 @@ func TestCharCacheLayerListResults(t *testing.T) {
 
 	client.down.Store(true)
 	c.health.IsWorking.Store(false)
-	list, err := c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Romance"), new("Drama")}, nil, nil, nil, nil, nil)
+	_, err = c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Romance"), new("Drama")}, nil, nil, nil, nil, nil)
+	assert.EqualError(t, err, "no cached data available", "other tags: not the answer cached for Isekai")
+	list, err := c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Isekai")}, nil, nil, nil, nil, nil)
 	require.NoError(t, err)
-	assert.Equal(t, 1, *list.Page.PageInfo.Total, "the answer cached for the other tags")
+	assert.Equal(t, 1, *list.Page.PageInfo.Total, "the same tags: the cached answer")
 	_, err = c.ListRecentAnime(ctx, new(1), new(20), new(300), new(400), nil)
 	assert.NoError(t, err, "other airing times: the cached answer")
 	_, err = c.ListRecentAnime(ctx, new(2), new(20), nil, nil, nil)
