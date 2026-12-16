@@ -371,8 +371,6 @@ func TestCharCacheLayerMutations(t *testing.T) {
 			return len(bucketKeys(t, c, CustomQueryBucket)) == 1 && len(bucketKeys(t, c, ListRecentAnimeBucket)) == 1
 		}, "caches filled")
 		eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(21); return ok }, "tracking filled")
-		// Let the background work started above finish, so it can't write after the change.
-		c.background.Wait()
 	}
 	sorted := func(bucket string) []string {
 		keys := bucketKeys(t, c, bucket)
@@ -390,9 +388,6 @@ func TestCharCacheLayerMutations(t *testing.T) {
 	assert.Empty(t, bucketKeys(t, c, AnimeCollectionBucket))
 	assert.Empty(t, bucketKeys(t, c, CustomQueryBucket))
 	assert.Len(t, bucketKeys(t, c, ListRecentAnimeBucket), 1)
-	assert.True(t, c.lastCollectionUpdateTime().IsZero())
-	_, tracked := c.collectionMediaIDs.Get(21)
-	assert.False(t, tracked)
 
 	for name, change := range map[string]func() error{
 		"entry":    func() error { _, err := c.UpdateMediaListEntry(ctx, new(21), nil, nil, nil, nil, nil); return err },
@@ -438,6 +433,28 @@ func TestCharCacheLayerMutations(t *testing.T) {
 	require.NoError(t, err)
 	ShouldCache.Store(true)
 	assert.Equal(t, []string{"21", "22"}, sorted(BaseAnimeBucket))
+}
+
+// TestCharCacheLayerListChangeForgetsTheCollection: a successful list change also forgets
+// which media are in the collection and when it was last fetched.
+func TestCharCacheLayerListChangeForgetsTheCollection(t *testing.T) {
+	client := newCharClient(t)
+	client.animeCollection = charAnimeCollection(charAnimeEntry(21, "x"))
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+
+	_, err := c.AnimeCollection(ctx, nil)
+	require.NoError(t, err)
+	// Storing the time is the last thing the (background) tracking does.
+	eventually(t, func() bool { return !c.lastCollectionUpdateTime().IsZero() }, "tracked")
+	_, tracked := c.collectionMediaIDs.Get(21)
+	require.True(t, tracked)
+
+	_, err = c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
+	require.NoError(t, err)
+	assert.True(t, c.lastCollectionUpdateTime().IsZero())
+	_, tracked = c.collectionMediaIDs.Get(21)
+	assert.False(t, tracked)
 }
 
 // TestCharCacheLayerCustomQuery: raw queries are cached by their body, in the background,
