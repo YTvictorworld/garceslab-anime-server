@@ -2,7 +2,7 @@ package platform
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 )
 
 type Platform interface {

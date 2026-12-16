@@ -3,8 +3,8 @@ package playbackmanager
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util"
 	"time"
 

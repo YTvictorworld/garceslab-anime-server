@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
@@ -15,6 +15,7 @@ import (
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/platforms/shared_platform"
@@ -112,10 +113,10 @@ func profilesPlatformEnabled(cfg *Config) bool {
 
 // newProfilesRuntime builds the shared anonymous metadata service and the router.
 func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, database *db.Database,
-	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilist.Transport, anilistHealth *shared_platform.Health,
+	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *shared_platform.Health,
 	anilistCacheDir string, logger *zerolog.Logger) *ProfilesRuntime {
 
-	direct := anilist.NewAnilistClient(anilistTransport, "", anilistCacheDir)
+	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
 	helper := shared_platform.NewPlatformHelper(extensionBankRef, database, logger)
 	cacheLayer := shared_platform.NewCacheLayer(anilistHealth, anonRef)

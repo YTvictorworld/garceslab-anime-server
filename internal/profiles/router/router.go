@@ -8,7 +8,7 @@ package router
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/localplatform"

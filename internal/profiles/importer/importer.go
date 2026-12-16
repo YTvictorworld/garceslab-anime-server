@@ -9,7 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/history"
 	"seanime/internal/profiles/localplatform"
@@ -56,7 +57,7 @@ func (f ClientFetcher) AnimeCollection(ctx context.Context, userName *string) (*
 		return nil, errors.New("importer: public list imports must use an anonymous AniList client")
 	}
 	// The wrapper refuses collection queries without a token; public lists don't need one.
-	if impl, ok := f.Client.(*anilist.AnilistClientImpl); ok && impl.Client != nil {
+	if impl, ok := f.Client.(*anilistapi.AnilistClientImpl); ok && impl.Client != nil {
 		return impl.Client.AnimeCollection(ctx, userName)
 	}
 	return f.Client.AnimeCollection(ctx, userName)

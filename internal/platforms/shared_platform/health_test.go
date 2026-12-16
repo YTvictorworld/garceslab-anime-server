@@ -3,7 +3,7 @@ package shared_platform
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"sync/atomic"
 	"testing"
 

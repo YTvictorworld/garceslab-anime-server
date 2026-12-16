@@ -1,7 +1,8 @@
 package scanner
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
@@ -13,7 +14,7 @@ import (
 
 func TestNewMediaFetcher(t *testing.T) {
 	wrapper := newScannerFixtureWrapper(t)
-	completeAnimeCache := anilist.NewCompleteAnimeCache()
+	completeAnimeCache := anilistapi.NewCompleteAnimeCache()
 	anilistRateLimiter := limiter.NewAnilistLimiter()
 
 	tests := []struct {
@@ -97,7 +98,7 @@ func TestNewMediaFetcher(t *testing.T) {
 
 func TestNewEnhancedMediaFetcher(t *testing.T) {
 	wrapper := newScannerFixtureWrapper(t)
-	completeAnimeCache := anilist.NewCompleteAnimeCache()
+	completeAnimeCache := anilistapi.NewCompleteAnimeCache()
 	anilistRateLimiter := limiter.NewAnilistLimiter()
 
 	tests := []struct {
@@ -167,7 +168,7 @@ func TestNewEnhancedMediaFetcher(t *testing.T) {
 
 func TestFetchMediaFromLocalFiles(t *testing.T) {
 	wrapper := newScannerFixtureWrapper(t)
-	completeAnimeCache := anilist.NewCompleteAnimeCache()
+	completeAnimeCache := anilistapi.NewCompleteAnimeCache()
 	anilistRateLimiter := limiter.NewAnilistLimiter()
 
 	tests := []struct {

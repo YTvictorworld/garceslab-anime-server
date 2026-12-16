@@ -3,7 +3,6 @@ package extension_repo
 import (
 	"fmt"
 	"math/rand"
-	customsourceext "seanime/internal/extension"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -86,7 +85,7 @@ func (r *Repository) loadExternalCustomSourceExtensionJS(ext *extension.Extensio
 	}
 
 	// Add the extension to the map
-	retExt := customsourceext.NewCustomSourceExtension(ext, provider)
+	retExt := extension.NewCustomSourceExtension(ext, provider)
 	retExt.SetExtensionIdentifier(r.generateExtensionIdentifier(ext.ID))
 	gojaExt.extensionIdentifier = retExt.GetExtensionIdentifier()
 	r.extensionBankRef.Get().Set(ext.ID, retExt)

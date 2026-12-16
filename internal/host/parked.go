@@ -1,7 +1,7 @@
 package host
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/parked/autodownloader"
 	autodownloadermodels "seanime/internal/parked/autodownloader/models"
 	"seanime/internal/parked/discord"

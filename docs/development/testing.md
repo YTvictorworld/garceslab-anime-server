@@ -170,10 +170,13 @@ When a test locks something that looks wrong, a comment in the test says so. The
 
 Before step S-17b moves the AniList code into the `catalog` module, `*_characterization_test.go`
 files in `internal/api/anilist`, `internal/platforms/anilist_platform` and
-`internal/platforms/shared_platform` lock what it does, right or wrong. Nothing calls the real
-AniList API and no real token is used:
+`internal/platforms/shared_platform` lock what it does, right or wrong. They move with the code:
+since S-17b phase 2, the ones of `internal/api/anilist` are in
+`internal/modules/catalog/contracts/anilist` (generated types and helpers) and
+`internal/catalog/anilistapi` (the client). Nothing calls the real AniList API and no real token
+is used:
 
-- `internal/api/anilist` talks to a local test server (`characterization_fakes_test.go`,
+- The AniList client (`internal/catalog/anilistapi`) talks to a local test server (`characterization_fakes_test.go`,
   `newFakeAniListServer`), selected as a custom AniList endpoint on the test's own
   `anilist.Transport` (the app has one, shared by all its clients) and switched back to the
   official one at the end. The helpers that only send raw queries get an in-memory client.

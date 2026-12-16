@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/api/anilist"
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"

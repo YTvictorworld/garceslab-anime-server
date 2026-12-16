@@ -3,9 +3,9 @@ package shared_platform
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/customsource"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/platforms/platform"

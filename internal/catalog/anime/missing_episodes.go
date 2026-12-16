@@ -2,10 +2,10 @@ package anime
 
 import (
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"

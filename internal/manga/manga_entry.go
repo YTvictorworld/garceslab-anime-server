@@ -3,8 +3,8 @@ package manga
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"

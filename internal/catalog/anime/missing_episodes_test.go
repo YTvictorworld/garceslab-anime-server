@@ -1,8 +1,9 @@
 package anime_test
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil/anilistfixture"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -47,7 +48,7 @@ func TestNewMissingEpisodes(t *testing.T) {
 	)
 
 	// frieren should surface as a normal missing-episodes card.
-	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilistfixture.AnimeCollectionEntryPatch{
 		Status:            new(anilist.MediaListStatusCurrent),
 		Progress:          new(4),
 		AiredEpisodes:     new(10),
@@ -56,7 +57,7 @@ func TestNewMissingEpisodes(t *testing.T) {
 	h.setEpisodeMetadata(t, 154587, []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, nil)
 
 	// mushoku follows the episode-zero discrepancy path, but this one is silenced.
-	patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilistfixture.AnimeCollectionEntryPatch{
 		Status:            new(anilist.MediaListStatusCurrent),
 		Progress:          new(1),
 		AiredEpisodes:     new(6),
@@ -65,7 +66,7 @@ func TestNewMissingEpisodes(t *testing.T) {
 	h.setEpisodeMetadata(t, 146065, []int{1, 2, 3, 4, 5}, map[string]int{"S1": 1})
 
 	// dropped entries should never show up here.
-	patchAnimeCollectionEntry(t, h.animeCollection, 21, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 21, anilistfixture.AnimeCollectionEntryPatch{
 		Status:            new(anilist.MediaListStatusDropped),
 		Progress:          new(1060),
 		AiredEpisodes:     new(1100),

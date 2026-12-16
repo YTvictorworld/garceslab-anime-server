@@ -3,10 +3,10 @@ package anime
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"

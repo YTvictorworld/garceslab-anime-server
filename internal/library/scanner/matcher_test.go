@@ -2,10 +2,11 @@ package scanner
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"testing"
 
@@ -14,7 +15,7 @@ import (
 
 func TestMatcher1(t *testing.T) {
 
-	anilistClient := anilist.NewTestAnilistClient()
+	anilistClient := anilistfixture.NewTestAnilistClient()
 	animeCollection, err := anilistClient.AnimeCollectionWithRelations(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err.Error())
@@ -60,9 +61,9 @@ func TestMatcher1(t *testing.T) {
 			}
 
 			currentStatus := anilist.MediaListStatusCurrent
-			anilist.EnsureAnimeCollectionWithRelationsEntry(animeCollection, tt.expectedMediaId, anilist.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
+			anilistfixture.EnsureAnimeCollectionWithRelationsEntry(animeCollection, tt.expectedMediaId, anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
 			for _, otherMediaId := range tt.otherMediaIds {
-				anilist.EnsureAnimeCollectionWithRelationsEntry(animeCollection, otherMediaId, anilist.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
+				anilistfixture.EnsureAnimeCollectionWithRelationsEntry(animeCollection, otherMediaId, anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
 			}
 			allMedia := animeCollection.GetAllAnime()
 
@@ -205,9 +206,9 @@ func TestMatcher2(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 			currentStatus := anilist.MediaListStatusCurrent
-			anilist.EnsureAnimeCollectionWithRelationsEntry(animeCollection, tt.expectedMediaId, anilist.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
+			anilistfixture.EnsureAnimeCollectionWithRelationsEntry(animeCollection, tt.expectedMediaId, anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
 			for _, otherMediaId := range tt.otherMediaIds {
-				anilist.EnsureAnimeCollectionWithRelationsEntry(animeCollection, otherMediaId, anilist.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
+				anilistfixture.EnsureAnimeCollectionWithRelationsEntry(animeCollection, otherMediaId, anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
 			}
 			allMedia := animeCollection.GetAllAnime()
 
@@ -885,9 +886,9 @@ func TestMatcher3(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 			currentStatus := anilist.MediaListStatusCurrent
-			anilist.EnsureAnimeCollectionWithRelationsEntry(animeCollection, tt.expectedMediaId, anilist.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
+			anilistfixture.EnsureAnimeCollectionWithRelationsEntry(animeCollection, tt.expectedMediaId, anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
 			for _, id := range tt.otherMediaIds {
-				anilist.EnsureAnimeCollectionWithRelationsEntry(animeCollection, id, anilist.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
+				anilistfixture.EnsureAnimeCollectionWithRelationsEntry(animeCollection, id, anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus}, anilistClient)
 			}
 			allMedia := animeCollection.GetAllAnime()
 
@@ -1523,10 +1524,10 @@ func TestMatcher_applyMatchingRule(t *testing.T) {
 
 			currentStatus := anilist.MediaListStatusCurrent
 			for _, expectedID := range tt.expectedMediaIds {
-				anilist.EnsureAnimeCollectionWithRelationsEntry(
+				anilistfixture.EnsureAnimeCollectionWithRelationsEntry(
 					animeCollection,
 					expectedID,
-					anilist.AnimeCollectionEntryPatch{Status: &currentStatus},
+					anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus},
 					anilistClient,
 				)
 			}

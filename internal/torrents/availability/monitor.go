@@ -3,8 +3,8 @@ package availability
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"strings"
 	"sync"
 	"time"

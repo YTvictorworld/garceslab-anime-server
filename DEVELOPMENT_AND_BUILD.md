@@ -149,32 +149,29 @@ go generate ./codegen/main.go
 The project integrates with the AniList GraphQL API:
 
 1. **GraphQL Queries**:
-   - Queries are defined in `internal/anilist/queries/*.graphql`
-   - Generated using `gqlgenc`
+   - Queries are defined in `internal/modules/catalog/contracts/anilist/queries/*.graphql`
+   - Generated using `gqlgenc` (configuration: `.gqlgenc.yml` in the same folder)
 
 2. **Updating GraphQL Schema**:
-   If you modify the GraphQL schema, run these commands:
+   If you modify the queries or need a newer schema, run from the repository root (it needs the
+   network: gqlgenc reads AniList's schema):
 
 ```bash
-go get github.com/gqlgo/gqlgenc@v0.33.1
+scripts/anilist-gqlgen.sh
 ```
-```bash
-cd internal/api/anilist
-```
-```bash
-go run github.com/gqlgo/gqlgenc
-```
-```bash
-cd ../../..
-```
-```bash
-go mod tidy
-```
+
+   It runs `go run github.com/gqlgo/gqlgenc` in `internal/modules/catalog/contracts/anilist`, then
+   strips the `var All<Enum> = []<Enum>{...}` lists and the `DocumentOperationNames` map that
+   gqlgenc writes: nothing uses them, and a module's `contracts` package can't have package-level
+   variables (see `docs/development/codegen.md`, "The AniList client"). Then run `go mod tidy` if
+   the gqlgenc version changed.
 
 3. **Client Implementation**:
-   - Generated queries and types are in `internal/api/anilist/client_gen.go`
-   - A wrapper implementation in `internal/api/anilist/client.go` provides a cleaner interface
-   - The wrapper also includes a mock client for testing
+   - Generated queries and types are in `internal/modules/catalog/contracts/anilist/client_gen.go`
+     and `models_gen.go`, with the `AnilistClient` interface and the type helpers
+   - The client that sends the requests (`NewAnilistClient`, request providers, rate limiting,
+     list helpers) is in `internal/catalog/anilistapi/`
+   - The fixture client for tests is in `internal/testutil/anilistfixture/`
 
 ### Running Tests
 
@@ -215,8 +212,8 @@ go run ./codegen/record_anilist_fixtures
 Notes:
 
 - It validates that `test/config.toml` exists, `flags.enable_anilist_tests=true`, and `provider.anilist_jwt` is set.
-- It defaults to refreshing `./internal/api/anilist` and sets `SEANIME_TEST_RECORD_ANILIST_FIXTURES=true` for the test process.
-- Pass packages to widen the refresh scope, for example `go run ./codegen/record_anilist_fixtures ./internal/api/anilist ./internal/library/scanner`.
+- It defaults to refreshing `./internal/catalog/anilistapi` and `./internal/testutil/anilistfixture` and sets `SEANIME_TEST_RECORD_ANILIST_FIXTURES=true` for the test process.
+- Pass packages to widen the refresh scope, for example `go run ./codegen/record_anilist_fixtures ./internal/catalog/anilistapi ./internal/library/scanner`.
 - Pass `-run` to target specific live refresh tests, for example `go run ./codegen/record_anilist_fixtures -run 'TestGetAnimeByIdLive|TestBaseAnime_FetchMediaTree_BaseAnimeLive'`.
 
 #### Testing with Third-Party Apps

@@ -1,43 +1,6 @@
 declare namespace $app {
 
     /**
-     * @package anilist
-     */
-
-    /**
-     * @event ListMissedSequelsRequestedEvent
-     * @file internal/api/anilist/hook_events.go
-     * @description
-     * ListMissedSequelsRequestedEvent is triggered when the list missed sequels request is requested.
-     * Prevent default to skip the default behavior and return your own data.
-     */
-    function onListMissedSequelsRequested(cb: (event: ListMissedSequelsRequestedEvent) => void): void;
-
-    interface ListMissedSequelsRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        animeCollectionWithRelations?: AL_AnimeCollectionWithRelations;
-        variables?: Record<string, any>;
-        query: string;
-        list?: Array<AL_BaseAnime>;
-    }
-
-    /**
-     * @event ListMissedSequelsEvent
-     * @file internal/api/anilist/hook_events.go
-     */
-    function onListMissedSequels(cb: (event: ListMissedSequelsEvent) => void): void;
-
-    interface ListMissedSequelsEvent {
-        next(): void;
-
-        list?: Array<AL_BaseAnime>;
-    }
-
-
-    /**
      * @package animap
      */
 
@@ -808,12 +771,49 @@ declare namespace $app {
 
 
     /**
-     * @package metadata
+     * @package modules/catalog/contracts/anilist
+     */
+
+    /**
+     * @event ListMissedSequelsRequestedEvent
+     * @file internal/modules/catalog/contracts/anilist/hook_events.go
+     * @description
+     * ListMissedSequelsRequestedEvent is triggered when the list missed sequels request is requested.
+     * Prevent default to skip the default behavior and return your own data.
+     */
+    function onListMissedSequelsRequested(cb: (event: ListMissedSequelsRequestedEvent) => void): void;
+
+    interface ListMissedSequelsRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        animeCollectionWithRelations?: AL_AnimeCollectionWithRelations;
+        variables?: Record<string, any>;
+        query: string;
+        list?: Array<AL_BaseAnime>;
+    }
+
+    /**
+     * @event ListMissedSequelsEvent
+     * @file internal/modules/catalog/contracts/anilist/hook_events.go
+     */
+    function onListMissedSequels(cb: (event: ListMissedSequelsEvent) => void): void;
+
+    interface ListMissedSequelsEvent {
+        next(): void;
+
+        list?: Array<AL_BaseAnime>;
+    }
+
+
+    /**
+     * @package modules/catalog/contracts/metadata
      */
 
     /**
      * @event AnimeMetadataRequestedEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeMetadataRequestedEvent is triggered when anime metadata is requested and right before the metadata is processed.
      * This event is followed by [AnimeMetadataEvent] which is triggered when the metadata is available.
@@ -833,7 +833,7 @@ declare namespace $app {
 
     /**
      * @event AnimeMetadataEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeMetadataEvent is triggered when anime metadata is available and is about to be returned.
      * Anime metadata can be requested in many places, ranging from displaying the anime entry to starting a torrent stream.
@@ -851,7 +851,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeMetadataRequestedEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeEpisodeMetadataRequestedEvent is triggered when anime episode metadata is requested.
      * Prevent default to skip the default behavior and return the overridden metadata.
@@ -873,7 +873,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeMetadataEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeEpisodeMetadataEvent is triggered when anime episode metadata is available and is about to be returned.
      * In the current implementation, episode metadata is requested for display purposes. It is used to get a more complete metadata object since the original AnimeMetadata object is not complete.
@@ -2014,28 +2014,28 @@ declare namespace $app {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection {
         MediaListCollection?: AL_AnimeCollection_MediaListCollection;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations {
         MediaListCollection?: AL_AnimeCollectionWithRelations_MediaListCollection;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection {
         lists?: Array<AL_AnimeCollectionWithRelations_MediaListCollection_Lists>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists {
         entries?: Array<AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries>;
@@ -2045,7 +2045,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries {
         completedAt?: AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries_CompletedAt;
@@ -2061,7 +2061,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries_CompletedAt {
         day?: number;
@@ -2070,7 +2070,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries_StartedAt {
         day?: number;
@@ -2079,14 +2079,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection {
         lists?: Array<AL_AnimeCollection_MediaListCollection_Lists>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists {
         entries?: Array<AL_AnimeCollection_MediaListCollection_Lists_Entries>;
@@ -2096,7 +2096,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists_Entries {
         completedAt?: AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt;
@@ -2114,7 +2114,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt {
         day?: number;
@@ -2123,7 +2123,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists_Entries_StartedAt {
         day?: number;
@@ -2132,7 +2132,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media {
         averageScore?: number;
@@ -2155,14 +2155,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Characters {
         edges?: Array<AL_AnimeDetailsById_Media_Characters_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Characters_Edges {
         id?: number;
@@ -2172,7 +2172,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_EndDate {
         day?: number;
@@ -2181,7 +2181,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Rankings {
         allTime?: boolean;
@@ -2194,28 +2194,28 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations {
         edges?: Array<AL_AnimeDetailsById_Media_Recommendations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges {
         node?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node {
         mediaRecommendation?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation {
         bannerImage?: string;
@@ -2237,7 +2237,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage {
         color?: string;
@@ -2247,7 +2247,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate {
         day?: number;
@@ -2256,7 +2256,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title {
         english?: string;
@@ -2266,7 +2266,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Trailer {
         id?: string;
@@ -2275,14 +2275,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Relations {
         edges?: Array<AL_AnimeDetailsById_Media_Relations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Relations_Edges {
         node?: AL_BaseAnime;
@@ -2290,14 +2290,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff {
         edges?: Array<AL_AnimeDetailsById_Media_Staff_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff_Edges {
         node?: AL_AnimeDetailsById_Media_Staff_Edges_Node;
@@ -2305,7 +2305,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff_Edges_Node {
         id: number;
@@ -2313,14 +2313,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff_Edges_Node_Name {
         full?: string;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_StartDate {
         day?: number;
@@ -2329,14 +2329,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Studios {
         nodes?: Array<AL_AnimeDetailsById_Media_Studios_Nodes>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Studios_Nodes {
         id: number;
@@ -2344,7 +2344,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Trailer {
         id?: string;
@@ -2353,12 +2353,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/collection_helper.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/collection_helper.go
      */
     export type AL_AnimeListEntry = AL_AnimeCollection_MediaListCollection_Lists_Entries;
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime {
         id: number;
@@ -2387,7 +2387,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_CoverImage {
         color?: string;
@@ -2397,7 +2397,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_EndDate {
         day?: number;
@@ -2406,7 +2406,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_NextAiringEpisode {
         airingAt: number;
@@ -2415,7 +2415,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_StartDate {
         day?: number;
@@ -2424,7 +2424,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_Title {
         english?: string;
@@ -2434,7 +2434,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_Trailer {
         id?: string;
@@ -2443,7 +2443,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter {
         id: number;
@@ -2458,7 +2458,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter_DateOfBirth {
         day?: number;
@@ -2467,14 +2467,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter_Image {
         large?: string;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter_Name {
         alternative?: Array<string>;
@@ -2483,7 +2483,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga {
         id: number;
@@ -2509,7 +2509,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_CoverImage {
         color?: string;
@@ -2519,7 +2519,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_EndDate {
         day?: number;
@@ -2528,7 +2528,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_StartDate {
         day?: number;
@@ -2537,7 +2537,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_Title {
         english?: string;
@@ -2547,14 +2547,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The role the character plays in the media
      */
     export type AL_CharacterRole = "MAIN" | "SUPPORTING" | "BACKGROUND";
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime {
         id: number;
@@ -2584,7 +2584,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_CoverImage {
         color?: string;
@@ -2594,7 +2594,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_EndDate {
         day?: number;
@@ -2603,7 +2603,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_NextAiringEpisode {
         airingAt: number;
@@ -2612,14 +2612,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Relations {
         edges?: Array<AL_CompleteAnime_Relations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Relations_Edges {
         node?: AL_BaseAnime;
@@ -2627,7 +2627,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_StartDate {
         day?: number;
@@ -2636,7 +2636,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Title {
         english?: string;
@@ -2646,7 +2646,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Trailer {
         id?: string;
@@ -2655,7 +2655,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Date object that allows for incomplete date values (fuzzy)
      */
@@ -2666,14 +2666,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListAnime {
         Page?: AL_ListAnime_Page;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListAnime_Page {
         media?: Array<AL_BaseAnime>;
@@ -2681,7 +2681,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListAnime_Page_PageInfo {
         currentPage?: number;
@@ -2692,14 +2692,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListManga {
         Page?: AL_ListManga_Page;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListManga_Page {
         media?: Array<AL_BaseManga>;
@@ -2707,7 +2707,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListManga_Page_PageInfo {
         currentPage?: number;
@@ -2718,14 +2718,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime {
         Page?: AL_ListRecentAnime_Page;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime_Page {
         airingSchedules?: Array<AL_ListRecentAnime_Page_AiringSchedules>;
@@ -2733,7 +2733,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime_Page_AiringSchedules {
         airingAt: number;
@@ -2744,7 +2744,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime_Page_PageInfo {
         currentPage?: number;
@@ -2755,21 +2755,21 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection {
         MediaListCollection?: AL_MangaCollection_MediaListCollection;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection {
         lists?: Array<AL_MangaCollection_MediaListCollection_Lists>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists {
         entries?: Array<AL_MangaCollection_MediaListCollection_Lists_Entries>;
@@ -2779,7 +2779,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists_Entries {
         completedAt?: AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt;
@@ -2797,7 +2797,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt {
         day?: number;
@@ -2806,7 +2806,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists_Entries_StartedAt {
         day?: number;
@@ -2815,7 +2815,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media {
         characters?: AL_MangaDetailsById_Media_Characters;
@@ -2829,14 +2829,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Characters {
         edges?: Array<AL_MangaDetailsById_Media_Characters_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Characters_Edges {
         id?: number;
@@ -2846,7 +2846,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Rankings {
         allTime?: boolean;
@@ -2859,28 +2859,28 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations {
         edges?: Array<AL_MangaDetailsById_Media_Recommendations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges {
         node?: AL_MangaDetailsById_Media_Recommendations_Edges_Node;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node {
         mediaRecommendation?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation {
         bannerImage?: string;
@@ -2905,7 +2905,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage {
         color?: string;
@@ -2915,7 +2915,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_EndDate {
         day?: number;
@@ -2924,7 +2924,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate {
         day?: number;
@@ -2933,7 +2933,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title {
         english?: string;
@@ -2943,14 +2943,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Relations {
         edges?: Array<AL_MangaDetailsById_Media_Relations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Relations_Edges {
         node?: AL_BaseManga;
@@ -2958,7 +2958,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The format the media was released in
      */
@@ -2974,7 +2974,7 @@ declare namespace $app {
     "ONE_SHOT";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Media list watching/reading status enum.
      */
@@ -2986,14 +2986,14 @@ declare namespace $app {
     "REPEATING";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The type of ranking
      */
     export type AL_MediaRankType = "RATED" | "POPULAR";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Type of relation media has to its parent.
      */
@@ -3012,12 +3012,12 @@ declare namespace $app {
     "CONTAINS";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      */
     export type AL_MediaSeason = "WINTER" | "SPRING" | "SUMMER" | "FALL";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Media sort enums
      */
@@ -3060,28 +3060,28 @@ declare namespace $app {
     "FAVOURITES_DESC";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The current releasing status of the media
      */
     export type AL_MediaStatus = "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Media type enum, anime or manga.
      */
     export type AL_MediaType = "ANIME" | "MANGA";
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_StudioDetails {
         Studio?: AL_StudioDetails_Studio;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_StudioDetails_Studio {
         id: number;
@@ -3091,7 +3091,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_StudioDetails_Studio_Media {
         nodes?: Array<AL_BaseAnime>;
@@ -4018,7 +4018,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/metadata/types.go
+     * - Filepath: internal/modules/catalog/contracts/metadata/types.go
      */
     interface Metadata_AnimeMappings {
         animeplanetId?: string;
@@ -4036,7 +4036,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/metadata/types.go
+     * - Filepath: internal/modules/catalog/contracts/metadata/types.go
      */
     interface Metadata_AnimeMetadata {
         titles?: Record<string, string>;
@@ -4047,7 +4047,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/metadata/types.go
+     * - Filepath: internal/modules/catalog/contracts/metadata/types.go
      */
     interface Metadata_EpisodeMetadata {
         anidbId: number;

@@ -2,7 +2,7 @@ package localplatform
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 )
 
 // statusOrder and listNames follow AniList's default lists.

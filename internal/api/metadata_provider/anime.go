@@ -2,10 +2,10 @@ package metadata_provider
 
 import (
 	"regexp"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/database/db"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strconv"

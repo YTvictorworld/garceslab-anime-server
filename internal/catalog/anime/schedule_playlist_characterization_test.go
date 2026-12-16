@@ -4,9 +4,10 @@ import (
 	"context"
 	"errors"
 	"runtime"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util/limiter"
 	"sync/atomic"
@@ -316,7 +317,7 @@ func TestCharFetchNormalizedMedia(t *testing.T) {
 	require.Equal(t, int32(1), client.calls.Load())
 
 	// Odd: a cache hit fills the media but AniList is still called, and the cache is set again.
-	cache := anilist.NewCompleteAnimeCache()
+	cache := anilistapi.NewCompleteAnimeCache()
 	cache.Set(9802, complete)
 	m = anime.NewNormalizedMediaFromOfflineDB(9802, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil)
 	require.NoError(t, anime.FetchNormalizedMedia(client, rl, cache, m))
@@ -338,12 +339,12 @@ func TestCharNormalizedMediaFetchMediaTree(t *testing.T) {
 	client := &countingAnilistClient{err: errors.New("tree boom")}
 	rl := limiter.NewLimiter(time.Millisecond, 100)
 	m := anime.NewNormalizedMediaFromOfflineDB(9804, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil)
-	err := m.FetchMediaTree(anilist.FetchMediaTreeAll, client, rl, anilist.NewCompleteAnimeRelationTree(), anilist.NewCompleteAnimeCache())
+	err := m.FetchMediaTree(anilistapi.FetchMediaTreeAll, client, rl, anilistapi.NewCompleteAnimeRelationTree(), anilistapi.NewCompleteAnimeCache())
 	require.EqualError(t, err, "tree boom")
 	require.Equal(t, int32(1), client.calls.Load())
 
 	var nilMedia *anime.NormalizedMedia
-	require.NoError(t, nilMedia.FetchMediaTree(anilist.FetchMediaTreeAll, client, rl, nil, nil))
+	require.NoError(t, nilMedia.FetchMediaTree(anilistapi.FetchMediaTreeAll, client, rl, nil, nil))
 	require.Equal(t, int32(1), client.calls.Load())
 }
 

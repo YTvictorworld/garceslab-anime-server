@@ -2,8 +2,8 @@ package anime_test
 
 import (
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"strconv"
 	"testing"

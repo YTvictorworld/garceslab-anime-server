@@ -4,10 +4,9 @@ import (
 	"context"
 	"errors"
 	"reflect"
-	"seanime/internal/api/anilist"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	customsourceext "seanime/internal/extension"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"strings"
@@ -59,18 +58,18 @@ type (
 
 	// customSourceSnapshot is never modified after it is stored in Manager.sources.
 	customSourceSnapshot struct {
-		byIdentifier map[int]customsourceext.CustomSourceExtension    // key is extension identifier
-		byId         map[string]customsourceext.CustomSourceExtension // key is extension ID
+		byIdentifier map[int]extension.CustomSourceExtension    // key is extension identifier
+		byId         map[string]extension.CustomSourceExtension // key is extension ID
 	}
 )
 
 // loadCustomSources builds a snapshot of the custom sources currently in the bank.
 func loadCustomSources(bank *extension.UnifiedBank, logger *zerolog.Logger, managerId string) *customSourceSnapshot {
 	snap := &customSourceSnapshot{
-		byIdentifier: make(map[int]customsourceext.CustomSourceExtension),
-		byId:         make(map[string]customsourceext.CustomSourceExtension),
+		byIdentifier: make(map[int]extension.CustomSourceExtension),
+		byId:         make(map[string]extension.CustomSourceExtension),
 	}
-	extension.RangeExtensions(bank, func(extId string, ext customsourceext.CustomSourceExtension) bool {
+	extension.RangeExtensions(bank, func(extId string, ext extension.CustomSourceExtension) bool {
 		logger.Trace().Str("extension", extId).Str("id", managerId).Msg("custom source: Loaded extension on manager")
 		snap.byIdentifier[ext.GetExtensionIdentifier()] = ext
 		snap.byId[ext.GetID()] = ext
@@ -79,12 +78,12 @@ func loadCustomSources(bank *extension.UnifiedBank, logger *zerolog.Logger, mana
 	return snap
 }
 
-func (m *Manager) getByIdentifier(identifier int) (customsourceext.CustomSourceExtension, bool) {
+func (m *Manager) getByIdentifier(identifier int) (extension.CustomSourceExtension, bool) {
 	ext, ok := m.sources.Load().byIdentifier[identifier]
 	return ext, ok
 }
 
-func (m *Manager) getById(extId string) (customsourceext.CustomSourceExtension, bool) {
+func (m *Manager) getById(extId string) (extension.CustomSourceExtension, bool) {
 	ext, ok := m.sources.Load().byId[extId]
 	return ext, ok
 }
@@ -141,15 +140,15 @@ func (m *Manager) Close() {
 }
 
 // GetProviderFromId gets a custom source provider extension from an ID
-func (m *Manager) GetProviderFromId(id int) (ext customsourceext.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
+func (m *Manager) GetProviderFromId(id int) (ext extension.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
 	return m.getProviderFromId(id)
 }
 
-func (m *Manager) GetProviderFromExtensionId(extId string) (customsourceext.CustomSourceExtension, bool) {
+func (m *Manager) GetProviderFromExtensionId(extId string) (extension.CustomSourceExtension, bool) {
 	return m.getById(extId)
 }
 
-func (m *Manager) GetProviderFromBaseAnime(baseAnime *anilist.BaseAnime) (ext customsourceext.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
+func (m *Manager) GetProviderFromBaseAnime(baseAnime *anilist.BaseAnime) (ext extension.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
 	if baseAnime == nil {
 		return nil, 0, false, false
 	}
@@ -161,7 +160,7 @@ func (m *Manager) GetProviderFromBaseAnime(baseAnime *anilist.BaseAnime) (ext cu
 	return m.getProviderFromId(id)
 }
 
-func (m *Manager) GetProviderFromBaseManga(baseManga *anilist.BaseManga) (ext customsourceext.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
+func (m *Manager) GetProviderFromBaseManga(baseManga *anilist.BaseManga) (ext extension.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
 	if baseManga == nil {
 		return nil, 0, false, false
 	}
@@ -173,7 +172,7 @@ func (m *Manager) GetProviderFromBaseManga(baseManga *anilist.BaseManga) (ext cu
 	return m.getProviderFromId(id)
 }
 
-func (m *Manager) getProviderFromId(id int) (ext customsourceext.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
+func (m *Manager) getProviderFromId(id int) (ext extension.CustomSourceExtension, localId int, isCustom bool, extensionExists bool) {
 	if !IsExtensionId(id) {
 		return nil, 0, false, false
 	}

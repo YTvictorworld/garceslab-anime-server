@@ -29,6 +29,7 @@ being refactored into modules, step by step: read
 | Title index | `internal/titleindex/`, `internal/handlers/search_suggest.go` |
 | Episode tags (the first module) | `internal/modules/episodetags/` (`module.go` wires it; layers as in [the overview](docs/architecture/overview.md#the-first-module-episode-tags)) |
 | Extension contracts (extension and plugin types, the extension bank, hook event base) | `internal/modules/extensions/contracts/` (import it as `extension`; see its `README.md`); the runtime is still in `internal/extension_repo`, `internal/plugin`, `internal/goja` |
+| AniList types and client (catalog) | types: `internal/modules/catalog/contracts/anilist/` (generated; regenerate with `scripts/anilist-gqlgen.sh`), metadata types: `internal/modules/catalog/contracts/metadata/`; the client, request providers and list helpers are still outside the module in `internal/catalog/anilistapi/`, the test fixture client in `internal/testutil/anilistfixture/` (see `internal/modules/catalog/README.md`) |
 | Startup (composition root) | `internal/host/` (`run.go`; modules list in `modules.go`); `main.go` only calls `host.Run` |
 | HTTP routes | `internal/handlers/routes.go` (+ `profiles*.go`); a module's routes come from its `Routes`, mounted by `internal/host` |
 | Shared technical code (no business rules) | `internal/shared/` (`httpx`, `logging`, `eventbus`, `settings`) |

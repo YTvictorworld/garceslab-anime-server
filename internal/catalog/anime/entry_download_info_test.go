@@ -1,9 +1,10 @@
 package anime_test
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil/anilistfixture"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -16,7 +17,7 @@ func TestNewEntryDownloadInfoEpisodeZeroDiscrepancy(t *testing.T) {
 	mediaID := 146065
 
 	patchEntryMediaStatus(t, h.animeCollection, mediaID, anilist.MediaStatusReleasing)
-	patchAnimeCollectionEntry(t, h.animeCollection, mediaID, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, mediaID, anilistfixture.AnimeCollectionEntryPatch{
 		AiredEpisodes:     new(6),
 		NextAiringEpisode: &anilist.BaseAnime_NextAiringEpisode{Episode: 7},
 	})
@@ -130,7 +131,7 @@ func TestNewEntryDownloadInfoScheduleFlags(t *testing.T) {
 
 		patchCollectionEntryEpisodeCount(t, h.animeCollection, mediaID, 12)
 		patchEntryMediaStatus(t, h.animeCollection, mediaID, anilist.MediaStatusReleasing)
-		patchAnimeCollectionEntry(t, h.animeCollection, mediaID, anilist.AnimeCollectionEntryPatch{
+		patchAnimeCollectionEntry(t, h.animeCollection, mediaID, anilistfixture.AnimeCollectionEntryPatch{
 			NextAiringEpisode: &anilist.BaseAnime_NextAiringEpisode{Episode: 4},
 		})
 		h.setEpisodeMetadata(t, mediaID, []int{1, 2, 3, 4, 5, 6}, nil)

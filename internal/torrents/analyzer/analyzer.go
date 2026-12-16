@@ -3,9 +3,10 @@ package torrent_analyzer
 import (
 	"errors"
 	"path/filepath"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/library/scanner"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
@@ -198,7 +199,7 @@ func (f *File) GetPath() string {
 // scanFiles scans the files and matches them with the media.
 func (a *Analyzer) scanFiles() error {
 
-	completeAnimeCache := anilist.NewCompleteAnimeCache()
+	completeAnimeCache := anilistapi.NewCompleteAnimeCache()
 	anilistRateLimiter := limiter.NewAnilistLimiter()
 
 	lfs := a.getLocalFiles() // Extract local files from the Files
@@ -217,8 +218,8 @@ func (a *Analyzer) scanFiles() error {
 		completeAnimeCache.Set(a.media.GetID(), a.media)
 		allMedia = []*anilist.CompleteAnime{a.media}
 	} else {
-		tree := anilist.NewCompleteAnimeRelationTree()
-		if err := a.media.FetchMediaTree(anilist.FetchMediaTreeAll, a.platformRef.Get().GetAnilistClient(), anilistRateLimiter, tree, completeAnimeCache); err != nil {
+		tree := anilistapi.NewCompleteAnimeRelationTree()
+		if err := anilistapi.FetchCompleteAnimeMediaTree(a.media, anilistapi.FetchMediaTreeAll, a.platformRef.Get().GetAnilistClient(), anilistRateLimiter, tree, completeAnimeCache); err != nil {
 			return err
 		}
 		allMedia = tree.Values()

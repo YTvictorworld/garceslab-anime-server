@@ -1,8 +1,9 @@
 package handlers
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/manga"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util/result"
 	"strconv"
 	"time"
@@ -224,7 +225,7 @@ func (h *Handler) HandleAnilistListManga(c echo.Context) error {
 		isAdult = new(*p.IsAdult && h.App.Settings.GetAnilist().EnableAdultContent)
 	}
 
-	cacheKey := anilist.ListMangaCacheKey(
+	cacheKey := anilistapi.ListMangaCacheKey(
 		p.Page,
 		p.Search,
 		p.PerPage,
@@ -245,7 +246,7 @@ func (h *Handler) HandleAnilistListManga(c echo.Context) error {
 		return h.RespondWithData(c, cached)
 	}
 
-	ret, err := anilist.ListMangaM(
+	ret, err := anilistapi.ListMangaM(
 		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
 		p.Page,
 		p.Search,

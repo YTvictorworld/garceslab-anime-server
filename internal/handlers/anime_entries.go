@@ -4,13 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
@@ -295,7 +296,7 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 
 	h.App.Logger.Info().Str("title", title).Msg("handlers: Fetching anime suggestions")
 
-	res, err := anilist.ListAnimeM(
+	res, err := anilistapi.ListAnimeM(
 		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
 		new(1),
 		&title,
@@ -397,7 +398,7 @@ func (h *Handler) HandleAnimeEntryManualMatch(c echo.Context) error {
 
 	fh := scanner.FileHydrator{
 		LocalFiles:          selectedLfs,
-		CompleteAnimeCache:  anilist.NewCompleteAnimeCache(),
+		CompleteAnimeCache:  anilistapi.NewCompleteAnimeCache(),
 		PlatformRef:         h.App.AnilistPlatformRef,
 		MetadataProviderRef: h.App.MetadataProviderRef,
 		AnilistRateLimiter:  limiter.NewAnilistLimiter(),

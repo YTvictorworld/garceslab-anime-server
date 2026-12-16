@@ -43,7 +43,7 @@ func main() {
 
 	packages := flag.Args()
 	if len(packages) == 0 {
-		packages = []string{"./internal/api/anilist"}
+		packages = []string{"./internal/catalog/anilistapi", "./internal/testutil/anilistfixture"}
 	}
 
 	args := []string{"test"}

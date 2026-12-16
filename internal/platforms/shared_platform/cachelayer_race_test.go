@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 
 	"github.com/stretchr/testify/require"
 )

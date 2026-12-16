@@ -1,7 +1,8 @@
 package localplatform_test
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/profilestest"
 	"testing"
@@ -256,8 +257,8 @@ func TestViewerStatsNumbers(t *testing.T) {
 	assert.Equal(t, 1, vsB.Viewer.Statistics.Anime.Count)
 	assert.Equal(t, 3*24, vsB.Viewer.Statistics.Anime.MinutesWatched)
 
-	// The web consumes it through anilist.GetStats.
-	ret, err := anilist.GetStats(ctx, vs)
+	// The web consumes it through anilistapi.GetStats.
+	ret, err := anilistapi.GetStats(ctx, vs)
 	require.NoError(t, err)
 	assert.Equal(t, 4, ret.AnimeStats.Count)
 }

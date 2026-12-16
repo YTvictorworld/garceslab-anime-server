@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"

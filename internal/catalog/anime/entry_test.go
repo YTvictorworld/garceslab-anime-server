@@ -2,14 +2,15 @@ package anime_test
 
 import (
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"testing"
 
@@ -41,7 +42,7 @@ func TestEntryWithoutMetadata(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			h := newAnimeTestWrapper(t)
 			const mediaID = 154587
-			listEntry := patchAnimeCollectionEntry(t, h.animeCollection, mediaID, anilist.AnimeCollectionEntryPatch{
+			listEntry := patchAnimeCollectionEntry(t, h.animeCollection, mediaID, anilistfixture.AnimeCollectionEntryPatch{
 				Progress: new(tt.progress),
 				Status:   new(anilist.MediaListStatusCurrent),
 			})
@@ -156,7 +157,7 @@ func TestNewAnimeEntry(t *testing.T) {
 		},
 	}
 
-	anilistClient := anilist.NewTestAnilistClient()
+	anilistClient := anilistfixture.NewTestAnilistClient()
 	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	if err != nil {
@@ -167,7 +168,7 @@ func TestNewAnimeEntry(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 
-			anilist.PatchAnimeCollectionEntry(animeCollection, tt.mediaId, anilist.AnimeCollectionEntryPatch{
+			anilistfixture.PatchAnimeCollectionEntry(animeCollection, tt.mediaId, anilistfixture.AnimeCollectionEntryPatch{
 				Progress: new(tt.currentProgress), // Mock progress
 			})
 

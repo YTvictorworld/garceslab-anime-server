@@ -3,8 +3,8 @@ package manga
 import (
 	"cmp"
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 	"slices"

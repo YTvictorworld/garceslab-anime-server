@@ -1,145 +1,5 @@
 [
   {
-    "package": "anilist",
-    "goStruct": {
-      "filepath": "../internal/api/anilist/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ListMissedSequelsRequestedEvent",
-      "formattedName": "AL_ListMissedSequelsRequestedEvent",
-      "package": "anilist",
-      "fields": [
-        {
-          "name": "AnimeCollectionWithRelations",
-          "jsonName": "animeCollectionWithRelations",
-          "goType": "AnimeCollectionWithRelations",
-          "typescriptType": "AL_AnimeCollectionWithRelations",
-          "usedTypescriptType": "AL_AnimeCollectionWithRelations",
-          "usedStructName": "anilist.AnimeCollectionWithRelations",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Variables",
-          "jsonName": "variables",
-          "goType": "map[string]",
-          "typescriptType": "Record\u003cstring, any\u003e",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Query",
-          "jsonName": "query",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "List",
-          "jsonName": "list",
-          "goType": "[]BaseAnime",
-          "typescriptType": "Array\u003cAL_BaseAnime\u003e",
-          "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ListMissedSequelsRequestedEvent is triggered when the list missed sequels request is requested.",
-        " Prevent default to skip the default behavior and return your own data."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "anilist",
-    "goStruct": {
-      "filepath": "../internal/api/anilist/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ListMissedSequelsEvent",
-      "formattedName": "AL_ListMissedSequelsEvent",
-      "package": "anilist",
-      "fields": [
-        {
-          "name": "List",
-          "jsonName": "list",
-          "goType": "[]BaseAnime",
-          "typescriptType": "Array\u003cAL_BaseAnime\u003e",
-          "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
     "package": "animap",
     "goStruct": {
       "filepath": "../internal/api/animap/hook_events.go",
@@ -402,314 +262,6 @@
     }
   },
   {
-    "package": "metadata",
-    "goStruct": {
-      "filepath": "../internal/api/metadata/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "AnimeMetadataRequestedEvent",
-      "formattedName": "Metadata_AnimeMetadataRequestedEvent",
-      "package": "metadata",
-      "fields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "AnimeMetadata",
-          "jsonName": "animeMetadata",
-          "goType": "AnimeMetadata",
-          "typescriptType": "Metadata_AnimeMetadata",
-          "usedTypescriptType": "Metadata_AnimeMetadata",
-          "usedStructName": "metadata.AnimeMetadata",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " AnimeMetadataRequestedEvent is triggered when anime metadata is requested and right before the metadata is processed.",
-        " This event is followed by [AnimeMetadataEvent] which is triggered when the metadata is available.",
-        " Prevent default to skip the default behavior and return the modified metadata.",
-        " If the modified metadata is nil, an error will be returned."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "metadata",
-    "goStruct": {
-      "filepath": "../internal/api/metadata/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "AnimeMetadataEvent",
-      "formattedName": "Metadata_AnimeMetadataEvent",
-      "package": "metadata",
-      "fields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "AnimeMetadata",
-          "jsonName": "animeMetadata",
-          "goType": "AnimeMetadata",
-          "typescriptType": "Metadata_AnimeMetadata",
-          "usedTypescriptType": "Metadata_AnimeMetadata",
-          "usedStructName": "metadata.AnimeMetadata",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " AnimeMetadataEvent is triggered when anime metadata is available and is about to be returned.",
-        " Anime metadata can be requested in many places, ranging from displaying the anime entry to starting a torrent stream.",
-        " This event is triggered after [AnimeMetadataRequestedEvent].",
-        " If the modified metadata is nil, an error will be returned."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "metadata",
-    "goStruct": {
-      "filepath": "../internal/api/metadata/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "AnimeEpisodeMetadataRequestedEvent",
-      "formattedName": "Metadata_AnimeEpisodeMetadataRequestedEvent",
-      "package": "metadata",
-      "fields": [
-        {
-          "name": "EpisodeMetadata",
-          "jsonName": "animeEpisodeMetadata",
-          "goType": "EpisodeMetadata",
-          "typescriptType": "Metadata_EpisodeMetadata",
-          "usedTypescriptType": "Metadata_EpisodeMetadata",
-          "usedStructName": "metadata.EpisodeMetadata",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Episode",
-          "jsonName": "episode",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " AnimeEpisodeMetadataRequestedEvent is triggered when anime episode metadata is requested.",
-        " Prevent default to skip the default behavior and return the overridden metadata.",
-        " This event is triggered before [AnimeEpisodeMetadataEvent].",
-        " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "metadata",
-    "goStruct": {
-      "filepath": "../internal/api/metadata/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "AnimeEpisodeMetadataEvent",
-      "formattedName": "Metadata_AnimeEpisodeMetadataEvent",
-      "package": "metadata",
-      "fields": [
-        {
-          "name": "EpisodeMetadata",
-          "jsonName": "animeEpisodeMetadata",
-          "goType": "EpisodeMetadata",
-          "typescriptType": "Metadata_EpisodeMetadata",
-          "usedTypescriptType": "Metadata_EpisodeMetadata",
-          "usedStructName": "metadata.EpisodeMetadata",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Episode",
-          "jsonName": "episode",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " AnimeEpisodeMetadataEvent is triggered when anime episode metadata is available and is about to be returned.",
-        " In the current implementation, episode metadata is requested for display purposes. It is used to get a more complete metadata object since the original AnimeMetadata object is not complete.",
-        " This event is triggered after [AnimeEpisodeMetadataRequestedEvent].",
-        " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
     "package": "anime",
     "goStruct": {
       "filepath": "../internal/catalog/anime/hook_events.go",
@@ -744,7 +296,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -1136,7 +688,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -1280,7 +832,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -1415,7 +967,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -1551,7 +1103,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -1686,7 +1238,7 @@
           "goType": "metadata.AnimeMetadata",
           "typescriptType": "Metadata_AnimeMetadata",
           "usedTypescriptType": "Metadata_AnimeMetadata",
-          "usedStructName": "metadata.AnimeMetadata",
+          "usedStructName": "modules/catalog/contracts/metadata.AnimeMetadata",
           "required": false,
           "public": true,
           "comments": []
@@ -1697,7 +1249,7 @@
           "goType": "anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
           "required": false,
           "public": true,
           "comments": []
@@ -1717,7 +1269,7 @@
           "goType": "anilist.MediaListStatus",
           "typescriptType": "AL_MediaListStatus",
           "usedTypescriptType": "AL_MediaListStatus",
-          "usedStructName": "anilist.MediaListStatus",
+          "usedStructName": "modules/catalog/contracts/anilist.MediaListStatus",
           "required": false,
           "public": true,
           "comments": []
@@ -1841,7 +1393,7 @@
           "goType": "anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
           "required": false,
           "public": true,
           "comments": []
@@ -1852,7 +1404,7 @@
           "goType": "metadata.AnimeMetadata",
           "typescriptType": "Metadata_AnimeMetadata",
           "usedTypescriptType": "Metadata_AnimeMetadata",
-          "usedStructName": "metadata.AnimeMetadata",
+          "usedStructName": "modules/catalog/contracts/metadata.AnimeMetadata",
           "required": false,
           "public": true,
           "comments": []
@@ -1976,7 +1528,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -2462,7 +2014,7 @@
           "goType": "anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
           "required": false,
           "public": true,
           "comments": []
@@ -3119,7 +2671,7 @@
           "goType": "anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
           "required": false,
           "public": true,
           "comments": []
@@ -3260,7 +2812,7 @@
           "goType": "anilist.AnimeListEntry",
           "typescriptType": "AL_AnimeListEntry",
           "usedTypescriptType": "AL_AnimeListEntry",
-          "usedStructName": "anilist.AnimeListEntry",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
           "required": false,
           "public": true,
           "comments": []
@@ -3342,7 +2894,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -3362,7 +2914,7 @@
           "goType": "anilist.AnimeListEntry",
           "typescriptType": "AL_AnimeListEntry",
           "usedTypescriptType": "AL_AnimeListEntry",
-          "usedStructName": "anilist.AnimeListEntry",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
           "required": false,
           "public": true,
           "comments": []
@@ -4290,7 +3842,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -4415,7 +3967,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -4661,6 +4213,454 @@
       "comments": [
         " MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.",
         " Prevent default to stop tracking."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/catalog/contracts/anilist",
+    "goStruct": {
+      "filepath": "../internal/modules/catalog/contracts/anilist/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ListMissedSequelsRequestedEvent",
+      "formattedName": "AL_ListMissedSequelsRequestedEvent",
+      "package": "modules/catalog/contracts/anilist",
+      "fields": [
+        {
+          "name": "AnimeCollectionWithRelations",
+          "jsonName": "animeCollectionWithRelations",
+          "goType": "AnimeCollectionWithRelations",
+          "typescriptType": "AL_AnimeCollectionWithRelations",
+          "usedTypescriptType": "AL_AnimeCollectionWithRelations",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollectionWithRelations",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Variables",
+          "jsonName": "variables",
+          "goType": "map[string]",
+          "typescriptType": "Record\u003cstring, any\u003e",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Query",
+          "jsonName": "query",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "List",
+          "jsonName": "list",
+          "goType": "[]BaseAnime",
+          "typescriptType": "Array\u003cAL_BaseAnime\u003e",
+          "usedTypescriptType": "AL_BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ListMissedSequelsRequestedEvent is triggered when the list missed sequels request is requested.",
+        " Prevent default to skip the default behavior and return your own data."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/catalog/contracts/anilist",
+    "goStruct": {
+      "filepath": "../internal/modules/catalog/contracts/anilist/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ListMissedSequelsEvent",
+      "formattedName": "AL_ListMissedSequelsEvent",
+      "package": "modules/catalog/contracts/anilist",
+      "fields": [
+        {
+          "name": "List",
+          "jsonName": "list",
+          "goType": "[]BaseAnime",
+          "typescriptType": "Array\u003cAL_BaseAnime\u003e",
+          "usedTypescriptType": "AL_BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/catalog/contracts/metadata",
+    "goStruct": {
+      "filepath": "../internal/modules/catalog/contracts/metadata/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "AnimeMetadataRequestedEvent",
+      "formattedName": "Metadata_AnimeMetadataRequestedEvent",
+      "package": "modules/catalog/contracts/metadata",
+      "fields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "AnimeMetadata",
+          "jsonName": "animeMetadata",
+          "goType": "AnimeMetadata",
+          "typescriptType": "Metadata_AnimeMetadata",
+          "usedTypescriptType": "Metadata_AnimeMetadata",
+          "usedStructName": "modules/catalog/contracts/metadata.AnimeMetadata",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " AnimeMetadataRequestedEvent is triggered when anime metadata is requested and right before the metadata is processed.",
+        " This event is followed by [AnimeMetadataEvent] which is triggered when the metadata is available.",
+        " Prevent default to skip the default behavior and return the modified metadata.",
+        " If the modified metadata is nil, an error will be returned."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/catalog/contracts/metadata",
+    "goStruct": {
+      "filepath": "../internal/modules/catalog/contracts/metadata/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "AnimeMetadataEvent",
+      "formattedName": "Metadata_AnimeMetadataEvent",
+      "package": "modules/catalog/contracts/metadata",
+      "fields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "AnimeMetadata",
+          "jsonName": "animeMetadata",
+          "goType": "AnimeMetadata",
+          "typescriptType": "Metadata_AnimeMetadata",
+          "usedTypescriptType": "Metadata_AnimeMetadata",
+          "usedStructName": "modules/catalog/contracts/metadata.AnimeMetadata",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " AnimeMetadataEvent is triggered when anime metadata is available and is about to be returned.",
+        " Anime metadata can be requested in many places, ranging from displaying the anime entry to starting a torrent stream.",
+        " This event is triggered after [AnimeMetadataRequestedEvent].",
+        " If the modified metadata is nil, an error will be returned."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/catalog/contracts/metadata",
+    "goStruct": {
+      "filepath": "../internal/modules/catalog/contracts/metadata/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "AnimeEpisodeMetadataRequestedEvent",
+      "formattedName": "Metadata_AnimeEpisodeMetadataRequestedEvent",
+      "package": "modules/catalog/contracts/metadata",
+      "fields": [
+        {
+          "name": "EpisodeMetadata",
+          "jsonName": "animeEpisodeMetadata",
+          "goType": "EpisodeMetadata",
+          "typescriptType": "Metadata_EpisodeMetadata",
+          "usedTypescriptType": "Metadata_EpisodeMetadata",
+          "usedStructName": "modules/catalog/contracts/metadata.EpisodeMetadata",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Episode",
+          "jsonName": "episode",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " AnimeEpisodeMetadataRequestedEvent is triggered when anime episode metadata is requested.",
+        " Prevent default to skip the default behavior and return the overridden metadata.",
+        " This event is triggered before [AnimeEpisodeMetadataEvent].",
+        " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/catalog/contracts/metadata",
+    "goStruct": {
+      "filepath": "../internal/modules/catalog/contracts/metadata/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "AnimeEpisodeMetadataEvent",
+      "formattedName": "Metadata_AnimeEpisodeMetadataEvent",
+      "package": "modules/catalog/contracts/metadata",
+      "fields": [
+        {
+          "name": "EpisodeMetadata",
+          "jsonName": "animeEpisodeMetadata",
+          "goType": "EpisodeMetadata",
+          "typescriptType": "Metadata_EpisodeMetadata",
+          "usedTypescriptType": "Metadata_EpisodeMetadata",
+          "usedStructName": "modules/catalog/contracts/metadata.EpisodeMetadata",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Episode",
+          "jsonName": "episode",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " AnimeEpisodeMetadataEvent is triggered when anime episode metadata is available and is about to be returned.",
+        " In the current implementation, episode metadata is requested for display purposes. It is used to get a more complete metadata object since the original AnimeMetadata object is not complete.",
+        " This event is triggered after [AnimeEpisodeMetadataRequestedEvent].",
+        " If the modified episode metadata is nil, an empty EpisodeMetadata object will be returned."
       ],
       "embeddedStructNames": [
         "modules/extensions/contracts/hook_resolver.Event"
@@ -5037,7 +5037,7 @@
           "goType": "anilist.AnimeListEntry",
           "typescriptType": "AL_AnimeListEntry",
           "usedTypescriptType": "AL_AnimeListEntry",
-          "usedStructName": "anilist.AnimeListEntry",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
           "required": false,
           "public": true,
           "comments": []
@@ -6077,7 +6077,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -6525,7 +6525,7 @@
           "goType": "anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
           "required": false,
           "public": true,
           "comments": []
@@ -6579,7 +6579,7 @@
           "goType": "anilist.AnimeDetailsById_Media",
           "typescriptType": "AL_AnimeDetailsById_Media",
           "usedTypescriptType": "AL_AnimeDetailsById_Media",
-          "usedStructName": "anilist.AnimeDetailsById_Media",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
           "required": false,
           "public": true,
           "comments": []
@@ -6633,7 +6633,7 @@
           "goType": "anilist.BaseManga",
           "typescriptType": "AL_BaseManga",
           "usedTypescriptType": "AL_BaseManga",
-          "usedStructName": "anilist.BaseManga",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseManga",
           "required": false,
           "public": true,
           "comments": []
@@ -6687,7 +6687,7 @@
           "goType": "anilist.MangaDetailsById_Media",
           "typescriptType": "AL_MangaDetailsById_Media",
           "usedTypescriptType": "AL_MangaDetailsById_Media",
-          "usedStructName": "anilist.MangaDetailsById_Media",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
           "required": false,
           "public": true,
           "comments": []
@@ -6741,7 +6741,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -6795,7 +6795,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -6849,7 +6849,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -6903,7 +6903,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -6957,7 +6957,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -7011,7 +7011,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -7065,7 +7065,7 @@
           "goType": "anilist.AnimeCollection",
           "typescriptType": "AL_AnimeCollection",
           "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "anilist.AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -7119,7 +7119,7 @@
           "goType": "anilist.MangaCollection",
           "typescriptType": "AL_MangaCollection",
           "usedTypescriptType": "AL_MangaCollection",
-          "usedStructName": "anilist.MangaCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.MangaCollection",
           "required": false,
           "public": true,
           "comments": []
@@ -7173,7 +7173,7 @@
           "goType": "anilist.StudioDetails",
           "typescriptType": "AL_StudioDetails",
           "usedTypescriptType": "AL_StudioDetails",
-          "usedStructName": "anilist.StudioDetails",
+          "usedStructName": "modules/catalog/contracts/anilist.StudioDetails",
           "required": false,
           "public": true,
           "comments": []
@@ -7236,7 +7236,7 @@
           "goType": "anilist.MediaListStatus",
           "typescriptType": "AL_MediaListStatus",
           "usedTypescriptType": "AL_MediaListStatus",
-          "usedStructName": "anilist.MediaListStatus",
+          "usedStructName": "modules/catalog/contracts/anilist.MediaListStatus",
           "required": false,
           "public": true,
           "comments": []
@@ -7265,7 +7265,7 @@
           "goType": "anilist.FuzzyDateInput",
           "typescriptType": "AL_FuzzyDateInput",
           "usedTypescriptType": "AL_FuzzyDateInput",
-          "usedStructName": "anilist.FuzzyDateInput",
+          "usedStructName": "modules/catalog/contracts/anilist.FuzzyDateInput",
           "required": false,
           "public": true,
           "comments": []
@@ -7276,7 +7276,7 @@
           "goType": "anilist.FuzzyDateInput",
           "typescriptType": "AL_FuzzyDateInput",
           "usedTypescriptType": "AL_FuzzyDateInput",
-          "usedStructName": "anilist.FuzzyDateInput",
+          "usedStructName": "modules/catalog/contracts/anilist.FuzzyDateInput",
           "required": false,
           "public": true,
           "comments": []
@@ -7412,7 +7412,7 @@
           "goType": "anilist.MediaListStatus",
           "typescriptType": "AL_MediaListStatus",
           "usedTypescriptType": "AL_MediaListStatus",
-          "usedStructName": "anilist.MediaListStatus",
+          "usedStructName": "modules/catalog/contracts/anilist.MediaListStatus",
           "required": false,
           "public": true,
           "comments": []
@@ -7974,7 +7974,7 @@
           "goType": "anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "anilist.BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
           "required": false,
           "public": true,
           "comments": []

@@ -6,7 +6,7 @@
 package webapi
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/parked/torrentclients/contracts"
 	"seanime/internal/shared/parking"

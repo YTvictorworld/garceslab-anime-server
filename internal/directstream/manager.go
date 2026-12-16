@@ -2,13 +2,13 @@ package directstream
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/events"
 	"seanime/internal/mediacore"
 	"seanime/internal/mkvparser"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"

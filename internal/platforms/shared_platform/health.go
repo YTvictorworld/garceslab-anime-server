@@ -2,8 +2,8 @@ package shared_platform
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"sync"
 	"sync/atomic"
 	"time"

@@ -3,9 +3,10 @@ package scanner
 import (
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"sort"
@@ -17,7 +18,7 @@ import (
 
 type (
 	MediaTreeAnalysisOptions struct {
-		tree                *anilist.CompleteAnimeRelationTree
+		tree                *anilistapi.CompleteAnimeRelationTree
 		metadataProviderRef *util.Ref[metadata_provider.Provider]
 		rateLimiter         *limiter.Limiter
 	}

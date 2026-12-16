@@ -1,8 +1,8 @@
 package anime
 
 import (
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/releases/localfile"
 )

@@ -3,12 +3,12 @@ package videocore
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/mkvparser"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/util"
 	"seanime/internal/util/result"

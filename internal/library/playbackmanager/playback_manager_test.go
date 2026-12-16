@@ -2,7 +2,6 @@ package playbackmanager
 
 import (
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
@@ -11,6 +10,7 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/mediaplayers/mediaplayer"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"

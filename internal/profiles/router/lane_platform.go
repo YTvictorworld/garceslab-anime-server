@@ -2,7 +2,7 @@ package router
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 )
 

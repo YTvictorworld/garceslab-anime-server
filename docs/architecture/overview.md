@@ -42,9 +42,18 @@ and `playback` are set when they move.
 **Transitional folders.** `internal/catalog/anime` (the anime and episode model) and
 `internal/releases/localfile` (`LocalFile` and its helpers) were split out of
 `internal/library/anime` in S-17a, so the catalog no longer imports the library. They sit outside
-`internal/modules` on purpose: they still import legacy packages (`api/anilist`, `hook`, `util`…),
-which `archtest` forbids inside a module. S-17b moves the model into the `catalog` module and S-14
+`internal/modules` on purpose: they still import legacy packages (`hook`, `util`…), which
+`archtest` forbids inside a module. S-17b moves the model into the `catalog` module and S-14
 turns `LocalFile` into a `releases` type.
+
+The AniList types already moved (S-17b, phase 2): the generated GraphQL types, the
+`AnilistClient` interface and their helpers are `internal/modules/catalog/contracts/anilist`, and
+the metadata types `internal/modules/catalog/contracts/metadata`. The AniList client itself
+(requests, rate limiting, request providers, list and relation-tree helpers) is
+`internal/catalog/anilistapi`, outside the module for now: nine legacy packages (`core`,
+`handlers`, the scanner, …) call it, and legacy code may import a module only through its
+`contracts`. Phase 3 decides how the catalog module hands it out. The fixture client for tests is `internal/testutil/anilistfixture`. See
+`internal/modules/catalog/README.md`.
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network

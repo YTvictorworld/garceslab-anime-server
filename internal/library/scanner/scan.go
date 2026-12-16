@@ -7,13 +7,14 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/library/filesystem"
 	"seanime/internal/library/summary"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
@@ -64,7 +65,7 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	scn.WSEventManager.SendEvent(events.EventScanProgress, 0)
 	scn.WSEventManager.SendEvent(events.EventScanStatus, "Retrieving local files...")
 
-	completeAnimeCache := anilist.NewCompleteAnimeCache()
+	completeAnimeCache := anilistapi.NewCompleteAnimeCache()
 
 	// Create a new Anilist rate limiter
 	anilistRateLimiter := limiter.NewAnilistLimiter()

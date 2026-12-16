@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/debrid/alldebrid"
@@ -48,7 +48,7 @@ type (
 
 		playbackManager     *playbackmanager.PlaybackManager
 		streamManager       *StreamManager
-		completeAnimeCache  *anilist.CompleteAnimeCache
+		completeAnimeCache  *anilistapi.CompleteAnimeCache
 		metadataProviderRef *util.Ref[metadata_provider.Provider]
 		platformRef         *util.Ref[platform.Platform]
 
@@ -92,7 +92,7 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		playbackManager:       opts.PlaybackManager,
 		dummyDebridEnabled:    opts.DummyDebridEnabled,
 		metadataProviderRef:   opts.MetadataProviderRef,
-		completeAnimeCache:    anilist.NewCompleteAnimeCache(),
+		completeAnimeCache:    anilistapi.NewCompleteAnimeCache(),
 		ctxMap:                result.NewMap[string, context.CancelFunc](),
 		previousStreamOptions: mo.None[*StartStreamOptions](),
 		directStreamManager:   opts.DirectStreamManager,

@@ -6,12 +6,11 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/events"
-	customsourceext "seanime/internal/extension"
-	hibikecustomsource "seanime/internal/extension/hibike/customsource"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
 	extension "seanime/internal/modules/extensions/contracts"
+	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
@@ -432,7 +431,7 @@ func (r *Repository) ListAnimeTorrentProviderExtensions() []*AnimeTorrentProvide
 func (r *Repository) ListCustomSourceExtensions() []*CustomSourceExtensionItem {
 	ret := make([]*CustomSourceExtensionItem, 0)
 
-	extension.RangeExtensions(r.extensionBankRef.Get(), func(key string, ext customsourceext.CustomSourceExtension) bool {
+	extension.RangeExtensions(r.extensionBankRef.Get(), func(key string, ext extension.CustomSourceExtension) bool {
 		settings := ext.GetProvider().GetSettings()
 		ret = append(ret, &CustomSourceExtensionItem{
 			ID:                  ext.GetID(),
@@ -481,8 +480,8 @@ func (r *Repository) GetAnimeTorrentProviderExtensionByID(id string) (extension.
 	return ext, found
 }
 
-func (r *Repository) GetCustomSourceExtensionByID(id string) (customsourceext.CustomSourceExtension, bool) {
-	ext, found := extension.GetExtension[customsourceext.CustomSourceExtension](r.extensionBankRef.Get(), id)
+func (r *Repository) GetCustomSourceExtensionByID(id string) (extension.CustomSourceExtension, bool) {
+	ext, found := extension.GetExtension[extension.CustomSourceExtension](r.extensionBankRef.Get(), id)
 	return ext, found
 }
 

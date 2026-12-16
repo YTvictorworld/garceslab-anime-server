@@ -3,13 +3,14 @@ package anilist_platform
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/platforms/shared_platform"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"sync"
@@ -39,7 +40,7 @@ type (
 
 // health is the process-wide AniList health state given to the platform's cache layer.
 func NewAnilistPlatform(health *shared_platform.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[*extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
-	_, useFixtureCollections := anilistClientRef.Get().(*anilist.FixtureAnilistClient)
+	_, useFixtureCollections := anilistClientRef.Get().(*anilistfixture.FixtureAnilistClient)
 
 	ap := &AnilistPlatform{
 		anilistClient:         shared_platform.NewCacheLayer(health, anilistClientRef, logoutFunc...),

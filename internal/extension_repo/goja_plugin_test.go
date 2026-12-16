@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
@@ -18,6 +18,7 @@ import (
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediaplayers/mpv"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
@@ -26,6 +27,7 @@ import (
 	plugin_ui "seanime/internal/plugin/ui"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strings"
@@ -1003,8 +1005,8 @@ func TestGojaPluginAnilistCustomQuery(t *testing.T) {
 		fmt.Fprint(w, `{"data": {"Media": {"id": 21, "title": {"romaji": "One Piece"}}}}`)
 	}))
 	defer server.Close()
-	transport := anilist.NewTransport()
-	require.NoError(t, transport.UseCustomAPI(anilist.CustomClientConfig{Endpoint: server.URL}))
+	transport := anilistapi.NewTransport()
+	require.NoError(t, transport.UseCustomAPI(anilistapi.CustomClientConfig{Endpoint: server.URL}))
 	t.Cleanup(transport.UseOfficialAPI)
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{AnilistTransport: transport})
 
@@ -1283,7 +1285,7 @@ func getPlaybackManager(t *testing.T) (*playbackmanager.PlaybackManager, *anilis
 
 	filecacher, err := filecache.NewCacher(t.TempDir())
 	require.NoError(t, err)
-	anilistClient := anilist.NewTestAnilistClient()
+	anilistClient := anilistfixture.NewTestAnilistClient()
 	anilistClientRef := util.NewRef(anilistClient)
 	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), anilistClientRef, util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), true)

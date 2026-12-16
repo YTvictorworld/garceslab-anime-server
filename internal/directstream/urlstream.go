@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/mkvparser"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/player"
 	"seanime/internal/util/result"
 )

@@ -3,9 +3,9 @@ package playbackmanager
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"sync"
 	"sync/atomic"

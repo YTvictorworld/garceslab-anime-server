@@ -3,9 +3,10 @@ package core
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/user"
@@ -66,7 +67,7 @@ func (a *App) UpdatePlatform(platform platform.Platform) {
 // UpdateAnilistClientToken will update the Anilist Client Wrapper token.
 // This function should be called when a user logs in
 func (a *App) UpdateAnilistClientToken(token string) {
-	ac := anilist.NewAnilistClient(a.AnilistTransport, token, a.AnilistCacheDir)
+	ac := anilistapi.NewAnilistClient(a.AnilistTransport, token, a.AnilistCacheDir)
 	a.AnilistClientRef.Set(ac)
 }
 
@@ -74,7 +75,7 @@ func (a *App) UseOfficialAnilistClient() error {
 	previousProvider := a.AnilistTransport.CurrentRequestProvider()
 	a.AnilistTransport.UseOfficialAPI()
 
-	if err := a.applyRuntimeAnilistClient(anilist.NewAnilistClient(a.AnilistTransport, a.Database.GetAnilistToken(), a.AnilistCacheDir)); err != nil {
+	if err := a.applyRuntimeAnilistClient(anilistapi.NewAnilistClient(a.AnilistTransport, a.Database.GetAnilistToken(), a.AnilistCacheDir)); err != nil {
 		_ = a.AnilistTransport.SetRequestProvider(previousProvider)
 		return err
 	}
@@ -82,13 +83,13 @@ func (a *App) UseOfficialAnilistClient() error {
 	return nil
 }
 
-func (a *App) UseCustomAnimeClient(config anilist.CustomClientConfig) error {
+func (a *App) UseCustomAnimeClient(config anilistapi.CustomClientConfig) error {
 	previousProvider := a.AnilistTransport.CurrentRequestProvider()
 	if err := a.AnilistTransport.UseCustomAPI(config); err != nil {
 		return err
 	}
 
-	if err := a.applyRuntimeAnilistClient(anilist.NewAnilistClient(a.AnilistTransport, config.Token, a.AnilistCacheDir)); err != nil {
+	if err := a.applyRuntimeAnilistClient(anilistapi.NewAnilistClient(a.AnilistTransport, config.Token, a.AnilistCacheDir)); err != nil {
 		_ = a.AnilistTransport.SetRequestProvider(previousProvider)
 		return err
 	}
@@ -116,7 +117,7 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 		}
 
 		token := ""
-		if provider == anilist.OfficialRequestProviderName {
+		if provider == anilistapi.OfficialRequestProviderName {
 			token = a.Database.GetAnilistToken()
 		}
 
@@ -157,7 +158,7 @@ var customClientViewerRetryDelays = []time.Duration{
 
 func fetchRuntimeViewer(provider string, getViewer func() (*anilist.GetViewer, error), sleep func(time.Duration)) (*anilist.GetViewer, error) {
 	viewer, err := getViewer()
-	if err == nil || provider == anilist.OfficialRequestProviderName {
+	if err == nil || provider == anilistapi.OfficialRequestProviderName {
 		return viewer, err
 	}
 

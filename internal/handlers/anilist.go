@@ -3,7 +3,8 @@ package handlers
 import (
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util/result"
 	"strconv"
 	"time"
@@ -331,7 +332,7 @@ func (h *Handler) HandleAnilistListAnime(c echo.Context) error {
 		isAdult = new(*p.IsAdult && h.App.Settings.GetAnilist().EnableAdultContent)
 	}
 
-	cacheKey := anilist.ListAnimeCacheKey(
+	cacheKey := anilistapi.ListAnimeCacheKey(
 		p.Page,
 		p.Search,
 		p.PerPage,
@@ -352,7 +353,7 @@ func (h *Handler) HandleAnilistListAnime(c echo.Context) error {
 		return h.RespondWithData(c, cached)
 	}
 
-	ret, err := anilist.ListAnimeM(
+	ret, err := anilistapi.ListAnimeM(
 		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
 		p.Page,
 		p.Search,
@@ -416,7 +417,7 @@ func (h *Handler) HandleAnilistListRecentAiringAnime(c echo.Context) error {
 		return h.RespondWithData(c, cached)
 	}
 
-	ret, err := anilist.ListRecentAiringAnimeM(
+	ret, err := anilistapi.ListRecentAiringAnimeM(
 		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
 		p.Page,
 		p.Search,
@@ -460,7 +461,7 @@ func (h *Handler) HandleAnilistListMissedSequels(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	ret, err := anilist.ListMissedSequels(
+	ret, err := anilistapi.ListMissedSequels(
 		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
 		animeCollection,
 		h.App.Logger,
@@ -497,7 +498,7 @@ func (h *Handler) HandleGetAniListStats(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	ret, err := anilist.GetStats(
+	ret, err := anilistapi.GetStats(
 		c.Request().Context(),
 		stats,
 	)

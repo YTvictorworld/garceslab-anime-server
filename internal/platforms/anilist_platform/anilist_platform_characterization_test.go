@@ -3,7 +3,7 @@ package anilist_platform
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/platforms/shared_platform"

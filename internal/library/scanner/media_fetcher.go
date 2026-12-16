@@ -3,14 +3,15 @@ package scanner
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/animeofflinedb"
 	"seanime/internal/api/mal"
-	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
@@ -39,7 +40,7 @@ type MediaFetcherOptions struct {
 	PlatformRef                *util.Ref[platform.Platform]
 	MetadataProviderRef        *util.Ref[metadata_provider.Provider]
 	LocalFiles                 []*localfile.LocalFile
-	CompleteAnimeCache         *anilist.CompleteAnimeCache
+	CompleteAnimeCache         *anilistapi.CompleteAnimeCache
 	Logger                     *zerolog.Logger
 	AnilistRateLimiter         *limiter.Limiter
 	DisableAnimeCollection     bool
@@ -296,14 +297,14 @@ func NormalizedMediaFromAnilistComplete(c []*anilist.CompleteAnime) []*anime.Nor
 // It retrieves unique titles from local files,
 // fetches mal.SearchResultAnime from MAL,
 // uses these search results to get AniList IDs using metadata.AnimeMetadata mappings,
-// queries AniList to retrieve all anilist.BaseAnime using anilist.GetBaseAnimeById and their relations using anilist.FetchMediaTree.
+// queries AniList to retrieve all anilist.BaseAnime using anilist.GetBaseAnimeById and their relations using anilistapi.FetchMediaTree.
 // It does not return an error if one of the steps fails.
 // It returns the scanned media and a boolean indicating whether the process was successful.
 func FetchMediaFromLocalFiles(
 	ctx context.Context,
 	platform platform.Platform,
 	localFiles []*localfile.LocalFile,
-	completeAnime *anilist.CompleteAnimeCache,
+	completeAnime *anilistapi.CompleteAnimeCache,
 	metadataProvider metadata_provider.Provider,
 	anilistRateLimiter *limiter.Limiter,
 	scanLogger *ScanLogger,
@@ -435,14 +436,14 @@ func FetchMediaFromLocalFiles(
 
 	// Create a new tree that will hold the fetched relations
 	// /!\ This is redundant because we already have a cache, but `FetchMediaTree` needs its
-	tree := anilist.NewCompleteAnimeRelationTree()
+	tree := anilistapi.NewCompleteAnimeRelationTree()
 
 	start := time.Now()
 	// For each media, fetch its relations
 	// The relations are fetched in parallel and added to `completeAnime`
 	lop.ForEach(anilistMedia, func(m *anilist.CompleteAnime, index int) {
 		// We ignore errors because we want to continue even if one of the media fails
-		_ = m.FetchMediaTree(anilist.FetchMediaTreeAll, platform.GetAnilistClient(), anilistRateLimiter, tree, completeAnime)
+		_ = anilistapi.FetchCompleteAnimeMediaTree(m, anilistapi.FetchMediaTreeAll, platform.GetAnilistClient(), anilistRateLimiter, tree, completeAnime)
 	})
 
 	// +---------------------+

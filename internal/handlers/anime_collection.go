@@ -2,10 +2,10 @@ package handlers
 
 import (
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db_bridge"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"

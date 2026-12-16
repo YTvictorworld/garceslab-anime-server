@@ -3,1331 +3,6 @@
 export type Nullish<T> = T | null | undefined
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Anilist
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  Airing schedule sort enums
- */
-export type AL_AiringSort = "ID" |
-    "ID_DESC" |
-    "MEDIA_ID" |
-    "MEDIA_ID_DESC" |
-    "TIME" |
-    "TIME_DESC" |
-    "EPISODE" |
-    "EPISODE_DESC"
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeCollection = {
-    MediaListCollection?: AL_AnimeCollection_MediaListCollection
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeCollection_MediaListCollection = {
-    lists?: Array<AL_AnimeCollection_MediaListCollection_Lists>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeCollection_MediaListCollection_Lists = {
-    entries?: Array<AL_AnimeCollection_MediaListCollection_Lists_Entries>
-    isCustomList?: boolean
-    name?: string
-    status?: AL_MediaListStatus
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeCollection_MediaListCollection_Lists_Entries = {
-    completedAt?: AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt
-    createdAt?: number
-    id: number
-    media?: AL_BaseAnime
-    notes?: string
-    private?: boolean
-    progress?: number
-    repeat?: number
-    score?: number
-    startedAt?: AL_AnimeCollection_MediaListCollection_Lists_Entries_StartedAt
-    status?: AL_MediaListStatus
-    updatedAt?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeCollection_MediaListCollection_Lists_Entries_StartedAt = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media = {
-    averageScore?: number
-    characters?: AL_AnimeDetailsById_Media_Characters
-    description?: string
-    duration?: number
-    endDate?: AL_AnimeDetailsById_Media_EndDate
-    genres?: Array<string>
-    id: number
-    meanScore?: number
-    popularity?: number
-    rankings?: Array<AL_AnimeDetailsById_Media_Rankings>
-    recommendations?: AL_AnimeDetailsById_Media_Recommendations
-    relations?: AL_AnimeDetailsById_Media_Relations
-    siteUrl?: string
-    staff?: AL_AnimeDetailsById_Media_Staff
-    startDate?: AL_AnimeDetailsById_Media_StartDate
-    studios?: AL_AnimeDetailsById_Media_Studios
-    trailer?: AL_AnimeDetailsById_Media_Trailer
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Characters = {
-    edges?: Array<AL_AnimeDetailsById_Media_Characters_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Characters_Edges = {
-    id?: number
-    name?: string
-    node?: AL_BaseCharacter
-    role?: AL_CharacterRole
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_EndDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Rankings = {
-    allTime?: boolean
-    context: string
-    format: AL_MediaFormat
-    rank: number
-    season?: AL_MediaSeason
-    type: AL_MediaRankType
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations = {
-    edges?: Array<AL_AnimeDetailsById_Media_Recommendations_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges = {
-    node?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node = {
-    mediaRecommendation?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation = {
-    bannerImage?: string
-    coverImage?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage
-    description?: string
-    episodes?: number
-    format?: AL_MediaFormat
-    id: number
-    idMal?: number
-    isAdult?: boolean
-    meanScore?: number
-    season?: AL_MediaSeason
-    siteUrl?: string
-    startDate?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate
-    status?: AL_MediaStatus
-    title?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title
-    trailer?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Trailer
-    type?: AL_MediaType
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage = {
-    color?: string
-    extraLarge?: string
-    large?: string
-    medium?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title = {
-    english?: string
-    native?: string
-    romaji?: string
-    userPreferred?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Trailer = {
-    id?: string
-    site?: string
-    thumbnail?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Relations = {
-    edges?: Array<AL_AnimeDetailsById_Media_Relations_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Relations_Edges = {
-    node?: AL_BaseAnime
-    relationType?: AL_MediaRelation
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Staff = {
-    edges?: Array<AL_AnimeDetailsById_Media_Staff_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Staff_Edges = {
-    node?: AL_AnimeDetailsById_Media_Staff_Edges_Node
-    role?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Staff_Edges_Node = {
-    id: number
-    name?: AL_AnimeDetailsById_Media_Staff_Edges_Node_Name
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Staff_Edges_Node_Name = {
-    full?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_StartDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Studios = {
-    nodes?: Array<AL_AnimeDetailsById_Media_Studios_Nodes>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Studios_Nodes = {
-    id: number
-    name: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_AnimeDetailsById_Media_Trailer = {
-    id?: string
-    site?: string
-    thumbnail?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/collection_helper.go
- * - Filename: collection_helper.go
- * - Package: anilist
- */
-export type AL_AnimeListEntry = AL_AnimeCollection_MediaListCollection_Lists_Entries
-
-/**
- * - Filepath: internal/api/anilist/stats.go
- * - Filename: stats.go
- * - Package: anilist
- */
-export type AL_AnimeStats = {
-    count: number
-    minutesWatched: number
-    episodesWatched: number
-    meanScore: number
-    genres?: Array<AL_UserGenreStats>
-    formats?: Array<AL_UserFormatStats>
-    statuses?: Array<AL_UserStatusStats>
-    studios?: Array<AL_UserStudioStats>
-    scores?: Array<AL_UserScoreStats>
-    startYears?: Array<AL_UserStartYearStats>
-    releaseYears?: Array<AL_UserReleaseYearStats>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime = {
-    id: number
-    idMal?: number
-    siteUrl?: string
-    status?: AL_MediaStatus
-    season?: AL_MediaSeason
-    type?: AL_MediaType
-    format?: AL_MediaFormat
-    seasonYear?: number
-    bannerImage?: string
-    episodes?: number
-    synonyms?: Array<string>
-    isAdult?: boolean
-    countryOfOrigin?: string
-    meanScore?: number
-    description?: string
-    genres?: Array<string>
-    duration?: number
-    trailer?: AL_BaseAnime_Trailer
-    title?: AL_BaseAnime_Title
-    coverImage?: AL_BaseAnime_CoverImage
-    startDate?: AL_BaseAnime_StartDate
-    endDate?: AL_BaseAnime_EndDate
-    nextAiringEpisode?: AL_BaseAnime_NextAiringEpisode
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime_CoverImage = {
-    color?: string
-    extraLarge?: string
-    large?: string
-    medium?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime_EndDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime_NextAiringEpisode = {
-    airingAt: number
-    episode: number
-    timeUntilAiring: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime_StartDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime_Title = {
-    english?: string
-    native?: string
-    romaji?: string
-    userPreferred?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseAnime_Trailer = {
-    id?: string
-    site?: string
-    thumbnail?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseCharacter = {
-    id: number
-    isFavourite: boolean
-    gender?: string
-    age?: string
-    dateOfBirth?: AL_BaseCharacter_DateOfBirth
-    name?: AL_BaseCharacter_Name
-    image?: AL_BaseCharacter_Image
-    description?: string
-    siteUrl?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseCharacter_DateOfBirth = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseCharacter_Image = {
-    large?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseCharacter_Name = {
-    alternative?: Array<string>
-    full?: string
-    native?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseManga = {
-    id: number
-    idMal?: number
-    siteUrl?: string
-    status?: AL_MediaStatus
-    season?: AL_MediaSeason
-    type?: AL_MediaType
-    format?: AL_MediaFormat
-    bannerImage?: string
-    chapters?: number
-    volumes?: number
-    synonyms?: Array<string>
-    isAdult?: boolean
-    countryOfOrigin?: string
-    meanScore?: number
-    description?: string
-    genres?: Array<string>
-    title?: AL_BaseManga_Title
-    coverImage?: AL_BaseManga_CoverImage
-    startDate?: AL_BaseManga_StartDate
-    endDate?: AL_BaseManga_EndDate
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseManga_CoverImage = {
-    color?: string
-    extraLarge?: string
-    large?: string
-    medium?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseManga_EndDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseManga_StartDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_BaseManga_Title = {
-    english?: string
-    native?: string
-    romaji?: string
-    userPreferred?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  The role the character plays in the media
- */
-export type AL_CharacterRole = "MAIN" | "SUPPORTING" | "BACKGROUND"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  Date object that allows for incomplete date values (fuzzy)
- */
-export type AL_FuzzyDateInput = {
-    year?: number
-    month?: number
-    day?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_GetViewer_Viewer = {
-    avatar?: AL_GetViewer_Viewer_Avatar
-    bannerImage?: string
-    isBlocked?: boolean
-    name: string
-    options?: AL_GetViewer_Viewer_Options
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_GetViewer_Viewer_Avatar = {
-    large?: string
-    medium?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_GetViewer_Viewer_Options = {
-    airingNotifications?: boolean
-    displayAdultContent?: boolean
-    profileColor?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListAnime = {
-    Page?: AL_ListAnime_Page
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListAnime_Page = {
-    media?: Array<AL_BaseAnime>
-    pageInfo?: AL_ListAnime_Page_PageInfo
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListAnime_Page_PageInfo = {
-    currentPage?: number
-    hasNextPage?: boolean
-    lastPage?: number
-    perPage?: number
-    total?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListManga = {
-    Page?: AL_ListManga_Page
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListManga_Page = {
-    media?: Array<AL_BaseManga>
-    pageInfo?: AL_ListManga_Page_PageInfo
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListManga_Page_PageInfo = {
-    currentPage?: number
-    hasNextPage?: boolean
-    lastPage?: number
-    perPage?: number
-    total?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListRecentAnime = {
-    Page?: AL_ListRecentAnime_Page
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListRecentAnime_Page = {
-    airingSchedules?: Array<AL_ListRecentAnime_Page_AiringSchedules>
-    pageInfo?: AL_ListRecentAnime_Page_PageInfo
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListRecentAnime_Page_AiringSchedules = {
-    airingAt: number
-    episode: number
-    id: number
-    media?: AL_BaseAnime
-    timeUntilAiring: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_ListRecentAnime_Page_PageInfo = {
-    currentPage?: number
-    hasNextPage?: boolean
-    lastPage?: number
-    perPage?: number
-    total?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaCollection = {
-    MediaListCollection?: AL_MangaCollection_MediaListCollection
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaCollection_MediaListCollection = {
-    lists?: Array<AL_MangaCollection_MediaListCollection_Lists>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaCollection_MediaListCollection_Lists = {
-    entries?: Array<AL_MangaCollection_MediaListCollection_Lists_Entries>
-    isCustomList?: boolean
-    name?: string
-    status?: AL_MediaListStatus
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaCollection_MediaListCollection_Lists_Entries = {
-    completedAt?: AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt
-    createdAt?: number
-    id: number
-    media?: AL_BaseManga
-    notes?: string
-    private?: boolean
-    progress?: number
-    repeat?: number
-    score?: number
-    startedAt?: AL_MangaCollection_MediaListCollection_Lists_Entries_StartedAt
-    status?: AL_MediaListStatus
-    updatedAt?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaCollection_MediaListCollection_Lists_Entries_StartedAt = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media = {
-    characters?: AL_MangaDetailsById_Media_Characters
-    duration?: number
-    genres?: Array<string>
-    id: number
-    rankings?: Array<AL_MangaDetailsById_Media_Rankings>
-    recommendations?: AL_MangaDetailsById_Media_Recommendations
-    relations?: AL_MangaDetailsById_Media_Relations
-    siteUrl?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Characters = {
-    edges?: Array<AL_MangaDetailsById_Media_Characters_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Characters_Edges = {
-    id?: number
-    name?: string
-    node?: AL_BaseCharacter
-    role?: AL_CharacterRole
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Rankings = {
-    allTime?: boolean
-    context: string
-    format: AL_MediaFormat
-    rank: number
-    season?: AL_MediaSeason
-    type: AL_MediaRankType
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations = {
-    edges?: Array<AL_MangaDetailsById_Media_Recommendations_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges = {
-    node?: AL_MangaDetailsById_Media_Recommendations_Edges_Node
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges_Node = {
-    mediaRecommendation?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation = {
-    bannerImage?: string
-    chapters?: number
-    countryOfOrigin?: string
-    coverImage?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage
-    description?: string
-    endDate?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_EndDate
-    format?: AL_MediaFormat
-    id: number
-    idMal?: number
-    isAdult?: boolean
-    meanScore?: number
-    season?: AL_MediaSeason
-    siteUrl?: string
-    startDate?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate
-    status?: AL_MediaStatus
-    synonyms?: Array<string>
-    title?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title
-    type?: AL_MediaType
-    volumes?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage = {
-    color?: string
-    extraLarge?: string
-    large?: string
-    medium?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_EndDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate = {
-    day?: number
-    month?: number
-    year?: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title = {
-    english?: string
-    native?: string
-    romaji?: string
-    userPreferred?: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Relations = {
-    edges?: Array<AL_MangaDetailsById_Media_Relations_Edges>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_MangaDetailsById_Media_Relations_Edges = {
-    node?: AL_BaseManga
-    relationType?: AL_MediaRelation
-}
-
-/**
- * - Filepath: internal/api/anilist/manga.go
- * - Filename: manga.go
- * - Package: anilist
- */
-export type AL_MangaListEntry = AL_MangaCollection_MediaListCollection_Lists_Entries
-
-/**
- * - Filepath: internal/api/anilist/stats.go
- * - Filename: stats.go
- * - Package: anilist
- */
-export type AL_MangaStats = {
-    count: number
-    chaptersRead: number
-    meanScore: number
-    genres?: Array<AL_UserGenreStats>
-    statuses?: Array<AL_UserStatusStats>
-    scores?: Array<AL_UserScoreStats>
-    startYears?: Array<AL_UserStartYearStats>
-    releaseYears?: Array<AL_UserReleaseYearStats>
-}
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  The format the media was released in
- */
-export type AL_MediaFormat = "TV" |
-    "TV_SHORT" |
-    "MOVIE" |
-    "SPECIAL" |
-    "OVA" |
-    "ONA" |
-    "MUSIC" |
-    "MANGA" |
-    "NOVEL" |
-    "ONE_SHOT"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  Media list watching/reading status enum.
- */
-export type AL_MediaListStatus = "CURRENT" |
-    "PLANNING" |
-    "COMPLETED" |
-    "DROPPED" |
-    "PAUSED" |
-    "REPEATING"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  The type of ranking
- */
-export type AL_MediaRankType = "RATED" | "POPULAR"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  Type of relation media has to its parent.
- */
-export type AL_MediaRelation = "ADAPTATION" |
-    "PREQUEL" |
-    "SEQUEL" |
-    "PARENT" |
-    "SIDE_STORY" |
-    "CHARACTER" |
-    "SUMMARY" |
-    "ALTERNATIVE" |
-    "SPIN_OFF" |
-    "OTHER" |
-    "SOURCE" |
-    "COMPILATION" |
-    "CONTAINS"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- */
-export type AL_MediaSeason = "WINTER" | "SPRING" | "SUMMER" | "FALL"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  Media sort enums
- */
-export type AL_MediaSort = "ID" |
-    "ID_DESC" |
-    "TITLE_ROMAJI" |
-    "TITLE_ROMAJI_DESC" |
-    "TITLE_ENGLISH" |
-    "TITLE_ENGLISH_DESC" |
-    "TITLE_NATIVE" |
-    "TITLE_NATIVE_DESC" |
-    "TYPE" |
-    "TYPE_DESC" |
-    "FORMAT" |
-    "FORMAT_DESC" |
-    "START_DATE" |
-    "START_DATE_DESC" |
-    "END_DATE" |
-    "END_DATE_DESC" |
-    "SCORE" |
-    "SCORE_DESC" |
-    "POPULARITY" |
-    "POPULARITY_DESC" |
-    "TRENDING" |
-    "TRENDING_DESC" |
-    "EPISODES" |
-    "EPISODES_DESC" |
-    "DURATION" |
-    "DURATION_DESC" |
-    "STATUS" |
-    "STATUS_DESC" |
-    "CHAPTERS" |
-    "CHAPTERS_DESC" |
-    "VOLUMES" |
-    "VOLUMES_DESC" |
-    "UPDATED_AT" |
-    "UPDATED_AT_DESC" |
-    "SEARCH_MATCH" |
-    "FAVOURITES" |
-    "FAVOURITES_DESC"
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  The current releasing status of the media
- */
-export type AL_MediaStatus = "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS"
-
-/**
- * - Filepath: internal/api/anilist/tags.go
- * - Filename: tags.go
- * - Package: anilist
- */
-export type AL_MediaTagMap = Record<number, Array<string>>
-
-/**
- * - Filepath: internal/api/anilist/models_gen.go
- * - Filename: models_gen.go
- * - Package: anilist
- * @description
- *  Media type enum, anime or manga.
- */
-export type AL_MediaType = "ANIME" | "MANGA"
-
-/**
- * - Filepath: internal/api/anilist/stats.go
- * - Filename: stats.go
- * - Package: anilist
- */
-export type AL_Stats = {
-    animeStats?: AL_AnimeStats
-    mangaStats?: AL_MangaStats
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_StudioDetails = {
-    Studio?: AL_StudioDetails_Studio
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_StudioDetails_Studio = {
-    id: number
-    isAnimationStudio: boolean
-    media?: AL_StudioDetails_Studio_Media
-    name: string
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_StudioDetails_Studio_Media = {
-    nodes?: Array<AL_BaseAnime>
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserFormatStats = {
-    format?: AL_MediaFormat
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserGenreStats = {
-    genre?: string
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserReleaseYearStats = {
-    releaseYear?: number
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserScoreStats = {
-    score?: number
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserStartYearStats = {
-    startYear?: number
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserStatusStats = {
-    status?: AL_MediaListStatus
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserStudioStats = {
-    studio?: AL_UserStudioStats_Studio
-    meanScore: number
-    count: number
-    minutesWatched: number
-    mediaIds?: Array<number>
-    chaptersRead: number
-}
-
-/**
- * - Filepath: internal/api/anilist/client_gen.go
- * - Filename: client_gen.go
- * - Package: anilist
- */
-export type AL_UserStudioStats_Studio = {
-    id: number
-    isAnimationStudio: boolean
-    name: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Anime
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -2708,44 +1383,6 @@ export type ViewerSessionsResponse = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Hibikecustomsource
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/extension/hibike/customsource/types.go
- * - Filename: types.go
- * - Package: hibikecustomsource
- */
-export type HibikeCustomSource_ListAnimeResponse = {
-    media?: Array<AL_BaseAnime>
-    page: number
-    totalPages: number
-    total: number
-}
-
-/**
- * - Filepath: internal/extension/hibike/customsource/types.go
- * - Filename: types.go
- * - Package: hibikecustomsource
- */
-export type HibikeCustomSource_ListMangaResponse = {
-    media?: Array<AL_BaseManga>
-    page: number
-    totalPages: number
-    total: number
-}
-
-/**
- * - Filepath: internal/extension/hibike/customsource/types.go
- * - Filename: types.go
- * - Package: hibikecustomsource
- */
-export type HibikeCustomSource_Settings = {
-    supportsAnime: boolean
-    supportsManga: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // History
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3157,68 +1794,6 @@ export type Mediastream_MediaContainer = {
  * - Package: mediastream
  */
 export type Mediastream_StreamType = "transcode" | "optimized" | "direct"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Metadata
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/api/metadata/types.go
- * - Filename: types.go
- * - Package: metadata
- */
-export type Metadata_AnimeMappings = {
-    animeplanetId?: string
-    kitsuId?: number
-    malId?: number
-    type?: string
-    anilistId?: number
-    anisearchId?: number
-    anidbId?: number
-    notifymoeId?: string
-    livechartId?: number
-    thetvdbId?: number
-    imdbId?: string
-    themoviedbId?: string
-}
-
-/**
- * - Filepath: internal/api/metadata/types.go
- * - Filename: types.go
- * - Package: metadata
- */
-export type Metadata_AnimeMetadata = {
-    titles?: Record<string, string>
-    episodes?: Record<string, Metadata_EpisodeMetadata>
-    episodeCount: number
-    specialCount: number
-    mappings?: Metadata_AnimeMappings
-}
-
-/**
- * - Filepath: internal/api/metadata/types.go
- * - Filename: types.go
- * - Package: metadata
- */
-export type Metadata_EpisodeMetadata = {
-    anidbId: number
-    tvdbId: number
-    title: string
-    image: string
-    airDate: string
-    length: number
-    summary: string
-    overview: string
-    episodeNumber: number
-    episode: string
-    seasonNumber: number
-    absoluteEpisodeNumber: number
-    anidbEid: number
-    /**
-     * Indicates if the episode has a real image
-     */
-    hasImage: boolean
-}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Mkvparser
@@ -3922,6 +2497,1393 @@ export type Models_TorrentstreamSettings = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Catalog/Contracts/Anilist
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  Airing schedule sort enums
+ */
+export type AL_AiringSort = "ID" |
+    "ID_DESC" |
+    "MEDIA_ID" |
+    "MEDIA_ID_DESC" |
+    "TIME" |
+    "TIME_DESC" |
+    "EPISODE" |
+    "EPISODE_DESC"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeCollection = {
+    MediaListCollection?: AL_AnimeCollection_MediaListCollection
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeCollection_MediaListCollection = {
+    lists?: Array<AL_AnimeCollection_MediaListCollection_Lists>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeCollection_MediaListCollection_Lists = {
+    entries?: Array<AL_AnimeCollection_MediaListCollection_Lists_Entries>
+    isCustomList?: boolean
+    name?: string
+    status?: AL_MediaListStatus
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeCollection_MediaListCollection_Lists_Entries = {
+    completedAt?: AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt
+    createdAt?: number
+    id: number
+    media?: AL_BaseAnime
+    notes?: string
+    private?: boolean
+    progress?: number
+    repeat?: number
+    score?: number
+    startedAt?: AL_AnimeCollection_MediaListCollection_Lists_Entries_StartedAt
+    status?: AL_MediaListStatus
+    updatedAt?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeCollection_MediaListCollection_Lists_Entries_StartedAt = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media = {
+    averageScore?: number
+    characters?: AL_AnimeDetailsById_Media_Characters
+    description?: string
+    duration?: number
+    endDate?: AL_AnimeDetailsById_Media_EndDate
+    genres?: Array<string>
+    id: number
+    meanScore?: number
+    popularity?: number
+    rankings?: Array<AL_AnimeDetailsById_Media_Rankings>
+    recommendations?: AL_AnimeDetailsById_Media_Recommendations
+    relations?: AL_AnimeDetailsById_Media_Relations
+    siteUrl?: string
+    staff?: AL_AnimeDetailsById_Media_Staff
+    startDate?: AL_AnimeDetailsById_Media_StartDate
+    studios?: AL_AnimeDetailsById_Media_Studios
+    trailer?: AL_AnimeDetailsById_Media_Trailer
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Characters = {
+    edges?: Array<AL_AnimeDetailsById_Media_Characters_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Characters_Edges = {
+    id?: number
+    name?: string
+    node?: AL_BaseCharacter
+    role?: AL_CharacterRole
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_EndDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Rankings = {
+    allTime?: boolean
+    context: string
+    format: AL_MediaFormat
+    rank: number
+    season?: AL_MediaSeason
+    type: AL_MediaRankType
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations = {
+    edges?: Array<AL_AnimeDetailsById_Media_Recommendations_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges = {
+    node?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node = {
+    mediaRecommendation?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation = {
+    bannerImage?: string
+    coverImage?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage
+    description?: string
+    episodes?: number
+    format?: AL_MediaFormat
+    id: number
+    idMal?: number
+    isAdult?: boolean
+    meanScore?: number
+    season?: AL_MediaSeason
+    siteUrl?: string
+    startDate?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate
+    status?: AL_MediaStatus
+    title?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title
+    trailer?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Trailer
+    type?: AL_MediaType
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage = {
+    color?: string
+    extraLarge?: string
+    large?: string
+    medium?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title = {
+    english?: string
+    native?: string
+    romaji?: string
+    userPreferred?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Trailer = {
+    id?: string
+    site?: string
+    thumbnail?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Relations = {
+    edges?: Array<AL_AnimeDetailsById_Media_Relations_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Relations_Edges = {
+    node?: AL_BaseAnime
+    relationType?: AL_MediaRelation
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Staff = {
+    edges?: Array<AL_AnimeDetailsById_Media_Staff_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Staff_Edges = {
+    node?: AL_AnimeDetailsById_Media_Staff_Edges_Node
+    role?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Staff_Edges_Node = {
+    id: number
+    name?: AL_AnimeDetailsById_Media_Staff_Edges_Node_Name
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Staff_Edges_Node_Name = {
+    full?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_StartDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Studios = {
+    nodes?: Array<AL_AnimeDetailsById_Media_Studios_Nodes>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Studios_Nodes = {
+    id: number
+    name: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeDetailsById_Media_Trailer = {
+    id?: string
+    site?: string
+    thumbnail?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/collection_helper.go
+ * - Filename: collection_helper.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeListEntry = AL_AnimeCollection_MediaListCollection_Lists_Entries
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/stats.go
+ * - Filename: stats.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_AnimeStats = {
+    count: number
+    minutesWatched: number
+    episodesWatched: number
+    meanScore: number
+    genres?: Array<AL_UserGenreStats>
+    formats?: Array<AL_UserFormatStats>
+    statuses?: Array<AL_UserStatusStats>
+    studios?: Array<AL_UserStudioStats>
+    scores?: Array<AL_UserScoreStats>
+    startYears?: Array<AL_UserStartYearStats>
+    releaseYears?: Array<AL_UserReleaseYearStats>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime = {
+    id: number
+    idMal?: number
+    siteUrl?: string
+    status?: AL_MediaStatus
+    season?: AL_MediaSeason
+    type?: AL_MediaType
+    format?: AL_MediaFormat
+    seasonYear?: number
+    bannerImage?: string
+    episodes?: number
+    synonyms?: Array<string>
+    isAdult?: boolean
+    countryOfOrigin?: string
+    meanScore?: number
+    description?: string
+    genres?: Array<string>
+    duration?: number
+    trailer?: AL_BaseAnime_Trailer
+    title?: AL_BaseAnime_Title
+    coverImage?: AL_BaseAnime_CoverImage
+    startDate?: AL_BaseAnime_StartDate
+    endDate?: AL_BaseAnime_EndDate
+    nextAiringEpisode?: AL_BaseAnime_NextAiringEpisode
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime_CoverImage = {
+    color?: string
+    extraLarge?: string
+    large?: string
+    medium?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime_EndDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime_NextAiringEpisode = {
+    airingAt: number
+    episode: number
+    timeUntilAiring: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime_StartDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime_Title = {
+    english?: string
+    native?: string
+    romaji?: string
+    userPreferred?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseAnime_Trailer = {
+    id?: string
+    site?: string
+    thumbnail?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseCharacter = {
+    id: number
+    isFavourite: boolean
+    gender?: string
+    age?: string
+    dateOfBirth?: AL_BaseCharacter_DateOfBirth
+    name?: AL_BaseCharacter_Name
+    image?: AL_BaseCharacter_Image
+    description?: string
+    siteUrl?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseCharacter_DateOfBirth = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseCharacter_Image = {
+    large?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseCharacter_Name = {
+    alternative?: Array<string>
+    full?: string
+    native?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseManga = {
+    id: number
+    idMal?: number
+    siteUrl?: string
+    status?: AL_MediaStatus
+    season?: AL_MediaSeason
+    type?: AL_MediaType
+    format?: AL_MediaFormat
+    bannerImage?: string
+    chapters?: number
+    volumes?: number
+    synonyms?: Array<string>
+    isAdult?: boolean
+    countryOfOrigin?: string
+    meanScore?: number
+    description?: string
+    genres?: Array<string>
+    title?: AL_BaseManga_Title
+    coverImage?: AL_BaseManga_CoverImage
+    startDate?: AL_BaseManga_StartDate
+    endDate?: AL_BaseManga_EndDate
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseManga_CoverImage = {
+    color?: string
+    extraLarge?: string
+    large?: string
+    medium?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseManga_EndDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseManga_StartDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_BaseManga_Title = {
+    english?: string
+    native?: string
+    romaji?: string
+    userPreferred?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  The role the character plays in the media
+ */
+export type AL_CharacterRole = "MAIN" | "SUPPORTING" | "BACKGROUND"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  Date object that allows for incomplete date values (fuzzy)
+ */
+export type AL_FuzzyDateInput = {
+    year?: number
+    month?: number
+    day?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_GetViewer_Viewer = {
+    avatar?: AL_GetViewer_Viewer_Avatar
+    bannerImage?: string
+    isBlocked?: boolean
+    name: string
+    options?: AL_GetViewer_Viewer_Options
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_GetViewer_Viewer_Avatar = {
+    large?: string
+    medium?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_GetViewer_Viewer_Options = {
+    airingNotifications?: boolean
+    displayAdultContent?: boolean
+    profileColor?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListAnime = {
+    Page?: AL_ListAnime_Page
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListAnime_Page = {
+    media?: Array<AL_BaseAnime>
+    pageInfo?: AL_ListAnime_Page_PageInfo
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListAnime_Page_PageInfo = {
+    currentPage?: number
+    hasNextPage?: boolean
+    lastPage?: number
+    perPage?: number
+    total?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListManga = {
+    Page?: AL_ListManga_Page
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListManga_Page = {
+    media?: Array<AL_BaseManga>
+    pageInfo?: AL_ListManga_Page_PageInfo
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListManga_Page_PageInfo = {
+    currentPage?: number
+    hasNextPage?: boolean
+    lastPage?: number
+    perPage?: number
+    total?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListRecentAnime = {
+    Page?: AL_ListRecentAnime_Page
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListRecentAnime_Page = {
+    airingSchedules?: Array<AL_ListRecentAnime_Page_AiringSchedules>
+    pageInfo?: AL_ListRecentAnime_Page_PageInfo
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListRecentAnime_Page_AiringSchedules = {
+    airingAt: number
+    episode: number
+    id: number
+    media?: AL_BaseAnime
+    timeUntilAiring: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_ListRecentAnime_Page_PageInfo = {
+    currentPage?: number
+    hasNextPage?: boolean
+    lastPage?: number
+    perPage?: number
+    total?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaCollection = {
+    MediaListCollection?: AL_MangaCollection_MediaListCollection
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaCollection_MediaListCollection = {
+    lists?: Array<AL_MangaCollection_MediaListCollection_Lists>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaCollection_MediaListCollection_Lists = {
+    entries?: Array<AL_MangaCollection_MediaListCollection_Lists_Entries>
+    isCustomList?: boolean
+    name?: string
+    status?: AL_MediaListStatus
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaCollection_MediaListCollection_Lists_Entries = {
+    completedAt?: AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt
+    createdAt?: number
+    id: number
+    media?: AL_BaseManga
+    notes?: string
+    private?: boolean
+    progress?: number
+    repeat?: number
+    score?: number
+    startedAt?: AL_MangaCollection_MediaListCollection_Lists_Entries_StartedAt
+    status?: AL_MediaListStatus
+    updatedAt?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaCollection_MediaListCollection_Lists_Entries_StartedAt = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media = {
+    characters?: AL_MangaDetailsById_Media_Characters
+    duration?: number
+    genres?: Array<string>
+    id: number
+    rankings?: Array<AL_MangaDetailsById_Media_Rankings>
+    recommendations?: AL_MangaDetailsById_Media_Recommendations
+    relations?: AL_MangaDetailsById_Media_Relations
+    siteUrl?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Characters = {
+    edges?: Array<AL_MangaDetailsById_Media_Characters_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Characters_Edges = {
+    id?: number
+    name?: string
+    node?: AL_BaseCharacter
+    role?: AL_CharacterRole
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Rankings = {
+    allTime?: boolean
+    context: string
+    format: AL_MediaFormat
+    rank: number
+    season?: AL_MediaSeason
+    type: AL_MediaRankType
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations = {
+    edges?: Array<AL_MangaDetailsById_Media_Recommendations_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges = {
+    node?: AL_MangaDetailsById_Media_Recommendations_Edges_Node
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges_Node = {
+    mediaRecommendation?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation = {
+    bannerImage?: string
+    chapters?: number
+    countryOfOrigin?: string
+    coverImage?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage
+    description?: string
+    endDate?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_EndDate
+    format?: AL_MediaFormat
+    id: number
+    idMal?: number
+    isAdult?: boolean
+    meanScore?: number
+    season?: AL_MediaSeason
+    siteUrl?: string
+    startDate?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate
+    status?: AL_MediaStatus
+    synonyms?: Array<string>
+    title?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title
+    type?: AL_MediaType
+    volumes?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage = {
+    color?: string
+    extraLarge?: string
+    large?: string
+    medium?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_EndDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate = {
+    day?: number
+    month?: number
+    year?: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title = {
+    english?: string
+    native?: string
+    romaji?: string
+    userPreferred?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Relations = {
+    edges?: Array<AL_MangaDetailsById_Media_Relations_Edges>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaDetailsById_Media_Relations_Edges = {
+    node?: AL_BaseManga
+    relationType?: AL_MediaRelation
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/manga.go
+ * - Filename: manga.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaListEntry = AL_MangaCollection_MediaListCollection_Lists_Entries
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/stats.go
+ * - Filename: stats.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MangaStats = {
+    count: number
+    chaptersRead: number
+    meanScore: number
+    genres?: Array<AL_UserGenreStats>
+    statuses?: Array<AL_UserStatusStats>
+    scores?: Array<AL_UserScoreStats>
+    startYears?: Array<AL_UserStartYearStats>
+    releaseYears?: Array<AL_UserReleaseYearStats>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  The format the media was released in
+ */
+export type AL_MediaFormat = "TV" |
+    "TV_SHORT" |
+    "MOVIE" |
+    "SPECIAL" |
+    "OVA" |
+    "ONA" |
+    "MUSIC" |
+    "MANGA" |
+    "NOVEL" |
+    "ONE_SHOT"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  Media list watching/reading status enum.
+ */
+export type AL_MediaListStatus = "CURRENT" |
+    "PLANNING" |
+    "COMPLETED" |
+    "DROPPED" |
+    "PAUSED" |
+    "REPEATING"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  The type of ranking
+ */
+export type AL_MediaRankType = "RATED" | "POPULAR"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  Type of relation media has to its parent.
+ */
+export type AL_MediaRelation = "ADAPTATION" |
+    "PREQUEL" |
+    "SEQUEL" |
+    "PARENT" |
+    "SIDE_STORY" |
+    "CHARACTER" |
+    "SUMMARY" |
+    "ALTERNATIVE" |
+    "SPIN_OFF" |
+    "OTHER" |
+    "SOURCE" |
+    "COMPILATION" |
+    "CONTAINS"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MediaSeason = "WINTER" | "SPRING" | "SUMMER" | "FALL"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  Media sort enums
+ */
+export type AL_MediaSort = "ID" |
+    "ID_DESC" |
+    "TITLE_ROMAJI" |
+    "TITLE_ROMAJI_DESC" |
+    "TITLE_ENGLISH" |
+    "TITLE_ENGLISH_DESC" |
+    "TITLE_NATIVE" |
+    "TITLE_NATIVE_DESC" |
+    "TYPE" |
+    "TYPE_DESC" |
+    "FORMAT" |
+    "FORMAT_DESC" |
+    "START_DATE" |
+    "START_DATE_DESC" |
+    "END_DATE" |
+    "END_DATE_DESC" |
+    "SCORE" |
+    "SCORE_DESC" |
+    "POPULARITY" |
+    "POPULARITY_DESC" |
+    "TRENDING" |
+    "TRENDING_DESC" |
+    "EPISODES" |
+    "EPISODES_DESC" |
+    "DURATION" |
+    "DURATION_DESC" |
+    "STATUS" |
+    "STATUS_DESC" |
+    "CHAPTERS" |
+    "CHAPTERS_DESC" |
+    "VOLUMES" |
+    "VOLUMES_DESC" |
+    "UPDATED_AT" |
+    "UPDATED_AT_DESC" |
+    "SEARCH_MATCH" |
+    "FAVOURITES" |
+    "FAVOURITES_DESC"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  The current releasing status of the media
+ */
+export type AL_MediaStatus = "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/tags.go
+ * - Filename: tags.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_MediaTagMap = Record<number, Array<string>>
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
+ * - Filename: models_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ * @description
+ *  Media type enum, anime or manga.
+ */
+export type AL_MediaType = "ANIME" | "MANGA"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/stats.go
+ * - Filename: stats.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_Stats = {
+    animeStats?: AL_AnimeStats
+    mangaStats?: AL_MangaStats
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_StudioDetails = {
+    Studio?: AL_StudioDetails_Studio
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_StudioDetails_Studio = {
+    id: number
+    isAnimationStudio: boolean
+    media?: AL_StudioDetails_Studio_Media
+    name: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_StudioDetails_Studio_Media = {
+    nodes?: Array<AL_BaseAnime>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserFormatStats = {
+    format?: AL_MediaFormat
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserGenreStats = {
+    genre?: string
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserReleaseYearStats = {
+    releaseYear?: number
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserScoreStats = {
+    score?: number
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserStartYearStats = {
+    startYear?: number
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserStatusStats = {
+    status?: AL_MediaListStatus
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserStudioStats = {
+    studio?: AL_UserStudioStats_Studio
+    meanScore: number
+    count: number
+    minutesWatched: number
+    mediaIds?: Array<number>
+    chaptersRead: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
+ * - Filename: client_gen.go
+ * - Package: modules/catalog/contracts/anilist
+ */
+export type AL_UserStudioStats_Studio = {
+    id: number
+    isAnimationStudio: boolean
+    name: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Catalog/Contracts/Metadata
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/metadata/types.go
+ * - Filename: types.go
+ * - Package: modules/catalog/contracts/metadata
+ */
+export type Metadata_AnimeMappings = {
+    animeplanetId?: string
+    kitsuId?: number
+    malId?: number
+    type?: string
+    anilistId?: number
+    anisearchId?: number
+    anidbId?: number
+    notifymoeId?: string
+    livechartId?: number
+    thetvdbId?: number
+    imdbId?: string
+    themoviedbId?: string
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/metadata/types.go
+ * - Filename: types.go
+ * - Package: modules/catalog/contracts/metadata
+ */
+export type Metadata_AnimeMetadata = {
+    titles?: Record<string, string>
+    episodes?: Record<string, Metadata_EpisodeMetadata>
+    episodeCount: number
+    specialCount: number
+    mappings?: Metadata_AnimeMappings
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/metadata/types.go
+ * - Filename: types.go
+ * - Package: modules/catalog/contracts/metadata
+ */
+export type Metadata_EpisodeMetadata = {
+    anidbId: number
+    tvdbId: number
+    title: string
+    image: string
+    airDate: string
+    length: number
+    summary: string
+    overview: string
+    episodeNumber: number
+    episode: string
+    seasonNumber: number
+    absoluteEpisodeNumber: number
+    anidbEid: number
+    /**
+     * Indicates if the episode has a real image
+     */
+    hasImage: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Episodetags/Contracts
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -4208,6 +4170,44 @@ export type Extension_UserConfig = {
     version: number
     requiresConfig: boolean
     fields?: Array<Extension_ConfigField>
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Contracts/Hibike/Customsource
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/customsource/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/customsource
+ */
+export type HibikeCustomSource_ListAnimeResponse = {
+    media?: Array<AL_BaseAnime>
+    page: number
+    totalPages: number
+    total: number
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/customsource/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/customsource
+ */
+export type HibikeCustomSource_ListMangaResponse = {
+    media?: Array<AL_BaseManga>
+    page: number
+    totalPages: number
+    total: number
+}
+
+/**
+ * - Filepath: internal/modules/extensions/contracts/hibike/customsource/types.go
+ * - Filename: types.go
+ * - Package: modules/extensions/contracts/hibike/customsource
+ */
+export type HibikeCustomSource_Settings = {
+    supportsAnime: boolean
+    supportsManga: boolean
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

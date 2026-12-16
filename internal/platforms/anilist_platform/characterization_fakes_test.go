@@ -4,14 +4,13 @@ import (
 	"context"
 	"errors"
 	"os"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/customsource"
 	"seanime/internal/events"
-	customsourceext "seanime/internal/extension"
-	hibikecustomsource "seanime/internal/extension/hibike/customsource"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
+	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -351,7 +350,7 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 		manga:      map[int]*anilist.BaseManga{8: {ID: 8, Title: &anilist.BaseManga_Title{English: new("Custom Manga")}}},
 	}
 	bank := extension.NewUnifiedBank()
-	ext := customsourceext.NewCustomSourceExtension(&extension.Extension{
+	ext := extension.NewCustomSourceExtension(&extension.Extension{
 		ID: fakeExtID, Name: fakeExtID, Version: "1.0.0", ManifestURI: "builtin",
 		Language: extension.LanguageGo, Type: extension.TypeCustomSource,
 	}, provider)

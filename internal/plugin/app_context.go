@@ -1,8 +1,8 @@
 package plugin
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
@@ -36,7 +36,7 @@ type AppContextModules struct {
 	Database                        *db.Database
 	AnimeLibraryPaths               *[]string
 	AnilistPlatformRef              *util.Ref[platform.Platform]
-	AnilistTransport                *anilist.Transport
+	AnilistTransport                *anilistapi.Transport
 	PlaybackManager                 *playbackmanager.PlaybackManager
 	MediaPlayerRepository           *mediaplayer.Repository
 	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
@@ -69,7 +69,7 @@ type AuthActions struct {
 
 type AnilistActions struct {
 	UseOfficialClient func() error
-	UseCustomClient   func(config anilist.CustomClientConfig) error
+	UseCustomClient   func(config anilistapi.CustomClientConfig) error
 }
 
 type SettingsActions struct {
@@ -211,7 +211,7 @@ type AppContextImpl struct {
 	playbackManager                 mo.Option[*playbackmanager.PlaybackManager]
 	mediaplayerRepo                 mo.Option[*mediaplayer.Repository]
 	anilistPlatformRef              mo.Option[*util.Ref[platform.Platform]]
-	anilistTransport                *anilist.Transport // the process-wide AniList request state
+	anilistTransport                *anilistapi.Transport // the process-wide AniList request state
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
 	fillerManager                   mo.Option[*fillermanager.FillerManager]
 	torrentRepository               mo.Option[*torrent.Repository]

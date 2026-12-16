@@ -4,8 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/constants"
 	"seanime/internal/continuity"
@@ -29,6 +29,7 @@ import (
 	"seanime/internal/mediaplayers/mpv"
 	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
@@ -79,7 +80,7 @@ type (
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		// The process-wide AniList state (S-17b): one request provider and rate limit for
 		// every AniList client, one health state for every AniList cache layer.
-		AnilistTransport *anilist.Transport
+		AnilistTransport *anilistapi.Transport
 		AnilistHealth    *shared_platform.Health
 
 		// Library
@@ -288,13 +289,13 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// The process-wide AniList state, shared by every AniList client and cache layer. The
 	// health check loops run for the life of the process.
-	anilistTransport := anilist.NewTransport()
+	anilistTransport := anilistapi.NewTransport()
 	anilistHealth := shared_platform.NewHealth()
 	anilistHealth.Start()
 
 	// Initialize Anilist API client with the token
 	// If the token is empty, the client will not be authenticated
-	anilistCW := anilist.NewAnilistClient(anilistTransport, anilistToken, anilistCacheDir)
+	anilistCW := anilistapi.NewAnilistClient(anilistTransport, anilistToken, anilistCacheDir)
 	anilistCWRef := util.NewRef[anilist.AnilistClient](anilistCW)
 
 	// Initialize WebSocket event manager for real-time communication

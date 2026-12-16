@@ -1,9 +1,10 @@
 package anime_test
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil/anilistfixture"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -43,14 +44,14 @@ func TestNewLibraryCollectionContinueWatchingList(t *testing.T) {
 		},
 	)...)
 
-	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilistfixture.AnimeCollectionEntryPatch{
 		Status:   new(anilist.MediaListStatusCurrent),
 		Progress: new(4),
 	})
 	patchCollectionEntryEpisodeCount(t, h.animeCollection, 154587, 7)
 	h.setEpisodeMetadata(t, 154587, []int{1, 2, 3, 4, 5, 6, 7}, nil)
 
-	patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilistfixture.AnimeCollectionEntryPatch{
 		Status:   new(anilist.MediaListStatusCurrent),
 		Progress: new(1),
 	})
@@ -92,15 +93,15 @@ func TestNewLibraryCollectionMergesRepeatingAndHydratesStats(t *testing.T) {
 		},
 	)
 
-	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilistfixture.AnimeCollectionEntryPatch{
 		Status:   new(anilist.MediaListStatusCurrent),
 		Progress: new(0),
 	})
-	onePieceEntry := patchAnimeCollectionEntry(t, h.animeCollection, 21, anilist.AnimeCollectionEntryPatch{
+	onePieceEntry := patchAnimeCollectionEntry(t, h.animeCollection, 21, anilistfixture.AnimeCollectionEntryPatch{
 		Status:   new(anilist.MediaListStatusRepeating),
 		Progress: new(1060),
 	})
-	mushokuEntry := patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilist.AnimeCollectionEntryPatch{
+	mushokuEntry := patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilistfixture.AnimeCollectionEntryPatch{
 		Status:   new(anilist.MediaListStatusCompleted),
 		Progress: new(12),
 	})

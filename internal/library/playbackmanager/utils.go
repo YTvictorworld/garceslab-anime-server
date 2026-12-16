@@ -3,9 +3,9 @@ package playbackmanager
 import (
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 

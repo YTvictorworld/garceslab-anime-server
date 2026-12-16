@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
@@ -24,6 +24,7 @@ import (
 	"seanime/internal/mediaplayers/mpv"
 	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -267,8 +268,8 @@ func (a *App) initModulesOnce() {
 
 	a.TorrentstreamRepository = torrentstream.NewRepository(&torrentstream.NewRepositoryOptions{
 		Logger:               a.Logger,
-		BaseAnimeCache:       anilist.NewBaseAnimeCache(),
-		CompleteAnimeCache:   anilist.NewCompleteAnimeCache(),
+		BaseAnimeCache:       anilistapi.NewBaseAnimeCache(),
+		CompleteAnimeCache:   anilistapi.NewCompleteAnimeCache(),
 		MetadataProviderRef:  a.MetadataProviderRef,
 		TorrentRepository:    a.TorrentRepository,
 		PlatformRef:          a.playbackPlatformRef(), // profiles-hook

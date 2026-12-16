@@ -3,7 +3,8 @@ package localplatform_test
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/profiles"
@@ -303,7 +304,7 @@ func TestStats(t *testing.T) {
 	}
 	assert.Equal(t, 2, genres["Action"])
 
-	ret, err := anilist.GetStats(ctx, vs)
+	ret, err := anilistapi.GetStats(ctx, vs)
 	require.NoError(t, err)
 	assert.Equal(t, 2, ret.AnimeStats.Count)
 }

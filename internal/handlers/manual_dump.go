@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/library/scanner"
 	"seanime/internal/util/limiter"
 
@@ -35,7 +35,7 @@ func (h *Handler) HandleTestDump(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	completeAnimeCache := anilist.NewCompleteAnimeCache()
+	completeAnimeCache := anilistapi.NewCompleteAnimeCache()
 
 	mc, err := scanner.NewMediaFetcher(c.Request().Context(), &scanner.MediaFetcherOptions{
 		Enhanced:               false,

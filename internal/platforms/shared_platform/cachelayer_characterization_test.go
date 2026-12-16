@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util"
 	"sort"
 	"strconv"
@@ -546,7 +546,7 @@ func TestCharCacheLayerLifecycle(t *testing.T) {
 // TestCharNewCacheLayerPanicsOnAnotherClientType locks a trap: the last client of the
 // process-wide health state is an atomic.Value, so once a client of one concrete type was
 // given to NewCacheLayer, a client of another concrete type makes it panic. (The app only ever
-// uses *anilist.AnilistClientImpl, so it doesn't happen there today.)
+// uses *anilistapi.AnilistClientImpl, so it doesn't happen there today.)
 func TestCharNewCacheLayerPanicsOnAnotherClientType(t *testing.T) {
 	first := newCharCacheLayer(t, newCharClient(t)) // stores a *boxedClient
 	other := newCharClient(t)

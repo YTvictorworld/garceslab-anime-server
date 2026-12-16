@@ -3,8 +3,8 @@ package importer_test
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/api/anilist"
 	"seanime/internal/continuity"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
 	"seanime/internal/profiles/history"

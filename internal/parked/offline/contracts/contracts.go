@@ -5,7 +5,7 @@ package contracts
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 )
 
 // OfflineMode keeps chosen anime and manga (list entries, metadata, images, downloaded chapters)

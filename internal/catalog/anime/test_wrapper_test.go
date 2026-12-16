@@ -1,16 +1,17 @@
 package anime_test
 
 import (
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"sort"
 	"strconv"
@@ -44,7 +45,7 @@ func newAnimeTestWrapper(t *testing.T) *animeTestWrapper {
 		overrides: make(map[int]*metadata.AnimeMetadata),
 		errors:    make(map[int]error),
 	}
-	anilistClient := anilist.NewTestAnilistClient()
+	anilistClient := anilistfixture.NewTestAnilistClient()
 	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	require.NoError(t, err)
@@ -202,9 +203,9 @@ func (h *animeTestWrapper) newUpcomingEpisodes(t *testing.T) *anime.UpcomingEpis
 	return upcomingEpisodes
 }
 
-func patchAnimeCollectionEntry(t *testing.T, collection *anilist.AnimeCollection, mediaID int, patch anilist.AnimeCollectionEntryPatch) *anilist.AnimeListEntry {
+func patchAnimeCollectionEntry(t *testing.T, collection *anilist.AnimeCollection, mediaID int, patch anilistfixture.AnimeCollectionEntryPatch) *anilist.AnimeListEntry {
 	t.Helper()
-	anilist.PatchAnimeCollectionEntry(collection, mediaID, patch)
+	anilistfixture.PatchAnimeCollectionEntry(collection, mediaID, patch)
 	return findCollectionEntryByMediaID(t, collection, mediaID)
 }
 
