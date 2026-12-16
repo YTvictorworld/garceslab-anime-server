@@ -155,10 +155,10 @@ collection, missing and upcoming episodes, the schedule and its caches, playlist
 
 When a test locks something that looks wrong, a comment in the test says so. The main ones:
 
-- **The schedule shows Completed and Paused anime** (#158): `TestCharGetScheduleItemsByListStatus`
-  has one row per list status; S-17a fixes the bug and changes those two rows.
-- **An anime being rewatched vanishes when nothing is in "Watching"** (#163):
-  `TestCharNewLibraryCollectionRepeatingOnly`.
+- **Fixed in S-17a:** the schedule showed Completed and Paused anime (#158;
+  `TestCharGetScheduleItemsByListStatus` has one row per list status), and an anime being
+  rewatched vanished from the library lists and "Continue watching" when nothing was in
+  "Watching" (#163; `TestCharNewLibraryCollectionRepeatingOnly` is its regression test).
 - `Entry.FindMainEpisodes` filters the main episodes but returns all of them, and
   `Entry.HasWatchedAll` panics on an empty (not nil) episode list.
 - Missing episodes leave out Completed and Dropped anime, but not Paused ones; upcoming episodes

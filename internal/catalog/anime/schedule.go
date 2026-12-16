@@ -101,7 +101,7 @@ func GetScheduleItems(animeSchedule *anilist.AnimeAiringSchedule, animeCollectio
 		ret := make([]*ScheduleItem, 0)
 		for _, m := range m.GetMedia() {
 			entry, ok := animeEntryMap[m.GetID()]
-			if !ok || entry.Status == nil || *entry.Status == anilist.MediaListStatusDropped {
+			if !ok || entry.Status == nil || hiddenFromSchedule(*entry.Status) {
 				continue
 			}
 			for _, n := range m.GetPrevious().GetNodes() {
@@ -144,4 +144,14 @@ func GetScheduleItems(animeSchedule *anilist.AnimeAiringSchedule, animeCollectio
 	}
 
 	return event.Items
+}
+
+// hiddenFromSchedule reports whether anime with this list status stay out of the schedule:
+// the ones you finished, put on hold or dropped (#158; only Dropped was hidden before).
+func hiddenFromSchedule(status anilist.MediaListStatus) bool {
+	switch status {
+	case anilist.MediaListStatusCompleted, anilist.MediaListStatusPaused, anilist.MediaListStatusDropped:
+		return true
+	}
+	return false
 }

@@ -276,9 +276,12 @@ func (lc *LibraryCollection) hydrateCollectionLists(
 		if len(repeatingList.Entries) > 0 && ok {
 			currentList.Entries = append(currentList.Entries, repeatingList.Entries...)
 		} else if len(repeatingList.Entries) > 0 {
-			newCurrentList := repeatingList
+			// A copy with the CURRENT status too (#163): the repeating list itself is removed just
+			// below, and "continue watching" looks for the CURRENT list.
+			newCurrentList := *repeatingList
 			newCurrentList.Type = anilist.MediaListStatusCurrent
-			lists = append(lists, newCurrentList)
+			newCurrentList.Status = anilist.MediaListStatusCurrent
+			lists = append(lists, &newCurrentList)
 		}
 		// Remove repeating from lists
 		lists = lo.Filter(lists, func(item *LibraryCollectionList, index int) bool {

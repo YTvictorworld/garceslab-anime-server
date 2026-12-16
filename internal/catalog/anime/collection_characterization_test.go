@@ -140,13 +140,20 @@ func TestCharNewLibraryCollectionRepeatingOnly(t *testing.T) {
 		MetadataProviderRef: mp.ref(),
 	})
 	require.NoError(t, err)
-	// Bug (#163): hydrateCollectionLists appends the repeating list as the new current
-	// list but only changes its Type; its Status stays "REPEATING", so the filter that removes
-	// the repeating list removes it too. An anime you are rewatching, with no anime in
-	// "Watching", disappears from the library lists and from "continue watching".
-	require.Empty(t, lc.Lists)
-	require.Empty(t, lc.ContinueWatchingList)
-	require.Equal(t, 0, lc.Stats.TotalEntries)
+	// #163 (fixed): with nothing in "Watching", the repeating list becomes the "Watching" list
+	// (status and type CURRENT). It used to keep its REPEATING status, so the filter that removes
+	// the repeating list removed it too: the anime vanished from the library lists and from
+	// "continue watching".
+	require.Len(t, lc.Lists, 1, "one list, not a copy of it as well")
+	require.Equal(t, anilist.MediaListStatusCurrent, lc.Lists[0].Status)
+	require.Equal(t, anilist.MediaListStatusCurrent, lc.Lists[0].Type)
+	require.Equal(t, []int{show.ID}, libraryEntryIDs(lc.Lists[0]))
+	require.Nil(t, findLibraryList(lc.Lists, anilist.MediaListStatusRepeating))
+	require.Equal(t, anilist.MediaListStatusRepeating, *lc.Lists[0].Entries[0].EntryListData.Status, "the entry itself is still being rewatched")
+	require.Len(t, lc.ContinueWatchingList, 1)
+	require.Equal(t, show.ID, lc.ContinueWatchingList[0].BaseAnime.ID)
+	require.Equal(t, 1, lc.ContinueWatchingList[0].EpisodeNumber, "progress 0: the next episode is 1, which is downloaded")
+	require.Equal(t, 1, lc.Stats.TotalEntries)
 	require.Empty(t, lc.UnknownGroups, "its files aren't unknown either: the anime is in the collection")
 }
 
