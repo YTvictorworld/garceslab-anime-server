@@ -98,14 +98,16 @@ func (m *BaseManga) GetMainTitlesDeref() []string {
 	return titles
 }
 
+// Garceslab Anime (#193): nil-safe (no manga or no Title: false), so the title helpers that use
+// them return no titles instead of panicking.
 func (m *BaseManga) HasEnglishTitle() bool {
-	return m.Title.English != nil
+	return m != nil && m.Title != nil && m.Title.English != nil
 }
 func (m *BaseManga) HasRomajiTitle() bool {
-	return m.Title.Romaji != nil
+	return m != nil && m.Title != nil && m.Title.Romaji != nil
 }
 func (m *BaseManga) HasSynonyms() bool {
-	return m.Synonyms != nil
+	return m != nil && m.Synonyms != nil
 }
 
 func (m *BaseManga) GetStartYearSafe() int {

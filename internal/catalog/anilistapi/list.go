@@ -51,7 +51,9 @@ func ListMissedSequels(
 					continue
 				}
 
-				if *sequel.GetStatus() == anilist.MediaStatusFinished || *sequel.GetStatus() == anilist.MediaStatusReleasing {
+				// Garceslab Anime (#193): a sequel without a status is skipped (it panicked, and
+				// the recovered panic failed the whole list).
+				if status := sequel.GetStatus(); status != nil && (*status == anilist.MediaStatusFinished || *status == anilist.MediaStatusReleasing) {
 					ids[sequel.GetID()] = struct{}{}
 				}
 			}

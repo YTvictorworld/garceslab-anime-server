@@ -42,8 +42,9 @@ func TestCharAnimeCollectionHelpers(t *testing.T) {
 	assert.Equal(t, 21, all[0].ID)
 	assert.Equal(t, 22, all[1].ID)
 
-	// nil collections: lookups are safe, GetAllAnime returns an empty list; a collection
-	// without MediaListCollection is safe for GetListEntryFromAnimeId only.
+	// nil collections and collections without MediaListCollection: lookups find nothing and
+	// GetAllAnime returns an empty list (regression test for #193: FindAnime and GetAllAnime
+	// panicked without MediaListCollection).
 	var nilColl *AnimeCollection
 	_, ok = nilColl.GetListEntryFromAnimeId(1)
 	assert.False(t, ok)
@@ -53,8 +54,10 @@ func TestCharAnimeCollectionHelpers(t *testing.T) {
 	empty := &AnimeCollection{}
 	_, ok = empty.GetListEntryFromAnimeId(1)
 	assert.False(t, ok)
-	assert.Panics(t, func() { empty.FindAnime(1) })
-	assert.Panics(t, func() { empty.GetAllAnime() })
+	_, ok = empty.FindAnime(1)
+	assert.False(t, ok)
+	assert.NotPanics(t, func() { assert.Empty(t, empty.GetAllAnime()) })
+	assert.NotNil(t, empty.GetAllAnime())
 
 	// AddEntryToList: into the list with that status, or a new list at the end.
 	c.MediaListCollection.AddEntryToList(collectionEntry(4, 24), MediaListStatusPlanning)
@@ -105,9 +108,16 @@ func TestCharAnimeCollectionWithRelationsHelpers(t *testing.T) {
 	var nilColl *AnimeCollectionWithRelations
 	_, ok = nilColl.GetListEntryFromMediaId(1)
 	assert.False(t, ok)
-	// Unlike AnimeCollection, these two are not nil-safe.
-	assert.Panics(t, func() { nilColl.FindAnime(1) })
-	assert.Panics(t, func() { nilColl.GetAllAnime() })
+	// Regression test for #193: these two panicked on a nil collection (and without
+	// MediaListCollection); now nil-safe like AnimeCollection's.
+	_, ok = nilColl.FindAnime(1)
+	assert.False(t, ok)
+	assert.NotPanics(t, func() { assert.Empty(t, nilColl.GetAllAnime()) })
+	assert.NotNil(t, nilColl.GetAllAnime())
+	empty := &AnimeCollectionWithRelations{}
+	_, ok = empty.FindAnime(1)
+	assert.False(t, ok)
+	assert.Empty(t, empty.GetAllAnime())
 }
 
 func TestCharMangaCollectionHelpers(t *testing.T) {
@@ -134,15 +144,20 @@ func TestCharMangaCollectionHelpers(t *testing.T) {
 	assert.Equal(t, 2, (&MangaListEntry{Repeat: new(2)}).GetRepeatSafe())
 }
 
-// TestCharFuzzyDates: a date without a year is "", and a missing month or day is 0, which
-// time.Date rolls back (2020 with no month and no day becomes 2019-11-30).
+// TestCharFuzzyDates: a date without a year is "", and a missing month or day is the first
+// (January, the 1st). Regression test for #189: they were 0, which time.Date rolls back (2020
+// with no month and no day became 2019-11-30, March 2024 became 2024-02-29).
 func TestCharFuzzyDates(t *testing.T) {
 	assert.Equal(t, "", FuzzyDateToString(nil))
 	assert.Equal(t, "", FuzzyDateToString(&BaseAnime_StartDate{}))
 	assert.Equal(t, "", FuzzyDateToString(&BaseAnime_StartDate{Year: new(0), Month: new(3)}))
 	assert.Equal(t, "2024-03-05T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2024), Month: new(3), Day: new(5)}))
-	assert.Equal(t, "2019-11-30T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2020)}))
-	assert.Equal(t, "2024-02-29T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2024), Month: new(3)}))
+	assert.Equal(t, "2020-01-01T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2020)}))
+	assert.Equal(t, "2024-03-01T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2024), Month: new(3)}))
+	assert.Equal(t, "2024-01-05T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2024), Day: new(5)}))
+	assert.Equal(t, "2024-03-01T00:00:00Z", FuzzyDateToString(&BaseAnime_StartDate{Year: new(2024), Month: new(3), Day: new(0)}), "a day 0 is a missing day")
+	assert.Equal(t, "2020-01-01T00:00:00Z", ToEntryStartDate(&AnimeCollection_MediaListCollection_Lists_Entries_StartedAt{Year: new(2020)}))
+	assert.Equal(t, "2024-03-01T00:00:00Z", ToEntryCompletionDate(&AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt{Year: new(2024), Month: new(3)}))
 
 	assert.Equal(t, "", ToEntryStartDate(nil))
 	assert.Equal(t, "2024-01-02T00:00:00Z", ToEntryStartDate(&AnimeCollection_MediaListCollection_Lists_Entries_StartedAt{Year: new(2024), Month: new(1), Day: new(2)}))
@@ -287,11 +302,15 @@ func TestCharBaseAnimeHelpers(t *testing.T) {
 	oneSynonym := &BaseAnime{Title: &BaseAnime_Title{Romaji: new("R")}, Synonyms: []*string{new("Show Season 2")}}
 	assert.Equal(t, []string{"R"}, oneSynonym.GetAllTitlesDeref())
 
-	// The title helpers that read m.Title directly panic without a Title; the others are
-	// nil-safe.
+	// Without a Title (or a nil media) the title helpers return no titles. Regression test
+	// for #193: the ones that read m.Title directly panicked.
 	bare := &BaseAnime{}
-	assert.Panics(t, func() { bare.GetAllTitles() })
-	assert.Panics(t, func() { bare.GetMainTitles() })
+	assert.Empty(t, bare.GetAllTitles())
+	assert.Empty(t, bare.GetAllTitlesDeref())
+	assert.Empty(t, bare.GetMainTitles())
+	assert.Empty(t, bare.GetMainTitlesDeref())
+	assert.False(t, bare.HasEnglishTitle())
+	assert.False(t, bare.HasRomajiTitle())
 	assert.Equal(t, "", bare.GetTitleSafe())
 	var nilAnime *BaseAnime
 	assert.False(t, nilAnime.IsMovie())
@@ -299,7 +318,14 @@ func TestCharBaseAnimeHelpers(t *testing.T) {
 	assert.False(t, nilAnime.IsMovieOrSingleEpisode())
 	assert.Equal(t, 0, nilAnime.GetStartYearSafe())
 	assert.Equal(t, -1, nilAnime.GetPossibleSeasonNumber())
-	assert.Panics(t, func() { nilAnime.GetCurrentEpisodeCount() })
+	// Regression test for #193: the episode counts panicked on a nil media; -1 is "unknown".
+	assert.Equal(t, -1, nilAnime.GetCurrentEpisodeCount())
+	assert.Nil(t, nilAnime.GetCurrentEpisodeCountOrNil())
+	assert.Equal(t, -1, nilAnime.GetTotalEpisodeCount())
+	assert.Nil(t, nilAnime.GetTotalEpisodeCountOrNil())
+	assert.Empty(t, nilAnime.GetAllTitles())
+	assert.Empty(t, nilAnime.GetMainTitlesDeref())
+	assert.False(t, nilAnime.HasSynonyms())
 	assert.Nil(t, nilAnime.ToCompleteAnime())
 
 	// Episode counts: -1 when unknown; an airing anime's current count is the next episode - 1.
@@ -358,7 +384,17 @@ func TestCharCompleteAnimeHelpers(t *testing.T) {
 	assert.Equal(t, "", none.GetCoverImageSafe())
 	assert.Equal(t, -1, none.GetCurrentEpisodeCount())
 	assert.Equal(t, -1, none.GetPossibleSeasonNumber())
+	// Regression test for #193: without a Title, or nil, no titles and an unknown (-1) count
+	// instead of a panic.
+	noTitle := &CompleteAnime{}
+	assert.Empty(t, noTitle.GetAllTitles())
+	assert.Empty(t, noTitle.GetAllTitlesDeref())
+	assert.False(t, noTitle.HasEnglishTitle())
+	assert.False(t, noTitle.HasRomajiTitle())
 	var nilAnime *CompleteAnime
+	assert.Empty(t, nilAnime.GetAllTitles())
+	assert.Equal(t, -1, nilAnime.GetCurrentEpisodeCount())
+	assert.Equal(t, -1, nilAnime.GetTotalEpisodeCount())
 	assert.False(t, nilAnime.IsMovie())
 	assert.False(t, nilAnime.IsFinished())
 	assert.False(t, nilAnime.IsMovieOrSingleEpisode())
@@ -461,6 +497,15 @@ func TestCharListEntryAndMangaHelpers(t *testing.T) {
 	assert.Equal(t, "b", bare.GetBannerImageSafe())
 	assert.Equal(t, 0, bare.GetStartYearSafe())
 	assert.Empty(t, bare.GetAllTitles())
+	// Regression test for #193: without a Title, or nil, no titles instead of a panic.
+	noTitle := &BaseManga{}
+	assert.Empty(t, noTitle.GetAllTitles())
+	assert.Empty(t, noTitle.GetMainTitlesDeref())
+	assert.False(t, noTitle.HasEnglishTitle())
+	assert.False(t, noTitle.HasRomajiTitle())
+	var nilManga *BaseManga
+	assert.Empty(t, nilManga.GetAllTitles())
+	assert.False(t, nilManga.HasSynonyms())
 	romaji := &BaseManga{Title: &BaseManga_Title{English: new("E")}, CoverImage: &BaseManga_CoverImage{Large: new("l")}}
 	assert.Equal(t, "E", romaji.GetRomajiTitleSafe())
 	assert.Equal(t, "l", romaji.GetCoverImageSafe())

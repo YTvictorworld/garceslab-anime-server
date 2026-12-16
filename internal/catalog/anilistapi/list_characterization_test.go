@@ -6,7 +6,6 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/util"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -234,10 +233,22 @@ func TestCharListMissedSequels(t *testing.T) {
 	})
 
 	t.Run("a sequel without a status", func(t *testing.T) {
-		// The status is dereferenced without a check: the panic is turned into an error.
-		_, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101})), testLogger(), "")
-		require.Error(t, err)
-		assert.True(t, strings.HasPrefix(err.Error(), "panic: "), err.Error())
+		// Regression test for #193: the status was dereferenced without a check (a panic,
+		// turned into an error, so the whole row failed). A sequel without a status is now
+		// skipped and the others are still asked for.
+		calls := client.calls()
+		got, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101})), testLogger(), "")
+		require.NoError(t, err)
+		assert.Empty(t, got)
+		assert.Equal(t, calls, client.calls(), "nothing to ask for: no request")
+
+		_, err = ListMissedSequels(client, missedSequelsCollection(
+			withSequel(1, &anilist.BaseAnime{ID: 101}),
+			withSequel(2, &anilist.BaseAnime{ID: 102, Status: new(anilist.MediaStatusFinished)}),
+		), testLogger(), "")
+		require.NoError(t, err)
+		_, vars := client.lastRequest(t)
+		assert.Equal(t, []interface{}{float64(102)}, vars["ids"])
 	})
 
 	t.Run("no media in the answer", func(t *testing.T) {

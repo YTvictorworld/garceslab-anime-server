@@ -168,6 +168,9 @@ func (m *BaseAnime) GetMainTitlesDeref() []string {
 // i.e. -1 is returned if the media has no episodes AND the next airing episode is not set.
 func (m *BaseAnime) GetCurrentEpisodeCount() int {
 	ceil := -1
+	if m == nil { // Garceslab Anime (#193): a nil media has no known count (it panicked)
+		return ceil
+	}
 	if m.Episodes != nil {
 		ceil = *m.Episodes
 	}
@@ -190,6 +193,9 @@ func (m *BaseAnime) GetCurrentEpisodeCountOrNil() *int {
 // GetTotalEpisodeCount returns the total episode number for that media and -1 if it doesn't have one
 func (m *BaseAnime) GetTotalEpisodeCount() int {
 	ceil := -1
+	if m == nil { // Garceslab Anime (#193): a nil media has no known count (it panicked)
+		return ceil
+	}
 	if m.Episodes != nil {
 		ceil = *m.Episodes
 	}
@@ -198,6 +204,9 @@ func (m *BaseAnime) GetTotalEpisodeCount() int {
 
 // GetTotalEpisodeCount returns the total episode number for that media and -1 if it doesn't have one
 func (m *BaseAnime) GetTotalEpisodeCountOrNil() *int {
+	if m == nil { // Garceslab Anime (#193)
+		return nil
+	}
 	return m.Episodes
 }
 
@@ -218,16 +227,19 @@ func (m *BaseAnime) GetPossibleSeasonNumber() int {
 	return lo.Max(seasons)
 }
 
+// Garceslab Anime (#193): the Has* helpers are nil-safe (no media or no Title: false). The
+// title helpers that use them read m.Title only after them, so they return no titles instead
+// of panicking.
 func (m *BaseAnime) HasEnglishTitle() bool {
-	return m.Title.English != nil
+	return m != nil && m.Title != nil && m.Title.English != nil
 }
 
 func (m *BaseAnime) HasRomajiTitle() bool {
-	return m.Title.Romaji != nil
+	return m != nil && m.Title != nil && m.Title.Romaji != nil
 }
 
 func (m *BaseAnime) HasSynonyms() bool {
-	return m.Synonyms != nil
+	return m != nil && m.Synonyms != nil
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -345,6 +357,9 @@ func (m *CompleteAnime) GetAllTitlesDeref() []string {
 // i.e. -1 is returned if the media has no episodes AND the next airing episode is not set.
 func (m *CompleteAnime) GetCurrentEpisodeCount() int {
 	ceil := -1
+	if m == nil { // Garceslab Anime (#193): a nil media has no known count (it panicked)
+		return ceil
+	}
 	if m.Episodes != nil {
 		ceil = *m.Episodes
 	}
@@ -359,6 +374,9 @@ func (m *CompleteAnime) GetCurrentEpisodeCount() int {
 // GetTotalEpisodeCount returns the total episode number for that media and -1 if it doesn't have one
 func (m *CompleteAnime) GetTotalEpisodeCount() int {
 	ceil := -1
+	if m == nil { // Garceslab Anime (#193): a nil media has no known count (it panicked)
+		return ceil
+	}
 	if m.Episodes != nil {
 		ceil = *m.Episodes
 	}
@@ -382,16 +400,19 @@ func (m *CompleteAnime) GetPossibleSeasonNumber() int {
 	return lo.Max(seasons)
 }
 
+// Garceslab Anime (#193): the Has* helpers are nil-safe (no media or no Title: false). The
+// title helpers that use them read m.Title only after them, so they return no titles instead
+// of panicking.
 func (m *CompleteAnime) HasEnglishTitle() bool {
-	return m.Title.English != nil
+	return m != nil && m.Title != nil && m.Title.English != nil
 }
 
 func (m *CompleteAnime) HasRomajiTitle() bool {
-	return m.Title.Romaji != nil
+	return m != nil && m.Title != nil && m.Title.Romaji != nil
 }
 
 func (m *CompleteAnime) HasSynonyms() bool {
-	return m.Synonyms != nil
+	return m != nil && m.Synonyms != nil
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

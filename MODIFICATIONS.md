@@ -64,6 +64,8 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### catalog
 
+- [2026-12 · AniList data with missing parts no longer crashes the request that reads it (#193)](modifications/catalog/2026-12-anilist-helpers-missing-data-193.md)
+- [2026-12 · List dates known only by year or month no longer show the day before (#189)](modifications/catalog/2026-12-anilist-list-dates-189.md)
 - [2026-12 · The AniList client and cache state are no longer package globals](modifications/catalog/2026-12-anilist-state-out-of-globals.md)
 - [2026-12 · The AniList types and the custom source contracts move to module contracts](modifications/catalog/2026-12-anilist-types-to-catalog-contracts.md)
 - [2026-12 · The anime model splits from the library entries, so releases no longer loops through local files](modifications/catalog/2026-12-anime-model-split-from-library-entries.md)
