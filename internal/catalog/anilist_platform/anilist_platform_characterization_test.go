@@ -50,24 +50,29 @@ func TestCharPlatformConstruction(t *testing.T) {
 	assert.False(t, ok)
 }
 
-// TestCharSetAnilistClientDoesNotCloseTheCacheLayer locks a #148 leftover: SetAnilistClient
-// swaps the client without closing the cache layer it replaces, and Close then closes only
-// the new client, so the old layer's background work keeps running.
-func TestCharSetAnilistClientDoesNotCloseTheCacheLayer(t *testing.T) {
+// TestSetAnilistClientClosesTheReplacedCacheLayer is the regression test for #191 (a #148
+// leftover): SetAnilistClient swapped the client without closing the cache layer it replaced,
+// and Close then closed only the new client, so the old layer's background work kept running.
+func TestSetAnilistClientClosesTheReplacedCacheLayer(t *testing.T) {
 	p := newTestPlatform(t, true)
 	old := p.anilistClient.(*anilistcache.CacheLayer)
 	t.Cleanup(old.Close)
 
-	p.SetAnilistClient(newPlatClient(t))
-	p.Close()
+	// The same client again: kept as it is.
+	p.SetAnilistClient(old)
+	assert.Same(t, old, p.anilistClient)
 
-	// The old layer still starts background work: a media read schedules the
-	// "which media are in the collection" refresh, which asks the fake for the collections.
+	p.SetAnilistClient(newPlatClient(t))
+
+	// A media read on a working cache layer schedules the "which media are in the collection"
+	// refresh in the background, which asks the fake for the collections within milliseconds.
+	// On the closed (replaced) layer no background work starts. (Before the fix the call came
+	// in a few milliseconds; a negative check can only wait a while.)
 	before := p.client.count("AnimeCollection")
 	_, err := old.BaseAnimeByID(context.Background(), new(21))
 	require.NoError(t, err)
-	require.Eventually(t, func() bool { return p.client.count("AnimeCollection") > before }, 5*time.Second, 5*time.Millisecond,
-		"the replaced cache layer was not closed")
+	require.Never(t, func() bool { return p.client.count("AnimeCollection") > before }, 500*time.Millisecond, 5*time.Millisecond,
+		"the replaced cache layer was not closed: it still runs background work")
 }
 
 // TestCharGetAnime locks single-anime reads: AniList or a custom source, an in-memory cache

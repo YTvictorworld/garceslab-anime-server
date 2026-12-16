@@ -84,7 +84,14 @@ func (ap *AnilistPlatform) SetUsername(username string) {
 
 func (ap *AnilistPlatform) SetAnilistClient(client anilist.AnilistClient) {
 	// Set the AnilistClient for the AnilistPlatform
+	old := ap.anilistClient
 	ap.anilistClient = client
+	// Garceslab Anime (#191, a #148 leftover): close the cache layer being replaced (Close only
+	// closes the current client, so its background work kept running until the server stopped).
+	// Calls made on it afterwards still work, without background work.
+	if oldLayer, ok := old.(*anilistcache.CacheLayer); ok && anilist.AnilistClient(oldLayer) != client {
+		oldLayer.Close()
+	}
 }
 
 func (ap *AnilistPlatform) getUsername() (*string, bool) {
