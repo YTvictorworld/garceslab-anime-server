@@ -516,14 +516,25 @@ func (t *Transport) notifyAniListRateLimit(logger *zerolog.Logger, waitSeconds i
 		events.GlobalWSEventManager.SendEvent(events.AnilistRateLimit, waitSeconds)
 	}
 
-	if time.Since(t.sentRateLimitWarningTime) <= 10*time.Second {
+	if !t.claimRateLimitWarning(time.Now()) {
 		return
 	}
 
 	if events.GlobalWSEventManager != nil {
 		events.GlobalWSEventManager.SendEvent(events.WarningToast, "anilist: Rate limited, retrying in "+strconv.Itoa(waitSeconds)+" seconds")
 	}
-	t.sentRateLimitWarningTime = time.Now()
+}
+
+// claimRateLimitWarning reports whether a toast may be sent now (none in the last 10 seconds) and,
+// if so, records now. Only one of several concurrent callers wins.
+// Garceslab Anime (#195): every rate-limited request goroutine reads and writes the time; it was a
+// plain time.Time (a data race).
+func (t *Transport) claimRateLimitWarning(now time.Time) bool {
+	last := t.sentRateLimitWarningAt.Load()
+	if last != 0 && now.Sub(time.Unix(0, last)) <= 10*time.Second {
+		return false
+	}
+	return t.sentRateLimitWarningAt.CompareAndSwap(last, now.UnixNano())
 }
 
 // customDoFunc is a custom request interceptor function that handles rate limiting and retries.
