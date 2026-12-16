@@ -166,6 +166,50 @@ When a test locks something that looks wrong, a comment in the test says so. The
 - `GetMediaIdsFromLocalFiles` returns one `0` per group before the IDs.
 - `FetchNormalizedMedia` still calls AniList after a cache hit.
 
+## Characterization tests of the AniList connection (#180)
+
+Before step S-17b moves the AniList code into the `catalog` module, `*_characterization_test.go`
+files in `internal/api/anilist`, `internal/platforms/anilist_platform` and
+`internal/platforms/shared_platform` lock what it does, right or wrong. Nothing calls the real
+AniList API and no real token is used:
+
+- `internal/api/anilist` talks to a local test server (`characterization_fakes_test.go`,
+  `newFakeAniListServer`), selected as a custom AniList endpoint for the test and switched back
+  to the official one at the end. The helpers that only send raw queries get an in-memory client.
+- The platform and the cache layer use in-memory clients. The platform tests build the platform
+  with `NewAnilistPlatform` and a fake custom source extension, then close the cache layer and
+  talk to the fake directly, except the tests that check the two together.
+
+They cover each AniList operation (name, variables, token rules, answers and errors), the raw
+query path, the search and missed-sequel helpers, the collection and media helpers, the
+platform's reads, collections and list changes, the schedule, and the cache layer
+(network first with the cache as a fallback, when AniList is marked down, keys, bounded caches,
+what list changes invalidate, `Close`). In CI the coverage went from 3.3 % to 66.0 %
+(`api/anilist`; 92.0 % of its hand-written code), 0 % to 99.4 % (`anilist_platform`) and
+39.5 % to 84.0 % (`shared_platform`).
+
+Two things to know when you add tests there:
+
+- The fakes given to `NewCacheLayer` in `shared_platform` are all wrapped in one type
+  (`boxedClient`): the package keeps the last client in an `atomic.Value`, which panics when a
+  later client has another concrete type.
+- The fakes fail `BaseAnimeByID(1)`: that is the request of the process-wide AniList health
+  check, which would otherwise mark AniList "working" again in the middle of a test that marked
+  it down.
+
+When a test locks something that looks wrong, a comment in the test says so. The main ones:
+
+- The cache layer's fallback to the cached collection with relations never works: it is read
+  under the key of the plain collection.
+- The collection cache has one key for every user; the anime search cache key leaves out the tags.
+- The web's anime and manga search caches print genres and tags as pointer addresses, so a
+  search with a genre or a tag is never served from them.
+- The anime search sends the country filter, but its query doesn't use it.
+- `SetAnilistClient` doesn't close the cache layer it replaces (a #148 leftover).
+- **Data race #181:** the cache layer reads the collection it returns in a background
+  goroutine while the platform is still changing it. The platform tests read collections
+  without the cache layer until it is fixed.
+
 ## Playlists without a desktop media player (#10)
 
 `TestPlaylistManagerPlayEpisodeNextWithoutCurrentEpisode` and `TestPlaylistManagerPlayEpisodePrevious`

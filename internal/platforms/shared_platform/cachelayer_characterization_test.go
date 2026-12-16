@@ -1,0 +1,540 @@
+package shared_platform
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"seanime/internal/api/anilist"
+	"seanime/internal/util"
+	"sort"
+	"strconv"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// TestCharCacheLayerKeys locks the cache keys: pointers are read, id lists are sorted, enum
+// pointers print their value, nil is "nil", and the parts are joined with "-".
+func TestCharCacheLayerKeys(t *testing.T) {
+	c := &CacheLayer{}
+	var nilInt *int
+	var nilString *string
+	var nilBool *bool
+	tests := []struct {
+		params []interface{}
+		want   string
+	}{
+		{[]interface{}{"collection", nil}, "collection-nil"},
+		{[]interface{}{new(21)}, "21"},
+		{[]interface{}{"mal", new(5)}, "mal-5"},
+		{[]interface{}{nilInt, nilString, nilBool}, "nil-nil-nil"},
+		{[]interface{}{new("alice"), new(true), new(false)}, "alice-true-false"},
+		{[]interface{}{[]*int{new(3), nil, new(1)}}, "1-3"},
+		{[]interface{}{[]*string{new("b"), nil, new("a")}}, "a-b"},
+		{[]interface{}{"x", []*int{}, "y"}, "x-y"},
+		{[]interface{}{new(anilist.MediaSeasonWinter), []*anilist.MediaSort{new(anilist.MediaSortTrendingDesc)}}, "WINTER-[TRENDING_DESC]"},
+		{[]interface{}{[]*anilist.MediaStatus(nil)}, "[]"},
+		// A nil enum pointer prints "<nil>" (not "nil"); a nil []*string adds nothing.
+		{[]interface{}{(*anilist.MediaSeason)(nil), []*string(nil), "x"}, "<nil>-x"},
+		{[]interface{}{new(anilist.MediaFormatTv), 7}, "TV-7"},
+		// An empty first part disappears: ("", "x") and ("x") share a key.
+		{[]interface{}{new(""), "x"}, "x"},
+		{[]interface{}{}, ""},
+	}
+	for _, tt := range tests {
+		assert.Equal(t, tt.want, c.generateCacheKey(tt.params...), fmt.Sprintf("%#v", tt.params))
+	}
+}
+
+// TestCharCacheLayerNetworkFirst locks the "network first, cache as a fallback" reads.
+func TestCharCacheLayerNetworkFirst(t *testing.T) {
+	client := newCharClient(t)
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+
+	// Online: the network answer, written to the cache under the media id.
+	res, err := c.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, "network", *res.Media.Title.English)
+	got, ok := cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
+	require.True(t, ok)
+	assert.Equal(t, 21, got.Media.ID)
+
+	// Online but the request fails (one failure doesn't mark AniList down): the cached copy,
+	// without an error.
+	client.failNext("BaseAnimeByID", errFakeNetworkDown)
+	res, err = c.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, 21, res.Media.ID)
+	assert.True(t, IsWorking.Load())
+	assert.Equal(t, 1, getRecentFailureCount())
+
+	// Marked down: the cached copy at once, and one request in the background to see if
+	// AniList is back.
+	client.down.Store(true)
+	IsWorking.Store(false)
+	before := client.count("BaseAnimeByID")
+	res, err = c.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, 21, res.Media.ID)
+	eventually(t, func() bool { return client.count("BaseAnimeByID") == before+1 }, "background request")
+
+	// Marked down and nothing cached.
+	_, err = c.BaseAnimeByID(ctx, new(99))
+	assert.EqualError(t, err, "no cached data available")
+
+	// The background request succeeds: AniList is marked working again and the cache updated.
+	client.down.Store(false)
+	_, err = c.CompleteAnimeByID(ctx, new(21))
+	assert.EqualError(t, err, "no cached data available", "the caller still gets the cache answer")
+	eventually(t, IsWorking.Load, "marked working again")
+	eventually(t, func() bool { _, ok := cached[anilist.CompleteAnimeByID](t, c, CompleteAnimeBucket, "21"); return ok }, "background result cached")
+	assert.Zero(t, getRecentFailureCount(), "a success clears the failures")
+
+	// A nil id goes straight to the client, without the cache.
+	before = client.count("BaseAnimeByID")
+	_, err = c.BaseAnimeByID(ctx, nil)
+	require.NoError(t, err)
+	assert.Equal(t, before+1, client.count("BaseAnimeByID"))
+
+	// Caching switched off: straight to the network, nothing written, errors as they are.
+	ShouldCache.Store(false)
+	_, err = c.BaseAnimeByID(ctx, new(22))
+	require.NoError(t, err)
+	_, ok = cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "22")
+	assert.False(t, ok)
+	client.failNext("BaseAnimeByID", errFakeNetworkDown)
+	_, err = c.BaseAnimeByID(ctx, new(21))
+	assert.ErrorIs(t, err, errFakeNetworkDown, "no cache fallback")
+}
+
+// TestCharCacheLayerWorkingState locks when AniList is marked down: 4 failures within 30 s.
+// "404", "429" and canceled requests don't count; a success clears them.
+func TestCharCacheLayerWorkingState(t *testing.T) {
+	c := newCharCacheLayer(t, newCharClient(t))
+
+	for _, ignored := range []error{
+		context.Canceled,
+		fmt.Errorf("wrapped: %w", context.Canceled),
+		errors.New(`{"networkErrors":{"code":404}}`),
+		errors.New("HTTP 429 Too Many Requests"),
+	} {
+		c.checkAndUpdateWorkingState(ignored)
+	}
+	assert.Zero(t, getRecentFailureCount())
+
+	for i := 0; i < 3; i++ {
+		c.checkAndUpdateWorkingState(errFakeNetworkDown)
+	}
+	assert.Equal(t, 3, getRecentFailureCount())
+	assert.True(t, IsWorking.Load(), "3 failures: still working")
+	c.checkAndUpdateWorkingState(errFakeNetworkDown)
+	assert.False(t, IsWorking.Load(), "the 4th failure marks AniList down")
+
+	// While down, failures are still counted (at most 50 kept).
+	for i := 0; i < 60; i++ {
+		c.checkAndUpdateWorkingState(errFakeNetworkDown)
+	}
+	assert.Equal(t, maxFailureRecords, getRecentFailureCount())
+
+	c.checkAndUpdateWorkingState(nil)
+	assert.True(t, IsWorking.Load())
+	assert.Zero(t, getRecentFailureCount())
+
+	// Old records are dropped by the periodic cleanup.
+	addFailureRecord(errFakeNetworkDown)
+	failureTrackingMutex.Lock()
+	failureTracking[0].timestamp = failureTracking[0].timestamp.Add(-2 * failureWindow)
+	failureTrackingMutex.Unlock()
+	assert.Zero(t, getRecentFailureCount(), "outside the window")
+	cleanupOldFailures()
+	failureTrackingMutex.RLock()
+	assert.Empty(t, failureTracking)
+	failureTrackingMutex.RUnlock()
+
+	assert.True(t, isAnilistAuthError(errors.New("GraphQL: Invalid Token")))
+	assert.True(t, isAnilistAuthError(errors.New("User not found")))
+	assert.False(t, isAnilistAuthError(nil))
+	assert.False(t, isAnilistAuthError(errFakeNetworkDown))
+}
+
+func charAnimeCollection(entries ...*anilist.AnimeCollection_MediaListCollection_Lists_Entries) *anilist.AnimeCollection {
+	return &anilist.AnimeCollection{MediaListCollection: &anilist.AnimeCollection_MediaListCollection{
+		Lists: []*anilist.AnimeCollection_MediaListCollection_Lists{{Status: new(anilist.MediaListStatusCurrent), Entries: entries}},
+	}}
+}
+
+func charAnimeEntry(mediaID int, title string) *anilist.AnimeCollection_MediaListCollection_Lists_Entries {
+	return &anilist.AnimeCollection_MediaListCollection_Lists_Entries{
+		ID: 100 + mediaID, Status: new(anilist.MediaListStatusCurrent), Progress: new(1),
+		Media: &anilist.BaseAnime{ID: mediaID, Title: &anilist.BaseAnime_Title{English: new(title)}},
+	}
+}
+
+// TestCharCacheLayerCollections locks the collection caches: one key for every user, and the
+// media of a cached collection answer a single media request when nothing else works.
+func TestCharCacheLayerCollections(t *testing.T) {
+	client := newCharClient(t)
+	client.animeCollection = charAnimeCollection(charAnimeEntry(21, "from collection"))
+	client.relations = &anilist.AnimeCollectionWithRelations{MediaListCollection: &anilist.AnimeCollectionWithRelations_MediaListCollection{
+		Lists: []*anilist.AnimeCollectionWithRelations_MediaListCollection_Lists{{Entries: []*anilist.AnimeCollectionWithRelations_MediaListCollection_Lists_Entries{
+			{Media: &anilist.CompleteAnime{ID: 31, Title: &anilist.CompleteAnime_Title{English: new("from relations")}}},
+		}}},
+	}}
+	client.mangaCollection = &anilist.MangaCollection{MediaListCollection: &anilist.MangaCollection_MediaListCollection{
+		Lists: []*anilist.MangaCollection_MediaListCollection_Lists{{Entries: []*anilist.MangaCollection_MediaListCollection_Lists_Entries{
+			{Media: &anilist.BaseManga{ID: 40, Title: &anilist.BaseManga_Title{English: new("from manga collection")}}},
+		}}},
+	}}
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+
+	_, err := c.AnimeCollection(ctx, new("alice"))
+	require.NoError(t, err)
+	_, err = c.AnimeCollectionWithRelations(ctx, new("alice"))
+	require.NoError(t, err)
+	_, err = c.MangaCollection(ctx, new("alice"))
+	require.NoError(t, err)
+	_, err = c.AnimeCollectionTags(ctx, new("alice"))
+	require.NoError(t, err)
+
+	// The collections are cached under one key whatever the user name; the tags include it.
+	assert.Equal(t, []string{"collection-nil"}, bucketKeys(t, c, AnimeCollectionBucket))
+	assert.Equal(t, []string{"collection-relations-nil"}, bucketKeys(t, c, AnimeCollectionRelationsBucket))
+	assert.Equal(t, []string{"collection-nil"}, bucketKeys(t, c, MangaCollectionBucket))
+	assert.Equal(t, []string{"collection-tags-alice"}, bucketKeys(t, c, AnimeCollectionTagsBucket))
+
+	// The collection's media are tracked as "in the collection" (in the background).
+	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(21); return ok }, "21 tracked")
+	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(31); return ok }, "31 tracked")
+	eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(40); return ok }, "40 tracked")
+	assert.False(t, c.lastCollectionUpdateTime().IsZero())
+
+	// AniList fails: another user's collection request gets the cached one.
+	client.down.Store(true)
+	IsWorking.Store(false)
+	coll, err := c.AnimeCollection(ctx, new("bob"))
+	require.NoError(t, err)
+	assert.Equal(t, 21, coll.MediaListCollection.Lists[0].Entries[0].Media.ID)
+	_, err = c.AnimeCollectionTags(ctx, new("bob"))
+	assert.EqualError(t, err, "no cached data available", "the tags are per user")
+
+	// A media request with nothing cached for it is answered from the cached collections.
+	media, err := c.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, "from collection", *media.Media.Title.English)
+	// The relations collection is meant to be a second fallback, but it is looked up under
+	// "collection-nil" while it is cached under "collection-relations-nil": never found.
+	_, err = c.BaseAnimeByID(ctx, new(31))
+	assert.EqualError(t, err, "no cached data available")
+	require.NoError(t, c.fileCacher.SetPerm(c.buckets[AnimeCollectionRelationsBucket], "collection-nil", client.relations))
+	media, err = c.BaseAnimeByID(ctx, new(31))
+	require.NoError(t, err)
+	assert.Equal(t, "from relations", *media.Media.Title.English, "found only under the key it is looked up with")
+	_, err = c.BaseAnimeByID(ctx, new(99))
+	assert.EqualError(t, err, "no cached data available")
+	manga, err := c.BaseMangaByID(ctx, new(40))
+	require.NoError(t, err)
+	assert.Equal(t, "from manga collection", *manga.Media.Title.English)
+	_, err = c.BaseMangaByID(ctx, new(99))
+	assert.Error(t, err)
+
+	// With caching switched off only the manga fallback is skipped.
+	ShouldCache.Store(false)
+	assert.NotNil(t, c.extractBaseAnimeFromCollection(21))
+	assert.Nil(t, c.extractBaseMangaFromCollection(40))
+}
+
+// TestCharCacheLayerListResults locks the bounded caches of list and search results.
+func TestCharCacheLayerListResults(t *testing.T) {
+	client := newCharClient(t)
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+
+	// The ListAnime key leaves out the tags: a search with other tags gets the cached answer.
+	_, err := c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Isekai")}, nil, nil, nil, nil, nil)
+	require.NoError(t, err)
+	key := c.generateCacheKey(new(1), new("fake"), new(20), []*anilist.MediaSort(nil), []*anilist.MediaStatus(nil), []*string(nil), (*int)(nil), (*anilist.MediaSeason)(nil), (*int)(nil), (*anilist.MediaFormat)(nil), (*bool)(nil))
+	eventually(t, func() bool { _, ok := cached[anilist.ListAnime](t, c, ListAnimeBucket, key); return ok }, "list cached in the background")
+
+	// The ListRecentAnime key leaves out the airing times.
+	_, err = c.ListRecentAnime(ctx, new(1), new(20), new(100), new(200), nil)
+	require.NoError(t, err)
+	eventually(t, func() bool { return len(bucketKeys(t, c, ListRecentAnimeBucket)) == 1 }, "recent cached")
+
+	client.down.Store(true)
+	IsWorking.Store(false)
+	list, err := c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Romance"), new("Drama")}, nil, nil, nil, nil, nil)
+	require.NoError(t, err)
+	assert.Equal(t, 1, *list.Page.PageInfo.Total, "the answer cached for the other tags")
+	_, err = c.ListRecentAnime(ctx, new(1), new(20), new(300), new(400), nil)
+	assert.NoError(t, err, "other airing times: the cached answer")
+	_, err = c.ListRecentAnime(ctx, new(2), new(20), nil, nil, nil)
+	assert.EqualError(t, err, "no cached data available")
+	c.Close() // wait for the background requests while AniList is still "down"
+}
+
+// TestCharCacheLayerListResultsAreBounded: at most 10 list answers per kind; the oldest goes.
+// These caches are written even with caching switched off.
+func TestCharCacheLayerListResultsAreBounded(t *testing.T) {
+	client := newCharClient(t)
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+
+	for page := 1; page <= 11; page++ {
+		_, err := c.ListRecentAnime(ctx, new(page), nil, nil, nil, nil)
+		require.NoError(t, err)
+		want := min(page, maxNonCollectionCacheEntries)
+		eventually(t, func() bool {
+			_, ok := cached[anilist.ListRecentAnime](t, c, ListRecentAnimeBucket, c.generateCacheKey(new(page), (*int)(nil), (*bool)(nil)))
+			return ok && len(bucketKeys(t, c, ListRecentAnimeBucket)) == want
+		}, "page "+strconv.Itoa(page)+" cached")
+	}
+	_, ok := cached[anilist.ListRecentAnime](t, c, ListRecentAnimeBucket, "1-nil-nil")
+	assert.False(t, ok, "the oldest answer was dropped")
+
+	ShouldCache.Store(false)
+	_, err := c.SearchBaseManga(ctx, new(1), nil, nil, new("fake"), nil)
+	require.NoError(t, err)
+	eventually(t, func() bool { return len(bucketKeys(t, c, SearchBaseMangaBucket)) == 1 }, "written with caching off")
+}
+
+// TestCharCacheLayerBuckets locks where each read is cached and under which key.
+func TestCharCacheLayerBuckets(t *testing.T) {
+	client := newCharClient(t)
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+	ids := []*int{new(3), new(2)}
+
+	tests := []struct {
+		name   string
+		call   func() error
+		bucket string
+		key    string
+	}{
+		{"anime by MAL id", func() error { _, err := c.BaseAnimeByMalID(ctx, new(5)); return err }, BaseAnimeMalBucket, "mal-5"},
+		{"complete anime", func() error { _, err := c.CompleteAnimeByID(ctx, new(21)); return err }, CompleteAnimeBucket, "21"},
+		{"anime details", func() error { _, err := c.AnimeDetailsByID(ctx, new(21)); return err }, AnimeDetailsBucket, "21"},
+		{"manga", func() error { _, err := c.BaseMangaByID(ctx, new(40)); return err }, BaseMangaBucket, "40"},
+		{"manga details", func() error { _, err := c.MangaDetailsByID(ctx, new(40)); return err }, MangaDetailsBucket, "40"},
+		{"manga collection tags", func() error { _, err := c.MangaCollectionTags(ctx, nil); return err }, MangaCollectionTagsBucket, "collection-tags-nil"},
+		{"viewer stats", func() error { _, err := c.ViewerStats(ctx); return err }, ViewerStatsBucket, "stats"},
+		{"viewer", func() error { _, err := c.GetViewer(ctx); return err }, ViewerBucket, "viewer"},
+		{"studio", func() error { _, err := c.StudioDetails(ctx, new(3)); return err }, StudioDetailsBucket, "3"},
+		{"schedule", func() error {
+			_, err := c.AnimeAiringSchedule(ctx, ids, new(anilist.MediaSeasonWinter), new(2025), new(anilist.MediaSeasonFall), new(2024), new(anilist.MediaSeasonSpring), new(2025))
+			return err
+		}, AnimeAiringScheduleBucket, "2-3-WINTER-2025-FALL-2024-SPRING-2025"},
+		{"schedule of ids", func() error { _, err := c.AnimeAiringScheduleRaw(ctx, ids); return err }, AnimeAiringScheduleRawBucket, "2-3"},
+		{"search anime by ids", func() error {
+			_, err := c.SearchBaseAnimeByIds(ctx, ids, new(1), new(10), nil, new(true), nil, nil, nil, nil, nil)
+			return err
+		}, SearchBaseAnimeByIdsBucket, "2-3-1-10-[]-true-[]-<nil>-nil-nil-<nil>"},
+		{"list manga", func() error {
+			_, err := c.ListManga(ctx, new(1), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, new("JP"), nil)
+			return err
+		}, ListMangaBucket, "1-nil-nil-[]-[]-nil-nil-nil-<nil>-JP-nil"},
+	}
+	for _, tt := range tests {
+		require.NoError(t, tt.call(), tt.name)
+		eventually(t, func() bool { return len(bucketKeys(t, c, tt.bucket)) > 0 }, tt.name+" cached")
+		assert.Equal(t, []string{tt.key}, bucketKeys(t, c, tt.bucket), tt.name)
+	}
+
+}
+
+// TestCharCacheLayerMutations locks what list changes do to the caches.
+func TestCharCacheLayerMutations(t *testing.T) {
+	client := newCharClient(t)
+	client.animeCollection = charAnimeCollection(charAnimeEntry(21, "x"))
+	c := newCharCacheLayer(t, client)
+	ctx := context.Background()
+
+	fill := func() {
+		t.Helper()
+		for _, id := range []int{21, 22} {
+			_, err := c.BaseAnimeByID(ctx, new(id))
+			require.NoError(t, err)
+			_, err = c.AnimeDetailsByID(ctx, new(id))
+			require.NoError(t, err)
+		}
+		_, err := c.AnimeCollection(ctx, nil)
+		require.NoError(t, err)
+		_, err = c.CustomQuery([]byte(`{"query":"q"}`), nil)
+		require.NoError(t, err)
+		_, err = c.ListRecentAnime(ctx, new(1), nil, nil, nil, nil)
+		require.NoError(t, err)
+		eventually(t, func() bool {
+			return len(bucketKeys(t, c, CustomQueryBucket)) == 1 && len(bucketKeys(t, c, ListRecentAnimeBucket)) == 1
+		}, "caches filled")
+		eventually(t, func() bool { _, ok := c.collectionMediaIDs.Get(21); return ok }, "tracking filled")
+		// Let the background work started above finish, so it can't write after the change.
+		c.background.Wait()
+	}
+	sorted := func(bucket string) []string {
+		keys := bucketKeys(t, c, bucket)
+		sort.Strings(keys)
+		return keys
+	}
+
+	// A successful change of one entry drops that media's caches, every collection cache and
+	// the raw query cache, and forgets which media are in the collection. Lists stay.
+	fill()
+	_, err := c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
+	require.NoError(t, err)
+	assert.Equal(t, []string{"22"}, sorted(BaseAnimeBucket))
+	assert.Equal(t, []string{"22"}, sorted(AnimeDetailsBucket))
+	assert.Empty(t, bucketKeys(t, c, AnimeCollectionBucket))
+	assert.Empty(t, bucketKeys(t, c, CustomQueryBucket))
+	assert.Len(t, bucketKeys(t, c, ListRecentAnimeBucket), 1)
+	assert.True(t, c.lastCollectionUpdateTime().IsZero())
+	_, tracked := c.collectionMediaIDs.Get(21)
+	assert.False(t, tracked)
+
+	for name, change := range map[string]func() error{
+		"entry":    func() error { _, err := c.UpdateMediaListEntry(ctx, new(21), nil, nil, nil, nil, nil); return err },
+		"progress": func() error { _, err := c.UpdateMediaListEntryProgress(ctx, new(21), new(2), nil); return err },
+	} {
+		fill()
+		require.NoError(t, change(), name)
+		assert.Equal(t, []string{"22"}, sorted(BaseAnimeBucket), name)
+		assert.Empty(t, bucketKeys(t, c, AnimeCollectionBucket), name)
+	}
+
+	// Deleting an entry (by entry id) drops the collection caches only.
+	fill()
+	_, err = c.DeleteEntry(ctx, new(121))
+	require.NoError(t, err)
+	assert.Equal(t, []string{"21", "22"}, sorted(BaseAnimeBucket))
+	assert.Empty(t, bucketKeys(t, c, AnimeCollectionBucket))
+	assert.Empty(t, bucketKeys(t, c, CustomQueryBucket))
+
+	// A failed change keeps the caches.
+	fill()
+	client.failNext("UpdateMediaListEntryRepeat", errFakeNetworkDown)
+	_, err = c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
+	assert.ErrorIs(t, err, errFakeNetworkDown)
+	assert.Equal(t, []string{"21", "22"}, sorted(BaseAnimeBucket))
+	assert.NotEmpty(t, bucketKeys(t, c, AnimeCollectionBucket))
+
+	// While AniList is marked down, repeat and delete are refused (entry and progress
+	// changes are queued instead; see cachelayer_test.go).
+	IsWorking.Store(false)
+	before := client.count("UpdateMediaListEntryRepeat") + client.count("DeleteEntry")
+	_, err = c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
+	assert.EqualError(t, err, "anilist cache: API client is not working, mutation operations are not available")
+	_, err = c.DeleteEntry(ctx, new(121))
+	assert.EqualError(t, err, "anilist cache: API client is not working, mutation operations are not available")
+	assert.Equal(t, before, client.count("UpdateMediaListEntryRepeat")+client.count("DeleteEntry"))
+	IsWorking.Store(true)
+
+	// With caching off, nothing is invalidated.
+	fill()
+	ShouldCache.Store(false)
+	_, err = c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
+	require.NoError(t, err)
+	ShouldCache.Store(true)
+	assert.Equal(t, []string{"21", "22"}, sorted(BaseAnimeBucket))
+}
+
+// TestCharCacheLayerCustomQuery: raw queries are cached by their body, in the background,
+// and only with caching on.
+func TestCharCacheLayerCustomQuery(t *testing.T) {
+	client := newCharClient(t)
+	c := newCharCacheLayer(t, client)
+	body := []byte(`{"query":"query { Viewer { id } }"}`)
+
+	res, err := c.CustomQuery(body, nil)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]interface{}{"echo": string(body)}, res)
+	eventually(t, func() bool { return len(bucketKeys(t, c, CustomQueryBucket)) == 1 }, "cached")
+	assert.Equal(t, []string{string(body)}, bucketKeys(t, c, CustomQueryBucket), "the body is the key")
+
+	client.down.Store(true)
+	IsWorking.Store(false)
+	res, err = c.CustomQuery(body, nil)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]interface{}{"echo": string(body)}, res)
+	_, err = c.CustomQuery([]byte(`{"query":"other"}`), nil)
+	assert.EqualError(t, err, "no cached data available")
+	c.Close()
+
+	client2 := newCharClient(t)
+	c2 := newCharCacheLayer(t, client2)
+	ShouldCache.Store(false)
+	_, err = c2.CustomQuery(body, nil)
+	require.NoError(t, err)
+	c2.Close() // wait for the background work
+	assert.Empty(t, bucketKeys(t, c2, CustomQueryBucket), "not cached with caching off")
+}
+
+// TestCharCacheLayerLifecycle locks the cache layer's life after #148.
+func TestCharCacheLayerLifecycle(t *testing.T) {
+	client := newCharClient(t)
+	box := &boxedClient{client}
+	ref := util.NewRef[anilist.AnilistClient](box)
+	ShouldCache.Store(true)
+	IsWorking.Store(true)
+	cl, ok := NewCacheLayer(ref).(*CacheLayer)
+	require.True(t, ok)
+	t.Cleanup(cl.Close)
+
+	// The newest client is the one the process-wide health check uses.
+	assert.Same(t, box, AnilistClient.Load().(*boxedClient))
+
+	// Authentication and cache folder come from the client the reference points to now.
+	assert.True(t, cl.IsAuthenticated())
+	assert.Equal(t, client.cacheDir, cl.GetCacheDir())
+	other := newCharClient(t)
+	ref.Set(&boxedClient{other})
+	assert.Equal(t, other.cacheDir, cl.GetCacheDir())
+	ref.Set(box)
+
+	ctx := context.Background()
+	cl.Close()
+	cl.Close() // more than once is fine
+	CloseCacheLayer(cl)
+
+	// After Close, calls still work: what is written while answering still is, background
+	// work (list caches, tracking, the "is AniList back?" request) no longer runs.
+	_, err := cl.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	_, ok = cached[anilist.BaseAnimeByID](t, cl, BaseAnimeBucket, "21")
+	assert.True(t, ok)
+	_, err = cl.ListRecentAnime(ctx, new(1), nil, nil, nil, nil)
+	require.NoError(t, err)
+	assert.Empty(t, bucketKeys(t, cl, ListRecentAnimeBucket))
+	assert.Zero(t, client.count("AnimeCollection"), "no collection tracking")
+	IsWorking.Store(false)
+	before := client.count("BaseAnimeByID")
+	_, err = cl.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, before, client.count("BaseAnimeByID"), "no background request")
+	IsWorking.Store(true)
+
+	// If the cache folder can't be used, NewCacheLayer returns the client itself, and
+	// CloseCacheLayer does nothing to it.
+	file := filepath.Join(t.TempDir(), "file")
+	require.NoError(t, os.WriteFile(file, []byte("x"), 0o600))
+	bad := newCharClient(t)
+	bad.cacheDir = filepath.Join(file, "cache")
+	badBox := &boxedClient{bad}
+	got := NewCacheLayer(util.NewRef[anilist.AnilistClient](badBox))
+	assert.Same(t, badBox, got.(*boxedClient))
+	CloseCacheLayer(got)
+}
+
+// TestCharNewCacheLayerPanicsOnAnotherClientType locks a trap: the process-wide AnilistClient
+// is an atomic.Value, so once a client of one concrete type was given to NewCacheLayer, a
+// client of another concrete type makes it panic. (The app only ever uses
+// *anilist.AnilistClientImpl, so it doesn't happen there today.)
+func TestCharNewCacheLayerPanicsOnAnotherClientType(t *testing.T) {
+	newCharCacheLayer(t, newCharClient(t)) // stores a *boxedClient
+	other := newCharClient(t)
+	assert.PanicsWithValue(t, "sync/atomic: store of inconsistently typed value into Value", func() {
+		NewCacheLayer(util.NewRef[anilist.AnilistClient](other))
+	})
+}
