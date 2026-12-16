@@ -2565,11 +2565,12 @@
         "comments": []
       },
       {
-        "name": "sentRateLimitWarningTime",
-        "jsonName": "sentRateLimitWarningTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
+        "name": "sentRateLimitWarningAt",
+        "jsonName": "sentRateLimitWarningAt",
+        "goType": "atomic.Int64",
+        "typescriptType": "Int64",
+        "usedTypescriptType": "Int64",
+        "usedStructName": "atomic.Int64",
         "required": false,
         "public": false,
         "comments": []
