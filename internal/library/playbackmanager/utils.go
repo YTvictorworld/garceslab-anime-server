@@ -6,7 +6,7 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 
 	"github.com/samber/mo"
@@ -21,7 +21,7 @@ func (pm *PlaybackManager) GetCurrentMediaID() (int, error) {
 }
 
 // GetLocalFilePlaybackDetails is called once everytime a new video is played. It returns the anilist entry, local file and local file wrapper entry.
-func (pm *PlaybackManager) getLocalFilePlaybackDetails(path string) (*anilist.AnimeListEntry, *anime.LocalFile, *anime.LocalFileWrapperEntry, error) {
+func (pm *PlaybackManager) getLocalFilePlaybackDetails(path string) (*anilist.AnimeListEntry, *localfile.LocalFile, *localfile.LocalFileWrapperEntry, error) {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
 	// Normalize path
@@ -39,8 +39,8 @@ func (pm *PlaybackManager) getLocalFilePlaybackDetails(path string) (*anilist.An
 		Path:                  path,
 		LocalFiles:            lfs,
 		AnimeListEntry:        &anilist.AnimeListEntry{},
-		LocalFile:             &anime.LocalFile{},
-		LocalFileWrapperEntry: &anime.LocalFileWrapperEntry{},
+		LocalFile:             &localfile.LocalFile{},
+		LocalFileWrapperEntry: &localfile.LocalFileWrapperEntry{},
 	}
 	err = hook.GlobalHookManager.OnPlaybackLocalFileDetailsRequested().Trigger(reqEvent)
 	if err != nil {
@@ -57,7 +57,7 @@ func (pm *PlaybackManager) getLocalFilePlaybackDetails(path string) (*anilist.An
 		return reqEvent.AnimeListEntry, reqEvent.LocalFile, reqEvent.LocalFileWrapperEntry, nil
 	}
 
-	var lf *anime.LocalFile
+	var lf *localfile.LocalFile
 	// Find the local file from the path
 	for _, l := range lfs {
 		if l.GetNormalizedPath() == path {
@@ -95,7 +95,7 @@ func (pm *PlaybackManager) getLocalFilePlaybackDetails(path string) (*anilist.An
 	}
 
 	// Create local file wrapper
-	lfw := anime.NewLocalFileWrapper(lfs)
+	lfw := localfile.NewLocalFileWrapper(lfs)
 	lfe, ok := lfw.GetLocalEntryById(lf.MediaId)
 	if !ok {
 		return nil, nil, nil, errors.New("local file wrapper entry not found")

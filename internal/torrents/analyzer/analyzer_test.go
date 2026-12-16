@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 )
 
@@ -94,10 +94,10 @@ func newAnalysisFixture(t *testing.T) (*Analysis, []*File) {
 	t.Helper()
 	root := t.TempDir()
 	files := []*File{
-		newAnalyzedFile(filepath.Join(root, "[Seanime] Example Show - 01.mkv"), 0, 42, 1, anime.LocalFileTypeMain, "1"),
-		newAnalyzedFile(filepath.Join(root, "[Seanime] Example Show - OVA.mkv"), 1, 42, 0, anime.LocalFileTypeSpecial, "S1"),
-		newAnalyzedFile(filepath.Join(root, "[Seanime] Other Show - 01.mkv"), 2, 7, 1, anime.LocalFileTypeMain, "1"),
-		newAnalyzedFile(filepath.Join(root, "[Seanime] Example Show - 03.mkv"), 3, 42, 3, anime.LocalFileTypeMain, "3"),
+		newAnalyzedFile(filepath.Join(root, "[Seanime] Example Show - 01.mkv"), 0, 42, 1, localfile.LocalFileTypeMain, "1"),
+		newAnalyzedFile(filepath.Join(root, "[Seanime] Example Show - OVA.mkv"), 1, 42, 0, localfile.LocalFileTypeSpecial, "S1"),
+		newAnalyzedFile(filepath.Join(root, "[Seanime] Other Show - 01.mkv"), 2, 7, 1, localfile.LocalFileTypeMain, "1"),
+		newAnalyzedFile(filepath.Join(root, "[Seanime] Example Show - 03.mkv"), 3, 42, 3, localfile.LocalFileTypeMain, "3"),
 	}
 
 	return &Analysis{
@@ -106,10 +106,10 @@ func newAnalysisFixture(t *testing.T) (*Analysis, []*File) {
 	}, files
 }
 
-func newAnalyzedFile(path string, index int, mediaID int, episode int, fileType anime.LocalFileType, aniDBEpisode string) *File {
+func newAnalyzedFile(path string, index int, mediaID int, episode int, fileType localfile.LocalFileType, aniDBEpisode string) *File {
 	file := newFile(index, path)
 	file.localFile.MediaId = mediaID
-	file.localFile.Metadata = &anime.LocalFileMetadata{
+	file.localFile.Metadata = &localfile.LocalFileMetadata{
 		Episode:      episode,
 		AniDBEpisode: aniDBEpisode,
 		Type:         fileType,

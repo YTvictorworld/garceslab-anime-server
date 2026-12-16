@@ -1,7 +1,7 @@
 package scanner
 
 import (
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"strings"

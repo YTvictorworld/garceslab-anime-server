@@ -903,7 +903,7 @@
       "\t@desc This is used to unmatch or toggle the lock status of all the local files for a specific media entry",
       "\t@desc The response is not used in the frontend. The client should just refetch the entire media entry data.",
       "\t@route /api/v1/library/anime-entry/bulk-action [PATCH]",
-      "\t@returns []anime.LocalFile",
+      "\t@returns []localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/anime_entries.go",
@@ -939,8 +939,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
     }
   },
@@ -1039,7 +1039,7 @@
       "\t@desc Matching involves the use of scanner.FileHydrator. It will also lock the files.",
       "\t@desc The response is not used in the frontend. The client should just refetch the entire library collection.",
       "\t@route /api/v1/library/anime-entry/manual-match [POST]",
-      "\t@returns []anime.LocalFile",
+      "\t@returns []localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/anime_entries.go",
@@ -1076,8 +1076,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
     }
   },
@@ -3620,7 +3620,7 @@
       "\t@summary returns all local files.",
       "\t@desc Reminder that local files are scanned from the library path.",
       "\t@route /api/v1/library/local-files [GET]",
-      "\t@returns []anime.LocalFile",
+      "\t@returns []localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/localfiles.go",
@@ -3636,8 +3636,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
     }
   },
@@ -3692,7 +3692,7 @@
       "\t@desc This will perform the given action on all local files.",
       "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
       "\t@route /api/v1/library/local-files [POST]",
-      "\t@returns []anime.LocalFile",
+      "\t@returns []localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/localfiles.go",
@@ -3719,8 +3719,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
     }
   },
@@ -3734,7 +3734,7 @@
       "\t@desc This will update the local file with the given path.",
       "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
       "\t@route /api/v1/library/local-file [PATCH]",
-      "\t@returns []anime.LocalFile",
+      "\t@returns []localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/localfiles.go",
@@ -3763,8 +3763,8 @@
         {
           "name": "Metadata",
           "jsonName": "metadata",
-          "goType": "anime.LocalFileMetadata",
-          "usedStructType": "anime.LocalFileMetadata",
+          "goType": "localfile.LocalFileMetadata",
+          "usedStructType": "localfile.LocalFileMetadata",
           "typescriptType": "Anime_LocalFileMetadata",
           "required": false,
           "descriptions": []
@@ -3797,8 +3797,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
     }
   },
@@ -5843,7 +5843,7 @@
       "\t@summary gets the next episode of the currently playing media.",
       "\t@desc This is used by the client's autoplay feature",
       "\t@route /api/v1/playback-manager/next-episode [GET]",
-      "\t@returns *anime.LocalFile",
+      "\t@returns *localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/playback_manager.go",
@@ -5859,8 +5859,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "*anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "*localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Anime_LocalFile"
     }
   },
@@ -7738,7 +7738,7 @@
       "\t@desc This will scan the user's library.",
       "\t@desc The response is ignored, the client should re-fetch the library after this.",
       "\t@route /api/v1/library/scan [POST]",
-      "\t@returns []anime.LocalFile",
+      "\t@returns []localfile.LocalFile",
       ""
     ],
     "filepath": "internal/handlers/scan.go",
@@ -7792,8 +7792,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]anime.LocalFile",
-      "returnGoType": "anime.LocalFile",
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
       "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
     }
   },

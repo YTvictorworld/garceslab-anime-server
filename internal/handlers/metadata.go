@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"errors"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/models"
-	"seanime/internal/library/anime"
 	"strconv"
 
 	"github.com/labstack/echo/v4"

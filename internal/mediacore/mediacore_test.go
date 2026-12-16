@@ -2,9 +2,9 @@ package mediacore
 
 import (
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/player"
 	"seanime/internal/testmocks"

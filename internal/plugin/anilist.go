@@ -3,9 +3,9 @@ package plugin
 import (
 	"errors"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_bindings"
-	"seanime/internal/library/anime"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 

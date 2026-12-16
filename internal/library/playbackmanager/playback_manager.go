@@ -6,13 +6,14 @@ import (
 	"fmt"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"sync"
@@ -68,7 +69,7 @@ type (
 		currentMediaPlaybackStatus *mediaplayer.PlaybackStatus // The current video playback status (can be nil)
 
 		autoPlayMu           sync.Mutex
-		nextEpisodeLocalFile mo.Option[*anime.LocalFile] // The next episode's local file (for local file playback)
+		nextEpisodeLocalFile mo.Option[*localfile.LocalFile] // The next episode's local file (for local file playback)
 
 		// currentMediaListEntry for Local file playback & stream playback
 		// For Local file playback, it MUST be set
@@ -77,8 +78,8 @@ type (
 		currentMediaListEntry mo.Option[*anilist.AnimeListEntry] // List Entry for the current video playback
 
 		// \/ Local file playback
-		currentLocalFile             mo.Option[*anime.LocalFile]             // Local file for the current video playback
-		currentLocalFileWrapperEntry mo.Option[*anime.LocalFileWrapperEntry] // This contains the current media entry local file data
+		currentLocalFile             mo.Option[*localfile.LocalFile]             // Local file for the current video playback
+		currentLocalFileWrapperEntry mo.Option[*localfile.LocalFileWrapperEntry] // This contains the current media entry local file data
 
 		// \/ Stream playback
 		// The current episode being streamed, set in [StartStreamingUsingMediaPlayer] by finding the episode in currentStreamEpisodeCollection
@@ -218,14 +219,14 @@ func New(opts *NewPlaybackManagerOptions) *PlaybackManager {
 		eventMu:                      sync.RWMutex{},
 		historyMap:                   make(map[string]PlaybackState),
 		isOfflineRef:                 opts.IsOfflineRef,
-		nextEpisodeLocalFile:         mo.None[*anime.LocalFile](),
+		nextEpisodeLocalFile:         mo.None[*localfile.LocalFile](),
 		currentStreamEpisode:         mo.None[*anime.Episode](),
 		currentStreamMedia:           mo.None[*anilist.BaseAnime](),
 		currentStreamAniDbEpisode:    mo.None[string](),
 		animeCollection:              mo.None[*anilist.AnimeCollection](),
 		currentManualTrackingState:   mo.None[*ManualTrackingState](),
-		currentLocalFile:             mo.None[*anime.LocalFile](),
-		currentLocalFileWrapperEntry: mo.None[*anime.LocalFileWrapperEntry](),
+		currentLocalFile:             mo.None[*localfile.LocalFile](),
+		currentLocalFileWrapperEntry: mo.None[*localfile.LocalFileWrapperEntry](),
 		currentMediaListEntry:        mo.None[*anilist.AnimeListEntry](),
 		continuityManager:            opts.ContinuityManager,
 		playbackStatusSubscribers:    result.NewMap[string, *PlaybackStatusSubscriber](),
@@ -561,10 +562,10 @@ func (pm *PlaybackManager) PlayNextEpisode() (err error) {
 	return nil
 }
 
-// GetNextEpisode gets the next [anime.LocalFile] of the local media that is being watched.
+// GetNextEpisode gets the next [localfile.LocalFile] of the local media that is being watched.
 // It will return nil if there is no next episode.
 // This is used by the client's "Auto Play" feature.
-func (pm *PlaybackManager) GetNextEpisode() (ret *anime.LocalFile) {
+func (pm *PlaybackManager) GetNextEpisode() (ret *localfile.LocalFile) {
 	defer util.HandlePanicInModuleThen("library/playbackmanager/GetNextEpisode", func() {
 		ret = nil
 	})
@@ -606,7 +607,7 @@ func (pm *PlaybackManager) AutoPlayNextEpisode() error {
 	}
 
 	// Remove the next episode from the queue
-	pm.nextEpisodeLocalFile = mo.None[*anime.LocalFile]()
+	pm.nextEpisodeLocalFile = mo.None[*localfile.LocalFile]()
 
 	return nil
 }

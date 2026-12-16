@@ -1,8 +1,8 @@
 package continuity
 
 import (
-	"seanime/internal/library/anime"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
+	"seanime/internal/releases/localfile"
 )
 
 // WatchHistoryItemRequestedEvent is triggered when a watch history item is requested.
@@ -24,7 +24,7 @@ type WatchHistoryLocalFileEpisodeItemRequestedEvent struct {
 	hook_resolver.Event
 	Path string
 	// All scanned local files
-	LocalFiles []*anime.LocalFile
+	LocalFiles []*localfile.LocalFile
 	// Empty WatchHistoryItem object, will be used if the hook prevents the default behavior
 	WatchHistoryItem *WatchHistoryItem `json:"watchHistoryItem"`
 }

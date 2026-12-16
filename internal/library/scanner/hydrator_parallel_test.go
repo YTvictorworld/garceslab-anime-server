@@ -6,10 +6,11 @@ import (
 	"testing"
 
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 
@@ -47,9 +48,9 @@ func TestFileHydrator_ParallelFilesKeepTheirOwnMedia(t *testing.T) {
 		return event.Next()
 	})
 
-	lfs := make([]*anime.LocalFile, 0, episodeCount)
+	lfs := make([]*localfile.LocalFile, 0, episodeCount)
 	for ep := 1; ep <= episodeCount; ep++ {
-		lf := anime.NewLocalFile(fmt.Sprintf("%s/Show/Show - %02d.mkv", libraryPath, ep), libraryPath)
+		lf := localfile.NewLocalFile(fmt.Sprintf("%s/Show/Show - %02d.mkv", libraryPath, ep), libraryPath)
 		lf.MediaId = showID
 		lfs = append(lfs, lf)
 	}
@@ -64,7 +65,7 @@ func TestFileHydrator_ParallelFilesKeepTheirOwnMedia(t *testing.T) {
 
 	for _, lf := range fh.LocalFiles {
 		require.Equal(t, showID, lf.MediaId, lf.Name)
-		require.Equal(t, anime.LocalFileTypeMain, lf.Metadata.Type, lf.Name)
+		require.Equal(t, localfile.LocalFileTypeMain, lf.Metadata.Type, lf.Name)
 		if lf.Name == movieFile {
 			// The hook turned this file's media into a movie: one episode.
 			require.Equal(t, 1, lf.Metadata.Episode, lf.Name)

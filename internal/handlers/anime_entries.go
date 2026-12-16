@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"path/filepath"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"seanime/internal/util/result"
@@ -23,7 +24,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func (h *Handler) getAnimeEntry(c echo.Context, lfs []*anime.LocalFile, mId int) (*anime.Entry, error) {
+func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId int) (*anime.Entry, error) {
 	// Get the host anime library files
 	nakamaLfs, customSourceMap, hydratedFromNakama := h.App.NakamaManager.GetHostAnimeLibraryFiles(c.Request().Context(), mId)
 	if hydratedFromNakama && nakamaLfs != nil {
@@ -134,7 +135,7 @@ func (h *Handler) HandleGetAnimeEntry(c echo.Context) error {
 //	@desc This is used to unmatch or toggle the lock status of all the local files for a specific media entry
 //	@desc The response is not used in the frontend. The client should just refetch the entire media entry data.
 //	@route /api/v1/library/anime-entry/bulk-action [PATCH]
-//	@returns []anime.LocalFile
+//	@returns []localfile.LocalFile
 func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 
 	type body struct {
@@ -154,7 +155,7 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 	}
 
 	// Group local files by media id
-	groupedLfs := anime.GroupLocalFilesByMediaID(lfs)
+	groupedLfs := localfile.GroupLocalFilesByMediaID(lfs)
 
 	selectLfs, ok := groupedLfs[p.MediaId]
 	if !ok {
@@ -163,7 +164,7 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 
 	switch p.Action {
 	case "unmatch":
-		lfs = lop.Map(lfs, func(item *anime.LocalFile, _ int) *anime.LocalFile {
+		lfs = lop.Map(lfs, func(item *localfile.LocalFile, _ int) *localfile.LocalFile {
 			if item.MediaId == p.MediaId && p.MediaId != 0 {
 				item.MediaId = 0
 				item.Locked = false
@@ -173,8 +174,8 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 		})
 	case "toggle-lock":
 		// Flip the locked status of all the local files for the given media
-		allLocked := lo.EveryBy(selectLfs, func(item *anime.LocalFile) bool { return item.Locked })
-		lfs = lop.Map(lfs, func(item *anime.LocalFile, _ int) *anime.LocalFile {
+		allLocked := lo.EveryBy(selectLfs, func(item *localfile.LocalFile) bool { return item.Locked })
+		lfs = lop.Map(lfs, func(item *localfile.LocalFile, _ int) *localfile.LocalFile {
 			if item.MediaId == p.MediaId && p.MediaId != 0 {
 				item.Locked = !allLocked
 			}
@@ -224,7 +225,7 @@ func (h *Handler) HandleOpenAnimeEntryInExplorer(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	lf, found := lo.Find(lfs, func(i *anime.LocalFile) bool {
+	lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 		return i.MediaId == p.MediaId
 	})
 	if !found {
@@ -276,7 +277,7 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 	}
 
 	// Group local files by dir
-	groupedLfs := lop.GroupBy(lfs, func(item *anime.LocalFile) string {
+	groupedLfs := lop.GroupBy(lfs, func(item *localfile.LocalFile) string {
 		return util.NormalizePath(filepath.Dir(item.GetNormalizedPath()))
 	})
 
@@ -286,7 +287,7 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 	}
 
 	// Filter out local files that are already matched
-	selectedLfs = lo.Filter(selectedLfs, func(item *anime.LocalFile, _ int) bool {
+	selectedLfs = lo.Filter(selectedLfs, func(item *localfile.LocalFile, _ int) bool {
 		return item.MediaId == 0
 	})
 
@@ -332,7 +333,7 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 //	@desc Matching involves the use of scanner.FileHydrator. It will also lock the files.
 //	@desc The response is not used in the frontend. The client should just refetch the entire library collection.
 //	@route /api/v1/library/anime-entry/manual-match [POST]
-//	@returns []anime.LocalFile
+//	@returns []localfile.LocalFile
 func (h *Handler) HandleAnimeEntryManualMatch(c echo.Context) error {
 
 	type body struct {
@@ -361,14 +362,14 @@ func (h *Handler) HandleAnimeEntryManualMatch(c echo.Context) error {
 		compPaths[util.NormalizePath(p)] = struct{}{}
 	}
 
-	selectedLfs := lo.Filter(lfs, func(item *anime.LocalFile, _ int) bool {
+	selectedLfs := lo.Filter(lfs, func(item *localfile.LocalFile, _ int) bool {
 		_, found := compPaths[item.GetNormalizedPath()]
 		return found && item.MediaId == 0
 	})
 
 	// Add the media id to the selected local files
 	// Also, lock the files
-	selectedLfs = lop.Map(selectedLfs, func(item *anime.LocalFile, _ int) *anime.LocalFile {
+	selectedLfs = lop.Map(selectedLfs, func(item *localfile.LocalFile, _ int) *localfile.LocalFile {
 		item.MediaId = b.MediaId
 		item.Locked = true
 		item.Ignored = false
@@ -418,8 +419,8 @@ func (h *Handler) HandleAnimeEntryManualMatch(c echo.Context) error {
 	}()
 
 	// Remove select local files from the database slice, we will add them (hydrated) later
-	selectedPaths := lop.Map(selectedLfs, func(item *anime.LocalFile, _ int) string { return item.GetNormalizedPath() })
-	lfs = lo.Filter(lfs, func(item *anime.LocalFile, _ int) bool {
+	selectedPaths := lop.Map(selectedLfs, func(item *localfile.LocalFile, _ int) string { return item.GetNormalizedPath() })
+	lfs = lo.Filter(lfs, func(item *localfile.LocalFile, _ int) bool {
 		if slices.Contains(selectedPaths, item.GetNormalizedPath()) {
 			return false
 		}

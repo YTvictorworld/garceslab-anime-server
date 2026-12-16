@@ -3,8 +3,9 @@ package videocore
 import (
 	"encoding/json"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/mkvparser"
+	"seanime/internal/releases/localfile"
 )
 
 type ClientEventType string
@@ -144,7 +145,7 @@ type VideoPlaybackInfo struct {
 	// MkvMetadata is only set for NativePlayer playbacks. Parsed by mkvparser.MetadataParser for directstream.Manager.
 	MkvMetadata *mkvparser.Metadata `json:"mkvMetadata"` // NativePlayer only
 	// LocalFile is only set for local file streams. NativePlayer
-	LocalFile *anime.LocalFile `json:"localFile"`
+	LocalFile *localfile.LocalFile `json:"localFile"`
 	// Set by WebPlayer when online stream starts. Used for Nakama watch parties.
 	OnlinestreamParams             *OnlinestreamParams   `json:"onlinestreamParams"`
 	SubtitleTracks                 []*VideoSubtitleTrack `json:"subtitleTracks"`

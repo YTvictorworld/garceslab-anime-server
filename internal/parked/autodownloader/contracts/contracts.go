@@ -2,7 +2,7 @@
 // ../README.md): the AutoDownloader interface and the types its routes and plugin hooks used
 // (SimulationResult, Candidate, NormalizedTorrent), with the same names and JSON, so the generated
 // TypeScript types (AutoDownloader_*) don't change. The rules and profiles themselves are library
-// types (anime.AutoDownloaderRule, anime.AutoDownloaderProfile in internal/library/anime) and the
+// types (anime.AutoDownloaderRule, anime.AutoDownloaderProfile in internal/catalog/anime) and the
 // settings stay in the app settings (models.AutoDownloaderSettings).
 package contracts
 

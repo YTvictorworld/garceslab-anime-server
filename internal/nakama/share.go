@@ -8,12 +8,13 @@ import (
 	"fmt"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -30,14 +31,14 @@ type (
 	}
 
 	NakamaAnimeLibrary struct {
-		LocalFiles      []*anime.LocalFile       `json:"localFiles"`
+		LocalFiles      []*localfile.LocalFile   `json:"localFiles"`
 		AnimeCollection *anilist.AnimeCollection `json:"animeCollection"`
 	}
 
 	NakamaCustomSourceMap map[int]string
 
 	NakamaLocalFiles struct {
-		LocalFiles []*anime.LocalFile `json:"localFiles"`
+		LocalFiles []*localfile.LocalFile `json:"localFiles"`
 		// CustomSourceMap maps a generated ID to custom source extension ID
 		CustomSourceMap NakamaCustomSourceMap `json:"customSourceMap"`
 	}
@@ -57,7 +58,7 @@ func (m *Manager) generateHMACToken(endpoint string) (string, error) {
 	return hmacAuth.GenerateToken(endpoint)
 }
 
-func (m *Manager) GetHostAnimeLibraryFiles(ctx context.Context, mId ...int) (lfs []*anime.LocalFile, customSourceMap NakamaCustomSourceMap, hydrated bool) {
+func (m *Manager) GetHostAnimeLibraryFiles(ctx context.Context, mId ...int) (lfs []*localfile.LocalFile, customSourceMap NakamaCustomSourceMap, hydrated bool) {
 	if !m.settings.Enabled || !m.settings.IncludeNakamaAnimeLibrary || !m.IsConnectedToHost() || m.IsRoomConnection() {
 		return nil, nil, false
 	}

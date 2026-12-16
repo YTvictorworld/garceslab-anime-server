@@ -4,8 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"
 
@@ -35,11 +35,11 @@ func TestScanner_Shelving(t *testing.T) {
 
 	t.Run("Shelve missing locked file", func(t *testing.T) {
 		// Create a locked file that exists in the DB but not on disk
-		lockedLf := anime.NewLocalFile(filePath, tempDir)
+		lockedLf := localfile.NewLocalFile(filePath, tempDir)
 		lockedLf.Locked = true
 		lockedLf.MediaId = 1
 
-		existingLfs := []*anime.LocalFile{lockedLf}
+		existingLfs := []*localfile.LocalFile{lockedLf}
 
 		scanner := &Scanner{
 			DirPath:              tempDir,
@@ -52,7 +52,7 @@ func TestScanner_Shelving(t *testing.T) {
 			SkipLockedFiles:      true,
 			SkipIgnoredFiles:     false,
 			WithShelving:         true,
-			ExistingShelvedFiles: []*anime.LocalFile{},
+			ExistingShelvedFiles: []*localfile.LocalFile{},
 		}
 
 		// Run Scan
@@ -80,11 +80,11 @@ func TestScanner_Shelving(t *testing.T) {
 		}
 		f.Close()
 
-		shelvedLf := anime.NewLocalFile(filePath, tempDir)
+		shelvedLf := localfile.NewLocalFile(filePath, tempDir)
 		shelvedLf.Locked = true
 
-		existingShelvedFiles := []*anime.LocalFile{shelvedLf}
-		var existingLfs []*anime.LocalFile
+		existingShelvedFiles := []*localfile.LocalFile{shelvedLf}
+		var existingLfs []*localfile.LocalFile
 
 		scanner := &Scanner{
 			DirPath:              tempDir,
@@ -118,11 +118,11 @@ func TestScanner_Shelving(t *testing.T) {
 
 	t.Run("Yeet deleted shelved file", func(t *testing.T) {
 		// Prepare shelved file
-		shelvedLf := anime.NewLocalFile(filePath, tempDir)
+		shelvedLf := localfile.NewLocalFile(filePath, tempDir)
 		shelvedLf.Locked = true
 
-		existingShelvedFiles := []*anime.LocalFile{shelvedLf}
-		var existingLfs []*anime.LocalFile
+		existingShelvedFiles := []*localfile.LocalFile{shelvedLf}
+		var existingLfs []*localfile.LocalFile
 
 		// File is shelved but we remove it
 		_ = os.Remove(filePath)
@@ -161,11 +161,11 @@ func TestScanner_Shelving(t *testing.T) {
 		missingFilePath := filepath.Join(missingDir, filename)
 
 		// Prepare shelved file
-		shelvedLf := anime.NewLocalFile(missingFilePath, missingDir)
+		shelvedLf := localfile.NewLocalFile(missingFilePath, missingDir)
 		shelvedLf.Locked = true
 
-		existingShelvedFiles := []*anime.LocalFile{shelvedLf}
-		var existingLfs []*anime.LocalFile
+		existingShelvedFiles := []*localfile.LocalFile{shelvedLf}
+		var existingLfs []*localfile.LocalFile
 
 		// library path is missing
 		assert.NoDirExists(t, missingDir)

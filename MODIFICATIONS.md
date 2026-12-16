@@ -44,6 +44,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Parked features show "Coming soon" in the web (#147)](modifications/architecture/2026-12-parked-features-coming-soon-147.md)
 - [2026-12 · Rules and tools for parked features (#122)](modifications/architecture/2026-12-parking-rules-and-tools-122.md)
 - [2026-12 · The settings are kept in a store passed in at startup instead of a global variable (#111)](modifications/architecture/2026-12-settings-store-111.md)
+- [2026-12 · The anime library package is split into the catalog model and the local file type (#172)](modifications/architecture/2026-12-split-anime-model-172.md)
 
 ### autoselect
 

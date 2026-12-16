@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"strconv"
 	"strings"
 	"sync"

@@ -8,10 +8,11 @@ import (
 	"seanime/internal/api/mal"
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/customsource"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"seanime/internal/util/parallel"
@@ -37,7 +38,7 @@ type MediaFetcherOptions struct {
 	EnhanceWithOfflineDatabase bool
 	PlatformRef                *util.Ref[platform.Platform]
 	MetadataProviderRef        *util.Ref[metadata_provider.Provider]
-	LocalFiles                 []*anime.LocalFile
+	LocalFiles                 []*localfile.LocalFile
 	CompleteAnimeCache         *anilist.CompleteAnimeCache
 	Logger                     *zerolog.Logger
 	AnilistRateLimiter         *limiter.Limiter
@@ -301,7 +302,7 @@ func NormalizedMediaFromAnilistComplete(c []*anilist.CompleteAnime) []*anime.Nor
 func FetchMediaFromLocalFiles(
 	ctx context.Context,
 	platform platform.Platform,
-	localFiles []*anime.LocalFile,
+	localFiles []*localfile.LocalFile,
 	completeAnime *anilist.CompleteAnimeCache,
 	metadataProvider metadata_provider.Provider,
 	anilistRateLimiter *limiter.Limiter,
@@ -321,7 +322,7 @@ func FetchMediaFromLocalFiles(
 	rateLimiter2 := limiter.NewLimiter(time.Second, 20)
 
 	// Get titles
-	titles := anime.GetUniqueAnimeTitlesFromLocalFiles(localFiles)
+	titles := localfile.GetUniqueAnimeTitlesFromLocalFiles(localFiles)
 
 	if scanLogger != nil {
 		scanLogger.LogMediaFetcher(zerolog.DebugLevel).

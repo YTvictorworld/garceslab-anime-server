@@ -5,6 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
@@ -12,7 +13,6 @@ import (
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/autoscanner"
 	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
@@ -32,6 +32,7 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/torrents/autoselect"
 	torrent_availability "seanime/internal/torrents/availability"
 	"seanime/internal/torrents/torrent"
@@ -380,7 +381,7 @@ func HandleNewDatabaseEntries(database *db.Database, logger *zerolog.Logger) {
 
 	// Create initial empty local files collection if none exists
 	if _, _, err := db_bridge.GetLocalFiles(database); err != nil {
-		_, err := db_bridge.InsertLocalFiles(database, make([]*anime.LocalFile, 0))
+		_, err := db_bridge.InsertLocalFiles(database, make([]*localfile.LocalFile, 0))
 		if err != nil {
 			logger.Fatal().Err(err).Msgf("app: Failed to initialize local files in the database")
 		}

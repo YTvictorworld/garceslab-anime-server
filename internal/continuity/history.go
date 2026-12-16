@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"strings"
 	"time"
@@ -269,7 +269,7 @@ func (m *Manager) GetExternalPlayerEpisodeWatchHistoryItem(path string, isStream
 			}
 		}
 
-		var lf *anime.LocalFile
+		var lf *localfile.LocalFile
 		// Find the local file from the path
 		for _, l := range lfs {
 			if l.GetNormalizedPath() == path {

@@ -56,6 +56,8 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 		"hibiketorrent \"seanime/internal/modules/extensions/contracts/hibike/torrent\"",
 		"\"seanime/internal/extension_playground\"",
 		"\"seanime/internal/extension_repo\"",
+		"\"seanime/internal/hook_resolver\"",
+		"\"seanime/internal/catalog/anime\"",
 		"\"seanime/internal/modules/extensions/contracts/hook_resolver\"",
 		"\"seanime/internal/library/anime\"",
 		"\"seanime/internal/library/summary\"",

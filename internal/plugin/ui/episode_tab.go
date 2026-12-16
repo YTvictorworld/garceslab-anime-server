@@ -3,7 +3,7 @@ package plugin_ui
 import (
 	"context"
 	"fmt"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 

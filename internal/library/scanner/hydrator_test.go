@@ -2,9 +2,9 @@ package scanner
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/summary"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"
 
@@ -23,7 +23,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 		name            string
 		paths           []string
 		expectedMediaId int
-		expectedType    anime.LocalFileType
+		expectedType    localfile.LocalFileType
 		config          string
 	}{
 		{
@@ -35,7 +35,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 				"E:/Anime/[SubsPlease] 86 - Eighty Six (01-23) (1080p) [Batch]/[SubsPlease] 86 - Eighty Six - 23v2 - Never-Ending (1080p) [D94B4894].mkv",
 			},
 			expectedMediaId: 131586, // 86 - Eighty Six Part 2
-			expectedType:    anime.LocalFileTypeMain,
+			expectedType:    localfile.LocalFileTypeMain,
 		},
 		{
 			name: "Danmachi S04P02 E12 - part-relative absolute, first ep of Part 2",
@@ -43,7 +43,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 				"E:/Anime/Danmachi S04P02 1080p Dual Audio BDRip 10 bits DD x265-EMBER/S04E12-Amphisbaena A Song of Despair [080E734C].mkv",
 			},
 			expectedMediaId: 155211, // Danmachi IV Part 2
-			expectedType:    anime.LocalFileTypeMain,
+			expectedType:    localfile.LocalFileTypeMain,
 		},
 		{
 			name: "Danmachi S04P02 E22 - part-relative absolute, last ep of Part 2",
@@ -51,7 +51,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 				"E:/Anime/Danmachi S04P02 1080p Dual Audio BDRip 10 bits DD x265-EMBER/S04E22-Amphisbaena A Song of Despair [080E734C].mkv",
 			},
 			expectedMediaId: 155211, // Danmachi IV Part 2
-			expectedType:    anime.LocalFileTypeMain,
+			expectedType:    localfile.LocalFileTypeMain,
 		},
 		{
 			// anidb lists 1 main episode but anilist lists 5
@@ -62,7 +62,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 				"E:/Anime/Watashi ga Koibito ni Nareru Wake Naijan, Murimuri! (※Muri ja Nakatta! ) Next Shine!/Theres.No.Freaking.Way.Ill.Be.Your.Lover.Unless.S01E14.1080p.AMZN.WEB-DL.JPN.DDP2.0.H.264.MSubs-ToonsHub.mkv",
 			},
 			expectedMediaId: 199112,
-			expectedType:    anime.LocalFileTypeMain,
+			expectedType:    localfile.LocalFileTypeMain,
 		},
 		{
 			name: "Revue Starlight Movie",
@@ -70,7 +70,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 				"E:/Anime/Shoujo Kageki Revue Starlight/[neoHEVC] Revue Starlight [Season 1 + Specials + Movie] [BD 1080p x265 HEVC AAC] [Dual Audio]/Specials/Revue Starlight - S00E05 - (S1M1 - Movie).mkv",
 			},
 			expectedMediaId: 113024,
-			expectedType:    anime.LocalFileTypeMain,
+			expectedType:    localfile.LocalFileTypeMain,
 		},
 		{
 			name: "Kimetsu no Yaiba Hashira Geiko-hen",
@@ -78,7 +78,7 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 				"E:/Anime/Kimetsu no Yaiba Hashira Geiko-hen/[Judas] Kimetsu no Yaiba (Demon Slayer) (Season 05) [1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Kimetsu no Yaiba - S05E01v2.mkv",
 			},
 			expectedMediaId: 166240,
-			expectedType:    anime.LocalFileTypeMain,
+			expectedType:    localfile.LocalFileTypeMain,
 		},
 	}
 
@@ -173,9 +173,9 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 	tests := []struct {
 		name           string
 		rules          []*HydrationRule
-		localFile      *anime.LocalFile
+		localFile      *localfile.LocalFile
 		expectedResult bool
-		expectedMeta   *anime.LocalFileMetadata
+		expectedMeta   *localfile.LocalFileMetadata
 	}{
 		{
 			name: "should apply rule with exact filename match",
@@ -189,25 +189,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "1",
 							AniDbEpisode: "S1",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      1,
 				AniDBEpisode: "S1",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -222,25 +222,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "5",
 							AniDbEpisode: "",
-							Type:         anime.LocalFileTypeSpecial,
+							Type:         localfile.LocalFileTypeSpecial,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "Episode_03.mkv",
 				MediaId: 456,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      5,
 				AniDBEpisode: "",
-				Type:         anime.LocalFileTypeSpecial,
+				Type:         localfile.LocalFileTypeSpecial,
 			},
 		},
 		{
@@ -255,25 +255,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "$1",
 							AniDbEpisode: "$1",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "EP_12.mkv",
 				MediaId: 789,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      12,
 				AniDBEpisode: "12",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -288,25 +288,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "calc($1-11)",
 							AniDbEpisode: "S{calc($1-11)}",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "EP_12.mkv",
 				MediaId: 789,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      1,
 				AniDBEpisode: "S1",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -321,25 +321,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "$2",
 							AniDbEpisode: "$2",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "Season 2 Episode 5.mkv",
 				MediaId: 100,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      5,
 				AniDBEpisode: "5",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -354,22 +354,22 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "1",
 							AniDbEpisode: "",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: false,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0,
 				AniDBEpisode: "",
 				Type:         "",
@@ -387,22 +387,22 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "1",
 							AniDbEpisode: "",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: false,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0,
 				AniDBEpisode: "",
 				Type:         "",
@@ -420,22 +420,22 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "2",
 							AniDbEpisode: "",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: false,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0,
 				AniDBEpisode: "",
 				Type:         "",
@@ -453,22 +453,22 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "$1",
 							AniDbEpisode: "",
-							Type:         anime.LocalFileTypeSpecial,
+							Type:         localfile.LocalFileTypeSpecial,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: false,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0,
 				AniDBEpisode: "",
 				Type:         "",
@@ -486,22 +486,22 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "1",
 							AniDbEpisode: "",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: false,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0,
 				AniDBEpisode: "",
 				Type:         "",
@@ -519,25 +519,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "10",
 							AniDbEpisode: "10",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      10,
 				AniDBEpisode: "10",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -552,25 +552,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "0",
 							AniDbEpisode: "NC",
-							Type:         anime.LocalFileTypeNC,
+							Type:         localfile.LocalFileTypeNC,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "NC_OP.mkv",
 				MediaId: 456,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0,
 				AniDBEpisode: "NC",
-				Type:         anime.LocalFileTypeNC,
+				Type:         localfile.LocalFileTypeNC,
 			},
 		},
 		{
@@ -590,17 +590,17 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "test.mkv",
 				MediaId: 111,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      7,
 				AniDBEpisode: "",
 				Type:         "",
@@ -618,25 +618,25 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "invalid",
 							AniDbEpisode: "A1",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "test.mkv",
 				MediaId: 333,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0, // Should remain 0 if episode is invalid
 				AniDBEpisode: "A1",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -651,32 +651,32 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "1",
 							AniDbEpisode: "First",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 						{
 							Filename:     "special_01.mkv",
 							IsRegex:      false,
 							Episode:      "2",
 							AniDbEpisode: "Second",
-							Type:         anime.LocalFileTypeSpecial,
+							Type:         localfile.LocalFileTypeSpecial,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "episode_01.mkv",
 				MediaId: 444,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      1,
 				AniDBEpisode: "First",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 	}
@@ -793,9 +793,9 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 	tests := []struct {
 		name           string
 		rules          []*HydrationRule
-		localFile      *anime.LocalFile
+		localFile      *localfile.LocalFile
 		expectedResult bool
-		expectedMeta   *anime.LocalFileMetadata
+		expectedMeta   *localfile.LocalFileMetadata
 	}{
 		{
 			name: "should evaluate calc expression in aniDbEpisode",
@@ -809,25 +809,25 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "$1",
 							AniDbEpisode: "S{calc($1-11)}",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "Episode_12.mkv",
 				MediaId: 123,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      12,
 				AniDBEpisode: "S1",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -842,25 +842,25 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "$1",
 							AniDbEpisode: "S{calc($1+10)}",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "EP5.mkv",
 				MediaId: 456,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      5,
 				AniDBEpisode: "S15",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -875,25 +875,25 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 							IsRegex:      true,
 							Episode:      "$2",
 							AniDbEpisode: "S{calc($1-1)}E$2",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "S2E10.mkv",
 				MediaId: 789,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      10,
 				AniDBEpisode: "S1E10",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -908,25 +908,25 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "calc(5+5)",
 							AniDbEpisode: "E10",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "test.mkv",
 				MediaId: 999,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      10,
 				AniDBEpisode: "E10",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 		{
@@ -941,25 +941,25 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 							IsRegex:      false,
 							Episode:      "{calc(5+5)}",
 							AniDbEpisode: "E10",
-							Type:         anime.LocalFileTypeMain,
+							Type:         localfile.LocalFileTypeMain,
 						},
 					},
 				},
 			},
-			localFile: &anime.LocalFile{
+			localFile: &localfile.LocalFile{
 				Name:    "test.mkv",
 				MediaId: 999,
-				Metadata: &anime.LocalFileMetadata{
+				Metadata: &localfile.LocalFileMetadata{
 					Episode:      0,
 					AniDBEpisode: "",
 					Type:         "",
 				},
 			},
 			expectedResult: true,
-			expectedMeta: &anime.LocalFileMetadata{
+			expectedMeta: &localfile.LocalFileMetadata{
 				Episode:      0, // stays 0
 				AniDBEpisode: "E10",
-				Type:         anime.LocalFileTypeMain,
+				Type:         localfile.LocalFileTypeMain,
 			},
 		},
 	}

@@ -3,17 +3,18 @@ package playlist
 import (
 	"context"
 	"encoding/json"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/nakama"
 	"seanime/internal/platforms/platform"
 	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"sync"
@@ -667,7 +668,7 @@ func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
 		err := m.directstreamManager.PlayLocalFile(context.Background(), directstream.PlayLocalFileOptions{
 			ClientId:   "",
 			Path:       episode.Episode.LocalFile.Path,
-			LocalFiles: []*anime.LocalFile{episode.Episode.LocalFile},
+			LocalFiles: []*localfile.LocalFile{episode.Episode.LocalFile},
 		})
 		if err != nil {
 			m.logger.Error().Err(err).Msg("playlist: Failed to start playing local file")

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/security"
 	"strings"
 	"sync"
@@ -44,7 +44,7 @@ type SuperUpdateFileOptions struct {
 	// New name of the file
 	NewName string `json:"newName,omitempty"`
 	// Metadata of the file
-	Metadata *anime.LocalFileMetadata `json:"metadata,omitempty"`
+	Metadata *localfile.LocalFileMetadata `json:"metadata,omitempty"`
 }
 
 func (l *LibraryExplorer) SuperUpdateFiles(opts []*SuperUpdateFileOptions) error {
@@ -96,12 +96,12 @@ func (l *LibraryExplorer) SuperUpdateFiles(opts []*SuperUpdateFileOptions) error
 	return nil
 }
 
-func validateSuperUpdateFile(opt *SuperUpdateFileOptions, lfs []*anime.LocalFile) (*anime.LocalFile, error) {
+func validateSuperUpdateFile(opt *SuperUpdateFileOptions, lfs []*localfile.LocalFile) (*localfile.LocalFile, error) {
 	if opt == nil {
 		return nil, fmt.Errorf("missing local file")
 	}
 
-	lf, found := lo.Find(lfs, func(i *anime.LocalFile) bool {
+	lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 		return i.HasSamePath(opt.Path)
 	})
 	if !found {
@@ -126,13 +126,13 @@ func isValidSuperUpdateName(name string) bool {
 	return !strings.ContainsAny(name, `/\\`)
 }
 
-func (l *LibraryExplorer) superUpdateFile(opt *SuperUpdateFileOptions, lfs []*anime.LocalFile, lfsId uint, libraryPaths []string) error {
+func (l *LibraryExplorer) superUpdateFile(opt *SuperUpdateFileOptions, lfs []*localfile.LocalFile, lfsId uint, libraryPaths []string) error {
 
 	l.logger.Debug().
 		Any("path", opt.Path).
 		Msg("library explorer: Updating file")
 
-	lf, found := lo.Find(lfs, func(i *anime.LocalFile) bool {
+	lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 		return i.HasSamePath(opt.Path)
 	})
 	if security.IsStrict() { // in strict mode, only allow updates to files that are already known by the scanner
@@ -148,7 +148,7 @@ func (l *LibraryExplorer) superUpdateFile(opt *SuperUpdateFileOptions, lfs []*an
 		if found {
 			lf.Name = opt.NewName
 			// Update the parsed info
-			newLf := anime.NewLocalFileS(newPath, libraryPaths)
+			newLf := localfile.NewLocalFileS(newPath, libraryPaths)
 			lf.ParsedData = newLf.ParsedData
 			lf.ParsedFolderData = newLf.ParsedFolderData
 			lf.Path = newPath

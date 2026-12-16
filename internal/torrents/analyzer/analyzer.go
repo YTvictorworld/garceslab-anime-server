@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/scanner"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 
@@ -38,7 +38,7 @@ type (
 	File struct {
 		index     int
 		path      string
-		localFile *anime.LocalFile
+		localFile *localfile.LocalFile
 	}
 )
 
@@ -181,7 +181,7 @@ func (a *Analysis) GetUnselectedIndices(files map[int]*File) []int {
 	return indices
 }
 
-func (f *File) GetLocalFile() *anime.LocalFile {
+func (f *File) GetLocalFile() *localfile.LocalFile {
 	return f.localFile
 }
 
@@ -316,12 +316,12 @@ func newFile(idx int, path string) *File {
 	return &File{
 		index:     idx,
 		path:      path,
-		localFile: anime.NewLocalFile(path, ""),
+		localFile: localfile.NewLocalFile(path, ""),
 	}
 }
 
-func (a *Analyzer) getLocalFiles() []*anime.LocalFile {
-	files := make([]*anime.LocalFile, len(a.files))
+func (a *Analyzer) getLocalFiles() []*localfile.LocalFile {
+	files := make([]*localfile.LocalFile, len(a.files))
 	for i, f := range a.files {
 		files[i] = f.localFile
 	}

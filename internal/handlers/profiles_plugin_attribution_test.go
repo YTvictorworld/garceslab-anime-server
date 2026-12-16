@@ -11,14 +11,15 @@ import (
 	"net/http"
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
 	"seanime/internal/extension_repo"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/fillermanager"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	gojautil "seanime/internal/util/goja"
@@ -201,7 +202,7 @@ func TestPluginGetAnimeEntryReadsThePlaybackProfile(t *testing.T) {
 	startDirectAndWait(t, env, ws, provider, "tv-ana", tokA, 1)
 	startDirectAndWait(t, env, ws, provider, "tv-bob", tokB, 2)
 
-	_, err := db_bridge.InsertLocalFiles(env.app.Database, []*anime.LocalFile{}) // a scanned, empty library
+	_, err := db_bridge.InsertLocalFiles(env.app.Database, []*localfile.LocalFile{}) // a scanned, empty library
 	require.NoError(t, err)
 	logger := zerolog.Nop()
 	appCtx := plugin.NewAppContext().(*plugin.AppContextImpl)

@@ -7,9 +7,10 @@ import (
 	"regexp"
 	"runtime"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/summary"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"strings"
@@ -46,7 +47,7 @@ var ignoredSynonymsPool = sync.Pool{
 }
 
 type Matcher struct {
-	LocalFiles        []*anime.LocalFile
+	LocalFiles        []*localfile.LocalFile
 	MediaContainer    *MediaContainer
 	Logger            *zerolog.Logger
 	ScanLogger        *ScanLogger
@@ -108,7 +109,7 @@ const (
 	thresholdNormalTitleLength = 4
 )
 
-// MatchLocalFilesWithMedia will match each anime.LocalFile with a specific anilist.BaseAnime and modify the LocalFile's `mediaId`
+// MatchLocalFilesWithMedia will match each localfile.LocalFile with a specific anilist.BaseAnime and modify the LocalFile's `mediaId`
 func (m *Matcher) MatchLocalFilesWithMedia() error {
 
 	if m.Threshold == 0 {
@@ -161,7 +162,7 @@ func (m *Matcher) MatchLocalFilesWithMedia() error {
 		numWorkers = 1
 	}
 
-	fileChan := make(chan *anime.LocalFile, len(m.LocalFiles))
+	fileChan := make(chan *localfile.LocalFile, len(m.LocalFiles))
 	var wg sync.WaitGroup
 
 	// start workers
@@ -220,7 +221,7 @@ func (m *Matcher) MatchLocalFilesWithMedia() error {
 // matchLocalFile uses a matching algorithm to match a local file to the best fitting media.
 // It uses multi-layer approach: exact, normalized, token-based, and fuzzy.
 // It also considers year, season, and part information for accurate differentiation.
-func (m *Matcher) matchLocalFile(lf *anime.LocalFile) {
+func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 	defer util.HandlePanicInModuleThenS("library/scanner/matchLocalFile", func(s string) {
 		if m.ScanLogger != nil {
 			m.ScanLogger.LogMatcher(zerolog.ErrorLevel).
@@ -576,7 +577,7 @@ func (m *Matcher) matchLocalFile(lf *anime.LocalFile) {
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-func getFileSeason(lf *anime.LocalFile) int {
+func getFileSeason(lf *localfile.LocalFile) int {
 	// Check parsed data first (S01, S02, etc.)
 	if lf.ParsedData.Season != "" {
 		if val, ok := util.StringToInt(lf.ParsedData.Season); ok {
@@ -616,7 +617,7 @@ func getFileSeason(lf *anime.LocalFile) int {
 	return -1
 }
 
-func getFilePart(lf *anime.LocalFile) int {
+func getFilePart(lf *localfile.LocalFile) int {
 	// Check parsed data first
 	if lf.ParsedData.Part != "" {
 		if val, ok := util.StringToInt(lf.ParsedData.Part); ok {
@@ -656,7 +657,7 @@ func getFilePart(lf *anime.LocalFile) int {
 	return -1
 }
 
-func getFileYear(lf *anime.LocalFile) int {
+func getFileYear(lf *localfile.LocalFile) int {
 	if lf.ParsedData.Year != "" {
 		if val, ok := util.StringToInt(lf.ParsedData.Year); ok {
 			return val
@@ -1168,7 +1169,7 @@ func (m *Matcher) precompileRules() {
 	}
 }
 
-func (m *Matcher) applyMatcingRule(lf *anime.LocalFile) bool {
+func (m *Matcher) applyMatcingRule(lf *localfile.LocalFile) bool {
 	defer util.HandlePanicInModuleThenS("scanner/matcher/applyMatcingRule", func(stackTrace string) {
 		if m.ScanLogger != nil {
 			m.ScanLogger.LogMatcher(zerolog.ErrorLevel).
@@ -1271,7 +1272,7 @@ func (m *Matcher) getIgnoredSynonyms(candidates []*anime.NormalizedMedia) map[in
 // matchLocalFileLegacy finds the best match for the local file (legacy implementation)
 // If the best match is above a certain threshold, set the local file's mediaId to the best match's id
 // If the best match is below a certain threshold, leave the local file's mediaId to 0
-func (m *Matcher) matchLocalFileLegacy(lf *anime.LocalFile) {
+func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 	defer util.HandlePanicInModuleThenS("scanner/matcher/matchLocalFileLegacy", func(stackTrace string) {
 		lf.MediaId = 0
 		/*Log*/

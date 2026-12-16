@@ -7,7 +7,7 @@
 package webapi
 
 import (
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/parked/autodownloader/contracts"
 	"seanime/internal/parked/autodownloader/models"
 	"seanime/internal/shared/parking"

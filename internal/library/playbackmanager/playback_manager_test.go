@@ -4,14 +4,15 @@ import (
 	"errors"
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -73,13 +74,13 @@ func TestPlaybackManagerUnitCheckOrLoadAnimeCollectionCachesResult(t *testing.T)
 func TestPlaybackManagerUnitGetNextEpisodeAndCurrentMediaID(t *testing.T) {
 	// these are tiny state readers, so keep them focused on the state machine rules.
 	h := newPlaybackManagerTestWrapper(t)
-	localFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 		LibraryPath:      "/Anime",
 		FilePathTemplate: "/Anime/Frieren/%ep.mkv",
 		MediaID:          154587,
-		Episodes: []anime.TestLocalFileEpisode{
-			{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-			{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+		Episodes: []localfile.TestLocalFileEpisode{
+			{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+			{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 		},
 	})
 
@@ -156,13 +157,13 @@ func TestPlaybackManagerUnitRegisterMediaPlayerCallbackStopsAfterFalse(t *testin
 }
 
 func TestPlaybackManagerUnitAutoPlayNextEpisodeBranches(t *testing.T) {
-	localFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 		LibraryPath:      "/Anime",
 		FilePathTemplate: "/Anime/Frieren/%ep.mkv",
 		MediaID:          154587,
-		Episodes: []anime.TestLocalFileEpisode{
-			{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-			{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+		Episodes: []localfile.TestLocalFileEpisode{
+			{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+			{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 		},
 	})
 
@@ -242,17 +243,17 @@ func TestPlaybackManagerUnitLocalPlaybackStatusAndProgressTracking(t *testing.T)
 		WithUserPreferredTitle("Frieren").
 		WithEpisodes(12).
 		Build()
-	localFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+	localFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 		LibraryPath:      "/Anime",
 		FilePathTemplate: "/Anime/Frieren/%ep.mkv",
 		MediaID:          media.ID,
-		Episodes: []anime.TestLocalFileEpisode{
-			{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-			{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
-			{Episode: 3, AniDBEpisode: "3", Type: anime.LocalFileTypeMain},
+		Episodes: []localfile.TestLocalFileEpisode{
+			{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+			{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
+			{Episode: 3, AniDBEpisode: "3", Type: localfile.LocalFileTypeMain},
 		},
 	})
-	wrapper := anime.NewLocalFileWrapper(localFiles)
+	wrapper := localfile.NewLocalFileWrapper(localFiles)
 	wrapperEntry, ok := wrapper.GetLocalEntryById(media.ID)
 	require.True(t, ok)
 
@@ -330,24 +331,24 @@ func TestPlaybackManagerTrackingStartedUsesNewLocalFileState(t *testing.T) {
 		WithEpisodes(13).
 		Build()
 
-	oldFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+	oldFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 		LibraryPath:      "/Anime",
 		FilePathTemplate: "/Anime/Bocchi/%ep.mkv",
 		MediaID:          oldMedia.ID,
-		Episodes: []anime.TestLocalFileEpisode{
-			{Episode: 10, AniDBEpisode: "10", Type: anime.LocalFileTypeMain},
+		Episodes: []localfile.TestLocalFileEpisode{
+			{Episode: 10, AniDBEpisode: "10", Type: localfile.LocalFileTypeMain},
 		},
 	})
-	newFiles := anime.NewTestLocalFiles(anime.TestLocalFileGroup{
+	newFiles := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{
 		LibraryPath:      "/Anime",
 		FilePathTemplate: "/Anime/Fate/%ep.mkv",
 		MediaID:          newMedia.ID,
-		Episodes: []anime.TestLocalFileEpisode{
-			{Episode: 1, AniDBEpisode: "1", Type: anime.LocalFileTypeMain},
-			{Episode: 2, AniDBEpisode: "2", Type: anime.LocalFileTypeMain},
+		Episodes: []localfile.TestLocalFileEpisode{
+			{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
+			{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain},
 		},
 	})
-	allFiles := append(append([]*anime.LocalFile{}, oldFiles...), newFiles...)
+	allFiles := append(append([]*localfile.LocalFile{}, oldFiles...), newFiles...)
 
 	prevLocalFiles := db_bridge.CurrLocalFiles
 	prevLocalFilesDbID := db_bridge.CurrLocalFilesDbId
@@ -358,7 +359,7 @@ func TestPlaybackManagerTrackingStartedUsesNewLocalFileState(t *testing.T) {
 		db_bridge.CurrLocalFilesDbId = prevLocalFilesDbID
 	})
 
-	wrapper := anime.NewLocalFileWrapper(allFiles)
+	wrapper := localfile.NewLocalFileWrapper(allFiles)
 	oldWrapperEntry, ok := wrapper.GetLocalEntryById(oldMedia.ID)
 	require.True(t, ok)
 

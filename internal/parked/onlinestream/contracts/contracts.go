@@ -7,7 +7,7 @@ package contracts
 import (
 	"context"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"
 )
 

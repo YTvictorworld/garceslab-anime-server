@@ -6,8 +6,8 @@ package debrid_client
 import (
 	"context"
 	"os"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/debrid/debrid"
-	"seanime/internal/library/anime"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/torrents/trackprobe"
 	"strconv"

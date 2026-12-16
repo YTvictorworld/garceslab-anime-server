@@ -6,8 +6,8 @@ import (
 	"errors"
 	"seanime/internal/continuity"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/mediaplayers/mediaplayer"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 
 	"github.com/samber/mo"
@@ -182,7 +182,7 @@ func (pm *PlaybackManager) handleTrackingStopped(reason string) {
 		if ok {
 			pm.nextEpisodeLocalFile = mo.Some(lf)
 		} else {
-			pm.nextEpisodeLocalFile = mo.None[*anime.LocalFile]()
+			pm.nextEpisodeLocalFile = mo.None[*localfile.LocalFile]()
 		}
 	}
 

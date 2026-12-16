@@ -4,10 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/filesystem"
 	"seanime/internal/library_explorer"
+	"seanime/internal/releases/localfile"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -21,7 +22,7 @@ import (
 //	@summary returns all local files.
 //	@desc Reminder that local files are scanned from the library path.
 //	@route /api/v1/library/local-files [GET]
-//	@returns []anime.LocalFile
+//	@returns []localfile.LocalFile
 func (h *Handler) HandleGetLocalFiles(c echo.Context) error {
 	if err := h.guardStrictLocalOnlyAction(c); err != nil {
 		return err
@@ -87,7 +88,7 @@ func (h *Handler) HandleImportLocalFiles(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	var lfs []*anime.LocalFile
+	var lfs []*localfile.LocalFile
 	if err := json.Unmarshal(contentB, &lfs); err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -114,7 +115,7 @@ func (h *Handler) HandleImportLocalFiles(c echo.Context) error {
 //	@desc This will perform the given action on all local files.
 //	@desc The response is ignored, the client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-files [POST]
-//	@returns []anime.LocalFile
+//	@returns []localfile.LocalFile
 func (h *Handler) HandleLocalFileBulkAction(c echo.Context) error {
 	if err := h.guardStrictLocalOnlyAction(c); err != nil {
 		return err
@@ -165,18 +166,18 @@ func (h *Handler) HandleLocalFileBulkAction(c echo.Context) error {
 //	@desc This will update the local file with the given path.
 //	@desc The response is ignored, the client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-file [PATCH]
-//	@returns []anime.LocalFile
+//	@returns []localfile.LocalFile
 func (h *Handler) HandleUpdateLocalFileData(c echo.Context) error {
 	if err := h.guardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
 	type body struct {
-		Path     string                   `json:"path"`
-		Metadata *anime.LocalFileMetadata `json:"metadata"`
-		Locked   bool                     `json:"locked"`
-		Ignored  bool                     `json:"ignored"`
-		MediaId  int                      `json:"mediaId"`
+		Path     string                       `json:"path"`
+		Metadata *localfile.LocalFileMetadata `json:"metadata"`
+		Locked   bool                         `json:"locked"`
+		Ignored  bool                         `json:"ignored"`
+		MediaId  int                          `json:"mediaId"`
 	}
 
 	b := new(body)
@@ -190,7 +191,7 @@ func (h *Handler) HandleUpdateLocalFileData(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	lf, found := lo.Find(lfs, func(i *anime.LocalFile) bool {
+	lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 		return i.HasSamePath(b.Path)
 	})
 	if !found {
@@ -272,7 +273,7 @@ func (h *Handler) HandleUpdateLocalFiles(c echo.Context) error {
 
 	// Update the files
 	for _, path := range b.Paths {
-		lf, found := lo.Find(lfs, func(i *anime.LocalFile) bool {
+		lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 			return i.HasSamePath(path)
 		})
 		if !found {
@@ -360,8 +361,8 @@ func (h *Handler) HandleDeleteLocalFiles(c echo.Context) error {
 	}
 
 	// Remove the files from the list
-	lfs = lo.Filter(lfs, func(i *anime.LocalFile, _ int) bool {
-		return !lo.ContainsBy(selectedFiles, func(lf *anime.LocalFile) bool {
+	lfs = lo.Filter(lfs, func(i *localfile.LocalFile, _ int) bool {
+		return !lo.ContainsBy(selectedFiles, func(lf *localfile.LocalFile) bool {
 			return lf.HasSamePath(i.Path)
 		})
 	})
@@ -379,10 +380,10 @@ func (h *Handler) HandleDeleteLocalFiles(c echo.Context) error {
 	return h.RespondWithData(c, true)
 }
 
-func localFilesForPaths(lfs []*anime.LocalFile, paths []string) ([]*anime.LocalFile, error) {
-	ret := make([]*anime.LocalFile, 0, len(paths))
+func localFilesForPaths(lfs []*localfile.LocalFile, paths []string) ([]*localfile.LocalFile, error) {
+	ret := make([]*localfile.LocalFile, 0, len(paths))
 	for _, path := range paths {
-		lf, found := lo.Find(lfs, func(i *anime.LocalFile) bool {
+		lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 			return i.HasSamePath(path)
 		})
 		if !found {
@@ -391,7 +392,7 @@ func localFilesForPaths(lfs []*anime.LocalFile, paths []string) ([]*anime.LocalF
 		ret = append(ret, lf)
 	}
 
-	return lo.UniqBy(ret, func(lf *anime.LocalFile) string {
+	return lo.UniqBy(ret, func(lf *localfile.LocalFile) string {
 		return lf.Path
 	}), nil
 }

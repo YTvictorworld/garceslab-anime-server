@@ -118,7 +118,7 @@ func (h *Handler) HandlePlaybackPlayNextEpisode(c echo.Context) error {
 //	@summary gets the next episode of the currently playing media.
 //	@desc This is used by the client's autoplay feature
 //	@route /api/v1/playback-manager/next-episode [GET]
-//	@returns *anime.LocalFile
+//	@returns *localfile.LocalFile
 func (h *Handler) HandlePlaybackGetNextEpisode(c echo.Context) error {
 
 	lf := h.App.PlaybackManager.GetNextEpisode()

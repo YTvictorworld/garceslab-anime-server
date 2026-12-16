@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"strings"
 	"sync"
 	"time"

@@ -1,6 +1,6 @@
 package scanner
 
-import "seanime/internal/library/anime"
+import "seanime/internal/releases/localfile"
 
 type Config struct {
 	Matching  MatchingConfig  `json:"matching"`
@@ -64,9 +64,9 @@ type HydrationRule struct {
 }
 
 type HydrationFileRule struct {
-	Filename     string              `json:"filename"`
-	IsRegex      bool                `json:"isRegex"`
-	Episode      string              `json:"episode"`
-	AniDbEpisode string              `json:"aniDbEpisode"`
-	Type         anime.LocalFileType `json:"type,omitempty"`
+	Filename     string                  `json:"filename"`
+	IsRegex      bool                    `json:"isRegex"`
+	Episode      string                  `json:"episode"`
+	AniDbEpisode string                  `json:"aniDbEpisode"`
+	Type         localfile.LocalFileType `json:"type,omitempty"`
 }

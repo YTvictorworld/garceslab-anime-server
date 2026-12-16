@@ -3,7 +3,7 @@ package autoselect
 import (
 	"cmp"
 	"context"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
 	"slices"

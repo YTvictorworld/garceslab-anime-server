@@ -2,8 +2,9 @@ package player
 
 import (
 	"seanime/internal/api/anilist"
-	"seanime/internal/library/anime"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/mkvparser"
+	"seanime/internal/releases/localfile"
 
 	"github.com/samber/mo"
 )
@@ -117,7 +118,7 @@ type PlaybackInfo struct {
 	EntryListData                  *anime.EntryListData                 `json:"entryListData,omitempty"`
 	Media                          *anilist.BaseAnime                   `json:"media"`
 	Episode                        *anime.Episode                       `json:"episode"`
-	LocalFile                      *anime.LocalFile                     `json:"localFile,omitempty"`
+	LocalFile                      *localfile.LocalFile                 `json:"localFile,omitempty"`
 	OnlinestreamParams             *OnlinestreamParams                  `json:"onlinestreamParams,omitempty"`
 	IsNakamaWatchParty             bool                                 `json:"isNakamaWatchParty,omitempty"`
 	MkvMetadataParser              mo.Option[*mkvparser.MetadataParser] `json:"-"`

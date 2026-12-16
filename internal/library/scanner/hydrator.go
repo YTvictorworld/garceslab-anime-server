@@ -6,10 +6,11 @@ import (
 	"seanime/internal/api/anilist"
 	"seanime/internal/api/metadata"
 	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/hook"
-	"seanime/internal/library/anime"
 	"seanime/internal/library/summary"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"seanime/internal/util/limiter"
@@ -26,7 +27,7 @@ import (
 // FileHydrator hydrates the metadata of all (matched) LocalFiles.
 // LocalFiles should already have their media ID hydrated.
 type FileHydrator struct {
-	LocalFiles []*anime.LocalFile       // Local files to hydrate
+	LocalFiles []*localfile.LocalFile   // Local files to hydrate
 	AllMedia   []*anime.NormalizedMedia // All media used to hydrate local files
 	// Used by media tree analysis
 	CompleteAnimeCache  *anilist.CompleteAnimeCache
@@ -77,7 +78,7 @@ func (fh *FileHydrator) HydrateMetadata() {
 	}
 
 	// Group local files by media ID
-	groups := lop.GroupBy(fh.LocalFiles, func(localFile *anime.LocalFile) int {
+	groups := lop.GroupBy(fh.LocalFiles, func(localFile *localfile.LocalFile) int {
 		return localFile.MediaId
 	})
 
@@ -99,7 +100,7 @@ func (fh *FileHydrator) HydrateMetadata() {
 		}
 		wg.Add(1)
 		sem <- struct{}{} // Acquire semaphore
-		go func(mId int, files []*anime.LocalFile) {
+		go func(mId int, files []*localfile.LocalFile) {
 			defer wg.Done()
 			defer func() { <-sem }() // Release semaphore
 			fh.hydrateGroupMetadata(mId, files, rateLimiter)
@@ -116,7 +117,7 @@ func (fh *FileHydrator) HydrateMetadata() {
 
 func (fh *FileHydrator) hydrateGroupMetadata(
 	mId int,
-	lfs []*anime.LocalFile, // Grouped local files
+	lfs []*localfile.LocalFile, // Grouped local files
 	rateLimiter *limiter.Limiter,
 ) {
 
@@ -144,7 +145,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 	mediaTreeAnalysisMu := sync.Mutex{}
 
 	// Process each local file in the group sequentially
-	lop.ForEach(lfs, func(lf *anime.LocalFile, index int) {
+	lop.ForEach(lfs, func(lf *localfile.LocalFile, index int) {
 		// Garceslab Anime: this callback runs in parallel for every file of the group.
 		// The hooks below may replace the media and media ID for this file only, so work on
 		// per-file copies instead of assigning the variables shared by the whole group
@@ -203,7 +204,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 			return
 		}
 
-		lf.Metadata.Type = anime.LocalFileTypeMain
+		lf.Metadata.Type = localfile.LocalFileTypeMain
 
 		// Get episode number
 		if len(lf.ParsedData.Episode) > 0 {
@@ -216,7 +217,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 		if lf.IsProbablyNC() {
 			lf.Metadata.Episode = 0
 			lf.Metadata.AniDBEpisode = ""
-			lf.Metadata.Type = anime.LocalFileTypeNC
+			lf.Metadata.Type = localfile.LocalFileTypeNC
 
 			if episode > -1 {
 				lf.Metadata.Episode = episode
@@ -238,13 +239,13 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 
 		// Special metadata
 		if lf.IsProbablySpecial() {
-			lf.Metadata.Type = anime.LocalFileTypeSpecial
+			lf.Metadata.Type = localfile.LocalFileTypeSpecial
 			// Sometimes a movie filename could be written as a special episode of the main series
 			// anidb rarely if ever adds relevant specials to movie entries
 			if *media.Format == anilist.MediaFormatMovie {
 				lf.Metadata.Episode = 1
 				lf.Metadata.AniDBEpisode = "1"
-				lf.Metadata.Type = anime.LocalFileTypeMain
+				lf.Metadata.Type = localfile.LocalFileTypeMain
 			} else if episode > -1 {
 				// ep14 (13 original) -> ep1 s1
 				if episode > media.GetCurrentEpisodeCount() {
@@ -349,7 +350,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 		// We will mark it as a special episode
 		// devnote: Mark as NC?
 		if episode == -1 {
-			lf.Metadata.Type = anime.LocalFileTypeSpecial
+			lf.Metadata.Type = localfile.LocalFileTypeSpecial
 			lf.Metadata.Episode = 1
 			lf.Metadata.AniDBEpisode = "S1"
 
@@ -555,7 +556,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 
 }
 
-func (fh *FileHydrator) logFileHydration(level zerolog.Level, lf *anime.LocalFile, mId int, episode int) *zerolog.Event {
+func (fh *FileHydrator) logFileHydration(level zerolog.Level, lf *localfile.LocalFile, mId int, episode int) *zerolog.Event {
 	return fh.ScanLogger.LogFileHydrator(level).
 		Str("filename", lf.Name).
 		Int("mediaId", mId).
@@ -578,7 +579,7 @@ func (fh *FileHydrator) logFileHydration(level zerolog.Level, lf *anime.LocalFil
 // If the file's episode number falls within the range [firstEp.EpisodeNumber, firstEp.EpisodeNumber + episodeCount - 1],
 // we can directly compute the relative episode number without the full media tree analysis.
 func (fh *FileHydrator) tryPartRelativeNormalization(
-	lf *anime.LocalFile,
+	lf *localfile.LocalFile,
 	episode int, // parsed episode number (e.g. 12)
 	mediaId int, // matched media ID
 	rateLimiter *limiter.Limiter,
@@ -638,7 +639,7 @@ func (fh *FileHydrator) tryPartRelativeNormalization(
 // If the MediaTreeAnalysis is nil, the episode number will not be normalized.
 func (fh *FileHydrator) normalizeEpisodeNumberAndHydrate(
 	mta *MediaTreeAnalysis,
-	lf *anime.LocalFile,
+	lf *localfile.LocalFile,
 	ep int, // The absolute episode number of the media
 	maxEp int, // The maximum episode number of the media
 ) error {
@@ -648,7 +649,7 @@ func (fh *FileHydrator) normalizeEpisodeNumberAndHydrate(
 		// Let's consider this a special episode (it might not exist on AniDB, but it's better than setting everything to "S1")
 		lf.Metadata.Episode = diff                          // e.g. 2
 		lf.Metadata.AniDBEpisode = "S" + strconv.Itoa(diff) // e.g. S2
-		lf.Metadata.Type = anime.LocalFileTypeSpecial
+		lf.Metadata.Type = localfile.LocalFileTypeSpecial
 		return errors.New("[hydrator] could not find media tree")
 	}
 
@@ -658,7 +659,7 @@ func (fh *FileHydrator) normalizeEpisodeNumberAndHydrate(
 		// Do the same as above
 		lf.Metadata.Episode = diff
 		lf.Metadata.AniDBEpisode = "S" + strconv.Itoa(diff) // e.g. S2
-		lf.Metadata.Type = anime.LocalFileTypeSpecial
+		lf.Metadata.Type = localfile.LocalFileTypeSpecial
 		return errors.New("[hydrator] could not find relative episode number from media tree")
 	}
 
@@ -742,7 +743,7 @@ func (fh *FileHydrator) precompileRules() {
 	}
 }
 
-func (fh *FileHydrator) applyHydrationRule(lf *anime.LocalFile) bool {
+func (fh *FileHydrator) applyHydrationRule(lf *localfile.LocalFile) bool {
 	defer util.HandlePanicInModuleThenS("scanner/matcher/applyMatcingRule", func(stackTrace string) {
 		if fh.ScanLogger != nil {
 			fh.ScanLogger.LogMatcher(zerolog.ErrorLevel).

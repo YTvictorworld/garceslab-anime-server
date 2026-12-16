@@ -3,9 +3,10 @@ package nativeplayer
 import (
 	"context"
 	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
-	"seanime/internal/library/anime"
 	"seanime/internal/mkvparser"
+	"seanime/internal/releases/localfile"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
@@ -52,7 +53,7 @@ type (
 		Episode            *anime.Episode        `json:"episode"`
 		Media              *anilist.BaseAnime    `json:"media"`
 		IsNakamaWatchParty bool                  `json:"isNakamaWatchParty"` // Is the stream from Nakama Watch Party
-		LocalFile          *anime.LocalFile      `json:"localFile,omitempty"`
+		LocalFile          *localfile.LocalFile  `json:"localFile,omitempty"`
 
 		MkvMetadataParser mo.Option[*mkvparser.MetadataParser] `json:"-"`
 	}
