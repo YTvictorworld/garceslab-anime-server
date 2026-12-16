@@ -69,7 +69,7 @@ are the ones that need tests before their step, so the move can be checked:
 
 | Package | Statements | Coverage | Step | Note |
 |---|---:|---:|---|---|
-| `internal/api/anilist` | 5934 | 3.3 % | S-17 | most tests need private fixtures or the network (skipped) |
+| `internal/api/anilist` | 5934 | 3.3 % | S-17 | most tests need private fixtures or the network (skipped); 66.0 % since the characterization tests of #180 |
 | `internal/core` | 2507 | 0.0 % | S-06…S-19 | emptied field by field into `internal/host` and the modules; no test files |
 | `internal/library/anime` | 2044 | 12.7 % | S-17 | library collection and entries; 14 known failing tests skipped; 92.0 % since the characterization tests of #165 |
 | `internal/mediastream/cassette` | 1488 | 4.5 % | S-15 | transcoder sessions and playlists |
@@ -77,7 +77,7 @@ are the ones that need tests before their step, so the move can be checked:
 | `internal/database/db` | 793 | 13.2 % | S-12…S-20 | the shared repository, split by table owner |
 | `internal/mkvparser` | 725 | 5.5 % | S-15 | Matroska metadata and subtitles |
 | `internal/util/http` | 491 | 0.0 % | S-06 | HTTP helpers, become `shared/httpx` |
-| `internal/platforms/anilist_platform` | 488 | 0.0 % | S-17 | the AniList platform behind every list read and write |
+| `internal/platforms/anilist_platform` | 488 | 0.0 % | S-17 | the AniList platform behind every list read and write; 99.4 % since the characterization tests of #180 |
 | `internal/mediastream` | 463 | 2.4 % | S-15 | transcoder entry point |
 | `internal/api/mal` | 460 | 0.0 % | S-17 | MyAnimeList client; every test is a live test (skipped) |
 | `internal/debrid/alldebrid` | 445 | 0.0 % | S-13 | debrid provider |
