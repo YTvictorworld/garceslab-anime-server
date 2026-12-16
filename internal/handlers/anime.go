@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"strconv"
 
 	"github.com/labstack/echo/v4"

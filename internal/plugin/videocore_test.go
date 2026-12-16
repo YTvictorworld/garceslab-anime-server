@@ -1,7 +1,7 @@
 package plugin
 
 import (
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"

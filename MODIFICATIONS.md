@@ -66,6 +66,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 - [2026-12 · The AniList client and cache state are no longer package globals](modifications/catalog/2026-12-anilist-state-out-of-globals.md)
 - [2026-12 · The AniList types and the custom source contracts move to module contracts](modifications/catalog/2026-12-anilist-types-to-catalog-contracts.md)
+- [2026-12 · The anime model splits from the library entries, so releases no longer loops through local files](modifications/catalog/2026-12-anime-model-split-from-library-entries.md)
 - [2026-12 · The catalog module: the AniList cache, the platform and custom sources move; the host bridge goes](modifications/catalog/2026-12-catalog-module-cache-platform-custom-sources.md)
 - [2026-12 · Custom sources stay available during an extension reload (#72)](modifications/catalog/2026-12-custom-sources-reload-72.md)
 - [2026-12 · Completed and paused anime leave the schedule; rewatched anime stay in the library lists (#158, #163)](modifications/catalog/2026-12-schedule-statuses-and-rewatching-158-163.md)

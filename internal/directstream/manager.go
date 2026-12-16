@@ -3,9 +3,9 @@ package directstream
 import (
 	"context"
 	"seanime/internal/api/metadata_provider"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/continuity"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/mkvparser"
 	"seanime/internal/player"
 	httputil "seanime/internal/util/http"

@@ -7,162 +7,7 @@ export type Nullish<T> = T | null | undefined
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/catalog/anime/autodownloader_types.go
- * - Filename: autodownloader_types.go
- * - Package: anime
- */
-export type Anime_AutoDownloaderCondition = {
-    id: string
-    term: string
-    isRegex: boolean
-    action: Anime_AutoDownloaderProfileRuleFormatAction
-    /**
-     * Only used if Action == "score"
-     */
-    score: number
-}
-
-/**
- * - Filepath: internal/catalog/anime/autodownloader_types.go
- * - Filename: autodownloader_types.go
- * - Package: anime
- */
-export type Anime_AutoDownloaderProfile = {
-    dbId: number
-    name: string
-    global: boolean
-    releaseGroups?: Array<string>
-    resolutions?: Array<string>
-    conditions?: Array<Anime_AutoDownloaderCondition>
-    minimumScore: number
-    minSeeders?: number
-    minSize?: string
-    maxSize?: string
-    delayMinutes: number
-    skipDelayScore: number
-    providers?: Array<string>
-}
-
-/**
- * - Filepath: internal/catalog/anime/autodownloader_types.go
- * - Filename: autodownloader_types.go
- * - Package: anime
- */
-export type Anime_AutoDownloaderProfileRuleFormatAction = "score" | "block" | "require"
-
-/**
- * - Filepath: internal/catalog/anime/autodownloader_types.go
- * - Filename: autodownloader_types.go
- * - Package: anime
- */
-export type Anime_AutoDownloaderRule = {
-    dbId: number
-    enabled: boolean
-    mediaId: number
-    destination: string
-    profileId?: number
-    releaseGroups?: Array<string>
-    resolutions?: Array<string>
-    episodeNumbers?: Array<number>
-    episodeType: Anime_AutoDownloaderRuleEpisodeType
-    comparisonTitle: string
-    titleComparisonType: Anime_AutoDownloaderRuleTitleComparisonType
-    additionalTerms?: Array<string>
-    excludeTerms?: Array<string>
-    minSeeders: number
-    minSize: string
-    maxSize: string
-    customEpisodeNumberAbsoluteOffset?: number
-    providers?: Array<string>
-}
-
-/**
- * - Filepath: internal/catalog/anime/autodownloader_types.go
- * - Filename: autodownloader_types.go
- * - Package: anime
- */
-export type Anime_AutoDownloaderRuleEpisodeType = "recent" | "selected"
-
-/**
- * - Filepath: internal/catalog/anime/autodownloader_types.go
- * - Filename: autodownloader_types.go
- * - Package: anime
- */
-export type Anime_AutoDownloaderRuleTitleComparisonType = "contains" | "likely"
-
-/**
- * - Filepath: internal/catalog/anime/autoselect_types.go
- * - Filename: autoselect_types.go
- * - Package: anime
- */
-export type Anime_AutoSelectPreference = "neutral" | "prefer" | "avoid" | "only" | "never"
-
-/**
- * - Filepath: internal/catalog/anime/autoselect_types.go
- * - Filename: autoselect_types.go
- * - Package: anime
- */
-export type Anime_AutoSelectProfile = {
-    dbId: number
-    /**
-     * Ordered list of preferred providers (max 3)
-     */
-    providers?: Array<string>
-    /**
-     * Preferred groups (e.g., ["SubsPlease", "Erai-raws"])
-     */
-    releaseGroups?: Array<string>
-    /**
-     * Preferred resolutions (e.g., ["1080p", "720p"])
-     */
-    resolutions?: Array<string>
-    /**
-     * Can exclude terms like "CamRip"
-     */
-    excludeTerms?: Array<string>
-    /**
-     * Ordered list, e.g. ["jp", "en"]
-     */
-    preferredLanguages?: Array<string>
-    /**
-     * Ordered list, e.g. ["HEVC, x265, H.265", "AVC, x264"]
-     */
-    preferredCodecs?: Array<string>
-    /**
-     * Ordered list, e.g. ["BDRip, BD RIP", "AT-X"]
-     */
-    preferredSources?: Array<string>
-    multipleAudioPreference: Anime_AutoSelectPreference
-    multipleSubsPreference: Anime_AutoSelectPreference
-    batchPreference: Anime_AutoSelectPreference
-    bestReleasePreference: Anime_AutoSelectPreference
-    /**
-     * Reject if no preferred language is found
-     */
-    requireLanguage: boolean
-    /**
-     * Reject if no preferred codec is found
-     */
-    requireCodec: boolean
-    /**
-     * Reject if no preferred source is found
-     */
-    requireSource: boolean
-    minSeeders?: number
-    minSize?: string
-    maxSize?: string
-    uncachedLanguage?: Anime_AutoSelectUncachedLanguage
-}
-
-/**
- * - Filepath: internal/catalog/anime/autoselect_types.go
- * - Filename: autoselect_types.go
- * - Package: anime
- */
-export type Anime_AutoSelectUncachedLanguage = "instant" | "wait"
-
-/**
- * - Filepath: internal/catalog/anime/entry.go
+ * - Filepath: internal/library/entries/entry.go
  * - Filename: entry.go
  * - Package: anime
  */
@@ -182,7 +27,7 @@ export type Anime_Entry = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/entry_download_info.go
+ * - Filepath: internal/library/entries/entry_download_info.go
  * - Filename: entry_download_info.go
  * - Package: anime
  */
@@ -193,7 +38,7 @@ export type Anime_EntryDownloadEpisode = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/entry_download_info.go
+ * - Filepath: internal/library/entries/entry_download_info.go
  * - Filename: entry_download_info.go
  * - Package: anime
  */
@@ -207,7 +52,7 @@ export type Anime_EntryDownloadInfo = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/entry_library_data.go
+ * - Filepath: internal/library/entries/entry_library_data.go
  * - Filename: entry_library_data.go
  * - Package: anime
  */
@@ -219,7 +64,7 @@ export type Anime_EntryLibraryData = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/entry.go
+ * - Filepath: internal/library/entries/entry.go
  * - Filename: entry.go
  * - Package: anime
  */
@@ -235,7 +80,7 @@ export type Anime_EntryListData = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/episode.go
+ * - Filepath: internal/library/entries/episode.go
  * - Filename: episode.go
  * - Package: anime
  */
@@ -287,7 +132,7 @@ export type Anime_Episode = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/episode_collection.go
+ * - Filepath: internal/library/entries/episode_collection.go
  * - Filename: episode_collection.go
  * - Package: anime
  */
@@ -298,7 +143,7 @@ export type Anime_EpisodeCollection = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/episode.go
+ * - Filepath: internal/library/entries/episode.go
  * - Filename: episode.go
  * - Package: anime
  */
@@ -318,14 +163,14 @@ export type Anime_EpisodeMetadata = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/episode.go
+ * - Filepath: internal/library/entries/episode.go
  * - Filename: episode.go
  * - Package: anime
  */
 export type Anime_EpisodeTorrentAvailability = "available" | "checking" | "waiting" | "unknown"
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -344,7 +189,7 @@ export type Anime_LibraryCollection = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -366,7 +211,7 @@ export type Anime_LibraryCollectionEntry = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -377,7 +222,7 @@ export type Anime_LibraryCollectionList = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -391,7 +236,7 @@ export type Anime_LibraryCollectionStats = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/missing_episodes.go
+ * - Filepath: internal/library/entries/missing_episodes.go
  * - Filename: missing_episodes.go
  * - Package: anime
  */
@@ -401,7 +246,7 @@ export type Anime_MissingEpisodes = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/entry_library_data.go
+ * - Filepath: internal/library/entries/entry_library_data.go
  * - Filename: entry_library_data.go
  * - Package: anime
  */
@@ -411,7 +256,7 @@ export type Anime_NakamaEntryLibraryData = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/playlist.go
+ * - Filepath: internal/library/entries/playlist.go
  * - Filename: playlist.go
  * - Package: anime
  */
@@ -428,7 +273,7 @@ export type Anime_Playlist = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/playlist.go
+ * - Filepath: internal/library/entries/playlist.go
  * - Filename: playlist.go
  * - Package: anime
  */
@@ -456,7 +301,7 @@ export type Anime_ScheduleItem = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -467,7 +312,7 @@ export type Anime_StreamCollection = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -477,7 +322,7 @@ export type Anime_UnknownGroup = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/collection.go
+ * - Filepath: internal/library/entries/collection.go
  * - Filename: collection.go
  * - Package: anime
  */
@@ -488,7 +333,7 @@ export type Anime_UnmatchedGroup = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/upcoming_episodes.go
+ * - Filepath: internal/library/entries/upcoming_episodes.go
  * - Filename: upcoming_episodes.go
  * - Package: anime
  */
@@ -502,7 +347,7 @@ export type Anime_UpcomingEpisode = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/upcoming_episodes.go
+ * - Filepath: internal/library/entries/upcoming_episodes.go
  * - Filename: upcoming_episodes.go
  * - Package: anime
  */
@@ -511,7 +356,7 @@ export type Anime_UpcomingEpisodes = {
 }
 
 /**
- * - Filepath: internal/catalog/anime/playlist.go
+ * - Filepath: internal/library/entries/playlist.go
  * - Filename: playlist.go
  * - Package: anime
  */
@@ -3820,6 +3665,165 @@ export type AL_UserStudioStats_Studio = {
     isAnimationStudio: boolean
     name: string
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Catalog/Contracts/Anime
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
+ * - Filename: autodownloader_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoDownloaderCondition = {
+    id: string
+    term: string
+    isRegex: boolean
+    action: Anime_AutoDownloaderProfileRuleFormatAction
+    /**
+     * Only used if Action == "score"
+     */
+    score: number
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
+ * - Filename: autodownloader_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoDownloaderProfile = {
+    dbId: number
+    name: string
+    global: boolean
+    releaseGroups?: Array<string>
+    resolutions?: Array<string>
+    conditions?: Array<Anime_AutoDownloaderCondition>
+    minimumScore: number
+    minSeeders?: number
+    minSize?: string
+    maxSize?: string
+    delayMinutes: number
+    skipDelayScore: number
+    providers?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
+ * - Filename: autodownloader_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoDownloaderProfileRuleFormatAction = "score" | "block" | "require"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
+ * - Filename: autodownloader_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoDownloaderRule = {
+    dbId: number
+    enabled: boolean
+    mediaId: number
+    destination: string
+    profileId?: number
+    releaseGroups?: Array<string>
+    resolutions?: Array<string>
+    episodeNumbers?: Array<number>
+    episodeType: Anime_AutoDownloaderRuleEpisodeType
+    comparisonTitle: string
+    titleComparisonType: Anime_AutoDownloaderRuleTitleComparisonType
+    additionalTerms?: Array<string>
+    excludeTerms?: Array<string>
+    minSeeders: number
+    minSize: string
+    maxSize: string
+    customEpisodeNumberAbsoluteOffset?: number
+    providers?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
+ * - Filename: autodownloader_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoDownloaderRuleEpisodeType = "recent" | "selected"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
+ * - Filename: autodownloader_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoDownloaderRuleTitleComparisonType = "contains" | "likely"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autoselect_types.go
+ * - Filename: autoselect_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoSelectPreference = "neutral" | "prefer" | "avoid" | "only" | "never"
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autoselect_types.go
+ * - Filename: autoselect_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoSelectProfile = {
+    dbId: number
+    /**
+     * Ordered list of preferred providers (max 3)
+     */
+    providers?: Array<string>
+    /**
+     * Preferred groups (e.g., ["SubsPlease", "Erai-raws"])
+     */
+    releaseGroups?: Array<string>
+    /**
+     * Preferred resolutions (e.g., ["1080p", "720p"])
+     */
+    resolutions?: Array<string>
+    /**
+     * Can exclude terms like "CamRip"
+     */
+    excludeTerms?: Array<string>
+    /**
+     * Ordered list, e.g. ["jp", "en"]
+     */
+    preferredLanguages?: Array<string>
+    /**
+     * Ordered list, e.g. ["HEVC, x265, H.265", "AVC, x264"]
+     */
+    preferredCodecs?: Array<string>
+    /**
+     * Ordered list, e.g. ["BDRip, BD RIP", "AT-X"]
+     */
+    preferredSources?: Array<string>
+    multipleAudioPreference: Anime_AutoSelectPreference
+    multipleSubsPreference: Anime_AutoSelectPreference
+    batchPreference: Anime_AutoSelectPreference
+    bestReleasePreference: Anime_AutoSelectPreference
+    /**
+     * Reject if no preferred language is found
+     */
+    requireLanguage: boolean
+    /**
+     * Reject if no preferred codec is found
+     */
+    requireCodec: boolean
+    /**
+     * Reject if no preferred source is found
+     */
+    requireSource: boolean
+    minSeeders?: number
+    minSize?: string
+    maxSize?: string
+    uncachedLanguage?: Anime_AutoSelectUncachedLanguage
+}
+
+/**
+ * - Filepath: internal/modules/catalog/contracts/anime/autoselect_types.go
+ * - Filename: autoselect_types.go
+ * - Package: modules/catalog/contracts/anime
+ */
+export type Anime_AutoSelectUncachedLanguage = "instant" | "wait"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Catalog/Contracts/Metadata

@@ -39,11 +39,24 @@ Planned modules: `subtranslate` (the pilot, born in this layout), `profiles`, `p
 `extensions`, `settings`, `auth`, `status` and `webui`. The exact borders of `catalog`, `library`
 and `playback` are set when they move.
 
-**Transitional folders.** `internal/catalog/anime` (the anime and episode model) and
-`internal/releases/localfile` (`LocalFile` and its helpers) were split out of
-`internal/library/anime` in S-17a, so the catalog no longer imports the library. They sit outside
-`internal/modules` on purpose: they still import legacy packages (`hook`, `util`…), which
-`archtest` forbids inside a module. S-17b moves the model into the `catalog` module and S-14
+**Transitional folders.** `internal/releases/localfile` (`LocalFile` and its helpers) was split
+out of `internal/library/anime` in S-17a. Phase 4 of S-17b split the rest of that model by whether
+it needs `LocalFile` (all three keep `package anime` and the `Anime_` TypeScript names):
+
+- `internal/modules/catalog/contracts/anime`: the auto-select and auto-downloader profile types
+  (`AutoSelectProfile`, `AutoDownloaderRule`, …). Only the standard library, so they are a contract.
+- `internal/catalog/anime`: `NormalizedMedia` and the schedule items, with their caches. No
+  `LocalFile`, but they still use legacy packages (`anilistapi`, `customsource`, `hook`, `util`).
+- `internal/library/entries`: everything that holds or needs a `LocalFile`, which is the
+  `Episode` itself (`Episode.LocalFile`, `FileMetadata`, `Type`), so also the entries, download
+  info, episode collections, the library collection, missing and upcoming episodes and the
+  playlists. It belongs to `library` (owner's decision) and moves into that module in S-17c.
+
+No catalog package imports `LocalFile` any more. The torrent and debrid code reaches the profile
+types through the contract; only the torrent availability monitor and the torrent search still
+import `internal/library/entries`, because they work on `Episode`, which carries a `LocalFile` in
+its fields and in its TypeScript type. These folders sit outside `internal/modules` on purpose:
+they import legacy packages (`hook`, `util`…), which `archtest` forbids inside a module; S-14
 turns `LocalFile` into a `releases` type.
 
 The AniList types already moved (S-17b, phase 2): the generated GraphQL types, the

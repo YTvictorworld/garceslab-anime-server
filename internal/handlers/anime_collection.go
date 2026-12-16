@@ -2,9 +2,12 @@ package handlers
 
 import (
 	"errors"
-	"seanime/internal/catalog/anime"
+	// The schedule items stay on the catalog side; codegen reads "@returns []anime.ScheduleItem" by
+	// package name, which both packages share (anime), so that comment keeps its spelling.
+	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/torrentstream"
@@ -242,10 +245,10 @@ func (h *Handler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
 
 	// Invalidate the cache when the Anilist collection is refreshed
 	h.App.AddOnRefreshAnilistCollectionFunc("HandleGetAnimeCollectionSchedule", func() {
-		anime.ClearScheduleCache()
+		cataloganime.ClearScheduleCache()
 	})
 
-	if ret, ok := anime.GetScheduleCacheFor(requestProfileID(c)); ok { // profiles-hook
+	if ret, ok := cataloganime.GetScheduleCacheFor(requestProfileID(c)); ok { // profiles-hook
 		return h.RespondWithData(c, ret)
 	}
 
@@ -259,9 +262,9 @@ func (h *Handler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	ret := anime.GetScheduleItems(animeSchedule, animeCollection)
+	ret := cataloganime.GetScheduleItems(animeSchedule, animeCollection)
 
-	anime.SetScheduleCacheFor(requestProfileID(c), ret) // profiles-hook
+	cataloganime.SetScheduleCacheFor(requestProfileID(c), ret) // profiles-hook
 
 	return h.RespondWithData(c, ret)
 }

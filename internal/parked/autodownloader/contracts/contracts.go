@@ -1,9 +1,9 @@
 // Package contracts is what a future auto-downloader must offer (the feature is parked, see
 // ../README.md): the AutoDownloader interface and the types its routes and plugin hooks used
 // (SimulationResult, Candidate, NormalizedTorrent), with the same names and JSON, so the generated
-// TypeScript types (AutoDownloader_*) don't change. The rules and profiles themselves are library
-// types (anime.AutoDownloaderRule, anime.AutoDownloaderProfile in internal/catalog/anime) and the
-// settings stay in the app settings (models.AutoDownloaderSettings).
+// TypeScript types (AutoDownloader_*) don't change. The rules and profiles themselves are
+// anime.AutoDownloaderRule and anime.AutoDownloaderProfile (internal/modules/catalog/contracts/anime)
+// and the settings stay in the app settings (models.AutoDownloaderSettings).
 package contracts
 
 import (

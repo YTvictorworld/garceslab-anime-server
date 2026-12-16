@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"

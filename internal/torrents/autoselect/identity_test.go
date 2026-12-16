@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"seanime/internal/api/metadata_provider"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"

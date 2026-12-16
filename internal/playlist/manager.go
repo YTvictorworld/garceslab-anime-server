@@ -3,12 +3,12 @@ package playlist
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"

@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilistapi"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"

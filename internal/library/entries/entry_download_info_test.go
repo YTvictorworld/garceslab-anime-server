@@ -1,7 +1,7 @@
 package anime_test
 
 import (
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil/anilistfixture"

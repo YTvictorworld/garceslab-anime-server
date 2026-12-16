@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
-	"seanime/internal/catalog/anime"
+	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
@@ -384,8 +385,8 @@ func (h *Handler) HandleAnimeEntryManualMatch(c echo.Context) error {
 	}
 
 	// Create a slice of normalized media
-	normalizedMedia := []*anime.NormalizedMedia{
-		anime.NewNormalizedMedia(media),
+	normalizedMedia := []*cataloganime.NormalizedMedia{
+		cataloganime.NewNormalizedMedia(media),
 	}
 
 	scanLogger, err := scanner.NewScanLogger(h.App.Config.Logs.Dir)

@@ -3,9 +3,10 @@ package plugin
 import (
 	"errors"
 	"seanime/internal/catalog/anilistapi"
-	"seanime/internal/catalog/anime"
+	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_bindings"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
@@ -105,7 +106,7 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 			anilistPlatformRef.Get().ClearCache()
 			anime.ClearEpisodeCollectionCache()
 			anime.ClearMissingEpisodesCache()
-			anime.ClearScheduleCache()
+			cataloganime.ClearScheduleCache()
 		})
 		_ = anilistObj.Set("customQuery", func(body map[string]interface{}, token string) (interface{}, error) {
 			return a.anilistTransport.CustomQuery(body, a.logger, token)

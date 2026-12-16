@@ -2,8 +2,8 @@ package nativeplayer
 
 import (
 	"context"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"

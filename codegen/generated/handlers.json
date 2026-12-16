@@ -8923,8 +8923,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anime.AutoSelectProfile",
-      "returnGoType": "anime.AutoSelectProfile",
+      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
       "returnTypescriptType": "Anime_AutoSelectProfile"
     }
   },
@@ -8957,14 +8957,14 @@
           "name": "Profile",
           "jsonName": "profile",
           "goType": "anime.AutoSelectProfile",
-          "usedStructType": "anime.AutoSelectProfile",
+          "usedStructType": "modules/catalog/contracts/anime.AutoSelectProfile",
           "typescriptType": "Anime_AutoSelectProfile",
           "required": false,
           "descriptions": []
         }
       ],
-      "returns": "anime.AutoSelectProfile",
-      "returnGoType": "anime.AutoSelectProfile",
+      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
       "returnTypescriptType": "Anime_AutoSelectProfile"
     }
   },
@@ -9837,8 +9837,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Anime_AutoDownloaderRule"
     }
   },
@@ -9877,8 +9877,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "[]modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
     }
   },
@@ -9907,8 +9907,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "[]modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
     }
   },
@@ -9943,14 +9943,14 @@
           "name": "Rule",
           "jsonName": "rule",
           "goType": "anime.AutoDownloaderRule",
-          "usedStructType": "anime.AutoDownloaderRule",
+          "usedStructType": "modules/catalog/contracts/anime.AutoDownloaderRule",
           "typescriptType": "Anime_AutoDownloaderRule",
           "required": true,
           "descriptions": []
         }
       ],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Anime_AutoDownloaderRule"
     }
   },
@@ -9985,14 +9985,14 @@
           "name": "Rule",
           "jsonName": "rule",
           "goType": "anime.AutoDownloaderRule",
-          "usedStructType": "anime.AutoDownloaderRule",
+          "usedStructType": "modules/catalog/contracts/anime.AutoDownloaderRule",
           "typescriptType": "Anime_AutoDownloaderRule",
           "required": false,
           "descriptions": []
         }
       ],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Anime_AutoDownloaderRule"
     }
   },
@@ -10061,8 +10061,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "[]modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Array\u003cAnime_AutoDownloaderProfile\u003e"
     }
   },
@@ -10101,8 +10101,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Anime_AutoDownloaderProfile"
     }
   },
@@ -10128,8 +10128,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Anime_AutoDownloaderProfile"
     }
   },
@@ -10155,8 +10155,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Anime_AutoDownloaderProfile"
     }
   },

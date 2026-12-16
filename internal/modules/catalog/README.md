@@ -45,7 +45,7 @@ them through a contract:
   providers, rate limiting, raw queries), the list helpers (`ListAnimeM`, `ListMissedSequels`, …),
   the relation tree (`FetchMediaTree`), the result caches and `GetStats`. Nine legacy packages
   call it (`core`, `handlers`, `plugin`, the scanner, `profiles/importer`, `torrents/analyzer`,
-  `torrentstream`, `debrid/client`, `catalog/anime`). The methods that needed legacy packages are
+  `torrentstream`, `debrid/client`, `catalog/anime`, `library/entries`). The methods that needed legacy packages are
   functions there: `FetchMediaTree(baseAnime, …)` and `FetchCompleteAnimeMediaTree(m, …)`
   (were `BaseAnime.FetchMediaTree` and `CompleteAnime.FetchMediaTree`), `AddMediaToPlanning(client, …)`
   (was `Client.AddMediaToPlanning`).
@@ -69,7 +69,23 @@ them through a contract:
   `api/metadata_provider`, which builds its own).
 - `internal/testutil/anilistfixture`: the fixture-backed `AnilistClient` for tests and the
   collection patch helpers (they use `internal/testutil`).
-- `internal/catalog/anime` (the anime and episode model): phase 4 of S-17b.
+- `internal/catalog/anime` (package `anime`): `NormalizedMedia` (`NewNormalizedMedia`,
+  `FetchNormalizedMedia`, its cache; used by the scanner, `animeofflinedb`, the scan summary and
+  the torrent analyzer) and the schedule items (`GetScheduleItems`, the per-profile schedule
+  cache, `AnimeScheduleItemsEvent`). They need no `LocalFile`, but they use `anilistapi`,
+  `customsource` and `hook`, so they can't be a contract yet.
+
+The auto-select and auto-downloader profile types are a contract since phase 4:
+`contracts/anime` (package `anime`, TypeScript prefix `Anime_` as before; row in
+`codegen/internal/type_prefixes.go`). `torrents/autoselect`, `debrid/client`, `torrentstream`,
+the settings and the database bridge import them from there.
+
+The episode model is **not** in the catalog: `Episode` holds the episode's `LocalFile`
+(`Episode.LocalFile`, `FileMetadata`, `Type`, also in its TypeScript type `Anime_Episode`), so
+it went with the entries to `internal/library/entries` (phase 4; it joins the `library` module in
+S-17c). The torrent availability monitor and the torrent search use `Episode`, so they still
+import that library package; moving `Episode` to the catalog needs `LocalFile` (or a type that
+replaces it in `Episode`) to be a contract first.
 
 ## The cache is behind the AnilistClient port
 

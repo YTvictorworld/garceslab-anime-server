@@ -143,8 +143,10 @@ each with a regression test next to its package that fails under `-race` without
 Before step S-17a split `internal/library/anime` (the anime and episode model to
 `internal/catalog/anime`, `LocalFile` to `internal/releases/localfile`), the
 `*_characterization_test.go` files of that package locked what it did, right or wrong. They moved
-with the code: the `LocalFile` ones are in `internal/releases/localfile`, the rest in
-`internal/catalog/anime`. They build their data in memory (`characterization_fakes_test.go`):
+with the code: the `LocalFile` ones are in `internal/releases/localfile`; since S-17b P4 the
+schedule and `NormalizedMedia` ones are in `internal/catalog/anime`, the profile one in
+`internal/modules/catalog/contracts/anime`, and the rest (episodes, entries, collections,
+playlists) in `internal/library/entries`. They build their data in memory (`characterization_fakes_test.go`):
 the AniList fixtures in `test/testdata` are kept out of git, and nothing calls the network. The
 metadata provider is the real one with `GetAnimeMetadata` answered from a map (a media without an
 entry gets an error, never a request), and the platform only answers `GetAnime`.

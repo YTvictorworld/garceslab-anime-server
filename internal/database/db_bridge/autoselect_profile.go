@@ -3,9 +3,9 @@ package db_bridge
 import (
 	"context"
 	"errors"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/catalog/contracts/anime"
 
 	"github.com/goccy/go-json"
 	"gorm.io/gorm"

@@ -1,7 +1,7 @@
 package fillermanager
 
 import (
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 
