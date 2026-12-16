@@ -3,7 +3,7 @@ package mpvcore
 import (
 	"encoding/json"
 	"errors"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/events"

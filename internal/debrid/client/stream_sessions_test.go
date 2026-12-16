@@ -7,8 +7,8 @@ package debrid_client
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"

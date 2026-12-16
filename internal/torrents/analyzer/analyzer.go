@@ -3,8 +3,8 @@ package torrent_analyzer
 import (
 	"errors"
 	"path/filepath"
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/library/scanner"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"

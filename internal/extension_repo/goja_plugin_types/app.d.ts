@@ -624,7 +624,7 @@ declare namespace $app {
 
     /**
      * @event HydrateFillerDataRequestedEvent
-     * @file internal/library/fillermanager/hook_events.go
+     * @file internal/catalog/fillermanager/hook_events.go
      * @description
      * HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.
      * This is used by the local file episode list.
@@ -642,7 +642,7 @@ declare namespace $app {
 
     /**
      * @event HydrateEpisodeFillerDataRequestedEvent
-     * @file internal/library/fillermanager/hook_events.go
+     * @file internal/catalog/fillermanager/hook_events.go
      * @description
      * HydrateEpisodeFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for specific episodes.
      * This is used by the torrent and debrid streaming episode list.

@@ -1,8 +1,9 @@
 package plugin
 
 import (
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/fillermanager"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
@@ -11,7 +12,6 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/library/autoscanner"
-	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/mediaplayer"

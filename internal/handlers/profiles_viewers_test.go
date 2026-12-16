@@ -9,7 +9,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"

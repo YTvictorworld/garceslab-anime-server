@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/events"

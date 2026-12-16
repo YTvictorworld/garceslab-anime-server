@@ -329,6 +329,122 @@
     }
   },
   {
+    "package": "fillermanager",
+    "goStruct": {
+      "filepath": "../internal/catalog/fillermanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "HydrateFillerDataRequestedEvent",
+      "formattedName": "HydrateFillerDataRequestedEvent",
+      "package": "fillermanager",
+      "fields": [
+        {
+          "name": "Entry",
+          "jsonName": "entry",
+          "goType": "anime.Entry",
+          "typescriptType": "Anime_Entry",
+          "usedTypescriptType": "Anime_Entry",
+          "usedStructName": "anime.Entry",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.",
+        " This is used by the local file episode list.",
+        " Prevent default to skip the default behavior and return your own data."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "fillermanager",
+    "goStruct": {
+      "filepath": "../internal/catalog/fillermanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "HydrateEpisodeFillerDataRequestedEvent",
+      "formattedName": "HydrateEpisodeFillerDataRequestedEvent",
+      "package": "fillermanager",
+      "fields": [
+        {
+          "name": "Episodes",
+          "jsonName": "episodes",
+          "goType": "[]anime.Episode",
+          "typescriptType": "Array\u003cAnime_Episode\u003e",
+          "usedTypescriptType": "Anime_Episode",
+          "usedStructName": "anime.Episode",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " HydrateEpisodeFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for specific episodes.",
+        " This is used by the torrent and debrid streaming episode list.",
+        " Prevent default to skip the default behavior and return your own data."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
     "package": "continuity",
     "goStruct": {
       "filepath": "../internal/continuity/hook_events.go",
@@ -2461,122 +2577,6 @@
       ],
       "comments": [
         " AnimeEpisodeCollectionEvent is triggered when the episode collection is being returned."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "fillermanager",
-    "goStruct": {
-      "filepath": "../internal/library/fillermanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "HydrateFillerDataRequestedEvent",
-      "formattedName": "HydrateFillerDataRequestedEvent",
-      "package": "fillermanager",
-      "fields": [
-        {
-          "name": "Entry",
-          "jsonName": "entry",
-          "goType": "anime.Entry",
-          "typescriptType": "Anime_Entry",
-          "usedTypescriptType": "Anime_Entry",
-          "usedStructName": "anime.Entry",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.",
-        " This is used by the local file episode list.",
-        " Prevent default to skip the default behavior and return your own data."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "fillermanager",
-    "goStruct": {
-      "filepath": "../internal/library/fillermanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "HydrateEpisodeFillerDataRequestedEvent",
-      "formattedName": "HydrateEpisodeFillerDataRequestedEvent",
-      "package": "fillermanager",
-      "fields": [
-        {
-          "name": "Episodes",
-          "jsonName": "episodes",
-          "goType": "[]anime.Episode",
-          "typescriptType": "Array\u003cAnime_Episode\u003e",
-          "usedTypescriptType": "Anime_Episode",
-          "usedStructName": "anime.Episode",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " HydrateEpisodeFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for specific episodes.",
-        " This is used by the torrent and debrid streaming episode list.",
-        " Prevent default to skip the default behavior and return your own data."
       ],
       "embeddedStructNames": [
         "modules/extensions/contracts/hook_resolver.Event"

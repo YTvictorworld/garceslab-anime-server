@@ -2,7 +2,7 @@ package torrentstream
 
 import (
 	"fmt"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"

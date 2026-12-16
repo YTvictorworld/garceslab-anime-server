@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"

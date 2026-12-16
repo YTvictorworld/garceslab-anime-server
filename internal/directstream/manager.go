@@ -2,7 +2,7 @@ package directstream
 
 import (
 	"context"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"

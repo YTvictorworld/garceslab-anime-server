@@ -3,8 +3,8 @@ package torrentstream
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"

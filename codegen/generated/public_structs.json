@@ -2159,246 +2159,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/api/metadata_provider/anime.go",
-    "filename": "anime.go",
-    "name": "AnimeWrapperImpl",
-    "formattedName": "AnimeWrapperImpl",
-    "package": "metadata_provider",
-    "fields": [
-      {
-        "name": "metadata",
-        "jsonName": "metadata",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "baseAnime",
-        "jsonName": "baseAnime",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "provider",
-        "jsonName": "provider",
-        "goType": "ProviderImpl",
-        "typescriptType": "ProviderImpl",
-        "usedTypescriptType": "ProviderImpl",
-        "usedStructName": "metadata_provider.ProviderImpl",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "parentEntry",
-        "jsonName": "parentEntry",
-        "goType": "metadata.AnimeMetadata",
-        "typescriptType": "Metadata_AnimeMetadata",
-        "usedTypescriptType": "Metadata_AnimeMetadata",
-        "usedStructName": "modules/catalog/contracts/metadata.AnimeMetadata",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "parentSpecialOffset",
-        "jsonName": "parentSpecialOffset",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/api/metadata_provider/provider.go",
-    "filename": "provider.go",
-    "name": "ProviderImpl",
-    "formattedName": "ProviderImpl",
-    "package": "metadata_provider",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeMetadataCache",
-        "jsonName": "animeMetadataCache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "singleflight",
-        "jsonName": "singleflight",
-        "goType": "singleflight.Group",
-        "typescriptType": "Group",
-        "usedTypescriptType": "Group",
-        "usedStructName": "singleflight.Group",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionBankRef",
-        "jsonName": "extensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "customSourceManager",
-        "jsonName": "customSourceManager",
-        "goType": "customsource.Manager",
-        "typescriptType": "CustomSource_Manager",
-        "usedTypescriptType": "CustomSource_Manager",
-        "usedStructName": "customsource.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "useFallbackProvider",
-        "jsonName": "useFallbackProvider",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/api/metadata_provider/provider.go",
-    "filename": "provider.go",
-    "name": "NewProviderImplOptions",
-    "formattedName": "NewProviderImplOptions",
-    "package": "metadata_provider",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileCacher",
-        "jsonName": "FileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExtensionBankRef",
-        "jsonName": "ExtensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/catalog/anilist_platform/anilist_platform.go",
     "filename": "anilist_platform.go",
     "name": "AnilistPlatform",
@@ -3637,6 +3397,377 @@
         "usedStructName": "zerolog.Logger",
         "required": false,
         "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/catalog/fillermanager/fillermanager.go",
+    "filename": "fillermanager.go",
+    "name": "FillerManager",
+    "formattedName": "FillerManager",
+    "package": "fillermanager",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fillerApi",
+        "jsonName": "fillerApi",
+        "goType": "filler.API",
+        "typescriptType": "API",
+        "usedTypescriptType": "API",
+        "usedStructName": "filler.API",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/catalog/fillermanager/fillermanager.go",
+    "filename": "fillermanager.go",
+    "name": "NewFillerManagerOptions",
+    "formattedName": "NewFillerManagerOptions",
+    "package": "fillermanager",
+    "fields": [
+      {
+        "name": "DB",
+        "jsonName": "DB",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/catalog/fillermanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "HydrateFillerDataRequestedEvent",
+    "formattedName": "HydrateFillerDataRequestedEvent",
+    "package": "fillermanager",
+    "fields": [
+      {
+        "name": "Entry",
+        "jsonName": "entry",
+        "goType": "anime.Entry",
+        "typescriptType": "Anime_Entry",
+        "usedTypescriptType": "Anime_Entry",
+        "usedStructName": "anime.Entry",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.",
+      " This is used by the local file episode list.",
+      " Prevent default to skip the default behavior and return your own data."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/catalog/fillermanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "HydrateEpisodeFillerDataRequestedEvent",
+    "formattedName": "HydrateEpisodeFillerDataRequestedEvent",
+    "package": "fillermanager",
+    "fields": [
+      {
+        "name": "Episodes",
+        "jsonName": "episodes",
+        "goType": "[]anime.Episode",
+        "typescriptType": "Array\u003cAnime_Episode\u003e",
+        "usedTypescriptType": "Anime_Episode",
+        "usedStructName": "anime.Episode",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HydrateEpisodeFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for specific episodes.",
+      " This is used by the torrent and debrid streaming episode list.",
+      " Prevent default to skip the default behavior and return your own data."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/catalog/metadata_provider/anime.go",
+    "filename": "anime.go",
+    "name": "AnimeWrapperImpl",
+    "formattedName": "AnimeWrapperImpl",
+    "package": "metadata_provider",
+    "fields": [
+      {
+        "name": "metadata",
+        "jsonName": "metadata",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "baseAnime",
+        "jsonName": "baseAnime",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileCacher",
+        "jsonName": "fileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "provider",
+        "jsonName": "provider",
+        "goType": "ProviderImpl",
+        "typescriptType": "ProviderImpl",
+        "usedTypescriptType": "ProviderImpl",
+        "usedStructName": "metadata_provider.ProviderImpl",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "parentEntry",
+        "jsonName": "parentEntry",
+        "goType": "metadata.AnimeMetadata",
+        "typescriptType": "Metadata_AnimeMetadata",
+        "usedTypescriptType": "Metadata_AnimeMetadata",
+        "usedStructName": "modules/catalog/contracts/metadata.AnimeMetadata",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "parentSpecialOffset",
+        "jsonName": "parentSpecialOffset",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/catalog/metadata_provider/provider.go",
+    "filename": "provider.go",
+    "name": "ProviderImpl",
+    "formattedName": "ProviderImpl",
+    "package": "metadata_provider",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileCacher",
+        "jsonName": "fileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "animeMetadataCache",
+        "jsonName": "animeMetadataCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "singleflight",
+        "jsonName": "singleflight",
+        "goType": "singleflight.Group",
+        "typescriptType": "Group",
+        "usedTypescriptType": "Group",
+        "usedStructName": "singleflight.Group",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionBankRef",
+        "jsonName": "extensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "customSourceManager",
+        "jsonName": "customSourceManager",
+        "goType": "customsource.Manager",
+        "typescriptType": "CustomSource_Manager",
+        "usedTypescriptType": "CustomSource_Manager",
+        "usedStructName": "customsource.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "useFallbackProvider",
+        "jsonName": "useFallbackProvider",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/catalog/metadata_provider/provider.go",
+    "filename": "provider.go",
+    "name": "NewProviderImplOptions",
+    "formattedName": "NewProviderImplOptions",
+    "package": "metadata_provider",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
         "comments": []
       }
     ],
@@ -22322,137 +22453,6 @@
       }
     ],
     "comments": []
-  },
-  {
-    "filepath": "../internal/library/fillermanager/fillermanager.go",
-    "filename": "fillermanager.go",
-    "name": "FillerManager",
-    "formattedName": "FillerManager",
-    "package": "fillermanager",
-    "fields": [
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fillerApi",
-        "jsonName": "fillerApi",
-        "goType": "filler.API",
-        "typescriptType": "API",
-        "usedTypescriptType": "API",
-        "usedStructName": "filler.API",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/fillermanager/fillermanager.go",
-    "filename": "fillermanager.go",
-    "name": "NewFillerManagerOptions",
-    "formattedName": "NewFillerManagerOptions",
-    "package": "fillermanager",
-    "fields": [
-      {
-        "name": "DB",
-        "jsonName": "DB",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/fillermanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "HydrateFillerDataRequestedEvent",
-    "formattedName": "HydrateFillerDataRequestedEvent",
-    "package": "fillermanager",
-    "fields": [
-      {
-        "name": "Entry",
-        "jsonName": "entry",
-        "goType": "anime.Entry",
-        "typescriptType": "Anime_Entry",
-        "usedTypescriptType": "Anime_Entry",
-        "usedStructName": "anime.Entry",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.",
-      " This is used by the local file episode list.",
-      " Prevent default to skip the default behavior and return your own data."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/fillermanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "HydrateEpisodeFillerDataRequestedEvent",
-    "formattedName": "HydrateEpisodeFillerDataRequestedEvent",
-    "package": "fillermanager",
-    "fields": [
-      {
-        "name": "Episodes",
-        "jsonName": "episodes",
-        "goType": "[]anime.Episode",
-        "typescriptType": "Array\u003cAnime_Episode\u003e",
-        "usedTypescriptType": "Anime_Episode",
-        "usedStructName": "anime.Episode",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " HydrateEpisodeFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for specific episodes.",
-      " This is used by the torrent and debrid streaming episode list.",
-      " Prevent default to skip the default behavior and return your own data."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
   },
   {
     "filepath": "../internal/library/playbackmanager/hook_events.go",

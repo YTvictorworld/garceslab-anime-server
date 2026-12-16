@@ -69,10 +69,16 @@ waits outside the module, next to each other in `internal/catalog/`: the AniList
 (`anilistapi`; nine legacy packages call it), the AniList cache layer (`anilistcache`), the
 AniList platform with its shared helpers (`anilist_platform`; `core.NewApp` builds it, also
 from `mobile/`, which can't import a module) and the custom sources (`customsource`; seven
-legacy packages use its ids and its manager). Legacy code may import a module only through its
-`contracts`, so they move into the module's `infrastructure/` once `core` stops building them.
+legacy packages use its ids and its manager). Phase 5 added the episode metadata provider
+(`metadata_provider`, was `internal/api/metadata_provider`; 17 legacy packages hold one) and the
+filler manager (`fillermanager`, was `internal/library/fillermanager`; `core` builds it). Legacy
+code may import a module only through its `contracts`, so they move into the module's
+`infrastructure/` once `core` stops building them. The catalog's tables (`accounts`, `mals`,
+`media_fillers`, `media_metadata_parents`, `custom_source_*` in seanime.db, `media_snapshots` in
+profiles.db) didn't move: their models, migrations and repositories are shared legacy code
+(`internal/database`, `internal/profiles/store`, `internal/profiles/metadata`) until S-19/S-20.
 The fixture client for tests is `internal/testutil/anilistfixture`. See
-`internal/modules/catalog/README.md`.
+`internal/modules/catalog/README.md` ("What is still outside the module and why").
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network

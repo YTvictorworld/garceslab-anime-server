@@ -3,7 +3,7 @@ package autoselect
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	extension "seanime/internal/modules/extensions/contracts"

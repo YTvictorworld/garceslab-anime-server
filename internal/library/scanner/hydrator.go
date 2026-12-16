@@ -3,9 +3,9 @@ package scanner
 import (
 	"errors"
 	"regexp"
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/hook"
 	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"

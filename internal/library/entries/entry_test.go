@@ -2,9 +2,9 @@ package anime_test
 
 import (
 	"errors"
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"

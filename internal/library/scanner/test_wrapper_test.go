@@ -1,10 +1,10 @@
 package scanner
 
 import (
-	"seanime/internal/api/metadata_provider"
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"

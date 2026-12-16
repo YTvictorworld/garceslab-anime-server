@@ -2,7 +2,8 @@
 
 The catalog is what the server knows about anime and manga as titles: AniList's data (media,
 lists, schedules, stats), the metadata of episodes, the custom sources and the AniList cache.
-Refactor step S-17b moves it here in phases; this is phase 3.
+Refactor step S-17b moved it here in five phases (the last one, phase 5, brought the metadata
+provider and the filler manager to the catalog side).
 
 - `module.go`: the wiring (only `internal/host` imports it). `New(Deps)` builds the module from
   what host passes: `ActivePlatform`, a function that returns the AniList platform in use (host
@@ -33,7 +34,27 @@ The TypeScript names didn't change (`AL_…`, `Metadata_…`; the platform's hoo
 prefix and still have none; rows in `codegen/internal/type_prefixes.go`). The package names
 didn't change either: code that uses the types only changed its import path.
 
-## Still outside the module
+## What is still outside the module and why
+
+In short (details below): legacy code may import a module only through its `contracts`, and
+legacy code builds or calls all of these, so they wait in provisional folders until `core.App`
+stops building them (S-19) or a contract covers what their callers need.
+
+| Package | Phase | Why it is not in `infrastructure/` yet |
+|---|---|---|
+| `internal/catalog/anilistapi` | P2 | nine legacy packages call the client and its helpers |
+| `internal/catalog/anilistcache` | P3 | `core.NewApp` builds the cache layer and its `Health`; handlers read it |
+| `internal/catalog/anilist_platform` | P3 | `core` builds the platform (also from `mobile/`); `profiles/metadata` keeps its helper |
+| `internal/catalog/customsource` | P3 | seven legacy packages use its ids and its manager |
+| `internal/catalog/anime` | P4 | `NormalizedMedia` and the schedule use `anilistapi`, `customsource`, `hook` |
+| `internal/library/entries` | P4 | holds a `LocalFile`; belongs to `library` (S-17c), not to the catalog |
+| `internal/catalog/metadata_provider` | P5 | 17 legacy packages hold a `metadata_provider.Provider` |
+| `internal/catalog/fillermanager` | P5 | `core` builds it and `plugin` calls it; it fills `library/entries` episodes |
+| the catalog's tables | P5 | models, migrations and repository are shared legacy code (below) |
+| `internal/profiles/metadata` (`media_snapshots`) | P5 | uses GORM directly: outside a module that needs an archtest exception, and it can't go into the module (legacy imports it) |
+
+### Details
+
 
 Legacy code may import a module only through its `contracts` (`docs/architecture/archtest.md`),
 and no module's `infrastructure/` may be imported from outside. These packages are built or
@@ -64,9 +85,22 @@ them through a contract:
 - `internal/catalog/customsource`: the custom source manager and the custom source media ids
   (`IsExtensionId`, `GenerateMediaId`, …). It reads and writes the `custom_source_*` tables
   (catalog's, `internal/archtest/table_owners.txt`). Seven legacy packages use it (`handlers`,
-  `nakama`, the scanner, `profiles/localplatform`, `profiles/metadata`, `api/metadata_provider`,
+  `nakama`, the scanner, `profiles/localplatform`, `profiles/metadata`, `catalog/metadata_provider`,
   `catalog/anime`); two of them hold a `*customsource.Manager` (`nakama`,
-  `api/metadata_provider`, which builds its own).
+  `catalog/metadata_provider`, which builds its own).
+- `internal/catalog/metadata_provider` (was `internal/api/metadata_provider`, phase 5): the
+  episode metadata provider (ani.zip and animap, its file and memory caches, the custom source
+  fallback, the parent/special offset from `media_metadata_parents`). 17 legacy packages hold a
+  `metadata_provider.Provider` (`core`, `plugin`, the scanner and the auto-scanner,
+  `library/entries`, the playback manager, `torrents/{analyzer,autoselect,torrent}`,
+  `torrentstream`, `debrid/client`, `directstream`, `mediacore`, `mpvcore`, `videocore`,
+  `nakama`, `testmocks`; `handlers`, `extension_repo` and `playlist` in tests), and it uses
+  `database/db` and `hook`.
+- `internal/catalog/fillermanager` (was `internal/library/fillermanager`, phase 5): the filler
+  episodes (`media_fillers`, through `database/db`) and its two hook events. `core` builds it and
+  `plugin` calls it (`handlers` and `extension_repo` in tests); it marks fillers on
+  `library/entries` episodes, so it also waits for S-17c. Its panic log labels still say
+  `library/fillermanager/...` (log text, unchanged on purpose).
 - `internal/testutil/anilistfixture`: the fixture-backed `AnilistClient` for tests and the
   collection patch helpers (they use `internal/testutil`).
 - `internal/catalog/anime` (package `anime`): `NormalizedMedia` (`NewNormalizedMedia`,
@@ -86,6 +120,41 @@ it went with the entries to `internal/library/entries` (phase 4; it joins the `l
 S-17c). The torrent availability monitor and the torrent search use `Episode`, so they still
 import that library package; moving `Episode` to the catalog needs `LocalFile` (or a type that
 replaces it in `Episode`) to be a contract first.
+
+## The catalog's tables
+
+`internal/archtest/table_owners.txt` gives the catalog seven tables. None of them moved in phase
+5: their model, their migration and their repository are shared legacy code, and moving them
+would need legacy callers to import `infrastructure/` (an archtest violation) or a new exception
+in `legacy_allowlist.txt` (not allowed). Nothing about them changed (names, columns, migrations,
+database file).
+
+| Table (database) | Model | Repository | Callers | What moving it needs |
+|---|---|---|---|---|
+| `accounts` (seanime.db) | `models.Account` (`database/models`) | `db.UpsertAccount`, `GetAccount`, `GetAnilistToken` (`database/db/account.go`) | `core`, `handlers` (`status.go`), `plugin`, `plugin/ui`, `user.NewUser` | a catalog contract for the AniList account and token, and `core`/`handlers` reading it from there |
+| `mals` (seanime.db) | `models.Mal` | `db.GetMalInfo`, `UpsertMalInfo`, `InsertMalInfo`, `DeleteMalInfo` (`mal.go`) | `handlers/mal.go`, `api/mal` | the same, for the MAL login |
+| `media_fillers` (seanime.db) | `models.MediaFiller` | `db.GetCachedMediaFillers`, `GetMediaFillerItem`, `InsertMediaFiller`, `SaveCachedMediaFillerItems`, `DeleteMediaFiller` (`media_filler.go`; the memory cache is the `Database.CurrMediaFillers` field) | `catalog/fillermanager`, `plugin` | the cache taken out of `db.Database`, and the filler manager inside the module (after S-17c) |
+| `media_metadata_parents` (seanime.db) | `models.MediaMetadataParent` (also the TypeScript type `Models_MediaMetadataParent`) | `db.GetMediaMetadataParent`, `InsertMediaMetadataParent`, `DeleteMediaMetadataParent` (`media_metadata_parent.go`) | `catalog/metadata_provider`, `handlers/metadata.go` | a contract for the handlers, and a prefix row to keep `Models_` |
+| `custom_source_collections` (seanime.db) | `models.CustomSourceCollection` | no repository: `catalog/customsource` queries it with `db.Gorm()` | `catalog/customsource`; `core/migrations.go` empties it in a version migration | `customsource` inside the module (see above) |
+| `custom_source_identifiers` (seanime.db) | `models.CustomSourceIdentifier` | none: only `AutoMigrate` creates it; no Go code reads or writes it (the identifiers live in a file cache bucket of `extension_repo`) | none | only the model; it moves with the others so the table keeps being created |
+| `media_snapshots` (profiles.db) | the unexported `snapshot` of `internal/profiles/metadata` | the same package (`saveSnapshots`, `loadSnapshots`, `StaleIDs`, ...) | `core`, `profiles/importer`, `profiles/localplatform`, `profiles/router` (through the service) | a catalog contract for the profiles' metadata, and the service inside `infrastructure/` |
+
+How they are migrated today, and why that ties them to legacy code:
+
+- seanime.db: `db.NewDatabaseWithOptions` (`internal/database/db/db.go`, `migrateTables`)
+  runs one `AutoMigrate` over every model of `internal/database/models`. `core.NewApp` opens the
+  database, also from `mobile/` without `internal/host`. The parked models reach it through
+  `Options.ExtraModels`, which `internal/host` fills; the catalog's models could use the same
+  way only once nothing opens the database without host (S-19/S-20, versioned migrations per
+  module, PLAN §4.7 bis).
+- profiles.db: `media_snapshots` is created by the numbered migration list of
+  `internal/profiles/store/migrations.go`, which also creates every other profiles.db table and
+  keeps `profiles_schema_version`. It stays there (S-20 splits migrations by module).
+- `internal/profiles/metadata` imports GORM. Outside `internal/modules` that is an inherited
+  exception (`gorm internal/profiles/metadata …` in `legacy_allowlist.txt`), and an exception
+  doesn't follow a moved package: moving it to `internal/catalog/` would need two new lines in
+  the list. It moves straight into `infrastructure/` when its four legacy users reach it through
+  a contract.
 
 ## The cache is behind the AnilistClient port
 

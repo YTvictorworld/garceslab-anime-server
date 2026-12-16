@@ -1,7 +1,7 @@
 package torrent
 
 import (
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
