@@ -491,23 +491,22 @@ func TestCharCacheLayerCustomQuery(t *testing.T) {
 // TestCharCacheLayerLifecycle locks the cache layer's life after #148.
 func TestCharCacheLayerLifecycle(t *testing.T) {
 	client := newCharClient(t)
-	box := &boxedClient{client}
-	ref := util.NewRef[anilist.AnilistClient](box)
+	ref := util.NewRef[anilist.AnilistClient](client)
 	health := NewHealth()
 	cl, ok := NewCacheLayer(health, ref).(*CacheLayer)
 	require.True(t, ok)
 	t.Cleanup(cl.Close)
 
 	// The newest client is the one the process-wide health check uses.
-	assert.Same(t, box, health.anilistClient.Load().(*boxedClient))
+	assert.Same(t, client, health.lastClient().(*charClient))
 
 	// Authentication and cache folder come from the client the reference points to now.
 	assert.True(t, cl.IsAuthenticated())
 	assert.Equal(t, client.cacheDir, cl.GetCacheDir())
 	other := newCharClient(t)
-	ref.Set(&boxedClient{other})
+	ref.Set(other)
 	assert.Equal(t, other.cacheDir, cl.GetCacheDir())
-	ref.Set(box)
+	ref.Set(client)
 
 	ctx := context.Background()
 	cl.Close()
@@ -537,20 +536,26 @@ func TestCharCacheLayerLifecycle(t *testing.T) {
 	require.NoError(t, os.WriteFile(file, []byte("x"), 0o600))
 	bad := newCharClient(t)
 	bad.cacheDir = filepath.Join(file, "cache")
-	badBox := &boxedClient{bad}
-	got := NewCacheLayer(health, util.NewRef[anilist.AnilistClient](badBox))
-	assert.Same(t, badBox, got.(*boxedClient))
+	got := NewCacheLayer(health, util.NewRef[anilist.AnilistClient](bad))
+	assert.Same(t, bad, got.(*charClient))
 	CloseCacheLayer(got)
 }
 
-// TestCharNewCacheLayerPanicsOnAnotherClientType locks a trap: the last client of the
-// process-wide health state is an atomic.Value, so once a client of one concrete type was
-// given to NewCacheLayer, a client of another concrete type makes it panic. (The app only ever
-// uses *anilistapi.AnilistClientImpl, so it doesn't happen there today.)
-func TestCharNewCacheLayerPanicsOnAnotherClientType(t *testing.T) {
-	first := newCharCacheLayer(t, newCharClient(t)) // stores a *boxedClient
-	other := newCharClient(t)
-	assert.PanicsWithValue(t, "sync/atomic: store of inconsistently typed value into Value", func() {
-		NewCacheLayer(first.health, util.NewRef[anilist.AnilistClient](other))
+// TestNewCacheLayerAcceptsAnotherClientType is the regression test for #190: the last client
+// of the process-wide health state was a bare atomic.Value, so once a client of one concrete
+// type was given to NewCacheLayer, a client of another concrete type made it panic ("store of
+// inconsistently typed value"). Now any client type is accepted, and the health check probes
+// the newest one.
+func TestNewCacheLayerAcceptsAnotherClientType(t *testing.T) {
+	first := newCharCacheLayer(t, newCharClient(t))
+	other := &probeClient{AnilistClient: newCharClient(t), err: errFakeNetworkDown} // another type (health_test.go)
+	require.NotPanics(t, func() {
+		cl := NewCacheLayer(first.health, util.NewRef[anilist.AnilistClient](other))
+		t.Cleanup(func() { CloseCacheLayer(cl) })
 	})
+
+	first.health.IsWorking.Store(false)
+	first.health.check()
+	assert.Equal(t, int32(1), other.calls.Load(), "the health check probes the newest client")
+	assert.False(t, first.health.IsWorking.Load(), "the probe fails: still down")
 }

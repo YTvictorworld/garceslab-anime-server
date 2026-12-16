@@ -139,7 +139,7 @@ func NewCacheLayer(health *Health, anilistClientRef *util.Ref[anilist.AnilistCli
 		cancel:             cancel,
 	}
 
-	health.anilistClient.Store(anilistClientRef.Get())
+	health.setLastClient(anilistClientRef.Get())
 	cl.startQueuedUpdateSync()
 
 	return cl

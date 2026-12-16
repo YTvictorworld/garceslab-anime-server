@@ -260,7 +260,7 @@ func newTestCacheLayer(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
 
 	// client.cacheDir is a t.TempDir() created before this cleanup is registered, so the
 	// cache layer is closed (its background work stopped) before the folder is removed.
-	clientRef := util.NewRef[anilist.AnilistClient](&boxedClient{client})
+	clientRef := util.NewRef[anilist.AnilistClient](client)
 	cacheLayer, ok := NewCacheLayer(NewHealth(), clientRef).(*CacheLayer)
 	require.True(t, ok)
 
