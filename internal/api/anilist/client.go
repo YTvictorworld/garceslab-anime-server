@@ -12,7 +12,6 @@ import (
 	"seanime/internal/util"
 	"strconv"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -61,23 +60,26 @@ type AnilistClient interface {
 type (
 	// AnilistClientImpl is a wrapper around the AniList API client.
 	AnilistClientImpl struct {
-		Client   *Client
-		logger   *zerolog.Logger
-		token    string // The token used for authentication with the AniList API
-		cacheDir string
+		Client    *Client
+		logger    *zerolog.Logger
+		token     string // The token used for authentication with the AniList API
+		cacheDir  string
+		transport *Transport // shared by every client of the process
 	}
 )
 
 // NewAnilistClient creates a new AnilistClientImpl with the given token.
 // The token is used for authorization when making requests to the AniList API.
-func NewAnilistClient(token string, cacheDir string) *AnilistClientImpl {
+// transport is the process-wide AniList request state (one per process, shared by every client).
+func NewAnilistClient(transport *Transport, token string, cacheDir string) *AnilistClientImpl {
 	ac := &AnilistClientImpl{
-		token:    token,
-		cacheDir: cacheDir,
+		token:     token,
+		cacheDir:  cacheDir,
+		transport: transport,
 		Client: &Client{
-			Client: clientv2.NewClient(alHttpClient(), alApiUrl(), nil,
+			Client: clientv2.NewClient(transport.alHttpClient(), transport.alApiUrl(), nil,
 				func(ctx context.Context, req *http.Request, gqlInfo *clientv2.GQLRequestInfo, res interface{}, next clientv2.RequestInterceptorFunc) error {
-					if err := initAnilistReq(ctx, req, token); err != nil {
+					if err := transport.initAnilistReq(ctx, req, token); err != nil {
 						return err
 					}
 					return next(ctx, req, gqlInfo, res)
@@ -95,7 +97,7 @@ func (ac *AnilistClientImpl) IsAuthenticated() bool {
 	if ac.Client == nil || ac.Client.Client == nil {
 		return false
 	}
-	provider := currentRequestProvider()
+	provider := ac.transport.currentRequestProvider()
 	if provider == nil {
 		return false
 	}
@@ -107,19 +109,19 @@ func (ac *AnilistClientImpl) GetCacheDir() string {
 }
 
 func (ac *AnilistClientImpl) CustomQuery(body []byte, logger *zerolog.Logger, token ...string) (data interface{}, err error) {
-	return customQuery(body, logger, token...)
+	return ac.transport.customQuery(body, logger, token...)
 }
 
-func alApiUrl() string {
-	return currentRequestProvider().ApiUrl()
+func (t *Transport) alApiUrl() string {
+	return t.currentRequestProvider().ApiUrl()
 }
 
-func alHttpClient() *http.Client {
-	return requestProviderHTTPClient(currentRequestProvider())
+func (t *Transport) alHttpClient() *http.Client {
+	return requestProviderHTTPClient(t.currentRequestProvider())
 }
 
-func initAnilistReq(ctx context.Context, req *http.Request, token string) error {
-	provider := currentRequestProvider()
+func (t *Transport) initAnilistReq(ctx context.Context, req *http.Request, token string) error {
+	provider := t.currentRequestProvider()
 	if err := setAnilistReqUrl(req, provider.ApiUrl()); err != nil {
 		return err
 	}
@@ -237,16 +239,14 @@ func (ac *AnilistClientImpl) ViewerStats(ctx context.Context, interceptors ...cl
 // Not authenticated
 ////////////////////////////////
 
-var noErrLogs = atomic.Bool{}
-
 func (ac *AnilistClientImpl) BaseAnimeByMalID(ctx context.Context, id *int, interceptors ...clientv2.RequestInterceptor) (*BaseAnimeByMalID, error) {
 	return ac.Client.BaseAnimeByMalID(ctx, id, interceptors...)
 }
 
 func (ac *AnilistClientImpl) BaseAnimeByID(ctx context.Context, id *int, interceptors ...clientv2.RequestInterceptor) (*BaseAnimeByID, error) {
 	if id != nil && *id == 1 {
-		noErrLogs.Store(true)
-		defer noErrLogs.Store(false)
+		ac.transport.noErrLogs.Store(true)
+		defer ac.transport.noErrLogs.Store(false)
 	}
 	return ac.Client.BaseAnimeByID(ctx, id, interceptors...)
 }
@@ -457,11 +457,6 @@ func getRetryWindow(resp *http.Response, remaining string) (time.Time, time.Time
 	return responseTime, resetAt, ok
 }
 
-var (
-	sentRateLimitWarningTime                    = time.Now().Add(-10 * time.Second)
-	sharedAniListRateBlocker requestRateBlocker = newAniListRateBlocker()
-)
-
 func doAniListRequestWithRetries(
 	client *http.Client,
 	req *http.Request,
@@ -548,7 +543,7 @@ func sleepWithContext(ctx context.Context, delay time.Duration) error {
 	}
 }
 
-func notifyAniListRateLimit(logger *zerolog.Logger, waitSeconds int) {
+func (t *Transport) notifyAniListRateLimit(logger *zerolog.Logger, waitSeconds int) {
 	if logger != nil {
 		logger.Warn().Msgf("anilist: Rate limited, retrying in %d seconds", waitSeconds)
 	}
@@ -557,14 +552,14 @@ func notifyAniListRateLimit(logger *zerolog.Logger, waitSeconds int) {
 		events.GlobalWSEventManager.SendEvent(events.AnilistRateLimit, waitSeconds)
 	}
 
-	if time.Since(sentRateLimitWarningTime) <= 10*time.Second {
+	if time.Since(t.sentRateLimitWarningTime) <= 10*time.Second {
 		return
 	}
 
 	if events.GlobalWSEventManager != nil {
 		events.GlobalWSEventManager.SendEvent(events.WarningToast, "anilist: Rate limited, retrying in "+strconv.Itoa(waitSeconds)+" seconds")
 	}
-	sentRateLimitWarningTime = time.Now()
+	t.sentRateLimitWarningTime = time.Now()
 }
 
 // customDoFunc is a custom request interceptor function that handles rate limiting and retries.
@@ -576,7 +571,7 @@ func (ac *AnilistClientImpl) customDoFunc(ctx context.Context, req *http.Request
 		timeSince := time.Since(reqTime)
 		formattedDur := timeSince.Truncate(time.Millisecond).String()
 		if err != nil {
-			if !noErrLogs.Load() {
+			if !ac.transport.noErrLogs.Load() {
 				ac.logger.Error().Str("duration", formattedDur).Str("rlr", rlRemainingStr).Err(err).Str("document", gqlInfo.Request.OperationName).Msg("anilist: Failed Request")
 			}
 		} else {
@@ -590,12 +585,12 @@ func (ac *AnilistClientImpl) customDoFunc(ctx context.Context, req *http.Request
 
 	var resp *http.Response
 	resp, rlRemainingStr, err = doAniListRequestWithRetries(
-		alHttpClient(),
+		ac.transport.alHttpClient(),
 		req,
-		sharedAniListRateBlocker,
+		ac.transport.rateBlocker,
 		sleepWithContext,
 		func(waitSeconds int) {
-			notifyAniListRateLimit(ac.logger, waitSeconds)
+			ac.transport.notifyAniListRateLimit(ac.logger, waitSeconds)
 		},
 	)
 	if err != nil {

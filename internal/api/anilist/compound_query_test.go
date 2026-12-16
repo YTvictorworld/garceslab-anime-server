@@ -26,7 +26,7 @@ func TestCompoundQueryLive(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	data, err := customQuery(requestBody, util.NewLogger())
+	data, err := NewTransport().customQuery(requestBody, util.NewLogger())
 	require.NoError(t, err)
 
 	var res map[string]*BaseAnime

@@ -35,6 +35,7 @@ import (
 	"seanime/internal/nativeplayer"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
@@ -76,6 +77,10 @@ type (
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
 		AnilistPlatformRef  *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
+		// The process-wide AniList state (S-17b): one request provider and rate limit for
+		// every AniList client, one health state for every AniList cache layer.
+		AnilistTransport *anilist.Transport
+		AnilistHealth    *shared_platform.Health
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
@@ -281,9 +286,15 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	anilistCacheDir := filepath.Join(cfg.Cache.Dir, "anilist")
 
+	// The process-wide AniList state, shared by every AniList client and cache layer. The
+	// health check loops run for the life of the process.
+	anilistTransport := anilist.NewTransport()
+	anilistHealth := shared_platform.NewHealth()
+	anilistHealth.Start()
+
 	// Initialize Anilist API client with the token
 	// If the token is empty, the client will not be authenticated
-	anilistCW := anilist.NewAnilistClient(anilistToken, anilistCacheDir)
+	anilistCW := anilist.NewAnilistClient(anilistTransport, anilistToken, anilistCacheDir)
 	anilistCWRef := util.NewRef[anilist.AnilistClient](anilistCW)
 
 	// Initialize WebSocket event manager for real-time communication
@@ -328,7 +339,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	activeMetadataProvider := metadataProvider
 
 	// Initialize Anilist platform
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistCWRef, extensionBankRef, logger, database, func() {
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistHealth, anilistCWRef, extensionBankRef, logger, database, func() {
 		if app != nil {
 			app.LogoutFromAnilist()
 		}
@@ -344,7 +355,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
 	if profilesPlatformEnabled(cfg) {
-		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistCacheDir, logger)
+		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger)
 		activePlatformRef.Set(profilesRuntime.Router)
 		logger.Info().Msg("app: Using the local profiles platform")
 	}
@@ -355,6 +366,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		IsOfflineRef:        isOfflineRef,
 		AnilistPlatformRef:  activePlatformRef,
+		AnilistTransport:    anilistTransport,
 		WSEventManager:      wsEventManager,
 		MetadataProviderRef: metadataProviderRef,
 	})
@@ -374,6 +386,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		Database:                     database,
 		AnilistClientRef:             anilistCWRef,
 		AnilistPlatformRef:           activePlatformRef,
+		AnilistTransport:             anilistTransport,
+		AnilistHealth:                anilistHealth,
 		WSEventManager:               wsEventManager,
 		AnilistCacheDir:              anilistCacheDir,
 		Logger:                       logger,

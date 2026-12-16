@@ -21,6 +21,7 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/anilist_platform"
 	"seanime/internal/platforms/platform"
+	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/plugin"
 	plugin_ui "seanime/internal/plugin/ui"
 	"seanime/internal/releases/localfile"
@@ -109,7 +110,7 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	wsEventManager := events.NewMockWSEventManager(logger)
 	anilistClientRef := util.NewRef[anilist.AnilistClient](newPluginTestAnilistClient())
 	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	// The platform treats the fixture client as a logged-in user; the test client wraps
 	// it, so set a user the same way.
 	anilistPlatform.SetUsername("plugin-test")
@@ -1002,8 +1003,10 @@ func TestGojaPluginAnilistCustomQuery(t *testing.T) {
 		fmt.Fprint(w, `{"data": {"Media": {"id": 21, "title": {"romaji": "One Piece"}}}}`)
 	}))
 	defer server.Close()
-	require.NoError(t, anilist.UseCustomAPI(anilist.CustomClientConfig{Endpoint: server.URL}))
-	t.Cleanup(anilist.UseOfficialAPI)
+	transport := anilist.NewTransport()
+	require.NoError(t, transport.UseCustomAPI(anilist.CustomClientConfig{Endpoint: server.URL}))
+	t.Cleanup(transport.UseOfficialAPI)
+	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{AnilistTransport: transport})
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
@@ -1282,7 +1285,7 @@ func getPlaybackManager(t *testing.T) (*playbackmanager.PlaybackManager, *anilis
 	require.NoError(t, err)
 	anilistClient := anilist.NewTestAnilistClient()
 	anilistClientRef := util.NewRef(anilistClient)
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistClientRef, util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), anilistClientRef, util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), true)
 	metadataProvider := metadata_provider.NewTestProvider(t, database)
 	require.NoError(t, err)

@@ -8,6 +8,7 @@ import (
 	"seanime/internal/database/db"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/anilist_platform"
+	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"
@@ -156,7 +157,7 @@ func TestNewAnimeEntry(t *testing.T) {
 	}
 
 	anilistClient := anilist.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	if err != nil {
 		t.Fatal(err)

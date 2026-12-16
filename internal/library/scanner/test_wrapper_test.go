@@ -7,6 +7,7 @@ import (
 	"seanime/internal/events"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/platforms/anilist_platform"
+	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -45,7 +46,7 @@ func newScannerLiveWrapper(t testing.TB) *scannerTestWrapper {
 	env := testutil.NewTestEnv(t, testutil.Anilist())
 	cfg := env.Config()
 
-	return newScannerWrapper(t, env, anilist.NewAnilistClient(cfg.Provider.AnilistJwt, ""), cfg.Provider.AnilistUsername)
+	return newScannerWrapper(t, env, anilist.NewAnilistClient(anilist.NewTransport(), cfg.Provider.AnilistJwt, ""), cfg.Provider.AnilistUsername)
 }
 
 func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.AnilistClient, username string) *scannerTestWrapper {
@@ -55,7 +56,7 @@ func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.Anili
 	database := env.MustNewDatabase(logger)
 	anilistClientRef := util.NewRef(client)
 	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
-	platform := anilist_platform.NewAnilistPlatform(anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	platform := anilist_platform.NewAnilistPlatform(shared_platform.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	if username != "" {
 		platform.SetUsername(username)
 	}

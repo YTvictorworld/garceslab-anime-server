@@ -37,11 +37,12 @@ type (
 	}
 )
 
-func NewAnilistPlatform(anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[*extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
+// health is the process-wide AniList health state given to the platform's cache layer.
+func NewAnilistPlatform(health *shared_platform.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[*extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
 	_, useFixtureCollections := anilistClientRef.Get().(*anilist.FixtureAnilistClient)
 
 	ap := &AnilistPlatform{
-		anilistClient:         shared_platform.NewCacheLayer(anilistClientRef, logoutFunc...),
+		anilistClient:         shared_platform.NewCacheLayer(health, anilistClientRef, logoutFunc...),
 		logger:                logger,
 		username:              mo.None[string](),
 		useFixtureCollections: useFixtureCollections,

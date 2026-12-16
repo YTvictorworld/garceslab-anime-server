@@ -28,7 +28,6 @@ import (
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/notifier"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/player"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
@@ -423,7 +422,7 @@ func (a *App) InitOrRefreshModules() {
 	}
 
 	if settings.Anilist != nil {
-		shared_platform.ShouldCache.Store(!settings.Anilist.DisableCacheLayer)
+		a.AnilistHealth.ShouldCache.Store(!settings.Anilist.DisableCacheLayer)
 	}
 
 	// +---------------------+

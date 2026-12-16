@@ -98,19 +98,17 @@ func (c *cacheLayerTestClient) UpdateMediaListEntryProgress(ctx context.Context,
 }
 
 func TestMain(m *testing.M) {
-	// The package's AniList health check (started in init, for the whole process) sends a
-	// toast through the global event manager when a test leaves the API marked down for one
-	// of its 10s checks. It is nil in tests: set it once here, before any goroutine reads it,
-	// rather than swapping it inside a test while that goroutine may read it.
+	// The cache layer sends toasts through the global event manager (when it marks AniList
+	// down or back online). It is nil in tests: set it once here, before any goroutine reads
+	// it, rather than swapping it inside a test while that goroutine may read it.
 	events.GlobalWSEventManager = &events.GlobalWSEventManagerWrapper{}
 	os.Exit(m.Run())
 }
 
 func TestCacheLayerLogsOutOnInvalidToken(t *testing.T) {
-	t.Cleanup(clearFailureTracking)
-
 	logoutCalled := make(chan struct{}, 1)
 	cacheLayer := &CacheLayer{
+		health: NewHealth(),
 		logoutFunc: func() {
 			logoutCalled <- struct{}{}
 		},
@@ -123,7 +121,7 @@ func TestCacheLayerLogsOutOnInvalidToken(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("expected invalid token error to trigger logout")
 	}
-	require.Zero(t, getRecentFailureCount())
+	require.Zero(t, cacheLayer.health.getRecentFailureCount())
 }
 
 func TestCacheLayerQueuesProgressUpdateAndPatchesAnimeCache(t *testing.T) {
@@ -137,7 +135,7 @@ func TestCacheLayerQueuesProgressUpdateAndPatchesAnimeCache(t *testing.T) {
 	_, err := cacheLayer.AnimeCollection(context.Background(), new("user"))
 	require.NoError(t, err)
 
-	IsWorking.Store(false)
+	cacheLayer.health.IsWorking.Store(false)
 	res, err := cacheLayer.UpdateMediaListEntryProgress(context.Background(), new(101), new(6), new(anilist.MediaListStatusCompleted))
 	require.NoError(t, err)
 	require.Equal(t, 321, res.GetSaveMediaListEntry().GetID())
@@ -170,7 +168,7 @@ func TestCacheLayerQueuesEntryUpdateAndSyncsWhenOnline(t *testing.T) {
 	_, err := cacheLayer.MangaCollection(context.Background(), new("user"))
 	require.NoError(t, err)
 
-	IsWorking.Store(false)
+	cacheLayer.health.IsWorking.Store(false)
 	startedAt := &anilist.FuzzyDateInput{Year: new(2025), Month: new(1), Day: new(2)}
 	completedAt := &anilist.FuzzyDateInput{Year: new(2025), Month: new(2), Day: new(3)}
 	res, err := cacheLayer.UpdateMediaListEntry(context.Background(), new(202), new(anilist.MediaListStatusCompleted), new(85), new(12), startedAt, completedAt)
@@ -188,7 +186,7 @@ func TestCacheLayerQueuesEntryUpdateAndSyncsWhenOnline(t *testing.T) {
 	require.False(t, mangaListContains(cached, anilist.MediaListStatusCurrent, 202))
 
 	// when the api is healthy again, the queued full edit is flushed once and removed
-	IsWorking.Store(true)
+	cacheLayer.health.IsWorking.Store(true)
 	cacheLayer.syncQueuedUpdates(context.Background())
 	require.Len(t, client.updateEntryCalls, 1)
 	require.Equal(t, 202, *client.updateEntryCalls[0].MediaID)
@@ -211,14 +209,14 @@ func TestCacheLayerLiveProgressUpdateClearsQueuedUpdate(t *testing.T) {
 	require.NoError(t, err)
 
 	// first update is queued while the api is marked down
-	IsWorking.Store(false)
+	cacheLayer.health.IsWorking.Store(false)
 	_, err = cacheLayer.UpdateMediaListEntryProgress(context.Background(), new(101), new(6), new(anilist.MediaListStatusCompleted))
 	require.NoError(t, err)
 	queued := getQueuedUpdate(t, cacheLayer, 101)
 	require.Equal(t, 6, *queued.Progress)
 
 	// a later online update should win and remove the stale queued state
-	IsWorking.Store(true)
+	cacheLayer.health.IsWorking.Store(true)
 	_, err = cacheLayer.UpdateMediaListEntryProgress(context.Background(), new(101), new(7), new(anilist.MediaListStatusCurrent))
 	require.NoError(t, err)
 	requireNoQueuedUpdate(t, cacheLayer, 101)
@@ -239,14 +237,14 @@ func TestCacheLayerLiveEntryUpdateClearsQueuedUpdate(t *testing.T) {
 	require.NoError(t, err)
 
 	// queue an older edit while AniList is unavailable
-	IsWorking.Store(false)
+	cacheLayer.health.IsWorking.Store(false)
 	_, err = cacheLayer.UpdateMediaListEntry(context.Background(), new(202), new(anilist.MediaListStatusCompleted), new(80), new(12), nil, nil)
 	require.NoError(t, err)
 	queued := getQueuedUpdate(t, cacheLayer, 202)
 	require.Equal(t, 80, *queued.ScoreRaw)
 
 	// the successful online edit replaces it and should prevent stale replay
-	IsWorking.Store(true)
+	cacheLayer.health.IsWorking.Store(true)
 	_, err = cacheLayer.UpdateMediaListEntry(context.Background(), new(202), new(anilist.MediaListStatusCurrent), new(90), new(13), nil, nil)
 	require.NoError(t, err)
 	requireNoQueuedUpdate(t, cacheLayer, 202)
@@ -259,22 +257,14 @@ func TestCacheLayerLiveEntryUpdateClearsQueuedUpdate(t *testing.T) {
 
 func newTestCacheLayer(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
 	t.Helper()
-	ShouldCache.Store(true)
-	IsWorking.Store(true)
-	clearFailureTracking()
 
 	// client.cacheDir is a t.TempDir() created before this cleanup is registered, so the
 	// cache layer is closed (its background work stopped) before the folder is removed.
 	clientRef := util.NewRef[anilist.AnilistClient](&boxedClient{client})
-	cacheLayer, ok := NewCacheLayer(clientRef).(*CacheLayer)
+	cacheLayer, ok := NewCacheLayer(NewHealth(), clientRef).(*CacheLayer)
 	require.True(t, ok)
 
-	t.Cleanup(func() {
-		cacheLayer.Close()
-		ShouldCache.Store(true)
-		IsWorking.Store(true)
-		clearFailureTracking()
-	})
+	t.Cleanup(cacheLayer.Close)
 
 	return cacheLayer
 }

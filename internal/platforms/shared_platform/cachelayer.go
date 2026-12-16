@@ -21,74 +21,6 @@ import (
 	"github.com/samber/lo"
 )
 
-// devnote: I got lazy and used global variables
-
-var ShouldCache = atomic.Bool{}
-var IsWorking = atomic.Bool{}
-var AnilistClient = atomic.Value{}
-
-type failureRecord struct {
-	timestamp time.Time
-	err       error
-}
-
-var (
-	failureTracking      = make([]failureRecord, 0)
-	failureTrackingMutex sync.RWMutex
-)
-
-const (
-	failureWindow     = 30 * time.Second // time window to consider failures
-	failureThreshold  = 4                // number of failures needed to mark as down
-	cleanupInterval   = 5 * time.Minute  // how often to clean up old failure records
-	maxFailureRecords = 50               // maximum number of failure records to keep
-)
-
-func init() {
-	ShouldCache.Store(true)
-	IsWorking.Store(true)
-
-	go func() {
-		// Every 10 seconds, check if the AniList client is working
-		for {
-			time.Sleep(time.Second * 10)
-			if !ShouldCache.Load() {
-				IsWorking.Store(true)
-				continue
-			}
-			if IsWorking.Load() {
-				continue
-			}
-			if AnilistClient.Load() == nil {
-				IsWorking.Store(true)
-				continue
-			}
-			anilistClient, ok := AnilistClient.Load().(anilist.AnilistClient)
-			if !ok {
-				IsWorking.Store(true)
-				continue
-			}
-			_, err := anilistClient.BaseAnimeByID(context.Background(), new(1))
-			if err != nil {
-				IsWorking.Store(false)
-			} else {
-				clearFailureTracking()
-				events.GlobalWSEventManager.SendEvent(events.InfoToast, "The AniList API is back online")
-				IsWorking.Store(true)
-			}
-		}
-	}()
-
-	// periodic cleanup of old failure records
-	go func() {
-		ticker := time.NewTicker(cleanupInterval)
-		defer ticker.Stop()
-		for range ticker.C {
-			cleanupOldFailures()
-		}
-	}()
-}
-
 type (
 	// CacheLayer is a "network-first" wrapper around an AniList client that caches fetched data in cache files.
 	// It detects when the API client is not working and falls back to the cached data instead.
@@ -99,6 +31,7 @@ type (
 	// - Media that are NOT in the anime or manga collection will be bounded to a maximum of 10 entries
 	CacheLayer struct {
 		anilistClientRef   *util.Ref[anilist.AnilistClient]
+		health             *Health // shared by every cache layer of the process
 		fileCacher         *filecache.Cacher
 		buckets            map[string]filecache.PermanentBucket
 		logger             *zerolog.Logger
@@ -152,69 +85,10 @@ const (
 	collectionUpdateInterval = 30 * time.Minute
 )
 
-// addFailureRecord adds a new failure record to the tracking
-func addFailureRecord(err error) {
-	failureTrackingMutex.Lock()
-	defer failureTrackingMutex.Unlock()
-
-	now := time.Now()
-	failureTracking = append(failureTracking, failureRecord{
-		timestamp: now,
-		err:       err,
-	})
-
-	// keep only the most recent records
-	if len(failureTracking) > maxFailureRecords {
-		failureTracking = failureTracking[len(failureTracking)-maxFailureRecords:]
-	}
-}
-
-// getRecentFailureCount returns the number of failures within the failure window
-func getRecentFailureCount() int {
-	failureTrackingMutex.RLock()
-	defer failureTrackingMutex.RUnlock()
-
-	now := time.Now()
-	cutoff := now.Add(-failureWindow)
-	count := 0
-
-	for _, record := range failureTracking {
-		if record.timestamp.After(cutoff) {
-			count++
-		}
-	}
-
-	return count
-}
-
-// cleanupOldFailures removes failure records older than the failure window
-func cleanupOldFailures() {
-	failureTrackingMutex.Lock()
-	defer failureTrackingMutex.Unlock()
-
-	now := time.Now()
-	cutoff := now.Add(-failureWindow)
-	validRecords := make([]failureRecord, 0, len(failureTracking))
-
-	for _, record := range failureTracking {
-		if record.timestamp.After(cutoff) {
-			validRecords = append(validRecords, record)
-		}
-	}
-
-	failureTracking = validRecords
-}
-
-// clearFailureTracking clears all failure records (called when API comes back online)
-func clearFailureTracking() {
-	failureTrackingMutex.Lock()
-	defer failureTrackingMutex.Unlock()
-	failureTracking = failureTracking[:0]
-}
-
-// NewCacheLayer returns a new instance of the global cache layer.
+// NewCacheLayer returns a new instance of the global cache layer. health is the process-wide
+// AniList health state (one per process, shared by every cache layer).
 // An optional logoutFunc can be passed to perform server-side cleanup when an invalid token is detected.
-func NewCacheLayer(anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc ...func()) anilist.AnilistClient {
+func NewCacheLayer(health *Health, anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc ...func()) anilist.AnilistClient {
 	fileCacher, err := filecache.NewCacher(anilistClientRef.Get().GetCacheDir())
 	if err != nil {
 		return anilistClientRef.Get()
@@ -255,6 +129,7 @@ func NewCacheLayer(anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc
 	ctx, cancel := context.WithCancel(context.Background())
 	cl := &CacheLayer{
 		anilistClientRef:   anilistClientRef,
+		health:             health,
 		fileCacher:         fileCacher,
 		buckets:            buckets,
 		logger:             logger,
@@ -264,7 +139,7 @@ func NewCacheLayer(anilistClientRef *util.Ref[anilist.AnilistClient], logoutFunc
 		cancel:             cancel,
 	}
 
-	AnilistClient.Store(anilistClientRef.Get())
+	health.anilistClient.Store(anilistClientRef.Get())
 	cl.startQueuedUpdateSync()
 
 	return cl
@@ -338,13 +213,13 @@ func (c *CacheLayer) CustomQuery(body []byte, logger *zerolog.Logger, token ...s
 	bucket := c.buckets[CustomQueryBucket]
 
 	// Try network first if API is working
-	if IsWorking.Load() {
+	if c.health.IsWorking.Load() {
 		res, err := c.anilistClientRef.Get().CustomQuery(body, logger, token...)
 		c.checkAndUpdateWorkingState(err)
 
 		if err == nil {
 			c.goBackground(func() {
-				if !ShouldCache.Load() {
+				if !c.health.ShouldCache.Load() {
 					return
 				}
 				allData, err := filecache.GetAll[interface{}](c.fileCacher, filecache.NewBucket(bucket.Name(), 0))
@@ -418,11 +293,11 @@ func (c *CacheLayer) checkAndUpdateWorkingState(err error) {
 		}
 
 		// Add failure to tracking
-		addFailureRecord(err)
+		c.health.addFailureRecord(err)
 
 		// Only mark as down if we have enough recent failures and are currently marked as working
-		if IsWorking.Load() {
-			recentFailures := getRecentFailureCount()
+		if c.health.IsWorking.Load() {
+			recentFailures := c.health.getRecentFailureCount()
 			if recentFailures >= failureThreshold {
 				c.logger.Warn().
 					Err(err).
@@ -432,7 +307,7 @@ func (c *CacheLayer) checkAndUpdateWorkingState(err error) {
 				events.GlobalWSEventManager.SendEvent(events.WarningToast,
 					fmt.Sprintf("The AniList API is experiencing issues (%d failures in %v), switching to cache-only mode.",
 						recentFailures, failureWindow))
-				IsWorking.Store(false)
+				c.health.IsWorking.Store(false)
 			} else {
 				c.logger.Debug().
 					Err(err).
@@ -443,12 +318,12 @@ func (c *CacheLayer) checkAndUpdateWorkingState(err error) {
 		}
 	} else {
 		// clear failure tracking and mark as working if not already
-		if !IsWorking.Load() {
+		if !c.health.IsWorking.Load() {
 			c.logger.Info().Msg("anilist cache: API client is working again, switching back to network-first mode.")
 			events.GlobalWSEventManager.SendEvent(events.InfoToast, "The AniList API is back online")
-			IsWorking.Store(true)
+			c.health.IsWorking.Store(true)
 		}
-		clearFailureTracking()
+		c.health.clearFailureTracking()
 	}
 }
 
@@ -578,14 +453,14 @@ func (c *CacheLayer) updateCollectionTracking() {
 
 // networkFirstGet performs a network-first get operation with caching
 func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, networkFn func() (*T, error)) (*T, error) {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return networkFn()
 	}
 
 	bucket := c.buckets[bucketName]
 
 	// Try network first if API is working
-	if IsWorking.Load() {
+	if c.health.IsWorking.Load() {
 		res, err := networkFn()
 		c.checkAndUpdateWorkingState(err)
 
@@ -626,7 +501,7 @@ func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, n
 
 // boundedCacheSet caches data with a limit on non-collection entries
 func (c *CacheLayer) boundedCacheSet(bucketName string, cacheKey string, data interface{}, mediaID int) error {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return nil
 	}
 
@@ -658,11 +533,11 @@ func (c *CacheLayer) boundedCacheSet(bucketName string, cacheKey string, data in
 
 // updateCollectionTrackingFromAnimeCollection updates collection tracking from anime collection
 func (c *CacheLayer) updateCollectionTrackingFromAnimeCollection(collection *anilist.AnimeCollection) {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return
 	}
 
-	if !ShouldCache.Load() || collection == nil || collection.MediaListCollection == nil {
+	if !c.health.ShouldCache.Load() || collection == nil || collection.MediaListCollection == nil {
 		return
 	}
 
@@ -679,11 +554,11 @@ func (c *CacheLayer) updateCollectionTrackingFromAnimeCollection(collection *ani
 }
 
 func (c *CacheLayer) updateCollectionTrackingFromAnimeCollectionWithRelations(collection *anilist.AnimeCollectionWithRelations) {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return
 	}
 
-	if !ShouldCache.Load() || collection == nil || collection.MediaListCollection == nil {
+	if !c.health.ShouldCache.Load() || collection == nil || collection.MediaListCollection == nil {
 		return
 	}
 
@@ -700,11 +575,11 @@ func (c *CacheLayer) updateCollectionTrackingFromAnimeCollectionWithRelations(co
 }
 
 func (c *CacheLayer) updateCollectionTrackingFromMangaCollection(collection *anilist.MangaCollection) {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return
 	}
 
-	if !ShouldCache.Load() || collection == nil || collection.MediaListCollection == nil {
+	if !c.health.ShouldCache.Load() || collection == nil || collection.MediaListCollection == nil {
 		return
 	}
 
@@ -722,7 +597,7 @@ func (c *CacheLayer) updateCollectionTrackingFromMangaCollection(collection *ani
 
 // invalidateMediaCaches invalidates caches for a specific media ID
 func (c *CacheLayer) invalidateMediaCaches(mediaID int) {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return
 	}
 
@@ -747,7 +622,7 @@ func (c *CacheLayer) invalidateMediaCaches(mediaID int) {
 
 // invalidateCollectionCaches invalidates all collection caches and custom queries
 func (c *CacheLayer) invalidateCollectionCaches() {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return
 	}
 
@@ -816,7 +691,7 @@ func (c *CacheLayer) extractBaseAnimeFromCollection(mediaID int) *anilist.BaseAn
 
 // extractBaseMangaFromCollection attempts to extract BaseManga data from cached manga collection
 func (c *CacheLayer) extractBaseMangaFromCollection(mediaID int) *anilist.BaseMangaByID {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return nil
 	}
 
@@ -846,7 +721,7 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 	bucket := c.buckets[bucketName]
 
 	// Try network first if API is working
-	if IsWorking.Load() {
+	if c.health.IsWorking.Load() {
 		res, err := networkFn()
 		c.checkAndUpdateWorkingState(err)
 
@@ -1054,7 +929,7 @@ func (c *CacheLayer) ListRecentAnime(ctx context.Context, page *int, perPage *in
 
 func (c *CacheLayer) UpdateMediaListEntry(ctx context.Context, mediaID *int, status *anilist.MediaListStatus, scoreRaw *int, progress *int, startedAt *anilist.FuzzyDateInput, completedAt *anilist.FuzzyDateInput, interceptors ...clientv2.RequestInterceptor) (*anilist.UpdateMediaListEntry, error) {
 	// Mutations require the API to be working
-	if !IsWorking.Load() {
+	if !c.health.IsWorking.Load() {
 		entryID, err := c.queueMediaListEntryUpdate(mediaID, status, scoreRaw, progress, startedAt, completedAt)
 		if err != nil {
 			return nil, err
@@ -1064,7 +939,7 @@ func (c *CacheLayer) UpdateMediaListEntry(ctx context.Context, mediaID *int, sta
 
 	res, err := c.sendMediaListEntryUpdate(ctx, mediaID, status, scoreRaw, progress, startedAt, completedAt, interceptors...)
 	c.checkAndUpdateWorkingState(err)
-	if err != nil && shouldQueueMediaListUpdate(err) {
+	if err != nil && c.shouldQueueMediaListUpdate(err) {
 		entryID, queueErr := c.queueMediaListEntryUpdate(mediaID, status, scoreRaw, progress, startedAt, completedAt)
 		if queueErr != nil {
 			return nil, queueErr
@@ -1083,7 +958,7 @@ func (c *CacheLayer) UpdateMediaListEntry(ctx context.Context, mediaID *int, sta
 
 func (c *CacheLayer) UpdateMediaListEntryProgress(ctx context.Context, mediaID *int, progress *int, status *anilist.MediaListStatus, interceptors ...clientv2.RequestInterceptor) (*anilist.UpdateMediaListEntryProgress, error) {
 	// Mutations require the API to be working
-	if !IsWorking.Load() {
+	if !c.health.IsWorking.Load() {
 		entryID, err := c.queueMediaListEntryProgressUpdate(mediaID, progress, status)
 		if err != nil {
 			return nil, err
@@ -1093,7 +968,7 @@ func (c *CacheLayer) UpdateMediaListEntryProgress(ctx context.Context, mediaID *
 
 	res, err := c.sendMediaListEntryProgressUpdate(ctx, mediaID, progress, status, interceptors...)
 	c.checkAndUpdateWorkingState(err)
-	if err != nil && shouldQueueMediaListUpdate(err) {
+	if err != nil && c.shouldQueueMediaListUpdate(err) {
 		entryID, queueErr := c.queueMediaListEntryProgressUpdate(mediaID, progress, status)
 		if queueErr != nil {
 			return nil, queueErr
@@ -1112,7 +987,7 @@ func (c *CacheLayer) UpdateMediaListEntryProgress(ctx context.Context, mediaID *
 
 func (c *CacheLayer) UpdateMediaListEntryRepeat(ctx context.Context, mediaID *int, repeat *int, interceptors ...clientv2.RequestInterceptor) (*anilist.UpdateMediaListEntryRepeat, error) {
 	// Mutations require the API to be working
-	if !IsWorking.Load() {
+	if !c.health.IsWorking.Load() {
 		return nil, fmt.Errorf("anilist cache: API client is not working, mutation operations are not available")
 	}
 
@@ -1130,7 +1005,7 @@ func (c *CacheLayer) UpdateMediaListEntryRepeat(ctx context.Context, mediaID *in
 
 func (c *CacheLayer) DeleteEntry(ctx context.Context, mediaListEntryID *int, interceptors ...clientv2.RequestInterceptor) (*anilist.DeleteEntry, error) {
 	// Mutations require the API to be working
-	if !IsWorking.Load() {
+	if !c.health.IsWorking.Load() {
 		return nil, fmt.Errorf("anilist cache: API client is not working, mutation operations are not available")
 	}
 

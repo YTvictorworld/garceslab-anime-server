@@ -13,15 +13,15 @@ import (
 	"github.com/rs/zerolog"
 )
 
-func CustomQuery(body map[string]interface{}, logger *zerolog.Logger, token string) (data interface{}, err error) {
+func (t *Transport) CustomQuery(body map[string]interface{}, logger *zerolog.Logger, token string) (data interface{}, err error) {
 	bodyBytes, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
-	return customQuery(bodyBytes, logger, token)
+	return t.customQuery(bodyBytes, logger, token)
 }
 
-func customQuery(body []byte, logger *zerolog.Logger, token ...string) (data interface{}, err error) {
+func (t *Transport) customQuery(body []byte, logger *zerolog.Logger, token ...string) (data interface{}, err error) {
 
 	var rlRemainingStr string
 
@@ -45,7 +45,7 @@ func customQuery(body []byte, logger *zerolog.Logger, token ...string) (data int
 	})
 
 	var req *http.Request
-	req, err = http.NewRequest("POST", alApiUrl(), bytes.NewBuffer(body))
+	req, err = http.NewRequest("POST", t.alApiUrl(), bytes.NewBuffer(body))
 	if err != nil {
 		return nil, err
 	}
@@ -55,18 +55,18 @@ func customQuery(body []byte, logger *zerolog.Logger, token ...string) (data int
 		authToken = token[0]
 	}
 
-	if err = initAnilistReq(req.Context(), req, authToken); err != nil {
+	if err = t.initAnilistReq(req.Context(), req, authToken); err != nil {
 		return nil, err
 	}
 
 	var resp *http.Response
 	resp, rlRemainingStr, err = doAniListRequestWithRetries(
-		alHttpClient(),
+		t.alHttpClient(),
 		req,
-		sharedAniListRateBlocker,
+		t.rateBlocker,
 		sleepWithContext,
 		func(waitSeconds int) {
-			notifyAniListRateLimit(logger, waitSeconds)
+			t.notifyAniListRateLimit(logger, waitSeconds)
 		},
 	)
 	if err != nil {

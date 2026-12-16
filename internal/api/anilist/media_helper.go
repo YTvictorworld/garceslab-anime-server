@@ -398,8 +398,15 @@ func (m *CompleteAnime) HasSynonyms() bool {
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var EdgeNarrowFormats = []MediaFormat{MediaFormatTv, MediaFormatTvShort}
-var EdgeBroaderFormats = []MediaFormat{MediaFormatTv, MediaFormatTvShort, MediaFormatOna, MediaFormatOva, MediaFormatMovie, MediaFormatSpecial}
+// EdgeNarrowFormats and EdgeBroaderFormats return a new list on each call (Garceslab Anime,
+// S-17b: they were package variables that any caller could change).
+func EdgeNarrowFormats() []MediaFormat {
+	return []MediaFormat{MediaFormatTv, MediaFormatTvShort}
+}
+
+func EdgeBroaderFormats() []MediaFormat {
+	return []MediaFormat{MediaFormatTv, MediaFormatTvShort, MediaFormatOna, MediaFormatOva, MediaFormatMovie, MediaFormatSpecial}
+}
 
 func (m *CompleteAnime) FindEdge(relation string, formats []MediaFormat) (*BaseAnime, bool) {
 	if m.GetRelations() == nil {
@@ -429,7 +436,7 @@ func (e *CompleteAnime_Relations_Edges) IsBroadRelationFormat() bool {
 	if e.GetNode().GetFormat() == nil {
 		return false
 	}
-	for _, fm := range EdgeBroaderFormats {
+	for _, fm := range EdgeBroaderFormats() {
 		if fm.String() == e.GetNode().GetFormat().String() {
 			return true
 		}
@@ -443,7 +450,7 @@ func (e *CompleteAnime_Relations_Edges) IsNarrowRelationFormat() bool {
 	if e.GetNode().GetFormat() == nil {
 		return false
 	}
-	for _, fm := range EdgeNarrowFormats {
+	for _, fm := range EdgeNarrowFormats() {
 		if fm.String() == e.GetNode().GetFormat().String() {
 			return true
 		}

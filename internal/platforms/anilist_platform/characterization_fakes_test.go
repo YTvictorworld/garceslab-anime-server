@@ -344,9 +344,6 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	hook.SetGlobalHookManager(hm)
 	t.Cleanup(func() { hook.SetGlobalHookManager(prevHooks) })
 
-	shared_platform.ShouldCache.Store(true)
-	shared_platform.IsWorking.Store(true)
-
 	env := testutil.NewTestEnv(t)
 	provider := &fakeProvider{
 		identifier: fakeExtIdentifier,
@@ -366,7 +363,7 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	client.mangaCollection = &anilist.MangaCollection{MediaListCollection: &anilist.MangaCollection_MediaListCollection{}}
 
 	logger := zerolog.Nop()
-	p := NewAnilistPlatform(util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
+	p := NewAnilistPlatform(shared_platform.NewHealth(), util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
 	t.Cleanup(p.Close)
 	if !keepCacheLayer {
 		shared_platform.CloseCacheLayer(p.anilistClient)

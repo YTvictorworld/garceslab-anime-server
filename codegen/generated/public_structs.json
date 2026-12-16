@@ -47,6 +47,19 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "transport",
+        "jsonName": "transport",
+        "goType": "Transport",
+        "typescriptType": "AL_Transport",
+        "usedTypescriptType": "AL_Transport",
+        "usedStructName": "anilist.Transport",
+        "required": false,
+        "public": false,
+        "comments": [
+          " shared by every client of the process"
+        ]
       }
     ],
     "comments": []
@@ -12415,6 +12428,19 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "transport",
+        "jsonName": "transport",
+        "goType": "Transport",
+        "typescriptType": "AL_Transport",
+        "usedTypescriptType": "AL_Transport",
+        "usedStructName": "anilist.Transport",
+        "required": false,
+        "public": false,
+        "comments": [
+          " its own, used for the live fallback"
+        ]
       },
       {
         "name": "logger",
@@ -24994,6 +25020,67 @@
     "comments": []
   },
   {
+    "filepath": "../internal/api/anilist/transport.go",
+    "filename": "transport.go",
+    "name": "Transport",
+    "formattedName": "AL_Transport",
+    "package": "anilist",
+    "fields": [
+      {
+        "name": "providers",
+        "jsonName": "providers",
+        "goType": "requestProviderRegistry",
+        "typescriptType": "AL_requestProviderRegistry",
+        "usedTypescriptType": "AL_requestProviderRegistry",
+        "usedStructName": "anilist.requestProviderRegistry",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "rateBlocker",
+        "jsonName": "rateBlocker",
+        "goType": "requestRateBlocker",
+        "typescriptType": "AL_requestRateBlocker",
+        "usedTypescriptType": "AL_requestRateBlocker",
+        "usedStructName": "anilist.requestRateBlocker",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sentRateLimitWarningTime",
+        "jsonName": "sentRateLimitWarningTime",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "noErrLogs",
+        "jsonName": "noErrLogs",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Transport is the AniList request state shared by every AniList client of the process: the",
+      " current request provider (official or custom API), the rate limit blocker, when the last",
+      " \"rate limited\" toast was sent and whether failed requests are logged.",
+      "",
+      " Garceslab Anime (S-17b): this used to be package variables. The process now keeps one",
+      " Transport, created at startup (core.NewApp) and passed to every client, so all clients",
+      " still share one provider and one rate limit. Tests create their own."
+    ]
+  },
+  {
     "filepath": "../internal/api/anilist/utils.go",
     "filename": "utils.go",
     "name": "GetSeasonKind",
@@ -32682,6 +32769,28 @@
         "jsonName": "MetadataProviderRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnilistTransport",
+        "jsonName": "AnilistTransport",
+        "goType": "anilist.Transport",
+        "typescriptType": "AL_Transport",
+        "usedTypescriptType": "AL_Transport",
+        "usedStructName": "anilist.Transport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnilistHealth",
+        "jsonName": "AnilistHealth",
+        "goType": "shared_platform.Health",
+        "typescriptType": "Health",
+        "usedTypescriptType": "Health",
+        "usedStructName": "shared_platform.Health",
         "required": false,
         "public": true,
         "comments": []
@@ -77642,6 +77751,19 @@
         "comments": []
       },
       {
+        "name": "health",
+        "jsonName": "health",
+        "goType": "Health",
+        "typescriptType": "Health",
+        "usedTypescriptType": "Health",
+        "usedStructName": "shared_platform.Health",
+        "required": false,
+        "public": false,
+        "comments": [
+          " shared by every cache layer of the process"
+        ]
+      },
+      {
         "name": "fileCacher",
         "jsonName": "fileCacher",
         "goType": "filecache.Cacher",
@@ -77773,6 +77895,121 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/platforms/shared_platform/health.go",
+    "filename": "health.go",
+    "name": "Health",
+    "formattedName": "Health",
+    "package": "shared_platform",
+    "fields": [
+      {
+        "name": "ShouldCache",
+        "jsonName": "ShouldCache",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsWorking",
+        "jsonName": "IsWorking",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "anilistClient",
+        "jsonName": "anilistClient",
+        "goType": "atomic.Value",
+        "typescriptType": "Value",
+        "usedTypescriptType": "Value",
+        "usedStructName": "atomic.Value",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "failureTracking",
+        "jsonName": "failureTracking",
+        "goType": "[]failureRecord",
+        "typescriptType": "Array\u003cfailureRecord\u003e",
+        "usedTypescriptType": "failureRecord",
+        "usedStructName": "shared_platform.failureRecord",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "failureTrackingMutex",
+        "jsonName": "failureTrackingMutex",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "startOnce",
+        "jsonName": "startOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closeOnce",
+        "jsonName": "closeOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stop",
+        "jsonName": "stop",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loops",
+        "jsonName": "loops",
+        "goType": "sync.WaitGroup",
+        "typescriptType": "WaitGroup",
+        "usedTypescriptType": "WaitGroup",
+        "usedStructName": "sync.WaitGroup",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Health is the AniList health state shared by every cache layer of the process: whether",
+      " caching is on, whether AniList is marked working, the last client given to a cache layer",
+      " (the one the health check probes) and the recent failures.",
+      "",
+      " Garceslab Anime (S-17b): this used to be package variables, with the two loops below",
+      " started in init. The process now keeps one Health, created at startup (core.NewApp) and",
+      " passed to every cache layer; Start runs the same loops, for the life of the process."
+    ]
   },
   {
     "filepath": "../internal/platforms/shared_platform/shared.go",
@@ -80039,6 +80276,17 @@
         "comments": []
       },
       {
+        "name": "AnilistTransport",
+        "jsonName": "AnilistTransport",
+        "goType": "anilist.Transport",
+        "typescriptType": "AL_Transport",
+        "usedTypescriptType": "AL_Transport",
+        "usedStructName": "anilist.Transport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "PlaybackManager",
         "jsonName": "PlaybackManager",
         "goType": "playbackmanager.PlaybackManager",
@@ -80489,6 +80737,19 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "anilistTransport",
+        "jsonName": "anilistTransport",
+        "goType": "anilist.Transport",
+        "typescriptType": "AL_Transport",
+        "usedTypescriptType": "AL_Transport",
+        "usedStructName": "anilist.Transport",
+        "required": false,
+        "public": false,
+        "comments": [
+          " the process-wide AniList request state"
+        ]
       },
       {
         "name": "metadataProviderRef",
@@ -87987,7 +88248,20 @@
         "required": true,
         "public": true,
         "comments": [
-          " nil = anilist.CustomQuery"
+          " nil = Transport.CustomQuery"
+        ]
+      },
+      {
+        "name": "Transport",
+        "jsonName": "Transport",
+        "goType": "anilist.Transport",
+        "typescriptType": "AL_Transport",
+        "usedTypescriptType": "AL_Transport",
+        "usedStructName": "anilist.Transport",
+        "required": false,
+        "public": true,
+        "comments": [
+          " the process-wide AniList request state, used when Query is nil"
         ]
       },
       {

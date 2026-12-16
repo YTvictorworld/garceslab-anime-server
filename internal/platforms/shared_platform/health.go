@@ -1,0 +1,190 @@
+package shared_platform
+
+import (
+	"context"
+	"seanime/internal/api/anilist"
+	"seanime/internal/events"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+// Health is the AniList health state shared by every cache layer of the process: whether
+// caching is on, whether AniList is marked working, the last client given to a cache layer
+// (the one the health check probes) and the recent failures.
+//
+// Garceslab Anime (S-17b): this used to be package variables, with the two loops below
+// started in init. The process now keeps one Health, created at startup (core.NewApp) and
+// passed to every cache layer; Start runs the same loops, for the life of the process.
+type Health struct {
+	ShouldCache atomic.Bool
+	IsWorking   atomic.Bool
+	// anilistClient is the last client given to NewCacheLayer. Still an atomic.Value: storing
+	// a client of another concrete type panics, as before (see
+	// TestCharNewCacheLayerPanicsOnAnotherClientType).
+	anilistClient atomic.Value
+
+	failureTracking      []failureRecord
+	failureTrackingMutex sync.RWMutex
+
+	startOnce sync.Once
+	closeOnce sync.Once
+	stop      chan struct{}
+	loops     sync.WaitGroup
+}
+
+type failureRecord struct {
+	timestamp time.Time
+	err       error
+}
+
+const (
+	failureWindow     = 30 * time.Second // time window to consider failures
+	failureThreshold  = 4                // number of failures needed to mark as down
+	cleanupInterval   = 5 * time.Minute  // how often to clean up old failure records
+	maxFailureRecords = 50               // maximum number of failure records to keep
+	healthCheckDelay  = 10 * time.Second // how often the health check runs
+)
+
+// NewHealth returns a health state with caching on and AniList marked working. Its loops
+// don't run until Start.
+func NewHealth() *Health {
+	h := &Health{
+		failureTracking: make([]failureRecord, 0),
+		stop:            make(chan struct{}),
+	}
+	h.ShouldCache.Store(true)
+	h.IsWorking.Store(true)
+	return h
+}
+
+// Start runs the health check (every 10 s) and the cleanup of old failure records (every
+// 5 min) until Close. The app calls it once and never closes it (the loops live as long as
+// the process). Calling it again does nothing.
+func (h *Health) Start() {
+	h.startOnce.Do(func() {
+		h.loops.Add(2)
+		go func() {
+			defer h.loops.Done()
+			// Every 10 seconds, check if the AniList client is working
+			for {
+				select {
+				case <-h.stop:
+					return
+				case <-time.After(healthCheckDelay):
+				}
+				h.check()
+			}
+		}()
+
+		// periodic cleanup of old failure records
+		go func() {
+			defer h.loops.Done()
+			ticker := time.NewTicker(cleanupInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-h.stop:
+					return
+				case <-ticker.C:
+				}
+				h.cleanupOldFailures()
+			}
+		}()
+	})
+}
+
+// Close stops the loops started by Start and waits for them. It can be called more than once.
+func (h *Health) Close() {
+	h.closeOnce.Do(func() { close(h.stop) })
+	h.loops.Wait()
+}
+
+// check is one run of the health check: while AniList is marked down (and caching is on), ask
+// the last client for anime 1; mark AniList working again if that succeeds.
+func (h *Health) check() {
+	if !h.ShouldCache.Load() {
+		h.IsWorking.Store(true)
+		return
+	}
+	if h.IsWorking.Load() {
+		return
+	}
+	if h.anilistClient.Load() == nil {
+		h.IsWorking.Store(true)
+		return
+	}
+	anilistClient, ok := h.anilistClient.Load().(anilist.AnilistClient)
+	if !ok {
+		h.IsWorking.Store(true)
+		return
+	}
+	_, err := anilistClient.BaseAnimeByID(context.Background(), new(1))
+	if err != nil {
+		h.IsWorking.Store(false)
+	} else {
+		h.clearFailureTracking()
+		events.GlobalWSEventManager.SendEvent(events.InfoToast, "The AniList API is back online")
+		h.IsWorking.Store(true)
+	}
+}
+
+// addFailureRecord adds a new failure record to the tracking
+func (h *Health) addFailureRecord(err error) {
+	h.failureTrackingMutex.Lock()
+	defer h.failureTrackingMutex.Unlock()
+
+	now := time.Now()
+	h.failureTracking = append(h.failureTracking, failureRecord{
+		timestamp: now,
+		err:       err,
+	})
+
+	// keep only the most recent records
+	if len(h.failureTracking) > maxFailureRecords {
+		h.failureTracking = h.failureTracking[len(h.failureTracking)-maxFailureRecords:]
+	}
+}
+
+// getRecentFailureCount returns the number of failures within the failure window
+func (h *Health) getRecentFailureCount() int {
+	h.failureTrackingMutex.RLock()
+	defer h.failureTrackingMutex.RUnlock()
+
+	now := time.Now()
+	cutoff := now.Add(-failureWindow)
+	count := 0
+
+	for _, record := range h.failureTracking {
+		if record.timestamp.After(cutoff) {
+			count++
+		}
+	}
+
+	return count
+}
+
+// cleanupOldFailures removes failure records older than the failure window
+func (h *Health) cleanupOldFailures() {
+	h.failureTrackingMutex.Lock()
+	defer h.failureTrackingMutex.Unlock()
+
+	now := time.Now()
+	cutoff := now.Add(-failureWindow)
+	validRecords := make([]failureRecord, 0, len(h.failureTracking))
+
+	for _, record := range h.failureTracking {
+		if record.timestamp.After(cutoff) {
+			validRecords = append(validRecords, record)
+		}
+	}
+
+	h.failureTracking = validRecords
+}
+
+// clearFailureTracking clears all failure records (called when API comes back online)
+func (h *Health) clearFailureTracking() {
+	h.failureTrackingMutex.Lock()
+	defer h.failureTrackingMutex.Unlock()
+	h.failureTracking = h.failureTracking[:0]
+}

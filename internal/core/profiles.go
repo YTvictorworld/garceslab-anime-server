@@ -112,12 +112,13 @@ func profilesPlatformEnabled(cfg *Config) bool {
 
 // newProfilesRuntime builds the shared anonymous metadata service and the router.
 func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, database *db.Database,
-	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistCacheDir string, logger *zerolog.Logger) *ProfilesRuntime {
+	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilist.Transport, anilistHealth *shared_platform.Health,
+	anilistCacheDir string, logger *zerolog.Logger) *ProfilesRuntime {
 
-	direct := anilist.NewAnilistClient("", anilistCacheDir)
+	direct := anilist.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
 	helper := shared_platform.NewPlatformHelper(extensionBankRef, database, logger)
-	cacheLayer := shared_platform.NewCacheLayer(anonRef)
+	cacheLayer := shared_platform.NewCacheLayer(anilistHealth, anonRef)
 	rt, err := NewProfilesRuntime(svc, wsEventManager, cacheLayer, direct, helper, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")

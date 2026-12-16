@@ -32,7 +32,7 @@ func itoa(i int) string {
 // and how the answer is read back into the generated types.
 func TestCharClientOperations(t *testing.T) {
 	srv := newFakeAniListServer(t)
-	client := NewAnilistClient(fakeAniListToken, "")
+	client := NewAnilistClient(srv.transport, fakeAniListToken, "")
 	ctx := context.Background()
 
 	ids := []*int{new(2), new(1)}
@@ -420,7 +420,7 @@ func TestCharClientWithoutTokenRefusesAccountOperations(t *testing.T) {
 
 	// The fake server is set up as a custom provider without a token, headers or the
 	// "authenticated" flag, so a client without a token is not authenticated.
-	client := NewAnilistClient("", "")
+	client := NewAnilistClient(srv.transport, "", "")
 	require.False(t, client.IsAuthenticated())
 	ctx := context.Background()
 
@@ -461,31 +461,32 @@ func TestCharClientWithoutTokenRefusesAccountOperations(t *testing.T) {
 // come from the process-wide request provider at the time of each request, not from when the
 // client was built.
 func TestCharClientFollowsTheCurrentRequestProvider(t *testing.T) {
-	t.Cleanup(UseOfficialAPI)
-	UseOfficialAPI()
-	client := NewAnilistClient("", "") // built while the official API is selected
+	tr := NewTransport()
+	t.Cleanup(tr.UseOfficialAPI)
+	tr.UseOfficialAPI()
+	client := NewAnilistClient(tr, "", "") // built while the official API is selected
 
-	assert.Equal(t, OfficialRequestProviderName, CurrentRequestProviderName())
+	assert.Equal(t, OfficialRequestProviderName, tr.CurrentRequestProviderName())
 	assert.False(t, client.IsAuthenticated(), "official API, no token")
-	assert.True(t, NewAnilistClient("  x ", "").IsAuthenticated(), "official API, any non-blank token")
-	assert.False(t, NewAnilistClient("   ", "").IsAuthenticated(), "official API, blank token")
+	assert.True(t, NewAnilistClient(tr, "  x ", "").IsAuthenticated(), "official API, any non-blank token")
+	assert.False(t, NewAnilistClient(tr, "   ", "").IsAuthenticated(), "official API, blank token")
 
-	srv := newFakeAniListServer(t) // switches the provider to the fake endpoint
+	srv := newFakeAniListServerOn(t, tr) // switches the provider to the fake endpoint
 	srv.respond("BaseAnimeById", `{"data":{"Media":`+fakeMedia(21)+`}}`)
-	assert.Equal(t, "fake", CurrentRequestProviderName())
+	assert.Equal(t, "fake", tr.CurrentRequestProviderName())
 
 	_, err := client.BaseAnimeByID(context.Background(), new(21))
 	require.NoError(t, err)
 	assert.Len(t, srv.received(), 1, "the client built before the switch uses the new endpoint")
 
 	// A custom provider with its own token sends it instead of the client's, and its headers.
-	require.NoError(t, UseCustomAPI(CustomClientConfig{
+	require.NoError(t, tr.UseCustomAPI(CustomClientConfig{
 		Endpoint: srv.URL,
 		Token:    " provider-token ",
 		Headers:  map[string]string{" X-Fake ": " yes ", "": "dropped"},
 	}))
-	assert.Equal(t, CustomRequestProviderName, CurrentRequestProviderName(), "a custom provider without a name is called \"custom\"")
-	tokenClient := NewAnilistClient(fakeAniListToken, "")
+	assert.Equal(t, CustomRequestProviderName, tr.CurrentRequestProviderName(), "a custom provider without a name is called \"custom\"")
+	tokenClient := NewAnilistClient(tr, fakeAniListToken, "")
 	_, err = tokenClient.BaseAnimeByID(context.Background(), new(21))
 	require.NoError(t, err)
 	last := srv.last(t)
@@ -494,28 +495,28 @@ func TestCharClientFollowsTheCurrentRequestProvider(t *testing.T) {
 	assert.True(t, client.IsAuthenticated(), "a provider token makes every client authenticated")
 
 	// "authenticated" or an Authorization header also count.
-	require.NoError(t, UseCustomAPI(CustomClientConfig{Endpoint: srv.URL, Authenticated: true}))
+	require.NoError(t, tr.UseCustomAPI(CustomClientConfig{Endpoint: srv.URL, Authenticated: true}))
 	assert.True(t, client.IsAuthenticated())
-	require.NoError(t, UseCustomAPI(CustomClientConfig{Endpoint: srv.URL, Headers: map[string]string{"authorization": "Bearer h"}}))
+	require.NoError(t, tr.UseCustomAPI(CustomClientConfig{Endpoint: srv.URL, Headers: map[string]string{"authorization": "Bearer h"}}))
 	assert.True(t, client.IsAuthenticated())
-	require.NoError(t, UseCustomAPI(CustomClientConfig{Endpoint: srv.URL}))
+	require.NoError(t, tr.UseCustomAPI(CustomClientConfig{Endpoint: srv.URL}))
 	assert.False(t, client.IsAuthenticated())
 
 	// Invalid endpoints are refused and keep the current provider.
-	assert.EqualError(t, UseCustomAPI(CustomClientConfig{Endpoint: "  "}), "anilist: custom api endpoint is empty")
-	assert.EqualError(t, UseCustomAPI(CustomClientConfig{Endpoint: "/relative"}), "anilist: custom api endpoint must be absolute")
-	assert.EqualError(t, SetRequestProvider(nil), "anilist: request provider is nil")
-	assert.Equal(t, srv.URL, CurrentRequestProvider().ApiUrl())
+	assert.EqualError(t, tr.UseCustomAPI(CustomClientConfig{Endpoint: "  "}), "anilist: custom api endpoint is empty")
+	assert.EqualError(t, tr.UseCustomAPI(CustomClientConfig{Endpoint: "/relative"}), "anilist: custom api endpoint must be absolute")
+	assert.EqualError(t, tr.SetRequestProvider(nil), "anilist: request provider is nil")
+	assert.Equal(t, srv.URL, tr.CurrentRequestProvider().ApiUrl())
 
 	// A client with no inner client is never authenticated.
 	assert.False(t, (&AnilistClientImpl{}).IsAuthenticated())
-	assert.Equal(t, "/fake/cache", NewAnilistClient("", "/fake/cache").GetCacheDir())
+	assert.Equal(t, "/fake/cache", NewAnilistClient(tr, "", "/fake/cache").GetCacheDir())
 }
 
 // TestCharClientErrorAnswers locks how failed answers come back.
 func TestCharClientErrorAnswers(t *testing.T) {
 	srv := newFakeAniListServer(t)
-	client := NewAnilistClient(fakeAniListToken, "")
+	client := NewAnilistClient(srv.transport, fakeAniListToken, "")
 	ctx := context.Background()
 
 	t.Run("GraphQL error with HTTP 200", func(t *testing.T) {
@@ -608,7 +609,7 @@ func TestCharClientErrorAnswers(t *testing.T) {
 // missed sequels: the body is sent as given, the "data" object comes back as generic JSON.
 func TestCharCustomQuery(t *testing.T) {
 	srv := newFakeAniListServer(t)
-	client := NewAnilistClient(fakeAniListToken, "")
+	client := NewAnilistClient(srv.transport, fakeAniListToken, "")
 	logger := testLogger()
 
 	srv.respond("Fake", `{"data":{"Media":{"id":21}}}`)
@@ -626,7 +627,7 @@ func TestCharCustomQuery(t *testing.T) {
 	assert.Equal(t, "Bearer call-token", srv.last(t).Authorization)
 
 	// The exported helper marshals a map body and always passes the token.
-	data, err = CustomQuery(map[string]interface{}{"query": "query Fake { x }", "operationName": "Fake"}, logger, "")
+	data, err = srv.transport.CustomQuery(map[string]interface{}{"query": "query Fake { x }", "operationName": "Fake"}, logger, "")
 	require.NoError(t, err)
 	assert.NotNil(t, data)
 
@@ -677,7 +678,7 @@ func TestCharFetchBaseAnimeMap(t *testing.T) {
 	srv := newFakeAniListServer(t)
 	srv.respond("", `{"data":{"t21":`+fakeMedia(21)+`,"t22":`+fakeMedia(22)+`}}`)
 
-	got, err := FetchBaseAnimeMap([]int{21, 22})
+	got, err := srv.transport.FetchBaseAnimeMap([]int{21, 22})
 	require.NoError(t, err)
 	require.Len(t, got, 2)
 	assert.Equal(t, "Fake 22", *got[22].Title.English)
@@ -690,7 +691,7 @@ func TestCharFetchBaseAnimeMap(t *testing.T) {
 
 	// A key that isn't "t<number>" fails the whole call.
 	srv.respond("", `{"data":{"tx":`+fakeMedia(1)+`}}`)
-	_, err = FetchBaseAnimeMap([]int{1})
+	_, err = srv.transport.FetchBaseAnimeMap([]int{1})
 	require.Error(t, err)
 
 	assert.Empty(t, newCompoundQuery(nil))
@@ -702,7 +703,7 @@ func TestCharFetchBaseAnimeMap(t *testing.T) {
 func TestCharAddMediaToPlanning(t *testing.T) {
 	srv := newFakeAniListServer(t)
 	srv.respond("UpdateMediaListEntry", `{"data":{"SaveMediaListEntry":{"id":1}}}`)
-	client := NewAnilistClient("", "")
+	client := NewAnilistClient(srv.transport, "", "")
 	logger := testLogger()
 
 	assert.NoError(t, client.Client.AddMediaToPlanning(nil, nil, logger), "nothing to add")

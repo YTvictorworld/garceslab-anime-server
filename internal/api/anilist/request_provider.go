@@ -36,39 +36,33 @@ type requestProviderRegistry struct {
 	current RequestProvider
 }
 
-var globalRequestProviders = &requestProviderRegistry{}
-
-func init() {
-	UseOfficialAPI()
+func (t *Transport) SetRequestProvider(provider RequestProvider) error {
+	return t.providers.set(provider)
 }
 
-func SetRequestProvider(provider RequestProvider) error {
-	return globalRequestProviders.set(provider)
+func (t *Transport) UseOfficialAPI() {
+	t.providers.set(anilistApiProvider{})
 }
 
-func UseOfficialAPI() {
-	globalRequestProviders.set(anilistApiProvider{})
-}
-
-func UseCustomAPI(config CustomClientConfig) error {
+func (t *Transport) UseCustomAPI(config CustomClientConfig) error {
 	provider, err := newCustomRequestProvider(config)
 	if err != nil {
 		return err
 	}
 
-	return globalRequestProviders.set(provider)
+	return t.providers.set(provider)
 }
 
-func CurrentRequestProviderName() string {
-	return globalRequestProviders.currentName()
+func (t *Transport) CurrentRequestProviderName() string {
+	return t.providers.currentName()
 }
 
-func CurrentRequestProvider() RequestProvider {
-	return globalRequestProviders.currentProvider()
+func (t *Transport) CurrentRequestProvider() RequestProvider {
+	return t.providers.currentProvider()
 }
 
-func currentRequestProvider() RequestProvider {
-	return globalRequestProviders.currentProvider()
+func (t *Transport) currentRequestProvider() RequestProvider {
+	return t.providers.currentProvider()
 }
 
 func (r *requestProviderRegistry) set(provider RequestProvider) error {

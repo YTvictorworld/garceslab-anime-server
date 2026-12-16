@@ -26,8 +26,8 @@ var errFakeNetworkDown = errors.New("fake network down")
 // charClient is an in-memory AniList client. Every call is counted by method name. When down
 // is set, every call fails with errFakeNetworkDown.
 //
-// BaseAnimeByID(1) always fails: the package's process-wide health check (started in init)
-// calls BaseAnimeByID(1) every 10 s on the last client given to NewCacheLayer while AniList is
+// BaseAnimeByID(1) always fails: the process-wide health check (Health.Start) calls
+// BaseAnimeByID(1) every 10 s on the last client given to NewCacheLayer while AniList is
 // marked down, and marks it working again if that succeeds. Failing it keeps a test that marks
 // AniList down from being switched back in the middle (a known leftover of #148).
 type charClient struct {
@@ -302,28 +302,21 @@ func derefIDs(ids []*int) []int {
 }
 
 // boxedClient wraps every fake client these tests give to NewCacheLayer. NewCacheLayer stores
-// the client in the package's AnilistClient (an atomic.Value, read by the health check), and
-// an atomic.Value panics when a later Store has another concrete type: with two fake types
-// in one test process, the second NewCacheLayer would panic. One wrapper type for all of them
-// avoids that (see TestCharNewCacheLayerPanicsOnAnotherClientType).
+// the client in the health state's last client (an atomic.Value, read by the health check),
+// and an atomic.Value panics when a later Store has another concrete type: with two fake
+// types given to one health state, the second NewCacheLayer would panic. One wrapper type for
+// all of them avoids that (see TestCharNewCacheLayerPanicsOnAnotherClientType).
 type boxedClient struct{ anilist.AnilistClient }
 
-// newCharCacheLayer builds a cache layer over the fake, online and with caching on, and closes
-// it (stopping its background work) when the test ends.
+// newCharCacheLayer builds a cache layer over the fake, online and with caching on (its own
+// health state, loops not started), and closes it (stopping its background work) when the
+// test ends.
 func newCharCacheLayer(t *testing.T, client *charClient) *CacheLayer {
 	t.Helper()
-	ShouldCache.Store(true)
-	IsWorking.Store(true)
-	clearFailureTracking()
 
-	cl, ok := NewCacheLayer(util.NewRef[anilist.AnilistClient](&boxedClient{client})).(*CacheLayer)
+	cl, ok := NewCacheLayer(NewHealth(), util.NewRef[anilist.AnilistClient](&boxedClient{client})).(*CacheLayer)
 	require.True(t, ok)
-	t.Cleanup(func() {
-		cl.Close()
-		ShouldCache.Store(true)
-		IsWorking.Store(true)
-		clearFailureTracking()
-	})
+	t.Cleanup(cl.Close)
 	return cl
 }
 

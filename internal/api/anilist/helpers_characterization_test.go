@@ -402,15 +402,15 @@ func TestCharCompleteAnimeHelpers(t *testing.T) {
 	assert.Nil(t, nilAnime.ToBaseAnime())
 
 	// FindEdge: the first edge with that relation whose node has one of the formats.
-	edge, ok := m.FindEdge("SEQUEL", EdgeNarrowFormats)
+	edge, ok := m.FindEdge("SEQUEL", EdgeNarrowFormats())
 	require.True(t, ok)
 	assert.Equal(t, 32, edge.ID)
-	edge, ok = m.FindEdge("SEQUEL", EdgeBroaderFormats)
+	edge, ok = m.FindEdge("SEQUEL", EdgeBroaderFormats())
 	require.True(t, ok)
 	assert.Equal(t, 31, edge.ID)
-	_, ok = m.FindEdge("ADAPTATION", EdgeBroaderFormats)
+	_, ok = m.FindEdge("ADAPTATION", EdgeBroaderFormats())
 	assert.False(t, ok)
-	_, ok = none.FindEdge("SEQUEL", EdgeBroaderFormats)
+	_, ok = none.FindEdge("SEQUEL", EdgeBroaderFormats())
 	assert.False(t, ok)
 
 	edges := m.Relations.Edges

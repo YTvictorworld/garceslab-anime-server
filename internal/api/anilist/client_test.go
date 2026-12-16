@@ -320,12 +320,13 @@ func TestDoAniListRequestWithRetriesExhaustsRetries(t *testing.T) {
 }
 
 func TestUseCustomAPIUsesRuntimeConfig(t *testing.T) {
-	prevProvider := CurrentRequestProvider()
+	tr := NewTransport()
+	prevProvider := tr.CurrentRequestProvider()
 	t.Cleanup(func() {
-		require.NoError(t, SetRequestProvider(prevProvider))
+		require.NoError(t, tr.SetRequestProvider(prevProvider))
 	})
 
-	require.NoError(t, UseCustomAPI(CustomClientConfig{
+	require.NoError(t, tr.UseCustomAPI(CustomClientConfig{
 		Name:     "plugin-client",
 		Endpoint: "https://plugin.example.com/graphql",
 		Token:    "plugin-token",
@@ -338,13 +339,13 @@ func TestUseCustomAPIUsesRuntimeConfig(t *testing.T) {
 	// a custom client should only need an endpoint and request parameters from the extension.
 	req, err := http.NewRequest(http.MethodPost, "https://example.com/graphql", nil)
 	require.NoError(t, err)
-	require.NoError(t, initAnilistReq(context.Background(), req, ""))
+	require.NoError(t, tr.initAnilistReq(context.Background(), req, ""))
 
 	assert.Equal(t, "https://plugin.example.com/graphql", req.URL.String())
 	assert.Equal(t, "plugin", req.Header.Get("X-Provider"))
 	assert.Equal(t, "Bearer plugin-token", req.Header.Get("Authorization"))
-	assert.Equal(t, "plugin-client", CurrentRequestProviderName())
-	assert.True(t, NewAnilistClient("", t.TempDir()).IsAuthenticated())
+	assert.Equal(t, "plugin-client", tr.CurrentRequestProviderName())
+	assert.True(t, NewAnilistClient(tr, "", t.TempDir()).IsAuthenticated())
 }
 
 func TestAniListRateBlockerWaitsUntilBlockExpires(t *testing.T) {

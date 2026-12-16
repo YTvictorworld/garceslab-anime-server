@@ -13,5 +13,5 @@ func newLiveAnilistClient(t testing.TB) AnilistClient {
 		t.Skip("anilist live tests require anilist_jwt")
 	}
 
-	return NewAnilistClient(cfg.Provider.AnilistJwt, "")
+	return NewAnilistClient(NewTransport(), cfg.Provider.AnilistJwt, "")
 }

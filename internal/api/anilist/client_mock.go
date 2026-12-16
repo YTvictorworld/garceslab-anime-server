@@ -28,6 +28,7 @@ func NewTestAnilistClient() AnilistClient {
 // a fixture is missing. Fixture writes are opt-in via SEANIME_TEST_RECORD_ANILIST_FIXTURES.
 type FixtureAnilistClient struct {
 	realAnilistClient AnilistClient
+	transport         *Transport // its own, used for the live fallback
 	logger            *zerolog.Logger
 }
 
@@ -66,8 +67,10 @@ func NewFixtureAnilistClient() *FixtureAnilistClient {
 }
 
 func NewFixtureAnilistClientWithToken(token string) *FixtureAnilistClient {
+	transport := NewTransport()
 	return &FixtureAnilistClient{
-		realAnilistClient: NewAnilistClient(token, ""),
+		realAnilistClient: NewAnilistClient(transport, token, ""),
+		transport:         transport,
 		logger:            util.NewLogger(),
 	}
 }
@@ -141,7 +144,7 @@ func (ac *FixtureAnilistClient) CustomQuery(body []byte, logger *zerolog.Logger,
 
 	if ac.canUseLiveFallback() {
 		ac.logger.Warn().Str("path", fixturePath).Msg("FixtureAnilistClient: CACHE MISS [CustomQuery]")
-		data, err := customQuery(body, logger, token...)
+		data, err := ac.transport.customQuery(body, logger, token...)
 		if err != nil {
 			return nil, err
 		}

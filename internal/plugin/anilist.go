@@ -34,7 +34,7 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 	_ = anilistObj.Set("refreshAnimeCollection", al.RefreshAnimeCollection)
 	_ = anilistObj.Set("refreshMangaCollection", al.RefreshMangaCollection)
 	_ = anilistObj.Set("getRequestProvider", func() string {
-		return anilist.CurrentRequestProviderName()
+		return a.anilistTransport.CurrentRequestProviderName()
 	})
 
 	// Bind anilist platform
@@ -107,7 +107,7 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 			anime.ClearScheduleCache()
 		})
 		_ = anilistObj.Set("customQuery", func(body map[string]interface{}, token string) (interface{}, error) {
-			return anilist.CustomQuery(body, a.logger, token)
+			return a.anilistTransport.CustomQuery(body, a.logger, token)
 		})
 
 	}
@@ -127,7 +127,7 @@ func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerol
 	}
 	anilistObj := getAnilistObj(vm)
 	_ = anilistObj.Set("getRequestProvider", func() string {
-		return anilist.CurrentRequestProviderName()
+		return a.anilistTransport.CurrentRequestProviderName()
 	})
 	_ = anilistObj.Set("useOfficialApi", func() goja.Value {
 		return al.runAction(vm, func() error {

@@ -42,25 +42,32 @@ type fakeAniListResponse struct {
 // records what it received.
 type fakeAniListServer struct {
 	*httptest.Server
+	transport *Transport // the AniList request state pointed at this server
 
 	mu        sync.Mutex
 	responses map[string]fakeAniListResponse
 	requests  []fakeAniListRequest
 }
 
-// newFakeAniListServer starts the fake server and points the package's request provider at
-// it (the custom AniList API option). The official provider is restored when the test ends.
+// newFakeAniListServer starts the fake server on a new transport (see newFakeAniListServerOn).
 func newFakeAniListServer(t *testing.T) *fakeAniListServer {
 	t.Helper()
+	return newFakeAniListServerOn(t, NewTransport())
+}
 
-	s := &fakeAniListServer{responses: map[string]fakeAniListResponse{}}
+// newFakeAniListServerOn starts the fake server and points the transport's request provider
+// at it (the custom AniList API option). The official provider is restored when the test ends.
+func newFakeAniListServerOn(t *testing.T, transport *Transport) *fakeAniListServer {
+	t.Helper()
+
+	s := &fakeAniListServer{responses: map[string]fakeAniListResponse{}, transport: transport}
 	s.Server = httptest.NewServer(http.HandlerFunc(s.serve))
 	t.Cleanup(s.Close)
 
-	if err := UseCustomAPI(CustomClientConfig{Name: "fake", Endpoint: s.URL}); err != nil {
+	if err := transport.UseCustomAPI(CustomClientConfig{Name: "fake", Endpoint: s.URL}); err != nil {
 		t.Fatalf("pointing the client at the fake server: %v", err)
 	}
-	t.Cleanup(UseOfficialAPI)
+	t.Cleanup(transport.UseOfficialAPI)
 
 	return s
 }

@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-func FetchBaseAnimeMap(ids []int) (ret map[int]*BaseAnime, err error) {
+func (t *Transport) FetchBaseAnimeMap(ids []int) (ret map[int]*BaseAnime, err error) {
 
 	query := fmt.Sprintf(CompoundBaseAnimeDocument, newCompoundQuery(ids))
 
@@ -19,7 +19,7 @@ func FetchBaseAnimeMap(ids []int) (ret map[int]*BaseAnime, err error) {
 		return nil, err
 	}
 
-	data, err := customQuery(requestBody, util.NewLogger())
+	data, err := t.customQuery(requestBody, util.NewLogger())
 	if err != nil {
 		return nil, err
 	}

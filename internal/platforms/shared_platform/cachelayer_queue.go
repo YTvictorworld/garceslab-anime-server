@@ -56,7 +56,7 @@ func (c *CacheLayer) startQueuedUpdateSync() {
 	})
 }
 
-func shouldQueueMediaListUpdate(err error) bool {
+func (c *CacheLayer) shouldQueueMediaListUpdate(err error) bool {
 	if err == nil {
 		return false
 	}
@@ -72,7 +72,7 @@ func shouldQueueMediaListUpdate(err error) bool {
 		return false
 	}
 
-	if !IsWorking.Load() {
+	if !c.health.IsWorking.Load() {
 		return true
 	}
 
@@ -130,7 +130,7 @@ func (c *CacheLayer) queueMediaListEntryProgressUpdate(mediaID *int, progress *i
 }
 
 func (c *CacheLayer) queueMediaListUpdate(update queuedMediaListUpdate) (int, error) {
-	if !ShouldCache.Load() {
+	if !c.health.ShouldCache.Load() {
 		return 0, errors.New("anilist cache: cache layer is disabled, list update cannot be queued")
 	}
 
@@ -258,7 +258,7 @@ func (c *CacheLayer) getQueuedMediaListUpdates() ([]queuedMediaListUpdate, error
 }
 
 func (c *CacheLayer) syncQueuedUpdates(ctx context.Context) {
-	if !ShouldCache.Load() || !IsWorking.Load() {
+	if !c.health.ShouldCache.Load() || !c.health.IsWorking.Load() {
 		return
 	}
 
@@ -294,7 +294,7 @@ func (c *CacheLayer) syncQueuedUpdates(ctx context.Context) {
 		c.checkAndUpdateWorkingState(err)
 		if err != nil {
 			c.setQueuedUpdateSyncFailed(update, err)
-			if !IsWorking.Load() {
+			if !c.health.IsWorking.Load() {
 				return
 			}
 			continue

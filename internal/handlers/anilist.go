@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/api/anilist"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/util/result"
 	"strconv"
 	"time"
@@ -520,7 +519,7 @@ func (h *Handler) HandleGetAniListStats(c echo.Context) error {
 //	@route /api/v1/anilist/cache-layer/status [GET]
 //	@returns bool
 func (h *Handler) HandleGetAnilistCacheLayerStatus(c echo.Context) error {
-	return h.RespondWithData(c, shared_platform.IsWorking.Load())
+	return h.RespondWithData(c, h.App.AnilistHealth.IsWorking.Load())
 }
 
 // HandleToggleAnilistCacheLayerStatus
@@ -530,6 +529,6 @@ func (h *Handler) HandleGetAnilistCacheLayerStatus(c echo.Context) error {
 //	@route /api/v1/anilist/cache-layer/status [POST]
 //	@returns bool
 func (h *Handler) HandleToggleAnilistCacheLayerStatus(c echo.Context) error {
-	shared_platform.IsWorking.Store(!shared_platform.IsWorking.Load())
-	return h.RespondWithData(c, shared_platform.IsWorking.Load())
+	h.App.AnilistHealth.IsWorking.Store(!h.App.AnilistHealth.IsWorking.Load())
+	return h.RespondWithData(c, h.App.AnilistHealth.IsWorking.Load())
 }

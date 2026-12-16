@@ -174,8 +174,9 @@ files in `internal/api/anilist`, `internal/platforms/anilist_platform` and
 AniList API and no real token is used:
 
 - `internal/api/anilist` talks to a local test server (`characterization_fakes_test.go`,
-  `newFakeAniListServer`), selected as a custom AniList endpoint for the test and switched back
-  to the official one at the end. The helpers that only send raw queries get an in-memory client.
+  `newFakeAniListServer`), selected as a custom AniList endpoint on the test's own
+  `anilist.Transport` (the app has one, shared by all its clients) and switched back to the
+  official one at the end. The helpers that only send raw queries get an in-memory client.
 - The platform and the cache layer use in-memory clients. The platform tests build the platform
   with `NewAnilistPlatform` and a fake custom source extension, then close the cache layer and
   talk to the fake directly, except the tests that check the two together.
@@ -190,12 +191,14 @@ what list changes invalidate, `Close`). In CI the coverage went from 3.3 % to 66
 
 Two things to know when you add tests there:
 
-- The fakes given to `NewCacheLayer` in `shared_platform` are all wrapped in one type
-  (`boxedClient`): the package keeps the last client in an `atomic.Value`, which panics when a
-  later client has another concrete type.
+- Each cache layer of a test gets its own health state (`shared_platform.NewHealth()`, the
+  loops not started); the app has one, shared by all its cache layers and started in
+  `core.NewApp`. The fakes given to `NewCacheLayer` are all wrapped in one type (`boxedClient`):
+  the health state keeps the last client in an `atomic.Value`, which panics when a later client
+  given to the same health state has another concrete type.
 - The fakes fail `BaseAnimeByID(1)`: that is the request of the process-wide AniList health
-  check, which would otherwise mark AniList "working" again in the middle of a test that marked
-  it down.
+  check (`Health.Start`), which would otherwise mark AniList "working" again in the middle of a
+  test that marked it down.
 
 When a test locks something that looks wrong, a comment in the test says so. The main ones:
 
@@ -260,8 +263,9 @@ which is kept out of git. They never needed that config.
 
 - **No network.** AniList answers come from `pluginTestAnilistClient` and metadata from
   `pluginTestMetadataProvider` (`plugin_fakes_test.go`, in memory); `ctx.fetch` and `fetch` go to
-  `httptest` servers, and `$anilist.customQuery` goes to one through `anilist.UseCustomAPI`
-  (restored with `anilist.UseOfficialAPI` in `t.Cleanup`). Checked by running the package in a
+  `httptest` servers, and `$anilist.customQuery` goes to one through the test's own
+  `anilist.Transport` (`UseCustomAPI`, given to the plugin context as `AnilistTransport`; the
+  app has one process-wide transport, created in `core.NewApp`). Checked by running the package in a
   network namespace with only loopback (`unshare -rn`, then `ip link set lo up`): no request
   leaves the machine.
 - **A plugin's `ctx.fetch` needs allowed domains** (`Allow.NetworkAccess.AllowedDomains`), even

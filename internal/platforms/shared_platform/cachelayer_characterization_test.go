@@ -69,13 +69,13 @@ func TestCharCacheLayerNetworkFirst(t *testing.T) {
 	res, err = c.BaseAnimeByID(ctx, new(21))
 	require.NoError(t, err)
 	assert.Equal(t, 21, res.Media.ID)
-	assert.True(t, IsWorking.Load())
-	assert.Equal(t, 1, getRecentFailureCount())
+	assert.True(t, c.health.IsWorking.Load())
+	assert.Equal(t, 1, c.health.getRecentFailureCount())
 
 	// Marked down: the cached copy at once, and one request in the background to see if
 	// AniList is back.
 	client.down.Store(true)
-	IsWorking.Store(false)
+	c.health.IsWorking.Store(false)
 	before := client.count("BaseAnimeByID")
 	res, err = c.BaseAnimeByID(ctx, new(21))
 	require.NoError(t, err)
@@ -90,9 +90,9 @@ func TestCharCacheLayerNetworkFirst(t *testing.T) {
 	client.down.Store(false)
 	_, err = c.CompleteAnimeByID(ctx, new(21))
 	assert.EqualError(t, err, "no cached data available", "the caller still gets the cache answer")
-	eventually(t, IsWorking.Load, "marked working again")
+	eventually(t, c.health.IsWorking.Load, "marked working again")
 	eventually(t, func() bool { _, ok := cached[anilist.CompleteAnimeByID](t, c, CompleteAnimeBucket, "21"); return ok }, "background result cached")
-	assert.Zero(t, getRecentFailureCount(), "a success clears the failures")
+	assert.Zero(t, c.health.getRecentFailureCount(), "a success clears the failures")
 
 	// A nil id goes straight to the client, without the cache.
 	before = client.count("BaseAnimeByID")
@@ -101,7 +101,7 @@ func TestCharCacheLayerNetworkFirst(t *testing.T) {
 	assert.Equal(t, before+1, client.count("BaseAnimeByID"))
 
 	// Caching switched off: straight to the network, nothing written, errors as they are.
-	ShouldCache.Store(false)
+	c.health.ShouldCache.Store(false)
 	_, err = c.BaseAnimeByID(ctx, new(22))
 	require.NoError(t, err)
 	_, ok = cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "22")
@@ -124,36 +124,36 @@ func TestCharCacheLayerWorkingState(t *testing.T) {
 	} {
 		c.checkAndUpdateWorkingState(ignored)
 	}
-	assert.Zero(t, getRecentFailureCount())
+	assert.Zero(t, c.health.getRecentFailureCount())
 
 	for i := 0; i < 3; i++ {
 		c.checkAndUpdateWorkingState(errFakeNetworkDown)
 	}
-	assert.Equal(t, 3, getRecentFailureCount())
-	assert.True(t, IsWorking.Load(), "3 failures: still working")
+	assert.Equal(t, 3, c.health.getRecentFailureCount())
+	assert.True(t, c.health.IsWorking.Load(), "3 failures: still working")
 	c.checkAndUpdateWorkingState(errFakeNetworkDown)
-	assert.False(t, IsWorking.Load(), "the 4th failure marks AniList down")
+	assert.False(t, c.health.IsWorking.Load(), "the 4th failure marks AniList down")
 
 	// While down, failures are still counted (at most 50 kept).
 	for i := 0; i < 60; i++ {
 		c.checkAndUpdateWorkingState(errFakeNetworkDown)
 	}
-	assert.Equal(t, maxFailureRecords, getRecentFailureCount())
+	assert.Equal(t, maxFailureRecords, c.health.getRecentFailureCount())
 
 	c.checkAndUpdateWorkingState(nil)
-	assert.True(t, IsWorking.Load())
-	assert.Zero(t, getRecentFailureCount())
+	assert.True(t, c.health.IsWorking.Load())
+	assert.Zero(t, c.health.getRecentFailureCount())
 
 	// Old records are dropped by the periodic cleanup.
-	addFailureRecord(errFakeNetworkDown)
-	failureTrackingMutex.Lock()
-	failureTracking[0].timestamp = failureTracking[0].timestamp.Add(-2 * failureWindow)
-	failureTrackingMutex.Unlock()
-	assert.Zero(t, getRecentFailureCount(), "outside the window")
-	cleanupOldFailures()
-	failureTrackingMutex.RLock()
-	assert.Empty(t, failureTracking)
-	failureTrackingMutex.RUnlock()
+	c.health.addFailureRecord(errFakeNetworkDown)
+	c.health.failureTrackingMutex.Lock()
+	c.health.failureTracking[0].timestamp = c.health.failureTracking[0].timestamp.Add(-2 * failureWindow)
+	c.health.failureTrackingMutex.Unlock()
+	assert.Zero(t, c.health.getRecentFailureCount(), "outside the window")
+	c.health.cleanupOldFailures()
+	c.health.failureTrackingMutex.RLock()
+	assert.Empty(t, c.health.failureTracking)
+	c.health.failureTrackingMutex.RUnlock()
 
 	assert.True(t, isAnilistAuthError(errors.New("GraphQL: Invalid Token")))
 	assert.True(t, isAnilistAuthError(errors.New("User not found")))
@@ -215,7 +215,7 @@ func TestCharCacheLayerCollections(t *testing.T) {
 
 	// AniList fails: another user's collection request gets the cached one.
 	client.down.Store(true)
-	IsWorking.Store(false)
+	c.health.IsWorking.Store(false)
 	coll, err := c.AnimeCollection(ctx, new("bob"))
 	require.NoError(t, err)
 	assert.Equal(t, 21, coll.MediaListCollection.Lists[0].Entries[0].Media.ID)
@@ -243,7 +243,7 @@ func TestCharCacheLayerCollections(t *testing.T) {
 	assert.Error(t, err)
 
 	// With caching switched off only the manga fallback is skipped.
-	ShouldCache.Store(false)
+	c.health.ShouldCache.Store(false)
 	assert.NotNil(t, c.extractBaseAnimeFromCollection(21))
 	assert.Nil(t, c.extractBaseMangaFromCollection(40))
 }
@@ -266,7 +266,7 @@ func TestCharCacheLayerListResults(t *testing.T) {
 	eventually(t, func() bool { return len(bucketKeys(t, c, ListRecentAnimeBucket)) == 1 }, "recent cached")
 
 	client.down.Store(true)
-	IsWorking.Store(false)
+	c.health.IsWorking.Store(false)
 	list, err := c.ListAnime(ctx, new(1), new("fake"), new(20), nil, nil, nil, []*string{new("Romance"), new("Drama")}, nil, nil, nil, nil, nil)
 	require.NoError(t, err)
 	assert.Equal(t, 1, *list.Page.PageInfo.Total, "the answer cached for the other tags")
@@ -296,7 +296,7 @@ func TestCharCacheLayerListResultsAreBounded(t *testing.T) {
 	_, ok := cached[anilist.ListRecentAnime](t, c, ListRecentAnimeBucket, "1-nil-nil")
 	assert.False(t, ok, "the oldest answer was dropped")
 
-	ShouldCache.Store(false)
+	c.health.ShouldCache.Store(false)
 	_, err := c.SearchBaseManga(ctx, new(1), nil, nil, new("fake"), nil)
 	require.NoError(t, err)
 	eventually(t, func() bool { return len(bucketKeys(t, c, SearchBaseMangaBucket)) == 1 }, "written with caching off")
@@ -417,21 +417,21 @@ func TestCharCacheLayerMutations(t *testing.T) {
 
 	// While AniList is marked down, repeat and delete are refused (entry and progress
 	// changes are queued instead; see cachelayer_test.go).
-	IsWorking.Store(false)
+	c.health.IsWorking.Store(false)
 	before := client.count("UpdateMediaListEntryRepeat") + client.count("DeleteEntry")
 	_, err = c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
 	assert.EqualError(t, err, "anilist cache: API client is not working, mutation operations are not available")
 	_, err = c.DeleteEntry(ctx, new(121))
 	assert.EqualError(t, err, "anilist cache: API client is not working, mutation operations are not available")
 	assert.Equal(t, before, client.count("UpdateMediaListEntryRepeat")+client.count("DeleteEntry"))
-	IsWorking.Store(true)
+	c.health.IsWorking.Store(true)
 
 	// With caching off, nothing is invalidated.
 	fill()
-	ShouldCache.Store(false)
+	c.health.ShouldCache.Store(false)
 	_, err = c.UpdateMediaListEntryRepeat(ctx, new(21), new(1))
 	require.NoError(t, err)
-	ShouldCache.Store(true)
+	c.health.ShouldCache.Store(true)
 	assert.Equal(t, []string{"21", "22"}, sorted(BaseAnimeBucket))
 }
 
@@ -471,7 +471,7 @@ func TestCharCacheLayerCustomQuery(t *testing.T) {
 	assert.Equal(t, []string{string(body)}, bucketKeys(t, c, CustomQueryBucket), "the body is the key")
 
 	client.down.Store(true)
-	IsWorking.Store(false)
+	c.health.IsWorking.Store(false)
 	res, err = c.CustomQuery(body, nil)
 	require.NoError(t, err)
 	assert.Equal(t, map[string]interface{}{"echo": string(body)}, res)
@@ -481,7 +481,7 @@ func TestCharCacheLayerCustomQuery(t *testing.T) {
 
 	client2 := newCharClient(t)
 	c2 := newCharCacheLayer(t, client2)
-	ShouldCache.Store(false)
+	c2.health.ShouldCache.Store(false)
 	_, err = c2.CustomQuery(body, nil)
 	require.NoError(t, err)
 	c2.Close() // wait for the background work
@@ -493,14 +493,13 @@ func TestCharCacheLayerLifecycle(t *testing.T) {
 	client := newCharClient(t)
 	box := &boxedClient{client}
 	ref := util.NewRef[anilist.AnilistClient](box)
-	ShouldCache.Store(true)
-	IsWorking.Store(true)
-	cl, ok := NewCacheLayer(ref).(*CacheLayer)
+	health := NewHealth()
+	cl, ok := NewCacheLayer(health, ref).(*CacheLayer)
 	require.True(t, ok)
 	t.Cleanup(cl.Close)
 
 	// The newest client is the one the process-wide health check uses.
-	assert.Same(t, box, AnilistClient.Load().(*boxedClient))
+	assert.Same(t, box, health.anilistClient.Load().(*boxedClient))
 
 	// Authentication and cache folder come from the client the reference points to now.
 	assert.True(t, cl.IsAuthenticated())
@@ -525,12 +524,12 @@ func TestCharCacheLayerLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, bucketKeys(t, cl, ListRecentAnimeBucket))
 	assert.Zero(t, client.count("AnimeCollection"), "no collection tracking")
-	IsWorking.Store(false)
+	cl.health.IsWorking.Store(false)
 	before := client.count("BaseAnimeByID")
 	_, err = cl.BaseAnimeByID(ctx, new(21))
 	require.NoError(t, err)
 	assert.Equal(t, before, client.count("BaseAnimeByID"), "no background request")
-	IsWorking.Store(true)
+	cl.health.IsWorking.Store(true)
 
 	// If the cache folder can't be used, NewCacheLayer returns the client itself, and
 	// CloseCacheLayer does nothing to it.
@@ -539,19 +538,19 @@ func TestCharCacheLayerLifecycle(t *testing.T) {
 	bad := newCharClient(t)
 	bad.cacheDir = filepath.Join(file, "cache")
 	badBox := &boxedClient{bad}
-	got := NewCacheLayer(util.NewRef[anilist.AnilistClient](badBox))
+	got := NewCacheLayer(health, util.NewRef[anilist.AnilistClient](badBox))
 	assert.Same(t, badBox, got.(*boxedClient))
 	CloseCacheLayer(got)
 }
 
-// TestCharNewCacheLayerPanicsOnAnotherClientType locks a trap: the process-wide AnilistClient
-// is an atomic.Value, so once a client of one concrete type was given to NewCacheLayer, a
-// client of another concrete type makes it panic. (The app only ever uses
-// *anilist.AnilistClientImpl, so it doesn't happen there today.)
+// TestCharNewCacheLayerPanicsOnAnotherClientType locks a trap: the last client of the
+// process-wide health state is an atomic.Value, so once a client of one concrete type was
+// given to NewCacheLayer, a client of another concrete type makes it panic. (The app only ever
+// uses *anilist.AnilistClientImpl, so it doesn't happen there today.)
 func TestCharNewCacheLayerPanicsOnAnotherClientType(t *testing.T) {
-	newCharCacheLayer(t, newCharClient(t)) // stores a *boxedClient
+	first := newCharCacheLayer(t, newCharClient(t)) // stores a *boxedClient
 	other := newCharClient(t)
 	assert.PanicsWithValue(t, "sync/atomic: store of inconsistently typed value into Value", func() {
-		NewCacheLayer(util.NewRef[anilist.AnilistClient](other))
+		NewCacheLayer(first.health, util.NewRef[anilist.AnilistClient](other))
 	})
 }

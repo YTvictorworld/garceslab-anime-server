@@ -36,6 +36,7 @@ type AppContextModules struct {
 	Database                        *db.Database
 	AnimeLibraryPaths               *[]string
 	AnilistPlatformRef              *util.Ref[platform.Platform]
+	AnilistTransport                *anilist.Transport
 	PlaybackManager                 *playbackmanager.PlaybackManager
 	MediaPlayerRepository           *mediaplayer.Repository
 	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
@@ -210,6 +211,7 @@ type AppContextImpl struct {
 	playbackManager                 mo.Option[*playbackmanager.PlaybackManager]
 	mediaplayerRepo                 mo.Option[*mediaplayer.Repository]
 	anilistPlatformRef              mo.Option[*util.Ref[platform.Platform]]
+	anilistTransport                *anilist.Transport // the process-wide AniList request state
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
 	fillerManager                   mo.Option[*fillermanager.FillerManager]
 	torrentRepository               mo.Option[*torrent.Repository]
@@ -330,6 +332,10 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.AnilistPlatformRef.IsPresent() {
 		a.anilistPlatformRef = mo.Some(modules.AnilistPlatformRef)
+	}
+
+	if modules.AnilistTransport != nil {
+		a.anilistTransport = modules.AnilistTransport
 	}
 
 	if modules.MediaPlayerRepository != nil {
