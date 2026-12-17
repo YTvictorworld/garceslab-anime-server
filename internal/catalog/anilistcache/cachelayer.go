@@ -23,6 +23,9 @@ import (
 
 type (
 	// CacheLayer is a "network-first" wrapper around an AniList client that caches fetched data in cache files.
+	// Garceslab Anime: in the server, the catalog module's cache-first cache sits in front of it
+	// (Health.UseCatalogCache), so it only answers per-user data (collections, viewer, stats,
+	// list changes, raw queries); without that cache (mobile/, tests) it answers everything.
 	// It detects when the API client is not working and falls back to the cached data instead.
 	// When the API client not working, it will still send the requests in the background and transition back to working state when the API client is working again.
 	// Entry/progress updates are queued when the API client is not working; other mutations return an error.
@@ -146,6 +149,18 @@ func NewCacheLayer(health *Health, anilistClientRef *util.Ref[anilist.AnilistCli
 	health.setLastClient(anilistClientRef.Get())
 	cl.startQueuedUpdateSync()
 
+	// Garceslab Anime (two-level catalog cache, PLAN §8.8): with the catalog module's cache set,
+	// catalog reads go to it first and this layer keeps the per-user data (collections, viewer,
+	// stats, list changes and their queue), network first as before.
+	if catalog := health.CatalogCache(); catalog != nil {
+		return catalog.Wrap(anilist.CatalogUpstream{
+			PerUser:   cl,
+			Client:    anilistClientRef.Get,
+			Report:    cl.checkAndUpdateWorkingState,
+			IsWorking: health.IsWorking.Load,
+			Enabled:   health.ShouldCache.Load,
+		})
+	}
 	return cl
 }
 
@@ -195,12 +210,22 @@ func (c *CacheLayer) backgroundContext() context.Context {
 	return c.ctx
 }
 
-// CloseCacheLayer closes client if it is a cache layer (NewCacheLayer returns the client
-// itself when the cache folder can't be opened).
+// CloseCacheLayer closes client if it is a cache layer, or the catalog cache's client in front
+// of one (NewCacheLayer returns the client itself when the cache folder can't be opened).
 func CloseCacheLayer(client anilist.AnilistClient) {
-	if cl, ok := client.(*CacheLayer); ok {
+	if cl, ok := Layer(client); ok {
 		cl.Close()
 	}
+}
+
+// Layer returns the cache layer of client: client itself, or the one behind the catalog
+// cache's client (its Unwrap method).
+func Layer(client anilist.AnilistClient) (*CacheLayer, bool) {
+	if w, ok := client.(interface{ Unwrap() anilist.AnilistClient }); ok {
+		client = w.Unwrap()
+	}
+	cl, ok := client.(*CacheLayer)
+	return cl, ok
 }
 
 func (c *CacheLayer) IsAuthenticated() bool {

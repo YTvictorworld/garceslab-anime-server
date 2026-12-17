@@ -2,6 +2,7 @@ package host
 
 import (
 	"context"
+	catalogmodule "seanime/internal/modules/catalog"
 	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/shared/eventbus"
@@ -47,4 +48,7 @@ type Deps struct {
 	// Catalog answers what the catalog knows about an anime. activeModules fills it from the
 	// catalog module, which it builds first, for the modules after it.
 	Catalog catalog.Catalog
+	// CatalogCache is the catalog module's AniList cache, opened by core.NewApp through
+	// openCatalogCache (nil: none). Only the catalog module gets it.
+	CatalogCache *catalogmodule.Cache
 }

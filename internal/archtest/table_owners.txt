@@ -76,4 +76,8 @@ profiles.db profiles_meta profiles
 profiles.db profiles_schema_version profiles
 profiles.db watch_history library
 
+# catalog-cache.db (internal/modules/catalog/infrastructure/catalogcache): the catalog's AniList
+# cache, PLAN §8.8. Only a cache: deleting the file is safe.
+catalog-cache.db catalog_cache catalog
+
 # subtranslate.db (new, PLAN §4.7 bis): subtitle_jobs and the rest arrive with the module.
