@@ -538,12 +538,11 @@ func (h *Handler) HandleImportProfileAnilist(c echo.Context) error {
 		src := profileImportSourcesForTest()
 		opts.Sources = &src
 	}
+	// The token lives only in this request (b and opts); it is never stored or logged.
 	res, err := h.App.ProfilesRuntime.Router.For(target.ID).ImportAnilist(c.Request().Context(), opts)
-	opts.Token = ""
 	if b.Token != "" {
 		c.Set(importAuditSourceKey, "Private AniList list (token)")
 	}
-	b.Token = ""
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
