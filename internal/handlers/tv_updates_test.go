@@ -368,3 +368,40 @@ func TestTVUpdatesSettingsErrors(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, code)
 	assert.True(t, strings.HasPrefix(res["error"].(string), "TV_UPDATER_INVALID_SETTINGS"), res)
 }
+
+// TestCharacterizationTVUpdatesEndpoints locks the exact answers of every /api/v1/tv-updates
+// route before the TV updates move into their own module (refactor step S-09, PR 1 of the
+// grouped refactor): golden file testdata/tv_updates_characterization.golden.
+func TestCharacterizationTVUpdatesEndpoints(t *testing.T) {
+	env := newProfilesTestEnv(t)
+	r := &charRecorder{env: env}
+
+	// Not configured.
+	env.app.TVUpdates = tvupdates.New(tvupdates.Options{DataDir: t.TempDir(), Getenv: func(string) string { return "" }})
+	r.do(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
+	r.do(http.MethodPost, "/api/v1/tv-updates/install", "c1", "", nil)
+	r.do(http.MethodPost, "/api/v1/tv-updates/later", "c1", "", nil)
+	r.do(http.MethodGet, "/api/v1/tv-updates/settings", "c1", "", nil)
+
+	// Saved from the web: a bad URL, then a good one and a token, then clearing the token.
+	f := newFakeTVUpdater(t)
+	r.replace = map[string]string{f.srv.URL: "<updater>"}
+	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"url": "ftp://nope"})
+	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"url": f.srv.URL, "token": tvTestToken})
+	r.do(http.MethodGet, "/api/v1/tv-updates/settings", "c1", "", nil)
+	r.do(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
+	r.do(http.MethodPost, "/api/v1/tv-updates/install", "c1", "", nil)
+	r.do(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
+	r.do(http.MethodPost, "/api/v1/tv-updates/later", "c1", "", nil)
+	r.do(http.MethodPost, "/api/v1/tv-updates/install", "c1", "", nil)
+	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"token": ""})
+	r.do(http.MethodPost, "/api/v1/tv-updates/later", "c1", "", nil)
+	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", "not an object")
+
+	// Set by the environment: read-only.
+	env.app.TVUpdates = tvUpdatesService(t, f.srv.URL, nil)
+	r.do(http.MethodGet, "/api/v1/tv-updates/settings", "c1", "", nil)
+	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"url": "http://192.0.2.1:1"})
+
+	r.check(t, "tv_updates_characterization.golden")
+}

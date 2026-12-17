@@ -1,0 +1,2111 @@
+GET /api/v1/profiles/me/lists -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/profiles/me/favourites -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/profiles/me/activity -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+POST /api/v1/anilist/list-entry -> OK
+{
+  "data": true
+}
+
+POST /api/v1/anilist/list-entry -> OK
+{
+  "data": true
+}
+
+GET /api/v1/profiles/me/entries/1001 -> OK
+{
+  "data": {
+    "completedAt": {
+      "day": null,
+      "month": null,
+      "year": null
+    },
+    "createdAt": "\u003ctime\u003e",
+    "customListIds": [],
+    "hiddenFromStatusLists": false,
+    "id": 1,
+    "isFavourite": false,
+    "mediaId": 1001,
+    "private": false,
+    "progress": 2,
+    "repeat": 0,
+    "startedAt": {
+      "day": null,
+      "month": null,
+      "year": null
+    },
+    "status": "CURRENT",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/profiles/me/entries/1003 -> OK
+{}
+
+GET /api/v1/profiles/me/entries/abc -> Not Found
+{
+  "error": "media not found"
+}
+
+GET /api/v1/profiles/me/entries/424242 -> OK
+{}
+
+PATCH /api/v1/profiles/me/entries/1001 -> OK
+{
+  "data": {
+    "completedAt": {
+      "day": null,
+      "month": 3,
+      "year": 2024
+    },
+    "createdAt": "\u003ctime\u003e",
+    "customListIds": [],
+    "hiddenFromStatusLists": false,
+    "id": 1,
+    "isFavourite": false,
+    "mediaId": 1001,
+    "notes": "Good",
+    "private": true,
+    "progress": 12,
+    "repeat": 1,
+    "startedAt": {
+      "day": 2,
+      "month": 1,
+      "year": 2024
+    },
+    "status": "COMPLETED",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+PATCH /api/v1/profiles/me/entries/1001 -> Bad Request
+{
+  "error": "invalid list entry: status \"NOPE\""
+}
+
+PATCH /api/v1/profiles/me/entries/1005 -> OK
+{
+  "data": {
+    "completedAt": {
+      "day": null,
+      "month": null,
+      "year": null
+    },
+    "createdAt": "\u003ctime\u003e",
+    "customListIds": [],
+    "hiddenFromStatusLists": false,
+    "id": 3,
+    "isFavourite": false,
+    "mediaId": 1005,
+    "private": false,
+    "progress": 1,
+    "repeat": 0,
+    "startedAt": {
+      "day": null,
+      "month": null,
+      "year": null
+    },
+    "status": "PLANNING",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/anilist/collection -> OK
+{
+  "data": {
+    "MediaListCollection": {
+      "lists": [
+        {
+          "entries": [
+            {
+              "completedAt": {
+                "month": 3,
+                "year": 2024
+              },
+              "createdAt": "\u003ctime\u003e",
+              "id": 1,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 24,
+                "endDate": {
+                  "day": 28,
+                  "month": 6,
+                  "year": 2019
+                },
+                "episodes": 12,
+                "format": "TV",
+                "genres": [
+                  "Action",
+                  "Comedy"
+                ],
+                "id": 1001,
+                "idMal": 51001,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "SPRING",
+                "seasonYear": 2019,
+                "siteUrl": "https://anilist.co/anime/1001",
+                "startDate": {
+                  "day": 5,
+                  "month": 4,
+                  "year": 2019
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Alpha (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Alpha",
+                  "romaji": "Fixture Alpha",
+                  "userPreferred": "Fixture Alpha"
+                },
+                "type": "ANIME"
+              },
+              "notes": "Good",
+              "private": true,
+              "progress": 12,
+              "repeat": 1,
+              "score": 0,
+              "startedAt": {
+                "day": 2,
+                "month": 1,
+                "year": 2024
+              },
+              "status": "COMPLETED",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Completed",
+          "status": "COMPLETED"
+        },
+        {
+          "entries": [
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 2,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 23,
+                "endDate": {
+                  "day": 26,
+                  "month": 6,
+                  "year": 2015
+                },
+                "episodes": 24,
+                "format": "TV",
+                "genres": [
+                  "Action",
+                  "Sci-Fi"
+                ],
+                "id": 1004,
+                "idMal": 51004,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "WINTER",
+                "seasonYear": 2015,
+                "siteUrl": "https://anilist.co/anime/1004",
+                "startDate": {
+                  "day": 9,
+                  "month": 1,
+                  "year": 2015
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Delta (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Delta",
+                  "romaji": "Fixture Delta",
+                  "userPreferred": "Fixture Delta"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 0,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 3,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 30,
+                "endDate": {
+                  "day": 15,
+                  "month": 12,
+                  "year": 2020
+                },
+                "episodes": 2,
+                "format": "OVA",
+                "genres": [
+                  "Comedy"
+                ],
+                "id": 1005,
+                "idMal": 51005,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "FALL",
+                "seasonYear": 2020,
+                "siteUrl": "https://anilist.co/anime/1005",
+                "startDate": {
+                  "day": 1,
+                  "month": 12,
+                  "year": 2020
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Epsilon (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Epsilon",
+                  "romaji": "Fixture Epsilon",
+                  "userPreferred": "Fixture Epsilon"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Planning",
+          "status": "PLANNING"
+        }
+      ]
+    }
+  }
+}
+
+POST /api/v1/profiles/me/lists -> OK
+{
+  "data": [
+    {
+      "id": 1,
+      "mediaIds": [],
+      "name": "Favourites of 2024",
+      "position": 0
+    }
+  ]
+}
+
+POST /api/v1/profiles/me/lists -> OK
+{
+  "data": [
+    {
+      "id": 1,
+      "mediaIds": [],
+      "name": "Favourites of 2024",
+      "position": 0
+    },
+    {
+      "id": 2,
+      "mediaIds": [],
+      "name": "Later",
+      "position": 1
+    }
+  ]
+}
+
+POST /api/v1/profiles/me/lists -> OK
+{
+  "data": [
+    {
+      "id": 1,
+      "mediaIds": [],
+      "name": "Favourites of 2024",
+      "position": 0
+    },
+    {
+      "id": 2,
+      "mediaIds": [],
+      "name": "Later",
+      "position": 1
+    }
+  ]
+}
+
+POST /api/v1/profiles/me/lists -> Bad Request
+{
+  "error": "invalid custom list name"
+}
+
+GET /api/v1/profiles/me/lists -> OK
+{
+  "data": [
+    {
+      "id": 1,
+      "mediaIds": [],
+      "name": "Favourites of 2024",
+      "position": 0
+    },
+    {
+      "id": 2,
+      "mediaIds": [],
+      "name": "Later",
+      "position": 1
+    }
+  ]
+}
+
+POST /api/v1/profiles/me/lists/1/items/1001 -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/me/lists/1/items/1004 -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/me/lists/2/items/1004 -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/me/lists/1/items/1006 -> Not Found
+{
+  "error": "media not found"
+}
+
+POST /api/v1/profiles/me/lists/999/items/1001 -> Not Found
+{
+  "error": "custom list not found"
+}
+
+POST /api/v1/profiles/me/lists/1/items/1001 -> Not Found
+{
+  "error": "custom list not found"
+}
+
+PATCH /api/v1/profiles/me/lists/2 -> OK
+{
+  "data": [
+    {
+      "id": 2,
+      "mediaIds": [
+        1004
+      ],
+      "name": "Soon",
+      "position": 0
+    },
+    {
+      "id": 1,
+      "mediaIds": [
+        1001,
+        1004
+      ],
+      "name": "Favourites of 2024",
+      "position": 1
+    }
+  ]
+}
+
+PATCH /api/v1/profiles/me/lists/2 -> Conflict
+{
+  "error": "a custom list with that name already exists"
+}
+
+DELETE /api/v1/profiles/me/lists/1/items/1004 -> OK
+{
+  "data": true
+}
+
+GET /api/v1/profiles/me/entries/1004 -> OK
+{
+  "data": {
+    "completedAt": {
+      "day": null,
+      "month": null,
+      "year": null
+    },
+    "createdAt": "\u003ctime\u003e",
+    "customListIds": [
+      2
+    ],
+    "hiddenFromStatusLists": false,
+    "id": 2,
+    "isFavourite": false,
+    "mediaId": 1004,
+    "private": false,
+    "progress": 0,
+    "repeat": 0,
+    "startedAt": {
+      "day": null,
+      "month": null,
+      "year": null
+    },
+    "status": "PLANNING",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/anilist/collection -> OK
+{
+  "data": {
+    "MediaListCollection": {
+      "lists": [
+        {
+          "entries": [
+            {
+              "completedAt": {
+                "month": 3,
+                "year": 2024
+              },
+              "createdAt": "\u003ctime\u003e",
+              "id": 1,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 24,
+                "endDate": {
+                  "day": 28,
+                  "month": 6,
+                  "year": 2019
+                },
+                "episodes": 12,
+                "format": "TV",
+                "genres": [
+                  "Action",
+                  "Comedy"
+                ],
+                "id": 1001,
+                "idMal": 51001,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "SPRING",
+                "seasonYear": 2019,
+                "siteUrl": "https://anilist.co/anime/1001",
+                "startDate": {
+                  "day": 5,
+                  "month": 4,
+                  "year": 2019
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Alpha (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Alpha",
+                  "romaji": "Fixture Alpha",
+                  "userPreferred": "Fixture Alpha"
+                },
+                "type": "ANIME"
+              },
+              "notes": "Good",
+              "private": true,
+              "progress": 12,
+              "repeat": 1,
+              "score": 0,
+              "startedAt": {
+                "day": 2,
+                "month": 1,
+                "year": 2024
+              },
+              "status": "COMPLETED",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Completed",
+          "status": "COMPLETED"
+        },
+        {
+          "entries": [
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 2,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 23,
+                "endDate": {
+                  "day": 26,
+                  "month": 6,
+                  "year": 2015
+                },
+                "episodes": 24,
+                "format": "TV",
+                "genres": [
+                  "Action",
+                  "Sci-Fi"
+                ],
+                "id": 1004,
+                "idMal": 51004,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "WINTER",
+                "seasonYear": 2015,
+                "siteUrl": "https://anilist.co/anime/1004",
+                "startDate": {
+                  "day": 9,
+                  "month": 1,
+                  "year": 2015
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Delta (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Delta",
+                  "romaji": "Fixture Delta",
+                  "userPreferred": "Fixture Delta"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 0,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 3,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 30,
+                "endDate": {
+                  "day": 15,
+                  "month": 12,
+                  "year": 2020
+                },
+                "episodes": 2,
+                "format": "OVA",
+                "genres": [
+                  "Comedy"
+                ],
+                "id": 1005,
+                "idMal": 51005,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "FALL",
+                "seasonYear": 2020,
+                "siteUrl": "https://anilist.co/anime/1005",
+                "startDate": {
+                  "day": 1,
+                  "month": 12,
+                  "year": 2020
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Epsilon (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Epsilon",
+                  "romaji": "Fixture Epsilon",
+                  "userPreferred": "Fixture Epsilon"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Planning",
+          "status": "PLANNING"
+        }
+      ]
+    }
+  }
+}
+
+DELETE /api/v1/profiles/me/lists/2 -> OK
+{
+  "data": true
+}
+
+DELETE /api/v1/profiles/me/lists/2 -> Not Found
+{
+  "error": "custom list not found"
+}
+
+GET /api/v1/profiles/me/lists -> OK
+{
+  "data": [
+    {
+      "id": 1,
+      "mediaIds": [
+        1001
+      ],
+      "name": "Favourites of 2024",
+      "position": 1
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/lists -> OK
+{
+  "data": []
+}
+
+POST /api/v1/profiles/me/favourites/ANIME/1004 -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/me/favourites/anime/1001 -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/me/favourites/CHARACTER/55 -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/me/favourites/song/1 -> Bad Request
+{
+  "error": "invalid favourite kind"
+}
+
+POST /api/v1/profiles/me/favourites/anime/0 -> Not Found
+{
+  "error": "media not found"
+}
+
+GET /api/v1/profiles/me/favourites -> OK
+{
+  "data": [
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "ANIME",
+      "media": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 23,
+        "endDate": {
+          "day": 26,
+          "month": 6,
+          "year": 2015
+        },
+        "episodes": 24,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Sci-Fi"
+        ],
+        "id": 1004,
+        "idMal": 51004,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "WINTER",
+        "seasonYear": 2015,
+        "siteUrl": "https://anilist.co/anime/1004",
+        "startDate": {
+          "day": 9,
+          "month": 1,
+          "year": 2015
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Delta (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Delta",
+          "romaji": "Fixture Delta",
+          "userPreferred": "Fixture Delta"
+        },
+        "type": "ANIME"
+      },
+      "position": 0,
+      "refId": 1004
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "ANIME",
+      "media": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 24,
+        "endDate": {
+          "day": 28,
+          "month": 6,
+          "year": 2019
+        },
+        "episodes": 12,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "id": 1001,
+        "idMal": 51001,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "SPRING",
+        "seasonYear": 2019,
+        "siteUrl": "https://anilist.co/anime/1001",
+        "startDate": {
+          "day": 5,
+          "month": 4,
+          "year": 2019
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Alpha (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Alpha",
+          "romaji": "Fixture Alpha",
+          "userPreferred": "Fixture Alpha"
+        },
+        "type": "ANIME"
+      },
+      "position": 1,
+      "refId": 1001
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "CHARACTER",
+      "position": 0,
+      "refId": 55
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/favourites?kind=character -> OK
+{
+  "data": [
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "CHARACTER",
+      "position": 0,
+      "refId": 55
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/favourites?kind=song -> Bad Request
+{
+  "error": "invalid favourite kind"
+}
+
+DELETE /api/v1/profiles/me/favourites/ANIME/1004 -> OK
+{
+  "data": true
+}
+
+GET /api/v1/profiles/me/favourites?kind=ANIME -> OK
+{
+  "data": [
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "ANIME",
+      "media": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 24,
+        "endDate": {
+          "day": 28,
+          "month": 6,
+          "year": 2019
+        },
+        "episodes": 12,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "id": 1001,
+        "idMal": 51001,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "SPRING",
+        "seasonYear": 2019,
+        "siteUrl": "https://anilist.co/anime/1001",
+        "startDate": {
+          "day": 5,
+          "month": 4,
+          "year": 2019
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Alpha (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Alpha",
+          "romaji": "Fixture Alpha",
+          "userPreferred": "Fixture Alpha"
+        },
+        "type": "ANIME"
+      },
+      "position": 1,
+      "refId": 1001
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/favourites -> OK
+{
+  "data": []
+}
+
+PATCH /api/v1/continuity/item -> OK
+{
+  "data": true
+}
+
+GET /api/v1/profiles/me/recently-watched -> OK
+{
+  "data": [
+    {
+      "duration": 1440,
+      "episodeNumber": 3,
+      "listProgress": 0,
+      "listStatus": "PLANNING",
+      "media": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 23,
+        "endDate": {
+          "day": 26,
+          "month": 6,
+          "year": 2015
+        },
+        "episodes": 24,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Sci-Fi"
+        ],
+        "id": 1004,
+        "idMal": 51004,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "WINTER",
+        "seasonYear": 2015,
+        "siteUrl": "https://anilist.co/anime/1004",
+        "startDate": {
+          "day": 9,
+          "month": 1,
+          "year": 2015
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Delta (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Delta",
+          "romaji": "Fixture Delta",
+          "userPreferred": "Fixture Delta"
+        },
+        "type": "ANIME"
+      },
+      "mediaId": 1004,
+      "positionSec": 300,
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/recently-watched?limit=1 -> OK
+{
+  "data": [
+    {
+      "duration": 1440,
+      "episodeNumber": 3,
+      "listProgress": 0,
+      "listStatus": "PLANNING",
+      "media": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 23,
+        "endDate": {
+          "day": 26,
+          "month": 6,
+          "year": 2015
+        },
+        "episodes": 24,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Sci-Fi"
+        ],
+        "id": 1004,
+        "idMal": 51004,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "WINTER",
+        "seasonYear": 2015,
+        "siteUrl": "https://anilist.co/anime/1004",
+        "startDate": {
+          "day": 9,
+          "month": 1,
+          "year": 2015
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Delta (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Delta",
+          "romaji": "Fixture Delta",
+          "userPreferred": "Fixture Delta"
+        },
+        "type": "ANIME"
+      },
+      "mediaId": 1004,
+      "positionSec": 300,
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/activity -> OK
+{
+  "data": [
+    {
+      "createdAt": "\u003ctime\u003e",
+      "episode": 1,
+      "id": 10,
+      "kind": "progress",
+      "mediaId": 1005,
+      "mediaType": "ANIME",
+      "newValue": "1",
+      "oldValue": "0"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 9,
+      "kind": "added",
+      "mediaId": 1005,
+      "mediaType": "ANIME",
+      "newValue": "PLANNING"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 8,
+      "kind": "completed",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "2024-03"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 7,
+      "kind": "started",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "2024-01-02"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 6,
+      "kind": "repeat",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "1",
+      "oldValue": "0"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "episode": 12,
+      "id": 5,
+      "kind": "progress",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "12",
+      "oldValue": "2"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 4,
+      "kind": "status",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "COMPLETED",
+      "oldValue": "CURRENT"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 3,
+      "kind": "added",
+      "mediaId": 1004,
+      "mediaType": "ANIME",
+      "newValue": "PLANNING"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "episode": 2,
+      "id": 2,
+      "kind": "progress",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "2",
+      "oldValue": "0"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 1,
+      "kind": "added",
+      "mediaId": 1001,
+      "mediaType": "ANIME",
+      "newValue": "CURRENT"
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/activity?limit=2 -> OK
+{
+  "data": [
+    {
+      "createdAt": "\u003ctime\u003e",
+      "episode": 1,
+      "id": 10,
+      "kind": "progress",
+      "mediaId": 1005,
+      "mediaType": "ANIME",
+      "newValue": "1",
+      "oldValue": "0"
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "id": 9,
+      "kind": "added",
+      "mediaId": 1005,
+      "mediaType": "ANIME",
+      "newValue": "PLANNING"
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/activity -> OK
+{
+  "data": []
+}
+
+GET /api/v1/profiles/1/export -> OK
+{
+  "data": {
+    "activity": [
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "added",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "CURRENT"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "episode": 2,
+        "kind": "progress",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "2",
+        "oldValue": "0"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "added",
+        "mediaId": 1004,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "status",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "COMPLETED",
+        "oldValue": "CURRENT"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "episode": 12,
+        "kind": "progress",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "12",
+        "oldValue": "2"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "repeat",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "1",
+        "oldValue": "0"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "started",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "2024-01-02"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "completed",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "2024-03"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "added",
+        "mediaId": 1005,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "episode": 1,
+        "kind": "progress",
+        "mediaId": 1005,
+        "mediaType": "ANIME",
+        "newValue": "1",
+        "oldValue": "0"
+      }
+    ],
+    "customLists": [
+      {
+        "mediaIds": [
+          1001
+        ],
+        "name": "Favourites of 2024"
+      }
+    ],
+    "entries": [
+      {
+        "completedAt": {
+          "day": null,
+          "month": 3,
+          "year": 2024
+        },
+        "createdAt": "\u003ctime\u003e",
+        "customLists": [
+          "Favourites of 2024"
+        ],
+        "mediaId": 1001,
+        "notes": "Good",
+        "private": true,
+        "progress": 12,
+        "repeat": 1,
+        "startedAt": {
+          "day": 2,
+          "month": 1,
+          "year": 2024
+        },
+        "status": "COMPLETED",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1004,
+        "private": false,
+        "progress": 0,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1005,
+        "private": false,
+        "progress": 1,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      }
+    ],
+    "episodeProgress": [
+      {
+        "completed": false,
+        "duration": 1440,
+        "episodeNumber": 3,
+        "mediaId": 1004,
+        "positionSec": 300,
+        "updatedAt": "\u003ctime\u003e"
+      }
+    ],
+    "exportedAt": "\u003ctime\u003e",
+    "favourites": [
+      {
+        "kind": "ANIME",
+        "position": 1,
+        "refId": 1001
+      },
+      {
+        "kind": "CHARACTER",
+        "position": 0,
+        "refId": 55
+      }
+    ],
+    "format": "garceslab-anime-profile",
+    "profile": {
+      "avatarId": "gl-lorelei-01",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "titleLanguage": "ROMAJI"
+    },
+    "settings": {},
+    "version": 1,
+    "watchHistory": [
+      {
+        "duration": 1440,
+        "episodeNumber": 3,
+        "kind": "onlinestream",
+        "mediaId": 1004,
+        "positionSec": 300,
+        "timeAdded": "\u003ctime\u003e",
+        "timeUpdated": "\u003ctime\u003e"
+      }
+    ]
+  }
+}
+
+GET /api/v1/profiles/999/export -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+POST /api/v1/profiles/2/import/json -> OK
+{
+  "data": {
+    "favourites": 2,
+    "imported": 3,
+    "skipped": 0,
+    "updated": 0
+  }
+}
+
+POST /api/v1/profiles/2/import/json -> OK
+{
+  "data": {
+    "favourites": 2,
+    "imported": 3,
+    "skipped": 0,
+    "updated": 0
+  }
+}
+
+POST /api/v1/profiles/2/import/json -> Bad Request
+{
+  "error": "PROFILE_IMPORT_INVALID_FILE: unknown format"
+}
+
+POST /api/v1/profiles/2/import/json -> Bad Request
+{
+  "error": "PROFILE_IMPORT_INVALID_FILE: expected {\"mode\", \"data\"}"
+}
+
+POST /api/v1/profiles/2/import/json -> Unprocessable Entity
+{
+  "error": "PROFILE_IMPORT_NOTHING_TO_IMPORT"
+}
+
+POST /api/v1/profiles/2/import/server-account -> Unprocessable Entity
+{
+  "error": "PROFILE_IMPORT_NOTHING_TO_IMPORT"
+}
+
+POST /api/v1/profiles/2/import/anilist -> Bad Request
+{
+  "error": "PROFILE_IMPORT_INVALID_USERNAME"
+}
+
+POST /api/v1/profiles/2/import/anilist -> OK
+{
+  "data": {
+    "imported": 3,
+    "skipped": 3,
+    "updated": 0
+  }
+}
+
+GET /api/v1/profiles/me/lists -> OK
+{
+  "data": [
+    {
+      "id": 4,
+      "mediaIds": [
+        1001
+      ],
+      "name": "Favourites of 2024",
+      "position": 0
+    },
+    {
+      "id": 5,
+      "mediaIds": [
+        1001
+      ],
+      "name": "Fixture Custom",
+      "position": 1
+    }
+  ]
+}
+
+GET /api/v1/profiles/me/favourites -> OK
+{
+  "data": [
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "ANIME",
+      "media": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 24,
+        "endDate": {
+          "day": 28,
+          "month": 6,
+          "year": 2019
+        },
+        "episodes": 12,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "id": 1001,
+        "idMal": 51001,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "SPRING",
+        "seasonYear": 2019,
+        "siteUrl": "https://anilist.co/anime/1001",
+        "startDate": {
+          "day": 5,
+          "month": 4,
+          "year": 2019
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Alpha (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Alpha",
+          "romaji": "Fixture Alpha",
+          "userPreferred": "Fixture Alpha"
+        },
+        "type": "ANIME"
+      },
+      "position": 0,
+      "refId": 1001
+    },
+    {
+      "createdAt": "\u003ctime\u003e",
+      "kind": "CHARACTER",
+      "position": 0,
+      "refId": 55
+    }
+  ]
+}
+
+GET /api/v1/anilist/collection -> OK
+{
+  "data": {
+    "MediaListCollection": {
+      "lists": [
+        {
+          "entries": [
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 10,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 24,
+                "endDate": {},
+                "format": "TV",
+                "genres": [
+                  "Drama"
+                ],
+                "id": 1002,
+                "idMal": 51002,
+                "isAdult": false,
+                "meanScore": 70,
+                "nextAiringEpisode": {
+                  "airingAt": 1795000000,
+                  "episode": 8,
+                  "timeUntilAiring": 3600
+                },
+                "season": "FALL",
+                "seasonYear": 2026,
+                "siteUrl": "https://anilist.co/anime/1002",
+                "startDate": {
+                  "day": 2,
+                  "month": 10,
+                  "year": 2026
+                },
+                "status": "RELEASING",
+                "synonyms": [
+                  "Fixture Beta (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Beta",
+                  "romaji": "Fixture Beta",
+                  "userPreferred": "Fixture Beta"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 5,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {
+                "day": 3,
+                "month": 10,
+                "year": 2026
+              },
+              "status": "CURRENT",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Watching",
+          "status": "CURRENT"
+        },
+        {
+          "entries": [
+            {
+              "completedAt": {
+                "month": 3,
+                "year": 2024
+              },
+              "createdAt": "\u003ctime\u003e",
+              "id": 7,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 24,
+                "endDate": {
+                  "day": 28,
+                  "month": 6,
+                  "year": 2019
+                },
+                "episodes": 12,
+                "format": "TV",
+                "genres": [
+                  "Action",
+                  "Comedy"
+                ],
+                "id": 1001,
+                "idMal": 51001,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "SPRING",
+                "seasonYear": 2019,
+                "siteUrl": "https://anilist.co/anime/1001",
+                "startDate": {
+                  "day": 5,
+                  "month": 4,
+                  "year": 2019
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Alpha (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Alpha",
+                  "romaji": "Fixture Alpha",
+                  "userPreferred": "Fixture Alpha"
+                },
+                "type": "ANIME"
+              },
+              "notes": "Good",
+              "private": true,
+              "progress": 12,
+              "repeat": 1,
+              "score": 0,
+              "startedAt": {
+                "day": 2,
+                "month": 1,
+                "year": 2024
+              },
+              "status": "COMPLETED",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {
+                "day": 1,
+                "month": 8,
+                "year": 2021
+              },
+              "createdAt": "\u003ctime\u003e",
+              "id": 11,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 110,
+                "endDate": {
+                  "day": 16,
+                  "month": 7,
+                  "year": 2021
+                },
+                "episodes": 1,
+                "format": "MOVIE",
+                "genres": [
+                  "Fantasy"
+                ],
+                "id": 1003,
+                "idMal": 51003,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "SUMMER",
+                "seasonYear": 2021,
+                "siteUrl": "https://anilist.co/anime/1003",
+                "startDate": {
+                  "day": 16,
+                  "month": 7,
+                  "year": 2021
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Gamma Movie (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Gamma Movie",
+                  "romaji": "Fixture Gamma Movie",
+                  "userPreferred": "Fixture Gamma Movie"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 70,
+              "startedAt": {
+                "day": 1,
+                "month": 8,
+                "year": 2021
+              },
+              "status": "COMPLETED",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Completed",
+          "status": "COMPLETED"
+        },
+        {
+          "entries": [
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 8,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 23,
+                "endDate": {
+                  "day": 26,
+                  "month": 6,
+                  "year": 2015
+                },
+                "episodes": 24,
+                "format": "TV",
+                "genres": [
+                  "Action",
+                  "Sci-Fi"
+                ],
+                "id": 1004,
+                "idMal": 51004,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "WINTER",
+                "seasonYear": 2015,
+                "siteUrl": "https://anilist.co/anime/1004",
+                "startDate": {
+                  "day": 9,
+                  "month": 1,
+                  "year": 2015
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Delta (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Delta",
+                  "romaji": "Fixture Delta",
+                  "userPreferred": "Fixture Delta"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 0,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 9,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 30,
+                "endDate": {
+                  "day": 15,
+                  "month": 12,
+                  "year": 2020
+                },
+                "episodes": 2,
+                "format": "OVA",
+                "genres": [
+                  "Comedy"
+                ],
+                "id": 1005,
+                "idMal": 51005,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "FALL",
+                "seasonYear": 2020,
+                "siteUrl": "https://anilist.co/anime/1005",
+                "startDate": {
+                  "day": 1,
+                  "month": 12,
+                  "year": 2020
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Epsilon (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Epsilon",
+                  "romaji": "Fixture Epsilon",
+                  "userPreferred": "Fixture Epsilon"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 12,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 24,
+                "endDate": {},
+                "episodes": 13,
+                "format": "TV",
+                "genres": [
+                  "Romance"
+                ],
+                "id": 1006,
+                "idMal": 51006,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "SPRING",
+                "seasonYear": 2027,
+                "siteUrl": "https://anilist.co/anime/1006",
+                "startDate": {
+                  "day": 1,
+                  "month": 4,
+                  "year": 2027
+                },
+                "status": "NOT_YET_RELEASED",
+                "synonyms": [
+                  "Fixture Zeta (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Zeta",
+                  "romaji": "Fixture Zeta",
+                  "userPreferred": "Fixture Zeta"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 0,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            }
+          ],
+          "isCustomList": false,
+          "name": "Planning",
+          "status": "PLANNING"
+        }
+      ]
+    }
+  }
+}
+
+GET /api/v1/profiles/2/export -> OK
+{
+  "data": {
+    "activity": [
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "COMPLETED 12",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1004,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING 0",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1005,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING 1",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "COMPLETED 12",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1004,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING 0",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1005,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING 1",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1002,
+        "mediaType": "ANIME",
+        "newValue": "CURRENT 5",
+        "oldValue": "anilist:fixture-user"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1003,
+        "mediaType": "ANIME",
+        "newValue": "COMPLETED 1",
+        "oldValue": "anilist:fixture-user"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1006,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING 0",
+        "oldValue": "anilist:fixture-user"
+      }
+    ],
+    "customLists": [
+      {
+        "mediaIds": [
+          1001
+        ],
+        "name": "Favourites of 2024"
+      },
+      {
+        "mediaIds": [
+          1001
+        ],
+        "name": "Fixture Custom"
+      }
+    ],
+    "entries": [
+      {
+        "completedAt": {
+          "day": null,
+          "month": 3,
+          "year": 2024
+        },
+        "createdAt": "\u003ctime\u003e",
+        "customLists": [
+          "Favourites of 2024",
+          "Fixture Custom"
+        ],
+        "mediaId": 1001,
+        "notes": "Good",
+        "private": true,
+        "progress": 12,
+        "repeat": 1,
+        "startedAt": {
+          "day": 2,
+          "month": 1,
+          "year": 2024
+        },
+        "status": "COMPLETED",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1002,
+        "private": false,
+        "progress": 5,
+        "repeat": 0,
+        "startedAt": {
+          "day": 3,
+          "month": 10,
+          "year": 2026
+        },
+        "status": "CURRENT",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": 1,
+          "month": 8,
+          "year": 2021
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1003,
+        "private": false,
+        "progress": 1,
+        "repeat": 0,
+        "scoreRaw": 70,
+        "startedAt": {
+          "day": 1,
+          "month": 8,
+          "year": 2021
+        },
+        "status": "COMPLETED",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1004,
+        "private": false,
+        "progress": 0,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1005,
+        "private": false,
+        "progress": 1,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1006,
+        "private": false,
+        "progress": 0,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      }
+    ],
+    "episodeProgress": [
+      {
+        "completed": false,
+        "duration": 1440,
+        "episodeNumber": 3,
+        "mediaId": 1004,
+        "positionSec": 300,
+        "updatedAt": "\u003ctime\u003e"
+      }
+    ],
+    "exportedAt": "\u003ctime\u003e",
+    "favourites": [
+      {
+        "kind": "ANIME",
+        "position": 0,
+        "refId": 1001
+      },
+      {
+        "kind": "CHARACTER",
+        "position": 0,
+        "refId": 55
+      }
+    ],
+    "format": "garceslab-anime-profile",
+    "profile": {
+      "avatarId": "gl-lorelei-01",
+      "name": "Bruno",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "titleLanguage": "ROMAJI"
+    },
+    "settings": {},
+    "version": 1,
+    "watchHistory": [
+      {
+        "duration": 1440,
+        "episodeNumber": 3,
+        "kind": "onlinestream",
+        "mediaId": 1004,
+        "positionSec": 300,
+        "timeAdded": "\u003ctime\u003e",
+        "timeUpdated": "\u003ctime\u003e"
+      }
+    ]
+  }
+}
+
+DELETE /api/v1/profiles/2 -> OK
+{
+  "data": true
+}
+

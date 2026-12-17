@@ -1,0 +1,204 @@
+GET /api/v1/search/suggest?q=bleach -> OK
+{
+  "data": []
+}
+
+GET /api/v1/search/suggest?q=bleach -> OK
+{
+  "data": [
+    {
+      "episodes": 366,
+      "format": "TV",
+      "mediaId": 269,
+      "picture": "https://cdn.example/bleach.jpg",
+      "thumbnail": "https://cdn.example/bleacht.jpg",
+      "title": "Bleach",
+      "year": 2004
+    },
+    {
+      "episodes": 13,
+      "format": "TV",
+      "mediaId": 116674,
+      "title": "Bleach: Sennen Kessen-hen",
+      "year": 2022
+    },
+    {
+      "format": "MOVIE",
+      "mediaId": 1020,
+      "title": "Bleach Movie 1: Memories of Nobody",
+      "year": 2006
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=BLEACH&limit=2 -> OK
+{
+  "data": [
+    {
+      "episodes": 366,
+      "format": "TV",
+      "mediaId": 269,
+      "picture": "https://cdn.example/bleach.jpg",
+      "thumbnail": "https://cdn.example/bleacht.jpg",
+      "title": "Bleach",
+      "year": 2004
+    },
+    {
+      "episodes": 13,
+      "format": "TV",
+      "mediaId": 116674,
+      "title": "Bleach: Sennen Kessen-hen",
+      "year": 2022
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=bl&limit=0 -> OK
+{
+  "data": [
+    {
+      "episodes": 366,
+      "format": "TV",
+      "mediaId": 269,
+      "picture": "https://cdn.example/bleach.jpg",
+      "thumbnail": "https://cdn.example/bleacht.jpg",
+      "title": "Bleach",
+      "year": 2004
+    },
+    {
+      "format": "TV",
+      "mediaId": 34,
+      "title": "Blend S",
+      "year": 2017
+    },
+    {
+      "episodes": 13,
+      "format": "TV",
+      "mediaId": 116674,
+      "title": "Bleach: Sennen Kessen-hen",
+      "year": 2022
+    },
+    {
+      "format": "MOVIE",
+      "mediaId": 1020,
+      "title": "Bleach Movie 1: Memories of Nobody",
+      "year": 2006
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=bl&limit=99 -> OK
+{
+  "data": [
+    {
+      "episodes": 366,
+      "format": "TV",
+      "mediaId": 269,
+      "picture": "https://cdn.example/bleach.jpg",
+      "thumbnail": "https://cdn.example/bleacht.jpg",
+      "title": "Bleach",
+      "year": 2004
+    },
+    {
+      "format": "TV",
+      "mediaId": 34,
+      "title": "Blend S",
+      "year": 2017
+    },
+    {
+      "episodes": 13,
+      "format": "TV",
+      "mediaId": 116674,
+      "title": "Bleach: Sennen Kessen-hen",
+      "year": 2022
+    },
+    {
+      "format": "MOVIE",
+      "mediaId": 1020,
+      "title": "Bleach Movie 1: Memories of Nobody",
+      "year": 2006
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=bl&limit=abc -> OK
+{
+  "data": [
+    {
+      "episodes": 366,
+      "format": "TV",
+      "mediaId": 269,
+      "picture": "https://cdn.example/bleach.jpg",
+      "thumbnail": "https://cdn.example/bleacht.jpg",
+      "title": "Bleach",
+      "year": 2004
+    },
+    {
+      "format": "TV",
+      "mediaId": 34,
+      "title": "Blend S",
+      "year": 2017
+    },
+    {
+      "episodes": 13,
+      "format": "TV",
+      "mediaId": 116674,
+      "title": "Bleach: Sennen Kessen-hen",
+      "year": 2022
+    },
+    {
+      "format": "MOVIE",
+      "mediaId": 1020,
+      "title": "Bleach Movie 1: Memories of Nobody",
+      "year": 2006
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=attack%20on -> OK
+{
+  "data": [
+    {
+      "format": "TV",
+      "matched": "Attack on Titan",
+      "mediaId": 16498,
+      "title": "Shingeki no Kyojin",
+      "year": 2013
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=thousand -> OK
+{
+  "data": [
+    {
+      "episodes": 13,
+      "format": "TV",
+      "matched": "Bleach: Thousand-Year Blood War",
+      "mediaId": 116674,
+      "title": "Bleach: Sennen Kessen-hen",
+      "year": 2022
+    }
+  ]
+}
+
+GET /api/v1/search/suggest?q=%20%20 -> OK
+{
+  "data": []
+}
+
+GET /api/v1/search/suggest -> OK
+{
+  "data": []
+}
+
+GET /api/v1/search/suggest?q=zzzz -> OK
+{
+  "data": []
+}
+
+GET /api/v1/search/suggest?q=bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+bleach+ -> OK
+{
+  "data": []
+}
+
