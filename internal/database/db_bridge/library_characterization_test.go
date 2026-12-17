@@ -30,9 +30,9 @@ func newBridgeTestDatabase(t *testing.T) *db.Database {
 // previous value back after the test.
 func resetLocalFilesCache(t *testing.T) {
 	t.Helper()
-	files, id := CurrLocalFiles, CurrLocalFilesDbId
-	CurrLocalFiles, CurrLocalFilesDbId = mo.None[[]*localfile.LocalFile](), 0
-	t.Cleanup(func() { CurrLocalFiles, CurrLocalFilesDbId = files, id })
+	files, id := LocalFilesCache()
+	SetLocalFilesCache(mo.None[[]*localfile.LocalFile](), 0)
+	t.Cleanup(func() { SetLocalFilesCache(files, id) })
 }
 
 func testEpisode(n int) *anime.PlaylistEpisode {

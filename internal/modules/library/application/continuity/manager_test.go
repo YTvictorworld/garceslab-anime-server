@@ -292,13 +292,10 @@ func getAllHistoryItems(t *testing.T, cacher *filecache.Cacher, manager *Manager
 func resetLocalFilesCache(t *testing.T) {
 	t.Helper()
 
-	originalFiles := db_bridge.CurrLocalFiles
-	originalID := db_bridge.CurrLocalFilesDbId
-	db_bridge.CurrLocalFiles = mo.None[[]*localfile.LocalFile]()
-	db_bridge.CurrLocalFilesDbId = 0
+	originalFiles, originalID := db_bridge.LocalFilesCache()
+	db_bridge.SetLocalFilesCache(mo.None[[]*localfile.LocalFile](), 0)
 
 	t.Cleanup(func() {
-		db_bridge.CurrLocalFiles = originalFiles
-		db_bridge.CurrLocalFilesDbId = originalID
+		db_bridge.SetLocalFilesCache(originalFiles, originalID)
 	})
 }

@@ -350,13 +350,11 @@ func TestPlaybackManagerTrackingStartedUsesNewLocalFileState(t *testing.T) {
 	})
 	allFiles := append(append([]*localfile.LocalFile{}, oldFiles...), newFiles...)
 
-	prevLocalFiles := db_bridge.CurrLocalFiles
-	prevLocalFilesDbID := db_bridge.CurrLocalFilesDbId
+	prevLocalFiles, prevLocalFilesDbID := db_bridge.LocalFilesCache()
 	_, err := db_bridge.InsertLocalFiles(h.database, allFiles)
 	require.NoError(t, err)
 	t.Cleanup(func() {
-		db_bridge.CurrLocalFiles = prevLocalFiles
-		db_bridge.CurrLocalFilesDbId = prevLocalFilesDbID
+		db_bridge.SetLocalFilesCache(prevLocalFiles, prevLocalFilesDbID)
 	})
 
 	wrapper := localfile.NewLocalFileWrapper(allFiles)
