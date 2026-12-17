@@ -86,20 +86,24 @@ func TestLibraryCharacterizationSilencedMediaErrors(t *testing.T) {
 }
 
 // "Auto update progress" is read from the global settings (through the settings cache). With no
-// settings row yet, or a saved row without a library section, the library section is nil and the
-// read panics (nil pointer) instead of answering false or failing.
+// settings row yet, or a saved row without a library section, it is off (regression test for
+// #218: it used to panic on the nil library section).
 func TestLibraryCharacterizationAutoUpdateProgressSwitch(t *testing.T) {
 	database := newLibraryTestDatabase(t)
 
-	assert.Panics(t, func() { _, _ = database.AutoUpdateProgressIsEnabled() }, "no settings saved yet")
+	on, err := database.AutoUpdateProgressIsEnabled()
+	require.NoError(t, err, "no settings saved yet")
+	assert.False(t, on)
 
-	_, err := database.UpsertSettings(&models.Settings{BaseModel: models.BaseModel{ID: 1}})
+	_, err = database.UpsertSettings(&models.Settings{BaseModel: models.BaseModel{ID: 1}})
 	require.NoError(t, err)
-	assert.Panics(t, func() { _, _ = database.AutoUpdateProgressIsEnabled() }, "saved without a library section")
+	on, err = database.AutoUpdateProgressIsEnabled()
+	require.NoError(t, err, "saved without a library section")
+	assert.False(t, on)
 
 	_, err = database.UpsertSettings(&models.Settings{BaseModel: models.BaseModel{ID: 1}, Library: &models.LibrarySettings{}})
 	require.NoError(t, err)
-	on, err := database.AutoUpdateProgressIsEnabled()
+	on, err = database.AutoUpdateProgressIsEnabled()
 	require.NoError(t, err)
 	assert.False(t, on)
 
