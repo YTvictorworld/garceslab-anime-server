@@ -22,6 +22,9 @@ import { useAtomValue, useSetAtom } from "jotai"
 import React from "react"
 import { toast } from "sonner"
 
+// Garceslab Anime: the desktop media players are parked (S-16c, #143).
+const DESKTOP_PLAYER_COMING_SOON = "Desktop media player: coming soon. Choose another player in Settings > Video Playback."
+
 export function useHandlePlayMedia() {
     const router = useRouter()
     const serverStatus = useServerStatus()
@@ -92,6 +95,15 @@ export function useHandlePlayMedia() {
                 }
                 return
             }
+            // Outside Denshi's built-in player this was the desktop media player, which is parked
+            // (#143): say so instead of calling the server.
+            if (!(__isElectronDesktop__ && (
+                (!forcePlaybackMethod && electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer) ||
+                (forcePlaybackMethod && forcePlaybackMethod === "nativeplayer")
+            ))) {
+                toast.info(DESKTOP_PLAYER_COMING_SOON)
+                return
+            }
             return playNakamaVideo({
                 path,
                 mediaId,
@@ -143,7 +155,7 @@ export function useHandlePlayMedia() {
 
         // Garceslab Anime: the desktop media players are parked (S-16c, #143); their route answers
         // 501, so don't call it.
-        toast.info("Desktop media player: coming soon. Choose another player in Settings > Video Playback.")
+        toast.info(DESKTOP_PLAYER_COMING_SOON)
     }
 
     return {

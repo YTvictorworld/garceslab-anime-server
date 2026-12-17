@@ -131,7 +131,7 @@ const (
 
 // GetPlaybackTarget is the player a direct stream opens in: always the video core. It used to be
 // the mpv core when "MpvPrism" was on in the media player settings (Garceslab Anime parked the
-// desktop media players).
+// desktop media players). It must not lock playbackMu: loadStream calls it with playbackMu held.
 func (m *Manager) GetPlaybackTarget() PlaybackTarget {
 	return PlaybackTargetVideoCore
 }

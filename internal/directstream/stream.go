@@ -377,6 +377,8 @@ func (m *Manager) loadStream(stream Stream) {
 	m.playbackMu.Lock()
 	target := m.preparingTarget
 	if target != PlaybackTargetVideoCore && target != PlaybackTargetMpvCore {
+		// Called with playbackMu held: GetPlaybackTarget must not lock playbackMu (sync.Mutex
+		// isn't reentrant, it would deadlock here).
 		target = m.GetPlaybackTarget()
 	}
 	m.currentStream = mo.Some(stream)

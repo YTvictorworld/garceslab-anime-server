@@ -12,7 +12,6 @@ import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { useMediastreamActiveOnDevice } from "@/app/(main)/mediastream/_lib/mediastream.atoms"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
 import { __settings_tabAtom } from "@/app/(main)/settings/_components/settings-page.atoms"
-import { ExperimentalBadge } from "@/components/shared/beta-badge.tsx"
 import { Alert } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -228,8 +227,12 @@ export function PlaybackSettings() {
                                             title: "MpvCore",
                                             description: "Native player powered by libmpv, with broader codec support.",
                                             icon: SiMpv,
-                                            badge: <ExperimentalBadge />,
+                                            // Garceslab Anime: "MpvPrism" is parked with the desktop media players (#143)
+                                            badge: <ComingSoon label="MpvCore">
+                                                <Badge intent="gray" size="sm">Coming soon</Badge>
+                                            </ComingSoon>,
                                             preview: <MpvCorePreview />,
+                                            disabled: true,
                                         },
                                     ]}
                                 />

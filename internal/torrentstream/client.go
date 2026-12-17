@@ -36,7 +36,7 @@ type (
 		cancelFunc           context.CancelFunc
 
 		mu                     sync.Mutex
-		stopCh                 chan struct{} // Closed when the media player stops
+		stopCh                 chan struct{} // Unused: nothing closes or reads it since the desktop media players were parked (internal/parked/mediaplayers)
 		timeSinceLoggedSeeding time.Time
 		lastSpeedCheck         time.Time // Track the last time we checked speeds
 		lastBytesCompleted     int64     // Track the last bytes completed
