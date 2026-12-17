@@ -20932,6 +20932,17 @@
         "comments": []
       },
       {
+        "name": "manualTrackingMu",
+        "jsonName": "manualTrackingMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "manualTrackingCtx",
         "jsonName": "manualTrackingCtx",
         "goType": "context.Context",
