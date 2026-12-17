@@ -21,11 +21,9 @@ func newAppSettingsTestContext(t *testing.T, actions SettingsActions) (*AppConte
 
 	databasepkg.CurrMediastreamSettings = nil
 	databasepkg.CurrTorrentstreamSettings = nil
-	databasepkg.CurrentDebridSettings = nil
 	t.Cleanup(func() {
 		databasepkg.CurrMediastreamSettings = nil
 		databasepkg.CurrTorrentstreamSettings = nil
-		databasepkg.CurrentDebridSettings = nil
 	})
 
 	logger := util.NewLogger()

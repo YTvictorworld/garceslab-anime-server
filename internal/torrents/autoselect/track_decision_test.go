@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/torrents/trackprobe"
 
 	"github.com/stretchr/testify/assert"

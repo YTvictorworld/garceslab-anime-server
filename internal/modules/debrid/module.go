@@ -1,0 +1,81 @@
+// Package debrid is the debrid services module: the Provider contract and the adapters of
+// TorBox, Real-Debrid, AllDebrid, Premiumize and the dummy provider, with the module's own table
+// (refactor step S-13; see README.md).
+//
+// This file wires the module (only internal/host imports it): New builds the provider factory
+// from what host passes in Deps. Other code uses the module only through contracts/.
+package debrid
+
+import (
+	"seanime/internal/database/db"
+	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/modules/debrid/infrastructure/alldebrid"
+	"seanime/internal/modules/debrid/infrastructure/dummy"
+	"seanime/internal/modules/debrid/infrastructure/premiumize"
+	"seanime/internal/modules/debrid/infrastructure/realdebrid"
+	"seanime/internal/modules/debrid/infrastructure/sqlite"
+	"seanime/internal/modules/debrid/infrastructure/torbox"
+
+	"github.com/rs/zerolog"
+)
+
+// Deps is what the module needs from internal/host. Today host gets them from core.NewApp, which
+// builds the debrid client (legacy) and asks for the provider factory with them.
+type Deps struct {
+	Logger *zerolog.Logger
+	// Database is the app database (seanime.db). Premiumize keeps its transfer hashes in the
+	// module's table debrid_transfer_hashes, and the dummy provider reads its settings
+	// (dummy_debrid_settings, still read and saved through internal/database).
+	Database *db.Database
+	// DummyEnabled is the dummy provider's feature flag.
+	DummyEnabled bool
+}
+
+// Module is the debrid module. It has no routes and no background work yet: the debrid
+// endpoints and the debrid client are still legacy code (internal/handlers, internal/debrid/client).
+type Module struct {
+	deps           Deps
+	transferHashes *sqlite.TransferHashes
+}
+
+var _ debrid.ProviderFactory = (*Module)(nil)
+
+// New builds the module from its Deps.
+func New(deps Deps) *Module {
+	return &Module{
+		deps:           deps,
+		transferHashes: sqlite.NewTransferHashes(deps.Database.Gorm()),
+	}
+}
+
+// Providers is the provider factory the debrid client uses.
+func (m *Module) Providers() debrid.ProviderFactory { return m }
+
+// NewProvider builds the provider adapter called name (debrid.ProviderFactory). It is the switch
+// that was in the debrid client's InitializeProvider, unchanged.
+func (m *Module) NewProvider(name string) (debrid.Provider, bool) {
+	switch name {
+	case "torbox":
+		return torbox.NewTorBox(m.deps.Logger), true
+	case "realdebrid":
+		return realdebrid.NewRealDebrid(m.deps.Logger), true
+	case "alldebrid":
+		return alldebrid.NewAllDebrid(m.deps.Logger), true
+	case "premiumize":
+		return premiumize.NewPremiumize(m.deps.Logger, sqlite.NewHashStore(m.transferHashes, "premiumize")), true
+	case "dummy":
+		if m.deps.DummyEnabled {
+			return dummy.New(m.deps.Logger, m.deps.Database), true
+		}
+		m.deps.Logger.Warn().Msg("debrid: Dummy provider is disabled")
+		return nil, false
+	default:
+		return nil, false
+	}
+}
+
+// Models are the GORM models of the module's own tables in seanime.db. internal/host passes them
+// to the app database, which migrates them with its own models.
+func Models() []any {
+	return sqlite.Models()
+}

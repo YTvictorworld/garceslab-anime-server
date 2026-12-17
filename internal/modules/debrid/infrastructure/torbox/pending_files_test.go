@@ -7,7 +7,7 @@ package torbox
 import (
 	"errors"
 	"fmt"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"testing"
 
 	"github.com/stretchr/testify/assert"

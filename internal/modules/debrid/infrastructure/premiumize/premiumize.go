@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"regexp"
 	"seanime/internal/constants"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"strconv"
@@ -136,10 +136,12 @@ func (f *flexibleInt) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-var magnetHashRegex = regexp.MustCompile(`(?i)urn:btih:([a-zA-Z0-9]+)`)
+// magnetHashPattern finds the info hash in a magnet link. It is compiled where it is used:
+// modules keep no package-level variables (refactor step S-13).
+const magnetHashPattern = `(?i)urn:btih:([a-zA-Z0-9]+)`
 
 func extractInfoHash(magnet string) string {
-	m := magnetHashRegex.FindStringSubmatch(magnet)
+	m := regexp.MustCompile(magnetHashPattern).FindStringSubmatch(magnet)
 	if len(m) < 2 {
 		return ""
 	}

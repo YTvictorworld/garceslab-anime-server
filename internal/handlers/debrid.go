@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/profiles/sessions"
 

@@ -222,7 +222,22 @@ func (db *Database) GetTorrentstreamSettings() (*models.TorrentstreamSettings, b
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var CurrentDebridSettings *models.DebridSettings
+// The debrid settings and the dummy debrid settings are cached in the Database's stores
+// (internal/shared/settings), which internal/host creates and passes in (refactor step S-13).
+// They used to be the package variables CurrentDebridSettings and CurrentDummyDebridSettings,
+// read and written without a lock (#201). The caching rules didn't change: Upsert caches the
+// caller's value; GetDebridSettings never caches what it reads, GetDummyDebridSettings caches its
+// first read.
+
+// DebridSettingsStore is the store that caches the debrid settings of this database.
+func (db *Database) DebridSettingsStore() *sharedsettings.Store[models.DebridSettings] {
+	return db.debridSettings
+}
+
+// DummyDebridSettingsStore is the store that caches the dummy debrid settings of this database.
+func (db *Database) DummyDebridSettingsStore() *sharedsettings.Store[models.DummyDebridSettings] {
+	return db.dummyDebridSettings
+}
 
 func (db *Database) UpsertDebridSettings(settings *models.DebridSettings) (*models.DebridSettings, error) {
 	err := db.gormdb.Clauses(clause.OnConflict{
@@ -235,7 +250,7 @@ func (db *Database) UpsertDebridSettings(settings *models.DebridSettings) (*mode
 		return nil, err
 	}
 
-	CurrentDebridSettings = settings
+	db.debridSettings.Set(settings)
 
 	db.Logger.Debug().Msg("db: Debrid settings saved")
 	return settings, nil
@@ -243,8 +258,8 @@ func (db *Database) UpsertDebridSettings(settings *models.DebridSettings) (*mode
 
 func (db *Database) GetDebridSettings() (*models.DebridSettings, bool) {
 
-	if CurrentDebridSettings != nil {
-		return CurrentDebridSettings, true
+	if cached := db.debridSettings.Get(); cached != nil {
+		return cached, true
 	}
 
 	var settings models.DebridSettings
@@ -254,8 +269,6 @@ func (db *Database) GetDebridSettings() (*models.DebridSettings, bool) {
 	}
 	return &settings, true
 }
-
-var CurrentDummyDebridSettings *models.DummyDebridSettings
 
 func (db *Database) UpsertDummyDebridSettings(settings *models.DummyDebridSettings) (*models.DummyDebridSettings, error) {
 	settings.ID = 1
@@ -269,15 +282,15 @@ func (db *Database) UpsertDummyDebridSettings(settings *models.DummyDebridSettin
 		return nil, err
 	}
 
-	CurrentDummyDebridSettings = settings
+	db.dummyDebridSettings.Set(settings)
 
 	db.Logger.Debug().Msg("db: Dummy debrid settings saved")
 	return settings, nil
 }
 
 func (db *Database) GetDummyDebridSettings() (*models.DummyDebridSettings, bool) {
-	if CurrentDummyDebridSettings != nil {
-		return CurrentDummyDebridSettings, true
+	if cached := db.dummyDebridSettings.Get(); cached != nil {
+		return cached, true
 	}
 
 	var settings models.DummyDebridSettings
@@ -285,7 +298,7 @@ func (db *Database) GetDummyDebridSettings() (*models.DummyDebridSettings, bool)
 	if err != nil {
 		return nil, false
 	}
-	CurrentDummyDebridSettings = &settings
+	db.dummyDebridSettings.Set(&settings)
 	return &settings, true
 }
 

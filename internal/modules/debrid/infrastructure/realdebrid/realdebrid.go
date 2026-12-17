@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/util"
 	"slices"
 	"strconv"

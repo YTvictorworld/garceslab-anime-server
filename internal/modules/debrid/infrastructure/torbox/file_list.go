@@ -17,7 +17,7 @@ import (
 	"fmt"
 	"net/url"
 	"path"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"strconv"
 	"strings"
 	"sync"

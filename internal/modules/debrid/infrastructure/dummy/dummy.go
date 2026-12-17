@@ -15,7 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/database/models"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/util"
 	httputil "seanime/internal/util/http"
 	"strconv"

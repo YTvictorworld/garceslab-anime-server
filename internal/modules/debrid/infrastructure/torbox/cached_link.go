@@ -14,7 +14,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"strconv"
 	"strings"
 	"sync"

@@ -7,9 +7,9 @@ package debrid_client
 import (
 	"context"
 	"fmt"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"strings"
 	"sync"

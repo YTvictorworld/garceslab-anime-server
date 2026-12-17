@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
 	"seanime/internal/hook"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 

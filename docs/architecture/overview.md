@@ -80,6 +80,18 @@ profiles.db) didn't move: their models, migrations and repositories are shared l
 The fixture client for tests is `internal/testutil/anilistfixture`. See
 `internal/modules/catalog/README.md` ("What is still outside the module and why").
 
+The debrid services moved in S-13 (`internal/modules/debrid`): the `Provider` contract and its
+types are `contracts/` (package `debrid`, TypeScript names `Debrid_…` as before), the TorBox,
+Real-Debrid, AllDebrid, Premiumize and dummy adapters are `infrastructure/<service>/`, and the
+module's own table `debrid_transfer_hashes` is `infrastructure/sqlite/`. Unlike the catalog's
+packages, the adapters could go into `infrastructure/`: their only legacy builder was the debrid
+client's provider switch, which became the module's `ProviderFactory` contract; `internal/host`
+passes a constructor for it to `core.NewApp` (`ConfigOptions.DebridProviders`), and the module's
+models (`ConfigOptions.ModuleModels`). `mobile/` passes neither (no debrid provider there). The
+other debrid tables (`debrid_settings`, `dummy_debrid_settings`, `debrid_torrent_items`) stay in
+`internal/database` while legacy code reads them, and the stream start (`internal/debrid/client`)
+moves to `playback` in S-15. See `internal/modules/debrid/README.md`.
+
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
   or disk; `application/` when there is more than one use case or ports to fake in tests;
@@ -223,9 +235,15 @@ race between a save and the readers).
 - **The bridge:** `db.CurrSettings()` (a function now, deprecated) reads the store `internal/host`
   created, for code that has no `*Database`. Nothing in the server
   uses them today; they go away in S-19.
+- **The debrid settings** (S-13): `CurrentDebridSettings` and `CurrentDummyDebridSettings` became
+  two more stores of the app database (`Database.DebridSettingsStore`,
+  `DummyDebridSettingsStore`), created by `internal/host` with the app settings one
+  (`core.SettingsStores.Debrid`, `DummyDebrid`). Their caching rules didn't change. This fixed
+  the data race #201, together with the first setup, which changed the cached debrid settings in
+  place before saving them (it saves a changed copy now).
 - **Still to do** (not part of S-07): the other caches next to it (`CurrMediastreamSettings`,
-  `CurrTorrentstreamSettings`, `CurrentDebridSettings`, `CurrentDummyDebridSettings`) are still
-  package variables; legacy code still changes the settings value it got in place before saving
+  `CurrTorrentstreamSettings`) are still package variables; legacy code still changes the
+  settings value it got in place before saving (#205)
   (the store can't prevent that race: the rule is to build a new value and save it); and each
   module will read only its own section through a small interface when it moves (PLAN §4.7 bis).
   The races that saving the settings causes in legacy modules are #109.
