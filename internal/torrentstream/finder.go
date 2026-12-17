@@ -3,9 +3,9 @@ package torrentstream
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	torrentanalyzer "seanime/internal/torrents/analyzer"
 	"seanime/internal/torrents/autoselect"

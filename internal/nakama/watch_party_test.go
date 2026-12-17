@@ -2,11 +2,10 @@ package nakama
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
-	"seanime/internal/customsource"
-	customsourceext "seanime/internal/extension"
+	"seanime/internal/catalog/customsource"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	"testing"
@@ -52,7 +51,7 @@ func TestWatchPartyCustomSourceTranslation(t *testing.T) {
 		ID:   "demo-ext",
 		Type: extension.TypeCustomSource,
 	}
-	hostExt := customsourceext.NewCustomSourceExtension(ext, nil)
+	hostExt := extension.NewCustomSourceExtension(ext, nil)
 	hostExt.SetExtensionIdentifier(456)
 
 	hostBank := extension.NewUnifiedBank()

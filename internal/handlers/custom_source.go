@@ -2,7 +2,8 @@ package handlers
 
 import (
 	"errors"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
+	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 
 	"github.com/labstack/echo/v4"
 )
@@ -32,6 +33,8 @@ func (h *Handler) HandleCustomSourceListAnime(c echo.Context) error {
 		return h.RespondWithError(c, errors.New("provider extension not found"))
 	}
 
+	// Typed with the package named in @returns, so codegen resolves it (docs/development/codegen.md).
+	var res *hibikecustomsource.ListAnimeResponse
 	res, err := provider.GetProvider().ListAnime(c.Request().Context(), b.Search, b.Page, b.PerPage)
 	if err != nil {
 		return h.RespondWithError(c, err)
@@ -69,6 +72,8 @@ func (h *Handler) HandleCustomSourceListManga(c echo.Context) error {
 		return h.RespondWithError(c, errors.New("provider extension not found"))
 	}
 
+	// Typed with the package named in @returns, so codegen resolves it (docs/development/codegen.md).
+	var res *hibikecustomsource.ListMangaResponse
 	res, err := provider.GetProvider().ListManga(c.Request().Context(), b.Search, b.Page, b.PerPage)
 	if err != nil {
 		return h.RespondWithError(c, err)

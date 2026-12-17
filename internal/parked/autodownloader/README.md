@@ -40,9 +40,9 @@ parked too.
   types (`SimulationResult`, `Candidate`, `NormalizedTorrent`, generated `AutoDownloader_*`) and
   the hook event types (`hook_events.go`). The hooks are still defined in `internal/hook`, so
   plugins that register them keep loading; they never fire.
-- The rule and profile types stay in `internal/catalog/anime/autodownloader_types.go`
-  (`Anime_AutoDownloaderRule`, `Anime_AutoDownloaderProfile`...): they are library types the
-  routes, hooks and the web use.
+- The rule and profile types stay in `internal/modules/catalog/contracts/anime/autodownloader_types.go`
+  (`Anime_AutoDownloaderRule`, `Anime_AutoDownloaderProfile`...; a catalog contract since S-17b
+  P4): the routes, hooks and the web use them.
 - `module.go`: the switched-off implementation (`AutoDownloader()` returns `ErrParked`) and the
   module `internal/host` lists, which mounts the routes.
 - `webapi/auto_downloader.go`: the same fifteen routes (web group `API_ENDPOINTS.AUTO_DOWNLOADER`);

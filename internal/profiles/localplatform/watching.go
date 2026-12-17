@@ -3,7 +3,7 @@ package localplatform
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 )
 
 // WatchingAction is what MarkWatchingOnStart did.

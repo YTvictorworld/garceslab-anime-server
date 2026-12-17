@@ -3,10 +3,10 @@ package router_test
 import (
 	"context"
 	"path/filepath"
-	"seanime/internal/api/anilist"
 	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
 	"seanime/internal/profiles/history"

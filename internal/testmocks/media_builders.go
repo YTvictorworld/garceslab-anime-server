@@ -1,6 +1,6 @@
 package testmocks
 
-import "seanime/internal/api/anilist"
+import "seanime/internal/modules/catalog/contracts/anilist"
 
 type BaseAnimeBuilder struct {
 	anime *anilist.BaseAnime

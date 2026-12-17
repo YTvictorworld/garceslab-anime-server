@@ -11,9 +11,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/importer"
 	"seanime/internal/profiles/localplatform"
@@ -547,7 +547,7 @@ func (h *Handler) HandleImportProfileAnilist(c echo.Context) error {
 		Public:           importer.ClientFetcher{Client: rt.DirectAnilist},
 		PublicFavourites: importer.PublicFavourites{Query: importer.ClientQuery(rt.DirectAnilist), Logger: h.App.Logger},
 		NewAccount: func(token string) (importer.AccountFetcher, error) {
-			return importer.NewTokenClient(token, h.App.Logger)
+			return importer.NewTokenClient(h.App.AnilistTransport, token, h.App.Logger)
 		},
 	}
 	if profileImportSourcesForTest != nil {

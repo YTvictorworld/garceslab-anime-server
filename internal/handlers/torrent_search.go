@@ -1,10 +1,10 @@
 package handlers
 
 import (
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/debrid/debrid"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util/result"
 	"strings"

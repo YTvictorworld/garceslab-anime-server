@@ -3,13 +3,14 @@ package torrentstream
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata_provider"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -90,8 +91,8 @@ func newTorrentstreamTestRepositoryWithMetadataProvider(t *testing.T, metadataPr
 
 	repo := NewRepository(&NewRepositoryOptions{
 		Logger:              env.Logger(),
-		BaseAnimeCache:      anilist.NewBaseAnimeCache(),
-		CompleteAnimeCache:  anilist.NewCompleteAnimeCache(),
+		BaseAnimeCache:      anilistapi.NewBaseAnimeCache(),
+		CompleteAnimeCache:  anilistapi.NewCompleteAnimeCache(),
 		PlatformRef:         util.NewRef[platform.Platform](nil),
 		MetadataProviderRef: util.NewRef[metadata_provider.Provider](metadataProvider),
 		WSEventManager:      ws,

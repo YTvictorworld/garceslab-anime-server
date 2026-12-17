@@ -2,8 +2,8 @@ package router
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 )
 
 // LanePlatform is the platform given to the server-side playback modules

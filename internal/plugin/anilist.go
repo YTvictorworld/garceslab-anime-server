@@ -2,10 +2,12 @@ package plugin
 
 import (
 	"errors"
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/anilistapi"
+	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_bindings"
+	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 
@@ -34,7 +36,7 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 	_ = anilistObj.Set("refreshAnimeCollection", al.RefreshAnimeCollection)
 	_ = anilistObj.Set("refreshMangaCollection", al.RefreshMangaCollection)
 	_ = anilistObj.Set("getRequestProvider", func() string {
-		return anilist.CurrentRequestProviderName()
+		return a.anilistTransport.CurrentRequestProviderName()
 	})
 
 	// Bind anilist platform
@@ -104,10 +106,10 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 			anilistPlatformRef.Get().ClearCache()
 			anime.ClearEpisodeCollectionCache()
 			anime.ClearMissingEpisodesCache()
-			anime.ClearScheduleCache()
+			cataloganime.ClearScheduleCache()
 		})
 		_ = anilistObj.Set("customQuery", func(body map[string]interface{}, token string) (interface{}, error) {
-			return anilist.CustomQuery(body, a.logger, token)
+			return a.anilistTransport.CustomQuery(body, a.logger, token)
 		})
 
 	}
@@ -127,7 +129,7 @@ func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerol
 	}
 	anilistObj := getAnilistObj(vm)
 	_ = anilistObj.Set("getRequestProvider", func() string {
-		return anilist.CurrentRequestProviderName()
+		return a.anilistTransport.CurrentRequestProviderName()
 	})
 	_ = anilistObj.Set("useOfficialApi", func() goja.Value {
 		return al.runAction(vm, func() error {
@@ -180,10 +182,10 @@ func getAnilistObj(vm *goja.Runtime) *goja.Object {
 	return obj
 }
 
-func customClientPromptOptions(ext *extension.Extension, config anilist.CustomClientConfig) prompt.Options {
+func customClientPromptOptions(ext *extension.Extension, config anilistapi.CustomClientConfig) prompt.Options {
 	name := config.Name
 	if name == "" {
-		name = anilist.CustomRequestProviderName
+		name = anilistapi.CustomRequestProviderName
 	}
 
 	details := []string{"Endpoint: " + config.Endpoint}
@@ -201,13 +203,13 @@ func customClientPromptOptions(ext *extension.Extension, config anilist.CustomCl
 	}
 }
 
-func readCustomClientConfig(vm *goja.Runtime, value goja.Value) (anilist.CustomClientConfig, error) {
+func readCustomClientConfig(vm *goja.Runtime, value goja.Value) (anilistapi.CustomClientConfig, error) {
 	if value == nil || goja.IsUndefined(value) || goja.IsNull(value) {
-		return anilist.CustomClientConfig{}, errors.New("anilist custom client options are required")
+		return anilistapi.CustomClientConfig{}, errors.New("anilist custom client options are required")
 	}
 
 	obj := value.ToObject(vm)
-	config := anilist.CustomClientConfig{
+	config := anilistapi.CustomClientConfig{
 		Name:          readString(obj, "name"),
 		Endpoint:      readString(obj, "endpoint"),
 		Token:         readString(obj, "token"),

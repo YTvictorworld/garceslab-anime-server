@@ -3,12 +3,12 @@ package extension_repo
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
 	"seanime/internal/events"
-	hibikecustomsource "seanime/internal/extension/hibike/customsource"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
+	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"

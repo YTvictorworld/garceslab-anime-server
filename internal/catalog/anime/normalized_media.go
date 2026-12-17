@@ -2,7 +2,8 @@ package anime
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util/comparison"
 	"seanime/internal/util/limiter"
 	"seanime/internal/util/result"
@@ -147,7 +148,7 @@ func NewNormalizedMediaFromOfflineDB(
 	}
 }
 
-func FetchNormalizedMedia(anilistClient anilist.AnilistClient, l *limiter.Limiter, cache *anilist.CompleteAnimeCache, m *NormalizedMedia) error {
+func FetchNormalizedMedia(anilistClient anilist.AnilistClient, l *limiter.Limiter, cache *anilistapi.CompleteAnimeCache, m *NormalizedMedia) error {
 	if anilistClient == nil || m == nil {
 		return nil
 	}
@@ -252,11 +253,11 @@ func (m *NormalizedMedia) GetPossibleSeasonNumber() int {
 }
 
 func (m *NormalizedMedia) FetchMediaTree(
-	rel anilist.FetchMediaTreeRelation,
+	rel anilistapi.FetchMediaTreeRelation,
 	anilistClient anilist.AnilistClient,
 	rl *limiter.Limiter,
-	tree *anilist.CompleteAnimeRelationTree,
-	cache *anilist.CompleteAnimeCache,
+	tree *anilistapi.CompleteAnimeRelationTree,
+	cache *anilistapi.CompleteAnimeCache,
 ) error {
 	if m == nil {
 		return nil
@@ -267,7 +268,7 @@ func (m *NormalizedMedia) FetchMediaTree(
 	if err != nil {
 		return err
 	}
-	return res.GetMedia().FetchMediaTree(rel, anilistClient, rl, tree, cache)
+	return anilistapi.FetchCompleteAnimeMediaTree(res.GetMedia(), rel, anilistClient, rl, tree, cache)
 }
 
 // GetCurrentEpisodeCount returns the current episode number for that media and -1 if it doesn't have one.

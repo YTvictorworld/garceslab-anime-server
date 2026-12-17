@@ -1,7 +1,7 @@
 package localplatform_test
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/profilestest"
 	"testing"

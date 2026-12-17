@@ -3,7 +3,7 @@ package localplatform
 import (
 	"fmt"
 	"math"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"strconv"
 	"time"
 )

@@ -7,8 +7,8 @@ package localplatform
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"strings"
 
 	"gorm.io/gorm"

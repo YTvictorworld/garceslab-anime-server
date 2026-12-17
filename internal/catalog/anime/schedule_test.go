@@ -1,9 +1,10 @@
 package anime_test
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/testutil/anilistfixture"
 	"testing"
 	"time"
 
@@ -15,13 +16,13 @@ func TestGetScheduleItemsFormatsDeduplicates(t *testing.T) {
 	// deduped by media/episode/time
 	h := newAnimeTestWrapper(t)
 
-	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 154587, anilistfixture.AnimeCollectionEntryPatch{
 		Status:        new(anilist.MediaListStatusCurrent),
 		AiredEpisodes: new(12),
 	})
 	patchCollectionEntryEpisodeCount(t, h.animeCollection, 154587, 12)
 
-	patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilist.AnimeCollectionEntryPatch{
+	patchAnimeCollectionEntry(t, h.animeCollection, 146065, anilistfixture.AnimeCollectionEntryPatch{
 		Status:        new(anilist.MediaListStatusCurrent),
 		AiredEpisodes: new(1),
 	})

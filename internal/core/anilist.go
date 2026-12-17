@@ -3,11 +3,12 @@ package core
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"time"
@@ -66,30 +67,30 @@ func (a *App) UpdatePlatform(platform platform.Platform) {
 // UpdateAnilistClientToken will update the Anilist Client Wrapper token.
 // This function should be called when a user logs in
 func (a *App) UpdateAnilistClientToken(token string) {
-	ac := anilist.NewAnilistClient(token, a.AnilistCacheDir)
+	ac := anilistapi.NewAnilistClient(a.AnilistTransport, token, a.AnilistCacheDir)
 	a.AnilistClientRef.Set(ac)
 }
 
 func (a *App) UseOfficialAnilistClient() error {
-	previousProvider := anilist.CurrentRequestProvider()
-	anilist.UseOfficialAPI()
+	previousProvider := a.AnilistTransport.CurrentRequestProvider()
+	a.AnilistTransport.UseOfficialAPI()
 
-	if err := a.applyRuntimeAnilistClient(anilist.NewAnilistClient(a.Database.GetAnilistToken(), a.AnilistCacheDir)); err != nil {
-		_ = anilist.SetRequestProvider(previousProvider)
+	if err := a.applyRuntimeAnilistClient(anilistapi.NewAnilistClient(a.AnilistTransport, a.Database.GetAnilistToken(), a.AnilistCacheDir)); err != nil {
+		_ = a.AnilistTransport.SetRequestProvider(previousProvider)
 		return err
 	}
 
 	return nil
 }
 
-func (a *App) UseCustomAnimeClient(config anilist.CustomClientConfig) error {
-	previousProvider := anilist.CurrentRequestProvider()
-	if err := anilist.UseCustomAPI(config); err != nil {
+func (a *App) UseCustomAnimeClient(config anilistapi.CustomClientConfig) error {
+	previousProvider := a.AnilistTransport.CurrentRequestProvider()
+	if err := a.AnilistTransport.UseCustomAPI(config); err != nil {
 		return err
 	}
 
-	if err := a.applyRuntimeAnilistClient(anilist.NewAnilistClient(config.Token, a.AnilistCacheDir)); err != nil {
-		_ = anilist.SetRequestProvider(previousProvider)
+	if err := a.applyRuntimeAnilistClient(anilistapi.NewAnilistClient(a.AnilistTransport, config.Token, a.AnilistCacheDir)); err != nil {
+		_ = a.AnilistTransport.SetRequestProvider(previousProvider)
 		return err
 	}
 
@@ -105,7 +106,7 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 	}
 
 	nextUser := user.NewSimulatedUser()
-	provider := anilist.CurrentRequestProviderName()
+	provider := a.AnilistTransport.CurrentRequestProviderName()
 
 	if client.IsAuthenticated() {
 		viewer, err := fetchRuntimeViewer(provider, func() (*anilist.GetViewer, error) {
@@ -116,7 +117,7 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 		}
 
 		token := ""
-		if provider == anilist.OfficialRequestProviderName {
+		if provider == anilistapi.OfficialRequestProviderName {
 			token = a.Database.GetAnilistToken()
 		}
 
@@ -130,7 +131,7 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 
 	// Offline mode and its "no account" simulated platform are parked (internal/parked/offline):
 	// the AniList platform is used with or without a login (profiles never reach this code).
-	var nextPlatform platform.Platform = anilist_platform.NewAnilistPlatform(a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
+	var nextPlatform platform.Platform = anilist_platform.NewAnilistPlatform(a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
 
 	a.UpdatePlatform(nextPlatform)
 	a.user = nextUser
@@ -157,7 +158,7 @@ var customClientViewerRetryDelays = []time.Duration{
 
 func fetchRuntimeViewer(provider string, getViewer func() (*anilist.GetViewer, error), sleep func(time.Duration)) (*anilist.GetViewer, error) {
 	viewer, err := getViewer()
-	if err == nil || provider == anilist.OfficialRequestProviderName {
+	if err == nil || provider == anilistapi.OfficialRequestProviderName {
 		return viewer, err
 	}
 
@@ -212,7 +213,7 @@ func (a *App) LoginToAnilist(token string) error {
 
 	a.Logger.Info().Msg("app: Authenticated to AniList")
 
-	anilistPlatform := anilist_platform.NewAnilistPlatform(a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
 	a.UpdatePlatform(anilistPlatform)
 
 	a.InitOrRefreshAnilistData()
@@ -243,7 +244,7 @@ func (a *App) LogoutFromAnilist() {
 	a.UpdateAnilistClientToken("")
 
 	// The simulated platform is parked with offline mode: keep the AniList platform, logged out.
-	a.UpdatePlatform(anilist_platform.NewAnilistPlatform(a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist))
+	a.UpdatePlatform(anilist_platform.NewAnilistPlatform(a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist))
 
 	_, _ = a.Database.UpsertAccount(&models.Account{
 		BaseModel: models.BaseModel{

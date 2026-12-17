@@ -1,7 +1,7 @@
 package torrentstream
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )

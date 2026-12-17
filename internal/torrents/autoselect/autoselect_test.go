@@ -2,7 +2,7 @@ package autoselect
 
 import (
 	"context"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"testing"
 

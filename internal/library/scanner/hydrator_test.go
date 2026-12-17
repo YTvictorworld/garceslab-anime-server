@@ -1,10 +1,11 @@
 package scanner
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/library/summary"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"testing"
 
@@ -86,10 +87,10 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 			currentStatus := anilist.MediaListStatusCurrent
-			anilist.EnsureAnimeCollectionWithRelationsEntry(
+			anilistfixture.EnsureAnimeCollectionWithRelationsEntry(
 				animeCollection,
 				tt.expectedMediaId,
-				anilist.AnimeCollectionEntryPatch{Status: &currentStatus},
+				anilistfixture.AnimeCollectionEntryPatch{Status: &currentStatus},
 				wrapper.AnilistClient,
 			)
 			allMedia := animeCollection.GetAllAnime()

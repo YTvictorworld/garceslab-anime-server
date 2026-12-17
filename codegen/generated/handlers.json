@@ -29,8 +29,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anilist.AnimeCollection",
-      "returnGoType": "anilist.AnimeCollection",
+      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
       "returnTypescriptType": "AL_AnimeCollection"
     }
   },
@@ -60,8 +60,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anilist.AnimeCollection",
-      "returnGoType": "anilist.AnimeCollection",
+      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
       "returnTypescriptType": "AL_AnimeCollection"
     }
   },
@@ -90,8 +90,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anilist.MediaTagMap",
-      "returnGoType": "anilist.MediaTagMap",
+      "returns": "modules/catalog/contracts/anilist.MediaTagMap",
+      "returnGoType": "modules/catalog/contracts/anilist.MediaTagMap",
       "returnTypescriptType": "AL_MediaTagMap"
     }
   },
@@ -137,7 +137,7 @@
           "name": "Status",
           "jsonName": "status",
           "goType": "anilist.MediaListStatus",
-          "usedStructType": "anilist.MediaListStatus",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaListStatus",
           "typescriptType": "AL_MediaListStatus",
           "required": false,
           "descriptions": []
@@ -164,7 +164,7 @@
           "name": "StartDate",
           "jsonName": "startedAt",
           "goType": "anilist.FuzzyDateInput",
-          "usedStructType": "anilist.FuzzyDateInput",
+          "usedStructType": "modules/catalog/contracts/anilist.FuzzyDateInput",
           "typescriptType": "AL_FuzzyDateInput",
           "required": false,
           "descriptions": []
@@ -173,7 +173,7 @@
           "name": "EndDate",
           "jsonName": "completedAt",
           "goType": "anilist.FuzzyDateInput",
-          "usedStructType": "anilist.FuzzyDateInput",
+          "usedStructType": "modules/catalog/contracts/anilist.FuzzyDateInput",
           "typescriptType": "AL_FuzzyDateInput",
           "required": false,
           "descriptions": []
@@ -231,8 +231,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anilist.AnimeDetailsById_Media",
-      "returnGoType": "anilist.AnimeDetailsById_Media",
+      "returns": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
       "returnTypescriptType": "AL_AnimeDetailsById_Media"
     }
   },
@@ -274,8 +274,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anilist.StudioDetails",
-      "returnGoType": "anilist.StudioDetails",
+      "returns": "modules/catalog/contracts/anilist.StudioDetails",
+      "returnGoType": "modules/catalog/contracts/anilist.StudioDetails",
       "returnTypescriptType": "AL_StudioDetails"
     }
   },
@@ -388,7 +388,7 @@
           "name": "Sort",
           "jsonName": "sort",
           "goType": "[]anilist.MediaSort",
-          "usedStructType": "anilist.MediaSort",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaSort",
           "typescriptType": "Array\u003cAL_MediaSort\u003e",
           "required": false,
           "descriptions": []
@@ -397,7 +397,7 @@
           "name": "Status",
           "jsonName": "status",
           "goType": "[]anilist.MediaStatus",
-          "usedStructType": "anilist.MediaStatus",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaStatus",
           "typescriptType": "Array\u003cAL_MediaStatus\u003e",
           "required": false,
           "descriptions": []
@@ -433,7 +433,7 @@
           "name": "Season",
           "jsonName": "season",
           "goType": "anilist.MediaSeason",
-          "usedStructType": "anilist.MediaSeason",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaSeason",
           "typescriptType": "AL_MediaSeason",
           "required": false,
           "descriptions": []
@@ -451,7 +451,7 @@
           "name": "Format",
           "jsonName": "format",
           "goType": "anilist.MediaFormat",
-          "usedStructType": "anilist.MediaFormat",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaFormat",
           "typescriptType": "AL_MediaFormat",
           "required": false,
           "descriptions": []
@@ -475,8 +475,8 @@
           "descriptions": []
         }
       ],
-      "returns": "anilist.ListAnime",
-      "returnGoType": "anilist.ListAnime",
+      "returns": "modules/catalog/contracts/anilist.ListAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.ListAnime",
       "returnTypescriptType": "AL_ListAnime"
     }
   },
@@ -563,14 +563,14 @@
           "name": "Sort",
           "jsonName": "sort",
           "goType": "[]anilist.AiringSort",
-          "usedStructType": "anilist.AiringSort",
+          "usedStructType": "modules/catalog/contracts/anilist.AiringSort",
           "typescriptType": "Array\u003cAL_AiringSort\u003e",
           "required": false,
           "descriptions": []
         }
       ],
-      "returns": "anilist.ListRecentAnime",
-      "returnGoType": "anilist.ListRecentAnime",
+      "returns": "modules/catalog/contracts/anilist.ListRecentAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.ListRecentAnime",
       "returnTypescriptType": "AL_ListRecentAnime"
     }
   },
@@ -599,8 +599,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]anilist.BaseAnime",
-      "returnGoType": "anilist.BaseAnime",
+      "returns": "[]modules/catalog/contracts/anilist.BaseAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.BaseAnime",
       "returnTypescriptType": "Array\u003cAL_BaseAnime\u003e"
     }
   },
@@ -629,8 +629,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anilist.Stats",
-      "returnGoType": "anilist.Stats",
+      "returns": "modules/catalog/contracts/anilist.Stats",
+      "returnGoType": "modules/catalog/contracts/anilist.Stats",
       "returnTypescriptType": "AL_Stats"
     }
   },
@@ -843,8 +843,8 @@
           "descriptions": []
         }
       ],
-      "returns": "anilist.AnimeCollection",
-      "returnGoType": "anilist.AnimeCollection",
+      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
       "returnTypescriptType": "AL_AnimeCollection"
     }
   },
@@ -1023,8 +1023,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]anilist.BaseAnime",
-      "returnGoType": "anilist.BaseAnime",
+      "returns": "[]modules/catalog/contracts/anilist.BaseAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.BaseAnime",
       "returnTypescriptType": "Array\u003cAL_BaseAnime\u003e"
     }
   },
@@ -1600,8 +1600,8 @@
           "descriptions": []
         }
       ],
-      "returns": "hibikecustomsource.ListAnimeResponse",
-      "returnGoType": "hibikecustomsource.ListAnimeResponse",
+      "returns": "modules/extensions/contracts/hibike/customsource.ListAnimeResponse",
+      "returnGoType": "modules/extensions/contracts/hibike/customsource.ListAnimeResponse",
       "returnTypescriptType": "HibikeCustomSource_ListAnimeResponse"
     }
   },
@@ -1667,8 +1667,8 @@
           "descriptions": []
         }
       ],
-      "returns": "hibikecustomsource.ListMangaResponse",
-      "returnGoType": "hibikecustomsource.ListMangaResponse",
+      "returns": "modules/extensions/contracts/hibike/customsource.ListMangaResponse",
+      "returnGoType": "modules/extensions/contracts/hibike/customsource.ListMangaResponse",
       "returnTypescriptType": "HibikeCustomSource_ListMangaResponse"
     }
   },
@@ -1852,7 +1852,7 @@
           "name": "Media",
           "jsonName": "media",
           "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "required": false,
           "descriptions": []
@@ -2115,7 +2115,7 @@
           "name": "Media",
           "jsonName": "media",
           "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "required": false,
           "descriptions": []
@@ -2506,7 +2506,7 @@
           "name": "Media",
           "jsonName": "media",
           "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "required": false,
           "descriptions": []
@@ -4144,8 +4144,8 @@
           "descriptions": []
         }
       ],
-      "returns": "anilist.MangaCollection",
-      "returnGoType": "anilist.MangaCollection",
+      "returns": "modules/catalog/contracts/anilist.MangaCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.MangaCollection",
       "returnTypescriptType": "AL_MangaCollection"
     }
   },
@@ -4172,8 +4172,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anilist.MangaCollection",
-      "returnGoType": "anilist.MangaCollection",
+      "returns": "modules/catalog/contracts/anilist.MangaCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.MangaCollection",
       "returnTypescriptType": "AL_MangaCollection"
     }
   },
@@ -4202,8 +4202,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anilist.MediaTagMap",
-      "returnGoType": "anilist.MediaTagMap",
+      "returns": "modules/catalog/contracts/anilist.MediaTagMap",
+      "returnGoType": "modules/catalog/contracts/anilist.MediaTagMap",
       "returnTypescriptType": "AL_MediaTagMap"
     }
   },
@@ -4318,8 +4318,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anilist.MangaDetailsById_Media",
-      "returnGoType": "anilist.MangaDetailsById_Media",
+      "returns": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
+      "returnGoType": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
       "returnTypescriptType": "AL_MangaDetailsById_Media"
     }
   },
@@ -4379,7 +4379,7 @@
           "name": "Sort",
           "jsonName": "sort",
           "goType": "[]anilist.MediaSort",
-          "usedStructType": "anilist.MediaSort",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaSort",
           "typescriptType": "Array\u003cAL_MediaSort\u003e",
           "required": false,
           "descriptions": []
@@ -4388,7 +4388,7 @@
           "name": "Status",
           "jsonName": "status",
           "goType": "[]anilist.MediaStatus",
-          "usedStructType": "anilist.MediaStatus",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaStatus",
           "typescriptType": "Array\u003cAL_MediaStatus\u003e",
           "required": false,
           "descriptions": []
@@ -4451,14 +4451,14 @@
           "name": "Format",
           "jsonName": "format",
           "goType": "anilist.MediaFormat",
-          "usedStructType": "anilist.MediaFormat",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaFormat",
           "typescriptType": "AL_MediaFormat",
           "required": false,
           "descriptions": []
         }
       ],
-      "returns": "anilist.ListManga",
-      "returnGoType": "anilist.ListManga",
+      "returns": "modules/catalog/contracts/anilist.ListManga",
+      "returnGoType": "modules/catalog/contracts/anilist.ListManga",
       "returnTypescriptType": "AL_ListManga"
     }
   },
@@ -8851,7 +8851,7 @@
           "name": "Media",
           "jsonName": "media",
           "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "required": false,
           "descriptions": []
@@ -8923,8 +8923,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anime.AutoSelectProfile",
-      "returnGoType": "anime.AutoSelectProfile",
+      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
       "returnTypescriptType": "Anime_AutoSelectProfile"
     }
   },
@@ -8957,14 +8957,14 @@
           "name": "Profile",
           "jsonName": "profile",
           "goType": "anime.AutoSelectProfile",
-          "usedStructType": "anime.AutoSelectProfile",
+          "usedStructType": "modules/catalog/contracts/anime.AutoSelectProfile",
           "typescriptType": "Anime_AutoSelectProfile",
           "required": false,
           "descriptions": []
         }
       ],
-      "returns": "anime.AutoSelectProfile",
-      "returnGoType": "anime.AutoSelectProfile",
+      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
       "returnTypescriptType": "Anime_AutoSelectProfile"
     }
   },
@@ -9114,7 +9114,7 @@
           "name": "Media",
           "jsonName": "media",
           "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "required": false,
           "descriptions": []
@@ -9837,8 +9837,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Anime_AutoDownloaderRule"
     }
   },
@@ -9877,8 +9877,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "[]modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
     }
   },
@@ -9907,8 +9907,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "[]modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Array\u003cAnime_AutoDownloaderRule\u003e"
     }
   },
@@ -9943,14 +9943,14 @@
           "name": "Rule",
           "jsonName": "rule",
           "goType": "anime.AutoDownloaderRule",
-          "usedStructType": "anime.AutoDownloaderRule",
+          "usedStructType": "modules/catalog/contracts/anime.AutoDownloaderRule",
           "typescriptType": "Anime_AutoDownloaderRule",
           "required": true,
           "descriptions": []
         }
       ],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Anime_AutoDownloaderRule"
     }
   },
@@ -9985,14 +9985,14 @@
           "name": "Rule",
           "jsonName": "rule",
           "goType": "anime.AutoDownloaderRule",
-          "usedStructType": "anime.AutoDownloaderRule",
+          "usedStructType": "modules/catalog/contracts/anime.AutoDownloaderRule",
           "typescriptType": "Anime_AutoDownloaderRule",
           "required": false,
           "descriptions": []
         }
       ],
-      "returns": "anime.AutoDownloaderRule",
-      "returnGoType": "anime.AutoDownloaderRule",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderRule",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderRule",
       "returnTypescriptType": "Anime_AutoDownloaderRule"
     }
   },
@@ -10061,8 +10061,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "[]modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Array\u003cAnime_AutoDownloaderProfile\u003e"
     }
   },
@@ -10101,8 +10101,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Anime_AutoDownloaderProfile"
     }
   },
@@ -10128,8 +10128,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Anime_AutoDownloaderProfile"
     }
   },
@@ -10155,8 +10155,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "anime.AutoDownloaderProfile",
-      "returnGoType": "anime.AutoDownloaderProfile",
+      "returns": "modules/catalog/contracts/anime.AutoDownloaderProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoDownloaderProfile",
       "returnTypescriptType": "Anime_AutoDownloaderProfile"
     }
   },
@@ -13161,7 +13161,7 @@
           "name": "Media",
           "jsonName": "media",
           "goType": "anilist.BaseAnime",
-          "usedStructType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
           "typescriptType": "AL_BaseAnime",
           "required": false,
           "descriptions": []

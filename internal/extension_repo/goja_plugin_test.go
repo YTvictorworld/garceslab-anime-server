@@ -6,25 +6,28 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/fillermanager"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
-	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediaplayers/mpv"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/plugin"
 	plugin_ui "seanime/internal/plugin/ui"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
+	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strings"
@@ -109,7 +112,7 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	wsEventManager := events.NewMockWSEventManager(logger)
 	anilistClientRef := util.NewRef[anilist.AnilistClient](newPluginTestAnilistClient())
 	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	// The platform treats the fixture client as a logged-in user; the test client wraps
 	// it, so set a user the same way.
 	anilistPlatform.SetUsername("plugin-test")
@@ -1002,8 +1005,10 @@ func TestGojaPluginAnilistCustomQuery(t *testing.T) {
 		fmt.Fprint(w, `{"data": {"Media": {"id": 21, "title": {"romaji": "One Piece"}}}}`)
 	}))
 	defer server.Close()
-	require.NoError(t, anilist.UseCustomAPI(anilist.CustomClientConfig{Endpoint: server.URL}))
-	t.Cleanup(anilist.UseOfficialAPI)
+	transport := anilistapi.NewTransport()
+	require.NoError(t, transport.UseCustomAPI(anilistapi.CustomClientConfig{Endpoint: server.URL}))
+	t.Cleanup(transport.UseOfficialAPI)
+	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{AnilistTransport: transport})
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
@@ -1280,9 +1285,9 @@ func getPlaybackManager(t *testing.T) (*playbackmanager.PlaybackManager, *anilis
 
 	filecacher, err := filecache.NewCacher(t.TempDir())
 	require.NoError(t, err)
-	anilistClient := anilist.NewTestAnilistClient()
+	anilistClient := anilistfixture.NewTestAnilistClient()
 	anilistClientRef := util.NewRef(anilistClient)
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistClientRef, util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, util.NewRef(extension.NewUnifiedBank()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), true)
 	metadataProvider := metadata_provider.NewTestProvider(t, database)
 	require.NoError(t, err)

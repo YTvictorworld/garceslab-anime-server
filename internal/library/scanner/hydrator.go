@@ -3,13 +3,14 @@ package scanner
 import (
 	"errors"
 	"regexp"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/hook"
 	"seanime/internal/library/summary"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
@@ -30,7 +31,7 @@ type FileHydrator struct {
 	LocalFiles []*localfile.LocalFile   // Local files to hydrate
 	AllMedia   []*anime.NormalizedMedia // All media used to hydrate local files
 	// Used by media tree analysis
-	CompleteAnimeCache  *anilist.CompleteAnimeCache
+	CompleteAnimeCache  *anilistapi.CompleteAnimeCache
 	PlatformRef         *util.Ref[platform.Platform]
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	AnilistRateLimiter  *limiter.Limiter
@@ -138,7 +139,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 	_ = anime.FetchNormalizedMedia(fh.PlatformRef.Get().GetAnilistClient(), fh.AnilistRateLimiter, fh.CompleteAnimeCache, media)
 
 	// Tree contains media relations
-	tree := anilist.NewCompleteAnimeRelationTree()
+	tree := anilistapi.NewCompleteAnimeRelationTree()
 	// Tree analysis used for episode normalization
 	var mediaTreeAnalysis *MediaTreeAnalysis
 	treeFetched := false
@@ -393,7 +394,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				mediaTreeFetchStart := time.Now()
 				// Fetch media tree
 				// The media tree will be used to normalize episode numbers
-				if err := media.FetchMediaTree(anilist.FetchMediaTreeAll, fh.PlatformRef.Get().GetAnilistClient(), fh.AnilistRateLimiter, tree, fh.CompleteAnimeCache); err == nil {
+				if err := media.FetchMediaTree(anilistapi.FetchMediaTreeAll, fh.PlatformRef.Get().GetAnilistClient(), fh.AnilistRateLimiter, tree, fh.CompleteAnimeCache); err == nil {
 					// Create a new media tree analysis that will be used for episode normalization
 					mta, _ := NewMediaTreeAnalysis(&MediaTreeAnalysisOptions{
 						tree:                tree,

@@ -11,8 +11,8 @@ package autoselect
 import (
 	"fmt"
 	"path"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	torrentanalyzer "seanime/internal/torrents/analyzer"
 	"strconv"
 )

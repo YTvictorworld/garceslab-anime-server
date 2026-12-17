@@ -1,7 +1,7 @@
 package playbackmanager
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/releases/localfile"
 )

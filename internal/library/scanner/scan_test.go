@@ -2,7 +2,7 @@ package scanner
 
 import (
 	"seanime/internal/events"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"testing"

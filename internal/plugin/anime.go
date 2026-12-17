@@ -1,12 +1,13 @@
 package plugin
 
 import (
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
-	"seanime/internal/catalog/anime"
+	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/hook"
+	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 
@@ -55,7 +56,7 @@ func (a *AppContextImpl) BindAnimeToContextObj(vm *goja.Runtime, obj *goja.Objec
 		return goja.Undefined()
 	})
 	_ = animeObj.Set("clearScheduleCache", func(call goja.FunctionCall) goja.Value {
-		anime.ClearScheduleCache()
+		cataloganime.ClearScheduleCache()
 		return goja.Undefined()
 	})
 	_ = obj.Set("anime", animeObj)

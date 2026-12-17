@@ -3,9 +3,10 @@ package extension_repo
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/metadata_provider"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/testutil/anilistfixture"
 
 	"github.com/gqlgo/gqlgenc/clientv2"
 )
@@ -44,11 +45,11 @@ func newPluginTestAnime(id int, title string) *anilist.BaseAnime {
 // pluginTestAnilistClient answers from pluginTestMedia. Every other call goes to the
 // fixture client, which returns an error instead of calling AniList when a fixture is missing.
 type pluginTestAnilistClient struct {
-	*anilist.FixtureAnilistClient
+	*anilistfixture.FixtureAnilistClient
 }
 
 func newPluginTestAnilistClient() *pluginTestAnilistClient {
-	return &pluginTestAnilistClient{FixtureAnilistClient: anilist.NewFixtureAnilistClient()}
+	return &pluginTestAnilistClient{FixtureAnilistClient: anilistfixture.NewFixtureAnilistClient()}
 }
 
 func (c *pluginTestAnilistClient) BaseAnimeByID(_ context.Context, id *int, _ ...clientv2.RequestInterceptor) (*anilist.BaseAnimeByID, error) {

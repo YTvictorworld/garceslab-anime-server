@@ -123,6 +123,26 @@ func TestTSPrefixForPackage_LongestRowWins(t *testing.T) {
 	require.Error(t, err)
 }
 
+// Packages moved into a module keep the prefix they had by package name (S-17b).
+func TestTSPrefixForPackage_MovedPackagesKeepTheirPrefix(t *testing.T) {
+	cases := []struct {
+		importPath, pkgName, want string
+	}{
+		{modulesImportPath + "/catalog/contracts/anilist", "anilist", "AL_"},
+		{modulesImportPath + "/catalog/contracts/metadata", "metadata", "Metadata_"},
+		{modulesImportPath + "/catalog/contracts/platform", "platform", ""},
+		{modulesImportPath + "/catalog/contracts/anime", "anime", "Anime_"},
+		{modulesImportPath + "/extensions/contracts", "extension", "Extension_"},
+		{modulesImportPath + "/extensions/contracts/hibike/customsource", "hibikecustomsource", "HibikeCustomSource_"},
+		{modulesImportPath + "/extensions/contracts/hibike/tracker", "hibiketracker", ""},
+	}
+	for _, c := range cases {
+		got, err := tsPrefixForPackage(c.importPath, c.pkgName)
+		require.NoError(t, err, c.importPath)
+		require.Equal(t, c.want, got, c.importPath)
+	}
+}
+
 func TestTSPrefixForPackage_UnknownModuleIsAnError(t *testing.T) {
 	_, err := tsPrefixForPackage(modulesImportPath+"/nosuchmodule/domain", "domain")
 	require.Error(t, err)

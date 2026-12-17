@@ -1,101 +1,14 @@
 package anime_test
 
-// Characterization tests for internal/library/anime (step S-17a of the refactor, #51).
-//
-// They lock what the package does today, right or wrong, so that splitting it (the anime and
-// episode model to catalog, LocalFile to releases) can't change it unnoticed. They build their
-// data in memory: the committed AniList fixtures aren't in git, and nothing here calls the network.
-// When a test locks something that looks wrong, a comment says so.
+// Characterization helpers for the catalog side of the anime model (schedule items and
+// NormalizedMedia). Since S-17b P4 the entries with local files live in internal/library/entries;
+// these builders are a copy of the in-memory AniList builders of its
+// characterization_fakes_test.go, so the catalog tests don't need local files.
 
 import (
-	"context"
-	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
-	"seanime/internal/api/metadata_provider"
-	"seanime/internal/catalog/anime"
-	"seanime/internal/platforms/platform"
-	"seanime/internal/releases/localfile"
-	"seanime/internal/testutil"
-	"seanime/internal/util"
-	"strconv"
-	"sync"
-	"testing"
+	"seanime/internal/modules/catalog/contracts/anilist"
 )
-
-// charMetadataProvider is the real metadata provider (its episode metadata wrapper works
-// offline) with GetAnimeMetadata answered from a map. A media without an entry gets an error,
-// never a network call.
-type charMetadataProvider struct {
-	metadata_provider.Provider
-	mu       sync.Mutex
-	metadata map[int]*metadata.AnimeMetadata
-	calls    map[int]int
-}
-
-var errCharNoMetadata = errors.New("char test: no metadata")
-
-func newCharMetadataProvider(t *testing.T) *charMetadataProvider {
-	t.Helper()
-	env := testutil.NewTestEnv(t)
-	return &charMetadataProvider{
-		Provider: metadata_provider.NewTestProviderWithEnv(env, env.MustNewDatabase(env.Logger())),
-		metadata: map[int]*metadata.AnimeMetadata{},
-		calls:    map[int]int{},
-	}
-}
-
-func (p *charMetadataProvider) GetAnimeMetadata(_ metadata.Platform, mediaID int) (*metadata.AnimeMetadata, error) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.calls[mediaID]++
-	if m, ok := p.metadata[mediaID]; ok {
-		return m, nil
-	}
-	return nil, errCharNoMetadata
-}
-
-func (p *charMetadataProvider) set(mediaID int, m *metadata.AnimeMetadata) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.metadata[mediaID] = m
-}
-
-func (p *charMetadataProvider) ref() *util.Ref[metadata_provider.Provider] {
-	return util.NewRef[metadata_provider.Provider](p)
-}
-
-// charPlatform answers GetAnime from a map. Any other platform call panics (nil embedded
-// interface), which would show that the package started using it.
-type charPlatform struct {
-	platform.Platform
-	mu    sync.Mutex
-	media map[int]*anilist.BaseAnime
-	calls []int
-}
-
-func newCharPlatform(media ...*anilist.BaseAnime) *charPlatform {
-	p := &charPlatform{media: map[int]*anilist.BaseAnime{}}
-	for _, m := range media {
-		p.media[m.ID] = m
-	}
-	return p
-}
-
-func (p *charPlatform) GetAnime(_ context.Context, mediaID int) (*anilist.BaseAnime, error) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.calls = append(p.calls, mediaID)
-	if m, ok := p.media[mediaID]; ok {
-		return m, nil
-	}
-	return nil, fmt.Errorf("char test: no media %d", mediaID)
-}
-
-func (p *charPlatform) ref() *util.Ref[platform.Platform] {
-	return util.NewRef[platform.Platform](p)
-}
 
 // charMedia builds a BaseAnime. Each option changes one field.
 type charMediaOpt func(*anilist.BaseAnime)
@@ -127,10 +40,6 @@ func charMedia(id int, title string, opts ...charMediaOpt) *anilist.BaseAnime {
 
 func withEpisodes(n int) charMediaOpt {
 	return func(m *anilist.BaseAnime) { m.Episodes = &n }
-}
-
-func withNoEpisodeCount() charMediaOpt {
-	return func(m *anilist.BaseAnime) { m.Episodes = nil }
 }
 
 func withStatus(s anilist.MediaStatus) charMediaOpt {
@@ -188,53 +97,4 @@ func charCollection(entries ...charEntry) *anilist.AnimeCollection {
 		})
 	}
 	return &anilist.AnimeCollection{MediaListCollection: &anilist.AnimeCollection_MediaListCollection{Lists: lists}}
-}
-
-// charMetadata builds AniDB-style metadata with the given main episodes and specials ("S1"...).
-func charMetadata(media *anilist.BaseAnime, mainEpisodes int, specials ...string) *metadata.AnimeMetadata {
-	episodes := make([]int, mainEpisodes)
-	for i := range episodes {
-		episodes[i] = i + 1
-	}
-	m := anime.NewAnimeMetadataFromEpisodeCount(media, episodes)
-	for i, aniDBEpisode := range specials {
-		m.Episodes[aniDBEpisode] = &metadata.EpisodeMetadata{
-			Title:         "Special title " + aniDBEpisode,
-			Episode:       aniDBEpisode,
-			EpisodeNumber: i + 1,
-			HasImage:      true,
-		}
-		m.SpecialCount++
-	}
-	for key, ep := range m.Episodes {
-		if _, err := strconv.Atoi(key); err == nil {
-			ep.Title = "Episode title " + key
-		}
-	}
-	return m
-}
-
-// charFile builds a hydrated local file the way the scanner leaves it.
-func charFile(mediaID int, path string, episode int, aniDBEpisode string, fileType localfile.LocalFileType) *localfile.LocalFile {
-	lf := localfile.NewLocalFile(path, "/library")
-	lf.MediaId = mediaID
-	lf.Metadata = &localfile.LocalFileMetadata{Episode: episode, AniDBEpisode: aniDBEpisode, Type: fileType}
-	return lf
-}
-
-func charMainFiles(mediaID int, title string, episodes ...int) []*localfile.LocalFile {
-	ret := make([]*localfile.LocalFile, 0, len(episodes))
-	for _, ep := range episodes {
-		path := fmt.Sprintf("/library/%s/[Group] %s - %02d [1080p].mkv", title, title, ep)
-		ret = append(ret, charFile(mediaID, path, ep, strconv.Itoa(ep), localfile.LocalFileTypeMain))
-	}
-	return ret
-}
-
-func episodeNumbers(eps []*anime.Episode) []int {
-	ret := make([]int, 0, len(eps))
-	for _, ep := range eps {
-		ret = append(ret, ep.EpisodeNumber)
-	}
-	return ret
 }

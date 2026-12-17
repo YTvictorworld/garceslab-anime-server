@@ -1,5 +1,5 @@
 # Codegen: the generated API types
-<!-- summary: The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, the "Stable codegen" CI check -->
+<!-- summary: The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, regenerating the AniList client, the "Stable codegen" CI check -->
 
 The web interface and the TV app don't write the server's API types by hand. `codegen/` reads the
 Go code and writes them. If a generated type name changes, code that uses the old name stops
@@ -60,6 +60,11 @@ Every exported Go type becomes `<prefix><TypeName>` in TypeScript, e.g. `anilist
   | `seanime/internal/modules/episodetags` | `EpisodeTags_` |
   | `seanime/internal/modules/titleindex` | `TitleIndex_` |
   | `seanime/internal/modules/tvupdates` | `TVUpdates_` |
+  | `seanime/internal/modules/catalog` | `Catalog_` |
+  | `seanime/internal/modules/catalog/contracts/anilist` | `AL_` (as `internal/api/anilist` had) |
+  | `seanime/internal/modules/catalog/contracts/metadata` | `Metadata_` (as `internal/api/metadata` had) |
+
+  (The table in the code has more rows, e.g. the extension contracts and the parked features.)
 
   The package *name* can't be used there, because `domain` or `webapi` exist in every module.
 - **Packages in `internal/parked/<feature>/…`** (parked features, switched-off skeletons, see
@@ -115,6 +120,25 @@ Codegen stops with an error instead of producing wrong names:
   group, e.g. the extension playground's `extensions.go` in `API_ENDPOINTS.EXTENSIONS`; the
   endpoint then moves to the end of the group in `endpoints.ts`, with the same name and type);
 - two Go types that would get the same TypeScript name in `types.ts`.
+
+## The AniList client
+
+The AniList types (`AL_…`) aren't written by hand either: `gqlgenc` generates them, with the
+client, from the queries in `internal/modules/catalog/contracts/anilist/queries/*.graphql`
+(`client_gen.go`, `models_gen.go`). Regenerate them with
+
+```sh
+scripts/anilist-gqlgen.sh                # runs gqlgenc (needs the network), then strips
+scripts/anilist-gqlgen.sh --strip-only   # only strips the files as they are
+```
+
+The script deletes what gqlgenc writes and this code base doesn't keep: the
+`var All<Enum> = []<Enum>{…}` list of every enum and the `DocumentOperationNames` map. Nothing in
+the server, the web or the TV app used them, and the package is a module's `contracts`, which has
+no package-level variables ([archtest](../architecture/archtest.md)). It fails if the generated
+files still have a package-level variable. `TestCharGeneratedEnums` checks every enum against
+its own copy of the values (`generated_enum_values_test.go`): add a new enum's values there.
+Then run codegen as above: the TypeScript types must not change unless the schema did.
 
 ## Stable codegen in CI
 

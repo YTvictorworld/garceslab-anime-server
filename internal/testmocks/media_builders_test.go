@@ -3,7 +3,7 @@ package testmocks
 import (
 	"testing"
 
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 
 	"github.com/stretchr/testify/require"
 )

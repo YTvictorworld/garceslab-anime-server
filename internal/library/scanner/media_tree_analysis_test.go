@@ -2,7 +2,7 @@ package scanner
 
 import (
 	"context"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"testing"
@@ -52,18 +52,19 @@ func TestMediaTreeAnalysis(t *testing.T) {
 				t.Fatal("expected media, got not found")
 			}
 			media := mediaF.GetMedia()
-			tree := anilist.NewCompleteAnimeRelationTree()
+			tree := anilistapi.NewCompleteAnimeRelationTree()
 
 			// +---------------------+
 			// |     MediaTree       |
 			// +---------------------+
 
-			err = media.FetchMediaTree(
-				anilist.FetchMediaTreeAll,
+			err = anilistapi.FetchMediaTree(
+				media,
+				anilistapi.FetchMediaTreeAll,
 				anilistClient,
 				anilistRateLimiter,
 				tree,
-				anilist.NewCompleteAnimeCache(),
+				anilistapi.NewCompleteAnimeCache(),
 			)
 
 			if err != nil {
@@ -124,18 +125,19 @@ func TestMediaTreeAnalysis2(t *testing.T) {
 			if err != nil {
 				t.Fatal("expected media, got error:", err.Error())
 			}
-			tree := anilist.NewCompleteAnimeRelationTree()
+			tree := anilistapi.NewCompleteAnimeRelationTree()
 
 			// +---------------------+
 			// |     MediaTree       |
 			// +---------------------+
 
-			err = media.GetMedia().FetchMediaTree(
-				anilist.FetchMediaTreeAll,
+			err = anilistapi.FetchMediaTree(
+				media.GetMedia(),
+				anilistapi.FetchMediaTreeAll,
 				anilistClient,
 				anilistRateLimiter,
 				tree,
-				anilist.NewCompleteAnimeCache(),
+				anilistapi.NewCompleteAnimeCache(),
 			)
 
 			if err != nil {

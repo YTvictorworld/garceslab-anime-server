@@ -2,8 +2,8 @@ package summary
 
 import (
 	"fmt"
-	"seanime/internal/api/anilist"
 	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"sync"
 	"time"

@@ -2,8 +2,8 @@ package videocore
 
 import (
 	"encoding/json"
-	"seanime/internal/catalog/anime"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/util"
 	"sync"
 	"testing"

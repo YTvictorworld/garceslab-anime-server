@@ -1,7 +1,7 @@
 package manga
 
 import (
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
 

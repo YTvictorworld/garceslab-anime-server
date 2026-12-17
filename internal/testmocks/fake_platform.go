@@ -3,7 +3,7 @@ package testmocks
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"sync"
 )
 

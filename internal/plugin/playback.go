@@ -2,11 +2,11 @@ package plugin
 
 import (
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediaplayers/mpv"
 	"seanime/internal/mediaplayers/mpvipc"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 

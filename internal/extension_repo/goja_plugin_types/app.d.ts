@@ -1,43 +1,6 @@
 declare namespace $app {
 
     /**
-     * @package anilist
-     */
-
-    /**
-     * @event ListMissedSequelsRequestedEvent
-     * @file internal/api/anilist/hook_events.go
-     * @description
-     * ListMissedSequelsRequestedEvent is triggered when the list missed sequels request is requested.
-     * Prevent default to skip the default behavior and return your own data.
-     */
-    function onListMissedSequelsRequested(cb: (event: ListMissedSequelsRequestedEvent) => void): void;
-
-    interface ListMissedSequelsRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        animeCollectionWithRelations?: AL_AnimeCollectionWithRelations;
-        variables?: Record<string, any>;
-        query: string;
-        list?: Array<AL_BaseAnime>;
-    }
-
-    /**
-     * @event ListMissedSequelsEvent
-     * @file internal/api/anilist/hook_events.go
-     */
-    function onListMissedSequels(cb: (event: ListMissedSequelsEvent) => void): void;
-
-    interface ListMissedSequelsEvent {
-        next(): void;
-
-        list?: Array<AL_BaseAnime>;
-    }
-
-
-    /**
      * @package animap
      */
 
@@ -80,8 +43,23 @@ declare namespace $app {
      */
 
     /**
-     * @event AnimeEntryRequestedEvent
+     * @event AnimeScheduleItemsEvent
      * @file internal/catalog/anime/hook_events.go
+     * @description
+     * AnimeScheduleItemsEvent is triggered when the schedule items are being returned.
+     */
+    function onAnimeScheduleItems(cb: (event: AnimeScheduleItemsEvent) => void): void;
+
+    interface AnimeScheduleItemsEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+        items?: Array<Anime_ScheduleItem>;
+    }
+
+    /**
+     * @event AnimeEntryRequestedEvent
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryRequestedEvent is triggered when an anime entry is requested.
      * Prevent default to skip the default behavior and return the modified entry.
@@ -103,7 +81,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryEvent is triggered when the media entry is being returned.
      * This event is triggered after [AnimeEntryRequestedEvent].
@@ -118,7 +96,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryFillerHydrationEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryFillerHydrationEvent is triggered when the filler data is being added to the media entry.
      * This event is triggered after [AnimeEntryEvent].
@@ -136,7 +114,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryLibraryDataRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryLibraryDataRequestedEvent is triggered when the app requests the library data for a media entry.
      * This is triggered before [AnimeEntryLibraryDataEvent].
@@ -153,7 +131,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryLibraryDataEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryLibraryDataEvent is triggered when the library data is being added to the media entry.
      * This is triggered after [AnimeEntryLibraryDataRequestedEvent].
@@ -168,7 +146,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryManualMatchBeforeSaveEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryManualMatchBeforeSaveEvent is triggered when the user manually matches local files to a media entry.
      * Prevent default to skip saving the local files.
@@ -187,7 +165,7 @@ declare namespace $app {
 
     /**
      * @event MissingEpisodesRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * MissingEpisodesRequestedEvent is triggered when the user requests the missing episodes for the entire library.
      * Prevent default to skip the default process and return the modified missing episodes.
@@ -207,7 +185,7 @@ declare namespace $app {
 
     /**
      * @event MissingEpisodesEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * MissingEpisodesEvent is triggered when the missing episodes are being returned.
      */
@@ -221,7 +199,7 @@ declare namespace $app {
 
     /**
      * @event UpcomingEpisodesRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * UpcomingEpisodesRequestedEvent is triggered when the user requests upcoming episodes.
      * Prevent default to skip the default process and return the modified upcoming episodes.
@@ -240,7 +218,7 @@ declare namespace $app {
 
     /**
      * @event UpcomingEpisodesEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * UpcomingEpisodesEvent is triggered when the upcoming episodes are being returned.
      */
@@ -254,7 +232,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryCollectionRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeLibraryCollectionRequestedEvent is triggered when the user requests the library collection.
      * Prevent default to skip the default process and return the modified library collection.
@@ -274,7 +252,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryCollectionEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeLibraryCollectionEvent is triggered when the user requests the library collection.
      */
@@ -288,7 +266,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryStreamCollectionRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeLibraryStreamCollectionRequestedEvent is triggered when the user requests the library stream collection.
      * This is called when the user enables "Include in library" for either debrid/online/torrent streamings.
@@ -304,7 +282,7 @@ declare namespace $app {
 
     /**
      * @event AnimeLibraryStreamCollectionEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeLibraryStreamCollectionEvent is triggered when the library stream collection is being returned.
      */
@@ -318,7 +296,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryDownloadInfoRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryDownloadInfoRequestedEvent is triggered when the app requests the download info for a media entry.
      * This is triggered before [AnimeEntryDownloadInfoEvent].
@@ -338,7 +316,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEntryDownloadInfoEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEntryDownloadInfoEvent is triggered when the download info is being returned.
      */
@@ -352,7 +330,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeCollectionRequestedEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEpisodeCollectionRequestedEvent is triggered when the episode collection is being requested.
      * Prevent default to skip the default behavior and return your own data.
@@ -371,7 +349,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeCollectionEvent
-     * @file internal/catalog/anime/hook_events.go
+     * @file internal/library/entries/hook_events.go
      * @description
      * AnimeEpisodeCollectionEvent is triggered when the episode collection is being returned.
      */
@@ -381,21 +359,6 @@ declare namespace $app {
         next(): void;
 
         episodeCollection?: Anime_EpisodeCollection;
-    }
-
-    /**
-     * @event AnimeScheduleItemsEvent
-     * @file internal/catalog/anime/hook_events.go
-     * @description
-     * AnimeScheduleItemsEvent is triggered when the schedule items are being returned.
-     */
-    function onAnimeScheduleItems(cb: (event: AnimeScheduleItemsEvent) => void): void;
-
-    interface AnimeScheduleItemsEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-        items?: Array<Anime_ScheduleItem>;
     }
 
 
@@ -661,7 +624,7 @@ declare namespace $app {
 
     /**
      * @event HydrateFillerDataRequestedEvent
-     * @file internal/library/fillermanager/hook_events.go
+     * @file internal/catalog/fillermanager/hook_events.go
      * @description
      * HydrateFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for an entry.
      * This is used by the local file episode list.
@@ -679,7 +642,7 @@ declare namespace $app {
 
     /**
      * @event HydrateEpisodeFillerDataRequestedEvent
-     * @file internal/library/fillermanager/hook_events.go
+     * @file internal/catalog/fillermanager/hook_events.go
      * @description
      * HydrateEpisodeFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for specific episodes.
      * This is used by the torrent and debrid streaming episode list.
@@ -808,12 +771,49 @@ declare namespace $app {
 
 
     /**
-     * @package metadata
+     * @package modules/catalog/contracts/anilist
+     */
+
+    /**
+     * @event ListMissedSequelsRequestedEvent
+     * @file internal/modules/catalog/contracts/anilist/hook_events.go
+     * @description
+     * ListMissedSequelsRequestedEvent is triggered when the list missed sequels request is requested.
+     * Prevent default to skip the default behavior and return your own data.
+     */
+    function onListMissedSequelsRequested(cb: (event: ListMissedSequelsRequestedEvent) => void): void;
+
+    interface ListMissedSequelsRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        animeCollectionWithRelations?: AL_AnimeCollectionWithRelations;
+        variables?: Record<string, any>;
+        query: string;
+        list?: Array<AL_BaseAnime>;
+    }
+
+    /**
+     * @event ListMissedSequelsEvent
+     * @file internal/modules/catalog/contracts/anilist/hook_events.go
+     */
+    function onListMissedSequels(cb: (event: ListMissedSequelsEvent) => void): void;
+
+    interface ListMissedSequelsEvent {
+        next(): void;
+
+        list?: Array<AL_BaseAnime>;
+    }
+
+
+    /**
+     * @package modules/catalog/contracts/metadata
      */
 
     /**
      * @event AnimeMetadataRequestedEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeMetadataRequestedEvent is triggered when anime metadata is requested and right before the metadata is processed.
      * This event is followed by [AnimeMetadataEvent] which is triggered when the metadata is available.
@@ -833,7 +833,7 @@ declare namespace $app {
 
     /**
      * @event AnimeMetadataEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeMetadataEvent is triggered when anime metadata is available and is about to be returned.
      * Anime metadata can be requested in many places, ranging from displaying the anime entry to starting a torrent stream.
@@ -851,7 +851,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeMetadataRequestedEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeEpisodeMetadataRequestedEvent is triggered when anime episode metadata is requested.
      * Prevent default to skip the default behavior and return the overridden metadata.
@@ -873,7 +873,7 @@ declare namespace $app {
 
     /**
      * @event AnimeEpisodeMetadataEvent
-     * @file internal/api/metadata/hook_events.go
+     * @file internal/modules/catalog/contracts/metadata/hook_events.go
      * @description
      * AnimeEpisodeMetadataEvent is triggered when anime episode metadata is available and is about to be returned.
      * In the current implementation, episode metadata is requested for display purposes. It is used to get a more complete metadata object since the original AnimeMetadata object is not complete.
@@ -889,6 +889,294 @@ declare namespace $app {
         episode: string;
         episodeNumber: number;
         mediaId: number;
+    }
+
+
+    /**
+     * @package modules/catalog/contracts/platform
+     */
+
+    /**
+     * @event GetAnimeEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetAnime(cb: (event: GetAnimeEvent) => void): void;
+
+    interface GetAnimeEvent {
+        next(): void;
+
+        anime?: AL_BaseAnime;
+    }
+
+    /**
+     * @event GetAnimeDetailsEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetAnimeDetails(cb: (event: GetAnimeDetailsEvent) => void): void;
+
+    interface GetAnimeDetailsEvent {
+        next(): void;
+
+        anime?: AL_AnimeDetailsById_Media;
+    }
+
+    /**
+     * @event GetMangaEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetManga(cb: (event: GetMangaEvent) => void): void;
+
+    interface GetMangaEvent {
+        next(): void;
+
+        manga?: AL_BaseManga;
+    }
+
+    /**
+     * @event GetMangaDetailsEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetMangaDetails(cb: (event: GetMangaDetailsEvent) => void): void;
+
+    interface GetMangaDetailsEvent {
+        next(): void;
+
+        manga?: AL_MangaDetailsById_Media;
+    }
+
+    /**
+     * @event GetCachedAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedAnimeCollection(cb: (event: GetCachedAnimeCollectionEvent) => void): void;
+
+    interface GetCachedAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetCachedMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedMangaCollection(cb: (event: GetCachedMangaCollectionEvent) => void): void;
+
+    interface GetCachedMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetAnimeCollection(cb: (event: GetAnimeCollectionEvent) => void): void;
+
+    interface GetAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetMangaCollection(cb: (event: GetMangaCollectionEvent) => void): void;
+
+    interface GetMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetCachedRawAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedRawAnimeCollection(cb: (event: GetCachedRawAnimeCollectionEvent) => void): void;
+
+    interface GetCachedRawAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetCachedRawMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetCachedRawMangaCollection(cb: (event: GetCachedRawMangaCollectionEvent) => void): void;
+
+    interface GetCachedRawMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetRawAnimeCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetRawAnimeCollection(cb: (event: GetRawAnimeCollectionEvent) => void): void;
+
+    interface GetRawAnimeCollectionEvent {
+        next(): void;
+
+        animeCollection?: AL_AnimeCollection;
+    }
+
+    /**
+     * @event GetRawMangaCollectionEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetRawMangaCollection(cb: (event: GetRawMangaCollectionEvent) => void): void;
+
+    interface GetRawMangaCollectionEvent {
+        next(): void;
+
+        mangaCollection?: AL_MangaCollection;
+    }
+
+    /**
+     * @event GetStudioDetailsEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onGetStudioDetails(cb: (event: GetStudioDetailsEvent) => void): void;
+
+    interface GetStudioDetailsEvent {
+        next(): void;
+
+        studio?: AL_StudioDetails;
+    }
+
+    /**
+     * @event PreUpdateEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreUpdateEntryEvent is triggered when an entry is about to be updated.
+     * Prevent default to skip the default update and override the update.
+     */
+    function onPreUpdateEntry(cb: (event: PreUpdateEntryEvent) => void): void;
+
+    interface PreUpdateEntryEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        status?: AL_MediaListStatus;
+        scoreRaw?: number;
+        progress?: number;
+        startedAt?: AL_FuzzyDateInput;
+        completedAt?: AL_FuzzyDateInput;
+    }
+
+    /**
+     * @event PostUpdateEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostUpdateEntry(cb: (event: PostUpdateEntryEvent) => void): void;
+
+    interface PostUpdateEntryEvent {
+        next(): void;
+
+        mediaId?: number;
+    }
+
+    /**
+     * @event PreUpdateEntryProgressEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreUpdateEntryProgressEvent is triggered when an entry's progress is about to be updated.
+     * Prevent default to skip the default update and override the update.
+     */
+    function onPreUpdateEntryProgress(cb: (event: PreUpdateEntryProgressEvent) => void): void;
+
+    interface PreUpdateEntryProgressEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        progress?: number;
+        totalCount?: number;
+        status?: AL_MediaListStatus;
+    }
+
+    /**
+     * @event PostUpdateEntryProgressEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostUpdateEntryProgress(cb: (event: PostUpdateEntryProgressEvent) => void): void;
+
+    interface PostUpdateEntryProgressEvent {
+        next(): void;
+
+        mediaId?: number;
+    }
+
+    /**
+     * @event PreUpdateEntryRepeatEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreUpdateEntryRepeatEvent is triggered when an entry's repeat is about to be updated.
+     * Prevent default to skip the default update and override the update.
+     */
+    function onPreUpdateEntryRepeat(cb: (event: PreUpdateEntryRepeatEvent) => void): void;
+
+    interface PreUpdateEntryRepeatEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        repeat?: number;
+    }
+
+    /**
+     * @event PostUpdateEntryRepeatEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostUpdateEntryRepeat(cb: (event: PostUpdateEntryRepeatEvent) => void): void;
+
+    interface PostUpdateEntryRepeatEvent {
+        next(): void;
+
+        mediaId?: number;
+    }
+
+    /**
+     * @event PreDeleteEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     * @description
+     * PreDeleteEntryEvent is triggered when an entry is about to be deleted.
+     * Prevent default to skip the default deletion and override the deletion.
+     */
+    function onPreDeleteEntry(cb: (event: PreDeleteEntryEvent) => void): void;
+
+    interface PreDeleteEntryEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId?: number;
+        entryId?: number;
+    }
+
+    /**
+     * @event PostDeleteEntryEvent
+     * @file internal/modules/catalog/contracts/platform/hook_events.go
+     */
+    function onPostDeleteEntry(cb: (event: PostDeleteEntryEvent) => void): void;
+
+    interface PostDeleteEntryEvent {
+        next(): void;
+
+        mediaId?: number;
+        entryId?: number;
     }
 
 
@@ -1322,294 +1610,6 @@ declare namespace $app {
 
 
     /**
-     * @package platform
-     */
-
-    /**
-     * @event GetAnimeEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetAnime(cb: (event: GetAnimeEvent) => void): void;
-
-    interface GetAnimeEvent {
-        next(): void;
-
-        anime?: AL_BaseAnime;
-    }
-
-    /**
-     * @event GetAnimeDetailsEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetAnimeDetails(cb: (event: GetAnimeDetailsEvent) => void): void;
-
-    interface GetAnimeDetailsEvent {
-        next(): void;
-
-        anime?: AL_AnimeDetailsById_Media;
-    }
-
-    /**
-     * @event GetMangaEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetManga(cb: (event: GetMangaEvent) => void): void;
-
-    interface GetMangaEvent {
-        next(): void;
-
-        manga?: AL_BaseManga;
-    }
-
-    /**
-     * @event GetMangaDetailsEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetMangaDetails(cb: (event: GetMangaDetailsEvent) => void): void;
-
-    interface GetMangaDetailsEvent {
-        next(): void;
-
-        manga?: AL_MangaDetailsById_Media;
-    }
-
-    /**
-     * @event GetCachedAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedAnimeCollection(cb: (event: GetCachedAnimeCollectionEvent) => void): void;
-
-    interface GetCachedAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetCachedMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedMangaCollection(cb: (event: GetCachedMangaCollectionEvent) => void): void;
-
-    interface GetCachedMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetAnimeCollection(cb: (event: GetAnimeCollectionEvent) => void): void;
-
-    interface GetAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetMangaCollection(cb: (event: GetMangaCollectionEvent) => void): void;
-
-    interface GetMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetCachedRawAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedRawAnimeCollection(cb: (event: GetCachedRawAnimeCollectionEvent) => void): void;
-
-    interface GetCachedRawAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetCachedRawMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetCachedRawMangaCollection(cb: (event: GetCachedRawMangaCollectionEvent) => void): void;
-
-    interface GetCachedRawMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetRawAnimeCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetRawAnimeCollection(cb: (event: GetRawAnimeCollectionEvent) => void): void;
-
-    interface GetRawAnimeCollectionEvent {
-        next(): void;
-
-        animeCollection?: AL_AnimeCollection;
-    }
-
-    /**
-     * @event GetRawMangaCollectionEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetRawMangaCollection(cb: (event: GetRawMangaCollectionEvent) => void): void;
-
-    interface GetRawMangaCollectionEvent {
-        next(): void;
-
-        mangaCollection?: AL_MangaCollection;
-    }
-
-    /**
-     * @event GetStudioDetailsEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onGetStudioDetails(cb: (event: GetStudioDetailsEvent) => void): void;
-
-    interface GetStudioDetailsEvent {
-        next(): void;
-
-        studio?: AL_StudioDetails;
-    }
-
-    /**
-     * @event PreUpdateEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreUpdateEntryEvent is triggered when an entry is about to be updated.
-     * Prevent default to skip the default update and override the update.
-     */
-    function onPreUpdateEntry(cb: (event: PreUpdateEntryEvent) => void): void;
-
-    interface PreUpdateEntryEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        status?: AL_MediaListStatus;
-        scoreRaw?: number;
-        progress?: number;
-        startedAt?: AL_FuzzyDateInput;
-        completedAt?: AL_FuzzyDateInput;
-    }
-
-    /**
-     * @event PostUpdateEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostUpdateEntry(cb: (event: PostUpdateEntryEvent) => void): void;
-
-    interface PostUpdateEntryEvent {
-        next(): void;
-
-        mediaId?: number;
-    }
-
-    /**
-     * @event PreUpdateEntryProgressEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreUpdateEntryProgressEvent is triggered when an entry's progress is about to be updated.
-     * Prevent default to skip the default update and override the update.
-     */
-    function onPreUpdateEntryProgress(cb: (event: PreUpdateEntryProgressEvent) => void): void;
-
-    interface PreUpdateEntryProgressEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        progress?: number;
-        totalCount?: number;
-        status?: AL_MediaListStatus;
-    }
-
-    /**
-     * @event PostUpdateEntryProgressEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostUpdateEntryProgress(cb: (event: PostUpdateEntryProgressEvent) => void): void;
-
-    interface PostUpdateEntryProgressEvent {
-        next(): void;
-
-        mediaId?: number;
-    }
-
-    /**
-     * @event PreUpdateEntryRepeatEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreUpdateEntryRepeatEvent is triggered when an entry's repeat is about to be updated.
-     * Prevent default to skip the default update and override the update.
-     */
-    function onPreUpdateEntryRepeat(cb: (event: PreUpdateEntryRepeatEvent) => void): void;
-
-    interface PreUpdateEntryRepeatEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        repeat?: number;
-    }
-
-    /**
-     * @event PostUpdateEntryRepeatEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostUpdateEntryRepeat(cb: (event: PostUpdateEntryRepeatEvent) => void): void;
-
-    interface PostUpdateEntryRepeatEvent {
-        next(): void;
-
-        mediaId?: number;
-    }
-
-    /**
-     * @event PreDeleteEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     * @description
-     * PreDeleteEntryEvent is triggered when an entry is about to be deleted.
-     * Prevent default to skip the default deletion and override the deletion.
-     */
-    function onPreDeleteEntry(cb: (event: PreDeleteEntryEvent) => void): void;
-
-    interface PreDeleteEntryEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId?: number;
-        entryId?: number;
-    }
-
-    /**
-     * @event PostDeleteEntryEvent
-     * @file internal/platforms/platform/hook_events.go
-     */
-    function onPostDeleteEntry(cb: (event: PostDeleteEntryEvent) => void): void;
-
-    interface PostDeleteEntryEvent {
-        next(): void;
-
-        mediaId?: number;
-        entryId?: number;
-    }
-
-
-    /**
      * @package playbackmanager
      */
 
@@ -2014,28 +2014,28 @@ declare namespace $app {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection {
         MediaListCollection?: AL_AnimeCollection_MediaListCollection;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations {
         MediaListCollection?: AL_AnimeCollectionWithRelations_MediaListCollection;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection {
         lists?: Array<AL_AnimeCollectionWithRelations_MediaListCollection_Lists>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists {
         entries?: Array<AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries>;
@@ -2045,7 +2045,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries {
         completedAt?: AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries_CompletedAt;
@@ -2061,7 +2061,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries_CompletedAt {
         day?: number;
@@ -2070,7 +2070,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollectionWithRelations_MediaListCollection_Lists_Entries_StartedAt {
         day?: number;
@@ -2079,14 +2079,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection {
         lists?: Array<AL_AnimeCollection_MediaListCollection_Lists>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists {
         entries?: Array<AL_AnimeCollection_MediaListCollection_Lists_Entries>;
@@ -2096,7 +2096,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists_Entries {
         completedAt?: AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt;
@@ -2114,7 +2114,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists_Entries_CompletedAt {
         day?: number;
@@ -2123,7 +2123,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeCollection_MediaListCollection_Lists_Entries_StartedAt {
         day?: number;
@@ -2132,7 +2132,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media {
         averageScore?: number;
@@ -2155,14 +2155,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Characters {
         edges?: Array<AL_AnimeDetailsById_Media_Characters_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Characters_Edges {
         id?: number;
@@ -2172,7 +2172,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_EndDate {
         day?: number;
@@ -2181,7 +2181,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Rankings {
         allTime?: boolean;
@@ -2194,28 +2194,28 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations {
         edges?: Array<AL_AnimeDetailsById_Media_Recommendations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges {
         node?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node {
         mediaRecommendation?: AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation {
         bannerImage?: string;
@@ -2237,7 +2237,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage {
         color?: string;
@@ -2247,7 +2247,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate {
         day?: number;
@@ -2256,7 +2256,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title {
         english?: string;
@@ -2266,7 +2266,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Trailer {
         id?: string;
@@ -2275,14 +2275,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Relations {
         edges?: Array<AL_AnimeDetailsById_Media_Relations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Relations_Edges {
         node?: AL_BaseAnime;
@@ -2290,14 +2290,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff {
         edges?: Array<AL_AnimeDetailsById_Media_Staff_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff_Edges {
         node?: AL_AnimeDetailsById_Media_Staff_Edges_Node;
@@ -2305,7 +2305,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff_Edges_Node {
         id: number;
@@ -2313,14 +2313,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Staff_Edges_Node_Name {
         full?: string;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_StartDate {
         day?: number;
@@ -2329,14 +2329,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Studios {
         nodes?: Array<AL_AnimeDetailsById_Media_Studios_Nodes>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Studios_Nodes {
         id: number;
@@ -2344,7 +2344,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_AnimeDetailsById_Media_Trailer {
         id?: string;
@@ -2353,12 +2353,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/collection_helper.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/collection_helper.go
      */
     export type AL_AnimeListEntry = AL_AnimeCollection_MediaListCollection_Lists_Entries;
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime {
         id: number;
@@ -2387,7 +2387,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_CoverImage {
         color?: string;
@@ -2397,7 +2397,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_EndDate {
         day?: number;
@@ -2406,7 +2406,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_NextAiringEpisode {
         airingAt: number;
@@ -2415,7 +2415,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_StartDate {
         day?: number;
@@ -2424,7 +2424,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_Title {
         english?: string;
@@ -2434,7 +2434,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseAnime_Trailer {
         id?: string;
@@ -2443,7 +2443,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter {
         id: number;
@@ -2458,7 +2458,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter_DateOfBirth {
         day?: number;
@@ -2467,14 +2467,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter_Image {
         large?: string;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseCharacter_Name {
         alternative?: Array<string>;
@@ -2483,7 +2483,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga {
         id: number;
@@ -2509,7 +2509,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_CoverImage {
         color?: string;
@@ -2519,7 +2519,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_EndDate {
         day?: number;
@@ -2528,7 +2528,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_StartDate {
         day?: number;
@@ -2537,7 +2537,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_BaseManga_Title {
         english?: string;
@@ -2547,14 +2547,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The role the character plays in the media
      */
     export type AL_CharacterRole = "MAIN" | "SUPPORTING" | "BACKGROUND";
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime {
         id: number;
@@ -2584,7 +2584,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_CoverImage {
         color?: string;
@@ -2594,7 +2594,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_EndDate {
         day?: number;
@@ -2603,7 +2603,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_NextAiringEpisode {
         airingAt: number;
@@ -2612,14 +2612,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Relations {
         edges?: Array<AL_CompleteAnime_Relations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Relations_Edges {
         node?: AL_BaseAnime;
@@ -2627,7 +2627,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_StartDate {
         day?: number;
@@ -2636,7 +2636,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Title {
         english?: string;
@@ -2646,7 +2646,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_CompleteAnime_Trailer {
         id?: string;
@@ -2655,7 +2655,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Date object that allows for incomplete date values (fuzzy)
      */
@@ -2666,14 +2666,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListAnime {
         Page?: AL_ListAnime_Page;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListAnime_Page {
         media?: Array<AL_BaseAnime>;
@@ -2681,7 +2681,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListAnime_Page_PageInfo {
         currentPage?: number;
@@ -2692,14 +2692,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListManga {
         Page?: AL_ListManga_Page;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListManga_Page {
         media?: Array<AL_BaseManga>;
@@ -2707,7 +2707,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListManga_Page_PageInfo {
         currentPage?: number;
@@ -2718,14 +2718,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime {
         Page?: AL_ListRecentAnime_Page;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime_Page {
         airingSchedules?: Array<AL_ListRecentAnime_Page_AiringSchedules>;
@@ -2733,7 +2733,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime_Page_AiringSchedules {
         airingAt: number;
@@ -2744,7 +2744,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_ListRecentAnime_Page_PageInfo {
         currentPage?: number;
@@ -2755,21 +2755,21 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection {
         MediaListCollection?: AL_MangaCollection_MediaListCollection;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection {
         lists?: Array<AL_MangaCollection_MediaListCollection_Lists>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists {
         entries?: Array<AL_MangaCollection_MediaListCollection_Lists_Entries>;
@@ -2779,7 +2779,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists_Entries {
         completedAt?: AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt;
@@ -2797,7 +2797,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists_Entries_CompletedAt {
         day?: number;
@@ -2806,7 +2806,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaCollection_MediaListCollection_Lists_Entries_StartedAt {
         day?: number;
@@ -2815,7 +2815,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media {
         characters?: AL_MangaDetailsById_Media_Characters;
@@ -2829,14 +2829,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Characters {
         edges?: Array<AL_MangaDetailsById_Media_Characters_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Characters_Edges {
         id?: number;
@@ -2846,7 +2846,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Rankings {
         allTime?: boolean;
@@ -2859,28 +2859,28 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations {
         edges?: Array<AL_MangaDetailsById_Media_Recommendations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges {
         node?: AL_MangaDetailsById_Media_Recommendations_Edges_Node;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node {
         mediaRecommendation?: AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation {
         bannerImage?: string;
@@ -2905,7 +2905,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_CoverImage {
         color?: string;
@@ -2915,7 +2915,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_EndDate {
         day?: number;
@@ -2924,7 +2924,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_StartDate {
         day?: number;
@@ -2933,7 +2933,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Recommendations_Edges_Node_MediaRecommendation_Title {
         english?: string;
@@ -2943,14 +2943,14 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Relations {
         edges?: Array<AL_MangaDetailsById_Media_Relations_Edges>;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_MangaDetailsById_Media_Relations_Edges {
         node?: AL_BaseManga;
@@ -2958,7 +2958,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The format the media was released in
      */
@@ -2974,7 +2974,7 @@ declare namespace $app {
     "ONE_SHOT";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Media list watching/reading status enum.
      */
@@ -2986,14 +2986,14 @@ declare namespace $app {
     "REPEATING";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The type of ranking
      */
     export type AL_MediaRankType = "RATED" | "POPULAR";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Type of relation media has to its parent.
      */
@@ -3012,12 +3012,12 @@ declare namespace $app {
     "CONTAINS";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      */
     export type AL_MediaSeason = "WINTER" | "SPRING" | "SUMMER" | "FALL";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Media sort enums
      */
@@ -3060,28 +3060,28 @@ declare namespace $app {
     "FAVOURITES_DESC";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  The current releasing status of the media
      */
     export type AL_MediaStatus = "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS";
 
     /**
-     * - Filepath: internal/api/anilist/models_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/models_gen.go
      * @description
      *  Media type enum, anime or manga.
      */
     export type AL_MediaType = "ANIME" | "MANGA";
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_StudioDetails {
         Studio?: AL_StudioDetails_Studio;
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_StudioDetails_Studio {
         id: number;
@@ -3091,7 +3091,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/anilist/client_gen.go
+     * - Filepath: internal/modules/catalog/contracts/anilist/client_gen.go
      */
     interface AL_StudioDetails_Studio_Media {
         nodes?: Array<AL_BaseAnime>;
@@ -3188,7 +3188,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/autodownloader_types.go
+     * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
      */
     interface Anime_AutoDownloaderCondition {
         id: string;
@@ -3202,7 +3202,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/autodownloader_types.go
+     * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
      */
     interface Anime_AutoDownloaderProfile {
         dbId: number;
@@ -3221,12 +3221,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/autodownloader_types.go
+     * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
      */
     export type Anime_AutoDownloaderProfileRuleFormatAction = "score" | "block" | "require";
 
     /**
-     * - Filepath: internal/catalog/anime/autodownloader_types.go
+     * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
      */
     interface Anime_AutoDownloaderRule {
         dbId: number;
@@ -3250,17 +3250,17 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/autodownloader_types.go
+     * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
      */
     export type Anime_AutoDownloaderRuleEpisodeType = "recent" | "selected";
 
     /**
-     * - Filepath: internal/catalog/anime/autodownloader_types.go
+     * - Filepath: internal/modules/catalog/contracts/anime/autodownloader_types.go
      */
     export type Anime_AutoDownloaderRuleTitleComparisonType = "contains" | "likely";
 
     /**
-     * - Filepath: internal/catalog/anime/entry.go
+     * - Filepath: internal/library/entries/entry.go
      */
     interface Anime_Entry {
         mediaId: number;
@@ -3278,7 +3278,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/entry_download_info.go
+     * - Filepath: internal/library/entries/entry_download_info.go
      */
     interface Anime_EntryDownloadEpisode {
         episodeNumber: number;
@@ -3287,7 +3287,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/entry_download_info.go
+     * - Filepath: internal/library/entries/entry_download_info.go
      */
     interface Anime_EntryDownloadInfo {
         episodesToDownload?: Array<Anime_EntryDownloadEpisode>;
@@ -3299,7 +3299,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/entry_library_data.go
+     * - Filepath: internal/library/entries/entry_library_data.go
      */
     interface Anime_EntryLibraryData {
         allFilesLocked: boolean;
@@ -3309,7 +3309,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/entry.go
+     * - Filepath: internal/library/entries/entry.go
      */
     interface Anime_EntryListData {
         progress?: number;
@@ -3323,7 +3323,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/episode.go
+     * - Filepath: internal/library/entries/episode.go
      */
     interface Anime_Episode {
         type: Anime_LocalFileType;
@@ -3373,7 +3373,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/episode_collection.go
+     * - Filepath: internal/library/entries/episode_collection.go
      */
     interface Anime_EpisodeCollection {
         hasMappingError: boolean;
@@ -3382,7 +3382,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/episode.go
+     * - Filepath: internal/library/entries/episode.go
      */
     interface Anime_EpisodeMetadata {
         anidbId?: number;
@@ -3400,12 +3400,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/episode.go
+     * - Filepath: internal/library/entries/episode.go
      */
     export type Anime_EpisodeTorrentAvailability = "available" | "checking" | "waiting" | "unknown";
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_LibraryCollection {
         continueWatchingList?: Array<Anime_Episode>;
@@ -3422,7 +3422,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_LibraryCollectionEntry {
         media?: AL_BaseAnime;
@@ -3442,7 +3442,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_LibraryCollectionList {
         type?: AL_MediaListStatus;
@@ -3451,7 +3451,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_LibraryCollectionStats {
         totalEntries: number;
@@ -3519,7 +3519,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/missing_episodes.go
+     * - Filepath: internal/library/entries/missing_episodes.go
      */
     interface Anime_MissingEpisodes {
         episodes?: Array<Anime_Episode>;
@@ -3527,7 +3527,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/entry_library_data.go
+     * - Filepath: internal/library/entries/entry_library_data.go
      */
     interface Anime_NakamaEntryLibraryData {
         unwatchedCount: number;
@@ -3607,7 +3607,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_StreamCollection {
         continueWatchingList?: Array<Anime_Episode>;
@@ -3616,7 +3616,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_UnknownGroup {
         mediaId: number;
@@ -3624,7 +3624,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/collection.go
+     * - Filepath: internal/library/entries/collection.go
      */
     interface Anime_UnmatchedGroup {
         dir: string;
@@ -3633,7 +3633,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/upcoming_episodes.go
+     * - Filepath: internal/library/entries/upcoming_episodes.go
      */
     interface Anime_UpcomingEpisode {
         mediaId: number;
@@ -3645,7 +3645,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/catalog/anime/upcoming_episodes.go
+     * - Filepath: internal/library/entries/upcoming_episodes.go
      */
     interface Anime_UpcomingEpisodes {
         episodes?: Array<Anime_UpcomingEpisode>;
@@ -4018,7 +4018,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/metadata/types.go
+     * - Filepath: internal/modules/catalog/contracts/metadata/types.go
      */
     interface Metadata_AnimeMappings {
         animeplanetId?: string;
@@ -4036,7 +4036,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/metadata/types.go
+     * - Filepath: internal/modules/catalog/contracts/metadata/types.go
      */
     interface Metadata_AnimeMetadata {
         titles?: Record<string, string>;
@@ -4047,7 +4047,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/api/metadata/types.go
+     * - Filepath: internal/modules/catalog/contracts/metadata/types.go
      */
     interface Metadata_EpisodeMetadata {
         anidbId: number;

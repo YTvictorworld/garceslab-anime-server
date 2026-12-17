@@ -3,8 +3,8 @@ package autoselect
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"

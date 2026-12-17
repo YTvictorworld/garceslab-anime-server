@@ -1,6 +1,6 @@
 package playlist
 
-import "seanime/internal/catalog/anime"
+import anime "seanime/internal/library/entries"
 
 func isLocalFile(e *anime.PlaylistEpisode) bool {
 	return e.Episode.LocalFile != nil && !e.IsNakama

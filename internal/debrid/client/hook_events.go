@@ -1,8 +1,8 @@
 package debrid_client
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/debrid/debrid"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )

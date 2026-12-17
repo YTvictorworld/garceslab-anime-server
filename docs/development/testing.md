@@ -143,8 +143,10 @@ each with a regression test next to its package that fails under `-race` without
 Before step S-17a split `internal/library/anime` (the anime and episode model to
 `internal/catalog/anime`, `LocalFile` to `internal/releases/localfile`), the
 `*_characterization_test.go` files of that package locked what it did, right or wrong. They moved
-with the code: the `LocalFile` ones are in `internal/releases/localfile`, the rest in
-`internal/catalog/anime`. They build their data in memory (`characterization_fakes_test.go`):
+with the code: the `LocalFile` ones are in `internal/releases/localfile`; since S-17b P4 the
+schedule and `NormalizedMedia` ones are in `internal/catalog/anime`, the profile one in
+`internal/modules/catalog/contracts/anime`, and the rest (episodes, entries, collections,
+playlists) in `internal/library/entries`. They build their data in memory (`characterization_fakes_test.go`):
 the AniList fixtures in `test/testdata` are kept out of git, and nothing calls the network. The
 metadata provider is the real one with `GetAnimeMetadata` answered from a map (a media without an
 entry gets an error, never a request), and the platform only answers `GetAnime`.
@@ -170,12 +172,19 @@ When a test locks something that looks wrong, a comment in the test says so. The
 
 Before step S-17b moves the AniList code into the `catalog` module, `*_characterization_test.go`
 files in `internal/api/anilist`, `internal/platforms/anilist_platform` and
-`internal/platforms/shared_platform` lock what it does, right or wrong. Nothing calls the real
-AniList API and no real token is used:
+`internal/platforms/shared_platform` lock what it does, right or wrong. They move with the code:
+since S-17b phase 2, the ones of `internal/api/anilist` are in
+`internal/modules/catalog/contracts/anilist` (generated types and helpers) and
+`internal/catalog/anilistapi` (the client); since phase 3, the cache layer's are in
+`internal/catalog/anilistcache` and the platform's and its shared helpers' in
+`internal/catalog/anilist_platform` (the helpers' tests have their own copy of the in-memory
+client, `shared_characterization_fakes_test.go`). Nothing calls the real AniList API and no real
+token is used:
 
-- `internal/api/anilist` talks to a local test server (`characterization_fakes_test.go`,
-  `newFakeAniListServer`), selected as a custom AniList endpoint for the test and switched back
-  to the official one at the end. The helpers that only send raw queries get an in-memory client.
+- The AniList client (`internal/catalog/anilistapi`) talks to a local test server (`characterization_fakes_test.go`,
+  `newFakeAniListServer`), selected as a custom AniList endpoint on the test's own
+  `anilist.Transport` (the app has one, shared by all its clients) and switched back to the
+  official one at the end. The helpers that only send raw queries get an in-memory client.
 - The platform and the cache layer use in-memory clients. The platform tests build the platform
   with `NewAnilistPlatform` and a fake custom source extension, then close the cache layer and
   talk to the fake directly, except the tests that check the two together.
@@ -190,12 +199,14 @@ what list changes invalidate, `Close`). In CI the coverage went from 3.3 % to 66
 
 Two things to know when you add tests there:
 
-- The fakes given to `NewCacheLayer` in `shared_platform` are all wrapped in one type
-  (`boxedClient`): the package keeps the last client in an `atomic.Value`, which panics when a
-  later client has another concrete type.
+- Each cache layer of a test gets its own health state (`anilistcache.NewHealth()`, the
+  loops not started); the app has one, shared by all its cache layers and started in
+  `core.NewApp`. The fakes given to `NewCacheLayer` are all wrapped in one type (`boxedClient`):
+  the health state keeps the last client in an `atomic.Value`, which panics when a later client
+  given to the same health state has another concrete type.
 - The fakes fail `BaseAnimeByID(1)`: that is the request of the process-wide AniList health
-  check, which would otherwise mark AniList "working" again in the middle of a test that marked
-  it down.
+  check (`Health.Start`), which would otherwise mark AniList "working" again in the middle of a
+  test that marked it down.
 
 When a test locks something that looks wrong, a comment in the test says so. The main ones:
 
@@ -211,7 +222,8 @@ When a test locks something that looks wrong, a comment in the test says so. The
   collections through the cache layer, as the app does.
 ## The AniList cache and the collection it returns (#181)
 
-The AniList cache layer (`internal/platforms/shared_platform/cachelayer.go`) used to walk a
+The AniList cache layer (`internal/catalog/anilistcache/cachelayer.go`, was
+`internal/platforms/shared_platform/cachelayer.go`) used to walk a
 fetched collection in a background goroutine (to track which media are in it) while the AniList
 platform was already changing that collection (merging custom sources, removing custom lists and
 novels): a data race on every list refresh. It now reads the ids before returning. Rule for that
@@ -221,11 +233,12 @@ Regression test: `TestCacheLayerCollectionTrackingIsDoneBeforeReturning`.
 ## The AniList rate-limit warning (#195)
 
 Every AniList request that gets a "rate limited" answer calls `notifyAniListRateLimit`
-(`internal/api/anilist/client.go`). The time of the last warning toast was a plain package
-variable read and written by all of them: a data race when several requests were limited at once.
-It is now an atomic value claimed with compare-and-swap (`claimRateLimitWarning`). Regression test:
-`TestRateLimitWarningIsClaimedOncePer10Seconds`, which runs the notification from 16 goroutines
-under `-race`.
+(then `internal/api/anilist/client.go`, now `internal/catalog/anilistapi`). The time of the last
+warning toast was a plain package variable read and written by all of them: a data race when
+several requests were limited at once. It is now an atomic value on the `Transport`, claimed with
+compare-and-swap (`Transport.claimRateLimitWarning`). Regression test:
+`TestRateLimitWarningIsClaimedOncePer10Seconds` (in `internal/catalog/anilistapi`), which runs the
+notification from 16 goroutines under `-race`.
 
 ## Playlists without a desktop media player (#10)
 
@@ -269,8 +282,9 @@ which is kept out of git. They never needed that config.
 
 - **No network.** AniList answers come from `pluginTestAnilistClient` and metadata from
   `pluginTestMetadataProvider` (`plugin_fakes_test.go`, in memory); `ctx.fetch` and `fetch` go to
-  `httptest` servers, and `$anilist.customQuery` goes to one through `anilist.UseCustomAPI`
-  (restored with `anilist.UseOfficialAPI` in `t.Cleanup`). Checked by running the package in a
+  `httptest` servers, and `$anilist.customQuery` goes to one through the test's own
+  `anilist.Transport` (`UseCustomAPI`, given to the plugin context as `AnilistTransport`; the
+  app has one process-wide transport, created in `core.NewApp`). Checked by running the package in a
   network namespace with only loopback (`unshare -rn`, then `ip link set lo up`): no request
   leaves the machine.
 - **A plugin's `ctx.fetch` needs allowed domains** (`Allow.NetworkAccess.AllowedDomains`), even

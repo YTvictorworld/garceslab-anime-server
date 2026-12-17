@@ -15,14 +15,15 @@ is step S-18b, and it will add `module.go` and the other layers here.
   JSON shapes are a public contract.
 - `contracts/hook_resolver`: the base of every hook event (`Event`, `Resolver`) that plugins
   listen to.
+- `contracts/` also has the custom source contract (`CustomSourceExtension`), and
+  `contracts/hibike/{customsource,tracker}` the custom source and tracker provider types. They use
+  AniList's types, so they could only move here (S-17b) once those had a contracts package
+  (`internal/modules/catalog/contracts/anilist`, `…/metadata`). Import them with their package
+  names: `hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"`,
+  `hibiketracker "…/hibike/tracker"`.
 
 **Package names didn't change** when the code moved (`extension`, `hibiketorrent`,
 `hook_resolver`…), so code that uses them only changed its import path. Import `contracts` with
 the name it always had: `extension "seanime/internal/modules/extensions/contracts"`. Codegen
 needs that name to find the types (`docs/development/codegen.md`); the TypeScript names keep
 their old prefixes (`Extension_`, `HibikeTorrent_`…, rows in `codegen/internal/type_prefixes.go`).
-
-**Still in `internal/extension`:** the custom source contract (`CustomSourceExtension` and
-`hibike/customsource`) and `hibike/tracker` use AniList's types (`internal/api/anilist`), and a
-`contracts` package may not import legacy code (`docs/architecture/archtest.md`). They move here
-when AniList's types have a contracts package (the `catalog` step, S-17b).

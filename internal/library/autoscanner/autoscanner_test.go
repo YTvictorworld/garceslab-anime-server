@@ -1,10 +1,10 @@
 package autoscanner
 
 import (
-	"seanime/internal/api/anilist"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"sync"

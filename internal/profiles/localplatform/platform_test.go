@@ -3,9 +3,11 @@ package localplatform_test
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/platforms/shared_platform"
+
+	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
 	"seanime/internal/profiles/localplatform"
@@ -40,7 +42,7 @@ func newEnv(t *testing.T) *env {
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
 	logger := zerolog.Nop()
-	helper := shared_platform.NewPlatformHelper(util.NewRef(extension.NewUnifiedBank()), nil, &logger)
+	helper := anilist_platform.NewPlatformHelper(util.NewRef(extension.NewUnifiedBank()), nil, &logger)
 	t.Cleanup(helper.Close)
 	e := &env{svc: svc, db: st.DB(), fake: fake, now: time.Date(2026, 11, 23, 20, 0, 0, 0, time.Local)}
 	e.meta, err = metadata.New(metadata.Options{Client: fake, DB: st.DB(), Helper: helper, Now: func() time.Time { return e.now }})
@@ -303,7 +305,7 @@ func TestStats(t *testing.T) {
 	}
 	assert.Equal(t, 2, genres["Action"])
 
-	ret, err := anilist.GetStats(ctx, vs)
+	ret, err := anilistapi.GetStats(ctx, vs)
 	require.NoError(t, err)
 	assert.Equal(t, 2, ret.AnimeStats.Count)
 }

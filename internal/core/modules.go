@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/fillermanager"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
@@ -14,7 +14,6 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/library/autoscanner"
-	"seanime/internal/library/fillermanager"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
@@ -24,11 +23,12 @@ import (
 	"seanime/internal/mediaplayers/mpv"
 	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/notifier"
-	"seanime/internal/platforms/shared_platform"
 	"seanime/internal/player"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
@@ -268,8 +268,8 @@ func (a *App) initModulesOnce() {
 
 	a.TorrentstreamRepository = torrentstream.NewRepository(&torrentstream.NewRepositoryOptions{
 		Logger:               a.Logger,
-		BaseAnimeCache:       anilist.NewBaseAnimeCache(),
-		CompleteAnimeCache:   anilist.NewCompleteAnimeCache(),
+		BaseAnimeCache:       anilistapi.NewBaseAnimeCache(),
+		CompleteAnimeCache:   anilistapi.NewCompleteAnimeCache(),
 		MetadataProviderRef:  a.MetadataProviderRef,
 		TorrentRepository:    a.TorrentRepository,
 		PlatformRef:          a.playbackPlatformRef(), // profiles-hook
@@ -423,7 +423,7 @@ func (a *App) InitOrRefreshModules() {
 	}
 
 	if settings.Anilist != nil {
-		shared_platform.ShouldCache.Store(!settings.Anilist.DisableCacheLayer)
+		a.AnilistHealth.ShouldCache.Store(!settings.Anilist.DisableCacheLayer)
 	}
 
 	// +---------------------+

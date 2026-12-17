@@ -11,7 +11,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles/localplatform"
 	"strings"
 
@@ -75,7 +76,7 @@ type AccountFetcher interface {
 	ViewerFavourites(ctx context.Context) (*AnilistFavourites, error)
 }
 
-// QueryFunc runs a raw AniList GraphQL query (anilist.CustomQuery; tests pass a fake).
+// QueryFunc runs a raw AniList GraphQL query (Transport.CustomQuery; tests pass a fake).
 type QueryFunc func(body map[string]interface{}, logger *zerolog.Logger, token string) (interface{}, error)
 
 const favouritesSelection = `favourites {
@@ -159,14 +160,15 @@ func ClientQuery(client anilist.AnilistClient) QueryFunc {
 
 // PublicFavourites reads public favourites anonymously.
 type PublicFavourites struct {
-	Query  QueryFunc // nil = anilist.CustomQuery
-	Logger *zerolog.Logger
+	Query     QueryFunc             // nil = Transport.CustomQuery
+	Transport *anilistapi.Transport // the process-wide AniList request state, used when Query is nil
+	Logger    *zerolog.Logger
 }
 
 func (f PublicFavourites) UserFavourites(ctx context.Context, userName string) (*AnilistFavourites, error) {
 	query := f.Query
 	if query == nil {
-		query = anilist.CustomQuery
+		query = f.Transport.CustomQuery
 	}
 	return fetchFavourites(query, loggerOr(f.Logger), userFavouritesQuery, map[string]interface{}{"name": userName}, "User", "")
 }
@@ -182,7 +184,7 @@ func loggerOr(l *zerolog.Logger) *zerolog.Logger {
 // TokenClient reads the account of an AniList access token. Create one per import.
 type TokenClient struct {
 	token  string
-	client *anilist.AnilistClientImpl
+	client *anilistapi.AnilistClientImpl
 	query  QueryFunc
 	logger *zerolog.Logger
 }
@@ -197,14 +199,14 @@ func NormalizeToken(token string) (string, error) {
 	return token, nil
 }
 
-// NewTokenClient builds a client for one import. No cache directory: nothing it
-// fetches is written to disk.
-func NewTokenClient(token string, logger *zerolog.Logger) (*TokenClient, error) {
+// NewTokenClient builds a client for one import, on the process-wide AniList request state.
+// No cache directory: nothing it fetches is written to disk.
+func NewTokenClient(transport *anilistapi.Transport, token string, logger *zerolog.Logger) (*TokenClient, error) {
 	token, err := NormalizeToken(token)
 	if err != nil {
 		return nil, err
 	}
-	return &TokenClient{token: token, client: anilist.NewAnilistClient(token, ""), query: anilist.CustomQuery, logger: loggerOr(logger)}, nil
+	return &TokenClient{token: token, client: anilistapi.NewAnilistClient(transport, token, ""), query: transport.CustomQuery, logger: loggerOr(logger)}, nil
 }
 
 func (c *TokenClient) ViewerName(ctx context.Context) (string, error) {

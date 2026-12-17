@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/profiles/importer"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/profilestest"

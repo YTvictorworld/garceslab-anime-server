@@ -7,9 +7,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"seanime/internal/platforms/platform"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/episodetags"
 	"seanime/internal/shared/eventbus"
-	"seanime/internal/util"
 	"strings"
 	"testing"
 
@@ -73,6 +74,9 @@ func newTestSet(t *testing.T, mods ...*fakeModule) (*moduleSet, *eventbus.Bus, *
 	}
 	return set, bus, &logs
 }
+
+// noPlatform stands for the active AniList platform: these tests never ask it anything.
+func noPlatform() platform.Platform { return nil }
 
 func journalOf(j []string) string { return strings.Join(j, ", ") }
 
@@ -180,7 +184,7 @@ func TestParkedModulesStartAndStop(t *testing.T) {
 		t.Fatalf("parked modules = %v, want [discord report libraryexplorer extensionplayground offline onlinestream manga torrentclients autodownloader]", names)
 	}
 	mods := append(activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
-		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}}), parkedModules()...)
+		ActivePlatform: noPlatform}), parkedModules()...)
 	set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), mods)
 	if err != nil {
 		t.Fatal(err)
@@ -198,7 +202,7 @@ func TestParkedModulesAreLoggedAsParked(t *testing.T) {
 	var logs bytes.Buffer
 	logger := zerolog.New(&logs)
 	mods := append(activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
-		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}}), parkedModules()...)
+		ActivePlatform: noPlatform}), parkedModules()...)
 	set, err := buildModuleSet(logger, eventbus.New(zerolog.Nop()), mods)
 	if err != nil {
 		t.Fatal(err)
@@ -216,21 +220,25 @@ func TestParkedModulesAreLoggedAsParked(t *testing.T) {
 	if !strings.Contains(logs.String(), `"module":"episodetags","message":"host: Module started"`) {
 		t.Errorf("episodetags not logged as started:\n%s", logs.String())
 	}
-	if strings.Contains(logs.String(), `"message":"host: Module started"`) && strings.Count(logs.String(), "host: Module started") != 1 {
+	if !strings.Contains(logs.String(), `"module":"catalog","message":"host: Module started"`) {
+		t.Errorf("catalog not logged as started:\n%s", logs.String())
+	}
+	if strings.Contains(logs.String(), `"message":"host: Module started"`) && strings.Count(logs.String(), "host: Module started") != 2 {
 		t.Errorf("a parked module was logged as started:\n%s", logs.String())
 	}
 }
 
-// The real module list (episodetags since S-08) builds, starts and stops; an empty list too.
+// The real module list (episodetags since S-08, catalog first since S-17b) builds, starts and
+// stops; an empty list too.
 func TestActiveModulesStartAndStop(t *testing.T) {
 	mods := activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
-		Catalog: legacyCatalog{platform: util.NewRef[platform.Platform](&fakePlatform{})}})
+		ActivePlatform: noPlatform})
 	var names []string
 	for _, m := range mods {
 		names = append(names, m.Name())
 	}
-	if len(names) != 1 || names[0] != "episodetags" {
-		t.Fatalf("active modules = %v, want [episodetags]", names)
+	if strings.Join(names, ",") != "catalog,episodetags" {
+		t.Fatalf("active modules = %v, want [catalog episodetags]", names)
 	}
 	for _, list := range [][]Module{mods, nil} {
 		set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), list)
@@ -243,5 +251,50 @@ func TestActiveModulesStartAndStop(t *testing.T) {
 		if err := set.stop(); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+// askedPlatform records the anime the catalog asks for; any other method panics.
+type askedPlatform struct {
+	platform.Platform
+	asked []int
+}
+
+func (p *askedPlatform) GetAnime(_ context.Context, mediaID int) (*anilist.BaseAnime, error) {
+	p.asked = append(p.asked, mediaID)
+	return &anilist.BaseAnime{}, nil // no MyAnimeList id: the tags answer "unavailable"
+}
+
+// The episode tags get their Catalog from the catalog module (S-17b, replacing host's
+// legacyCatalog), and it asks the platform that is active at the time of each request.
+func TestEpisodeTagsAskTheCatalogModuleAndTheActivePlatform(t *testing.T) {
+	t.Setenv(episodetags.DisableEnvVar, "")
+	first, second := &askedPlatform{}, &askedPlatform{}
+	active := platform.Platform(first)
+	mods := activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return true },
+		ActivePlatform: func() platform.Platform { return active }})
+	set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), mods)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := echo.New()
+	set.routes(e.Group("/api").Group("/v1"))
+	if err := set.start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = set.stop() })
+
+	get := func(path string) {
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "unavailable") {
+			t.Fatalf("GET %s = %d %s", path, rec.Code, rec.Body.String())
+		}
+	}
+	get("/api/v1/anime/episode-tags/21")
+	active = second
+	get("/api/v1/anime/episode-tags/22")
+	if fmt.Sprint(first.asked) != "[21]" || fmt.Sprint(second.asked) != "[22]" {
+		t.Fatalf("platforms asked %v and %v, want [21] and [22]", first.asked, second.asked)
 	}
 }

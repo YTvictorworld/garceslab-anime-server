@@ -4,9 +4,11 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata_provider"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/fillermanager"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/constants"
 	"seanime/internal/continuity"
 	"seanime/internal/database/db"
@@ -18,7 +20,7 @@ import (
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
 	"seanime/internal/library/autoscanner"
-	"seanime/internal/library/fillermanager"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
@@ -29,12 +31,12 @@ import (
 	"seanime/internal/mediaplayers/mpv"
 	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
-	"seanime/internal/platforms/anilist_platform"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
@@ -76,6 +78,10 @@ type (
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
 		AnilistPlatformRef  *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
+		// The process-wide AniList state (S-17b): one request provider and rate limit for
+		// every AniList client, one health state for every AniList cache layer.
+		AnilistTransport *anilistapi.Transport
+		AnilistHealth    *anilistcache.Health
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
@@ -281,9 +287,15 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	anilistCacheDir := filepath.Join(cfg.Cache.Dir, "anilist")
 
+	// The process-wide AniList state, shared by every AniList client and cache layer. The
+	// health check loops run for the life of the process.
+	anilistTransport := anilistapi.NewTransport()
+	anilistHealth := anilistcache.NewHealth()
+	anilistHealth.Start()
+
 	// Initialize Anilist API client with the token
 	// If the token is empty, the client will not be authenticated
-	anilistCW := anilist.NewAnilistClient(anilistToken, anilistCacheDir)
+	anilistCW := anilistapi.NewAnilistClient(anilistTransport, anilistToken, anilistCacheDir)
 	anilistCWRef := util.NewRef[anilist.AnilistClient](anilistCW)
 
 	// Initialize WebSocket event manager for real-time communication
@@ -328,7 +340,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	activeMetadataProvider := metadataProvider
 
 	// Initialize Anilist platform
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistCWRef, extensionBankRef, logger, database, func() {
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistHealth, anilistCWRef, extensionBankRef, logger, database, func() {
 		if app != nil {
 			app.LogoutFromAnilist()
 		}
@@ -344,7 +356,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
 	if profilesPlatformEnabled(cfg) {
-		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistCacheDir, logger)
+		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger)
 		activePlatformRef.Set(profilesRuntime.Router)
 		logger.Info().Msg("app: Using the local profiles platform")
 	}
@@ -355,6 +367,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		IsOfflineRef:        isOfflineRef,
 		AnilistPlatformRef:  activePlatformRef,
+		AnilistTransport:    anilistTransport,
 		WSEventManager:      wsEventManager,
 		MetadataProviderRef: metadataProviderRef,
 	})
@@ -374,6 +387,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		Database:                     database,
 		AnilistClientRef:             anilistCWRef,
 		AnilistPlatformRef:           activePlatformRef,
+		AnilistTransport:             anilistTransport,
+		AnilistHealth:                anilistHealth,
 		WSEventManager:               wsEventManager,
 		AnilistCacheDir:              anilistCacheDir,
 		Logger:                       logger,

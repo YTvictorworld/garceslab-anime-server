@@ -8,7 +8,7 @@ import (
 )
 
 // The local-file helpers of the characterization tests (#165). They are copies of the ones in
-// internal/catalog/anime/characterization_fakes_test.go, which the anime model tests still use:
+// internal/library/entries/characterization_fakes_test.go, which the anime model tests still use:
 // a test helper can't be shared between two packages.
 
 // charFile builds a hydrated local file the way the scanner leaves it.

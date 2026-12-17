@@ -3,8 +3,8 @@ package availability
 import (
 	"context"
 	"errors"
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/testmocks"
 	"sync"
 	"testing"

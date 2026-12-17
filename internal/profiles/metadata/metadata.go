@@ -9,9 +9,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/customsource"
-	"seanime/internal/platforms/shared_platform"
+	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/catalog/customsource"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"sort"
 	"sync"
 	"time"
@@ -47,11 +47,11 @@ type snapshot struct {
 func (snapshot) TableName() string { return "media_snapshots" }
 
 type Options struct {
-	// Client must be anonymous (wrap it in shared_platform.NewCacheLayer in production).
+	// Client must be anonymous (wrap it in anilistcache.NewCacheLayer in production).
 	Client anilist.AnilistClient
 	DB     *gorm.DB
 	// Helper runs the platform hooks and resolves custom sources (shared by all profiles).
-	Helper *shared_platform.PlatformHelper
+	Helper *anilist_platform.PlatformHelper
 	Logger *zerolog.Logger
 	Now    func() time.Time
 	// RatePerMinute overrides BackgroundRatePerMinute (tests).
@@ -62,7 +62,7 @@ type Options struct {
 type Service struct {
 	client anilist.AnilistClient
 	db     *gorm.DB
-	helper *shared_platform.PlatformHelper
+	helper *anilist_platform.PlatformHelper
 	logger *zerolog.Logger
 	now    func() time.Time
 	bucket *TokenBucket
@@ -108,7 +108,7 @@ func New(opts Options) (*Service, error) {
 func (s *Service) Client() anilist.AnilistClient { return s.client }
 
 // Helper returns the shared platform helper (may be nil in tests).
-func (s *Service) Helper() *shared_platform.PlatformHelper { return s.helper }
+func (s *Service) Helper() *anilist_platform.PlatformHelper { return s.helper }
 
 // OnSnapshotsUpdated registers a callback run after a background refresh changed snapshots.
 func (s *Service) OnSnapshotsUpdated(f func(ids []int)) {

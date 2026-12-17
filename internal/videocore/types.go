@@ -2,9 +2,9 @@ package videocore
 
 import (
 	"encoding/json"
-	"seanime/internal/api/anilist"
-	"seanime/internal/catalog/anime"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/mkvparser"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 )
 

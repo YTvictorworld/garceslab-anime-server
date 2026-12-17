@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/customsource"
+	"seanime/internal/catalog/customsource"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"strconv"
 
 	"gorm.io/gorm"

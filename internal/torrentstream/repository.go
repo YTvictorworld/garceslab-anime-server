@@ -6,19 +6,19 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata_provider"
-	"seanime/internal/catalog/anime"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/mediaplayer"
+	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
@@ -44,8 +44,8 @@ type (
 
 		// Injected dependencies
 		torrentRepository               *torrent.Repository
-		baseAnimeCache                  *anilist.BaseAnimeCache
-		completeAnimeCache              *anilist.CompleteAnimeCache
+		baseAnimeCache                  *anilistapi.BaseAnimeCache
+		completeAnimeCache              *anilistapi.CompleteAnimeCache
 		platformRef                     *util.Ref[platform.Platform]
 		wsEventManager                  events.WSEventManagerInterface
 		metadataProviderRef             *util.Ref[metadata_provider.Provider]
@@ -87,8 +87,8 @@ type (
 	NewRepositoryOptions struct {
 		Logger               *zerolog.Logger
 		TorrentRepository    *torrent.Repository
-		BaseAnimeCache       *anilist.BaseAnimeCache
-		CompleteAnimeCache   *anilist.CompleteAnimeCache
+		BaseAnimeCache       *anilistapi.BaseAnimeCache
+		CompleteAnimeCache   *anilistapi.CompleteAnimeCache
 		PlatformRef          *util.Ref[platform.Platform]
 		MetadataProviderRef  *util.Ref[metadata_provider.Provider]
 		PlaybackManager      *playbackmanager.PlaybackManager

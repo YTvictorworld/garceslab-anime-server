@@ -2,8 +2,8 @@ package user
 
 import (
 	"errors"
-	"seanime/internal/api/anilist"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/catalog/contracts/anilist"
 
 	"github.com/goccy/go-json"
 )

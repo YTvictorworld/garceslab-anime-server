@@ -7,13 +7,13 @@ package debrid_client
 import (
 	"context"
 	"fmt"
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
-	"seanime/internal/api/metadata_provider"
+	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
 	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
@@ -336,8 +336,8 @@ func TestIsDirect(t *testing.T) {
 	require.False(t, PlaybackTypeDefault.IsDirect())
 }
 
-func newAnimeCacheWith(ids ...int) *anilist.CompleteAnimeCache {
-	c := anilist.NewCompleteAnimeCache()
+func newAnimeCacheWith(ids ...int) *anilistapi.CompleteAnimeCache {
+	c := anilistapi.NewCompleteAnimeCache()
 	for _, id := range ids {
 		c.Set(id, testmocks.NewBaseAnime(id, fmt.Sprintf("Show %d", id)).ToCompleteAnime())
 	}

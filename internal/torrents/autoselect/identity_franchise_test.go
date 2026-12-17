@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/api/anilist"
-	"seanime/internal/api/metadata"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/platforms/platform"
 	"seanime/internal/torrents/trackprobe"
 	"seanime/internal/util"
 
