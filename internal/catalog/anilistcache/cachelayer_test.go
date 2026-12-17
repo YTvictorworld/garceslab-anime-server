@@ -162,7 +162,7 @@ func TestCacheLayerQueuesEntryUpdateAndSyncsWhenOnline(t *testing.T) {
 		cacheDir:        t.TempDir(),
 		mangaCollection: newTestMangaCollection(202, 654, anilist.MediaListStatusCurrent, 4),
 	}
-	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer := newTestCacheLayerWithoutBackgroundSync(t, client)
 
 	// seed manga cache, then queue an edit while the api is marked down
 	_, err := cacheLayer.MangaCollection(context.Background(), new("user"))
@@ -203,7 +203,7 @@ func TestCacheLayerLiveProgressUpdateClearsQueuedUpdate(t *testing.T) {
 		cacheDir:        t.TempDir(),
 		animeCollection: newTestAnimeCollection(101, 321, anilist.MediaListStatusCurrent, 2),
 	}
-	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer := newTestCacheLayerWithoutBackgroundSync(t, client)
 
 	_, err := cacheLayer.AnimeCollection(context.Background(), new("user"))
 	require.NoError(t, err)
@@ -231,7 +231,7 @@ func TestCacheLayerLiveEntryUpdateClearsQueuedUpdate(t *testing.T) {
 		cacheDir:        t.TempDir(),
 		mangaCollection: newTestMangaCollection(202, 654, anilist.MediaListStatusCurrent, 4),
 	}
-	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer := newTestCacheLayerWithoutBackgroundSync(t, client)
 
 	_, err := cacheLayer.MangaCollection(context.Background(), new("user"))
 	require.NoError(t, err)
@@ -253,6 +253,18 @@ func TestCacheLayerLiveEntryUpdateClearsQueuedUpdate(t *testing.T) {
 	require.Len(t, client.updateEntryCalls, 1)
 	require.Equal(t, 90, *client.updateEntryCalls[0].ScoreRaw)
 	require.Equal(t, 13, *client.updateEntryCalls[0].Progress)
+}
+
+// newTestCacheLayerWithoutBackgroundSync is newTestCacheLayer with the background work stopped
+// (Close; calls still work). For tests that run syncQueuedUpdates themselves: otherwise the
+// cache layer's own first sync, started by NewCacheLayer, can run late (under load) and sync the
+// same queue at the same time, writing the test client's call list while the test reads it (a
+// data race in the test, seen once in `go test -race -count=20` under load).
+func newTestCacheLayerWithoutBackgroundSync(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
+	t.Helper()
+	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer.Close()
+	return cacheLayer
 }
 
 func newTestCacheLayer(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
