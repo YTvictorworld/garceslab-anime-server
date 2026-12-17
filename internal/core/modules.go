@@ -585,6 +585,13 @@ func (a *App) InitOrRefreshMediastreamSettings() {
 		}
 	}
 
+	// Fill in the default ffmpeg and ffprobe paths on a copy: settings can be the cached value, which
+	// every reader shares, so changing it in place was a data race (#205). The cache gets the copy,
+	// so readers still see the filled-in paths, as before.
+	withDefaults := mediastream.WithDefaultExecutablePaths(settings)
+	a.Database.ReplaceCachedMediastreamSettings(settings, withDefaults)
+	settings = withDefaults
+
 	a.MediastreamRepository.InitializeModules(settings, a.Config.Cache.Dir, a.Config.Cache.TranscodeDir)
 
 	// Cleanup cache

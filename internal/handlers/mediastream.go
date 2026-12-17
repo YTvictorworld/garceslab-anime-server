@@ -62,6 +62,12 @@ func (h *Handler) HandleSaveMediastreamSettings(c echo.Context) error {
 
 	h.App.InitOrRefreshMediastreamSettings()
 
+	// The refresh caches a copy with the default ffmpeg and ffprobe paths filled in (it used to
+	// change the saved value in place, #205): answer with it, as before.
+	if current, found := h.App.Database.GetMediastreamSettings(); found {
+		settings = current
+	}
+
 	return h.RespondWithData(c, settings)
 }
 
