@@ -11,7 +11,9 @@ import (
 	"sort"
 	"strconv"
 	"testing"
+	"time"
 
+	"github.com/gqlgo/gqlgenc/clientv2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -587,22 +589,137 @@ func TestNewCacheLayerAcceptsAnotherClientType(t *testing.T) {
 	assert.False(t, first.health.IsWorking.Load(), "the probe fails: still down")
 }
 
-// A bounded cache write of data fetched before a list change is skipped: it runs in the
-// background after the read returns, and run after the change's invalidation it put the stale
-// copy back (TestCharCacheLayerMutations failed now and then with "21" still cached).
+// A bounded cache write whose generation is older than the last invalidation is skipped
+// (boundedCacheSet on its own; the read paths are covered by the tests below).
 func TestBoundedCacheWriteAfterInvalidationIsSkipped(t *testing.T) {
 	client := newCharClient(t)
 	c := newCharCacheLayer(t, client)
 
 	stale := &anilist.BaseAnimeByID{Media: &anilist.BaseAnime{ID: 21}}
-	gen := c.mediaCacheGen.Load() // the read fetched it now
+	gen := c.mediaCacheGen.Load() // the read sent its request now
 	c.invalidateMediaCaches(21)   // the list change
 	require.NoError(t, c.boundedCacheSet(gen, BaseAnimeBucket, "21", stale, 21))
 	_, ok := cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
 	assert.False(t, ok, "the stale copy is not written back")
 
-	// Fetched after the change: written.
+	// Requested after the change: written.
 	require.NoError(t, c.boundedCacheSet(c.mediaCacheGen.Load(), BaseAnimeBucket, "21", stale, 21))
 	_, ok = cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
 	assert.True(t, ok)
+}
+
+// gatedClient holds BaseAnimeByID(21) inside the request until the test releases it: nil
+// lets it answer from the fake, an error makes it fail.
+type gatedClient struct {
+	*charClient
+	entered chan struct{}
+	release chan error
+}
+
+func newGatedCacheLayer(t *testing.T) (*CacheLayer, *gatedClient) {
+	t.Helper()
+	g := &gatedClient{charClient: newCharClient(t), entered: make(chan struct{}), release: make(chan error)}
+	cl, ok := NewCacheLayer(NewHealth(), util.NewRef[anilist.AnilistClient](g)).(*CacheLayer)
+	require.True(t, ok)
+	t.Cleanup(cl.Close)
+	return cl, g
+}
+
+func (g *gatedClient) BaseAnimeByID(ctx context.Context, id *int, interceptors ...clientv2.RequestInterceptor) (*anilist.BaseAnimeByID, error) {
+	if id != nil && *id == 21 {
+		g.entered <- struct{}{}
+		if err := <-g.release; err != nil {
+			return nil, err
+		}
+	}
+	return g.charClient.BaseAnimeByID(ctx, id, interceptors...)
+}
+
+// waitEntered waits until the gated request is in flight.
+func (g *gatedClient) waitEntered(t *testing.T) {
+	t.Helper()
+	select {
+	case <-g.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the request was not sent")
+	}
+}
+
+// Regression test (#226 review): a media read whose request is in flight when a list change
+// invalidates that media must not put its (stale) answer in the cache, neither with the
+// network-first write nor with the bounded write in the background. Before, the generation was
+// read after the request returned, and the network-first write wasn't checked at all.
+func TestMediaReadInFlightDuringListChangeIsNotCached(t *testing.T) {
+	c, g := newGatedCacheLayer(t)
+	ctx := context.Background()
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := c.BaseAnimeByID(ctx, new(21))
+		done <- err
+	}()
+	g.waitEntered(t)
+
+	// The user marks an episode watched while the read waits for AniList.
+	_, err := c.UpdateMediaListEntryProgress(ctx, new(21), new(3), nil)
+	require.NoError(t, err)
+
+	g.release <- nil // the old answer lands now
+	require.NoError(t, <-done)
+	c.Close() // waits for the background cache writes
+
+	_, ok := cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
+	assert.False(t, ok, "the answer requested before the list change is not cached")
+}
+
+// Same with AniList marked down: the background request that checks whether AniList is back
+// must not cache its answer when the media was invalidated while it was in flight.
+func TestMediaProbeInFlightDuringInvalidationIsNotCached(t *testing.T) {
+	c, g := newGatedCacheLayer(t)
+	ctx := context.Background()
+	require.NoError(t, c.fileCacher.SetPerm(c.buckets[BaseAnimeBucket], "21",
+		&anilist.BaseAnimeByID{Media: &anilist.BaseAnime{ID: 21, Title: &anilist.BaseAnime_Title{English: new("cached")}}}))
+	c.health.IsWorking.Store(false)
+
+	res, err := c.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, "cached", *res.Media.Title.English)
+	g.waitEntered(t) // the background request is in flight
+
+	c.invalidateMediaCaches(21) // e.g. the queued list change is sent now
+
+	g.release <- nil
+	c.Close()
+
+	_, ok := cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
+	assert.False(t, ok, "the background answer requested before the invalidation is not cached")
+}
+
+// With AniList marked down, the copy a read got from the cache is not written back: in the
+// background, after a fresher write, it replaced it with the older copy.
+func TestMediaReadFromCacheIsNotWrittenBack(t *testing.T) {
+	c, g := newGatedCacheLayer(t)
+	ctx := context.Background()
+	bucket := c.buckets[BaseAnimeBucket]
+	require.NoError(t, c.fileCacher.SetPerm(bucket, "21",
+		&anilist.BaseAnimeByID{Media: &anilist.BaseAnime{ID: 21, Title: &anilist.BaseAnime_Title{English: new("old")}}}))
+	c.health.IsWorking.Store(false)
+
+	// Holding the lock that cache writes of media take keeps a background write from running
+	// before the fresher copy below is in place.
+	c.mediaCacheMu.Lock()
+	res, err := c.BaseAnimeByID(ctx, new(21))
+	require.NoError(t, err)
+	assert.Equal(t, "old", *res.Media.Title.English)
+	g.waitEntered(t)
+	require.NoError(t, c.fileCacher.SetPerm(bucket, "21",
+		&anilist.BaseAnimeByID{Media: &anilist.BaseAnime{ID: 21, Title: &anilist.BaseAnime_Title{English: new("newer")}}}))
+	c.mediaCacheMu.Unlock()
+
+	g.release <- errFakeNetworkDown // the background request fails: it writes nothing
+	c.Close()
+
+	got, ok := cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
+	require.True(t, ok)
+	assert.Equal(t, "newer", *got.Media.Title.English, "the older copy read from the cache is not written back")
 }
