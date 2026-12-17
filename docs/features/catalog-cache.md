@@ -20,9 +20,11 @@ Refactor plan §4.7 ter and §8.8; issue #203.
   answers are never served, from memory or disk, even before the cleanup deletes them: the
   caller gets AniList's error. While AniList is marked down, an expired answer (inside those 7
   days) is served at once and refreshed in the background.
-- **A hung AniList request** ends after 30 s (`FetchTimeout`): the request runs without the
+- **A hung AniList request** ends after 90 s (`FetchTimeout`): the request runs without the
   caller's cancellation, because other callers may be waiting for it, so it needs its own
-  deadline. Stopping the server cancels the requests in flight, and the module's `Stop` waits
+  deadline. It is longer than one rate-limit wait (AniList's `Retry-After`, often 60 s, plus
+  1 s), so a rate-limited request completes; reaching it is not counted as an AniList failure
+  (it would otherwise switch the server to "AniList is down" during rate limiting). Stopping the server cancels the requests in flight, and the module's `Stop` waits
   at most until the host's stop timeout.
 - Every caller gets its own copy of the answer (the answer is stored as JSON and decoded for each
   read), so code that changes what it gets can't change the cache.

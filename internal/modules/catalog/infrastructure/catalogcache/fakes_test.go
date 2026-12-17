@@ -33,6 +33,7 @@ type fakeAniList struct {
 	authed  bool
 	started chan struct{} // receives once per catalog read that started (when set)
 	hang    bool          // every catalog read waits until its context ends (a hung AniList)
+	delay   time.Duration // every catalog read first waits this long, honouring its context (a 429's Retry-After)
 }
 
 func newFakeAniList() *fakeAniList {
@@ -55,8 +56,15 @@ func (f *fakeAniList) set(fn func(f *fakeAniList)) {
 func (f *fakeAniList) read(ctx context.Context, method string) (error, string, int) {
 	f.mu.Lock()
 	f.calls[method]++
-	block, started, hang := f.block, f.started, f.hang
+	block, started, hang, delay := f.block, f.started, f.hang, f.delay
 	f.mu.Unlock()
+	if delay > 0 {
+		select {
+		case <-time.After(delay):
+		case <-ctx.Done():
+			return ctx.Err(), "", 0
+		}
+	}
 	if started != nil {
 		started <- struct{}{}
 	}

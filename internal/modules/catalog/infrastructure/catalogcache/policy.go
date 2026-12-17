@@ -37,7 +37,9 @@ type Policy struct {
 	StaleFor time.Duration
 	// FetchTimeout bounds one AniList request made for the cache. The request runs without the
 	// caller's cancellation (other callers may wait for it), so without a bound a hung AniList
-	// would keep it, and every identical read joining it, waiting forever.
+	// would keep it, and every identical read joining it, waiting forever. It is longer than one
+	// rate-limit wait (the client waits AniList's Retry-After, often 60 s, plus 1 s), so a normal
+	// 429 completes; reaching it is not reported as an AniList failure.
 	FetchTimeout time.Duration
 	// MemoryEntries is the size of the in-memory LRU (L1).
 	MemoryEntries int
@@ -79,7 +81,7 @@ func DefaultPolicy() Policy {
 		DefaultTTL:    time.Hour,
 		AiringMargin:  5 * time.Minute,
 		StaleFor:      7 * 24 * time.Hour,
-		FetchTimeout:  30 * time.Second,
+		FetchTimeout:  90 * time.Second,
 		MemoryEntries: 500,
 		MaxDiskBytes:  200 << 20, // 200 MiB
 		CleanupEvery:  time.Hour,

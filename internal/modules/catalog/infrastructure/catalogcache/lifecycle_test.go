@@ -184,3 +184,37 @@ func TestScheduleCountdownsAreRecomputed(t *testing.T) {
 	plain := []byte(`{"a":1}`)
 	assert.Equal(t, plain, freshenJSON(plain, now), "nothing to change: the same bytes")
 }
+
+// TestOwnDeadlineIsNotAnAniListFailure: the cache's own deadline (FetchTimeout) is not reported
+// to the AniList health state, so slow, rate-limited requests can't switch the server to
+// "AniList is down"; real errors still are (review of #204).
+func TestOwnDeadlineIsNotAnAniListFailure(t *testing.T) {
+	p := DefaultPolicy()
+	p.FetchTimeout = 30 * time.Millisecond
+	h := newHarness(t, "", WithPolicy(p))
+	h.upstream.set(func(f *fakeAniList) { f.hang = true })
+	for id := 1; id <= 5; id++ { // more than the 4-in-30 s threshold
+		_, err := h.client.BaseAnimeByID(context.Background(), new(id))
+		assert.ErrorIs(t, err, context.DeadlineExceeded)
+	}
+	assert.Empty(t, h.reported(), "no failure reported for the cache's own deadline")
+
+	h.upstream.set(func(f *fakeAniList) { f.hang = false; f.fail = errFakeDown })
+	_, err := h.client.BaseAnimeByID(context.Background(), new(9))
+	assert.ErrorIs(t, err, errFakeDown)
+	assert.Equal(t, []error{errFakeDown}, h.reported(), "a real error is reported")
+}
+
+// TestRateLimitWaitWithinTheTimeout: a request that waits (as for a 429's Retry-After) less than
+// FetchTimeout completes, is served and cached, and is reported as a success.
+func TestRateLimitWaitWithinTheTimeout(t *testing.T) {
+	p := DefaultPolicy()
+	p.FetchTimeout = 2 * time.Second
+	h := newHarness(t, "", WithPolicy(p))
+	h.upstream.set(func(f *fakeAniList) { f.delay = 200 * time.Millisecond })
+	assert.Equal(t, "v1", *h.anime(t, 21).Title.English)
+	assert.Equal(t, []error{nil}, h.reported())
+	h.anime(t, 21)
+	assert.Equal(t, 1, h.upstream.count("BaseAnimeByID"), "cached")
+	assert.Greater(t, DefaultPolicy().FetchTimeout, 61*time.Second, "longer than a Retry-After: 60 wait")
+}

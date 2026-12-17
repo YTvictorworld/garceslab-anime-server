@@ -3,6 +3,7 @@ package catalogcache
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"time"
 
@@ -71,7 +72,13 @@ func cached[T any](ctx context.Context, cl *Client, bucket, key string, fetch fu
 	}
 	data, err := cl.cache.get(ctx, cl.up, r, func(ctx context.Context) (any, error) {
 		res, err := fetch(ctx, c)
-		cl.up.report(err) // an empty answer is not an AniList failure (as in the cache layer)
+		// An empty answer is not an AniList failure (as in the cache layer), and neither is the
+		// cache's own deadline or Close canceling the request: a rate-limited request waits for
+		// AniList's Retry-After, and counting that as a failure could switch the server to
+		// "AniList is down" (review of #204). Real network and server errors are reported.
+		if !ownDeadline(ctx, err) {
+			cl.up.report(err)
+		}
 		if err == nil && res == nil {
 			return nil, errEmptyAnswer
 		}
@@ -281,4 +288,10 @@ func (cl *Client) ViewerStats(ctx context.Context, interceptors ...clientv2.Requ
 
 func (cl *Client) GetViewer(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*anilist.GetViewer, error) {
 	return cl.up.PerUser.GetViewer(ctx, interceptors...)
+}
+
+// ownDeadline reports whether err only says that ctx, the cache's request context, ended
+// (Policy.FetchTimeout, or Close).
+func ownDeadline(ctx context.Context, err error) bool {
+	return err != nil && ctx.Err() != nil && errors.Is(err, ctx.Err())
 }

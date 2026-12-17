@@ -402,7 +402,8 @@ func (c *Cache) fetch(ctx context.Context, r request, fetch fetchFunc) ([]byte, 
 	c.l1.put(fkey, e)
 	if !c.isClosed() {
 		// Its own context: the request's may be at its deadline, the answer is already here.
-		if err := c.l2.put(context.Background(), r.bucket, r.rowKey(), e); err != nil {
+		if err := c.l2.put(context.Background(), r.bucket, r.rowKey(), e); err != nil && !c.isClosed() {
+			// (A write racing with Close, after CloseContext gave up waiting, is not an error.)
 			c.counters.diskErrors.Add(1)
 			c.logger.Warn().Err(err).Str("bucket", r.bucket).Msg("catalog cache: Could not write catalog-cache.db")
 		}
