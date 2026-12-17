@@ -106,6 +106,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Data races: extension fetch binding (#64)](modifications/concurrency/2026-12-extension-fetch-binding-64.md)
 - [2026-12 · Data race: the first setup changed the shared transcoding and torrent streaming settings (#205)](modifications/concurrency/2026-12-first-setup-player-settings-205.md)
 - [2026-12 · Data races: library scan and debrid download tests (#56, #47)](modifications/concurrency/2026-12-library-scan-debrid-download-56-47.md)
+- [2026-12 · The cached list of local files has a lock (#213)](modifications/concurrency/2026-12-local-files-cache-lock-213.md)
 - [2026-12 · Stopping the manual progress tracking right after starting it works (#212)](modifications/concurrency/2026-12-manual-tracking-stop-212.md)
 - [2026-12 · Data races: playback progress and video core (#66)](modifications/concurrency/2026-12-playback-progress-video-core-66.md)
 - [2026-12 · Data race: plugins reading the progress of a download (#161)](modifications/concurrency/2026-12-plugin-download-progress-161.md)

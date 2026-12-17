@@ -31,6 +31,10 @@ A race is a real bug even when the test passes most of the time.
   a `context.WithCancel` made inside the goroutine and stored in a field is read by the stop
   request before it exists, so the stop is lost and the goroutine runs forever. Create it in the
   caller, store it under a lock, and have the goroutine wait on `ctx.Done()` instead of sleeping.
+- **A package-level cache needs a lock** (local files, #213): `db_bridge`'s cached local files
+  were two package variables that every request read while scans and edits wrote them. Keep a
+  cache's fields together behind a `sync.RWMutex` (or an `atomic.Pointer`), with accessor
+  functions that tests use to reset it.
 - **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
   was sent needs a mutex, and the test reads a copy.
 - **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler

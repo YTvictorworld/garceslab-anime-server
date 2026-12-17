@@ -5,20 +5,42 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/releases/localfile"
+	"sync"
 
 	"github.com/goccy/go-json"
 	"github.com/samber/mo"
 	"gorm.io/gorm"
 )
 
-var CurrLocalFilesDbId uint
-var CurrLocalFiles mo.Option[[]*localfile.LocalFile]
+// localFilesCache keeps the latest local files and the id of their row. Requests read and write
+// it at the same time (the library and the TV read it while a scan or an edit saves it), so it is
+// guarded by a lock.
+var localFilesCache struct {
+	mu    sync.RWMutex
+	files mo.Option[[]*localfile.LocalFile]
+	id    uint
+}
+
+// LocalFilesCache returns the cached local files and the id of their row.
+func LocalFilesCache() (mo.Option[[]*localfile.LocalFile], uint) {
+	localFilesCache.mu.RLock()
+	defer localFilesCache.mu.RUnlock()
+	return localFilesCache.files, localFilesCache.id
+}
+
+// SetLocalFilesCache replaces the cached local files (mo.None empties the cache, as a restart
+// does).
+func SetLocalFilesCache(files mo.Option[[]*localfile.LocalFile], id uint) {
+	localFilesCache.mu.Lock()
+	defer localFilesCache.mu.Unlock()
+	localFilesCache.files, localFilesCache.id = files, id
+}
 
 // GetLocalFiles will return the latest local files and the id of the entry.
 func GetLocalFiles(db *db.Database) ([]*localfile.LocalFile, uint, error) {
 
-	if CurrLocalFiles.IsPresent() {
-		return CurrLocalFiles.MustGet(), CurrLocalFilesDbId, nil
+	if files, id := LocalFilesCache(); files.IsPresent() {
+		return files.MustGet(), id, nil
 	}
 
 	// Get the latest entry
@@ -37,8 +59,7 @@ func GetLocalFiles(db *db.Database) ([]*localfile.LocalFile, uint, error) {
 
 	db.Logger.Debug().Msg("db: Local files retrieved")
 
-	CurrLocalFiles = mo.Some(lfs)
-	CurrLocalFilesDbId = res.ID
+	SetLocalFilesCache(mo.Some(lfs), res.ID)
 
 	return lfs, res.ID, nil
 }
@@ -68,8 +89,7 @@ func SaveLocalFiles(db *db.Database, lfsId uint, lfs []*localfile.LocalFile) ([]
 		return lfs, nil
 	}
 
-	CurrLocalFiles = mo.Some(retLfs)
-	CurrLocalFilesDbId = ret.ID
+	SetLocalFilesCache(mo.Some(retLfs), ret.ID)
 
 	return retLfs, nil
 }
@@ -92,8 +112,7 @@ func InsertLocalFiles(db *db.Database, lfs []*localfile.LocalFile) ([]*localfile
 		return nil, err
 	}
 
-	CurrLocalFiles = mo.Some(lfs)
-	CurrLocalFilesDbId = ret.ID
+	SetLocalFilesCache(mo.Some(lfs), ret.ID)
 
 	return lfs, nil
 
