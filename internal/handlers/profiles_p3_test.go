@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/profiles/importer"
+	libimporter "seanime/internal/modules/library/infrastructure/importer"
 	"seanime/internal/profiles/profilestest"
 	"strings"
 	"testing"
@@ -25,8 +25,8 @@ func (p3FakeAccount) ViewerName(context.Context) (string, error) {
 func (p3FakeAccount) ViewerAnimeCollection(context.Context, string) (*anilist.AnimeCollection, error) {
 	return profilestest.FixtureAnimeCollection(), nil
 }
-func (p3FakeAccount) ViewerFavourites(context.Context) (*importer.AnilistFavourites, error) {
-	return &importer.AnilistFavourites{Anime: []int{1004}}, nil
+func (p3FakeAccount) ViewerFavourites(context.Context) (*libimporter.AnilistFavourites, error) {
+	return &libimporter.AnilistFavourites{Anime: []int{1004}}, nil
 }
 
 func dataList(t *testing.T, res map[string]any) []any {
@@ -166,8 +166,8 @@ func TestPhase3TokenImportEndpoint(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, code, res)
 
 	var seen []string
-	profileImportSourcesForTest = func() importer.AnilistSources {
-		return importer.AnilistSources{NewAccount: func(token string) (importer.AccountFetcher, error) {
+	profileImportSourcesForTest = func() libimporter.AnilistSources {
+		return libimporter.AnilistSources{NewAccount: func(token string) (libimporter.AccountFetcher, error) {
 			seen = append(seen, token)
 			return p3FakeAccount{}, nil
 		}}

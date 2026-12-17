@@ -1,5 +1,11 @@
 package anime
 
+import "errors"
+
+// ErrPlaylistsUnavailable is returned when the app was built without a PlaylistStore
+// (core.ConfigOptions.NewPlaylists unset, as on mobile/): playlists can't be read or saved.
+var ErrPlaylistsUnavailable = errors.New("playlists are not available in this build")
+
 type (
 	// Playlist holds the data from models.Playlist
 	Playlist struct {
@@ -102,4 +108,21 @@ func (pd *Playlist) SetEpisodeCompleted(mId int, anidbEpisode string) {
 			return
 		}
 	}
+}
+
+// PlaylistStore saves the playlists (the playlists table of seanime.db). The queries are the
+// library module's (internal/modules/library/infrastructure/playlists, refactor step S-17d);
+// internal/host passes them to core.NewApp. The interface is declared here, next to Playlist,
+// because a module's contract can't carry this package's types (they hold local files, S-14).
+type PlaylistStore interface {
+	// GetPlaylists returns every playlist; rows whose episodes can't be read are skipped.
+	GetPlaylists() ([]*Playlist, error)
+	// GetPlaylist returns one playlist by its database id.
+	GetPlaylist(id uint) (*Playlist, error)
+	// SavePlaylist inserts a new playlist.
+	SavePlaylist(playlist *Playlist) error
+	// UpdatePlaylist rewrites the name and episodes of the playlist with playlist.DbId.
+	UpdatePlaylist(playlist *Playlist) error
+	// DeletePlaylist deletes a playlist by its database id.
+	DeletePlaylist(id uint) error
 }

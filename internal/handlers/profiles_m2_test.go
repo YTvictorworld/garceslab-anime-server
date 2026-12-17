@@ -2,18 +2,25 @@ package handlers
 
 import (
 	"net/http"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/library"
 	"seanime/internal/modules/library/application/continuity"
+	lists "seanime/internal/modules/library/contracts/lists"
+	listsrouter "seanime/internal/modules/library/infrastructure/router"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
+	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"seanime/internal/util/result"
 	"testing"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -26,11 +33,33 @@ import (
 // enforcement on.
 func newM2Env(t *testing.T) (*profilesTestEnv, *profilestest.FakeAnilist) {
 	t.Helper()
+	return newM2EnvWithClock(t, nil)
+}
+
+// newM2EnvWithClock is newM2Env with the per-profile lists on the given clock (nil: time.Now).
+// The lists order entries "most recently updated first" with times in whole seconds, so a test
+// that records that order gives them a clock that never repeats a second.
+func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *profilestest.FakeAnilist) {
+	t.Helper()
 	env := newProfilesTestEnv(t)
 	logger := zerolog.Nop()
 	fake := profilestest.NewFakeAnilist(t)
 	ws := events.NewWSEventManager(&logger)
-	rt, err := core.NewProfilesRuntime(env.svc, ws, fake, fake, nil, &logger)
+	newLists := library.NewProfileLists
+	if now != nil {
+		newLists = func(svc *profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
+			return listsrouter.New(listsrouter.Options{
+				Meta:             meta,
+				DB:               svc.DB(),
+				Logger:           logger,
+				Now:              now,
+				ActiveProfileIDs: svc.ActiveProfileIDs,
+				Direct:           direct,
+				Transport:        transport,
+			})
+		}
+	}
+	rt, err := core.NewProfilesRuntime(env.svc, ws, fake, fake, nil, &logger, newLists, nil)
 	if err == nil {
 		rt.History = librarysqlite.NewHistoryStore(env.svc.DB())
 	}
@@ -43,6 +72,7 @@ func newM2Env(t *testing.T) (*profilesTestEnv, *profilestest.FakeAnilist) {
 	require.NoError(t, err)
 	env.app.ContinuityManager = continuity.NewManager(&continuity.NewManagerOptions{FileCacher: cacher, Logger: &logger})
 	env.app.ContinuityManager.SetSettings(&continuity.Settings{WatchContinuityEnabled: true})
+	env.app.Playlists = library.NewPlaylists(env.app.Database)
 	env.app.InstallProfilesRuntime()
 	_, err = env.app.Database.UpsertSettings(&models.Settings{
 		BaseModel:      models.BaseModel{ID: 1},

@@ -157,6 +157,15 @@ func (s *Service) Store() *store.Store { return s.store }
 func (s *Service) DB() *gorm.DB        { return s.db }
 func (s *Service) Enforced() bool      { return s.enforce }
 
+// ActiveProfileIDs returns the ids of the profiles that aren't in the trash, in id order. The
+// per-profile lists ask for them to merge every profile's list (refactor step S-17d: the query
+// moved here from the lists' router, which may not read the profiles table).
+func (s *Service) ActiveProfileIDs(ctx context.Context) ([]int64, error) {
+	var ids []int64
+	err := s.db.WithContext(ctx).Raw("SELECT id FROM profiles WHERE deleted_at IS NULL ORDER BY id").Scan(&ids).Error
+	return ids, err
+}
+
 // Lane returns the (phase 1, single) playback lane.
 func (s *Service) Lane() *PlaybackLane { return s.lane }
 

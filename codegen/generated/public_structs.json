@@ -4423,23 +4423,12 @@
         "comments": []
       },
       {
-        "name": "TitleIndex",
-        "jsonName": "TitleIndex",
-        "goType": "titleindex.Manager",
-        "typescriptType": "TitleIndex_Manager",
-        "usedTypescriptType": "TitleIndex_Manager",
-        "usedStructName": "titleindex.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TVUpdates",
-        "jsonName": "TVUpdates",
-        "goType": "tvupdates.Service",
-        "typescriptType": "TVUpdates_Service",
-        "usedTypescriptType": "TVUpdates_Service",
-        "usedStructName": "tvupdates.Service",
+        "name": "Playlists",
+        "jsonName": "Playlists",
+        "goType": "anime.PlaylistStore",
+        "typescriptType": "Anime_PlaylistStore",
+        "usedTypescriptType": "Anime_PlaylistStore",
+        "usedStructName": "anime.PlaylistStore",
         "required": false,
         "public": true,
         "comments": []
@@ -5181,6 +5170,26 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "NewProfileLists",
+        "jsonName": "NewProfileLists",
+        "goType": "NewProfileListsFunc",
+        "typescriptType": "INTERNAL_NewProfileListsFunc",
+        "usedTypescriptType": "INTERNAL_NewProfileListsFunc",
+        "usedStructName": "core.NewProfileListsFunc",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewPlaylists",
+        "jsonName": "NewPlaylists",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -5473,10 +5482,10 @@
       {
         "name": "Router",
         "jsonName": "Router",
-        "goType": "router.Router",
-        "typescriptType": "Router",
-        "usedTypescriptType": "Router",
-        "usedStructName": "router.Router",
+        "goType": "lists.Lists",
+        "typescriptType": "Lists",
+        "usedTypescriptType": "Lists",
+        "usedStructName": "modules/library/contracts/lists.Lists",
         "required": false,
         "public": true,
         "comments": []
@@ -14317,90 +14326,6 @@
     ]
   },
   {
-    "filepath": "../internal/handlers/profiles_data.go",
-    "filename": "profiles_data.go",
-    "name": "ProfileActivity",
-    "formattedName": "ProfileActivity",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaType",
-        "jsonName": "mediaType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episode",
-        "jsonName": "episode",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OldValue",
-        "jsonName": "oldValue",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NewValue",
-        "jsonName": "newValue",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileActivity is a row of the current profile's activity log."
-    ]
-  },
-  {
     "filepath": "../internal/handlers/profiles_viewers.go",
     "filename": "profiles_viewers.go",
     "name": "ViewerSessionsResponse",
@@ -16405,6 +16330,17 @@
         "typescriptType": "Catalog_Cache",
         "usedTypescriptType": "Catalog_Cache",
         "usedStructName": "modules/catalog.Cache",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TVPlayback",
+        "jsonName": "TVPlayback",
+        "goType": "tvupdates.Playback",
+        "typescriptType": "TVUpdates_Playback",
+        "usedTypescriptType": "TVUpdates_Playback",
+        "usedStructName": "modules/tvupdates/contracts.Playback",
         "required": false,
         "public": true,
         "comments": []
@@ -63799,6 +63735,2044 @@
     ]
   },
   {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "ProfileActivity",
+    "formattedName": "ProfileActivity",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaType",
+        "jsonName": "mediaType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episode",
+        "jsonName": "episode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OldValue",
+        "jsonName": "oldValue",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewValue",
+        "jsonName": "newValue",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileActivity is a row of a profile's activity log."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "ProfileExportCustomList",
+    "formattedName": "ProfileExportCustomList",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaIDs",
+        "jsonName": "mediaIds",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "ProfileExportFavourite",
+    "formattedName": "ProfileExportFavourite",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefID",
+        "jsonName": "refId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Position",
+        "jsonName": "position",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "ProfileExportActivity",
+    "formattedName": "ProfileExportActivity",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "MediaType",
+        "jsonName": "mediaType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episode",
+        "jsonName": "episode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OldValue",
+        "jsonName": "oldValue",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewValue",
+        "jsonName": "newValue",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "LibraryExport",
+    "formattedName": "LibraryExport",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Entries",
+        "jsonName": "Entries",
+        "goType": "[]ProfileImportEntry",
+        "typescriptType": "Array\u003cProfileImportEntry\u003e",
+        "usedTypescriptType": "ProfileImportEntry",
+        "usedStructName": "modules/library/contracts/lists.ProfileImportEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomLists",
+        "jsonName": "CustomLists",
+        "goType": "[]ProfileExportCustomList",
+        "typescriptType": "Array\u003cProfileExportCustomList\u003e",
+        "usedTypescriptType": "ProfileExportCustomList",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportCustomList",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Favourites",
+        "jsonName": "Favourites",
+        "goType": "[]ProfileExportFavourite",
+        "typescriptType": "Array\u003cProfileExportFavourite\u003e",
+        "usedTypescriptType": "ProfileExportFavourite",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportFavourite",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WatchHistory",
+        "jsonName": "WatchHistory",
+        "goType": "[]history.WatchHistoryRow",
+        "typescriptType": "Array\u003cWatchHistoryRow\u003e",
+        "usedTypescriptType": "WatchHistoryRow",
+        "usedStructName": "modules/library/contracts/history.WatchHistoryRow",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeProgress",
+        "jsonName": "EpisodeProgress",
+        "goType": "[]history.EpisodeProgressRow",
+        "typescriptType": "Array\u003cEpisodeProgressRow\u003e",
+        "usedTypescriptType": "EpisodeProgressRow",
+        "usedStructName": "modules/library/contracts/history.EpisodeProgressRow",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Activity",
+        "jsonName": "Activity",
+        "goType": "[]ProfileExportActivity",
+        "typescriptType": "Array\u003cProfileExportActivity\u003e",
+        "usedTypescriptType": "ProfileExportActivity",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportActivity",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " LibraryExport is the library's part of a profile export: the list, the custom lists, the",
+      " favourites, the watch history and the activity log. The profile export",
+      " (internal/profiles/importer) adds the profile, its settings, theme and auto-select."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "AnilistFavourites",
+    "formattedName": "AnilistFavourites",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Anime",
+        "jsonName": "Anime",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Manga",
+        "jsonName": "Manga",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Characters",
+        "jsonName": "Characters",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Staff",
+        "jsonName": "Staff",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Studios",
+        "jsonName": "Studios",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AnilistFavourites are the ids of an AniList user's favourites, per kind."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "AnilistSources",
+    "formattedName": "AnilistSources",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Public",
+        "jsonName": "Public",
+        "goType": "AnimeCollectionFetcher",
+        "typescriptType": "AnimeCollectionFetcher",
+        "usedTypescriptType": "AnimeCollectionFetcher",
+        "usedStructName": "modules/library/contracts/lists.AnimeCollectionFetcher",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PublicFavourites",
+        "jsonName": "PublicFavourites",
+        "goType": "FavouritesFetcher",
+        "typescriptType": "FavouritesFetcher",
+        "usedTypescriptType": "FavouritesFetcher",
+        "usedStructName": "modules/library/contracts/lists.FavouritesFetcher",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewAccount",
+        "jsonName": "NewAccount",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AnilistSources are the AniList readers of an import."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/exchange.go",
+    "filename": "exchange.go",
+    "name": "AnilistImportOptions",
+    "formattedName": "AnilistImportOptions",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Username",
+        "jsonName": "Username",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Token",
+        "jsonName": "Token",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Mode",
+        "jsonName": "Mode",
+        "goType": "ImportMode",
+        "typescriptType": "ImportMode",
+        "usedTypescriptType": "ImportMode",
+        "usedStructName": "modules/library/contracts/lists.ImportMode",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Favourites",
+        "jsonName": "Favourites",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Sources",
+        "jsonName": "Sources",
+        "goType": "AnilistSources",
+        "typescriptType": "AnilistSources",
+        "usedTypescriptType": "AnilistSources",
+        "usedStructName": "modules/library/contracts/lists.AnilistSources",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AnilistImportOptions selects what to import. With Token, the token owner's list",
+      " (private entries included) is imported and Username is ignored."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileEntryEdit",
+    "formattedName": "ProfileEntryEdit",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreRaw",
+        "jsonName": "scoreRaw",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": [
+          " 0-100, 0 clears it"
+        ]
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Repeat",
+        "jsonName": "repeat",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Private",
+        "jsonName": "private",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HiddenFromStatusLists",
+        "jsonName": "hiddenFromStatusLists",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notes",
+        "jsonName": "notes",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedAt",
+        "jsonName": "startedAt",
+        "goType": "ProfileFuzzyDate",
+        "typescriptType": "ProfileFuzzyDate",
+        "usedTypescriptType": "ProfileFuzzyDate",
+        "usedStructName": "modules/library/contracts/lists.ProfileFuzzyDate",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedAt",
+        "jsonName": "completedAt",
+        "goType": "ProfileFuzzyDate",
+        "typescriptType": "ProfileFuzzyDate",
+        "usedTypescriptType": "ProfileFuzzyDate",
+        "usedStructName": "modules/library/contracts/lists.ProfileFuzzyDate",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomListIDs",
+        "jsonName": "customListIds",
+        "goType": "[]int64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "usedStructName": "modules/library/contracts/lists.[]int64",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileEntryEdit is a partial edit of a list entry. Nil fields are unchanged.",
+      " A date with every part null clears it; empty notes clear them."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileEntryDetails",
+    "formattedName": "ProfileEntryDetails",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreRaw",
+        "jsonName": "scoreRaw",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Repeat",
+        "jsonName": "repeat",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Private",
+        "jsonName": "private",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HiddenFromStatusLists",
+        "jsonName": "hiddenFromStatusLists",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notes",
+        "jsonName": "notes",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedAt",
+        "jsonName": "startedAt",
+        "goType": "ProfileFuzzyDate",
+        "typescriptType": "ProfileFuzzyDate",
+        "usedTypescriptType": "ProfileFuzzyDate",
+        "usedStructName": "modules/library/contracts/lists.ProfileFuzzyDate",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedAt",
+        "jsonName": "completedAt",
+        "goType": "ProfileFuzzyDate",
+        "typescriptType": "ProfileFuzzyDate",
+        "usedTypescriptType": "ProfileFuzzyDate",
+        "usedStructName": "modules/library/contracts/lists.ProfileFuzzyDate",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomListIDs",
+        "jsonName": "customListIds",
+        "goType": "[]int64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsFavourite",
+        "jsonName": "isFavourite",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileEntryDetails is one entry with every editable field."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileRecentlyWatched",
+    "formattedName": "ProfileRecentlyWatched",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PositionSec",
+        "jsonName": "positionSec",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ListStatus",
+        "jsonName": "listStatus",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ListProgress",
+        "jsonName": "listProgress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileRecentlyWatched is a media the profile watched recently (its latest",
+      " watch history position) with its list entry, if any."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileCustomList",
+    "formattedName": "ProfileCustomList",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Position",
+        "jsonName": "position",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaIDs",
+        "jsonName": "mediaIds",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileCustomList is a custom list with the media ids it holds."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ImportMode",
+    "formattedName": "ImportMode",
+    "package": "modules/library/contracts/lists",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"replace\"",
+        "\"merge\""
+      ]
+    },
+    "comments": [
+      " ImportMode is the conflict policy of an import (plan §3.5)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileImportEntry",
+    "formattedName": "ProfileImportEntry",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreRaw",
+        "jsonName": "scoreRaw",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Repeat",
+        "jsonName": "repeat",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Private",
+        "jsonName": "private",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HiddenFromStatusLists",
+        "jsonName": "hiddenFromStatusLists",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notes",
+        "jsonName": "notes",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedAt",
+        "jsonName": "startedAt",
+        "goType": "ProfileFuzzyDate",
+        "typescriptType": "ProfileFuzzyDate",
+        "usedTypescriptType": "ProfileFuzzyDate",
+        "usedStructName": "modules/library/contracts/lists.ProfileFuzzyDate",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedAt",
+        "jsonName": "completedAt",
+        "goType": "ProfileFuzzyDate",
+        "typescriptType": "ProfileFuzzyDate",
+        "usedTypescriptType": "ProfileFuzzyDate",
+        "usedStructName": "modules/library/contracts/lists.ProfileFuzzyDate",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomLists",
+        "jsonName": "customLists",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileImportEntry is one list entry to import (AniList list, JSON export...)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileImportResult",
+    "formattedName": "ProfileImportResult",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Imported",
+        "jsonName": "imported",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Updated",
+        "jsonName": "updated",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Skipped",
+        "jsonName": "skipped",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Errors",
+        "jsonName": "errors",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Favourites",
+        "jsonName": "favourites",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileImportResult summarizes an import."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "WatchingAction",
+    "formattedName": "WatchingAction",
+    "package": "modules/library/contracts/lists",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"none\"",
+        "\"added\"",
+        "\"resumed\"",
+        "\"rewatched\""
+      ]
+    },
+    "comments": [
+      " WatchingAction is what MarkWatchingOnStart did."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "MarkWatchingOptions",
+    "formattedName": "MarkWatchingOptions",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "CompletedAction",
+        "jsonName": "CompletedAction",
+        "goType": "anilist.MediaListStatus",
+        "typescriptType": "AL_MediaListStatus",
+        "usedTypescriptType": "AL_MediaListStatus",
+        "usedStructName": "modules/catalog/contracts/anilist.MediaListStatus",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MarkWatchingOptions configures MarkWatchingOnStart (profile settings)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileFavourite",
+    "formattedName": "ProfileFavourite",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefID",
+        "jsonName": "refId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Position",
+        "jsonName": "position",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileFavourite is one of the profile's favourites. Media is set for anime",
+      " favourites when the metadata is available."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/lists/types.go",
+    "filename": "types.go",
+    "name": "ProfileFuzzyDate",
+    "formattedName": "ProfileFuzzyDate",
+    "package": "modules/library/contracts/lists",
+    "fields": [
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Month",
+        "jsonName": "month",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Day",
+        "jsonName": "day",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileFuzzyDate is AniList's partial date (any part may be missing)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/importer/anilist_account.go",
+    "filename": "anilist_account.go",
+    "name": "PublicFavourites",
+    "formattedName": "PublicFavourites",
+    "package": "modules/library/infrastructure/importer",
+    "fields": [
+      {
+        "name": "Query",
+        "jsonName": "Query",
+        "goType": "QueryFunc",
+        "typescriptType": "QueryFunc",
+        "usedTypescriptType": "QueryFunc",
+        "usedStructName": "modules/library/infrastructure/importer.QueryFunc",
+        "required": true,
+        "public": true,
+        "comments": [
+          " nil = Transport.CustomQuery"
+        ]
+      },
+      {
+        "name": "Transport",
+        "jsonName": "Transport",
+        "goType": "anilistapi.Transport",
+        "typescriptType": "Transport",
+        "usedTypescriptType": "Transport",
+        "usedStructName": "anilistapi.Transport",
+        "required": false,
+        "public": true,
+        "comments": [
+          " the process-wide AniList request state, used when Query is nil"
+        ]
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PublicFavourites reads public favourites anonymously."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/importer/anilist_account.go",
+    "filename": "anilist_account.go",
+    "name": "TokenClient",
+    "formattedName": "TokenClient",
+    "package": "modules/library/infrastructure/importer",
+    "fields": [
+      {
+        "name": "token",
+        "jsonName": "token",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "anilistapi.AnilistClientImpl",
+        "typescriptType": "AnilistClientImpl",
+        "usedTypescriptType": "AnilistClientImpl",
+        "usedStructName": "anilistapi.AnilistClientImpl",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "query",
+        "jsonName": "query",
+        "goType": "QueryFunc",
+        "typescriptType": "QueryFunc",
+        "usedTypescriptType": "QueryFunc",
+        "usedStructName": "modules/library/infrastructure/importer.QueryFunc",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TokenClient reads the account of an AniList access token. Create one per import."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/importer/importer.go",
+    "filename": "importer.go",
+    "name": "ClientFetcher",
+    "formattedName": "ClientFetcher",
+    "package": "modules/library/infrastructure/importer",
+    "fields": [
+      {
+        "name": "Client",
+        "jsonName": "Client",
+        "goType": "anilist.AnilistClient",
+        "typescriptType": "AL_AnilistClient",
+        "usedTypescriptType": "AL_AnilistClient",
+        "usedStructName": "modules/catalog/contracts/anilist.AnilistClient",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientFetcher adapts an anilist.AnilistClient. It refuses authenticated clients."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/localplatform/collection.go",
+    "filename": "collection.go",
+    "name": "CustomListRow",
+    "formattedName": "CustomListRow",
+    "package": "modules/library/infrastructure/localplatform",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "ID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaType",
+        "jsonName": "MediaType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Position",
+        "jsonName": "Position",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "CreatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CustomListRow is a row of custom_lists."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/localplatform/model.go",
+    "filename": "model.go",
+    "name": "EntryRow",
+    "formattedName": "EntryRow",
+    "package": "modules/library/infrastructure/localplatform",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileID",
+        "jsonName": "",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaType",
+        "jsonName": "mediaType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProgressVolumes",
+        "jsonName": "progressVolumes",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreRaw",
+        "jsonName": "scoreRaw",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Repeat",
+        "jsonName": "repeat",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Private",
+        "jsonName": "private",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HiddenFromStatusLists",
+        "jsonName": "hiddenFromStatusLists",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notes",
+        "jsonName": "notes",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedY",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedM",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedD",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedY",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedM",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedD",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EntryRow is a row of list_entries. Every query on it filters by profile_id."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/localplatform/platform.go",
+    "filename": "platform.go",
+    "name": "Platform",
+    "formattedName": "Platform",
+    "package": "modules/library/infrastructure/localplatform",
+    "fields": [
+      {
+        "name": "profileID",
+        "jsonName": "profileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "meta",
+        "jsonName": "meta",
+        "goType": "metadata.Service",
+        "typescriptType": "Metadata_Service",
+        "usedTypescriptType": "Metadata_Service",
+        "usedStructName": "metadata.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "writeMu",
+        "jsonName": "writeMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": [
+          " serializes the writes of this profile"
+        ]
+      },
+      {
+        "name": "colMu",
+        "jsonName": "colMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "gen",
+        "jsonName": "gen",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "raw",
+        "jsonName": "raw",
+        "goType": "anilist.AnimeCollection",
+        "typescriptType": "AL_AnimeCollection",
+        "usedTypescriptType": "AL_AnimeCollection",
+        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
+        "required": false,
+        "public": false,
+        "comments": [
+          " with custom lists"
+        ]
+      },
+      {
+        "name": "filtered",
+        "jsonName": "filtered",
+        "goType": "anilist.AnimeCollection",
+        "typescriptType": "AL_AnimeCollection",
+        "usedTypescriptType": "AL_AnimeCollection",
+        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
+        "required": false,
+        "public": false,
+        "comments": [
+          " status lists only"
+        ]
+      }
+    ],
+    "comments": [
+      " Platform is the platform of one profile."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/localplatform/platform.go",
+    "filename": "platform.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "modules/library/infrastructure/localplatform",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DB",
+        "jsonName": "DB",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Meta",
+        "jsonName": "Meta",
+        "goType": "metadata.Service",
+        "typescriptType": "Metadata_Service",
+        "usedTypescriptType": "Metadata_Service",
+        "usedStructName": "metadata.Service",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/playlists/store.go",
+    "filename": "store.go",
+    "name": "Store",
+    "formattedName": "Library_Store",
+    "package": "modules/library/infrastructure/playlists",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store is the playlists' queries over seanime.db as an anime.PlaylistStore (refactor step",
+      " S-17d: the queries moved here from internal/database/db_bridge, unchanged)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/router/lane_platform.go",
+    "filename": "lane_platform.go",
+    "name": "LanePlatform",
+    "formattedName": "LanePlatform",
+    "package": "modules/library/infrastructure/router",
+    "fields": [
+      {
+        "name": "inner",
+        "jsonName": "inner",
+        "goType": "platform.Platform",
+        "typescriptType": "Platform",
+        "usedTypescriptType": "Platform",
+        "usedStructName": "modules/catalog/contracts/platform.Platform",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "withCtx",
+        "jsonName": "withCtx",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " LanePlatform is the platform given to the server-side playback modules",
+      " (playback manager, media core, direct stream, video core...). They call the",
+      " platform without a request context; LanePlatform adds the profile that owns the",
+      " playback lane, so the progress goes to the profile that started the playback.",
+      " A context that already carries a profile is left alone."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/router/router.go",
+    "filename": "router.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "modules/library/infrastructure/router",
+    "fields": [
+      {
+        "name": "Meta",
+        "jsonName": "Meta",
+        "goType": "metadata.Service",
+        "typescriptType": "Metadata_Service",
+        "usedTypescriptType": "Metadata_Service",
+        "usedStructName": "metadata.Service",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DB",
+        "jsonName": "DB",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ActiveProfileIDs",
+        "jsonName": "ActiveProfileIDs",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Direct",
+        "jsonName": "Direct",
+        "goType": "anilist.AnilistClient",
+        "typescriptType": "AL_AnilistClient",
+        "usedTypescriptType": "AL_AnilistClient",
+        "usedStructName": "modules/catalog/contracts/anilist.AnilistClient",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Transport",
+        "jsonName": "Transport",
+        "goType": "anilistapi.Transport",
+        "typescriptType": "Transport",
+        "usedTypescriptType": "Transport",
+        "usedStructName": "anilistapi.Transport",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/router/router.go",
+    "filename": "router.go",
+    "name": "Router",
+    "formattedName": "Router",
+    "package": "modules/library/infrastructure/router",
+    "fields": [
+      {
+        "name": "meta",
+        "jsonName": "meta",
+        "goType": "metadata.Service",
+        "typescriptType": "Metadata_Service",
+        "usedTypescriptType": "Metadata_Service",
+        "usedStructName": "metadata.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "activeProfileIDs",
+        "jsonName": "activeProfileIDs",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "direct",
+        "jsonName": "direct",
+        "goType": "anilist.AnilistClient",
+        "typescriptType": "AL_AnilistClient",
+        "usedTypescriptType": "AL_AnilistClient",
+        "usedStructName": "modules/catalog/contracts/anilist.AnilistClient",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "transport",
+        "jsonName": "transport",
+        "goType": "anilistapi.Transport",
+        "typescriptType": "Transport",
+        "usedTypescriptType": "Transport",
+        "usedStructName": "anilistapi.Transport",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "platforms",
+        "jsonName": "platforms",
+        "goType": "map[int64]localplatform.Platform",
+        "typescriptType": "Record\u003cnumber, Platform\u003e",
+        "usedTypescriptType": "Platform",
+        "usedStructName": "modules/library/infrastructure/localplatform.Platform",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
     "filepath": "../internal/modules/library/infrastructure/sqlite/history.go",
     "filename": "history.go",
     "name": "HistoryStore",
@@ -63861,6 +65835,937 @@
     "comments": [
       " Module is the library module. It has no routes and no background work yet: the library",
       " endpoints are still legacy code (internal/handlers)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Suggestion",
+    "formattedName": "TitleIndex_Suggestion",
+    "package": "modules/titleindex/contracts",
+    "fields": [
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Matched",
+        "jsonName": "matched",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Year",
+        "jsonName": "year",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Format",
+        "jsonName": "format",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episodes",
+        "jsonName": "episodes",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Picture",
+        "jsonName": "picture",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thumbnail",
+        "jsonName": "thumbnail",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Suggestion is one anime suggested for a partial title."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/index.go",
+    "filename": "index.go",
+    "name": "Index",
+    "formattedName": "TitleIndex_Index",
+    "package": "modules/titleindex",
+    "fields": [
+      {
+        "name": "entries",
+        "jsonName": "entries",
+        "goType": "[]entry",
+        "typescriptType": "Array\u003cTitleIndex_entry\u003e",
+        "usedTypescriptType": "TitleIndex_entry",
+        "usedStructName": "modules/titleindex.entry",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lastUpdate",
+        "jsonName": "lastUpdate",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Index is an immutable, in-memory title index. Safe for concurrent use."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/manager.go",
+    "filename": "manager.go",
+    "name": "Options",
+    "formattedName": "TitleIndex_Options",
+    "package": "modules/titleindex",
+    "fields": [
+      {
+        "name": "Dir",
+        "jsonName": "Dir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "URL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxAge",
+        "jsonName": "MaxAge",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsOffline",
+        "jsonName": "IsOffline",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HTTPClient",
+        "jsonName": "HTTPClient",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MinEntries",
+        "jsonName": "MinEntries",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configures a Manager."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/manager.go",
+    "filename": "manager.go",
+    "name": "Manager",
+    "formattedName": "TitleIndex_Manager",
+    "package": "modules/titleindex",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "TitleIndex_Options",
+        "usedTypescriptType": "TitleIndex_Options",
+        "usedStructName": "modules/titleindex.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "index",
+        "jsonName": "index",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "refresh",
+        "jsonName": "refresh",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Manager keeps the title index in memory: it loads the cached database file,",
+      " downloads a new release in the background when the file is missing or older",
+      " than MaxAge, and serves searches from the last good index. Until an index is",
+      " loaded (or if every download fails), searches return an empty list."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/module.go",
+    "filename": "module.go",
+    "name": "Config",
+    "formattedName": "TitleIndex_Config",
+    "package": "modules/titleindex",
+    "fields": [
+      {
+        "name": "Disabled",
+        "jsonName": "Disabled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config is the module's configuration, read by internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "TitleIndex_Deps",
+    "package": "modules/titleindex",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsOffline",
+        "jsonName": "IsOffline",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Config",
+        "jsonName": "Config",
+        "goType": "Config",
+        "typescriptType": "TitleIndex_Config",
+        "usedTypescriptType": "TitleIndex_Config",
+        "usedStructName": "modules/titleindex.Config",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs from internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "TitleIndex_Module",
+    "package": "modules/titleindex",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "disabled",
+        "jsonName": "disabled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "manager",
+        "jsonName": "manager",
+        "goType": "Manager",
+        "typescriptType": "TitleIndex_Manager",
+        "usedTypescriptType": "TitleIndex_Manager",
+        "usedStructName": "modules/titleindex.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "TitleIndex_Handler",
+        "usedTypescriptType": "TitleIndex_Handler",
+        "usedStructName": "modules/titleindex/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the title index module."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/titleindex/webapi/search_suggest.go",
+    "filename": "search_suggest.go",
+    "name": "Handler",
+    "formattedName": "TitleIndex_Handler",
+    "package": "modules/titleindex/webapi",
+    "fields": [
+      {
+        "name": "service",
+        "jsonName": "service",
+        "goType": "titleindex.Service",
+        "typescriptType": "TitleIndex_Service",
+        "usedTypescriptType": "TitleIndex_Service",
+        "usedStructName": "modules/titleindex/contracts.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the module's endpoint."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "StatusResponse",
+    "formattedName": "TVUpdates_StatusResponse",
+    "package": "modules/tvupdates/contracts",
+    "fields": [
+      {
+        "name": "Configured",
+        "jsonName": "configured",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reachable",
+        "jsonName": "reachable",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " StatusResponse is GET /api/v1/tv-updates/status.",
+      "",
+      "   - not configured: {\"configured\": false}",
+      "   - unreachable:    {\"configured\": true, \"reachable\": false, \"error\": \"...\"}",
+      "   - ok:             {\"configured\": true, \"reachable\": true, \"status\": \u003cupdater GET /status\u003e}"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ActionResponse",
+    "formattedName": "TVUpdates_ActionResponse",
+    "package": "modules/tvupdates/contracts",
+    "fields": [
+      {
+        "name": "OK",
+        "jsonName": "ok",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Result",
+        "jsonName": "result",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ActionResponse is POST /api/v1/tv-updates/install and /later: the updater's",
+      " answer. OK is true when the updater answered 2xx and its JSON doesn't say",
+      " \"ok\": false. Result is the updater's JSON, unchanged."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "SettingsView",
+    "formattedName": "TVUpdates_SettingsView",
+    "package": "modules/tvupdates/contracts",
+    "fields": [
+      {
+        "name": "Configured",
+        "jsonName": "configured",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TokenConfigured",
+        "jsonName": "tokenConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URLFromEnv",
+        "jsonName": "urlFromEnv",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TokenFromEnv",
+        "jsonName": "tokenFromEnv",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SettingsView is what clients see of the settings: never the token."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "SettingsPatch",
+    "formattedName": "TVUpdates_SettingsPatch",
+    "package": "modules/tvupdates/contracts",
+    "fields": [
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Token",
+        "jsonName": "token",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SettingsPatch changes the saved settings. A nil field keeps its value; an",
+      " empty string clears it."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/module.go",
+    "filename": "module.go",
+    "name": "Config",
+    "formattedName": "TVUpdates_Config",
+    "package": "modules/tvupdates",
+    "fields": [
+      {
+        "name": "URL",
+        "jsonName": "URL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Token",
+        "jsonName": "Token",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TokenFile",
+        "jsonName": "TokenFile",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config is the updater set by the environment, read by internal/host",
+      " (SEANIME_TV_UPDATER_URL, SEANIME_TV_UPDATER_TOKEN, SEANIME_TV_UPDATER_TOKEN_FILE). Set, a value",
+      " wins over the one saved from the web."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "TVUpdates_Deps",
+    "package": "modules/tvupdates",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Config",
+        "jsonName": "Config",
+        "goType": "Config",
+        "typescriptType": "TVUpdates_Config",
+        "usedTypescriptType": "TVUpdates_Config",
+        "usedStructName": "modules/tvupdates.Config",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Playback",
+        "jsonName": "Playback",
+        "goType": "contracts.Playback",
+        "typescriptType": "TVUpdates_Playback",
+        "usedTypescriptType": "TVUpdates_Playback",
+        "usedStructName": "modules/tvupdates/contracts.Playback",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs from internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "TVUpdates_Module",
+    "package": "modules/tvupdates",
+    "fields": [
+      {
+        "name": "service",
+        "jsonName": "service",
+        "goType": "Service",
+        "typescriptType": "TVUpdates_Service",
+        "usedTypescriptType": "TVUpdates_Service",
+        "usedStructName": "modules/tvupdates.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "TVUpdates_Handler",
+        "usedTypescriptType": "TVUpdates_Handler",
+        "usedStructName": "modules/tvupdates/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the TV updates module."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/tvupdates.go",
+    "filename": "tvupdates.go",
+    "name": "Options",
+    "formattedName": "TVUpdates_Options",
+    "package": "modules/tvupdates",
+    "fields": [
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Getenv",
+        "jsonName": "Getenv",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HTTPClient",
+        "jsonName": "HTTPClient",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StatusTimeout",
+        "jsonName": "StatusTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ActionTimeout",
+        "jsonName": "ActionTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configure a Service. Zero values take the defaults."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/tvupdates.go",
+    "filename": "tvupdates.go",
+    "name": "Service",
+    "formattedName": "TVUpdates_Service",
+    "package": "modules/tvupdates",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "saved",
+        "jsonName": "saved",
+        "goType": "stored",
+        "typescriptType": "TVUpdates_stored",
+        "usedTypescriptType": "TVUpdates_stored",
+        "usedStructName": "modules/tvupdates.stored",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "envURL",
+        "jsonName": "envURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "envToken",
+        "jsonName": "envToken",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "statusTO",
+        "jsonName": "statusTO",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "actionTO",
+        "jsonName": "actionTO",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Service holds the settings and talks to the updater."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/tvupdates/webapi/tv_updates.go",
+    "filename": "tv_updates.go",
+    "name": "Handler",
+    "formattedName": "TVUpdates_Handler",
+    "package": "modules/tvupdates/webapi",
+    "fields": [
+      {
+        "name": "service",
+        "jsonName": "service",
+        "goType": "tvupdates.Service",
+        "typescriptType": "TVUpdates_Service",
+        "usedTypescriptType": "TVUpdates_Service",
+        "usedStructName": "modules/tvupdates/contracts.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playback",
+        "jsonName": "playback",
+        "goType": "tvupdates.Playback",
+        "typescriptType": "TVUpdates_Playback",
+        "usedTypescriptType": "TVUpdates_Playback",
+        "usedStructName": "modules/tvupdates/contracts.Playback",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the module's endpoints."
     ]
   },
   {
@@ -77268,12 +80173,12 @@
         "comments": []
       },
       {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
+        "name": "playlists",
+        "jsonName": "playlists",
+        "goType": "anime.PlaylistStore",
+        "typescriptType": "Anime_PlaylistStore",
+        "usedTypescriptType": "Anime_PlaylistStore",
+        "usedStructName": "anime.PlaylistStore",
         "required": false,
         "public": false,
         "comments": []
@@ -77558,12 +80463,12 @@
         "comments": []
       },
       {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
+        "name": "Playlists",
+        "jsonName": "Playlists",
+        "goType": "anime.PlaylistStore",
+        "typescriptType": "Anime_PlaylistStore",
+        "usedTypescriptType": "Anime_PlaylistStore",
+        "usedStructName": "anime.PlaylistStore",
         "required": false,
         "public": true,
         "comments": []
@@ -85148,283 +88053,6 @@
     ]
   },
   {
-    "filepath": "../internal/profiles/importer/anilist_account.go",
-    "filename": "anilist_account.go",
-    "name": "AnilistFavourites",
-    "formattedName": "AnilistFavourites",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Anime",
-        "jsonName": "Anime",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Manga",
-        "jsonName": "Manga",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Characters",
-        "jsonName": "Characters",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Staff",
-        "jsonName": "Staff",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Studios",
-        "jsonName": "Studios",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " AnilistFavourites are the ids of an AniList user's favourites, per kind."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/importer/anilist_account.go",
-    "filename": "anilist_account.go",
-    "name": "PublicFavourites",
-    "formattedName": "PublicFavourites",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Query",
-        "jsonName": "Query",
-        "goType": "QueryFunc",
-        "typescriptType": "QueryFunc",
-        "usedTypescriptType": "QueryFunc",
-        "usedStructName": "importer.QueryFunc",
-        "required": true,
-        "public": true,
-        "comments": [
-          " nil = Transport.CustomQuery"
-        ]
-      },
-      {
-        "name": "Transport",
-        "jsonName": "Transport",
-        "goType": "anilistapi.Transport",
-        "typescriptType": "Transport",
-        "usedTypescriptType": "Transport",
-        "usedStructName": "anilistapi.Transport",
-        "required": false,
-        "public": true,
-        "comments": [
-          " the process-wide AniList request state, used when Query is nil"
-        ]
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PublicFavourites reads public favourites anonymously."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/importer/anilist_account.go",
-    "filename": "anilist_account.go",
-    "name": "TokenClient",
-    "formattedName": "TokenClient",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "token",
-        "jsonName": "token",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "anilistapi.AnilistClientImpl",
-        "typescriptType": "AnilistClientImpl",
-        "usedTypescriptType": "AnilistClientImpl",
-        "usedStructName": "anilistapi.AnilistClientImpl",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "query",
-        "jsonName": "query",
-        "goType": "QueryFunc",
-        "typescriptType": "QueryFunc",
-        "usedTypescriptType": "QueryFunc",
-        "usedStructName": "importer.QueryFunc",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " TokenClient reads the account of an AniList access token. Create one per import."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/importer/anilist_account.go",
-    "filename": "anilist_account.go",
-    "name": "AnilistSources",
-    "formattedName": "AnilistSources",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Public",
-        "jsonName": "Public",
-        "goType": "AnimeCollectionFetcher",
-        "typescriptType": "AnimeCollectionFetcher",
-        "usedTypescriptType": "AnimeCollectionFetcher",
-        "usedStructName": "importer.AnimeCollectionFetcher",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PublicFavourites",
-        "jsonName": "PublicFavourites",
-        "goType": "FavouritesFetcher",
-        "typescriptType": "FavouritesFetcher",
-        "usedTypescriptType": "FavouritesFetcher",
-        "usedStructName": "importer.FavouritesFetcher",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NewAccount",
-        "jsonName": "NewAccount",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " AnilistSources are the AniList readers of an import (fakes in tests)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/importer/anilist_account.go",
-    "filename": "anilist_account.go",
-    "name": "AnilistImportOptions",
-    "formattedName": "AnilistImportOptions",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Username",
-        "jsonName": "Username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Token",
-        "jsonName": "Token",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Mode",
-        "jsonName": "Mode",
-        "goType": "localplatform.ImportMode",
-        "typescriptType": "ImportMode",
-        "usedTypescriptType": "ImportMode",
-        "usedStructName": "localplatform.ImportMode",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Favourites",
-        "jsonName": "Favourites",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " AnilistImportOptions selects what to import. With Token, the token owner's list",
-      " (private entries included) is imported and Username is ignored."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/importer/importer.go",
-    "filename": "importer.go",
-    "name": "ClientFetcher",
-    "formattedName": "ClientFetcher",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Client",
-        "jsonName": "Client",
-        "goType": "anilist.AnilistClient",
-        "typescriptType": "AL_AnilistClient",
-        "usedTypescriptType": "AL_AnilistClient",
-        "usedStructName": "modules/catalog/contracts/anilist.AnilistClient",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ClientFetcher adapts an anilist.AnilistClient. It refuses authenticated clients."
-    ]
-  },
-  {
     "filepath": "../internal/profiles/importer/importer.go",
     "filename": "importer.go",
     "name": "ProfileExportInfo",
@@ -85472,144 +88100,6 @@
         "jsonName": "titleLanguage",
         "goType": "string",
         "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/importer/importer.go",
-    "filename": "importer.go",
-    "name": "ProfileExportCustomList",
-    "formattedName": "ProfileExportCustomList",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaIDs",
-        "jsonName": "mediaIds",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/importer/importer.go",
-    "filename": "importer.go",
-    "name": "ProfileExportFavourite",
-    "formattedName": "ProfileExportFavourite",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefID",
-        "jsonName": "refId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "position",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/importer/importer.go",
-    "filename": "importer.go",
-    "name": "ProfileExportActivity",
-    "formattedName": "ProfileExportActivity",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "MediaType",
-        "jsonName": "mediaType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episode",
-        "jsonName": "episode",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OldValue",
-        "jsonName": "oldValue",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NewValue",
-        "jsonName": "newValue",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
         "required": true,
         "public": true,
         "comments": []
@@ -85698,10 +88188,10 @@
       {
         "name": "Entries",
         "jsonName": "entries",
-        "goType": "[]localplatform.ProfileImportEntry",
+        "goType": "[]lists.ProfileImportEntry",
         "typescriptType": "Array\u003cProfileImportEntry\u003e",
         "usedTypescriptType": "ProfileImportEntry",
-        "usedStructName": "localplatform.ProfileImportEntry",
+        "usedStructName": "modules/library/contracts/lists.ProfileImportEntry",
         "required": false,
         "public": true,
         "comments": []
@@ -85709,10 +88199,10 @@
       {
         "name": "CustomLists",
         "jsonName": "customLists",
-        "goType": "[]ProfileExportCustomList",
+        "goType": "[]lists.ProfileExportCustomList",
         "typescriptType": "Array\u003cProfileExportCustomList\u003e",
         "usedTypescriptType": "ProfileExportCustomList",
-        "usedStructName": "importer.ProfileExportCustomList",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportCustomList",
         "required": false,
         "public": true,
         "comments": []
@@ -85720,10 +88210,10 @@
       {
         "name": "Favourites",
         "jsonName": "favourites",
-        "goType": "[]ProfileExportFavourite",
+        "goType": "[]lists.ProfileExportFavourite",
         "typescriptType": "Array\u003cProfileExportFavourite\u003e",
         "usedTypescriptType": "ProfileExportFavourite",
-        "usedStructName": "importer.ProfileExportFavourite",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportFavourite",
         "required": false,
         "public": true,
         "comments": []
@@ -85753,10 +88243,10 @@
       {
         "name": "Activity",
         "jsonName": "activity",
-        "goType": "[]ProfileExportActivity",
+        "goType": "[]lists.ProfileExportActivity",
         "typescriptType": "Array\u003cProfileExportActivity\u003e",
         "usedTypescriptType": "ProfileExportActivity",
-        "usedStructName": "importer.ProfileExportActivity",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportActivity",
         "required": false,
         "public": true,
         "comments": []
@@ -85848,1206 +88338,6 @@
       " the lane, so the progress, continuity and \"mark as watching\" of the server-side",
       " players (which run without a request context) go to that profile. Phase 2 turns",
       " this into one lane per profile."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/collection.go",
-    "filename": "collection.go",
-    "name": "CustomListRow",
-    "formattedName": "CustomListRow",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "ID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileID",
-        "jsonName": "ProfileID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaType",
-        "jsonName": "MediaType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "Name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "Position",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "CreatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " CustomListRow is a row of custom_lists."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/customlists.go",
-    "filename": "customlists.go",
-    "name": "ProfileCustomList",
-    "formattedName": "ProfileCustomList",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "position",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaIDs",
-        "jsonName": "mediaIds",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileCustomList is a custom list with the media ids it holds."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/editor.go",
-    "filename": "editor.go",
-    "name": "ProfileEntryEdit",
-    "formattedName": "ProfileEntryEdit",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreRaw",
-        "jsonName": "scoreRaw",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": [
-          " 0-100, 0 clears it"
-        ]
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Repeat",
-        "jsonName": "repeat",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Private",
-        "jsonName": "private",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HiddenFromStatusLists",
-        "jsonName": "hiddenFromStatusLists",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Notes",
-        "jsonName": "notes",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedAt",
-        "jsonName": "startedAt",
-        "goType": "ProfileFuzzyDate",
-        "typescriptType": "ProfileFuzzyDate",
-        "usedTypescriptType": "ProfileFuzzyDate",
-        "usedStructName": "localplatform.ProfileFuzzyDate",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedAt",
-        "jsonName": "completedAt",
-        "goType": "ProfileFuzzyDate",
-        "typescriptType": "ProfileFuzzyDate",
-        "usedTypescriptType": "ProfileFuzzyDate",
-        "usedStructName": "localplatform.ProfileFuzzyDate",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CustomListIDs",
-        "jsonName": "customListIds",
-        "goType": "[]int64",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "usedStructName": "localplatform.[]int64",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileEntryEdit is a partial edit of a list entry. Nil fields are unchanged.",
-      " A date with every part null clears it; empty notes clear them."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/editor.go",
-    "filename": "editor.go",
-    "name": "ProfileEntryDetails",
-    "formattedName": "ProfileEntryDetails",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreRaw",
-        "jsonName": "scoreRaw",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Repeat",
-        "jsonName": "repeat",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Private",
-        "jsonName": "private",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HiddenFromStatusLists",
-        "jsonName": "hiddenFromStatusLists",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Notes",
-        "jsonName": "notes",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedAt",
-        "jsonName": "startedAt",
-        "goType": "ProfileFuzzyDate",
-        "typescriptType": "ProfileFuzzyDate",
-        "usedTypescriptType": "ProfileFuzzyDate",
-        "usedStructName": "localplatform.ProfileFuzzyDate",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedAt",
-        "jsonName": "completedAt",
-        "goType": "ProfileFuzzyDate",
-        "typescriptType": "ProfileFuzzyDate",
-        "usedTypescriptType": "ProfileFuzzyDate",
-        "usedStructName": "localplatform.ProfileFuzzyDate",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CustomListIDs",
-        "jsonName": "customListIds",
-        "goType": "[]int64",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsFavourite",
-        "jsonName": "isFavourite",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileEntryDetails is one entry with every editable field."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/editor.go",
-    "filename": "editor.go",
-    "name": "ProfileRecentlyWatched",
-    "formattedName": "ProfileRecentlyWatched",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PositionSec",
-        "jsonName": "positionSec",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ListStatus",
-        "jsonName": "listStatus",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ListProgress",
-        "jsonName": "listProgress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileRecentlyWatched is a media the profile watched recently (its latest",
-      " watch history position) with its list entry, if any."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/favourites.go",
-    "filename": "favourites.go",
-    "name": "ProfileFavourite",
-    "formattedName": "ProfileFavourite",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefID",
-        "jsonName": "refId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "position",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileFavourite is one of the profile's favourites. Media is set for anime",
-      " favourites when the metadata is available."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/import.go",
-    "filename": "import.go",
-    "name": "ImportMode",
-    "formattedName": "ImportMode",
-    "package": "localplatform",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"replace\"",
-        "\"merge\""
-      ]
-    },
-    "comments": [
-      " ImportMode is the conflict policy of an import (plan §3.5)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/import.go",
-    "filename": "import.go",
-    "name": "ProfileImportEntry",
-    "formattedName": "ProfileImportEntry",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreRaw",
-        "jsonName": "scoreRaw",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Repeat",
-        "jsonName": "repeat",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Private",
-        "jsonName": "private",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HiddenFromStatusLists",
-        "jsonName": "hiddenFromStatusLists",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Notes",
-        "jsonName": "notes",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedAt",
-        "jsonName": "startedAt",
-        "goType": "ProfileFuzzyDate",
-        "typescriptType": "ProfileFuzzyDate",
-        "usedTypescriptType": "ProfileFuzzyDate",
-        "usedStructName": "localplatform.ProfileFuzzyDate",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedAt",
-        "jsonName": "completedAt",
-        "goType": "ProfileFuzzyDate",
-        "typescriptType": "ProfileFuzzyDate",
-        "usedTypescriptType": "ProfileFuzzyDate",
-        "usedStructName": "localplatform.ProfileFuzzyDate",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CustomLists",
-        "jsonName": "customLists",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileImportEntry is one list entry to import (AniList list, JSON export...)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/import.go",
-    "filename": "import.go",
-    "name": "ProfileImportResult",
-    "formattedName": "ProfileImportResult",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "Imported",
-        "jsonName": "imported",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Updated",
-        "jsonName": "updated",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Skipped",
-        "jsonName": "skipped",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Errors",
-        "jsonName": "errors",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Favourites",
-        "jsonName": "favourites",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileImportResult summarizes an import."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/model.go",
-    "filename": "model.go",
-    "name": "EntryRow",
-    "formattedName": "EntryRow",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileID",
-        "jsonName": "",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaType",
-        "jsonName": "mediaType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProgressVolumes",
-        "jsonName": "progressVolumes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreRaw",
-        "jsonName": "scoreRaw",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Repeat",
-        "jsonName": "repeat",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Private",
-        "jsonName": "private",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HiddenFromStatusLists",
-        "jsonName": "hiddenFromStatusLists",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Notes",
-        "jsonName": "notes",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedY",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedM",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedD",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedY",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedM",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedD",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " EntryRow is a row of list_entries. Every query on it filters by profile_id."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/model.go",
-    "filename": "model.go",
-    "name": "ProfileFuzzyDate",
-    "formattedName": "ProfileFuzzyDate",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Month",
-        "jsonName": "month",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Day",
-        "jsonName": "day",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileFuzzyDate is AniList's partial date (any part may be missing)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/platform.go",
-    "filename": "platform.go",
-    "name": "Platform",
-    "formattedName": "Platform",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "profileID",
-        "jsonName": "profileID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "meta",
-        "jsonName": "meta",
-        "goType": "metadata.Service",
-        "typescriptType": "Metadata_Service",
-        "usedTypescriptType": "Metadata_Service",
-        "usedStructName": "metadata.Service",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "writeMu",
-        "jsonName": "writeMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " serializes the writes of this profile"
-        ]
-      },
-      {
-        "name": "colMu",
-        "jsonName": "colMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "gen",
-        "jsonName": "gen",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "raw",
-        "jsonName": "raw",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": false,
-        "comments": [
-          " with custom lists"
-        ]
-      },
-      {
-        "name": "filtered",
-        "jsonName": "filtered",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": false,
-        "comments": [
-          " status lists only"
-        ]
-      }
-    ],
-    "comments": [
-      " Platform is the platform of one profile."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/platform.go",
-    "filename": "platform.go",
-    "name": "Options",
-    "formattedName": "Options",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "ProfileID",
-        "jsonName": "ProfileID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DB",
-        "jsonName": "DB",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Meta",
-        "jsonName": "Meta",
-        "goType": "metadata.Service",
-        "typescriptType": "Metadata_Service",
-        "usedTypescriptType": "Metadata_Service",
-        "usedStructName": "metadata.Service",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Now",
-        "jsonName": "Now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/watching.go",
-    "filename": "watching.go",
-    "name": "WatchingAction",
-    "formattedName": "WatchingAction",
-    "package": "localplatform",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"none\"",
-        "\"added\"",
-        "\"resumed\"",
-        "\"rewatched\""
-      ]
-    },
-    "comments": [
-      " WatchingAction is what MarkWatchingOnStart did."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/localplatform/watching.go",
-    "filename": "watching.go",
-    "name": "MarkWatchingOptions",
-    "formattedName": "MarkWatchingOptions",
-    "package": "localplatform",
-    "fields": [
-      {
-        "name": "CompletedAction",
-        "jsonName": "CompletedAction",
-        "goType": "anilist.MediaListStatus",
-        "typescriptType": "AL_MediaListStatus",
-        "usedTypescriptType": "AL_MediaListStatus",
-        "usedStructName": "modules/catalog/contracts/anilist.MediaListStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MarkWatchingOptions configures MarkWatchingOnStart (profile settings)."
     ]
   },
   {
@@ -87813,168 +89103,6 @@
       " profile (or of the playback lane): SendEvent goes only to that profile's",
       " clients. Targeted events and client event subscriptions are passed through."
     ]
-  },
-  {
-    "filepath": "../internal/profiles/router/lane_platform.go",
-    "filename": "lane_platform.go",
-    "name": "LanePlatform",
-    "formattedName": "LanePlatform",
-    "package": "router",
-    "fields": [
-      {
-        "name": "inner",
-        "jsonName": "inner",
-        "goType": "platform.Platform",
-        "typescriptType": "Platform",
-        "usedTypescriptType": "Platform",
-        "usedStructName": "modules/catalog/contracts/platform.Platform",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "withCtx",
-        "jsonName": "withCtx",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " LanePlatform is the platform given to the server-side playback modules",
-      " (playback manager, media core, direct stream, video core...). They call the",
-      " platform without a request context; LanePlatform adds the profile that owns the",
-      " playback lane, so the progress goes to the profile that started the playback.",
-      " A context that already carries a profile is left alone."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/router/router.go",
-    "filename": "router.go",
-    "name": "Options",
-    "formattedName": "Options",
-    "package": "router",
-    "fields": [
-      {
-        "name": "Meta",
-        "jsonName": "Meta",
-        "goType": "metadata.Service",
-        "typescriptType": "Metadata_Service",
-        "usedTypescriptType": "Metadata_Service",
-        "usedStructName": "metadata.Service",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DB",
-        "jsonName": "DB",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Now",
-        "jsonName": "Now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/router/router.go",
-    "filename": "router.go",
-    "name": "Router",
-    "formattedName": "Router",
-    "package": "router",
-    "fields": [
-      {
-        "name": "meta",
-        "jsonName": "meta",
-        "goType": "metadata.Service",
-        "typescriptType": "Metadata_Service",
-        "usedTypescriptType": "Metadata_Service",
-        "usedStructName": "metadata.Service",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platforms",
-        "jsonName": "platforms",
-        "goType": "map[int64]localplatform.Platform",
-        "typescriptType": "Record\u003cnumber, Platform\u003e",
-        "usedTypescriptType": "Platform",
-        "usedStructName": "localplatform.Platform",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
   },
   {
     "filepath": "../internal/profiles/service.go",
@@ -91369,269 +92497,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/titleindex/index.go",
-    "filename": "index.go",
-    "name": "Suggestion",
-    "formattedName": "TitleIndex_Suggestion",
-    "package": "titleindex",
-    "fields": [
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Matched",
-        "jsonName": "matched",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Year",
-        "jsonName": "year",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Format",
-        "jsonName": "format",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episodes",
-        "jsonName": "episodes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Picture",
-        "jsonName": "picture",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Thumbnail",
-        "jsonName": "thumbnail",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Suggestion is one anime suggested for a partial title."
-    ]
-  },
-  {
-    "filepath": "../internal/titleindex/index.go",
-    "filename": "index.go",
-    "name": "Index",
-    "formattedName": "TitleIndex_Index",
-    "package": "titleindex",
-    "fields": [
-      {
-        "name": "entries",
-        "jsonName": "entries",
-        "goType": "[]entry",
-        "typescriptType": "Array\u003cTitleIndex_entry\u003e",
-        "usedTypescriptType": "TitleIndex_entry",
-        "usedStructName": "titleindex.entry",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastUpdate",
-        "jsonName": "lastUpdate",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Index is an immutable, in-memory title index. Safe for concurrent use."
-    ]
-  },
-  {
-    "filepath": "../internal/titleindex/manager.go",
-    "filename": "manager.go",
-    "name": "Options",
-    "formattedName": "TitleIndex_Options",
-    "package": "titleindex",
-    "fields": [
-      {
-        "name": "Dir",
-        "jsonName": "Dir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "URL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxAge",
-        "jsonName": "MaxAge",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOffline",
-        "jsonName": "IsOffline",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HTTPClient",
-        "jsonName": "HTTPClient",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MinEntries",
-        "jsonName": "MinEntries",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Options configures a Manager."
-    ]
-  },
-  {
-    "filepath": "../internal/titleindex/manager.go",
-    "filename": "manager.go",
-    "name": "Manager",
-    "formattedName": "TitleIndex_Manager",
-    "package": "titleindex",
-    "fields": [
-      {
-        "name": "opts",
-        "jsonName": "opts",
-        "goType": "Options",
-        "typescriptType": "TitleIndex_Options",
-        "usedTypescriptType": "TitleIndex_Options",
-        "usedStructName": "titleindex.Options",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "index",
-        "jsonName": "index",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "refresh",
-        "jsonName": "refresh",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "done",
-        "jsonName": "done",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Manager keeps the title index in memory: it loads the cached database file,",
-      " downloads a new release in the background when the file is missing or older",
-      " than MaxAge, and serves searches from the last good index. Until an index is",
-      " loaded (or if every download fails), searches return an empty list."
-    ]
-  },
-  {
     "filepath": "../internal/torrents/analyzer/analyzer.go",
     "filename": "analyzer.go",
     "name": "Analyzer",
@@ -95010,361 +95875,6 @@
       }
     ],
     "comments": []
-  },
-  {
-    "filepath": "../internal/tvupdates/tvupdates.go",
-    "filename": "tvupdates.go",
-    "name": "StatusResponse",
-    "formattedName": "TVUpdates_StatusResponse",
-    "package": "tvupdates",
-    "fields": [
-      {
-        "name": "Configured",
-        "jsonName": "configured",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reachable",
-        "jsonName": "reachable",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Error",
-        "jsonName": "error",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " StatusResponse is GET /api/v1/tv-updates/status.",
-      "",
-      "   - not configured: {\"configured\": false}",
-      "   - unreachable:    {\"configured\": true, \"reachable\": false, \"error\": \"...\"}",
-      "   - ok:             {\"configured\": true, \"reachable\": true, \"status\": \u003cupdater GET /status\u003e}"
-    ]
-  },
-  {
-    "filepath": "../internal/tvupdates/tvupdates.go",
-    "filename": "tvupdates.go",
-    "name": "ActionResponse",
-    "formattedName": "TVUpdates_ActionResponse",
-    "package": "tvupdates",
-    "fields": [
-      {
-        "name": "OK",
-        "jsonName": "ok",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Result",
-        "jsonName": "result",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ActionResponse is POST /api/v1/tv-updates/install and /later: the updater's",
-      " answer. OK is true when the updater answered 2xx and its JSON doesn't say",
-      " \"ok\": false. Result is the updater's JSON, unchanged."
-    ]
-  },
-  {
-    "filepath": "../internal/tvupdates/tvupdates.go",
-    "filename": "tvupdates.go",
-    "name": "SettingsView",
-    "formattedName": "TVUpdates_SettingsView",
-    "package": "tvupdates",
-    "fields": [
-      {
-        "name": "Configured",
-        "jsonName": "configured",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TokenConfigured",
-        "jsonName": "tokenConfigured",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URLFromEnv",
-        "jsonName": "urlFromEnv",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TokenFromEnv",
-        "jsonName": "tokenFromEnv",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " SettingsView is what clients see of the settings: never the token."
-    ]
-  },
-  {
-    "filepath": "../internal/tvupdates/tvupdates.go",
-    "filename": "tvupdates.go",
-    "name": "SettingsPatch",
-    "formattedName": "TVUpdates_SettingsPatch",
-    "package": "tvupdates",
-    "fields": [
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Token",
-        "jsonName": "token",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " SettingsPatch changes the saved settings. A nil field keeps its value; an",
-      " empty string clears it."
-    ]
-  },
-  {
-    "filepath": "../internal/tvupdates/tvupdates.go",
-    "filename": "tvupdates.go",
-    "name": "Options",
-    "formattedName": "TVUpdates_Options",
-    "package": "tvupdates",
-    "fields": [
-      {
-        "name": "DataDir",
-        "jsonName": "DataDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Getenv",
-        "jsonName": "Getenv",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HTTPClient",
-        "jsonName": "HTTPClient",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StatusTimeout",
-        "jsonName": "StatusTimeout",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ActionTimeout",
-        "jsonName": "ActionTimeout",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Options configure a Service. Zero values take the defaults."
-    ]
-  },
-  {
-    "filepath": "../internal/tvupdates/tvupdates.go",
-    "filename": "tvupdates.go",
-    "name": "Service",
-    "formattedName": "TVUpdates_Service",
-    "package": "tvupdates",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "saved",
-        "jsonName": "saved",
-        "goType": "stored",
-        "typescriptType": "TVUpdates_stored",
-        "usedTypescriptType": "TVUpdates_stored",
-        "usedStructName": "tvupdates.stored",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "envURL",
-        "jsonName": "envURL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "envToken",
-        "jsonName": "envToken",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "statusTO",
-        "jsonName": "statusTO",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "actionTO",
-        "jsonName": "actionTO",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Service holds the settings and talks to the updater."
-    ]
   },
   {
     "filepath": "../internal/updater/announcement.go",

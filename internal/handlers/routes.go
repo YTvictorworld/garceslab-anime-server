@@ -148,7 +148,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1.GET("/status", h.HandleGetStatus)
 
 	h.registerProfileRoutes(e, v1) // profiles-hook
-	h.registerTVUpdatesRoutes(v1)  // Garceslab Anime: TV app updates (docs/features/tv-updates.md)
+	// Garceslab Anime: the TV app updates are the tvupdates module's routes (internal/modules/tvupdates).
 	v1.GET("/status/home-items", h.HandleGetHomeItems)
 	v1.POST("/status/home-items", h.HandleUpdateHomeItems)
 
@@ -214,8 +214,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 
 	v1Anilist.POST("/list-recent-anime", h.HandleAnilistListRecentAiringAnime)
 
-	// Garceslab Anime: prefix suggestions from the local title index (public, like list-anime)
-	v1.GET("/search/suggest", h.HandleSearchSuggest)
+	// Garceslab Anime: prefix suggestions from the local title index are the titleindex module's
+	// route, GET /search/suggest (internal/modules/titleindex; public, like list-anime).
 
 	v1Anilist.GET("/list-missed-sequels", h.HandleAnilistListMissedSequels)
 

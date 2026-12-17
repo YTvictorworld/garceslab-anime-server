@@ -1,0 +1,192 @@
+GET /api/v1/playlists -> OK
+{
+  "data": []
+}
+
+POST /api/v1/playlist -> OK
+{
+  "data": {
+    "dbId": 0,
+    "episodes": [
+      {
+        "episode": {
+          "_isNakamaEpisode": false,
+          "absoluteEpisodeNumber": 0,
+          "displayTitle": "Episode 1",
+          "episodeMetadata": null,
+          "episodeNumber": 1,
+          "episodeTitle": "",
+          "fileMetadata": null,
+          "isDownloaded": false,
+          "isInvalid": false,
+          "localFile": null,
+          "progressNumber": 1,
+          "type": "main"
+        },
+        "isCompleted": false,
+        "isNakama": false,
+        "watchType": ""
+      },
+      {
+        "episode": {
+          "_isNakamaEpisode": false,
+          "absoluteEpisodeNumber": 0,
+          "displayTitle": "Episode 2",
+          "episodeMetadata": null,
+          "episodeNumber": 2,
+          "episodeTitle": "",
+          "fileMetadata": null,
+          "isDownloaded": false,
+          "isInvalid": false,
+          "localFile": null,
+          "progressNumber": 2,
+          "type": "main"
+        },
+        "isCompleted": false,
+        "isNakama": false,
+        "watchType": ""
+      }
+    ],
+    "name": "Weekend"
+  }
+}
+
+POST /api/v1/playlist -> OK
+{
+  "data": {
+    "dbId": 0,
+    "episodes": [],
+    "name": "Weekend"
+  }
+}
+
+GET /api/v1/playlists -> OK
+{
+  "data": [
+    {
+      "dbId": 1,
+      "episodes": [
+        {
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "displayTitle": "Episode 1",
+            "episodeMetadata": null,
+            "episodeNumber": 1,
+            "episodeTitle": "",
+            "fileMetadata": null,
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 1,
+            "type": "main"
+          },
+          "isCompleted": false,
+          "isNakama": false,
+          "watchType": ""
+        },
+        {
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "displayTitle": "Episode 2",
+            "episodeMetadata": null,
+            "episodeNumber": 2,
+            "episodeTitle": "",
+            "fileMetadata": null,
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 2,
+            "type": "main"
+          },
+          "isCompleted": false,
+          "isNakama": false,
+          "watchType": ""
+        }
+      ],
+      "name": "Weekend"
+    },
+    {
+      "dbId": 2,
+      "episodes": [],
+      "name": "Weekend"
+    }
+  ]
+}
+
+PATCH /api/v1/playlist -> OK
+{
+  "data": {
+    "dbId": 1,
+    "episodes": [
+      {
+        "episode": {
+          "_isNakamaEpisode": false,
+          "absoluteEpisodeNumber": 0,
+          "displayTitle": "Episode 3",
+          "episodeMetadata": null,
+          "episodeNumber": 3,
+          "episodeTitle": "",
+          "fileMetadata": null,
+          "isDownloaded": false,
+          "isInvalid": false,
+          "localFile": null,
+          "progressNumber": 3,
+          "type": "main"
+        },
+        "isCompleted": false,
+        "isNakama": false,
+        "watchType": ""
+      }
+    ],
+    "name": "Renamed"
+  }
+}
+
+PATCH /api/v1/playlist -> Internal Server Error
+{
+  "error": "record not found"
+}
+
+DELETE /api/v1/playlist -> OK
+{
+  "data": true
+}
+
+DELETE /api/v1/playlist -> OK
+{
+  "data": true
+}
+
+GET /api/v1/playlists -> OK
+{
+  "data": [
+    {
+      "dbId": 1,
+      "episodes": [
+        {
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "displayTitle": "Episode 3",
+            "episodeMetadata": null,
+            "episodeNumber": 3,
+            "episodeTitle": "",
+            "fileMetadata": null,
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 3,
+            "type": "main"
+          },
+          "isCompleted": false,
+          "isNakama": false,
+          "watchType": ""
+        }
+      ],
+      "name": "Renamed"
+    }
+  ]
+}
+

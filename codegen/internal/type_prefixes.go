@@ -92,6 +92,13 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/library/contracts/continuity", TSPrefix: "Continuity_"},
 	{ImportPath: modulesImportPath + "/library/application/continuity", TSPrefix: "Continuity_"}, // its hook events
 	{ImportPath: modulesImportPath + "/library/contracts/history", TSPrefix: ""},                 // internal/profiles/history had no prefix
+	// The per-profile lists (S-17d) keep the names of internal/profiles/localplatform, importer
+	// and router, which had no prefix: the contract and the adapters that give its types their
+	// old names.
+	{ImportPath: modulesImportPath + "/library/contracts/lists", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/library/infrastructure/localplatform", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/library/infrastructure/importer", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/library/infrastructure/router", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

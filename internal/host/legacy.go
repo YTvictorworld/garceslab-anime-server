@@ -45,6 +45,7 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 		// Read on every call: the active platform changes with the AniList login.
 		ActivePlatform: app.AnilistPlatformRef.Get,
 		CatalogCache:   catalogCacheOf(app),
+		TVPlayback:     app.TVUpdatesPlayback(),
 	}
 }
 

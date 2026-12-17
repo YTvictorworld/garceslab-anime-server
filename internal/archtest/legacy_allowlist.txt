@@ -25,11 +25,8 @@ gorm internal/database/db_bridge gorm.io/gorm
 gorm internal/handlers gorm.io/gorm
 gorm internal/plugin gorm.io/gorm
 gorm internal/profiles gorm.io/gorm
-gorm internal/profiles/importer gorm.io/gorm
-gorm internal/profiles/localplatform gorm.io/gorm
 gorm internal/profiles/metadata gorm.io/gorm
 gorm internal/profiles/metadata gorm.io/gorm/clause
-gorm internal/profiles/router gorm.io/gorm
 gorm internal/profiles/settings gorm.io/gorm
 gorm internal/profiles/store github.com/glebarez/sqlite
 gorm internal/profiles/store gorm.io/gorm

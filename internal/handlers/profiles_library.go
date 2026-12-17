@@ -7,8 +7,7 @@ package handlers
 import (
 	"errors"
 	"net/http"
-	"seanime/internal/profiles/importer"
-	"seanime/internal/profiles/localplatform"
+	lists "seanime/internal/modules/library/contracts/lists"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -16,7 +15,7 @@ import (
 
 // profileImportSourcesForTest replaces the AniList readers of the import endpoint
 // in tests (fake AniList, no network, no real token).
-var profileImportSourcesForTest func() importer.AnilistSources
+var profileImportSourcesForTest func() lists.AnilistSources
 
 func (h *Handler) registerProfileLibraryRoutes(v1 *echo.Group) {
 	v1.GET("/profiles/me/favourites", h.HandleGetMyFavourites)
@@ -30,10 +29,10 @@ func (h *Handler) registerProfileLibraryRoutes(v1 *echo.Group) {
 
 func (h *Handler) respondLibraryError(c echo.Context, err error) error {
 	switch {
-	case errors.Is(err, localplatform.ErrInvalidFavouriteKind), errors.Is(err, localplatform.ErrInvalidEntry),
-		errors.Is(err, localplatform.ErrTooManyFavourites), errors.Is(err, localplatform.ErrCustomSourceUnsupported):
+	case errors.Is(err, lists.ErrInvalidFavouriteKind), errors.Is(err, lists.ErrInvalidEntry),
+		errors.Is(err, lists.ErrTooManyFavourites), errors.Is(err, lists.ErrCustomSourceUnsupported):
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
-	case errors.Is(err, localplatform.ErrDuplicateListName):
+	case errors.Is(err, lists.ErrDuplicateListName):
 		return h.RespondWithStatusError(c, http.StatusConflict, err)
 	}
 	return h.respondListError(c, err)
@@ -42,7 +41,7 @@ func (h *Handler) respondLibraryError(c echo.Context, err error) error {
 func mediaIDParam(c echo.Context, name string) (int, error) {
 	id, err := strconv.Atoi(c.Param(name))
 	if err != nil || id <= 0 {
-		return 0, localplatform.ErrMediaNotFound
+		return 0, lists.ErrMediaNotFound
 	}
 	return id, nil
 }
@@ -55,7 +54,7 @@ func mediaIDParam(c echo.Context, name string) (int, error) {
 //	@summary returns the current profile's favourites (anime favourites carry their media).
 //	@desc Optional query `kind`: ANIME, MANGA, CHARACTER, STAFF or STUDIO.
 //	@route /api/v1/profiles/me/favourites [GET]
-//	@returns []localplatform.ProfileFavourite
+//	@returns []lists.ProfileFavourite
 func (h *Handler) HandleGetMyFavourites(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {
@@ -120,7 +119,7 @@ func (h *Handler) setMyFavourite(c echo.Context, add bool) error {
 //	@desc Body: {"name"?: string, "position"?: int (0-based)}.
 //	@route /api/v1/profiles/me/lists/{listId} [PATCH]
 //	@param listId - int - true - "The custom list ID"
-//	@returns []localplatform.ProfileCustomList
+//	@returns []lists.ProfileCustomList
 func (h *Handler) HandleUpdateMyCustomList(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {
@@ -152,7 +151,7 @@ func (h *Handler) HandleUpdateMyCustomList(c echo.Context) error {
 //	@summary returns the current profile's list entry for a media with every editable field (null if it isn't in the list).
 //	@route /api/v1/profiles/me/entries/{mediaId} [GET]
 //	@param mediaId - int - true - "The AniList media ID"
-//	@returns localplatform.ProfileEntryDetails
+//	@returns lists.ProfileEntryDetails
 func (h *Handler) HandleGetMyListEntry(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {
@@ -163,7 +162,7 @@ func (h *Handler) HandleGetMyListEntry(c echo.Context) error {
 		return h.respondLibraryError(c, err)
 	}
 	details, err := p.EntryDetails(c.Request().Context(), mediaID)
-	if errors.Is(err, localplatform.ErrMediaNotFound) {
+	if errors.Is(err, lists.ErrMediaNotFound) {
 		return h.RespondWithData(c, nil)
 	}
 	if err != nil {
@@ -178,7 +177,7 @@ func (h *Handler) HandleGetMyListEntry(c echo.Context) error {
 //	@desc Only the fields sent change. A date with null parts clears it, "" clears the notes. A new entry is PLANNING unless a status is sent.
 //	@route /api/v1/profiles/me/entries/{mediaId} [PATCH]
 //	@param mediaId - int - true - "The AniList media ID"
-//	@returns localplatform.ProfileEntryDetails
+//	@returns lists.ProfileEntryDetails
 func (h *Handler) HandleEditMyListEntry(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {
@@ -188,7 +187,7 @@ func (h *Handler) HandleEditMyListEntry(c echo.Context) error {
 	if err != nil {
 		return h.respondLibraryError(c, err)
 	}
-	var edit localplatform.ProfileEntryEdit
+	var edit lists.ProfileEntryEdit
 	if err := c.Bind(&edit); err != nil {
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
 	}
@@ -212,7 +211,7 @@ func (h *Handler) HandleEditMyListEntry(c echo.Context) error {
 //	@summary returns the media the current profile watched most recently (latest position, list status and media).
 //	@desc Optional query `limit` (default 20, max 200).
 //	@route /api/v1/profiles/me/recently-watched [GET]
-//	@returns []localplatform.ProfileRecentlyWatched
+//	@returns []lists.ProfileRecentlyWatched
 func (h *Handler) HandleGetMyRecentlyWatched(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {

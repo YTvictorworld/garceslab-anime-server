@@ -39,6 +39,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Library fixes found by the S-17c characterization tests (#218–#222)](modifications/architecture/2026-12-library-bugs-218-222.md)
 - [2026-12 · Tests that lock what the library lists, progress and continue-watching do today (#211)](modifications/architecture/2026-12-library-characterization-tests-211.md)
 - [2026-12 · The library module: watch history, continuity and progress (#217)](modifications/architecture/2026-12-library-module-217.md)
+- [2026-12 · The per-profile lists, the title index and the TV updates become modules (#227)](modifications/architecture/2026-12-lists-titleindex-tvupdates-227.md)
 - [2026-12 · The desktop media players and manual tracking are parked (#225)](modifications/architecture/2026-12-park-desktop-media-players-225.md)
 - [2026-12 · Discord rich presence is parked (#123)](modifications/architecture/2026-12-park-discord-presence-123.md)
 - [2026-12 · The extension playground is parked (#152)](modifications/architecture/2026-12-park-extension-playground-152.md)

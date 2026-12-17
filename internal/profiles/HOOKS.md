@@ -59,7 +59,10 @@ New files: `internal/profiles/settings/player.go`, `internal/handlers/profiles_p
 ## Phase 3: AniList-like features
 
 New files: `internal/handlers/profiles_library.go`, `internal/handlers/profiles_p3_test.go`,
-`internal/profiles/localplatform/{favourites,editor}.go`, `internal/profiles/importer/anilist_account.go`.
+`internal/profiles/localplatform/{favourites,editor}.go`, `internal/profiles/importer/anilist_account.go`
+(since refactor step S-17d: `internal/modules/library/infrastructure/localplatform` and
+`internal/modules/library/infrastructure/importer`; legacy code uses them through
+`internal/modules/library/contracts/lists`).
 No schema change: favourites, custom lists and activity use the v1 tables.
 
 | File | Hook |

@@ -14,9 +14,9 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anime"
+	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/importer"
-	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/settings"
 	"strconv"
 	"strings"
@@ -323,7 +323,7 @@ func (h *Handler) deleteProfileAutoSelect(c echo.Context) (bool, error) {
 //----------------------------------------------------------------------------------------------------------------------
 // Custom lists and activity
 
-func (h *Handler) myPlatform(c echo.Context) (*localplatform.Platform, error) {
+func (h *Handler) myPlatform(c echo.Context) (lists.ProfileList, error) {
 	p, err := h.requireProfile(c)
 	if p == nil {
 		return nil, err
@@ -337,9 +337,9 @@ func (h *Handler) afterListChange(c echo.Context) {
 
 func (h *Handler) respondListError(c echo.Context, err error) error {
 	switch {
-	case errors.Is(err, localplatform.ErrCustomListNotFound), errors.Is(err, localplatform.ErrMediaNotFound):
+	case errors.Is(err, lists.ErrCustomListNotFound), errors.Is(err, lists.ErrMediaNotFound):
 		return h.RespondWithStatusError(c, http.StatusNotFound, err)
-	case errors.Is(err, localplatform.ErrInvalidListName):
+	case errors.Is(err, lists.ErrInvalidListName):
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
 	}
 	return h.RespondWithError(c, err)
@@ -349,7 +349,7 @@ func (h *Handler) respondListError(c echo.Context, err error) error {
 //
 //	@summary returns the current profile's anime custom lists.
 //	@route /api/v1/profiles/me/lists [GET]
-//	@returns []localplatform.ProfileCustomList
+//	@returns []lists.ProfileCustomList
 func (h *Handler) HandleGetMyCustomLists(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {
@@ -366,7 +366,7 @@ func (h *Handler) HandleGetMyCustomLists(c echo.Context) error {
 //
 //	@summary creates a custom list in the current profile.
 //	@route /api/v1/profiles/me/lists [POST]
-//	@returns []localplatform.ProfileCustomList
+//	@returns []lists.ProfileCustomList
 func (h *Handler) HandleCreateMyCustomList(c echo.Context) error {
 	p, err := h.myPlatform(c)
 	if p == nil {
@@ -388,13 +388,13 @@ func (h *Handler) HandleCreateMyCustomList(c echo.Context) error {
 func listParams(c echo.Context) (int64, int, error) {
 	listID, err := strconv.ParseInt(c.Param("listId"), 10, 64)
 	if err != nil || listID <= 0 {
-		return 0, 0, localplatform.ErrCustomListNotFound
+		return 0, 0, lists.ErrCustomListNotFound
 	}
 	mediaID := 0
 	if c.Param("mediaId") != "" {
 		mediaID, err = strconv.Atoi(c.Param("mediaId"))
 		if err != nil || mediaID <= 0 {
-			return 0, 0, localplatform.ErrMediaNotFound
+			return 0, 0, lists.ErrMediaNotFound
 		}
 	}
 	return listID, mediaID, nil
@@ -460,23 +460,11 @@ func (h *Handler) setInMyCustomList(c echo.Context, in bool) error {
 	return h.RespondWithData(c, true)
 }
 
-// ProfileActivity is a row of the current profile's activity log.
-type ProfileActivity struct {
-	ID        int64   `json:"id"`
-	MediaType string  `json:"mediaType"`
-	MediaID   int     `json:"mediaId"`
-	Kind      string  `json:"kind"`
-	Episode   *int    `json:"episode,omitempty"`
-	OldValue  *string `json:"oldValue,omitempty"`
-	NewValue  *string `json:"newValue,omitempty"`
-	CreatedAt int64   `json:"createdAt"`
-}
-
 // HandleGetMyActivity
 //
 //	@summary returns the current profile's latest list activity ("recently watched", changes).
 //	@route /api/v1/profiles/me/activity [GET]
-//	@returns []handlers.ProfileActivity
+//	@returns []lists.ProfileActivity
 func (h *Handler) HandleGetMyActivity(c echo.Context) error {
 	p, err := h.requireProfile(c)
 	if p == nil {
@@ -486,10 +474,8 @@ func (h *Handler) HandleGetMyActivity(c echo.Context) error {
 	if limit <= 0 || limit > 500 {
 		limit = 100
 	}
-	ret := make([]*ProfileActivity, 0)
-	if err := h.App.Profiles.DB().WithContext(c.Request().Context()).Table("activity_log").
-		Select("id, media_type, media_id, kind, episode, old_value, new_value, created_at").
-		Where("profile_id = ?", p.ID).Order("created_at DESC, id DESC").Limit(limit).Scan(&ret).Error; err != nil {
+	ret, err := h.App.ProfilesRuntime.Router.For(p.ID).Activity(c.Request().Context(), limit)
+	if err != nil {
 		return h.RespondWithError(c, err)
 	}
 	return h.RespondWithData(c, ret)
@@ -498,18 +484,18 @@ func (h *Handler) HandleGetMyActivity(c echo.Context) error {
 //----------------------------------------------------------------------------------------------------------------------
 // Import / export (plan §3.5)
 
-func importMode(s string) localplatform.ImportMode {
-	if strings.EqualFold(strings.TrimSpace(s), string(localplatform.ImportReplace)) {
-		return localplatform.ImportReplace
+func importMode(s string) lists.ImportMode {
+	if strings.EqualFold(strings.TrimSpace(s), string(lists.ImportReplace)) {
+		return lists.ImportReplace
 	}
-	return localplatform.ImportMerge
+	return lists.ImportMerge
 }
 
 func (h *Handler) respondImportError(c echo.Context, err error) error {
 	switch {
-	case errors.Is(err, importer.ErrInvalidUsername), errors.Is(err, importer.ErrInvalidFile), errors.Is(err, importer.ErrInvalidToken):
+	case errors.Is(err, lists.ErrInvalidUsername), errors.Is(err, lists.ErrInvalidFile), errors.Is(err, lists.ErrInvalidToken):
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
-	case errors.Is(err, importer.ErrListUnavailable), errors.Is(err, importer.ErrNothingToImport):
+	case errors.Is(err, lists.ErrListUnavailable), errors.Is(err, lists.ErrNothingToImport):
 		return h.RespondWithStatusError(c, http.StatusUnprocessableEntity, err)
 	}
 	return h.RespondWithError(c, err)
@@ -527,7 +513,7 @@ func (h *Handler) afterImport(c echo.Context, p *profiles.Profile) {
 //	@desc Body: {"username": string} for a public list (anonymous), or {"token": string} for a private list: the token is used for this import only and is never stored or logged. Also "mode" (merge|replace) and "favourites" (default true).
 //	@route /api/v1/profiles/{id}/import/anilist [POST]
 //	@param id - int - true - "The profile ID"
-//	@returns localplatform.ProfileImportResult
+//	@returns lists.ProfileImportResult
 func (h *Handler) HandleImportProfileAnilist(c echo.Context) error {
 	target, err := h.targetProfile(c)
 	if target == nil {
@@ -542,27 +528,21 @@ func (h *Handler) HandleImportProfileAnilist(c echo.Context) error {
 	if err := c.Bind(&b); err != nil {
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
 	}
-	rt := h.App.ProfilesRuntime
-	src := importer.AnilistSources{
-		Public:           importer.ClientFetcher{Client: rt.DirectAnilist},
-		PublicFavourites: importer.PublicFavourites{Query: importer.ClientQuery(rt.DirectAnilist), Logger: h.App.Logger},
-		NewAccount: func(token string) (importer.AccountFetcher, error) {
-			return importer.NewTokenClient(h.App.AnilistTransport, token, h.App.Logger)
-		},
-	}
-	if profileImportSourcesForTest != nil {
-		src = profileImportSourcesForTest()
-	}
-	res, err := importer.ImportAnilist(c.Request().Context(), rt.Router.For(target.ID), src, importer.AnilistImportOptions{
+	opts := lists.AnilistImportOptions{
 		Username:   b.Username,
 		Token:      b.Token,
 		Mode:       importMode(b.Mode),
 		Favourites: b.Favourites == nil || *b.Favourites,
-	})
+	}
+	if profileImportSourcesForTest != nil {
+		src := profileImportSourcesForTest()
+		opts.Sources = &src
+	}
+	// The token lives only in this request (b and opts); it is never stored or logged.
+	res, err := h.App.ProfilesRuntime.Router.For(target.ID).ImportAnilist(c.Request().Context(), opts)
 	if b.Token != "" {
 		c.Set(importAuditSourceKey, "Private AniList list (token)")
 	}
-	b.Token = ""
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
@@ -576,7 +556,7 @@ func (h *Handler) HandleImportProfileAnilist(c echo.Context) error {
 //	@desc The account's token is never used. After the import the token can be removed (plan: one-time migration).
 //	@route /api/v1/profiles/{id}/import/server-account [POST]
 //	@param id - int - true - "The profile ID"
-//	@returns localplatform.ProfileImportResult
+//	@returns lists.ProfileImportResult
 func (h *Handler) HandleImportProfileServerAccount(c echo.Context) error {
 	target, err := h.targetProfile(c)
 	if target == nil {
@@ -590,7 +570,7 @@ func (h *Handler) HandleImportProfileServerAccount(c echo.Context) error {
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
-	res, err := importer.ImportCollection(c.Request().Context(), h.App.ProfilesRuntime.Router.For(target.ID), col, importMode(b.Mode), source)
+	res, err := h.App.ProfilesRuntime.Router.For(target.ID).ImportCollection(c.Request().Context(), col, importMode(b.Mode), source)
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
@@ -604,7 +584,7 @@ func (h *Handler) HandleImportProfileServerAccount(c echo.Context) error {
 //	@desc Body: {"mode": "merge"|"replace", "data": <export JSON>}.
 //	@route /api/v1/profiles/{id}/import/json [POST]
 //	@param id - int - true - "The profile ID"
-//	@returns localplatform.ProfileImportResult
+//	@returns lists.ProfileImportResult
 func (h *Handler) HandleImportProfileJSON(c echo.Context) error {
 	target, err := h.targetProfile(c)
 	if target == nil {
@@ -615,16 +595,16 @@ func (h *Handler) HandleImportProfileJSON(c echo.Context) error {
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
 	}
 	if len(body) > MaxImportBodyBytes {
-		return h.RespondWithStatusError(c, http.StatusRequestEntityTooLarge, fmt.Errorf("%w: file too large", importer.ErrInvalidFile))
+		return h.RespondWithStatusError(c, http.StatusRequestEntityTooLarge, fmt.Errorf("%w: file too large", lists.ErrInvalidFile))
 	}
 	var b struct {
 		Mode string          `json:"mode"`
 		Data json.RawMessage `json:"data"`
 	}
 	if err := json.Unmarshal(body, &b); err != nil || len(b.Data) == 0 {
-		return h.RespondWithStatusError(c, http.StatusBadRequest, fmt.Errorf("%w: expected {\"mode\", \"data\"}", importer.ErrInvalidFile))
+		return h.RespondWithStatusError(c, http.StatusBadRequest, fmt.Errorf("%w: expected {\"mode\", \"data\"}", lists.ErrInvalidFile))
 	}
-	res, err := importer.ImportJSON(c.Request().Context(), h.App.Profiles.DB(), h.App.ProfilesRuntime.Router.For(target.ID), b.Data, importMode(b.Mode))
+	res, err := importer.ImportJSON(c.Request().Context(), h.App.ProfilesRuntime.Router.For(target.ID), b.Data, importMode(b.Mode))
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
@@ -643,7 +623,7 @@ func (h *Handler) HandleExportProfile(c echo.Context) error {
 	if target == nil {
 		return err
 	}
-	exp, err := importer.BuildExport(c.Request().Context(), h.App.Profiles.DB(), h.App.ProfilesRuntime.Router.For(target.ID), target, time.Now())
+	exp, err := importer.BuildExport(c.Request().Context(), h.App.Profiles, h.App.ProfilesRuntime.Router.For(target.ID), target, time.Now())
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}

@@ -67,6 +67,14 @@ func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 	return &profilesTestEnv{t: t, e: e, app: app, svc: svc, proof: map[string]string{}}
 }
 
+// mountModules rebuilds the test server with a module's routes mounted under /api/v1, as
+// internal/host mounts them (InitRoutesWithModules: same group, same middleware).
+func (env *profilesTestEnv) mountModules(mount func(v1 *echo.Group)) {
+	env.e = echo.New()
+	env.e.JSONSerializer = &core.CustomJSONSerializer{}
+	InitRoutesWithModules(env.app, env.e, mount)
+}
+
 // call sends a request as a signed client (clientID != "") with an optional profile token.
 func (env *profilesTestEnv) call(method, path, clientID, token string, body any) (int, map[string]any) {
 	env.t.Helper()

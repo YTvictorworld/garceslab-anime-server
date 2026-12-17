@@ -304,6 +304,23 @@ ON CONFLICT(profile_id) DO UPDATE SET version = excluded.version, value = exclud
 ON CONFLICT(profile_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`, profileID, string(data), now).Error
 }
 
+// Raw returns the JSON stored for a profile in one of the per-profile value tables
+// (profile_theme, profile_autoselect), exactly as stored; nil when there is none or it isn't
+// valid JSON. The profile export copies it as is (moved here from internal/profiles/importer in
+// refactor step S-17d).
+func (s *Store) Raw(ctx context.Context, table string, profileID int64) json.RawMessage {
+	var rows []rawValue
+	_ = s.db.WithContext(ctx).Table(table).Select("value").Where("profile_id = ?", profileID).Limit(1).Find(&rows).Error
+	if len(rows) == 0 || !json.Valid([]byte(rows[0].Value)) {
+		return nil
+	}
+	return json.RawMessage(rows[0].Value)
+}
+
+type rawValue struct {
+	Value string `gorm:"column:value"`
+}
+
 // Get returns a copy of the profile's settings (empty overrides if none).
 func (s *Store) Get(ctx context.Context, profileID int64) (*ProfileSettings, error) {
 	s.mu.RLock()

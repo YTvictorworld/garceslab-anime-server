@@ -20,14 +20,12 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/player"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
-	"seanime/internal/profiles/importer"
-	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilews"
-	"seanime/internal/profiles/router"
 	"seanime/internal/profiles/sessions"
 	"seanime/internal/profiles/settings"
 	"seanime/internal/releases/localfile"
@@ -68,10 +66,12 @@ func initProfiles(cfg *Config, logger *zerolog.Logger) *profiles.Service {
 // per-profile settings and watch history.
 type ProfilesRuntime struct {
 	Service *profiles.Service
-	Router  *router.Router
-	Meta    *metadata.Service
-	Lane    *profiles.PlaybackLane
-	Tags    *profilews.Tags
+	// Router is the per-profile lists (the library module's, refactor step S-17d): every
+	// platform call goes to the list of the profile in the context.
+	Router lists.Lists
+	Meta   *metadata.Service
+	Lane   *profiles.PlaybackLane
+	Tags   *profilews.Tags
 	// Viewers are the phase 2 viewer sessions: up to SEANIME_MAX_VIEWERS (3)
 	// debrid streams played directly by their devices at the same time.
 	Viewers  *sessions.Registry
@@ -114,13 +114,13 @@ func profilesPlatformEnabled(cfg *Config) bool {
 // newProfilesRuntime builds the shared anonymous metadata service and the router.
 func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, database *db.Database,
 	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
-	anilistCacheDir string, logger *zerolog.Logger, newHistory func(svc *profiles.Service) continuity.HistoryStore) *ProfilesRuntime {
+	anilistCacheDir string, logger *zerolog.Logger, newHistory func(svc *profiles.Service) continuity.HistoryStore, newLists NewProfileListsFunc) *ProfilesRuntime {
 
 	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
 	helper := anilist_platform.NewPlatformHelper(extensionBankRef, database, logger)
 	cacheLayer := anilistcache.NewCacheLayer(anilistHealth, anonRef)
-	rt, err := NewProfilesRuntime(svc, wsEventManager, cacheLayer, direct, helper, logger)
+	rt, err := NewProfilesRuntime(svc, wsEventManager, cacheLayer, direct, helper, logger, newLists, anilistTransport)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")
 	}
@@ -133,9 +133,11 @@ func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 }
 
 // NewProfilesRuntime builds the runtime on the given anonymous AniList clients
-// (cached for metadata, direct for public list imports). Tests pass a fake.
+// (cached for metadata, direct for public list imports). Tests pass a fake. newLists builds the
+// per-profile lists (library.NewProfileLists); transport sends a token import's requests.
 func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, client anilist.AnilistClient,
-	direct anilist.AnilistClient, helper *anilist_platform.PlatformHelper, logger *zerolog.Logger) (*ProfilesRuntime, error) {
+	direct anilist.AnilistClient, helper *anilist_platform.PlatformHelper, logger *zerolog.Logger,
+	newLists NewProfileListsFunc, transport *anilistapi.Transport) (*ProfilesRuntime, error) {
 	meta, err := metadata.New(metadata.Options{
 		Client: client,
 		DB:     svc.DB(),
@@ -151,7 +153,7 @@ func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 	rt := &ProfilesRuntime{
 		Service:       svc,
 		Meta:          meta,
-		Router:        router.New(router.Options{Meta: meta, DB: svc.DB(), Logger: logger}),
+		Router:        newLists(svc, meta, direct, transport, logger),
 		Lane:          svc.Lane(),
 		Tags:          profilews.NewTags(),
 		Viewers:       newViewerSessions(wsEventManager),
@@ -160,7 +162,7 @@ func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 		logger:        logger,
 		watchRecent:   map[string]time.Time{},
 	}
-	rt.lanePlatformRef = util.NewRef[platform.Platform](router.NewLanePlatform(rt.Router, rt.Lane.Context))
+	rt.lanePlatformRef = util.NewRef[platform.Platform](rt.Router.LanePlatform(rt.Lane.Context))
 	rt.laneWS = profilews.New(wsEventManager, rt.Tags, rt.Lane.OwnerID)
 	rt.laneWS.BroadcastWithoutProfile = true
 
@@ -471,7 +473,7 @@ func (a *App) markProfileWatchingOnStart(ctx context.Context, mediaID int, episo
 	}
 	rt.watchMu.Unlock()
 
-	action, err := rt.Router.For(pid).MarkWatchingOnStart(ctx, mediaID, episode, localplatform.MarkWatchingOptions{
+	action, err := rt.Router.For(pid).MarkWatchingOnStart(ctx, mediaID, episode, lists.MarkWatchingOptions{
 		CompletedAction: anilist.MediaListStatus(completedAction),
 	})
 	if err != nil {
@@ -482,7 +484,7 @@ func (a *App) markProfileWatchingOnStart(ctx context.Context, mediaID int, episo
 		return
 	}
 	a.Logger.Debug().Str("action", string(action)).Int("mediaId", mediaID).Int("episode", episode).Int64("profileId", pid).Msg("profiles: Mark watching on start")
-	if action != localplatform.WatchingNone {
+	if action != lists.WatchingNone {
 		_, _ = a.RefreshAnimeCollectionCtx(ctx)
 	}
 }
@@ -598,7 +600,7 @@ func (a *App) ServerAccountAnimeCollection(ctx context.Context) (*anilist.AnimeC
 				return &col, "server-account-cache:" + username, nil
 			}
 		}
-		col, err := importer.ClientFetcher{Client: rt.DirectAnilist}.AnimeCollection(ctx, &username)
+		col, err := rt.Router.PublicAnimeCollection(ctx, username)
 		if err == nil && hasEntries(col) {
 			return col, "server-account-public:" + username, nil
 		}
@@ -608,5 +610,5 @@ func (a *App) ServerAccountAnimeCollection(ctx context.Context) (*anilist.AnimeC
 			return c, "server-local-account", nil
 		}
 	}
-	return nil, "", importer.ErrNothingToImport
+	return nil, "", lists.ErrNothingToImport
 }

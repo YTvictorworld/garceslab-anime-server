@@ -95,7 +95,7 @@ them through a contract:
 - `internal/catalog/customsource`: the custom source manager and the custom source media ids
   (`IsExtensionId`, `GenerateMediaId`, …). It reads and writes the `custom_source_*` tables
   (catalog's, `internal/archtest/table_owners.txt`). Seven legacy packages use it (`handlers`,
-  `nakama`, the scanner, `profiles/localplatform`, `profiles/metadata`, `catalog/metadata_provider`,
+  `nakama`, the scanner, the library's local platform (was `profiles/localplatform`), `profiles/metadata`, `catalog/metadata_provider`,
   `catalog/anime`); two of them hold a `*customsource.Manager` (`nakama`,
   `catalog/metadata_provider`, which builds its own).
 - `internal/catalog/metadata_provider` (was `internal/api/metadata_provider`, phase 5): the

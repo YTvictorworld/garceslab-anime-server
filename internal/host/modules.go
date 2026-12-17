@@ -4,6 +4,8 @@ import (
 	"os"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/episodetags"
+	"seanime/internal/modules/titleindex"
+	"seanime/internal/modules/tvupdates"
 )
 
 // activeModules builds the modules of the normal build, in start order. A module is added here
@@ -22,6 +24,20 @@ func activeModules(deps Deps) []Module {
 			DataDir:   deps.DataDir,
 			IsOffline: deps.IsOffline,
 			Catalog:   deps.Catalog,
+		}),
+		// Search as you type from a local index of anime titles (refactor step S-09).
+		titleindex.New(titleindex.Deps{
+			Logger:    deps.Logger,
+			DataDir:   deps.DataDir,
+			IsOffline: deps.IsOffline,
+			Config:    titleIndexConfig(os.Getenv),
+		}),
+		// The proxy to the optional TV app updater (refactor step S-09).
+		tvupdates.New(tvupdates.Deps{
+			Logger:   deps.Logger,
+			DataDir:  deps.DataDir,
+			Config:   tvUpdatesConfig(os.Getenv),
+			Playback: deps.TVPlayback,
 		}),
 	}
 }

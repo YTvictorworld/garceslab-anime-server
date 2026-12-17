@@ -41,6 +41,9 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		// The watch history manager is the library module's (S-17c).
 		NewContinuity:     newContinuity,
 		NewProfileHistory: library.NewProfileHistory,
+		// The per-profile lists and the playlists are the library module's (S-17d).
+		NewProfileLists: library.NewProfileLists,
+		NewPlaylists:    library.NewPlaylists,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

@@ -6486,7 +6486,7 @@
       "",
       "\t@summary returns the current profile's anime custom lists.",
       "\t@route /api/v1/profiles/me/lists [GET]",
-      "\t@returns []localplatform.ProfileCustomList",
+      "\t@returns []lists.ProfileCustomList",
       ""
     ],
     "filepath": "internal/handlers/profiles_data.go",
@@ -6500,8 +6500,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]localplatform.ProfileCustomList",
-      "returnGoType": "localplatform.ProfileCustomList",
+      "returns": "[]modules/library/contracts/lists.ProfileCustomList",
+      "returnGoType": "modules/library/contracts/lists.ProfileCustomList",
       "returnTypescriptType": "Array\u003cProfileCustomList\u003e"
     }
   },
@@ -6513,7 +6513,7 @@
       "",
       "\t@summary creates a custom list in the current profile.",
       "\t@route /api/v1/profiles/me/lists [POST]",
-      "\t@returns []localplatform.ProfileCustomList",
+      "\t@returns []lists.ProfileCustomList",
       ""
     ],
     "filepath": "internal/handlers/profiles_data.go",
@@ -6527,8 +6527,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]localplatform.ProfileCustomList",
-      "returnGoType": "localplatform.ProfileCustomList",
+      "returns": "[]modules/library/contracts/lists.ProfileCustomList",
+      "returnGoType": "modules/library/contracts/lists.ProfileCustomList",
       "returnTypescriptType": "Array\u003cProfileCustomList\u003e"
     }
   },
@@ -6684,7 +6684,7 @@
       "",
       "\t@summary returns the current profile's latest list activity (\"recently watched\", changes).",
       "\t@route /api/v1/profiles/me/activity [GET]",
-      "\t@returns []handlers.ProfileActivity",
+      "\t@returns []lists.ProfileActivity",
       ""
     ],
     "filepath": "internal/handlers/profiles_data.go",
@@ -6698,8 +6698,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]handlers.ProfileActivity",
-      "returnGoType": "handlers.ProfileActivity",
+      "returns": "[]modules/library/contracts/lists.ProfileActivity",
+      "returnGoType": "modules/library/contracts/lists.ProfileActivity",
       "returnTypescriptType": "Array\u003cProfileActivity\u003e"
     }
   },
@@ -6713,7 +6713,7 @@
       "\t@desc Body: {\"username\": string} for a public list (anonymous), or {\"token\": string} for a private list: the token is used for this import only and is never stored or logged. Also \"mode\" (merge|replace) and \"favourites\" (default true).",
       "\t@route /api/v1/profiles/{id}/import/anilist [POST]",
       "\t@param id - int - true - \"The profile ID\"",
-      "\t@returns localplatform.ProfileImportResult",
+      "\t@returns lists.ProfileImportResult",
       ""
     ],
     "filepath": "internal/handlers/profiles_data.go",
@@ -6741,8 +6741,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "localplatform.ProfileImportResult",
-      "returnGoType": "localplatform.ProfileImportResult",
+      "returns": "modules/library/contracts/lists.ProfileImportResult",
+      "returnGoType": "modules/library/contracts/lists.ProfileImportResult",
       "returnTypescriptType": "ProfileImportResult"
     }
   },
@@ -6756,7 +6756,7 @@
       "\t@desc The account's token is never used. After the import the token can be removed (plan: one-time migration).",
       "\t@route /api/v1/profiles/{id}/import/server-account [POST]",
       "\t@param id - int - true - \"The profile ID\"",
-      "\t@returns localplatform.ProfileImportResult",
+      "\t@returns lists.ProfileImportResult",
       ""
     ],
     "filepath": "internal/handlers/profiles_data.go",
@@ -6784,8 +6784,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "localplatform.ProfileImportResult",
-      "returnGoType": "localplatform.ProfileImportResult",
+      "returns": "modules/library/contracts/lists.ProfileImportResult",
+      "returnGoType": "modules/library/contracts/lists.ProfileImportResult",
       "returnTypescriptType": "ProfileImportResult"
     }
   },
@@ -6799,7 +6799,7 @@
       "\t@desc Body: {\"mode\": \"merge\"|\"replace\", \"data\": \u003cexport JSON\u003e}.",
       "\t@route /api/v1/profiles/{id}/import/json [POST]",
       "\t@param id - int - true - \"The profile ID\"",
-      "\t@returns localplatform.ProfileImportResult",
+      "\t@returns lists.ProfileImportResult",
       ""
     ],
     "filepath": "internal/handlers/profiles_data.go",
@@ -6827,8 +6827,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "localplatform.ProfileImportResult",
-      "returnGoType": "localplatform.ProfileImportResult",
+      "returns": "modules/library/contracts/lists.ProfileImportResult",
+      "returnGoType": "modules/library/contracts/lists.ProfileImportResult",
       "returnTypescriptType": "ProfileImportResult"
     }
   },
@@ -6881,7 +6881,7 @@
       "\t@summary returns the current profile's favourites (anime favourites carry their media).",
       "\t@desc Optional query `kind`: ANIME, MANGA, CHARACTER, STAFF or STUDIO.",
       "\t@route /api/v1/profiles/me/favourites [GET]",
-      "\t@returns []localplatform.ProfileFavourite",
+      "\t@returns []lists.ProfileFavourite",
       ""
     ],
     "filepath": "internal/handlers/profiles_library.go",
@@ -6897,8 +6897,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]localplatform.ProfileFavourite",
-      "returnGoType": "localplatform.ProfileFavourite",
+      "returns": "[]modules/library/contracts/lists.ProfileFavourite",
+      "returnGoType": "modules/library/contracts/lists.ProfileFavourite",
       "returnTypescriptType": "Array\u003cProfileFavourite\u003e"
     }
   },
@@ -7016,7 +7016,7 @@
       "\t@desc Body: {\"name\"?: string, \"position\"?: int (0-based)}.",
       "\t@route /api/v1/profiles/me/lists/{listId} [PATCH]",
       "\t@param listId - int - true - \"The custom list ID\"",
-      "\t@returns []localplatform.ProfileCustomList",
+      "\t@returns []lists.ProfileCustomList",
       ""
     ],
     "filepath": "internal/handlers/profiles_library.go",
@@ -7044,8 +7044,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "[]localplatform.ProfileCustomList",
-      "returnGoType": "localplatform.ProfileCustomList",
+      "returns": "[]modules/library/contracts/lists.ProfileCustomList",
+      "returnGoType": "modules/library/contracts/lists.ProfileCustomList",
       "returnTypescriptType": "Array\u003cProfileCustomList\u003e"
     }
   },
@@ -7058,7 +7058,7 @@
       "\t@summary returns the current profile's list entry for a media with every editable field (null if it isn't in the list).",
       "\t@route /api/v1/profiles/me/entries/{mediaId} [GET]",
       "\t@param mediaId - int - true - \"The AniList media ID\"",
-      "\t@returns localplatform.ProfileEntryDetails",
+      "\t@returns lists.ProfileEntryDetails",
       ""
     ],
     "filepath": "internal/handlers/profiles_library.go",
@@ -7084,8 +7084,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "localplatform.ProfileEntryDetails",
-      "returnGoType": "localplatform.ProfileEntryDetails",
+      "returns": "modules/library/contracts/lists.ProfileEntryDetails",
+      "returnGoType": "modules/library/contracts/lists.ProfileEntryDetails",
       "returnTypescriptType": "ProfileEntryDetails"
     }
   },
@@ -7099,7 +7099,7 @@
       "\t@desc Only the fields sent change. A date with null parts clears it, \"\" clears the notes. A new entry is PLANNING unless a status is sent.",
       "\t@route /api/v1/profiles/me/entries/{mediaId} [PATCH]",
       "\t@param mediaId - int - true - \"The AniList media ID\"",
-      "\t@returns localplatform.ProfileEntryDetails",
+      "\t@returns lists.ProfileEntryDetails",
       ""
     ],
     "filepath": "internal/handlers/profiles_library.go",
@@ -7127,8 +7127,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "localplatform.ProfileEntryDetails",
-      "returnGoType": "localplatform.ProfileEntryDetails",
+      "returns": "modules/library/contracts/lists.ProfileEntryDetails",
+      "returnGoType": "modules/library/contracts/lists.ProfileEntryDetails",
       "returnTypescriptType": "ProfileEntryDetails"
     }
   },
@@ -7141,7 +7141,7 @@
       "\t@summary returns the media the current profile watched most recently (latest position, list status and media).",
       "\t@desc Optional query `limit` (default 20, max 200).",
       "\t@route /api/v1/profiles/me/recently-watched [GET]",
-      "\t@returns []localplatform.ProfileRecentlyWatched",
+      "\t@returns []lists.ProfileRecentlyWatched",
       ""
     ],
     "filepath": "internal/handlers/profiles_library.go",
@@ -7157,8 +7157,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]localplatform.ProfileRecentlyWatched",
-      "returnGoType": "localplatform.ProfileRecentlyWatched",
+      "returns": "[]modules/library/contracts/lists.ProfileRecentlyWatched",
+      "returnGoType": "modules/library/contracts/lists.ProfileRecentlyWatched",
       "returnTypescriptType": "Array\u003cProfileRecentlyWatched\u003e"
     }
   },
@@ -7537,42 +7537,6 @@
       "returns": "[]summary.ScanSummaryItem",
       "returnGoType": "summary.ScanSummaryItem",
       "returnTypescriptType": "Array\u003cSummary_ScanSummaryItem\u003e"
-    }
-  },
-  {
-    "name": "HandleSearchSuggest",
-    "trimmedName": "SearchSuggest",
-    "comments": [
-      "HandleSearchSuggest",
-      "",
-      "\t@summary returns anime that match the start of a title, for search as you type.",
-      "\t@desc Query parameters: \"q\" (the typed text) and \"limit\" (1-25, default 8).",
-      "\t@desc Matches every title and synonym of the local title index (manami-project's anime-offline-database, ODbL),",
-      "\t@desc ranked exact \u003e prefix \u003e word prefix \u003e substring, then TV first and by popularity. \"mediaId\" is the AniList id.",
-      "\t@desc Returns an empty list while the index isn't downloaded or when it is disabled; clients then fall back to the AniList search.",
-      "\t@route /api/v1/search/suggest [GET]",
-      "\t@returns []titleindex.Suggestion",
-      ""
-    ],
-    "filepath": "internal/handlers/search_suggest.go",
-    "filename": "search_suggest.go",
-    "api": {
-      "summary": "returns anime that match the start of a title, for search as you type.",
-      "descriptions": [
-        "Query parameters: \"q\" (the typed text) and \"limit\" (1-25, default 8).",
-        "Matches every title and synonym of the local title index (manami-project's anime-offline-database, ODbL),",
-        "ranked exact \u003e prefix \u003e word prefix \u003e substring, then TV first and by popularity. \"mediaId\" is the AniList id.",
-        "Returns an empty list while the index isn't downloaded or when it is disabled; clients then fall back to the AniList search."
-      ],
-      "endpoint": "/api/v1/search/suggest",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]titleindex.Suggestion",
-      "returnGoType": "titleindex.Suggestion",
-      "returnTypescriptType": "Array\u003cTitleIndex_Suggestion\u003e"
     }
   },
   {
@@ -9110,191 +9074,6 @@
     }
   },
   {
-    "name": "HandleGetTvUpdatesStatus",
-    "trimmedName": "GetTvUpdatesStatus",
-    "comments": [
-      "HandleGetTvUpdatesStatus",
-      "",
-      "\t@summary returns the TV app update status from the optional TV updater.",
-      "\t@desc Not configured: {\"configured\": false} (clients hide all update UI).",
-      "\t@desc Configured but the updater doesn't answer within 3 s: {\"configured\": true, \"reachable\": false, \"error\": \"...\"}.",
-      "\t@desc Otherwise: {\"configured\": true, \"reachable\": true, \"status\": \u003cthe updater's GET /status, unchanged\u003e}.",
-      "\t@route /api/v1/tv-updates/status [GET]",
-      "\t@returns tvupdates.StatusResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/tv_updates.go",
-    "filename": "tv_updates.go",
-    "api": {
-      "summary": "returns the TV app update status from the optional TV updater.",
-      "descriptions": [
-        "Not configured: {\"configured\": false} (clients hide all update UI).",
-        "Configured but the updater doesn't answer within 3 s: {\"configured\": true, \"reachable\": false, \"error\": \"...\"}.",
-        "Otherwise: {\"configured\": true, \"reachable\": true, \"status\": \u003cthe updater's GET /status, unchanged\u003e}."
-      ],
-      "endpoint": "/api/v1/tv-updates/status",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "tvupdates.StatusResponse",
-      "returnGoType": "tvupdates.StatusResponse",
-      "returnTypescriptType": "TVUpdates_StatusResponse"
-    }
-  },
-  {
-    "name": "HandleInstallTvUpdate",
-    "trimmedName": "InstallTvUpdate",
-    "comments": [
-      "HandleInstallTvUpdate",
-      "",
-      "\t@summary confirms the installation of the pending TV app build.",
-      "\t@desc Forwards to the updater's POST /install with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
-      "\t@desc The updater queues the install (it waits for the TV if it is off) and the TV app closes while it installs.",
-      "\t@desc 409 PLAYBACK_ACTIVE while a viewer session runs on an LG TV or a playback goes through the server.",
-      "\t@desc 404 TV_UPDATER_NOT_CONFIGURED without an updater URL; 502 TV_UPDATER_UNREACHABLE when the updater doesn't answer.",
-      "\t@route /api/v1/tv-updates/install [POST]",
-      "\t@returns tvupdates.ActionResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/tv_updates.go",
-    "filename": "tv_updates.go",
-    "api": {
-      "summary": "confirms the installation of the pending TV app build.",
-      "descriptions": [
-        "Forwards to the updater's POST /install with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
-        "The updater queues the install (it waits for the TV if it is off) and the TV app closes while it installs.",
-        "409 PLAYBACK_ACTIVE while a viewer session runs on an LG TV or a playback goes through the server.",
-        "404 TV_UPDATER_NOT_CONFIGURED without an updater URL; 502 TV_UPDATER_UNREACHABLE when the updater doesn't answer."
-      ],
-      "endpoint": "/api/v1/tv-updates/install",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "tvupdates.ActionResponse",
-      "returnGoType": "tvupdates.ActionResponse",
-      "returnTypescriptType": "TVUpdates_ActionResponse"
-    }
-  },
-  {
-    "name": "HandleDismissTvUpdate",
-    "trimmedName": "DismissTvUpdate",
-    "comments": [
-      "HandleDismissTvUpdate",
-      "",
-      "\t@summary dismisses the pending TV app build (\"Later\").",
-      "\t@desc Forwards to the updater's POST /later with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
-      "\t@desc The updater offers the next build when one comes out. It also cancels an install waiting for the TV.",
-      "\t@route /api/v1/tv-updates/later [POST]",
-      "\t@returns tvupdates.ActionResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/tv_updates.go",
-    "filename": "tv_updates.go",
-    "api": {
-      "summary": "dismisses the pending TV app build (\"Later\").",
-      "descriptions": [
-        "Forwards to the updater's POST /later with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
-        "The updater offers the next build when one comes out. It also cancels an install waiting for the TV."
-      ],
-      "endpoint": "/api/v1/tv-updates/later",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "tvupdates.ActionResponse",
-      "returnGoType": "tvupdates.ActionResponse",
-      "returnTypescriptType": "TVUpdates_ActionResponse"
-    }
-  },
-  {
-    "name": "HandleGetTvUpdatesSettings",
-    "trimmedName": "GetTvUpdatesSettings",
-    "comments": [
-      "HandleGetTvUpdatesSettings",
-      "",
-      "\t@summary returns the TV updater settings, without the token.",
-      "\t@desc \"tokenConfigured\" says whether a token is set; the token itself is never returned.",
-      "\t@desc \"urlFromEnv\" / \"tokenFromEnv\": set by SEANIME_TV_UPDATER_URL / SEANIME_TV_UPDATER_TOKEN, read-only in the web.",
-      "\t@route /api/v1/tv-updates/settings [GET]",
-      "\t@returns tvupdates.SettingsView",
-      ""
-    ],
-    "filepath": "internal/handlers/tv_updates.go",
-    "filename": "tv_updates.go",
-    "api": {
-      "summary": "returns the TV updater settings, without the token.",
-      "descriptions": [
-        "\"tokenConfigured\" says whether a token is set; the token itself is never returned.",
-        "\"urlFromEnv\" / \"tokenFromEnv\": set by SEANIME_TV_UPDATER_URL / SEANIME_TV_UPDATER_TOKEN, read-only in the web."
-      ],
-      "endpoint": "/api/v1/tv-updates/settings",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "tvupdates.SettingsView",
-      "returnGoType": "tvupdates.SettingsView",
-      "returnTypescriptType": "TVUpdates_SettingsView"
-    }
-  },
-  {
-    "name": "HandleSaveTvUpdatesSettings",
-    "trimmedName": "SaveTvUpdatesSettings",
-    "comments": [
-      "HandleSaveTvUpdatesSettings",
-      "",
-      "\t@summary saves the TV updater URL and/or token.",
-      "\t@desc An omitted field keeps its value; an empty string clears it. The token is stored on the server only.",
-      "\t@desc 400 TV_UPDATER_INVALID_SETTINGS for a bad URL; 409 TV_UPDATER_SET_BY_ENV when the value comes from an environment variable.",
-      "\t@route /api/v1/tv-updates/settings [PATCH]",
-      "\t@returns tvupdates.SettingsView",
-      ""
-    ],
-    "filepath": "internal/handlers/tv_updates.go",
-    "filename": "tv_updates.go",
-    "api": {
-      "summary": "saves the TV updater URL and/or token.",
-      "descriptions": [
-        "An omitted field keeps its value; an empty string clears it. The token is stored on the server only.",
-        "400 TV_UPDATER_INVALID_SETTINGS for a bad URL; 409 TV_UPDATER_SET_BY_ENV when the value comes from an environment variable."
-      ],
-      "endpoint": "/api/v1/tv-updates/settings",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "URL",
-          "jsonName": "url",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Token",
-          "jsonName": "token",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "tvupdates.SettingsView",
-      "returnGoType": "tvupdates.SettingsView",
-      "returnTypescriptType": "TVUpdates_SettingsView"
-    }
-  },
-  {
     "name": "HandleVideoCoreInSightGetCharacterDetails",
     "trimmedName": "VideoCoreInSightGetCharacterDetails",
     "comments": [
@@ -9440,6 +9219,227 @@
       "returns": "modules/episodetags/contracts.Response",
       "returnGoType": "modules/episodetags/contracts.Response",
       "returnTypescriptType": "EpisodeTags_Response"
+    }
+  },
+  {
+    "name": "HandleSearchSuggest",
+    "trimmedName": "SearchSuggest",
+    "comments": [
+      "HandleSearchSuggest",
+      "",
+      "\t@summary returns anime that match the start of a title, for search as you type.",
+      "\t@desc Query parameters: \"q\" (the typed text) and \"limit\" (1-25, default 8).",
+      "\t@desc Matches every title and synonym of the local title index (manami-project's anime-offline-database, ODbL),",
+      "\t@desc ranked exact \u003e prefix \u003e word prefix \u003e substring, then TV first and by popularity. \"mediaId\" is the AniList id.",
+      "\t@desc Returns an empty list while the index isn't downloaded or when it is disabled; clients then fall back to the AniList search.",
+      "\t@route /api/v1/search/suggest [GET]",
+      "\t@returns []titleindex.Suggestion",
+      ""
+    ],
+    "filepath": "internal/modules/titleindex/webapi/search_suggest.go",
+    "filename": "search_suggest.go",
+    "api": {
+      "summary": "returns anime that match the start of a title, for search as you type.",
+      "descriptions": [
+        "Query parameters: \"q\" (the typed text) and \"limit\" (1-25, default 8).",
+        "Matches every title and synonym of the local title index (manami-project's anime-offline-database, ODbL),",
+        "ranked exact \u003e prefix \u003e word prefix \u003e substring, then TV first and by popularity. \"mediaId\" is the AniList id.",
+        "Returns an empty list while the index isn't downloaded or when it is disabled; clients then fall back to the AniList search."
+      ],
+      "endpoint": "/api/v1/search/suggest",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]modules/titleindex/contracts.Suggestion",
+      "returnGoType": "modules/titleindex/contracts.Suggestion",
+      "returnTypescriptType": "Array\u003cTitleIndex_Suggestion\u003e"
+    }
+  },
+  {
+    "name": "HandleGetTvUpdatesStatus",
+    "trimmedName": "GetTvUpdatesStatus",
+    "comments": [
+      "HandleGetTvUpdatesStatus",
+      "",
+      "\t@summary returns the TV app update status from the optional TV updater.",
+      "\t@desc Not configured: {\"configured\": false} (clients hide all update UI).",
+      "\t@desc Configured but the updater doesn't answer within 3 s: {\"configured\": true, \"reachable\": false, \"error\": \"...\"}.",
+      "\t@desc Otherwise: {\"configured\": true, \"reachable\": true, \"status\": \u003cthe updater's GET /status, unchanged\u003e}.",
+      "\t@route /api/v1/tv-updates/status [GET]",
+      "\t@returns tvupdates.StatusResponse",
+      ""
+    ],
+    "filepath": "internal/modules/tvupdates/webapi/tv_updates.go",
+    "filename": "tv_updates.go",
+    "api": {
+      "summary": "returns the TV app update status from the optional TV updater.",
+      "descriptions": [
+        "Not configured: {\"configured\": false} (clients hide all update UI).",
+        "Configured but the updater doesn't answer within 3 s: {\"configured\": true, \"reachable\": false, \"error\": \"...\"}.",
+        "Otherwise: {\"configured\": true, \"reachable\": true, \"status\": \u003cthe updater's GET /status, unchanged\u003e}."
+      ],
+      "endpoint": "/api/v1/tv-updates/status",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/tvupdates/contracts.StatusResponse",
+      "returnGoType": "modules/tvupdates/contracts.StatusResponse",
+      "returnTypescriptType": "TVUpdates_StatusResponse"
+    }
+  },
+  {
+    "name": "HandleInstallTvUpdate",
+    "trimmedName": "InstallTvUpdate",
+    "comments": [
+      "HandleInstallTvUpdate",
+      "",
+      "\t@summary confirms the installation of the pending TV app build.",
+      "\t@desc Forwards to the updater's POST /install with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
+      "\t@desc The updater queues the install (it waits for the TV if it is off) and the TV app closes while it installs.",
+      "\t@desc 409 PLAYBACK_ACTIVE while a viewer session runs on an LG TV or a playback goes through the server.",
+      "\t@desc 404 TV_UPDATER_NOT_CONFIGURED without an updater URL; 502 TV_UPDATER_UNREACHABLE when the updater doesn't answer.",
+      "\t@route /api/v1/tv-updates/install [POST]",
+      "\t@returns tvupdates.ActionResponse",
+      ""
+    ],
+    "filepath": "internal/modules/tvupdates/webapi/tv_updates.go",
+    "filename": "tv_updates.go",
+    "api": {
+      "summary": "confirms the installation of the pending TV app build.",
+      "descriptions": [
+        "Forwards to the updater's POST /install with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
+        "The updater queues the install (it waits for the TV if it is off) and the TV app closes while it installs.",
+        "409 PLAYBACK_ACTIVE while a viewer session runs on an LG TV or a playback goes through the server.",
+        "404 TV_UPDATER_NOT_CONFIGURED without an updater URL; 502 TV_UPDATER_UNREACHABLE when the updater doesn't answer."
+      ],
+      "endpoint": "/api/v1/tv-updates/install",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/tvupdates/contracts.ActionResponse",
+      "returnGoType": "modules/tvupdates/contracts.ActionResponse",
+      "returnTypescriptType": "TVUpdates_ActionResponse"
+    }
+  },
+  {
+    "name": "HandleDismissTvUpdate",
+    "trimmedName": "DismissTvUpdate",
+    "comments": [
+      "HandleDismissTvUpdate",
+      "",
+      "\t@summary dismisses the pending TV app build (\"Later\").",
+      "\t@desc Forwards to the updater's POST /later with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
+      "\t@desc The updater offers the next build when one comes out. It also cancels an install waiting for the TV.",
+      "\t@route /api/v1/tv-updates/later [POST]",
+      "\t@returns tvupdates.ActionResponse",
+      ""
+    ],
+    "filepath": "internal/modules/tvupdates/webapi/tv_updates.go",
+    "filename": "tv_updates.go",
+    "api": {
+      "summary": "dismisses the pending TV app build (\"Later\").",
+      "descriptions": [
+        "Forwards to the updater's POST /later with the server-side token and returns {\"ok\", \"result\": \u003cthe updater's JSON\u003e}.",
+        "The updater offers the next build when one comes out. It also cancels an install waiting for the TV."
+      ],
+      "endpoint": "/api/v1/tv-updates/later",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/tvupdates/contracts.ActionResponse",
+      "returnGoType": "modules/tvupdates/contracts.ActionResponse",
+      "returnTypescriptType": "TVUpdates_ActionResponse"
+    }
+  },
+  {
+    "name": "HandleGetTvUpdatesSettings",
+    "trimmedName": "GetTvUpdatesSettings",
+    "comments": [
+      "HandleGetTvUpdatesSettings",
+      "",
+      "\t@summary returns the TV updater settings, without the token.",
+      "\t@desc \"tokenConfigured\" says whether a token is set; the token itself is never returned.",
+      "\t@desc \"urlFromEnv\" / \"tokenFromEnv\": set by SEANIME_TV_UPDATER_URL / SEANIME_TV_UPDATER_TOKEN, read-only in the web.",
+      "\t@route /api/v1/tv-updates/settings [GET]",
+      "\t@returns tvupdates.SettingsView",
+      ""
+    ],
+    "filepath": "internal/modules/tvupdates/webapi/tv_updates.go",
+    "filename": "tv_updates.go",
+    "api": {
+      "summary": "returns the TV updater settings, without the token.",
+      "descriptions": [
+        "\"tokenConfigured\" says whether a token is set; the token itself is never returned.",
+        "\"urlFromEnv\" / \"tokenFromEnv\": set by SEANIME_TV_UPDATER_URL / SEANIME_TV_UPDATER_TOKEN, read-only in the web."
+      ],
+      "endpoint": "/api/v1/tv-updates/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/tvupdates/contracts.SettingsView",
+      "returnGoType": "modules/tvupdates/contracts.SettingsView",
+      "returnTypescriptType": "TVUpdates_SettingsView"
+    }
+  },
+  {
+    "name": "HandleSaveTvUpdatesSettings",
+    "trimmedName": "SaveTvUpdatesSettings",
+    "comments": [
+      "HandleSaveTvUpdatesSettings",
+      "",
+      "\t@summary saves the TV updater URL and/or token.",
+      "\t@desc An omitted field keeps its value; an empty string clears it. The token is stored on the server only.",
+      "\t@desc 400 TV_UPDATER_INVALID_SETTINGS for a bad URL; 409 TV_UPDATER_SET_BY_ENV when the value comes from an environment variable.",
+      "\t@route /api/v1/tv-updates/settings [PATCH]",
+      "\t@returns tvupdates.SettingsView",
+      ""
+    ],
+    "filepath": "internal/modules/tvupdates/webapi/tv_updates.go",
+    "filename": "tv_updates.go",
+    "api": {
+      "summary": "saves the TV updater URL and/or token.",
+      "descriptions": [
+        "An omitted field keeps its value; an empty string clears it. The token is stored on the server only.",
+        "400 TV_UPDATER_INVALID_SETTINGS for a bad URL; 409 TV_UPDATER_SET_BY_ENV when the value comes from an environment variable."
+      ],
+      "endpoint": "/api/v1/tv-updates/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "URL",
+          "jsonName": "url",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Token",
+          "jsonName": "token",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/tvupdates/contracts.SettingsView",
+      "returnGoType": "modules/tvupdates/contracts.SettingsView",
+      "returnTypescriptType": "TVUpdates_SettingsView"
     }
   },
   {

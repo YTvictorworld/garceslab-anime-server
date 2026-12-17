@@ -1,0 +1,194 @@
+GET /api/v1/tv-updates/status -> OK
+{
+  "data": {
+    "configured": false
+  }
+}
+
+POST /api/v1/tv-updates/install -> Not Found
+{
+  "error": "TV_UPDATER_NOT_CONFIGURED"
+}
+
+POST /api/v1/tv-updates/later -> Not Found
+{
+  "error": "TV_UPDATER_NOT_CONFIGURED"
+}
+
+GET /api/v1/tv-updates/settings -> OK
+{
+  "data": {
+    "configured": false,
+    "tokenConfigured": false,
+    "tokenFromEnv": false,
+    "url": "",
+    "urlFromEnv": false
+  }
+}
+
+PATCH /api/v1/tv-updates/settings -> Bad Request
+{
+  "error": "TV_UPDATER_INVALID_SETTINGS: the URL must start with http:// or https://"
+}
+
+PATCH /api/v1/tv-updates/settings -> OK
+{
+  "data": {
+    "configured": true,
+    "tokenConfigured": true,
+    "tokenFromEnv": false,
+    "url": "<updater>",
+    "urlFromEnv": false
+  }
+}
+
+GET /api/v1/tv-updates/settings -> OK
+{
+  "data": {
+    "configured": true,
+    "tokenConfigured": true,
+    "tokenFromEnv": false,
+    "url": "<updater>",
+    "urlFromEnv": false
+  }
+}
+
+GET /api/v1/tv-updates/status -> OK
+{
+  "data": {
+    "configured": true,
+    "reachable": true,
+    "status": {
+      "channel": "nightly",
+      "installed": {
+        "commit": "808b9ee0",
+        "version": "1.0.0"
+      },
+      "installing": false,
+      "lastResult": null,
+      "pending": {
+        "builtAt": "2026-11-26T19:03:40.416Z",
+        "changes": [
+          {
+            "pr": 21,
+            "title": "Seasons tabs",
+            "type": "feat"
+          }
+        ],
+        "commit": "0eff7760",
+        "version": "1.0.1"
+      },
+      "tvOnline": true
+    }
+  }
+}
+
+POST /api/v1/tv-updates/install -> OK
+{
+  "data": {
+    "ok": true,
+    "result": {
+      "commit": "0eff7760",
+      "ok": true,
+      "queued": true,
+      "version": "1.0.1"
+    }
+  }
+}
+
+GET /api/v1/tv-updates/status -> OK
+{
+  "data": {
+    "configured": true,
+    "reachable": true,
+    "status": {
+      "channel": "nightly",
+      "installed": {
+        "commit": "808b9ee0",
+        "version": "1.0.0"
+      },
+      "installing": true,
+      "lastResult": null,
+      "pending": {
+        "builtAt": "2026-11-26T19:03:40.416Z",
+        "changes": [
+          {
+            "pr": 21,
+            "title": "Seasons tabs",
+            "type": "feat"
+          }
+        ],
+        "commit": "0eff7760",
+        "version": "1.0.1"
+      },
+      "tvOnline": true
+    }
+  }
+}
+
+POST /api/v1/tv-updates/later -> OK
+{
+  "data": {
+    "ok": true,
+    "result": {
+      "cancelledQueue": false,
+      "dismissed": "0eff7760",
+      "ok": true
+    }
+  }
+}
+
+POST /api/v1/tv-updates/install -> OK
+{
+  "data": {
+    "ok": false,
+    "result": {
+      "error": "no pending build",
+      "ok": false
+    }
+  }
+}
+
+PATCH /api/v1/tv-updates/settings -> OK
+{
+  "data": {
+    "configured": true,
+    "tokenConfigured": false,
+    "tokenFromEnv": false,
+    "url": "<updater>",
+    "urlFromEnv": false
+  }
+}
+
+POST /api/v1/tv-updates/later -> OK
+{
+  "data": {
+    "ok": false,
+    "result": {
+      "error": "invalid or missing X-Updater-Token",
+      "ok": false
+    }
+  }
+}
+
+PATCH /api/v1/tv-updates/settings -> Bad Request
+{
+  "error": "invalid request body"
+}
+
+GET /api/v1/tv-updates/settings -> OK
+{
+  "data": {
+    "configured": true,
+    "tokenConfigured": true,
+    "tokenFromEnv": true,
+    "url": "<updater>",
+    "urlFromEnv": true
+  }
+}
+
+PATCH /api/v1/tv-updates/settings -> Conflict
+{
+  "error": "TV_UPDATER_SET_BY_ENV: the URL is set by SEANIME_TV_UPDATER_URL"
+}
+
