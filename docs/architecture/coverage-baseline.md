@@ -74,7 +74,7 @@ are the ones that need tests before their step, so the move can be checked:
 | `internal/library/anime` | 2044 | 12.7 % | S-17 | library collection and entries; 14 known failing tests skipped; 92.0 % since the characterization tests of #165 |
 | `internal/mediastream/cassette` | 1488 | 4.5 % | S-15 | transcoder sessions and playlists |
 | `internal/mediastream/transcoder` | 1087 | 0.0 % | S-15 | the transcoder `playback` keeps (#100); no test files |
-| `internal/database/db` | 793 | 13.2 % | S-12…S-20 | the shared repository, split by table owner |
+| `internal/database/db` | 793 | 13.2 % | S-12…S-20 | the shared repository, split by table owner; 36.3 % before and 41.1 % after the characterization tests of #211 |
 | `internal/mkvparser` | 725 | 5.5 % | S-15 | Matroska metadata and subtitles |
 | `internal/util/http` | 491 | 0.0 % | S-06 | HTTP helpers, become `shared/httpx` |
 | `internal/platforms/anilist_platform` | 488 | 0.0 % | S-17 | the AniList platform behind every list read and write; 99.4 % since the characterization tests of #180 |
@@ -83,12 +83,12 @@ are the ones that need tests before their step, so the move can be checked:
 | `internal/debrid/alldebrid` | 445 | 0.0 % | S-13 | debrid provider; 27.9 % since the characterization tests of #202 |
 | `internal/pgs` | 378 | 0.0 % | S-15 | PGS (image) subtitles |
 | `internal/debrid/premiumize` | 366 | 0.0 % | S-13 | debrid provider; 36.3 % since the characterization tests of #202 |
-| `internal/database/db_bridge` | 362 | 0.0 % | S-12…S-17 | typed reads and writes of several tables (auto-select profiles, playlists, local files, …) |
+| `internal/database/db_bridge` | 362 | 0.0 % | S-12…S-17 | typed reads and writes of several tables (auto-select profiles, playlists, local files, …); 61.2 % since the characterization tests of #211 |
 | `internal/events` | 259 | 9.3 % | S-06 | WebSocket events, become `shared/events` |
 | `internal/library/fillermanager` | 138 | 0.0 % | S-17 | filler data for `catalog` |
 | `internal/server` | 92 | 0.0 % | S-06 | startup; no test files |
 | `internal/goja/goja_runtime` | 84 | 0.0 % | S-18 | pool of JavaScript runtimes for extensions |
-| `internal/profiles/history` | 64 | 0.0 % | S-12 | watch history |
+| `internal/profiles/history` | 64 | 0.0 % | S-12 | watch history; 98.4 % since the characterization tests of #211 |
 | `internal/profiles/profilews` | 46 | 0.0 % | S-12 | profile WebSocket |
 | `internal/nativeplayer` | 25 | 0.0 % | S-15 | native player events |
 
