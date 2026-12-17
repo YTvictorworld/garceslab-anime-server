@@ -10,16 +10,6 @@ import (
 	"strconv"
 )
 
-// HistoryStore stores the watch history. The profile (if any) travels in ctx.
-type HistoryStore interface {
-	All(ctx context.Context) (map[int]*WatchHistoryItem, error)
-	Get(ctx context.Context, mediaId int) (*WatchHistoryItem, bool, error)
-	Set(ctx context.Context, item *WatchHistoryItem) error
-	Delete(ctx context.Context, mediaId int) error
-	// Trim removes the oldest item when there are more than max.
-	Trim(ctx context.Context, max int) error
-}
-
 // fileCacheHistoryStore is the upstream storage (global file cache bucket).
 type fileCacheHistoryStore struct {
 	fileCacher *filecache.Cacher

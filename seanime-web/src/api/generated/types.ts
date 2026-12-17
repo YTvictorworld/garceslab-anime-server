@@ -434,64 +434,6 @@ export type Avatar = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Continuity
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/continuity/manager.go
- * - Filename: manager.go
- * - Package: continuity
- */
-export type Continuity_Kind = "onlinestream" | "mediastream" | "external_player"
-
-/**
- * - Filepath: internal/continuity/history.go
- * - Filename: history.go
- * - Package: continuity
- */
-export type Continuity_UpdateWatchHistoryItemOptions = {
-    currentTime: number
-    duration: number
-    mediaId: number
-    episodeNumber: number
-    filepath?: string
-    kind: Continuity_Kind
-}
-
-/**
- * - Filepath: internal/continuity/history.go
- * - Filename: history.go
- * - Package: continuity
- */
-export type Continuity_WatchHistory = Record<number, Continuity_WatchHistoryItem>
-
-/**
- * - Filepath: internal/continuity/history.go
- * - Filename: history.go
- * - Package: continuity
- */
-export type Continuity_WatchHistoryItem = {
-    kind: Continuity_Kind
-    filepath: string
-    mediaId: number
-    episodeNumber: number
-    currentTime: number
-    duration: number
-    timeAdded?: string
-    timeUpdated?: string
-}
-
-/**
- * - Filepath: internal/continuity/history.go
- * - Filename: history.go
- * - Package: continuity
- */
-export type Continuity_WatchHistoryItemResponse = {
-    item?: Continuity_WatchHistoryItem
-    found: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Core
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1089,44 +1031,6 @@ export type ViewerSessionsResponse = {
     max: number
     sessions?: Array<ViewerSession>
     relayed?: ViewerRelayedPlayback
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// History
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/history/history.go
- * - Filename: history.go
- * - Package: history
- * @description
- *  EpisodeProgressRow is a row of episode_progress.
- */
-export type EpisodeProgressRow = {
-    mediaId: number
-    episodeNumber: number
-    positionSec: number
-    duration: number
-    completed: boolean
-    updatedAt: number
-}
-
-/**
- * - Filepath: internal/profiles/history/history.go
- * - Filename: history.go
- * - Package: history
- * @description
- *  WatchHistoryRow is a row of watch_history.
- */
-export type WatchHistoryRow = {
-    mediaId: number
-    episodeNumber: number
-    kind: string
-    filepath?: string
-    positionSec: number
-    duration: number
-    timeAdded: number
-    timeUpdated: number
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4386,6 +4290,102 @@ export type HibikeTorrent_BatchEpisodeFiles = {
     currentEpisodeNumber: number
     currentAniDBEpisode: string
     files?: Array<HibikeTorrent_AnimeTorrentFile>
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Library/Contracts/Continuity
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
+export type Continuity_Kind = "onlinestream" | "mediastream" | "external_player"
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
+export type Continuity_UpdateWatchHistoryItemOptions = {
+    currentTime: number
+    duration: number
+    mediaId: number
+    episodeNumber: number
+    filepath?: string
+    kind: Continuity_Kind
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
+export type Continuity_WatchHistory = Record<number, Continuity_WatchHistoryItem>
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
+export type Continuity_WatchHistoryItem = {
+    kind: Continuity_Kind
+    filepath: string
+    mediaId: number
+    episodeNumber: number
+    currentTime: number
+    duration: number
+    timeAdded?: string
+    timeUpdated?: string
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
+export type Continuity_WatchHistoryItemResponse = {
+    item?: Continuity_WatchHistoryItem
+    found: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Library/Contracts/History
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/library/contracts/history/history.go
+ * - Filename: history.go
+ * - Package: modules/library/contracts/history
+ * @description
+ *  EpisodeProgressRow is a row of episode_progress: the position in one episode.
+ */
+export type EpisodeProgressRow = {
+    mediaId: number
+    episodeNumber: number
+    positionSec: number
+    duration: number
+    completed: boolean
+    updatedAt: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/history/history.go
+ * - Filename: history.go
+ * - Package: modules/library/contracts/history
+ * @description
+ *  WatchHistoryRow is a row of watch_history: the last episode of a media.
+ */
+export type WatchHistoryRow = {
+    mediaId: number
+    episodeNumber: number
+    kind: string
+    filepath?: string
+    positionSec: number
+    duration: number
+    timeAdded: number
+    timeUpdated: number
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

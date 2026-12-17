@@ -10,9 +10,14 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	library "seanime/internal/modules/library/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
+	"seanime/internal/profiles"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
+	"seanime/internal/util/filecache"
 	"strconv"
 
 	"github.com/rs/zerolog"
@@ -105,6 +110,17 @@ type ConfigOptions struct {
 	// the app's logger, database and dummy provider feature flag (internal/host builds it from
 	// internal/modules/debrid, refactor step S-13). nil: the debrid client can't set a provider.
 	DebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
+	// NewContinuity builds the library module's watch history manager ("continue watching",
+	// refactor step S-17c) with the app's file cache, logger and database. nil: the app has no
+	// continuity manager (mobile/).
+	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+	// NewProfileHistory builds the library module's per-profile watch history store on
+	// profiles.db (refactor step S-17c). nil: continuity keeps its file cache history (mobile/).
+	NewProfileHistory func(svc *profiles.Service) continuity.HistoryStore
+	// NewProgress builds the library module's Progress contract on a platform (refactor step
+	// S-17c): the playback manager writes an episode's progress with it. nil: it calls the
+	// platform directly (mobile/).
+	NewProgress func(platform func() platform.Platform) library.Progress
 }
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means

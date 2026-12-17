@@ -1,12 +1,14 @@
-// Package history stores the watch history ("continue watching", resume position)
-// per profile in profiles.db: watch_history (one row per media, the last episode)
-// and episode_progress (one row per episode). It implements continuity.HistoryStore.
-package history
+// Package sqlite holds the library module's tables. history.go stores the watch history
+// ("continue watching", resume position) per profile in profiles.db: watch_history (one row per
+// media, the last episode) and episode_progress (one row per episode). It implements
+// continuity.HistoryStore. (Was internal/profiles/history until refactor step S-17c.)
+package sqlite
 
 import (
 	"context"
 	"fmt"
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
+	"seanime/internal/modules/library/contracts/history"
 	"seanime/internal/profiles"
 	"time"
 
@@ -20,8 +22,8 @@ const CompletedRatio = continuity.IgnoreRatioThreshold
 // ErrNoProfile is returned by writes without a profile in the context.
 var ErrNoProfile = fmt.Errorf("%w: watch history not saved", profiles.ErrProfileRequired)
 
-// WatchHistoryRow is a row of watch_history.
-type WatchHistoryRow struct {
+// watchHistoryRow is a row of watch_history (history.WatchHistoryRow is its export shape).
+type watchHistoryRow struct {
 	ProfileID     int64   `gorm:"column:profile_id;primaryKey" json:"-"`
 	MediaID       int     `gorm:"column:media_id;primaryKey" json:"mediaId"`
 	EpisodeNumber int     `gorm:"column:episode_number" json:"episodeNumber"`
@@ -33,10 +35,10 @@ type WatchHistoryRow struct {
 	TimeUpdated   int64   `gorm:"column:time_updated" json:"timeUpdated"`
 }
 
-func (WatchHistoryRow) TableName() string { return "watch_history" }
+func (watchHistoryRow) TableName() string { return "watch_history" }
 
-// EpisodeProgressRow is a row of episode_progress.
-type EpisodeProgressRow struct {
+// episodeProgressRow is a row of episode_progress (history.EpisodeProgressRow is its export shape).
+type episodeProgressRow struct {
 	ProfileID     int64   `gorm:"column:profile_id;primaryKey" json:"-"`
 	MediaID       int     `gorm:"column:media_id;primaryKey" json:"mediaId"`
 	EpisodeNumber int     `gorm:"column:episode_number;primaryKey" json:"episodeNumber"`
@@ -46,18 +48,19 @@ type EpisodeProgressRow struct {
 	UpdatedAt     int64   `gorm:"column:updated_at" json:"updatedAt"`
 }
 
-func (EpisodeProgressRow) TableName() string { return "episode_progress" }
+func (episodeProgressRow) TableName() string { return "episode_progress" }
 
-type Store struct {
+type HistoryStore struct {
 	db  *gorm.DB
 	now func() time.Time
 }
 
-var _ continuity.HistoryStore = (*Store)(nil)
+var _ continuity.HistoryStore = (*HistoryStore)(nil)
 
-func New(db *gorm.DB) *Store { return &Store{db: db, now: time.Now} }
+// NewHistoryStore builds the store on profiles.db.
+func NewHistoryStore(db *gorm.DB) *HistoryStore { return &HistoryStore{db: db, now: time.Now} }
 
-func toItem(r *WatchHistoryRow) *continuity.WatchHistoryItem {
+func toItem(r *watchHistoryRow) *continuity.WatchHistoryItem {
 	fp := ""
 	if r.Filepath != nil {
 		fp = *r.Filepath
@@ -74,13 +77,13 @@ func toItem(r *WatchHistoryRow) *continuity.WatchHistoryItem {
 	}
 }
 
-func (s *Store) All(ctx context.Context) (map[int]*continuity.WatchHistoryItem, error) {
+func (s *HistoryStore) All(ctx context.Context) (map[int]*continuity.WatchHistoryItem, error) {
 	ret := map[int]*continuity.WatchHistoryItem{}
 	pid := profiles.IDFromContext(ctx)
 	if pid <= 0 {
 		return ret, nil
 	}
-	var rows []WatchHistoryRow
+	var rows []watchHistoryRow
 	if err := s.db.WithContext(ctx).Where("profile_id = ?", pid).Order("time_updated DESC").Find(&rows).Error; err != nil {
 		return nil, err
 	}
@@ -90,12 +93,12 @@ func (s *Store) All(ctx context.Context) (map[int]*continuity.WatchHistoryItem, 
 	return ret, nil
 }
 
-func (s *Store) Get(ctx context.Context, mediaId int) (*continuity.WatchHistoryItem, bool, error) {
+func (s *HistoryStore) Get(ctx context.Context, mediaId int) (*continuity.WatchHistoryItem, bool, error) {
 	pid := profiles.IDFromContext(ctx)
 	if pid <= 0 {
 		return nil, false, nil
 	}
-	var rows []WatchHistoryRow
+	var rows []watchHistoryRow
 	if err := s.db.WithContext(ctx).Where("profile_id = ? AND media_id = ?", pid, mediaId).Limit(1).Find(&rows).Error; err != nil {
 		return nil, false, err
 	}
@@ -105,7 +108,7 @@ func (s *Store) Get(ctx context.Context, mediaId int) (*continuity.WatchHistoryI
 	return toItem(&rows[0]), true, nil
 }
 
-func (s *Store) Set(ctx context.Context, item *continuity.WatchHistoryItem) error {
+func (s *HistoryStore) Set(ctx context.Context, item *continuity.WatchHistoryItem) error {
 	pid := profiles.IDFromContext(ctx)
 	if pid <= 0 {
 		return ErrNoProfile
@@ -124,10 +127,10 @@ func (s *Store) Set(ctx context.Context, item *continuity.WatchHistoryItem) erro
 	if item.Filepath != "" {
 		fp = &item.Filepath
 	}
-	row := WatchHistoryRow{ProfileID: pid, MediaID: item.MediaId, EpisodeNumber: item.EpisodeNumber, Kind: string(item.Kind), Filepath: fp,
+	row := watchHistoryRow{ProfileID: pid, MediaID: item.MediaId, EpisodeNumber: item.EpisodeNumber, Kind: string(item.Kind), Filepath: fp,
 		PositionSec: item.CurrentTime, Duration: item.Duration, TimeAdded: added.Unix(), TimeUpdated: updated.Unix()}
 	completed := item.Duration > 0 && item.CurrentTime/item.Duration >= CompletedRatio
-	ep := EpisodeProgressRow{ProfileID: pid, MediaID: item.MediaId, EpisodeNumber: item.EpisodeNumber,
+	ep := episodeProgressRow{ProfileID: pid, MediaID: item.MediaId, EpisodeNumber: item.EpisodeNumber,
 		PositionSec: item.CurrentTime, Duration: item.Duration, Completed: completed, UpdatedAt: updated.Unix()}
 
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -144,15 +147,15 @@ func (s *Store) Set(ctx context.Context, item *continuity.WatchHistoryItem) erro
 	})
 }
 
-func (s *Store) Delete(ctx context.Context, mediaId int) error {
+func (s *HistoryStore) Delete(ctx context.Context, mediaId int) error {
 	pid := profiles.IDFromContext(ctx)
 	if pid <= 0 {
 		return ErrNoProfile
 	}
-	return s.db.WithContext(ctx).Where("profile_id = ? AND media_id = ?", pid, mediaId).Delete(&WatchHistoryRow{}).Error
+	return s.db.WithContext(ctx).Where("profile_id = ? AND media_id = ?", pid, mediaId).Delete(&watchHistoryRow{}).Error
 }
 
-func (s *Store) Trim(ctx context.Context, max int) error {
+func (s *HistoryStore) Trim(ctx context.Context, max int) error {
 	pid := profiles.IDFromContext(ctx)
 	if pid <= 0 {
 		return nil
@@ -162,12 +165,18 @@ func (s *Store) Trim(ctx context.Context, max int) error {
 }
 
 // EpisodeProgress returns the per-episode positions of a media for the profile in ctx.
-func (s *Store) EpisodeProgress(ctx context.Context, mediaID int) ([]EpisodeProgressRow, error) {
+func (s *HistoryStore) EpisodeProgress(ctx context.Context, mediaID int) ([]history.EpisodeProgressRow, error) {
 	pid := profiles.IDFromContext(ctx)
 	if pid <= 0 {
-		return []EpisodeProgressRow{}, nil
+		return []history.EpisodeProgressRow{}, nil
 	}
-	var rows []EpisodeProgressRow
-	err := s.db.WithContext(ctx).Where("profile_id = ? AND media_id = ?", pid, mediaID).Order("episode_number").Find(&rows).Error
-	return rows, err
+	var rows []episodeProgressRow
+	if err := s.db.WithContext(ctx).Where("profile_id = ? AND media_id = ?", pid, mediaID).Order("episode_number").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	ret := make([]history.EpisodeProgressRow, 0, len(rows))
+	for _, r := range rows {
+		ret = append(ret, history.EpisodeProgressRow(r))
+	}
+	return ret, nil
 }

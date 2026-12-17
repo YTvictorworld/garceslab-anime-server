@@ -4,7 +4,6 @@ import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/fillermanager"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
@@ -18,6 +17,7 @@ import (
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
@@ -43,7 +43,7 @@ type AppContextModules struct {
 	WSEventManager                  events.WSEventManagerInterface
 	TorrentRepository               *torrent.Repository
 	DebridClientRepository          *debrid_client.Repository
-	ContinuityManager               *continuity.Manager
+	ContinuityManager               continuity.Manager
 	AutoScanner                     *autoscanner.AutoScanner
 	FileCacher                      *filecache.Cacher
 	MediastreamRepository           *mediastream.Repository
@@ -218,7 +218,7 @@ type AppContextImpl struct {
 	debridClientRepository          mo.Option[*debrid_client.Repository]
 	torrentstreamRepository         mo.Option[*torrentstream.Repository]
 	mediastreamRepository           mo.Option[*mediastream.Repository]
-	continuityManager               mo.Option[*continuity.Manager]
+	continuityManager               mo.Option[continuity.Manager]
 	autoScanner                     mo.Option[*autoscanner.AutoScanner]
 	fileCacher                      mo.Option[*filecache.Cacher]
 	onRefreshAnilistAnimeCollection mo.Option[func()]
@@ -249,7 +249,7 @@ func NewAppContext() AppContext {
 		debridClientRepository:          mo.None[*debrid_client.Repository](),
 		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
 		mediastreamRepository:           mo.None[*mediastream.Repository](),
-		continuityManager:               mo.None[*continuity.Manager](),
+		continuityManager:               mo.None[continuity.Manager](),
 		autoScanner:                     mo.None[*autoscanner.AutoScanner](),
 		fileCacher:                      mo.None[*filecache.Cacher](),
 		onRefreshAnilistAnimeCollection: mo.None[func()](),

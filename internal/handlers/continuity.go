@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"strconv"
 
 	"github.com/labstack/echo/v4"

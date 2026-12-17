@@ -3,7 +3,6 @@ package playlist
 import (
 	"encoding/json"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
@@ -13,6 +12,7 @@ import (
 	"seanime/internal/mediacore"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/player"
 	"seanime/internal/testmocks"

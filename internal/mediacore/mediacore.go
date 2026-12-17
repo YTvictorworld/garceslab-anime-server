@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/platform"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/player"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -20,7 +20,7 @@ import (
 
 type Coordinator struct {
 	logger                     *zerolog.Logger
-	continuityManager          *continuity.Manager
+	continuityManager          continuity.Manager
 	metadataProviderRef        *util.Ref[metadata_provider.Provider]
 	platformRef                *util.Ref[platform.Platform]
 	refreshAnimeCollectionFunc func()
@@ -58,7 +58,7 @@ func (s *Subscriber) GetID() string               { return s.id }
 type NewCoordinatorOptions struct {
 	Logger                     *zerolog.Logger
 	MetadataProviderRef        *util.Ref[metadata_provider.Provider]
-	ContinuityManager          *continuity.Manager
+	ContinuityManager          continuity.Manager
 	PlatformRef                *util.Ref[platform.Platform]
 	RefreshAnimeCollectionFunc func()
 	IsOfflineRef               *util.Ref[bool]

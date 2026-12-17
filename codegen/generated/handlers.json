@@ -1454,7 +1454,7 @@
           "name": "Options",
           "jsonName": "options",
           "goType": "continuity.UpdateWatchHistoryItemOptions",
-          "usedStructType": "continuity.UpdateWatchHistoryItemOptions",
+          "usedStructType": "modules/library/contracts/continuity.UpdateWatchHistoryItemOptions",
           "typescriptType": "Continuity_UpdateWatchHistoryItemOptions",
           "required": true,
           "descriptions": []
@@ -1503,8 +1503,8 @@
         }
       ],
       "bodyFields": [],
-      "returns": "continuity.WatchHistoryItemResponse",
-      "returnGoType": "continuity.WatchHistoryItemResponse",
+      "returns": "modules/library/contracts/continuity.WatchHistoryItemResponse",
+      "returnGoType": "modules/library/contracts/continuity.WatchHistoryItemResponse",
       "returnTypescriptType": "Continuity_WatchHistoryItemResponse"
     }
   },
@@ -1533,8 +1533,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "continuity.WatchHistory",
-      "returnGoType": "continuity.WatchHistory",
+      "returns": "modules/library/contracts/continuity.WatchHistory",
+      "returnGoType": "modules/library/contracts/continuity.WatchHistory",
       "returnTypescriptType": "Continuity_WatchHistory"
     }
   },

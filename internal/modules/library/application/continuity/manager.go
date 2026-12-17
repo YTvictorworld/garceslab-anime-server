@@ -11,12 +11,6 @@ import (
 	"time"
 )
 
-const (
-	OnlinestreamKind   Kind = "onlinestream"
-	MediastreamKind    Kind = "mediastream"
-	ExternalPlayerKind Kind = "external_player"
-)
-
 type (
 	// Manager is used to manage the user's viewing history across different media types.
 	Manager struct {
@@ -35,20 +29,6 @@ type (
 		backgroundCtx func() context.Context
 		settingsFor   func(ctx context.Context) *Settings
 	}
-
-	// ExternalPlayerEpisodeDetails is used to store the episode details when using an external player.
-	// Since the media player module only cares about the filepath, the PlaybackManager will store the episode number and media id here when playback starts.
-	ExternalPlayerEpisodeDetails struct {
-		EpisodeNumber int    `json:"episodeNumber"`
-		MediaId       int    `json:"mediaId"`
-		Filepath      string `json:"filepath"`
-	}
-
-	Settings struct {
-		WatchContinuityEnabled bool
-	}
-
-	Kind string
 )
 
 type (

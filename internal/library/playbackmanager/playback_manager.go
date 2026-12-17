@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/hook"
@@ -13,6 +12,8 @@ import (
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	library "seanime/internal/modules/library/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -48,13 +49,15 @@ type (
 		Database              *db.Database
 		MediaPlayerRepository *mediaplayer.Repository // MediaPlayerRepository is used to control the media player (nil until SetMediaPlayerRepository; read it with mediaPlayer())
 		mediaPlayerMu         sync.RWMutex            // Guards MediaPlayerRepository, mediaPlayerRepoSubscriber and cancel
-		continuityManager     *continuity.Manager
+		continuityManager     continuity.Manager
 
 		settings *Settings
 
-		mediaPlayerRepoSubscriber  *mediaplayer.RepositorySubscriber // Used to listen for media player events
-		wsEventManager             events.WSEventManagerInterface
-		platformRef                *util.Ref[platform.Platform]
+		mediaPlayerRepoSubscriber *mediaplayer.RepositorySubscriber // Used to listen for media player events
+		wsEventManager            events.WSEventManagerInterface
+		platformRef               *util.Ref[platform.Platform]
+		// progress writes the progress to the profile's list (the library module's contract).
+		progress                   library.Progress
 		metadataProviderRef        *util.Ref[metadata_provider.Provider]
 		refreshAnimeCollectionFunc func() // This function is called to refresh the AniList collection
 		mu                         sync.Mutex
@@ -182,14 +185,17 @@ type (
 	}
 
 	NewPlaybackManagerOptions struct {
-		WSEventManager             events.WSEventManagerInterface
-		Logger                     *zerolog.Logger
-		PlatformRef                *util.Ref[platform.Platform]
+		WSEventManager events.WSEventManagerInterface
+		Logger         *zerolog.Logger
+		PlatformRef    *util.Ref[platform.Platform]
+		// Progress writes the progress to the list (the library module, refactor step S-17c).
+		// nil: the platform's UpdateEntryProgress is called directly, as before.
+		Progress                   library.Progress
 		MetadataProviderRef        *util.Ref[metadata_provider.Provider]
 		Database                   *db.Database
 		RefreshAnimeCollectionFunc func() // This function is called to refresh the AniList collection
 		IsOfflineRef               *util.Ref[bool]
-		ContinuityManager          *continuity.Manager
+		ContinuityManager          continuity.Manager
 	}
 
 	Settings struct {
@@ -215,6 +221,7 @@ func New(opts *NewPlaybackManagerOptions) *PlaybackManager {
 		settings:                     &Settings{},
 		wsEventManager:               opts.WSEventManager,
 		platformRef:                  opts.PlatformRef,
+		progress:                     opts.Progress,
 		metadataProviderRef:          opts.MetadataProviderRef,
 		refreshAnimeCollectionFunc:   opts.RefreshAnimeCollectionFunc,
 		mu:                           sync.Mutex{},

@@ -401,71 +401,6 @@ declare namespace $app {
 
 
     /**
-     * @package continuity
-     */
-
-    /**
-     * @event WatchHistoryItemRequestedEvent
-     * @file internal/continuity/hook_events.go
-     * @description
-     * WatchHistoryItemRequestedEvent is triggered when a watch history item is requested.
-     * Prevent default to skip getting the watch history item from the file cache, in this case the event should have a valid WatchHistoryItem object or set it to nil to indicate that the watch history item was not found.
-     */
-    function onWatchHistoryItemRequested(cb: (event: WatchHistoryItemRequestedEvent) => void): void;
-
-    interface WatchHistoryItemRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        mediaId: number;
-        watchHistoryItem?: Continuity_WatchHistoryItem;
-    }
-
-    /**
-     * @event WatchHistoryItemUpdatedEvent
-     * @file internal/continuity/hook_events.go
-     * @description
-     * WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated.
-     */
-    function onWatchHistoryItemUpdated(cb: (event: WatchHistoryItemUpdatedEvent) => void): void;
-
-    interface WatchHistoryItemUpdatedEvent {
-        next(): void;
-
-        watchHistoryItem?: Continuity_WatchHistoryItem;
-    }
-
-    /**
-     * @event WatchHistoryLocalFileEpisodeItemRequestedEvent
-     * @file internal/continuity/hook_events.go
-     */
-    function onWatchHistoryLocalFileEpisodeItemRequested(cb: (event: WatchHistoryLocalFileEpisodeItemRequestedEvent) => void): void;
-
-    interface WatchHistoryLocalFileEpisodeItemRequestedEvent {
-        next(): void;
-
-        Path: string;
-        LocalFiles?: Array<Anime_LocalFile>;
-        watchHistoryItem?: Continuity_WatchHistoryItem;
-    }
-
-    /**
-     * @event WatchHistoryStreamEpisodeItemRequestedEvent
-     * @file internal/continuity/hook_events.go
-     */
-    function onWatchHistoryStreamEpisodeItemRequested(cb: (event: WatchHistoryStreamEpisodeItemRequestedEvent) => void): void;
-
-    interface WatchHistoryStreamEpisodeItemRequestedEvent {
-        next(): void;
-
-        Episode: number;
-        MediaId: number;
-        watchHistoryItem?: Continuity_WatchHistoryItem;
-    }
-
-
-    /**
      * @package debrid_client
      */
 
@@ -1177,6 +1112,71 @@ declare namespace $app {
 
         mediaId?: number;
         entryId?: number;
+    }
+
+
+    /**
+     * @package modules/library/application/continuity
+     */
+
+    /**
+     * @event WatchHistoryItemRequestedEvent
+     * @file internal/modules/library/application/continuity/hook_events.go
+     * @description
+     * WatchHistoryItemRequestedEvent is triggered when a watch history item is requested.
+     * Prevent default to skip getting the watch history item from the file cache, in this case the event should have a valid WatchHistoryItem object or set it to nil to indicate that the watch history item was not found.
+     */
+    function onWatchHistoryItemRequested(cb: (event: WatchHistoryItemRequestedEvent) => void): void;
+
+    interface WatchHistoryItemRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        mediaId: number;
+        watchHistoryItem?: Continuity_WatchHistoryItem;
+    }
+
+    /**
+     * @event WatchHistoryItemUpdatedEvent
+     * @file internal/modules/library/application/continuity/hook_events.go
+     * @description
+     * WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated.
+     */
+    function onWatchHistoryItemUpdated(cb: (event: WatchHistoryItemUpdatedEvent) => void): void;
+
+    interface WatchHistoryItemUpdatedEvent {
+        next(): void;
+
+        watchHistoryItem?: Continuity_WatchHistoryItem;
+    }
+
+    /**
+     * @event WatchHistoryLocalFileEpisodeItemRequestedEvent
+     * @file internal/modules/library/application/continuity/hook_events.go
+     */
+    function onWatchHistoryLocalFileEpisodeItemRequested(cb: (event: WatchHistoryLocalFileEpisodeItemRequestedEvent) => void): void;
+
+    interface WatchHistoryLocalFileEpisodeItemRequestedEvent {
+        next(): void;
+
+        Path: string;
+        LocalFiles?: Array<Anime_LocalFile>;
+        watchHistoryItem?: Continuity_WatchHistoryItem;
+    }
+
+    /**
+     * @event WatchHistoryStreamEpisodeItemRequestedEvent
+     * @file internal/modules/library/application/continuity/hook_events.go
+     */
+    function onWatchHistoryStreamEpisodeItemRequested(cb: (event: WatchHistoryStreamEpisodeItemRequestedEvent) => void): void;
+
+    interface WatchHistoryStreamEpisodeItemRequestedEvent {
+        next(): void;
+
+        Episode: number;
+        MediaId: number;
+        watchHistoryItem?: Continuity_WatchHistoryItem;
     }
 
 
@@ -3747,12 +3747,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/continuity/manager.go
+     * - Filepath: internal/modules/library/contracts/continuity/continuity.go
      */
     export type Continuity_Kind = "onlinestream" | "mediastream" | "external_player";
 
     /**
-     * - Filepath: internal/continuity/history.go
+     * - Filepath: internal/modules/library/contracts/continuity/continuity.go
      */
     interface Continuity_UpdateWatchHistoryItemOptions {
         currentTime: number;
@@ -3764,12 +3764,12 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/continuity/history.go
+     * - Filepath: internal/modules/library/contracts/continuity/continuity.go
      */
     export type Continuity_WatchHistory = Record<number, Continuity_WatchHistoryItem>;
 
     /**
-     * - Filepath: internal/continuity/history.go
+     * - Filepath: internal/modules/library/contracts/continuity/continuity.go
      */
     interface Continuity_WatchHistoryItem {
         kind: Continuity_Kind;
@@ -3783,7 +3783,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/continuity/history.go
+     * - Filepath: internal/modules/library/contracts/continuity/continuity.go
      */
     interface Continuity_WatchHistoryItemResponse {
         item?: Continuity_WatchHistoryItem;

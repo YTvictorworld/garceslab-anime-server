@@ -1,9 +1,9 @@
 package plugin
 
 import (
-	"seanime/internal/continuity"
 	"seanime/internal/goja/goja_bindings"
 	extension "seanime/internal/modules/extensions/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

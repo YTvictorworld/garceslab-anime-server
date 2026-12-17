@@ -1,11 +1,11 @@
 package mediacore
 
 import (
-	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/player"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"

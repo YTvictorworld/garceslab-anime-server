@@ -3,13 +3,13 @@ package directstream
 import (
 	"context"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -30,7 +30,7 @@ type (
 		// ------------ Modules ------------- //
 
 		wsEventManager             events.WSEventManagerInterface
-		continuityManager          *continuity.Manager
+		continuityManager          continuity.Manager
 		metadataProviderRef        *util.Ref[metadata_provider.Provider]
 		platformRef                *util.Ref[platform.Platform]
 		refreshAnimeCollectionFunc func()                                      // This function is called to refresh the AniList collection
@@ -84,7 +84,7 @@ type (
 		Logger                     *zerolog.Logger
 		WSEventManager             events.WSEventManagerInterface
 		MetadataProviderRef        *util.Ref[metadata_provider.Provider]
-		ContinuityManager          *continuity.Manager
+		ContinuityManager          continuity.Manager
 		PlatformRef                *util.Ref[platform.Platform]
 		RefreshAnimeCollectionFunc func()
 		IsOfflineRef               *util.Ref[bool]

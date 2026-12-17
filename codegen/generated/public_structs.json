@@ -3793,582 +3793,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/continuity/history.go",
-    "filename": "history.go",
-    "name": "WatchHistory",
-    "formattedName": "Continuity_WatchHistory",
-    "package": "continuity",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[int]WatchHistoryItem",
-      "typescriptType": "Record\u003cnumber, Continuity_WatchHistoryItem\u003e",
-      "declaredValues": null,
-      "usedStructName": "continuity.WatchHistoryItem"
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/continuity/history.go",
-    "filename": "history.go",
-    "name": "WatchHistoryItem",
-    "formattedName": "Continuity_WatchHistoryItem",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "Kind",
-        "typescriptType": "Continuity_Kind",
-        "usedTypescriptType": "Continuity_Kind",
-        "usedStructName": "continuity.Kind",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TimeAdded",
-        "jsonName": "timeAdded",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TimeUpdated",
-        "jsonName": "timeUpdated",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/history.go",
-    "filename": "history.go",
-    "name": "WatchHistoryItemResponse",
-    "formattedName": "Continuity_WatchHistoryItemResponse",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "Item",
-        "jsonName": "item",
-        "goType": "WatchHistoryItem",
-        "typescriptType": "Continuity_WatchHistoryItem",
-        "usedTypescriptType": "Continuity_WatchHistoryItem",
-        "usedStructName": "continuity.WatchHistoryItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Found",
-        "jsonName": "found",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/history.go",
-    "filename": "history.go",
-    "name": "UpdateWatchHistoryItemOptions",
-    "formattedName": "Continuity_UpdateWatchHistoryItemOptions",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "Kind",
-        "typescriptType": "Continuity_Kind",
-        "usedTypescriptType": "Continuity_Kind",
-        "usedStructName": "continuity.Kind",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "WatchHistoryItemRequestedEvent",
-    "formattedName": "Continuity_WatchHistoryItemRequestedEvent",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WatchHistoryItem",
-        "jsonName": "watchHistoryItem",
-        "goType": "WatchHistoryItem",
-        "typescriptType": "Continuity_WatchHistoryItem",
-        "usedTypescriptType": "Continuity_WatchHistoryItem",
-        "usedStructName": "continuity.WatchHistoryItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " WatchHistoryItemRequestedEvent is triggered when a watch history item is requested.",
-      " Prevent default to skip getting the watch history item from the file cache, in this case the event should have a valid WatchHistoryItem object or set it to nil to indicate that the watch history item was not found."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/continuity/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "WatchHistoryItemUpdatedEvent",
-    "formattedName": "Continuity_WatchHistoryItemUpdatedEvent",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "WatchHistoryItem",
-        "jsonName": "watchHistoryItem",
-        "goType": "WatchHistoryItem",
-        "typescriptType": "Continuity_WatchHistoryItem",
-        "usedTypescriptType": "Continuity_WatchHistoryItem",
-        "usedStructName": "continuity.WatchHistoryItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/continuity/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "WatchHistoryLocalFileEpisodeItemRequestedEvent",
-    "formattedName": "Continuity_WatchHistoryLocalFileEpisodeItemRequestedEvent",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFiles",
-        "jsonName": "LocalFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WatchHistoryItem",
-        "jsonName": "watchHistoryItem",
-        "goType": "WatchHistoryItem",
-        "typescriptType": "Continuity_WatchHistoryItem",
-        "usedTypescriptType": "Continuity_WatchHistoryItem",
-        "usedStructName": "continuity.WatchHistoryItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/continuity/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "WatchHistoryStreamEpisodeItemRequestedEvent",
-    "formattedName": "Continuity_WatchHistoryStreamEpisodeItemRequestedEvent",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "Episode",
-        "jsonName": "Episode",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WatchHistoryItem",
-        "jsonName": "watchHistoryItem",
-        "goType": "WatchHistoryItem",
-        "typescriptType": "Continuity_WatchHistoryItem",
-        "usedTypescriptType": "Continuity_WatchHistoryItem",
-        "usedStructName": "continuity.WatchHistoryItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/continuity/manager.go",
-    "filename": "manager.go",
-    "name": "Manager",
-    "formattedName": "Continuity_Manager",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "watchHistoryFileCacheBucket",
-        "jsonName": "watchHistoryFileCacheBucket",
-        "goType": "filecache.Bucket",
-        "typescriptType": "Filecache_Bucket",
-        "usedTypescriptType": "Filecache_Bucket",
-        "usedStructName": "filecache.Bucket",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "externalPlayerEpisodeDetails",
-        "jsonName": "externalPlayerEpisodeDetails",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "Settings",
-        "typescriptType": "Continuity_Settings",
-        "usedTypescriptType": "Continuity_Settings",
-        "usedStructName": "continuity.Settings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "store",
-        "jsonName": "store",
-        "goType": "HistoryStore",
-        "typescriptType": "Continuity_HistoryStore",
-        "usedTypescriptType": "Continuity_HistoryStore",
-        "usedStructName": "continuity.HistoryStore",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "backgroundCtx",
-        "jsonName": "backgroundCtx",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settingsFor",
-        "jsonName": "settingsFor",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/manager.go",
-    "filename": "manager.go",
-    "name": "ExternalPlayerEpisodeDetails",
-    "formattedName": "Continuity_ExternalPlayerEpisodeDetails",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/manager.go",
-    "filename": "manager.go",
-    "name": "Settings",
-    "formattedName": "Continuity_Settings",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "WatchContinuityEnabled",
-        "jsonName": "WatchContinuityEnabled",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/manager.go",
-    "filename": "manager.go",
-    "name": "Kind",
-    "formattedName": "Continuity_Kind",
-    "package": "continuity",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"onlinestream\"",
-        "\"mediastream\"",
-        "\"external_player\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/continuity/manager.go",
-    "filename": "manager.go",
-    "name": "NewManagerOptions",
-    "formattedName": "Continuity_NewManagerOptions",
-    "package": "continuity",
-    "fields": [
-      {
-        "name": "FileCacher",
-        "jsonName": "FileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/core/app.go",
     "filename": "app.go",
     "name": "App",
@@ -4724,7 +4148,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -5035,6 +4459,24 @@
       {
         "name": "newDebridProviders",
         "jsonName": "newDebridProviders",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "newProgress",
+        "jsonName": "newProgress",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "newContinuity",
+        "jsonName": "newContinuity",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -5796,6 +5238,33 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "NewContinuity",
+        "jsonName": "NewContinuity",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewProfileHistory",
+        "jsonName": "NewProfileHistory",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewProgress",
+        "jsonName": "NewProgress",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -6154,10 +5623,10 @@
       {
         "name": "History",
         "jsonName": "History",
-        "goType": "history.Store",
-        "typescriptType": "Store",
-        "usedTypescriptType": "Store",
-        "usedStructName": "history.Store",
+        "goType": "continuity.HistoryStore",
+        "typescriptType": "Continuity_HistoryStore",
+        "usedTypescriptType": "Continuity_HistoryStore",
+        "usedStructName": "modules/library/contracts/continuity.HistoryStore",
         "required": false,
         "public": true,
         "comments": []
@@ -10835,7 +10304,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -11201,7 +10670,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -20752,7 +20221,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -20797,6 +20266,17 @@
         "jsonName": "platformRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "progress",
+        "jsonName": "progress",
+        "goType": "library.Progress",
+        "typescriptType": "Library_Progress",
+        "usedTypescriptType": "Library_Progress",
+        "usedStructName": "modules/library/contracts.Progress",
         "required": false,
         "public": false,
         "comments": []
@@ -21530,6 +21010,17 @@
         "comments": []
       },
       {
+        "name": "Progress",
+        "jsonName": "Progress",
+        "goType": "library.Progress",
+        "typescriptType": "Library_Progress",
+        "usedTypescriptType": "Library_Progress",
+        "usedStructName": "modules/library/contracts.Progress",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "MetadataProviderRef",
         "jsonName": "MetadataProviderRef",
         "goType": "",
@@ -21575,7 +21066,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -26757,7 +26248,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -27032,7 +26523,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -27535,7 +27026,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -27722,7 +27213,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -67595,6 +67086,837 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/library/application/continuity/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "WatchHistoryItemRequestedEvent",
+    "formattedName": "Continuity_WatchHistoryItemRequestedEvent",
+    "package": "modules/library/application/continuity",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WatchHistoryItem",
+        "jsonName": "watchHistoryItem",
+        "goType": "librarycontinuity.WatchHistoryItem",
+        "typescriptType": "Continuity_WatchHistoryItem",
+        "usedTypescriptType": "Continuity_WatchHistoryItem",
+        "usedStructName": "modules/library/contracts/continuity.WatchHistoryItem",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WatchHistoryItemRequestedEvent is triggered when a watch history item is requested.",
+      " Prevent default to skip getting the watch history item from the file cache, in this case the event should have a valid WatchHistoryItem object or set it to nil to indicate that the watch history item was not found."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/application/continuity/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "WatchHistoryItemUpdatedEvent",
+    "formattedName": "Continuity_WatchHistoryItemUpdatedEvent",
+    "package": "modules/library/application/continuity",
+    "fields": [
+      {
+        "name": "WatchHistoryItem",
+        "jsonName": "watchHistoryItem",
+        "goType": "librarycontinuity.WatchHistoryItem",
+        "typescriptType": "Continuity_WatchHistoryItem",
+        "usedTypescriptType": "Continuity_WatchHistoryItem",
+        "usedStructName": "modules/library/contracts/continuity.WatchHistoryItem",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/application/continuity/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "WatchHistoryLocalFileEpisodeItemRequestedEvent",
+    "formattedName": "Continuity_WatchHistoryLocalFileEpisodeItemRequestedEvent",
+    "package": "modules/library/application/continuity",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFiles",
+        "jsonName": "LocalFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WatchHistoryItem",
+        "jsonName": "watchHistoryItem",
+        "goType": "librarycontinuity.WatchHistoryItem",
+        "typescriptType": "Continuity_WatchHistoryItem",
+        "usedTypescriptType": "Continuity_WatchHistoryItem",
+        "usedStructName": "modules/library/contracts/continuity.WatchHistoryItem",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/application/continuity/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "WatchHistoryStreamEpisodeItemRequestedEvent",
+    "formattedName": "Continuity_WatchHistoryStreamEpisodeItemRequestedEvent",
+    "package": "modules/library/application/continuity",
+    "fields": [
+      {
+        "name": "Episode",
+        "jsonName": "Episode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "MediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WatchHistoryItem",
+        "jsonName": "watchHistoryItem",
+        "goType": "librarycontinuity.WatchHistoryItem",
+        "typescriptType": "Continuity_WatchHistoryItem",
+        "usedTypescriptType": "Continuity_WatchHistoryItem",
+        "usedStructName": "modules/library/contracts/continuity.WatchHistoryItem",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/application/continuity/manager.go",
+    "filename": "manager.go",
+    "name": "Manager",
+    "formattedName": "Continuity_Manager",
+    "package": "modules/library/application/continuity",
+    "fields": [
+      {
+        "name": "fileCacher",
+        "jsonName": "fileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "watchHistoryFileCacheBucket",
+        "jsonName": "watchHistoryFileCacheBucket",
+        "goType": "filecache.Bucket",
+        "typescriptType": "Filecache_Bucket",
+        "usedTypescriptType": "Filecache_Bucket",
+        "usedStructName": "filecache.Bucket",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "externalPlayerEpisodeDetails",
+        "jsonName": "externalPlayerEpisodeDetails",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "Settings",
+        "typescriptType": "Continuity_Settings",
+        "usedTypescriptType": "Continuity_Settings",
+        "usedStructName": "modules/library/application/continuity.Settings",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "store",
+        "jsonName": "store",
+        "goType": "HistoryStore",
+        "typescriptType": "Continuity_HistoryStore",
+        "usedTypescriptType": "Continuity_HistoryStore",
+        "usedStructName": "modules/library/application/continuity.HistoryStore",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "backgroundCtx",
+        "jsonName": "backgroundCtx",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settingsFor",
+        "jsonName": "settingsFor",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/application/continuity/manager.go",
+    "filename": "manager.go",
+    "name": "NewManagerOptions",
+    "formattedName": "Continuity_NewManagerOptions",
+    "package": "modules/library/application/continuity",
+    "fields": [
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/application/progress/progress.go",
+    "filename": "progress.go",
+    "name": "Progress",
+    "formattedName": "Library_Progress",
+    "package": "modules/library/application/progress",
+    "fields": [
+      {
+        "name": "platform",
+        "jsonName": "platform",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Progress writes the progress through the platform in use: the profile's own list (profiles",
+      " router), or AniList without profiles."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "ExternalPlayerEpisodeDetails",
+    "formattedName": "Continuity_ExternalPlayerEpisodeDetails",
+    "package": "modules/library/contracts/continuity",
+    "fields": [
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filepath",
+        "jsonName": "filepath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "Settings",
+    "formattedName": "Continuity_Settings",
+    "package": "modules/library/contracts/continuity",
+    "fields": [
+      {
+        "name": "WatchContinuityEnabled",
+        "jsonName": "WatchContinuityEnabled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "Kind",
+    "formattedName": "Continuity_Kind",
+    "package": "modules/library/contracts/continuity",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"onlinestream\"",
+        "\"mediastream\"",
+        "\"external_player\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "WatchHistory",
+    "formattedName": "Continuity_WatchHistory",
+    "package": "modules/library/contracts/continuity",
+    "fields": [],
+    "aliasOf": {
+      "goType": "map[int]WatchHistoryItem",
+      "typescriptType": "Record\u003cnumber, Continuity_WatchHistoryItem\u003e",
+      "declaredValues": null,
+      "usedStructName": "modules/library/contracts/continuity.WatchHistoryItem"
+    },
+    "comments": null
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "WatchHistoryItem",
+    "formattedName": "Continuity_WatchHistoryItem",
+    "package": "modules/library/contracts/continuity",
+    "fields": [
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "Kind",
+        "typescriptType": "Continuity_Kind",
+        "usedTypescriptType": "Continuity_Kind",
+        "usedStructName": "modules/library/contracts/continuity.Kind",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filepath",
+        "jsonName": "filepath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentTime",
+        "jsonName": "currentTime",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TimeAdded",
+        "jsonName": "timeAdded",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TimeUpdated",
+        "jsonName": "timeUpdated",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "WatchHistoryItemResponse",
+    "formattedName": "Continuity_WatchHistoryItemResponse",
+    "package": "modules/library/contracts/continuity",
+    "fields": [
+      {
+        "name": "Item",
+        "jsonName": "item",
+        "goType": "WatchHistoryItem",
+        "typescriptType": "Continuity_WatchHistoryItem",
+        "usedTypescriptType": "Continuity_WatchHistoryItem",
+        "usedStructName": "modules/library/contracts/continuity.WatchHistoryItem",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Found",
+        "jsonName": "found",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "UpdateWatchHistoryItemOptions",
+    "formattedName": "Continuity_UpdateWatchHistoryItemOptions",
+    "package": "modules/library/contracts/continuity",
+    "fields": [
+      {
+        "name": "CurrentTime",
+        "jsonName": "currentTime",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filepath",
+        "jsonName": "filepath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "Kind",
+        "typescriptType": "Continuity_Kind",
+        "usedTypescriptType": "Continuity_Kind",
+        "usedStructName": "modules/library/contracts/continuity.Kind",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/history/history.go",
+    "filename": "history.go",
+    "name": "WatchHistoryRow",
+    "formattedName": "WatchHistoryRow",
+    "package": "modules/library/contracts/history",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filepath",
+        "jsonName": "filepath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PositionSec",
+        "jsonName": "positionSec",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TimeAdded",
+        "jsonName": "timeAdded",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TimeUpdated",
+        "jsonName": "timeUpdated",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WatchHistoryRow is a row of watch_history: the last episode of a media."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/history/history.go",
+    "filename": "history.go",
+    "name": "EpisodeProgressRow",
+    "formattedName": "EpisodeProgressRow",
+    "package": "modules/library/contracts/history",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PositionSec",
+        "jsonName": "positionSec",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Completed",
+        "jsonName": "completed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EpisodeProgressRow is a row of episode_progress: the position in one episode."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/infrastructure/sqlite/history.go",
+    "filename": "history.go",
+    "name": "HistoryStore",
+    "formattedName": "Library_HistoryStore",
+    "package": "modules/library/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Library_Deps",
+    "package": "modules/library",
+    "fields": [],
+    "comments": [
+      " Deps is what the module needs from internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Library_Module",
+    "package": "modules/library",
+    "fields": [
+      {
+        "name": "deps",
+        "jsonName": "deps",
+        "goType": "Deps",
+        "typescriptType": "Library_Deps",
+        "usedTypescriptType": "Library_Deps",
+        "usedStructName": "modules/library.Deps",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the library module. It has no routes and no background work yet: the library",
+      " endpoints are still legacy code (internal/handlers)."
+    ]
+  },
+  {
     "filepath": "../internal/mpvcore/adapter.go",
     "filename": "adapter.go",
     "name": "Adapter",
@@ -68029,7 +68351,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -68315,7 +68637,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -81127,7 +81449,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -88748,204 +89070,6 @@
     ]
   },
   {
-    "filepath": "../internal/profiles/history/history.go",
-    "filename": "history.go",
-    "name": "WatchHistoryRow",
-    "formattedName": "WatchHistoryRow",
-    "package": "history",
-    "fields": [
-      {
-        "name": "ProfileID",
-        "jsonName": "",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PositionSec",
-        "jsonName": "positionSec",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TimeAdded",
-        "jsonName": "timeAdded",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TimeUpdated",
-        "jsonName": "timeUpdated",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " WatchHistoryRow is a row of watch_history."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/history/history.go",
-    "filename": "history.go",
-    "name": "EpisodeProgressRow",
-    "formattedName": "EpisodeProgressRow",
-    "package": "history",
-    "fields": [
-      {
-        "name": "ProfileID",
-        "jsonName": "",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PositionSec",
-        "jsonName": "positionSec",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Completed",
-        "jsonName": "completed",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " EpisodeProgressRow is a row of episode_progress."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/history/history.go",
-    "filename": "history.go",
-    "name": "Store",
-    "formattedName": "Store",
-    "package": "history",
-    "fields": [
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/profiles/importer/anilist_account.go",
     "filename": "anilist_account.go",
     "name": "AnilistFavourites",
@@ -89532,7 +89656,7 @@
         "goType": "[]history.WatchHistoryRow",
         "typescriptType": "Array\u003cWatchHistoryRow\u003e",
         "usedTypescriptType": "WatchHistoryRow",
-        "usedStructName": "history.WatchHistoryRow",
+        "usedStructName": "modules/library/contracts/history.WatchHistoryRow",
         "required": false,
         "public": true,
         "comments": []
@@ -89543,7 +89667,7 @@
         "goType": "[]history.EpisodeProgressRow",
         "typescriptType": "Array\u003cEpisodeProgressRow\u003e",
         "usedTypescriptType": "EpisodeProgressRow",
-        "usedStructName": "history.EpisodeProgressRow",
+        "usedStructName": "modules/library/contracts/history.EpisodeProgressRow",
         "required": false,
         "public": true,
         "comments": []
@@ -104649,7 +104773,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -104924,7 +105048,7 @@
         "goType": "continuity.Manager",
         "typescriptType": "Continuity_Manager",
         "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "continuity.Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
         "required": false,
         "public": true,
         "comments": []

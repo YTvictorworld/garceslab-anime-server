@@ -46,7 +46,7 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 	imports := []string{
 		"\"seanime/internal/modules/catalog/contracts/anilist\"",
 		"\"seanime/internal/api/tvdb\"",
-		"\"seanime/internal/continuity\"",
+		"continuity \"seanime/internal/modules/library/contracts/continuity\"",
 		"\"seanime/internal/database/models\"",
 		"\"seanime/internal/debrid/client\"",
 		"debrid \"seanime/internal/modules/debrid/contracts\"",

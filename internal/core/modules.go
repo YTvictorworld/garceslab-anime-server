@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/fillermanager"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
@@ -25,7 +24,10 @@ import (
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
+	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	library "seanime/internal/modules/library/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -83,21 +85,22 @@ func (a *App) initModulesOnce() {
 	// |     Continuity      |
 	// +---------------------+
 
-	a.ContinuityManager = continuity.NewManager(&continuity.NewManagerOptions{
-		FileCacher: a.FileCacher,
-		Logger:     a.Logger,
-		Database:   a.Database,
-	})
+	// The library module's watch history manager (refactor step S-17c), built by internal/host.
+	if a.newContinuity != nil {
+		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database)
+	}
 
 	// +---------------------+
 	// |   Playback Manager  |
 	// +---------------------+
 
 	// Playback Manager
+	playbackPlatformRef := a.playbackPlatformRef() // profiles-hook
 	a.PlaybackManager = playbackmanager.New(&playbackmanager.NewPlaybackManagerOptions{
 		Logger:              a.Logger,
-		WSEventManager:      a.playbackWS(),          // profiles-hook
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
+		WSEventManager:      a.playbackWS(), // profiles-hook
+		PlatformRef:         playbackPlatformRef,
+		Progress:            a.libraryProgress(playbackPlatformRef),
 		MetadataProviderRef: a.MetadataProviderRef,
 		Database:            a.Database,
 		IsOfflineRef:        a.IsOfflineRef(),
@@ -543,7 +546,7 @@ func (a *App) InitOrRefreshModules() {
 	// |     Continuity      |
 	// +---------------------+
 
-	if settings.Library != nil {
+	if settings.Library != nil && a.ContinuityManager != nil {
 		go a.ContinuityManager.SetSettings(&continuity.Settings{
 			WatchContinuityEnabled: settings.Library.EnableWatchContinuity,
 		})
@@ -799,6 +802,16 @@ func (a *App) performActionsOnce() {
 
 	}()
 
+}
+
+// libraryProgress builds the library module's Progress contract on the playback's platform
+// (ConfigOptions.NewProgress, refactor step S-17c), or nil when internal/host didn't pass one
+// (mobile/): the playback manager then calls the platform directly, as before.
+func (a *App) libraryProgress(ref *util.Ref[platform.Platform]) library.Progress {
+	if a.newProgress == nil {
+		return nil
+	}
+	return a.newProgress(ref.Get)
 }
 
 // debridProviders builds the debrid client's provider factory from ConfigOptions.DebridProviders

@@ -10,7 +10,6 @@ import (
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/anilistcache"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
@@ -20,10 +19,10 @@ import (
 	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/player"
 	"seanime/internal/plugin"
 	"seanime/internal/profiles"
-	"seanime/internal/profiles/history"
 	"seanime/internal/profiles/importer"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/metadata"
@@ -77,7 +76,7 @@ type ProfilesRuntime struct {
 	// debrid streams played directly by their devices at the same time.
 	Viewers  *sessions.Registry
 	Settings *settings.Store
-	History  *history.Store
+	History  continuity.HistoryStore
 	// DirectAnilist is the anonymous client without the cache layer (public list
 	// imports: the cache layer stores every user's collection under one key).
 	DirectAnilist anilist.AnilistClient
@@ -115,7 +114,7 @@ func profilesPlatformEnabled(cfg *Config) bool {
 // newProfilesRuntime builds the shared anonymous metadata service and the router.
 func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, database *db.Database,
 	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
-	anilistCacheDir string, logger *zerolog.Logger) *ProfilesRuntime {
+	anilistCacheDir string, logger *zerolog.Logger, newHistory func(svc *profiles.Service) continuity.HistoryStore) *ProfilesRuntime {
 
 	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
@@ -126,6 +125,10 @@ func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")
 	}
 	rt.closeAnilistCache = func() { anilistcache.CloseCacheLayer(cacheLayer) }
+	// The per-profile watch history is the library module's store (refactor step S-17c).
+	if newHistory != nil {
+		rt.History = newHistory(svc)
+	}
 	return rt
 }
 
@@ -153,7 +156,6 @@ func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 		Tags:          profilews.NewTags(),
 		Viewers:       newViewerSessions(wsEventManager),
 		Settings:      settings.NewStore(svc.DB()),
-		History:       history.New(svc.DB()),
 		DirectAnilist: direct,
 		logger:        logger,
 		watchRecent:   map[string]time.Time{},

@@ -10,7 +10,6 @@ import (
 	"seanime/internal/catalog/fillermanager"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/constants"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	debrid_client "seanime/internal/debrid/client"
@@ -35,6 +34,8 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
+	library "seanime/internal/modules/library/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -134,7 +135,7 @@ type (
 		// Integrations
 
 		// Continuity and sync
-		ContinuityManager *continuity.Manager
+		ContinuityManager continuity.Manager
 
 		// Lifecycle management
 		Cleanups                        []func()
@@ -196,6 +197,9 @@ type (
 		// newDebridProviders builds the debrid client's provider factory
 		// (ConfigOptions.DebridProviders; nil: none).
 		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
+		// newContinuity builds the watch history manager (ConfigOptions.NewContinuity; nil: none).
+		newProgress   func(platform func() platform.Platform) library.Progress
+		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
 	}
 )
 
@@ -373,7 +377,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
 	if profilesPlatformEnabled(cfg) {
-		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger)
+		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger, configOpts.NewProfileHistory)
 		activePlatformRef.Set(profilesRuntime.Router)
 		logger.Info().Msg("app: Using the local profiles platform")
 	}
@@ -399,6 +403,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	app = &App{
 		ServerLocalAccountCollection: serverLocalAccountCollection,
 		newDebridProviders:           configOpts.DebridProviders,
+		newContinuity:                configOpts.NewContinuity,
+		newProgress:                  configOpts.NewProgress,
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
 		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),
