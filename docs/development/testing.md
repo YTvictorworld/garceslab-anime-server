@@ -27,6 +27,10 @@ A race is a real bug even when the test passes most of the time.
 - **A goroutine that captures a variable the caller keeps changing** (playback completed event,
   #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
   as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **Create a goroutine's cancel function before starting it** (manual progress tracking, #212):
+  a `context.WithCancel` made inside the goroutine and stored in a field is read by the stop
+  request before it exists, so the stop is lost and the goroutine runs forever. Create it in the
+  caller, store it under a lock, and have the goroutine wait on `ctx.Done()` instead of sleeping.
 - **A package-level cache needs a lock** (local files, #213): `db_bridge`'s cached local files
   were two package variables that every request read while scans and edits wrote them. Keep a
   cache's fields together behind a `sync.RWMutex` (or an `atomic.Pointer`), with accessor
@@ -300,6 +304,53 @@ In CI (before the move) the coverage went from 64.6 % to 90.0 % (`debrid/torbox`
 (`debrid/realdebrid`), 0 % to 27.9 % (`debrid/alldebrid`), 0 % to 36.3 % (`debrid/premiumize`),
 0 % to 100 % (`debrid/debrid`), 61.4 % to 62.7 % (`debrid/client`) and 28.8 % to
 36.6 % (`database/db`).
+
+## Characterization tests of the library lists, progress and continue-watching (#211)
+
+Before step S-17c moves the library (the per-profile lists and progress, the watch continuity,
+the progress side of the playback manager, the playlist tables and the silenced entries) into
+the `library` module, tests lock what it does today, right or wrong. They use an in-memory
+`profiles.db` (`store.Open("")`), a temporary `seanime.db` and fakes; nothing touches real data:
+
+- `internal/profiles/history/history_characterization_test.go`: the per-profile watch history
+  store (`watch_history` and `episode_progress`): no profile, invalid items, the upsert rules,
+  the "completed" flag, per-profile reads, delete, trim, the `ON DELETE CASCADE` when a profile
+  is removed, database errors;
+- `internal/continuity/continuity_characterization_test.go`: the pluggable history store and its
+  background context, per-profile settings, the 5 % / 90 % rules, store errors and panics, and
+  the four hooks (with a private hook manager);
+- `internal/library/playbackmanager/progress_characterization_test.go`: the event names, the
+  current media, the pulled states, the progress sync and the automatic sync, and the manual
+  tracking lookups;
+- `internal/database/db_bridge/library_characterization_test.go`: the playlist and legacy
+  playlist repositories, the local files cache, the shelved local files;
+- `internal/database/db/library_characterization_test.go`: the silenced entries and the "auto
+  update progress" switch;
+- `internal/profiles/localplatform/library_characterization_test.go`: what the list tests next to
+  it didn't lock (delete by entry id, order, custom sources, the collection cache).
+
+Things they lock that look odd (a comment or the test name says so):
+
+- Deleting a list entry by entry id ignores the media id it is given.
+- Deleting a media from the watch history keeps its `episode_progress` rows, and the "completed"
+  flag of an episode is cleared again when it is rewatched from the start.
+- Continuity saves the position even with "watch continuity" off; an existing item keeps its
+  first file path; an item below 5 % or at 90 % counts as missing for one media but stays in the
+  whole list; the "stream episode requested" hook gets no episode or media id.
+- A manual progress sync stores and sends an empty playback state marked "progress updated".
+- "Auto update progress" panics when the settings have no library section (before the first
+  setup).
+- Saving a playlist always inserts a new row and doesn't return its id; playlists whose episodes
+  aren't valid JSON are skipped silently.
+
+While writing them, the race detector found two data races: #212 (stopping the manual progress
+tracking right after starting it is lost, and the tracking runs forever) and #213 (the local
+files cache). Each has its own fix PR with a regression test.
+
+In CI the coverage went from 0 % to 98.4 % (`profiles/history`), 0 % to 61.2 %
+(`database/db_bridge`), 81.8 % to 93.2 % (`continuity`), 62.4 % to 67.0 %
+(`library/playbackmanager`), 82.6 % to 86.6 % (`profiles/localplatform`) and 36.3 % to 41.1 %
+(`database/db`); `library/entries` stays at 92.3 %.
 
 ## The AniList cache and the collection it returns (#181)
 
