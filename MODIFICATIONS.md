@@ -102,6 +102,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The AniList cache no longer reads your list while the server changes it (#181)](modifications/concurrency/2026-12-anilist-collection-tracking-181.md)
 - [2026-12 · The AniList rate-limit warning no longer races between requests (#195)](modifications/concurrency/2026-12-anilist-rate-limit-warning-195.md)
 - [2026-12 · Data races: extension fetch binding (#64)](modifications/concurrency/2026-12-extension-fetch-binding-64.md)
+- [2026-12 · Data race: the first setup changed the shared transcoding and torrent streaming settings (#205)](modifications/concurrency/2026-12-first-setup-player-settings-205.md)
 - [2026-12 · Data races: library scan and debrid download tests (#56, #47)](modifications/concurrency/2026-12-library-scan-debrid-download-56-47.md)
 - [2026-12 · Stopping the manual progress tracking right after starting it works (#212)](modifications/concurrency/2026-12-manual-tracking-stop-212.md)
 - [2026-12 · Data races: playback progress and video core (#66)](modifications/concurrency/2026-12-playback-progress-video-core-66.md)
