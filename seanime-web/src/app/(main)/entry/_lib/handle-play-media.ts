@@ -1,7 +1,7 @@
 import { Anime_Episode } from "@/api/generated/types"
 import { useDirectstreamPlayLocalFile } from "@/api/hooks/directstream.hooks"
 import { useNakamaPlayVideo } from "@/api/hooks/nakama.hooks"
-import { usePlaybackPlayVideo, usePlaybackStartManualTracking } from "@/api/hooks/playback_manager.hooks"
+import { usePlaybackStartManualTracking } from "@/api/hooks/playback_manager.hooks"
 import {
     ElectronPlaybackMethod,
     PlaybackDownloadedMedia,
@@ -38,7 +38,6 @@ export function useHandlePlayMedia() {
     const { getHMACTokenQueryParam: getServerHMACTokenQueryParam } = useServerHMACAuth()
 
     // Play using desktop external player
-    const { mutate: playVideo } = usePlaybackPlayVideo()
     const { mutate: playNakamaVideo } = useNakamaPlayVideo()
 
     const { mutate: directstreamPlayLocalFile } = useDirectstreamPlayLocalFile()
@@ -142,7 +141,9 @@ export function useHandlePlayMedia() {
             return
         }
 
-        return playVideo({ path })
+        // Garceslab Anime: the desktop media players are parked (S-16c, #143); their route answers
+        // 501, so don't call it.
+        toast.info("Desktop media player: coming soon. Choose another player in Settings > Video Playback.")
     }
 
     return {
