@@ -4,95 +4,90 @@ package store
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"seanime/internal/shared/sqlitex"
 	"time"
 
-	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
-	gormlogger "gorm.io/gorm/logger"
 )
 
 // FileName is the database file name inside the app data directory.
 const FileName = "profiles.db"
 
-// dsnPragmas are applied on every new connection by the glebarez/modernc driver.
-// Note: the `_foreign_keys=on` syntax used elsewhere in Seanime is mattn-only and is
-// ignored by this driver, so the `_pragma=` form is required.
-const dsnPragmas = "_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(30000)&_pragma=synchronous(NORMAL)"
-
 // ErrForeignKeysDisabled is returned when the connection does not enforce foreign keys.
-var ErrForeignKeysDisabled = errors.New("profiles store: PRAGMA foreign_keys is not enabled")
+var ErrForeignKeysDisabled = sqlitex.ErrForeignKeysDisabled
 
+// ConnOptions are the connection options of profiles.db. They must not change: an existing file
+// has to open exactly as before. internal/shared/sqlitex turns them into the glebarez/modernc
+// driver's `_pragma=` options (the `_foreign_keys=on` syntax used elsewhere in Seanime is
+// mattn-only and ignored by this driver):
+//
+//	_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(30000)&_pragma=synchronous(NORMAL)
+func ConnOptions() sqlitex.Options {
+	return sqlitex.Options{
+		ForeignKeys:     true,
+		BusyTimeout:     30 * time.Second,
+		Synchronous:     "NORMAL",
+		MaxOpenConns:    4,
+		MaxIdleConns:    2,
+		ConnMaxLifetime: time.Hour,
+	}
+}
+
+// Path returns the path of profiles.db in dataDir (creating the folder), or sqlitex.Memory for an
+// empty dataDir (tests).
+func Path(dataDir string) (string, error) {
+	if dataDir == "" {
+		return sqlitex.Memory, nil
+	}
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+		return "", fmt.Errorf("profiles store: create data dir: %w", err)
+	}
+	return filepath.Join(dataDir, FileName), nil
+}
+
+// Migrate applies the pending migrations of profiles.db. The schema is one versioned list for the
+// whole file, whose tables belong to several modules (internal/archtest/table_owners.txt); it
+// stays here until the migrations are split per module (refactor step S-20).
+func Migrate(db *sqlitex.DB) error {
+	return migrate(context.Background(), db.Gorm())
+}
+
+// Store is an open profiles.db with its schema applied.
 type Store struct {
-	db   *gorm.DB
-	path string
+	handle *sqlitex.DB
+	db     *gorm.DB
+	path   string
 }
 
 // Open opens (or creates) <dataDir>/profiles.db, checks that foreign keys are
 // enforced and runs pending migrations. An empty dataDir opens an in-memory
 // database (single connection), which is meant for tests.
 func Open(dataDir string) (*Store, error) {
-	path := ":memory:"
-	if dataDir != "" {
-		if err := os.MkdirAll(dataDir, 0o700); err != nil {
-			return nil, fmt.Errorf("profiles store: create data dir: %w", err)
-		}
-		path = filepath.Join(dataDir, FileName)
+	path, err := Path(dataDir)
+	if err != nil {
+		return nil, err
 	}
 	return OpenPath(path)
 }
 
 // OpenPath opens the database at an explicit path (":memory:" allowed).
 func OpenPath(path string) (*Store, error) {
-	gdb, err := gorm.Open(sqlite.Open(path+"?"+dsnPragmas), &gorm.Config{
-		Logger:                 gormlogger.Discard,
-		SkipDefaultTransaction: true,
-	})
+	handle, err := sqlitex.Open(path, ConnOptions())
 	if err != nil {
-		return nil, fmt.Errorf("profiles store: open %s: %w", path, err)
+		return nil, fmt.Errorf("profiles store: %w", err)
 	}
-
-	sqlDB, err := gdb.DB()
-	if err != nil {
+	if err := Migrate(handle); err != nil {
+		_ = handle.Close()
 		return nil, err
 	}
-	if path == ":memory:" {
-		// Every connection to ":memory:" is a separate database.
-		sqlDB.SetMaxOpenConns(1)
-	} else {
-		sqlDB.SetMaxOpenConns(4)
-		sqlDB.SetMaxIdleConns(2)
-		sqlDB.SetConnMaxLifetime(time.Hour)
-	}
-
-	s := &Store{db: gdb, path: path}
-
-	if err := s.checkForeignKeys(); err != nil {
-		_ = sqlDB.Close()
-		return nil, err
-	}
-
-	if err := migrate(context.Background(), gdb); err != nil {
-		_ = sqlDB.Close()
-		return nil, err
-	}
-
-	return s, nil
+	return &Store{handle: handle, db: handle.Gorm(), path: path}, nil
 }
 
-func (s *Store) checkForeignKeys() error {
-	var fk int
-	if err := s.db.Raw("PRAGMA foreign_keys").Scan(&fk).Error; err != nil {
-		return fmt.Errorf("profiles store: read foreign_keys pragma: %w", err)
-	}
-	if fk != 1 {
-		return ErrForeignKeysDisabled
-	}
-	return nil
-}
+// Handle returns the open file, as internal/host passes it to the modules.
+func (s *Store) Handle() *sqlitex.DB { return s.handle }
 
 // DB returns the GORM handle. Schema changes must go through migrations.
 func (s *Store) DB() *gorm.DB { return s.db }
@@ -105,13 +100,7 @@ func (s *Store) SchemaVersion() (int, error) {
 	return currentVersion(s.db)
 }
 
-func (s *Store) Close() error {
-	sqlDB, err := s.db.DB()
-	if err != nil {
-		return err
-	}
-	return sqlDB.Close()
-}
+func (s *Store) Close() error { return s.handle.Close() }
 
 // ProfileScopedTables are the tables with a direct `profile_id` foreign key
 // (ON DELETE CASCADE). custom_list_items is scoped through custom_lists and

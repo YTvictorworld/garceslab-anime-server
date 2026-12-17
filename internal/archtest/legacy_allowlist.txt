@@ -28,6 +28,4 @@ gorm internal/profiles gorm.io/gorm
 gorm internal/profiles/metadata gorm.io/gorm
 gorm internal/profiles/metadata gorm.io/gorm/clause
 gorm internal/profiles/settings gorm.io/gorm
-gorm internal/profiles/store github.com/glebarez/sqlite
 gorm internal/profiles/store gorm.io/gorm
-gorm internal/profiles/store gorm.io/gorm/logger

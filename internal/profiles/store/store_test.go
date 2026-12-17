@@ -2,12 +2,11 @@ package store
 
 import (
 	"fmt"
-	"path/filepath"
+	"seanime/internal/shared/sqlitex"
 	"slices"
 	"testing"
 	"time"
 
-	"github.com/glebarez/sqlite"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
@@ -65,15 +64,6 @@ func TestReopenIsIdempotent(t *testing.T) {
 	var n int
 	require.NoError(t, s2.DB().Raw("SELECT COUNT(*) FROM profiles_schema_version").Scan(&n).Error)
 	assert.Equal(t, len(migrations), n)
-}
-
-func TestForeignKeyCheckFailsWhenDisabled(t *testing.T) {
-	// The mattn-style DSN used by seanime.db is ignored by this driver: FKs stay off.
-	gdb, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "x.db")+"?_foreign_keys=on"), &gorm.Config{})
-	require.NoError(t, err)
-	s := &Store{db: gdb}
-	defer s.Close()
-	assert.ErrorIs(t, s.checkForeignKeys(), ErrForeignKeysDisabled)
 }
 
 func TestInMemory(t *testing.T) {
@@ -213,4 +203,15 @@ func columns(t *testing.T, db *gorm.DB, table string) []string {
 	var cols []string
 	require.NoError(t, db.Raw(fmt.Sprintf("SELECT name FROM pragma_table_info(%q)", table)).Scan(&cols).Error)
 	return cols
+}
+
+// TestConnOptionsAreUnchanged: profiles.db opens with exactly the options it had before
+// internal/shared/sqlitex opened it (refactor step S-12).
+func TestConnOptionsAreUnchanged(t *testing.T) {
+	const before = "_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(30000)&_pragma=synchronous(NORMAL)"
+	assert.Equal(t, before, sqlitex.DSNPragmas(ConnOptions()))
+	opts := ConnOptions()
+	assert.Equal(t, 4, opts.MaxOpenConns)
+	assert.Equal(t, 2, opts.MaxIdleConns)
+	assert.Equal(t, time.Hour, opts.ConnMaxLifetime)
 }
