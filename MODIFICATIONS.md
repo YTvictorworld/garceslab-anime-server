@@ -117,6 +117,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### playback-and-debrid
 
+- [2026-12 · Tests that lock what the debrid providers do today (#202)](modifications/playback-and-debrid/2026-12-debrid-characterization-tests-202.md)
 - [2026-12 · TorBox: a just-added torrent not listed yet (#85)](modifications/playback-and-debrid/2026-12-torbox-not-listed-yet-85.md)
 - [2026-12 · Releases TorBox hasn't cached yet (#74)](modifications/playback-and-debrid/2026-12-uncached-torbox-releases-74.md)
 - [2026-11 · Faster debrid stream start (#43)](modifications/playback-and-debrid/2026-11-faster-debrid-start-43.md)

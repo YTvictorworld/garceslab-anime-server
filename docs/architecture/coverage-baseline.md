@@ -80,9 +80,9 @@ are the ones that need tests before their step, so the move can be checked:
 | `internal/platforms/anilist_platform` | 488 | 0.0 % | S-17 | the AniList platform behind every list read and write; 99.4 % since the characterization tests of #180 |
 | `internal/mediastream` | 463 | 2.4 % | S-15 | transcoder entry point |
 | `internal/api/mal` | 460 | 0.0 % | S-17 | MyAnimeList client; every test is a live test (skipped) |
-| `internal/debrid/alldebrid` | 445 | 0.0 % | S-13 | debrid provider |
+| `internal/debrid/alldebrid` | 445 | 0.0 % | S-13 | debrid provider; 27.9 % since the characterization tests of #202 |
 | `internal/pgs` | 378 | 0.0 % | S-15 | PGS (image) subtitles |
-| `internal/debrid/premiumize` | 366 | 0.0 % | S-13 | debrid provider |
+| `internal/debrid/premiumize` | 366 | 0.0 % | S-13 | debrid provider; 36.3 % since the characterization tests of #202 |
 | `internal/database/db_bridge` | 362 | 0.0 % | S-12…S-17 | typed reads and writes of several tables (auto-select profiles, playlists, local files, …) |
 | `internal/events` | 259 | 9.3 % | S-06 | WebSocket events, become `shared/events` |
 | `internal/library/fillermanager` | 138 | 0.0 % | S-17 | filler data for `catalog` |
