@@ -77,6 +77,30 @@ func (r *Repository) OnCleanup() {
 
 }
 
+// WithDefaultExecutablePaths returns a copy of settings with the ffmpeg and ffprobe paths cleaned
+// (spaces and quotes trimmed) and set to "ffmpeg" and "ffprobe" when empty. It doesn't change
+// settings: a settings value can be shared by other readers (#205).
+func WithDefaultExecutablePaths(settings *models.MediastreamSettings) *models.MediastreamSettings {
+	if settings == nil {
+		return nil
+	}
+	next := *settings
+
+	next.FfmpegPath = strings.TrimSpace(strings.Trim(next.FfmpegPath, "\""))
+	if next.FfmpegPath == "" {
+		next.FfmpegPath = "ffmpeg"
+	}
+
+	next.FfprobePath = strings.TrimSpace(strings.Trim(next.FfprobePath, "\""))
+	if next.FfprobePath == "" {
+		next.FfprobePath = "ffprobe"
+	}
+
+	return &next
+}
+
+// InitializeModules (re)starts the module with settings, with its default executable paths filled
+// in (WithDefaultExecutablePaths). It keeps its own copy and doesn't change settings.
 func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cacheDir string, transcodeDir string) {
 	if settings == nil {
 		r.logger.Error().Msg("mediastream: Settings not present")
@@ -88,15 +112,9 @@ func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cac
 		r.logger.Error().Err(err).Msg("mediastream: Failed to create transcode directory")
 	}
 
-	settings.FfmpegPath = strings.TrimSpace(strings.Trim(settings.FfmpegPath, "\""))
-	if settings.FfmpegPath == "" {
-		settings.FfmpegPath = "ffmpeg"
-	}
-
-	settings.FfprobePath = strings.TrimSpace(strings.Trim(settings.FfprobePath, "\""))
-	if settings.FfprobePath == "" {
-		settings.FfprobePath = "ffprobe"
-	}
+	// The caller's value may be the cached settings value, shared by every reader: work on a copy
+	// (#205).
+	settings = WithDefaultExecutablePaths(settings)
 
 	// Set the settings
 	r.settings = mo.Some[*models.MediastreamSettings](settings)
