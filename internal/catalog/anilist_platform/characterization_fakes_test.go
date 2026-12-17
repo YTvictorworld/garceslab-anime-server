@@ -10,6 +10,7 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/catalog/infrastructure/catalogcache"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	"seanime/internal/testutil"
@@ -333,9 +334,11 @@ type testPlatform struct {
 }
 
 // newTestPlatform builds the platform as the app does (NewAnilistPlatform, so the client is
-// wrapped in a cache layer), with one custom source extension. Unless keepCacheLayer is set,
-// the cache layer is closed and the platform talks to the fake directly, so these tests lock
-// the platform's own behaviour (the cache layer has its own tests in internal/catalog/anilistcache).
+// wrapped in a cache layer, behind the catalog module's two-level cache as core.NewApp sets
+// it up), with one custom source extension. Unless keepCacheLayer is set, the cache layer is
+// closed and the platform talks to the fake directly, so these tests lock the platform's own
+// behaviour (the caches have their own tests in internal/catalog/anilistcache and
+// internal/modules/catalog/infrastructure/catalogcache).
 func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	t.Helper()
 	prevHooks := hook.GlobalHookManager
@@ -362,7 +365,14 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	client.mangaCollection = &anilist.MangaCollection{MediaListCollection: &anilist.MangaCollection_MediaListCollection{}}
 
 	logger := zerolog.Nop()
-	p := NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
+	catalogCache, err := catalogcache.Open(t.TempDir(), logger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = catalogCache.Close() })
+	health := anilistcache.NewHealth()
+	health.UseCatalogCache(catalogCache)
+	p := NewAnilistPlatform(health, util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
 	t.Cleanup(p.Close)
 	if !keepCacheLayer {
 		anilistcache.CloseCacheLayer(p.anilistClient)

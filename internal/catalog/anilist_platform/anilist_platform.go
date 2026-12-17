@@ -89,7 +89,9 @@ func (ap *AnilistPlatform) SetAnilistClient(client anilist.AnilistClient) {
 	// Garceslab Anime (#191, a #148 leftover): close the cache layer being replaced (Close only
 	// closes the current client, so its background work kept running until the server stopped).
 	// Calls made on it afterwards still work, without background work.
-	if oldLayer, ok := old.(*anilistcache.CacheLayer); ok && anilist.AnilistClient(oldLayer) != client {
+	// The layer may sit behind the catalog cache's client (anilistcache.Layer).
+	newLayer, _ := anilistcache.Layer(client)
+	if oldLayer, ok := anilistcache.Layer(old); ok && oldLayer != newLayer {
 		oldLayer.Close()
 	}
 }

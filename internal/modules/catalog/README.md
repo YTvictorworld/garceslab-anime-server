@@ -8,8 +8,15 @@ provider and the filler manager to the catalog side).
 - `module.go`: the wiring (only `internal/host` imports it). `New(Deps)` builds the module from
   what host passes: `ActivePlatform`, a function that returns the AniList platform in use (host
   reads `core.App`'s `AnilistPlatformRef` on every call; the platform changes with the AniList
-  login). No routes and no background work yet. `Catalog()` is what other modules get:
-  `internal/host` builds the catalog first and passes it to the modules after it.
+  login), and `Cache`, the catalog cache (below). No routes yet; `Start`/`Stop` run the cache's
+  cleanup and close it. `Catalog()` is what other modules get: `internal/host` builds the
+  catalog first and passes it to the modules after it. `OpenCache` picks the AniList cache
+  that sits behind the `AnilistClient` port, and `CacheStats()` shows its counters.
+- `infrastructure/catalogcache`: the two-level, cache-first AniList cache of catalog data (L1, a
+  500-entry LRU in memory; L2, the `catalog_cache` table of `catalog-cache.db`), with a time to
+  live per kind of answer, one AniList call for identical requests in flight, and expired
+  answers served when AniList fails. See
+  [docs/features/catalog-cache.md](../../../docs/features/catalog-cache.md).
 - `contracts/catalog.go` (package `contracts`): the `Catalog` interface. Today it has one
   method, `MalID(ctx, mediaID)`: the anime's MyAnimeList id and AniList status, asked from the
   active platform on every call. It grows as modules need more (episode durations, ...).
@@ -74,7 +81,10 @@ them through a contract:
   the AniList cache layer (`NewCacheLayer`, `CloseCacheLayer`, the queued list changes) and its
   process-wide health state (`Health`: "should cache", "is AniList working", the 10 s health
   check and the 5 min cleanup). It is **network first**: it asks AniList and falls back to its
-  file cache when AniList is down. `core.NewApp` creates the one `Health` and builds the cache layer
+  file cache when AniList is down. In the server it only answers per-user data (collections,
+  viewer, stats, list changes and their queue, raw queries): `core.NewApp` gives the `Health`
+  the catalog cache (`Health.UseCatalogCache`), and `NewCacheLayer` hands out the catalog
+  cache's client in front of the layer (`anilistcache.Layer` finds the layer behind it). `core.NewApp` creates the one `Health` and builds the cache layer
   of the profiles runtime (anonymous metadata reads); the AniList platform builds its own. `core.App.AnilistHealth` is read by
   the handlers.
 - `internal/catalog/anilist_platform`: the AniList platform (`NewAnilistPlatform`) and the
@@ -160,6 +170,11 @@ How they are migrated today, and why that ties them to legacy code:
 
 The cache layer wraps an `anilist.AnilistClient` and is one (`var _ anilist.AnilistClient =
 (*CacheLayer)(nil)`): everything above it (the platform, the profile runtimes) only sees the
-port. A later cache-first cache (SQLite, planned after S-17b) implements the same port; once the
-cache layer is in `infrastructure/`, `module.go` picks which implementation wraps the client, and
-nothing that uses the port changes.
+port. The cache-first catalog cache (`infrastructure/catalogcache`, issue #203) implements the
+same port and the `anilist.CatalogCache` port (`contracts/anilist/catalog_cache.go`): its
+`Wrap` returns the client handed out in front of each cache layer. `module.go` picks it
+(`OpenCache`); `internal/host` passes it to `core.NewApp` (`ConfigOptions.CatalogCache`), which
+gives it to the process-wide `Health` before the first cache layer is built, and back to the
+module (`Deps.Cache`). Nothing that uses the port changed. Without it (`mobile/` calls
+`core.NewApp` without host, and the tests that build a bare `Health`), the cache layer answers
+everything, network first, as before.

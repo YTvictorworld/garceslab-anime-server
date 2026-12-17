@@ -200,13 +200,22 @@ token is used:
   official one at the end. The helpers that only send raw queries get an in-memory client.
 - The platform and the cache layer use in-memory clients. The platform tests build the platform
   with `NewAnilistPlatform` and a fake custom source extension, then close the cache layer and
-  talk to the fake directly, except the tests that check the two together.
+  talk to the fake directly, except the tests that check the two together. Since the two-level
+  catalog cache (#203) they build it as the app does, with the catalog cache in front of the
+  cache layer (an empty `catalog-cache.db` in the test's temporary folder).
 
 They cover each AniList operation (name, variables, token rules, answers and errors), the raw
 query path, the search and missed-sequel helpers, the collection and media helpers, the
 platform's reads, collections and list changes, the schedule, and the cache layer
 (network first with the cache as a fallback, when AniList is marked down, keys, bounded caches,
-what list changes invalidate, `Close`). In CI (before the move) the coverage went from 3.3 % to 66.0 %
+what list changes invalidate, `Close`). The cache layer's tests still lock network first: it is
+how the layer answers by itself (per-user data in the app; everything without a catalog cache).
+`TestCharCacheLayerBehindTheCatalogCache` locks the app's configuration since #203: catalog
+reads cache first, per-user data network first. The catalog cache's own tests
+(`internal/modules/catalog/infrastructure/catalogcache`, a fake AniList client and a fake clock)
+cover memory eviction, the disk across a restart, times to live, one AniList call for identical
+requests, expired answers when AniList fails, per-user data not cached, and the cleanup
+([docs/features/catalog-cache.md](../features/catalog-cache.md)). In CI (before the move) the coverage went from 3.3 % to 66.0 %
 (`api/anilist`; 92.0 % of its hand-written code), 0 % to 99.4 % (`anilist_platform`) and
 39.5 % to 84.0 % (`shared_platform`).
 

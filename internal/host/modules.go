@@ -11,7 +11,7 @@ import (
 func activeModules(deps Deps) []Module {
 	// What the server knows about anime and manga as titles (refactor step S-17b). It comes
 	// first: the modules after it get its contract in deps.Catalog.
-	catalogModule := catalog.New(catalog.Deps{ActivePlatform: deps.ActivePlatform})
+	catalogModule := catalog.New(catalog.Deps{ActivePlatform: deps.ActivePlatform, Cache: deps.CatalogCache})
 	deps.Catalog = catalogModule.Catalog()
 	return []Module{
 		catalogModule,
