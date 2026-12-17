@@ -27,6 +27,10 @@ A race is a real bug even when the test passes most of the time.
 - **A goroutine that captures a variable the caller keeps changing** (playback completed event,
   #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
   as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **A package-level cache needs a lock** (local files, #213): `db_bridge`'s cached local files
+  were two package variables that every request read while scans and edits wrote them. Keep a
+  cache's fields together behind a `sync.RWMutex` (or an `atomic.Pointer`), with accessor
+  functions that tests use to reset it.
 - **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
   was sent needs a mutex, and the test reads a copy.
 - **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
