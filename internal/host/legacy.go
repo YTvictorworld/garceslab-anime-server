@@ -4,8 +4,12 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
+
+	"github.com/rs/zerolog/log"
 )
 
 // newSettingsStores creates the store that caches the app settings for the whole server
@@ -31,5 +35,23 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 		IsOffline: app.IsOffline,
 		// Read on every call: the active platform changes with the AniList login.
 		ActivePlatform: app.AnilistPlatformRef.Get,
+		CatalogCache:   catalogCacheOf(app),
 	}
+}
+
+// openCatalogCache opens the catalog module's cache for core.NewApp (ConfigOptions.CatalogCache).
+// If catalog-cache.db can't be opened the server still starts, without it (network first).
+func openCatalogCache(dataDir string) anilist.CatalogCache {
+	cache, err := catalog.OpenCache(dataDir, log.Logger)
+	if err != nil {
+		log.Warn().Err(err).Msg("host: Could not open the catalog cache; AniList is asked first, as before")
+		return nil // not a nil *catalog.Cache in the interface
+	}
+	return cache
+}
+
+// catalogCacheOf returns the catalog cache core.NewApp opened (nil: none).
+func catalogCacheOf(app *core.App) *catalog.Cache {
+	cache, _ := app.CatalogCache.(*catalog.Cache)
+	return cache
 }

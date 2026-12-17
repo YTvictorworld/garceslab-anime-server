@@ -82,6 +82,10 @@ type (
 		// every AniList client, one health state for every AniList cache layer.
 		AnilistTransport *anilistapi.Transport
 		AnilistHealth    *anilistcache.Health
+		// CatalogCache is the catalog module's cache-first cache in front of every AniList
+		// cache layer (ConfigOptions.CatalogCache; nil: none). internal/host gives it to the
+		// catalog module, which runs its cleanup and closes it.
+		CatalogCache anilist.CatalogCache
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
@@ -292,6 +296,12 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	anilistTransport := anilistapi.NewTransport()
 	anilistHealth := anilistcache.NewHealth()
 	anilistHealth.Start()
+	// The catalog cache goes in before the first cache layer is built (the platform below).
+	var catalogCache anilist.CatalogCache
+	if open := configOpts.CatalogCache; open != nil {
+		catalogCache = open(cfg.Data.AppDataDir)
+		anilistHealth.UseCatalogCache(catalogCache)
+	}
 
 	// Initialize Anilist API client with the token
 	// If the token is empty, the client will not be authenticated
@@ -389,6 +399,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		AnilistPlatformRef:           activePlatformRef,
 		AnilistTransport:             anilistTransport,
 		AnilistHealth:                anilistHealth,
+		CatalogCache:                 catalogCache,
 		WSEventManager:               wsEventManager,
 		AnilistCacheDir:              anilistCacheDir,
 		Logger:                       logger,
