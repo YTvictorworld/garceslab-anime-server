@@ -27,6 +27,10 @@ A race is a real bug even when the test passes most of the time.
 - **A goroutine that captures a variable the caller keeps changing** (playback completed event,
   #66): `go func() { … _ps … }()` followed by `autoSyncCurrentProgress(&_ps)` races. Pass a copy
   as an argument (`go func(_ps PlaybackState) { … }(_ps)`).
+- **Create a goroutine's cancel function before starting it** (manual progress tracking, #212):
+  a `context.WithCancel` made inside the goroutine and stored in a field is read by the stop
+  request before it exists, so the stop is lost and the goroutine runs forever. Create it in the
+  caller, store it under a lock, and have the goroutine wait on `ctx.Done()` instead of sleeping.
 - **Test fakes are called from goroutines too** (video core tests, #66): a fake that records what
   was sent needs a mutex, and the test reads a copy.
 - **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler

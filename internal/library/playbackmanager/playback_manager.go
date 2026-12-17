@@ -89,6 +89,9 @@ type (
 		currentStreamAniDbEpisode mo.Option[string]
 
 		// \/ Manual progress tracking (non-integrated external player)
+		// manualTrackingMu guards manualTrackingCtx and manualTrackingCtxCancel, which are set when
+		// the tracking starts and read by every call that stops it.
+		manualTrackingMu            sync.Mutex
 		manualTrackingCtx           context.Context
 		manualTrackingCtxCancel     context.CancelFunc
 		manualTrackingPlaybackState PlaybackState
@@ -333,9 +336,7 @@ func (pm *PlaybackManager) StartPlayingUsingMediaPlayer(opts *StartPlayingOption
 	}
 
 	// Cancel manual tracking if active
-	if pm.manualTrackingCtxCancel != nil {
-		pm.manualTrackingCtxCancel()
-	}
+	pm.cancelManualTracking()
 
 	mediaPlayer, err := pm.mediaPlayer()
 	if err != nil {
@@ -474,9 +475,7 @@ func (pm *PlaybackManager) StartStreamingUsingMediaPlayer(windowTitle string, op
 	defer pm.mu.Unlock()
 
 	// Cancel manual tracking if active
-	if pm.manualTrackingCtxCancel != nil {
-		pm.manualTrackingCtxCancel()
-	}
+	pm.cancelManualTracking()
 
 	pm.currentStreamMedia = mo.Some(event.Media)
 	episodeNumber := 0
