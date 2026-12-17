@@ -89,6 +89,15 @@ Races fixed so far, and the pattern to avoid:
   download goroutine. Update shared state under a lock and give the runtime a copy taken under
   the same lock (`DownloadProgress.snapshot`). Regression test:
   `plugin/downloader_test.go` (`-race`).
+- **Never change a cached settings value in place** (transcoding and torrent streaming settings,
+  #205): `Get…Settings` returns the cached value, shared by every reader. The first setup turned
+  transcoding and torrent streaming on by changing it before saving, and the mediastream module
+  filled in the default ffmpeg and ffprobe paths in it, while the modules refresh and other
+  requests read it. Build a changed copy (`next := *prev`) and save it, or swap it into the cache
+  (`ReplaceCachedMediastreamSettings`). The two caches (`CurrMediastreamSettings`,
+  `CurrTorrentstreamSettings`) are read and written under a lock now. Regression tests (`-race`):
+  `handlers/getting_started_player_settings_test.go`,
+  `mediastream/settings_copy_test.go`, `database/db/player_settings_race_test.go`.
 
 ## Keeping tests deterministic
 

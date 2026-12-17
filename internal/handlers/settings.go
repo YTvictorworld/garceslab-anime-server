@@ -123,23 +123,14 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 	if b.EnableTorrentStreaming {
 		go func() {
 			defer util.HandlePanicThen(func() {})
-			prev, found := h.App.Database.GetTorrentstreamSettings()
-			if found {
-				prev.Enabled = true
-				prev.IncludeInLibrary = true
-				_, _ = h.App.Database.UpsertTorrentstreamSettings(prev)
-			}
+			enableTorrentStreamingFromGettingStarted(h.App.Database)
 		}()
 	}
 
 	if b.EnableTranscode {
 		go func() {
 			defer util.HandlePanicThen(func() {})
-			prev, found := h.App.Database.GetMediastreamSettings()
-			if found {
-				prev.TranscodeEnabled = true
-				_, _ = h.App.Database.UpsertMediastreamSettings(prev)
-			}
+			enableTranscodingFromGettingStarted(h.App.Database)
 		}()
 	}
 
