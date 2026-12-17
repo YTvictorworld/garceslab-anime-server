@@ -325,17 +325,22 @@ the `library` module, tests lock what it does today, right or wrong. They use an
 - `internal/profiles/localplatform/library_characterization_test.go`: what the list tests next to
   it didn't lock (delete by entry id, order, custom sources, the collection cache).
 
-Things they lock that look odd (a comment or the test name says so):
+Things they lock that look odd (a comment or the test name says so). **Fixed in the `fix` PR
+after S-17c**, each with its regression test: the "auto update progress" panic (#218), the empty
+playback state of a manual sync (#219), delete by entry id (#220), the `episode_progress` rows
+left behind and the "completed" flag cleared by a rewatch (#221), and the hooks run under the
+continuity lock (#222). Still as they were:
 
-- Deleting a list entry by entry id ignores the media id it is given.
-- Deleting a media from the watch history keeps its `episode_progress` rows, and the "completed"
-  flag of an episode is cleared again when it is rewatched from the start.
+- (fixed, #220) Deleting a list entry by entry id ignored the media id it is given.
+- (fixed, #221) Deleting a media from the watch history kept its `episode_progress` rows, and the
+  "completed" flag of an episode was cleared again when it was rewatched from the start.
 - Continuity saves the position even with "watch continuity" off; an existing item keeps its
   first file path; an item below 5 % or at 90 % counts as missing for one media but stays in the
   whole list; the "stream episode requested" hook gets no episode or media id.
-- A manual progress sync stores and sends an empty playback state marked "progress updated".
-- "Auto update progress" panics when the settings have no library section (before the first
-  setup).
+- (fixed, #219) A manual progress sync stored and sent an empty playback state marked "progress
+  updated".
+- (fixed, #218) "Auto update progress" panicked when the settings had no library section
+  (before the first setup).
 - Saving a playlist always inserts a new row and doesn't return its id; playlists whose episodes
   aren't valid JSON are skipped silently.
 

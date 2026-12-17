@@ -36,6 +36,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Episode tags move into the first module (#115)](modifications/architecture/2026-12-episode-tags-module-115.md)
 - [2026-12 · The extension contracts move to their own package (#171)](modifications/architecture/2026-12-extension-contracts-171.md)
 - [2026-12 · The server starts through internal/host, with shared HTTP, logging and event bus packages (#107)](modifications/architecture/2026-12-host-and-shared-skeleton-107.md)
+- [2026-12 · Library fixes found by the S-17c characterization tests (#218–#222)](modifications/architecture/2026-12-library-bugs-218-222.md)
 - [2026-12 · Tests that lock what the library lists, progress and continue-watching do today (#211)](modifications/architecture/2026-12-library-characterization-tests-211.md)
 - [2026-12 · The library module: watch history, continuity and progress (#217)](modifications/architecture/2026-12-library-module-217.md)
 - [2026-12 · Discord rich presence is parked (#123)](modifications/architecture/2026-12-park-discord-presence-123.md)
