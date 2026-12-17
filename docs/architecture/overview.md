@@ -50,7 +50,7 @@ it needs `LocalFile` (all three keep `package anime` and the `Anime_` TypeScript
 - `internal/library/entries`: everything that holds or needs a `LocalFile`, which is the
   `Episode` itself (`Episode.LocalFile`, `FileMetadata`, `Type`), so also the entries, download
   info, episode collections, the library collection, missing and upcoming episodes and the
-  playlists. It belongs to `library` (owner's decision) and moves into that module in S-17c.
+  playlists. It belongs to `library` (owner's decision); it stays here until S-14 turns `LocalFile` into a `releases` type (see `internal/modules/library/README.md`).
 
 No catalog package imports `LocalFile` any more. The torrent and debrid code reaches the profile
 types through the contract; only the torrent availability monitor and the torrent search still
@@ -77,7 +77,17 @@ code may import a module only through its `contracts`, so they move into the mod
 `media_fillers`, `media_metadata_parents`, `custom_source_*` in seanime.db, `media_snapshots` in
 profiles.db) didn't move: their models, migrations and repositories are shared legacy code
 (`internal/database`, `internal/profiles/store`, `internal/profiles/metadata`) until S-19/S-20.
-The fixture client for tests is `internal/testutil/anilistfixture`. See
+The fixture client for tests is `internal/testutil/anilistfixture`.
+
+**The library (S-17c).** The watch history and "continue watching" (continuity) and the write of
+an episode's progress to a profile's list are the `library` module: `contracts/continuity` (the
+`Manager` interface the players, handlers and plugins hold), `contracts/progress.go`
+(`Progress`, used by the playback manager), the manager in `application/continuity` and the
+per-profile history store (`watch_history`, `episode_progress`) in `infrastructure/sqlite`.
+`core.NewApp` still builds them, with constructors that host passes. The per-profile lists
+(`internal/profiles/localplatform`, `router`, `importer`) stay outside for now: legacy code uses
+their GORM rows and many methods directly, so moving them is a rewrite in its own PR (see
+`internal/modules/library/README.md`). See
 `internal/modules/catalog/README.md` ("What is still outside the module and why").
 
 The debrid services moved in S-13 (`internal/modules/debrid`): the `Provider` contract and its
@@ -341,7 +351,7 @@ a few are grouped).
 | 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
 | 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | Parked **after S-14**: choosing the file inside a debrid release uses pieces of the scanner, which move to `releases` first. |
 | 11 | Nakama (watch together) | `nakama` | Parked last, on the server and in the TV app: it is entangled with `playlist` and `torrentstream`. |
-| 12 | Desktop media players | `mediaplayers`, `mpvcore` | Parked last, once `playbackmanager` has moved to `library` (S-17). |
+| 12 | Desktop media players | `mediaplayers`, `mpvcore` | Parked last: since S-17c the playback manager writes the progress through `library`'s `Progress` contract, so it is parked with the desktop players, manual tracking included (owner's decision); `mpvcore` waits for S-15. |
 | — | Manga | `manga` | **Reader parked** (#159): `internal/parked/manga` (chapters, pages, sources, server downloads). The manga lists and entries (AniList data used by My Lists, Discover and the entry page) stay in `internal/manga`. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |
 | — | Electron and gomobile builds | `seanime-denshi/`, `mobile/` | Parked: the code is deleted and a `README.md` in a top-level `parked/` folder keeps what they did, the TODO list and the tag; they have no routes or models. |
 

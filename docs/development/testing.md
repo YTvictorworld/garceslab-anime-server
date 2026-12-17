@@ -308,11 +308,11 @@ the progress side of the playback manager, the playlist tables and the silenced 
 the `library` module, tests lock what it does today, right or wrong. They use an in-memory
 `profiles.db` (`store.Open("")`), a temporary `seanime.db` and fakes; nothing touches real data:
 
-- `internal/profiles/history/history_characterization_test.go`: the per-profile watch history
+- `internal/modules/library/infrastructure/sqlite/history_characterization_test.go` (was `internal/profiles/history`, moved in S-17c): the per-profile watch history
   store (`watch_history` and `episode_progress`): no profile, invalid items, the upsert rules,
   the "completed" flag, per-profile reads, delete, trim, the `ON DELETE CASCADE` when a profile
   is removed, database errors;
-- `internal/continuity/continuity_characterization_test.go`: the pluggable history store and its
+- `internal/modules/library/application/continuity/continuity_characterization_test.go` (was `internal/continuity`, moved in S-17c): the pluggable history store and its
   background context, per-profile settings, the 5 % / 90 % rules, store errors and panics, and
   the four hooks (with a private hook manager);
 - `internal/library/playbackmanager/progress_characterization_test.go`: the event names, the
