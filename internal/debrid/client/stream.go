@@ -12,7 +12,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/shared/parking"
-	"seanime/internal/torrents/autoselect"
+	"seanime/internal/modules/releases/application/autoselect"
 	"seanime/internal/util"
 	"strconv"
 	"sync"

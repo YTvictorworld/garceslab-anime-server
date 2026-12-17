@@ -7,8 +7,8 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	torrentanalyzer "seanime/internal/torrents/analyzer"
-	"seanime/internal/torrents/autoselect"
+	torrentanalyzer "seanime/internal/modules/releases/application/analyzer"
+	"seanime/internal/modules/releases/application/autoselect"
 	"seanime/internal/util"
 	"seanime/internal/util/torrentutil"
 

@@ -4,7 +4,7 @@ import (
 	"embed"
 	"os"
 	"seanime/internal/host"
-	"seanime/internal/torrents/trackprobe"
+	"seanime/internal/modules/releases/application/trackprobe"
 )
 
 //go:embed all:web

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/torrents/autoselect"
+	"seanime/internal/modules/releases/application/autoselect"
 
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"

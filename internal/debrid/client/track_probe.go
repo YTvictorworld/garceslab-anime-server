@@ -8,8 +8,8 @@ import (
 	"os"
 	"seanime/internal/modules/catalog/contracts/anime"
 	debrid "seanime/internal/modules/debrid/contracts"
-	"seanime/internal/torrents/autoselect"
-	"seanime/internal/torrents/trackprobe"
+	"seanime/internal/modules/releases/application/autoselect"
+	"seanime/internal/modules/releases/application/trackprobe"
 	"strconv"
 	"strings"
 )

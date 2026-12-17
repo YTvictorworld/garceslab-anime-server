@@ -17,7 +17,7 @@ import (
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/torrents/autoselect"
+	"seanime/internal/modules/releases/application/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/result"

@@ -4,6 +4,7 @@ import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/releases/application/matching"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"testing"
@@ -51,7 +52,7 @@ func TestNewMediaFetcher(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 
-			scanLogger, err := NewConsoleScanLogger()
+			scanLogger, err := matching.NewConsoleScanLogger()
 			if err != nil {
 				t.Fatal("expected result, got error:", err.Error())
 			}
@@ -81,7 +82,7 @@ func TestNewMediaFetcher(t *testing.T) {
 				t.Fatal("expected result, got error:", err.Error())
 			}
 
-			mc := NewMediaContainer(&MediaContainerOptions{
+			mc := matching.NewMediaContainer(&matching.MediaContainerOptions{
 				AllMedia:   mf.AllMedia,
 				ScanLogger: scanLogger,
 			})
@@ -122,7 +123,7 @@ func TestNewEnhancedMediaFetcher(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 
-			scanLogger, err := NewScanLogger(wrapper.Env.RootPath("logs"))
+			scanLogger, err := matching.NewScanLogger(wrapper.Env.RootPath("logs"))
 			if err != nil {
 				t.Fatal("expected result, got error:", err.Error())
 			}
@@ -151,7 +152,7 @@ func TestNewEnhancedMediaFetcher(t *testing.T) {
 				t.Fatal("expected result, got error:", err.Error())
 			}
 
-			mc := NewMediaContainer(&MediaContainerOptions{
+			mc := matching.NewMediaContainer(&matching.MediaContainerOptions{
 				AllMedia:   mf.AllMedia,
 				ScanLogger: scanLogger,
 			})
@@ -192,7 +193,7 @@ func TestFetchMediaFromLocalFiles(t *testing.T) {
 
 		t.Run(tt.name, func(t *testing.T) {
 
-			scanLogger, err := NewScanLogger(wrapper.Env.RootPath("logs"))
+			scanLogger, err := matching.NewScanLogger(wrapper.Env.RootPath("logs"))
 			if err != nil {
 				t.Fatal("expected result, got error:", err.Error())
 			}

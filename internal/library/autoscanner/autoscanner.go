@@ -12,6 +12,7 @@ import (
 	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/releases/application/matching"
 	"seanime/internal/notifier"
 	"seanime/internal/util"
 	"sync"
@@ -268,9 +269,9 @@ func (as *AutoScanner) scan() {
 	}
 
 	// Create a new scan logger
-	var scanLogger *scanner.ScanLogger
+	var scanLogger *matching.ScanLogger
 	if as.logsDir != "" {
-		scanLogger, err = scanner.NewScanLogger(as.logsDir)
+		scanLogger, err = matching.NewScanLogger(as.logsDir)
 		if err != nil {
 			as.logger.Error().Err(err).Msg("autoscanner: Failed to create scan logger")
 			return
@@ -307,7 +308,7 @@ func (as *AutoScanner) scan() {
 
 	allLfs, err := sc.Scan(context.Background())
 	if err != nil {
-		if errors.Is(err, scanner.ErrNoLocalFiles) {
+		if errors.Is(err, matching.ErrNoLocalFiles) {
 			return
 		}
 

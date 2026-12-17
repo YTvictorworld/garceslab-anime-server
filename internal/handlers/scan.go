@@ -6,6 +6,7 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library/summary"
+	"seanime/internal/modules/releases/application/matching"
 
 	"github.com/labstack/echo/v4"
 )
@@ -64,7 +65,7 @@ func (h *Handler) HandleScanLocalFiles(c echo.Context) error {
 	scanSummaryLogger := summary.NewScanSummaryLogger()
 
 	// Create a new scan logger
-	scanLogger, err := scanner.NewScanLogger(h.App.Config.Logs.Dir)
+	scanLogger, err := matching.NewScanLogger(h.App.Config.Logs.Dir)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -99,7 +100,7 @@ func (h *Handler) HandleScanLocalFiles(c echo.Context) error {
 	// Scan the library
 	allLfs, err := sc.Scan(c.Request().Context())
 	if err != nil {
-		if errors.Is(err, scanner.ErrNoLocalFiles) {
+		if errors.Is(err, matching.ErrNoLocalFiles) {
 			return h.RespondWithData(c, []interface{}{})
 		}
 

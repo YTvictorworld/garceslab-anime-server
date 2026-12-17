@@ -3,9 +3,9 @@ package goja_bindings
 import (
 	"fmt"
 	"regexp"
-	"seanime/internal/library/scanner"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
+	"seanime/internal/util/titlenorm"
 	"strconv"
 	"strings"
 
@@ -54,7 +54,7 @@ func normalizeTitleFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Valu
 			panic(vm.ToValue(vm.NewTypeError("argument is not a string")))
 		}
 
-		normalized := scanner.NormalizeTitle(str)
+		normalized := titlenorm.NormalizeTitle(str)
 		return vm.ToValue(normalized)
 	}
 }
@@ -81,7 +81,7 @@ func extractPartNumberFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.V
 			panic(vm.ToValue(vm.NewTypeError("argument is not a string")))
 		}
 
-		part := scanner.ExtractPartNumber(str)
+		part := titlenorm.ExtractPartNumber(str)
 		return vm.ToValue(part)
 	}
 }
@@ -108,7 +108,7 @@ func extractYearFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Value {
 			panic(vm.ToValue(vm.NewTypeError("argument is not a string")))
 		}
 
-		year := scanner.ExtractYear(str)
+		year := titlenorm.ExtractYear(str)
 		return vm.ToValue(year)
 	}
 }
@@ -140,10 +140,10 @@ func compareTitlesFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Value
 			panic(vm.ToValue(vm.NewTypeError("argument 2 is not a string")))
 		}
 
-		norm1 := scanner.NormalizeTitle(str1)
-		norm2 := scanner.NormalizeTitle(str2)
+		norm1 := titlenorm.NormalizeTitle(str1)
+		norm2 := titlenorm.NormalizeTitle(str2)
 
-		ratio := scanner.WeightedTokenMatchRatio(norm1.Tokens, norm2.Tokens)
+		ratio := titlenorm.WeightedTokenMatchRatio(norm1.Tokens, norm2.Tokens)
 		return vm.ToValue(ratio)
 	}
 }
@@ -170,8 +170,8 @@ func getSignificantTokensFunc(vm *goja.Runtime) func(call goja.FunctionCall) goj
 			panic(vm.ToValue(vm.NewTypeError("argument is not a string")))
 		}
 
-		norm := scanner.NormalizeTitle(str)
-		sigTokens := scanner.GetSignificantTokens(norm.Tokens)
+		norm := titlenorm.NormalizeTitle(str)
+		sigTokens := titlenorm.GetSignificantTokens(norm.Tokens)
 		return vm.ToValue(sigTokens)
 	}
 }
@@ -204,7 +204,7 @@ func findBestMatchFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Value
 			panic(vm.ToValue(vm.NewTypeError("argument 2 is not an array")))
 		}
 
-		normTarget := scanner.NormalizeTitle(target)
+		normTarget := titlenorm.NormalizeTitle(target)
 
 		bestMatch := ""
 		bestScore := -1.0
@@ -214,8 +214,8 @@ func findBestMatchFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Value
 			if !ok {
 				continue
 			}
-			normCand := scanner.NormalizeTitle(cand)
-			score := scanner.WeightedTokenMatchRatio(normTarget.Tokens, normCand.Tokens)
+			normCand := titlenorm.NormalizeTitle(cand)
+			score := titlenorm.WeightedTokenMatchRatio(normTarget.Tokens, normCand.Tokens)
 			if score > bestScore {
 				bestScore = score
 				bestMatch = cand
@@ -264,7 +264,7 @@ func buildSearchQueryFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Va
 			panic(vm.ToValue(vm.NewTypeError("argument is not a string")))
 		}
 
-		norm := scanner.NormalizeTitle(str)
+		norm := titlenorm.NormalizeTitle(str)
 		// Use the denoised title (significant words only) for a compact query
 		query := norm.DenoisedTitle
 		if query == "" {
@@ -311,7 +311,7 @@ func buildAdvancedQueryFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.
 			if !ok || t == "" {
 				continue
 			}
-			norm := scanner.NormalizeTitle(t)
+			norm := titlenorm.NormalizeTitle(t)
 			q := norm.DenoisedTitle
 			if q == "" {
 				q = norm.CleanBaseTitle
@@ -405,7 +405,7 @@ func buildSeasonQueryFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Va
 		}
 
 		// Normalize the title
-		norm := scanner.NormalizeTitle(title)
+		norm := titlenorm.NormalizeTitle(title)
 		base := norm.DenoisedTitle
 		if base == "" {
 			base = norm.CleanBaseTitle
@@ -509,7 +509,7 @@ func buildPartQueryFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Valu
 		}
 
 		// Normalize the title
-		norm := scanner.NormalizeTitle(title)
+		norm := titlenorm.NormalizeTitle(title)
 		base := norm.DenoisedTitle
 		if base == "" {
 			base = norm.CleanBaseTitle
@@ -609,12 +609,12 @@ func buildSmartSearchTitlesFunc(vm *goja.Runtime) func(call goja.FunctionCall) g
 			}
 
 			// Extract part
-			if p := scanner.ExtractPartNumber(t); p > 0 && part <= 0 {
+			if p := titlenorm.ExtractPartNumber(t); p > 0 && part <= 0 {
 				part = p
 			}
 
 			// Normalize and get the denoised title for search
-			norm := scanner.NormalizeTitle(t)
+			norm := titlenorm.NormalizeTitle(t)
 
 			// Use denoised (no noise words) as primary search variant
 			searchTitle := norm.DenoisedTitle
@@ -638,7 +638,7 @@ func buildSmartSearchTitlesFunc(vm *goja.Runtime) func(call goja.FunctionCall) g
 			if colonIdx > 0 {
 				prefix := strings.TrimSpace(t[:colonIdx])
 				if len(prefix) >= 5 { // Only if meaningful length
-					prefixNorm := scanner.NormalizeTitle(prefix)
+					prefixNorm := titlenorm.NormalizeTitle(prefix)
 					prefixSearch := prefixNorm.DenoisedTitle
 					if prefixSearch == "" {
 						prefixSearch = prefixNorm.CleanBaseTitle
@@ -656,7 +656,7 @@ func buildSmartSearchTitlesFunc(vm *goja.Runtime) func(call goja.FunctionCall) g
 			if dashIdx > 0 {
 				prefix := strings.TrimSpace(t[:dashIdx])
 				if len(prefix) >= 5 {
-					prefixNorm := scanner.NormalizeTitle(prefix)
+					prefixNorm := titlenorm.NormalizeTitle(prefix)
 					prefixSearch := prefixNorm.DenoisedTitle
 					if prefixSearch == "" {
 						prefixSearch = prefixNorm.CleanBaseTitle

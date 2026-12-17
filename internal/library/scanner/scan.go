@@ -2,7 +2,6 @@ package scanner
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"os"
 	"runtime"
@@ -16,6 +15,7 @@ import (
 	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/releases/application/matching"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
@@ -41,7 +41,7 @@ type Scanner struct {
 	SkipLockedFiles            bool
 	SkipIgnoredFiles           bool
 	ScanSummaryLogger          *summary.ScanSummaryLogger
-	ScanLogger                 *ScanLogger
+	ScanLogger                 *matching.ScanLogger
 	MetadataProviderRef        *util.Ref[metadata_provider.Provider]
 	UseLegacyMatching          bool
 	MatchingThreshold          float64 // only used by legacy
@@ -50,7 +50,7 @@ type Scanner struct {
 	WithShelving         bool
 	ExistingShelvedFiles []*localfile.LocalFile
 	shelvedLocalFiles    []*localfile.LocalFile
-	Config               *Config
+	Config               *matching.Config
 	ConfigAsString       string
 	// Optional, used to add custom sources
 	AnimeCollection *anilist.AnimeCollection
@@ -75,10 +75,10 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	}
 
 	if scn.ConfigAsString != "" && scn.Config == nil {
-		scn.Config, _ = ToConfig(scn.ConfigAsString)
+		scn.Config, _ = matching.ToConfig(scn.ConfigAsString)
 	}
 	if scn.Config == nil {
-		scn.Config = &Config{}
+		scn.Config = &matching.Config{}
 	}
 
 	scn.Logger.Debug().Msg("scanner: Starting scan")
@@ -88,13 +88,13 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	startTime := time.Now()
 
 	if scn.ScanLogger != nil {
-		scn.ScanLogger.logger.Info().
+		scn.ScanLogger.Logger().Info().
 			Time("startTime", startTime).
 			Msg("Scanning started")
 
 		defer func() {
 			now := time.Now()
-			scn.ScanLogger.logger.Info().
+			scn.ScanLogger.Logger().Info().
 				Time("endTime", time.Now()).
 				Str("duration", now.Sub(startTime).String()).
 				Int("localFilesCount", len(lfs)).
@@ -103,7 +103,7 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	}
 
 	// Invoke ScanStarted hook
-	event := &ScanStartedEvent{
+	event := &matching.ScanStartedEvent{
 		LibraryPath:       scn.DirPath,
 		OtherLibraryPaths: scn.OtherDirPaths,
 		Enhanced:          scn.Enhanced,
@@ -121,7 +121,7 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	// Default prevented, return the local files
 	if event.DefaultPrevented {
 		// Invoke ScanCompleted hook
-		completedEvent := &ScanCompletedEvent{
+		completedEvent := &matching.ScanCompletedEvent{
 			LocalFiles: event.LocalFiles,
 			Duration:   int(time.Since(startTime).Milliseconds()),
 		}
@@ -165,11 +165,11 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 			if scn.ScanLogger != nil {
 				logMu.Lock()
 				if i == 0 {
-					scn.ScanLogger.logger.Info().
+					scn.ScanLogger.Logger().Info().
 						Any("count", len(paths)).
 						Msgf("Retrieved file paths from main directory: %s", dirPath)
 				} else {
-					scn.ScanLogger.logger.Info().
+					scn.ScanLogger.Logger().Info().
 						Any("count", len(retrievedPaths)).
 						Msgf("Retrieved file paths from other directory: %s", dirPath)
 				}
@@ -189,13 +189,13 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	wg.Wait()
 
 	if scn.ScanLogger != nil {
-		scn.ScanLogger.logger.Info().
+		scn.ScanLogger.Logger().Info().
 			Any("count", len(paths)).
 			Msg("Retrieved file paths from all directories")
 	}
 
 	// Invoke ScanFilePathsRetrieved hook
-	fpEvent := &ScanFilePathsRetrievedEvent{
+	fpEvent := &matching.ScanFilePathsRetrievedEvent{
 		FilePaths: paths,
 	}
 	_ = hook.GlobalHookManager.OnScanFilePathsRetrieved().Trigger(fpEvent)
@@ -257,27 +257,27 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	})
 
 	// Invoke ScanLocalFilesParsed hook
-	parsedEvent := &ScanLocalFilesParsedEvent{
+	parsedEvent := &matching.ScanLocalFilesParsedEvent{
 		LocalFiles: localFiles,
 	}
 	_ = hook.GlobalHookManager.OnScanLocalFilesParsed().Trigger(parsedEvent)
 	localFiles = parsedEvent.LocalFiles
 
 	if scn.ScanLogger != nil {
-		scn.ScanLogger.logger.Debug().
+		scn.ScanLogger.Logger().Debug().
 			Any("count", len(localFiles)).
 			Msg("Local files to be scanned")
-		scn.ScanLogger.logger.Debug().
+		scn.ScanLogger.Logger().Debug().
 			Any("count", len(skippedLfs)).
 			Msg("Skipped files")
 
-		scn.ScanLogger.logger.Debug().
+		scn.ScanLogger.Logger().Debug().
 			Msg("===========================================================================================================")
 	}
 
 	for _, lf := range localFiles {
 		if scn.ScanLogger != nil {
-			scn.ScanLogger.logger.Trace().
+			scn.ScanLogger.Logger().Trace().
 				Str("path", lf.Path).
 				Str("filename", lf.Name).
 				Interface("parsedData", lf.ParsedData).
@@ -287,7 +287,7 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	}
 
 	if scn.ScanLogger != nil {
-		scn.ScanLogger.logger.Debug().
+		scn.ScanLogger.Logger().Debug().
 			Msg("===========================================================================================================")
 	}
 
@@ -322,7 +322,7 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 		scn.WSEventManager.SendEvent(events.EventScanStatus, "Scan completed")
 
 		// Invoke ScanCompleted hook
-		completedEvent := &ScanCompletedEvent{
+		completedEvent := &matching.ScanCompletedEvent{
 			LocalFiles: localFiles,
 			Duration:   int(time.Since(startTime).Milliseconds()),
 		}
@@ -365,11 +365,11 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	scn.WSEventManager.SendEvent(events.EventScanStatus, "Matching local files...")
 
 	// +---------------------+
-	// |   MediaContainer    |
+	// |   matching.MediaContainer    |
 	// +---------------------+
 
 	// Create a new container for media
-	mc := NewMediaContainer(&MediaContainerOptions{
+	mc := matching.NewMediaContainer(&matching.MediaContainerOptions{
 		AllMedia:   mf.AllMedia,
 		ScanLogger: scn.ScanLogger,
 	})
@@ -379,11 +379,11 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 		Msg("media container: Media container created")
 
 	// +---------------------+
-	// |      Matcher        |
+	// |      matching.Matcher        |
 	// +---------------------+
 
 	// Create a new matcher
-	matcher := &Matcher{
+	matcher := &matching.Matcher{
 		LocalFiles:        localFiles,
 		MediaContainer:    mc,
 		Logger:            scn.Logger,
@@ -400,7 +400,7 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	err = matcher.MatchLocalFilesWithMedia()
 	if err != nil {
 		// If the matcher received no local files, return an error
-		if errors.Is(err, ErrNoLocalFiles) {
+		if errors.Is(err, matching.ErrNoLocalFiles) {
 			scn.Logger.Debug().Msg("scanner: Scan completed")
 			scn.WSEventManager.SendEvent(events.EventScanProgress, 100)
 			scn.WSEventManager.SendEvent(events.EventScanStatus, "Scan completed")
@@ -412,11 +412,11 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	scn.WSEventManager.SendEvent(events.EventScanStatus, "Hydrating metadata...")
 
 	// +---------------------+
-	// |    FileHydrator     |
+	// |    matching.FileHydrator     |
 	// +---------------------+
 
 	// Create a new hydrator
-	hydrator := &FileHydrator{
+	hydrator := &matching.FileHydrator{
 		AllMedia:            mc.NormalizedMedia,
 		LocalFiles:          localFiles,
 		MetadataProviderRef: scn.MetadataProviderRef,
@@ -472,14 +472,14 @@ func (scn *Scanner) Scan(ctx context.Context) (lfs []*localfile.LocalFile, err e
 	scn.WSEventManager.SendEvent(events.EventScanStatus, "Scan completed")
 
 	if scn.ScanLogger != nil {
-		scn.ScanLogger.logger.Info().
+		scn.ScanLogger.Logger().Info().
 			Int("count", len(localFiles)).
 			Int("unknownMediaCount", len(mf.UnknownMediaIds)).
 			Msg("Scan completed")
 	}
 
 	// Invoke ScanCompleted hook
-	completedEvent := &ScanCompletedEvent{
+	completedEvent := &matching.ScanCompletedEvent{
 		LocalFiles: localFiles,
 		Duration:   int(time.Since(startTime).Milliseconds()),
 	}
@@ -597,14 +597,4 @@ func (scn *Scanner) addRemainingShelvedFiles(skippedLfs map[string]*localfile.Lo
 			}
 		}
 	}
-}
-
-func ToConfig(c string) (*Config, error) {
-	var ret Config
-	err := json.Unmarshal([]byte(c), &ret)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ret, nil
 }

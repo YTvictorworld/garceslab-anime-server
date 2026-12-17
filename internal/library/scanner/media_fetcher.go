@@ -13,6 +13,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/releases/application/matching"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
@@ -31,7 +32,7 @@ type MediaFetcher struct {
 	CollectionMediaIds           []int
 	UnknownMediaIds              []int // Media IDs that are not in the user's collection
 	AnimeCollectionWithRelations *anilist.AnimeCollectionWithRelations
-	ScanLogger                   *ScanLogger
+	ScanLogger                   *matching.ScanLogger
 }
 
 type MediaFetcherOptions struct {
@@ -44,7 +45,7 @@ type MediaFetcherOptions struct {
 	Logger                     *zerolog.Logger
 	AnilistRateLimiter         *limiter.Limiter
 	DisableAnimeCollection     bool
-	ScanLogger                 *ScanLogger
+	ScanLogger                 *matching.ScanLogger
 	// used for adding custom sources
 	OptionalAnimeCollection *anilist.AnimeCollection
 }
@@ -78,7 +79,7 @@ func NewMediaFetcher(ctx context.Context, opts *MediaFetcherOptions) (ret *Media
 	}
 
 	// Invoke ScanMediaFetcherStarted hook
-	event := &ScanMediaFetcherStartedEvent{
+	event := &matching.ScanMediaFetcherStartedEvent{
 		Enhanced:                   opts.Enhanced,
 		EnhanceWithOfflineDatabase: opts.EnhanceWithOfflineDatabase,
 		DisableAnimeCollection:     opts.DisableAnimeCollection,
@@ -175,7 +176,7 @@ func NewMediaFetcher(ctx context.Context, opts *MediaFetcherOptions) (ret *Media
 		}
 	}
 
-	mf.AllMedia = NormalizedMediaFromAnilistComplete(allCompleteAnime)
+	mf.AllMedia = matching.NormalizedMediaFromAnilistComplete(allCompleteAnime)
 
 	// +-------------------------+
 	// |  Enhanced (Offline DB)  |
@@ -235,7 +236,7 @@ func NewMediaFetcher(ctx context.Context, opts *MediaFetcherOptions) (ret *Media
 	}
 
 	// Invoke ScanMediaFetcherCompleted hook
-	completedEvent := &ScanMediaFetcherCompletedEvent{
+	completedEvent := &matching.ScanMediaFetcherCompletedEvent{
 		AllMedia:        mf.AllMedia,
 		UnknownMediaIds: mf.UnknownMediaIds,
 	}
@@ -244,51 +245,6 @@ func NewMediaFetcher(ctx context.Context, opts *MediaFetcherOptions) (ret *Media
 	mf.UnknownMediaIds = completedEvent.UnknownMediaIds
 
 	return mf, nil
-}
-
-func NormalizedMediaFromAnilistComplete(c []*anilist.CompleteAnime) []*anime.NormalizedMedia {
-	normalizedMediaMap := make(map[int]*anime.NormalizedMedia)
-
-	// Convert CompleteAnime to NormalizedMedia and flatten relations
-	for _, m := range c {
-		if _, found := normalizedMediaMap[m.ID]; !found {
-			normalizedMediaMap[m.ID] = anime.NewNormalizedMedia(m.ToBaseAnime())
-		}
-
-		// Process relations
-		if m.Relations != nil && m.Relations.Edges != nil && len(m.Relations.Edges) > 0 {
-			for _, edgeM := range m.Relations.Edges {
-				if edgeM.Node == nil || edgeM.Node.Format == nil || edgeM.RelationType == nil {
-					continue
-				}
-				if *edgeM.Node.Format != anilist.MediaFormatMovie &&
-					*edgeM.Node.Format != anilist.MediaFormatOva &&
-					*edgeM.Node.Format != anilist.MediaFormatSpecial &&
-					*edgeM.Node.Format != anilist.MediaFormatTv {
-					continue
-				}
-				if *edgeM.RelationType != anilist.MediaRelationPrequel &&
-					*edgeM.RelationType != anilist.MediaRelationSequel &&
-					*edgeM.RelationType != anilist.MediaRelationSpinOff &&
-					*edgeM.RelationType != anilist.MediaRelationAlternative &&
-					*edgeM.RelationType != anilist.MediaRelationParent {
-					continue
-				}
-				// Make sure we don't overwrite the original media in the map
-				if _, found := normalizedMediaMap[edgeM.Node.ID]; !found {
-					normalizedMediaMap[edgeM.Node.ID] = anime.NewNormalizedMedia(edgeM.Node)
-				}
-			}
-		}
-	}
-
-	ret := make([]*anime.NormalizedMedia, 0, len(normalizedMediaMap))
-
-	for _, m := range normalizedMediaMap {
-		ret = append(ret, m)
-	}
-
-	return ret
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -307,7 +263,7 @@ func FetchMediaFromLocalFiles(
 	completeAnime *anilistapi.CompleteAnimeCache,
 	metadataProvider metadata_provider.Provider,
 	anilistRateLimiter *limiter.Limiter,
-	scanLogger *ScanLogger,
+	scanLogger *matching.ScanLogger,
 ) (ret []*anilist.CompleteAnime, ok bool) {
 	defer util.HandlePanicInModuleThen("library/scanner/FetchMediaFromLocalFiles", func() {
 		ok = false

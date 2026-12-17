@@ -16,7 +16,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
-	"seanime/internal/torrents/autoselect"
+	"seanime/internal/modules/releases/application/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"

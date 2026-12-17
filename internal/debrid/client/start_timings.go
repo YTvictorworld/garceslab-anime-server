@@ -5,7 +5,7 @@ package debrid_client
 // durations, the media id, the episode and the outcome: never a name, link, hash or token.
 
 import (
-	"seanime/internal/torrents/autoselect"
+	"seanime/internal/modules/releases/application/autoselect"
 	"sync"
 	"time"
 
