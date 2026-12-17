@@ -142,7 +142,10 @@ func (s *HistoryStore) Set(ctx context.Context, item *continuity.WatchHistoryIte
 		}
 		return tx.Clauses(clause.OnConflict{
 			Columns:   []clause.Column{{Name: "profile_id"}, {Name: "media_id"}, {Name: "episode_number"}},
-			DoUpdates: clause.AssignmentColumns([]string{"position_sec", "duration", "completed", "updated_at"}),
+			// An episode stays completed once it was: watching it again from the start doesn't
+			// mark it unwatched (#221).
+			DoUpdates: append(clause.AssignmentColumns([]string{"position_sec", "duration", "updated_at"}),
+				clause.Assignment{Column: clause.Column{Name: "completed"}, Value: gorm.Expr("episode_progress.completed OR excluded.completed")}),
 		}).Create(&ep).Error
 	})
 }
@@ -152,7 +155,13 @@ func (s *HistoryStore) Delete(ctx context.Context, mediaId int) error {
 	if pid <= 0 {
 		return ErrNoProfile
 	}
-	return s.db.WithContext(ctx).Where("profile_id = ? AND media_id = ?", pid, mediaId).Delete(&watchHistoryRow{}).Error
+	// The media's per-episode positions go with it (#221).
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("profile_id = ? AND media_id = ?", pid, mediaId).Delete(&watchHistoryRow{}).Error; err != nil {
+			return err
+		}
+		return tx.Where("profile_id = ? AND media_id = ?", pid, mediaId).Delete(&episodeProgressRow{}).Error
+	})
 }
 
 func (s *HistoryStore) Trim(ctx context.Context, max int) error {
