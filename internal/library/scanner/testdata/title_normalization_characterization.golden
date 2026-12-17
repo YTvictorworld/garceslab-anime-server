@@ -1,0 +1,87 @@
+""
+  {Original: Normalized: CleanBaseTitle: DenoisedTitle: Tokens:[] Season:0 Part:0 Year:0 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[]
+"Attack on Titan"
+  {Original:Attack on Titan Normalized:attack on titan CleanBaseTitle:attack on titan DenoisedTitle:attack titan Tokens:[attack on titan] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[attack titan]
+"Shingeki no Kyojin Season 3 Part 2"
+  {Original:Shingeki no Kyojin Season 3 Part 2 Normalized:shingeki no kyojin CleanBaseTitle:shingeki no kyojin DenoisedTitle:shingeki kyojin Tokens:[shingeki no kyojin] Season:3 Part:2 Year:-1 IsMain:false IsExtra:false}
+  part=2 year=-1 significant=[shingeki kyojin]
+"Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season"
+  {Original:Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season Normalized:re zero kara hajimeru isekai seikatsu CleanBaseTitle:re zero kara hajimeru isekai seikatsu DenoisedTitle:re zero kara hajimeru isekai seikatsu Tokens:[re zero kara hajimeru isekai seikatsu] Season:2 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[re zero kara hajimeru isekai seikatsu]
+"Kaguya-sama wa Kokurasetai: Ultra Romantic"
+  {Original:Kaguya-sama wa Kokurasetai: Ultra Romantic Normalized:kaguya sama wa kokurasetai ultra romantic CleanBaseTitle:kaguya sama wa kokurasetai ultra romantic DenoisedTitle:kaguya sama kokurasetai ultra romantic Tokens:[kaguya sama wa kokurasetai ultra romantic] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[kaguya sama kokurasetai ultra romantic]
+"Mob Psycho 100 III"
+  {Original:Mob Psycho 100 III Normalized:mob psycho 100 iii CleanBaseTitle:mob psycho 100 DenoisedTitle:mob psycho 100 Tokens:[mob psycho 100 iii] Season:3 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[mob psycho 100 iii]
+"Bleach: Sennen Kessen-hen - Ketsubetsu-tan"
+  {Original:Bleach: Sennen Kessen-hen - Ketsubetsu-tan Normalized:bleach sennen kessen hen ketsubetsu tan CleanBaseTitle:bleach sennen kessen hen ketsubetsu tan DenoisedTitle:bleach sennen kessen hen ketsubetsu tan Tokens:[bleach sennen kessen hen ketsubetsu tan] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[bleach sennen kessen hen ketsubetsu tan]
+"Yu Yu Hakusho (1992)"
+  {Original:Yu Yu Hakusho (1992) Normalized:yu yu hakusho 1992 CleanBaseTitle:yu yu hakusho DenoisedTitle:yu yu hakusho Tokens:[yu yu hakusho 1992] Season:-1 Part:-1 Year:1992 IsMain:false IsExtra:false}
+  part=-1 year=1992 significant=[yu yu hakusho 1992]
+"Fate/stay night [Unlimited Blade Works] 2nd Season"
+  {Original:Fate/stay night [Unlimited Blade Works] 2nd Season Normalized:fate stay night unlimited blade works CleanBaseTitle:fate stay night unlimited blade works DenoisedTitle:fate stay night unlimited blade works Tokens:[fate stay night unlimited blade works] Season:2 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[fate stay night unlimited blade works]
+"Gintama°"
+  {Original:Gintama° Normalized:gintama CleanBaseTitle:gintama DenoisedTitle:gintama Tokens:[gintama] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[gintama]
+"Spy x Family Cour 2"
+  {Original:Spy x Family Cour 2 Normalized:spy x family CleanBaseTitle:spy x family DenoisedTitle:spy x family Tokens:[spy x family] Season:-1 Part:2 Year:-1 IsMain:false IsExtra:false}
+  part=2 year=-1 significant=[spy family]
+"The Melancholy of Haruhi Suzumiya (2009)"
+  {Original:The Melancholy of Haruhi Suzumiya (2009) Normalized:melancholy of haruhi suzumiya 2009 CleanBaseTitle:melancholy of haruhi suzumiya DenoisedTitle:melancholy haruhi suzumiya Tokens:[melancholy of haruhi suzumiya 2009] Season:-1 Part:-1 Year:2009 IsMain:false IsExtra:false}
+  part=-1 year=2009 significant=[melancholy haruhi suzumiya 2009]
+"Ookami to Koushinryou: Merchant Meets the Wise Wolf"
+  {Original:Ookami to Koushinryou: Merchant Meets the Wise Wolf Normalized:ookami to koushinryou merchant meets wise wolf CleanBaseTitle:ookami to koushinryou merchant meets wise wolf DenoisedTitle:ookami koushinryou merchant meets wise wolf Tokens:[ookami to koushinryou merchant meets wise wolf] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[ookami koushinryou merchant meets wise wolf]
+"Oshi no Ko 2nd Season"
+  {Original:Oshi no Ko 2nd Season Normalized:oshi no ko CleanBaseTitle:oshi no ko DenoisedTitle:oshi ko Tokens:[oshi no ko] Season:2 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[oshi ko]
+"Dr. Stone: New World Part 2"
+  {Original:Dr. Stone: New World Part 2 Normalized:dr stone new world CleanBaseTitle:dr stone new world DenoisedTitle:dr stone new world Tokens:[dr stone new world] Season:-1 Part:2 Year:-1 IsMain:false IsExtra:false}
+  part=2 year=-1 significant=[dr stone new world]
+"Jujutsu Kaisen 0 Movie"
+  {Original:Jujutsu Kaisen 0 Movie Normalized:jujutsu kaisen 0 movie CleanBaseTitle:jujutsu kaisen 0 DenoisedTitle:jujutsu kaisen 0 Tokens:[jujutsu kaisen 0 movie] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[jujutsu kaisen]
+"Hunter x Hunter (2011)"
+  {Original:Hunter x Hunter (2011) Normalized:hunter x hunter 2011 CleanBaseTitle:hunter x hunter DenoisedTitle:hunter x hunter Tokens:[hunter x hunter 2011] Season:-1 Part:-1 Year:2011 IsMain:false IsExtra:false}
+  part=-1 year=2011 significant=[hunter hunter 2011]
+"Overlord IV"
+  {Original:Overlord IV Normalized:overlord iv CleanBaseTitle:overlord DenoisedTitle:overlord Tokens:[overlord iv] Season:4 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[overlord iv]
+"86 Eighty-Six"
+  {Original:86 Eighty-Six Normalized:86 eighty six CleanBaseTitle:86 eighty six DenoisedTitle:86 eighty six Tokens:[86 eighty six] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[86 eighty six]
+"Tokyo 2020"
+  {Original:Tokyo 2020 Normalized:tokyo 2020 CleanBaseTitle:tokyo DenoisedTitle:tokyo Tokens:[tokyo 2020] Season:-1 Part:-1 Year:2020 IsMain:false IsExtra:false}
+  part=-1 year=2020 significant=[tokyo 2020]
+"One Piece Film: Red"
+  {Original:One Piece Film: Red Normalized:one piece film red CleanBaseTitle:one piece red DenoisedTitle:one piece red Tokens:[one piece film red] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[one piece film red]
+"Kimi no Na wa."
+  {Original:Kimi no Na wa. Normalized:kimi no na wa CleanBaseTitle:kimi no na wa DenoisedTitle:kimi na Tokens:[kimi no na wa] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[kimi na]
+"[SubsPlease] Frieren - 01 (1080p)"
+  {Original:[SubsPlease] Frieren - 01 (1080p) Normalized:subsplease frieren 01 1080p CleanBaseTitle:subsplease frieren 01 1080p DenoisedTitle:subsplease frieren 01 1080p Tokens:[subsplease frieren 01 1080p] Season:-1 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[subsplease frieren 01 1080p]
+"The Third Season of Something"
+  {Original:The Third Season of Something Normalized:of something CleanBaseTitle:of something DenoisedTitle:something Tokens:[of something] Season:3 Part:-1 Year:-1 IsMain:false IsExtra:false}
+  part=-1 year=-1 significant=[something]
+"Attack on Titan" ~ "Shingeki no Kyojin": weighted=0.0000 ratio=0.0000 containsAll=false strong=false dice=0.0000
+"Attack on Titan Season 2" ~ "Attack on Titan 2nd Season": weighted=1.0000 ratio=1.0000 containsAll=true strong=true dice=1.0000
+"Mob Psycho 100 III" ~ "Mob Psycho 100 Season 3": weighted=0.7500 ratio=1.0000 containsAll=false strong=true dice=0.8667
+"Frieren" ~ "Sousou no Frieren": weighted=1.0000 ratio=1.0000 containsAll=true strong=true dice=0.5455
+"Hunter x Hunter" ~ "Hunter x Hunter (2011)": weighted=1.0000 ratio=1.0000 containsAll=true strong=true dice=0.8485
+"Bleach" ~ "Bleach: Sennen Kessen-hen": weighted=1.0000 ratio=1.0000 containsAll=true strong=true dice=0.3571
+"Re Zero" ~ "Re:Zero kara Hajimeru Isekai Seikatsu": weighted=1.0000 ratio=1.0000 containsAll=true strong=true dice=0.2857
+"One Piece" ~ "One Punch Man": weighted=0.5000 ratio=0.5000 containsAll=false strong=true dice=0.4000
+noise "the" = true
+noise "season" = true
+noise "part" = false
+noise "no" = true
+noise "kyojin" = false
+noise "x" = false
+RemoveNonAlphanumeric = "ReZero  Starting Life 2016"
