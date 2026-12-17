@@ -93,6 +93,11 @@ type ConfigOptions struct {
 	// ParkedModels are the GORM models of the parked features (internal/parked/<x>/models) that
 	// live in seanime.db. internal/host passes them so the database keeps migrating their tables.
 	ParkedModels []any
+	// CatalogCache opens the catalog module's two-level cache (catalog-cache.db in dataDir,
+	// PLAN §8.8); internal/host passes it. Every AniList cache layer then sits behind it, so
+	// catalog reads come from the cache first. nil, or a nil result (the file can't be opened):
+	// no catalog cache, the cache layers answer everything network first, as before (mobile/).
+	CatalogCache func(dataDir string) anilist.CatalogCache
 	// ModuleModels are the GORM models of the modules' own tables in seanime.db (the debrid
 	// module's, S-13). internal/host passes them so the database keeps migrating their tables.
 	ModuleModels []any

@@ -6,6 +6,7 @@ import (
 	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/catalog/infrastructure/catalogcache"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"sort"
 	"strconv"
@@ -21,9 +22,13 @@ import (
 func TestCharPlatformConstruction(t *testing.T) {
 	p := newTestPlatform(t, true)
 
-	// The AniList client is wrapped in a cache layer; GetAnilistClient returns that layer.
-	_, isCacheLayer := p.GetAnilistClient().(*anilistcache.CacheLayer)
-	assert.True(t, isCacheLayer)
+	// The AniList client is wrapped in a cache layer, behind the catalog cache (two-level catalog
+	// cache, PLAN §8.8; it was the layer itself, network first); GetAnilistClient returns the
+	// catalog cache's client.
+	_, isCatalogCache := p.GetAnilistClient().(*catalogcache.Client)
+	assert.True(t, isCatalogCache)
+	_, hasCacheLayer := anilistcache.Layer(p.GetAnilistClient())
+	assert.True(t, hasCacheLayer)
 	assert.NotNil(t, p.GetCustomSourceManager())
 
 	// The collection reads below go through the cache layer, as in the app (#181 is fixed).
@@ -55,7 +60,8 @@ func TestCharPlatformConstruction(t *testing.T) {
 // and Close then closed only the new client, so the old layer's background work kept running.
 func TestSetAnilistClientClosesTheReplacedCacheLayer(t *testing.T) {
 	p := newTestPlatform(t, true)
-	old := p.anilistClient.(*anilistcache.CacheLayer)
+	old, ok := anilistcache.Layer(p.anilistClient) // behind the catalog cache's client
+	require.True(t, ok)
 	t.Cleanup(old.Close)
 
 	// The same client again: kept as it is.
@@ -634,8 +640,8 @@ func TestCharStatsAndSchedule(t *testing.T) {
 	assert.NotNil(t, rel)
 }
 
-// TestCharPlatformThroughTheCacheLayer: with the cache layer in place (as in the app), a
-// progress update goes through it and a read is cached in its folder.
+// TestCharPlatformThroughTheCacheLayer: with the caches in place (as in the app), a progress
+// update goes through the cache layer and a read is cached by the catalog cache.
 func TestCharPlatformThroughTheCacheLayer(t *testing.T) {
 	p := newTestPlatform(t, true)
 	ctx := context.Background()
@@ -645,4 +651,11 @@ func TestCharPlatformThroughTheCacheLayer(t *testing.T) {
 	assert.Equal(t, 1, p.client.count("BaseAnimeByID"))
 	assert.Equal(t, 1, p.client.count("UpdateMediaListEntryProgress"))
 	assert.Equal(t, p.client.cacheDir, p.GetAnilistClient().GetCacheDir())
+
+	// Two-level catalog cache (PLAN §8.8): with the platform's own memory cache emptied, the
+	// anime comes from the catalog cache, not from AniList (network first: 2 calls).
+	p.ClearCache()
+	_, err = p.GetAnime(ctx, 21)
+	require.NoError(t, err)
+	assert.Equal(t, 1, p.client.count("BaseAnimeByID"), "cache first")
 }

@@ -81,6 +81,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Replacing the AniList client stops the old AniList cache (#191)](modifications/catalog/2026-12-replaced-anilist-cache-closed-191.md)
 - [2026-12 · Completed and paused anime leave the schedule; rewatched anime stay in the library lists (#158, #163)](modifications/catalog/2026-12-schedule-statuses-and-rewatching-158-163.md)
 - [2026-12 · Searches with a genre or tag are answered from the search cache again (#187)](modifications/catalog/2026-12-search-cache-genres-tags-187.md)
+- [2026-12 · AniList answers come from a local cache first, in memory and in catalog-cache.db (#203)](modifications/catalog/2026-12-two-level-catalog-cache-203.md)
 - [2026-11 · Canon, filler and recap episode tags](modifications/catalog/2026-11-episode-tags.md)
 - [2026-11 · Search suggestions from the first letters of a title](modifications/catalog/2026-11-search-suggestions.md)
 
