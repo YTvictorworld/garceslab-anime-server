@@ -1,0 +1,160 @@
+GET /api/v1/profiles/viewers -> OK
+{
+  "data": {
+    "max": 3,
+    "sessions": []
+  }
+}
+
+POST /api/v1/debrid/stream/start (4th viewer) -> Conflict
+{
+  "error": "LANES_FULL: All 3 viewing slots are in use (Ana, Bob and Carl)"
+}
+
+GET /api/v1/profiles/viewers -> OK
+{
+  "data": {
+    "max": 3,
+    "sessions": [
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Ana>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 1,
+        "mediaTitle": "Show 1",
+        "profileId": 1,
+        "profileName": "Ana",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      },
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Bob>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 2,
+        "mediaTitle": "Show 2",
+        "profileId": 2,
+        "profileName": "Bob",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      },
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Carl>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 3,
+        "mediaTitle": "Show 3",
+        "profileId": 3,
+        "profileName": "Carl",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      }
+    ]
+  }
+}
+
+POST /api/v1/mediastream/request -> Conflict
+{
+  "error": "LANES_FULL: All 3 viewing slots are in use (Ana, Bob and Carl)"
+}
+
+POST /api/v1/profiles/viewers/<session of Bob>/stop -> OK
+{
+  "data": true
+}
+
+POST /api/v1/profiles/viewers/nope/stop -> Not Found
+{
+  "error": "VIEWER_SESSION_NOT_FOUND"
+}
+
+GET /api/v1/profiles/viewers -> OK
+{
+  "data": {
+    "max": 3,
+    "sessions": [
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Ana>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 1,
+        "mediaTitle": "Show 1",
+        "profileId": 1,
+        "profileName": "Ana",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      },
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Carl>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 3,
+        "mediaTitle": "Show 3",
+        "profileId": 3,
+        "profileName": "Carl",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      }
+    ]
+  }
+}
+
+POST /api/v1/mediastream/request -> Internal Server Error
+{
+  "error": "stream type  not implemented"
+}
+
+POST /api/v1/mediastream/request -> Conflict
+{
+  "error": "PLAYBACK_BUSY"
+}
+
+GET /api/v1/profiles/viewers -> OK
+{
+  "data": {
+    "max": 3,
+    "relayed": {
+      "profileId": 4,
+      "profileName": "Dana"
+    },
+    "sessions": [
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Ana>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 1,
+        "mediaTitle": "Show 1",
+        "profileId": 1,
+        "profileName": "Ana",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      },
+      {
+        "device": "Unknown device",
+        "disconnected": false,
+        "episodeNumber": 1,
+        "id": "<session of Carl>",
+        "lastSeen": "\u003cvolatile\u003e",
+        "mediaId": 3,
+        "mediaTitle": "Show 3",
+        "profileId": 3,
+        "profileName": "Carl",
+        "startedAt": "\u003cvolatile\u003e",
+        "state": "preparing"
+      }
+    ]
+  }
+}
+
