@@ -2809,6 +2809,15 @@
         "comments": []
       },
       {
+        "name": "catalogCache",
+        "jsonName": "catalogCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "failureTracking",
         "jsonName": "failureTracking",
         "goType": "[]failureRecord",
@@ -4482,6 +4491,17 @@
         "comments": []
       },
       {
+        "name": "CatalogCache",
+        "jsonName": "CatalogCache",
+        "goType": "anilist.CatalogCache",
+        "typescriptType": "AL_CatalogCache",
+        "usedTypescriptType": "AL_CatalogCache",
+        "usedStructName": "modules/catalog/contracts/anilist.CatalogCache",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "FillerManager",
         "jsonName": "FillerManager",
         "goType": "fillermanager.FillerManager",
@@ -5736,6 +5756,15 @@
         "usedTypescriptType": "INTERNAL_any",
         "usedStructName": "core.any",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CatalogCache",
+        "jsonName": "CatalogCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       }
@@ -19179,6 +19208,17 @@
         "typescriptType": "Catalog_Catalog",
         "usedTypescriptType": "Catalog_Catalog",
         "usedStructName": "modules/catalog/contracts.Catalog",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CatalogCache",
+        "jsonName": "CatalogCache",
+        "goType": "catalogmodule.Cache",
+        "typescriptType": "Catalog_Cache",
+        "usedTypescriptType": "Catalog_Cache",
+        "usedStructName": "modules/catalog.Cache",
         "required": false,
         "public": true,
         "comments": []
@@ -36285,6 +36325,65 @@
     "comments": [
       " Catalog implements contracts.Catalog from the active AniList platform.",
       " (S-17b: this was internal/host's legacyCatalog, the stand-in until the catalog module existed.)"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/contracts/anilist/catalog_cache.go",
+    "filename": "catalog_cache.go",
+    "name": "CatalogUpstream",
+    "formattedName": "AL_CatalogUpstream",
+    "package": "modules/catalog/contracts/anilist",
+    "fields": [
+      {
+        "name": "PerUser",
+        "jsonName": "PerUser",
+        "goType": "AnilistClient",
+        "typescriptType": "AL_AnilistClient",
+        "usedTypescriptType": "AL_AnilistClient",
+        "usedStructName": "modules/catalog/contracts/anilist.AnilistClient",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Client",
+        "jsonName": "Client",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Report",
+        "jsonName": "Report",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsWorking",
+        "jsonName": "IsWorking",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Enabled",
+        "jsonName": "Enabled",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CatalogUpstream is what a CatalogCache gets from the cache layer it sits in front of."
     ]
   },
   {
@@ -62845,6 +62944,440 @@
     ]
   },
   {
+    "filepath": "../internal/modules/catalog/infrastructure/catalogcache/cache.go",
+    "filename": "cache.go",
+    "name": "Cache",
+    "formattedName": "Catalog_Cache",
+    "package": "modules/catalog/infrastructure/catalogcache",
+    "fields": [
+      {
+        "name": "policy",
+        "jsonName": "policy",
+        "goType": "Policy",
+        "typescriptType": "Catalog_Policy",
+        "usedTypescriptType": "Catalog_Policy",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.Policy",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "l1",
+        "jsonName": "l1",
+        "goType": "memory",
+        "typescriptType": "Catalog_memory",
+        "usedTypescriptType": "Catalog_memory",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.memory",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "l2",
+        "jsonName": "l2",
+        "goType": "disk",
+        "typescriptType": "Catalog_disk",
+        "usedTypescriptType": "Catalog_disk",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.disk",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "flight",
+        "jsonName": "flight",
+        "goType": "singleflight.Group",
+        "typescriptType": "Group",
+        "usedTypescriptType": "Group",
+        "usedStructName": "singleflight.Group",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hitsMu",
+        "jsonName": "hitsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pendingHits",
+        "jsonName": "pendingHits",
+        "goType": "map[string]hit",
+        "typescriptType": "Record\u003cstring, Catalog_hit\u003e",
+        "usedTypescriptType": "Catalog_hit",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.hit",
+        "required": false,
+        "public": false,
+        "comments": [
+          " L1 hits not yet written to L2, by flight key"
+        ]
+      },
+      {
+        "name": "counters",
+        "jsonName": "counters",
+        "goType": "counters",
+        "typescriptType": "Catalog_counters",
+        "usedTypescriptType": "Catalog_counters",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.counters",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "background",
+        "jsonName": "background",
+        "goType": "sync.WaitGroup",
+        "typescriptType": "WaitGroup",
+        "usedTypescriptType": "WaitGroup",
+        "usedStructName": "sync.WaitGroup",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closeMu",
+        "jsonName": "closeMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "started",
+        "jsonName": "started",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Cache is the store shared by every client Wrap returns: L1, L2, the in-flight requests and the",
+      " counters. Open it with Open; Start runs the cleanup; Close stops it and closes the database."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/catalogcache/cache.go",
+    "filename": "cache.go",
+    "name": "Stats",
+    "formattedName": "Catalog_Stats",
+    "package": "modules/catalog/infrastructure/catalogcache",
+    "fields": [
+      {
+        "name": "MemoryHits",
+        "jsonName": "memoryHits",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " answered from L1"
+        ]
+      },
+      {
+        "name": "DiskHits",
+        "jsonName": "diskHits",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " answered from L2"
+        ]
+      },
+      {
+        "name": "Misses",
+        "jsonName": "misses",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " asked AniList"
+        ]
+      },
+      {
+        "name": "Coalesced",
+        "jsonName": "coalesced",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " joined another identical request in flight"
+        ]
+      },
+      {
+        "name": "UpstreamErrors",
+        "jsonName": "upstreamErrors",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " AniList answered with an error"
+        ]
+      },
+      {
+        "name": "StaleServed",
+        "jsonName": "staleServed",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " an expired answer served because AniList failed or is down"
+        ]
+      },
+      {
+        "name": "DiskErrors",
+        "jsonName": "diskErrors",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " catalog-cache.db could not be read or written"
+        ]
+      },
+      {
+        "name": "MemoryEntries",
+        "jsonName": "memoryEntries",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MemoryEvicted",
+        "jsonName": "memoryEvicted",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DiskRows",
+        "jsonName": "diskRows",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DiskExpired",
+        "jsonName": "diskExpired",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " rows kept only for the \"AniList is down\" fallback"
+        ]
+      }
+    ],
+    "comments": [
+      " Stats is a snapshot of the cache's counters since it was opened (Cache.Stats, logged by the",
+      " cleanup loop)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/catalogcache/client.go",
+    "filename": "client.go",
+    "name": "Client",
+    "formattedName": "Catalog_Client",
+    "package": "modules/catalog/infrastructure/catalogcache",
+    "fields": [
+      {
+        "name": "cache",
+        "jsonName": "cache",
+        "goType": "Cache",
+        "typescriptType": "Catalog_Cache",
+        "usedTypescriptType": "Catalog_Cache",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.Cache",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "up",
+        "jsonName": "up",
+        "goType": "upstream",
+        "typescriptType": "Catalog_upstream",
+        "usedTypescriptType": "Catalog_upstream",
+        "usedStructName": "modules/catalog/infrastructure/catalogcache.upstream",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Client is the AniList client the catalog cache hands out: catalog reads come from the cache",
+      " first, everything else goes to the per-user cache layer (CatalogUpstream.PerUser) unchanged."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/catalogcache/policy.go",
+    "filename": "policy.go",
+    "name": "Policy",
+    "formattedName": "Catalog_Policy",
+    "package": "modules/catalog/infrastructure/catalogcache",
+    "fields": [
+      {
+        "name": "TTL",
+        "jsonName": "TTL",
+        "goType": "map[string]time.Duration",
+        "typescriptType": "Record\u003cstring, Duration\u003e",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DefaultTTL",
+        "jsonName": "DefaultTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AiringMargin",
+        "jsonName": "AiringMargin",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StaleFor",
+        "jsonName": "StaleFor",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MemoryEntries",
+        "jsonName": "MemoryEntries",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxDiskBytes",
+        "jsonName": "MaxDiskBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CleanupEvery",
+        "jsonName": "CleanupEvery",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HitFlushEvery",
+        "jsonName": "HitFlushEvery",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Policy is how long the cache keeps each kind of answer, and how big it may grow. Every number",
+      " is here so it is easy to tune."
+    ]
+  },
+  {
     "filepath": "../internal/modules/catalog/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -62857,6 +63390,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cache",
+        "jsonName": "Cache",
+        "goType": "Cache",
+        "typescriptType": "Catalog_Cache",
+        "usedTypescriptType": "Catalog_Cache",
+        "usedStructName": "modules/catalog.Cache",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -62879,6 +63423,17 @@
         "typescriptType": "Catalog_Catalog",
         "usedTypescriptType": "Catalog_Catalog",
         "usedStructName": "modules/catalog/application.Catalog",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cache",
+        "jsonName": "cache",
+        "goType": "Cache",
+        "typescriptType": "Catalog_Cache",
+        "usedTypescriptType": "Catalog_Cache",
+        "usedStructName": "modules/catalog.Cache",
         "required": false,
         "public": false,
         "comments": []
