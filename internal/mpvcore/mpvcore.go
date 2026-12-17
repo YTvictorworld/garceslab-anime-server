@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -22,7 +22,7 @@ type MpvCore struct {
 	wsEventManager              events.WSEventManagerInterface
 	clientPlayerEventSubscriber *events.ClientEventSubscriber
 
-	continuityManager          *continuity.Manager
+	continuityManager          continuity.Manager
 	metadataProviderRef        *util.Ref[metadata_provider.Provider]
 	platformRef                *util.Ref[platform.Platform]
 	refreshAnimeCollectionFunc func()
@@ -57,7 +57,7 @@ type NewMpvCoreOptions struct {
 	WsEventManager             events.WSEventManagerInterface
 	Logger                     *zerolog.Logger
 	MetadataProviderRef        *util.Ref[metadata_provider.Provider]
-	ContinuityManager          *continuity.Manager
+	ContinuityManager          continuity.Manager
 	PlatformRef                *util.Ref[platform.Platform]
 	RefreshAnimeCollectionFunc func()
 	IsOfflineRef               *util.Ref[bool]

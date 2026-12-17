@@ -90,6 +90,8 @@ var moduleTypePrefixes = []typePrefixRule{
 	// The library (S-17c). Its continuity contracts keep the prefix of internal/continuity.
 	{ImportPath: modulesImportPath + "/library", TSPrefix: "Library_"},
 	{ImportPath: modulesImportPath + "/library/contracts/continuity", TSPrefix: "Continuity_"},
+	{ImportPath: modulesImportPath + "/library/application/continuity", TSPrefix: "Continuity_"}, // its hook events
+	{ImportPath: modulesImportPath + "/library/contracts/history", TSPrefix: ""},                    // internal/profiles/history had no prefix
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

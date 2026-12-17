@@ -1,9 +1,9 @@
-package history
+package sqlite
 
 import (
 	"context"
 	"errors"
-	"seanime/internal/continuity"
+	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
 	"seanime/internal/profiles/store"
@@ -23,7 +23,7 @@ import (
 type historyEnv struct {
 	db    *gorm.DB
 	svc   *profiles.Service
-	store *Store
+	store *HistoryStore
 	clock time.Time
 }
 
@@ -35,7 +35,7 @@ func newHistoryEnv(t *testing.T) *historyEnv {
 	svc, err := profiles.New(st, profiles.Options{})
 	require.NoError(t, err)
 	e := &historyEnv{db: st.DB(), svc: svc, clock: time.Unix(1_700_000_000, 0)}
-	e.store = New(st.DB())
+	e.store = NewHistoryStore(st.DB())
 	e.store.now = func() time.Time { return e.clock }
 	return e
 }
@@ -47,16 +47,16 @@ func (e *historyEnv) profile(t *testing.T, name string) (context.Context, *profi
 	return profiles.WithProfile(context.Background(), p), p
 }
 
-func (e *historyEnv) watchRows(t *testing.T, pid int64) []WatchHistoryRow {
+func (e *historyEnv) watchRows(t *testing.T, pid int64) []watchHistoryRow {
 	t.Helper()
-	var rows []WatchHistoryRow
+	var rows []watchHistoryRow
 	require.NoError(t, e.db.Where("profile_id = ?", pid).Order("media_id").Find(&rows).Error)
 	return rows
 }
 
-func (e *historyEnv) progressRows(t *testing.T, pid int64) []EpisodeProgressRow {
+func (e *historyEnv) progressRows(t *testing.T, pid int64) []episodeProgressRow {
 	t.Helper()
-	var rows []EpisodeProgressRow
+	var rows []episodeProgressRow
 	require.NoError(t, e.db.Where("profile_id = ?", pid).Order("media_id, episode_number").Find(&rows).Error)
 	return rows
 }
@@ -118,13 +118,13 @@ func TestHistoryCharacterizationSetWritesBothTables(t *testing.T) {
 
 	rows := e.watchRows(t, p.ID)
 	require.Len(t, rows, 1)
-	assert.Equal(t, WatchHistoryRow{ProfileID: p.ID, MediaID: 21, EpisodeNumber: 3, Kind: "mediastream",
+	assert.Equal(t, watchHistoryRow{ProfileID: p.ID, MediaID: 21, EpisodeNumber: 3, Kind: "mediastream",
 		Filepath: new("/anime/show/ep3.mkv"), PositionSec: 600, Duration: 1440,
 		TimeAdded: 1_600_000_000, TimeUpdated: e.clock.Unix()}, rows[0])
 
 	prog := e.progressRows(t, p.ID)
 	require.Len(t, prog, 1)
-	assert.Equal(t, EpisodeProgressRow{ProfileID: p.ID, MediaID: 21, EpisodeNumber: 3, PositionSec: 600, Duration: 1440,
+	assert.Equal(t, episodeProgressRow{ProfileID: p.ID, MediaID: 21, EpisodeNumber: 3, PositionSec: 600, Duration: 1440,
 		Completed: false, UpdatedAt: e.clock.Unix()}, prog[0])
 
 	got, found, err := e.store.Get(ctx, 21)

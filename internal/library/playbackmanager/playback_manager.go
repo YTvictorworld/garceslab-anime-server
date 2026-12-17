@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/hook"
@@ -48,7 +48,7 @@ type (
 		Database              *db.Database
 		MediaPlayerRepository *mediaplayer.Repository // MediaPlayerRepository is used to control the media player (nil until SetMediaPlayerRepository; read it with mediaPlayer())
 		mediaPlayerMu         sync.RWMutex            // Guards MediaPlayerRepository, mediaPlayerRepoSubscriber and cancel
-		continuityManager     *continuity.Manager
+		continuityManager     continuity.Manager
 
 		settings *Settings
 
@@ -189,7 +189,7 @@ type (
 		Database                   *db.Database
 		RefreshAnimeCollectionFunc func() // This function is called to refresh the AniList collection
 		IsOfflineRef               *util.Ref[bool]
-		ContinuityManager          *continuity.Manager
+		ContinuityManager          continuity.Manager
 	}
 
 	Settings struct {

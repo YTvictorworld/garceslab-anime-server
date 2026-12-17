@@ -12,52 +12,7 @@ import (
 )
 
 const (
-	MaxWatchHistoryItems   = 100
-	IgnoreRatioThreshold   = 0.9
 	WatchHistoryBucketName = "watch_history"
-)
-
-type (
-	// WatchHistory is a map of WatchHistoryItem.
-	// The key is the WatchHistoryItem.MediaId.
-	WatchHistory map[int]*WatchHistoryItem
-
-	// WatchHistoryItem are stored in the file cache.
-	// The history is used to resume playback from the last known position.
-	// Item.MediaId and Item.EpisodeNumber are used to identify the media and episode.
-	// Only one Item per MediaId should exist in the history.
-	WatchHistoryItem struct {
-		Kind Kind `json:"kind"`
-		// Used for MediastreamKind and ExternalPlayerKind.
-		Filepath      string `json:"filepath"`
-		MediaId       int    `json:"mediaId"`
-		EpisodeNumber int    `json:"episodeNumber"`
-		// The current playback time in seconds.
-		// Used to determine when to remove the item from the history.
-		CurrentTime float64 `json:"currentTime"`
-		// The duration of the media in seconds.
-		Duration float64 `json:"duration"`
-		// Timestamp of when the item was added to the history.
-		TimeAdded time.Time `json:"timeAdded"`
-		// TimeAdded is used in conjunction with TimeUpdated
-		// Timestamp of when the item was last updated.
-		// Used to determine when to remove the item from the history (First in, first out).
-		TimeUpdated time.Time `json:"timeUpdated"`
-	}
-
-	WatchHistoryItemResponse struct {
-		Item  *WatchHistoryItem `json:"item"`
-		Found bool              `json:"found"`
-	}
-
-	UpdateWatchHistoryItemOptions struct {
-		CurrentTime   float64 `json:"currentTime"`
-		Duration      float64 `json:"duration"`
-		MediaId       int     `json:"mediaId"`
-		EpisodeNumber int     `json:"episodeNumber"`
-		Filepath      string  `json:"filepath,omitempty"`
-		Kind          Kind    `json:"kind"`
-	}
 )
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

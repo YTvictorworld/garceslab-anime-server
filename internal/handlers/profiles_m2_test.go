@@ -2,11 +2,12 @@ package handlers
 
 import (
 	"net/http"
-	"seanime/internal/continuity"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/library/application/continuity"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/util"
@@ -30,6 +31,9 @@ func newM2Env(t *testing.T) (*profilesTestEnv, *profilestest.FakeAnilist) {
 	fake := profilestest.NewFakeAnilist(t)
 	ws := events.NewWSEventManager(&logger)
 	rt, err := core.NewProfilesRuntime(env.svc, ws, fake, fake, nil, &logger)
+	if err == nil {
+		rt.History = librarysqlite.NewHistoryStore(env.svc.DB())
+	}
 	require.NoError(t, err)
 	env.app.ProfilesRuntime = rt
 	env.app.WSEventManager = ws

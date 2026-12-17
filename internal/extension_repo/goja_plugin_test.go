@@ -11,7 +11,7 @@ import (
 	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/fillermanager"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
+	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"

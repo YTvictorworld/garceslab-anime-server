@@ -3,13 +3,13 @@ package router_test
 import (
 	"context"
 	"path/filepath"
-	"seanime/internal/continuity"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/library/application/continuity"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
-	"seanime/internal/profiles/history"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/profilews"
@@ -195,7 +195,7 @@ func TestContinuityIsIsolated(t *testing.T) {
 	require.NoError(t, err)
 	m := continuity.NewManager(&continuity.NewManagerOptions{FileCacher: cacher, Logger: util.NewLogger()})
 	sstore := settings.NewStore(e.db)
-	m.SetHistoryStore(history.New(e.db), func() context.Context { return lane.Context(context.Background()) },
+	m.SetHistoryStore(librarysqlite.NewHistoryStore(e.db), func() context.Context { return lane.Context(context.Background()) },
 		func(ctx context.Context) *continuity.Settings {
 			pid := profiles.IDFromContext(ctx)
 			s, err := sstore.Get(ctx, pid)
@@ -225,7 +225,7 @@ func TestContinuityIsIsolated(t *testing.T) {
 	assert.False(t, m.GetWatchHistoryItemCtx(ctxB, profilestest.MediaDelta).Found)
 
 	// episode_progress keeps every episode.
-	rows, err := history.New(e.db).EpisodeProgress(ctxA, profilestest.MediaAlpha)
+	rows, err := librarysqlite.NewHistoryStore(e.db).EpisodeProgress(ctxA, profilestest.MediaAlpha)
 	require.NoError(t, err)
 	require.Len(t, rows, 1)
 	assert.Equal(t, 3, rows[0].EpisodeNumber)

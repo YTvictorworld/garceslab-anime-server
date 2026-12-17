@@ -3,7 +3,7 @@ package playbackmanager
 import (
 	"errors"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/continuity"
+	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"

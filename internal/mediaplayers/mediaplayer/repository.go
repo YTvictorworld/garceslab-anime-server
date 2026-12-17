@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/mediaplayers/iina"
@@ -39,7 +39,7 @@ type (
 		Mpv                   *mpv.Mpv
 		Iina                  *iina.Iina
 		wsEventManager        events.WSEventManagerInterface
-		continuityManager     *continuity.Manager
+		continuityManager     continuity.Manager
 		playerInUse           string
 		completionThreshold   float64
 		mu                    sync.RWMutex
@@ -59,7 +59,7 @@ type (
 		Mpv               *mpv.Mpv
 		Iina              *iina.Iina
 		WSEventManager    events.WSEventManagerInterface
-		ContinuityManager *continuity.Manager
+		ContinuityManager continuity.Manager
 	}
 
 	// RepositorySubscriber provides a single event channel for all media player events

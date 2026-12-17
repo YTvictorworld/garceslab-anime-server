@@ -6,6 +6,7 @@ import (
 	"seanime/internal/cron"
 	"seanime/internal/handlers"
 	"seanime/internal/modules/debrid"
+	"seanime/internal/modules/library"
 	"seanime/internal/updater"
 	"time"
 
@@ -37,6 +38,9 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		ModuleModels: debrid.Models(),
 		// The debrid client builds its providers with the debrid module (S-13).
 		DebridProviders: newDebridProviders,
+		// The watch history manager is the library module's (S-17c).
+		NewContinuity:     newContinuity,
+		NewProfileHistory: library.NewProfileHistory,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/library/contracts/history"
 	"seanime/internal/profiles"
-	"seanime/internal/profiles/history"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/settings"
 	"sort"
@@ -200,10 +200,10 @@ func BuildExport(ctx context.Context, db *gorm.DB, p *localplatform.Platform, pr
 		Order("kind, position").Scan(&out.Favourites).Error; err != nil {
 		return nil, err
 	}
-	if err := db.WithContext(ctx).Where("profile_id = ?", pid).Order("time_updated DESC").Find(&out.WatchHistory).Error; err != nil {
+	if err := db.WithContext(ctx).Table("watch_history").Where("profile_id = ?", pid).Order("time_updated DESC").Find(&out.WatchHistory).Error; err != nil {
 		return nil, err
 	}
-	if err := db.WithContext(ctx).Where("profile_id = ?", pid).Order("media_id, episode_number").Find(&out.EpisodeProgress).Error; err != nil {
+	if err := db.WithContext(ctx).Table("episode_progress").Where("profile_id = ?", pid).Order("media_id, episode_number").Find(&out.EpisodeProgress).Error; err != nil {
 		return nil, err
 	}
 	if err := db.WithContext(ctx).Table("activity_log").Select("media_type, media_id, kind, episode, old_value, new_value, created_at").

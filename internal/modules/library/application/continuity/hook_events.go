@@ -2,6 +2,7 @@ package continuity
 
 import (
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
+	librarycontinuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/releases/localfile"
 )
 
@@ -11,13 +12,13 @@ type WatchHistoryItemRequestedEvent struct {
 	hook_resolver.Event
 	MediaId int `json:"mediaId"`
 	// Empty WatchHistoryItem object, will be used if the hook prevents the default behavior
-	WatchHistoryItem *WatchHistoryItem `json:"watchHistoryItem"`
+	WatchHistoryItem *librarycontinuity.WatchHistoryItem `json:"watchHistoryItem"`
 }
 
 // WatchHistoryItemUpdatedEvent is triggered when a watch history item is updated.
 type WatchHistoryItemUpdatedEvent struct {
 	hook_resolver.Event
-	WatchHistoryItem *WatchHistoryItem `json:"watchHistoryItem"`
+	WatchHistoryItem *librarycontinuity.WatchHistoryItem `json:"watchHistoryItem"`
 }
 
 type WatchHistoryLocalFileEpisodeItemRequestedEvent struct {
@@ -26,7 +27,7 @@ type WatchHistoryLocalFileEpisodeItemRequestedEvent struct {
 	// All scanned local files
 	LocalFiles []*localfile.LocalFile
 	// Empty WatchHistoryItem object, will be used if the hook prevents the default behavior
-	WatchHistoryItem *WatchHistoryItem `json:"watchHistoryItem"`
+	WatchHistoryItem *librarycontinuity.WatchHistoryItem `json:"watchHistoryItem"`
 }
 
 type WatchHistoryStreamEpisodeItemRequestedEvent struct {
@@ -34,5 +35,5 @@ type WatchHistoryStreamEpisodeItemRequestedEvent struct {
 	Episode int
 	MediaId int
 	// Empty WatchHistoryItem object, will be used if the hook prevents the default behavior
-	WatchHistoryItem *WatchHistoryItem `json:"watchHistoryItem"`
+	WatchHistoryItem *librarycontinuity.WatchHistoryItem `json:"watchHistoryItem"`
 }

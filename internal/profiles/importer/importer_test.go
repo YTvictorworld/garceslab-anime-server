@@ -3,11 +3,11 @@ package importer_test
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/continuity"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/library/application/continuity"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
-	"seanime/internal/profiles/history"
 	"seanime/internal/profiles/importer"
 	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/metadata"
@@ -97,7 +97,7 @@ func TestExportImportRoundTrip(t *testing.T) {
 	b, lpB, ctxB := e.profile(t, "Bruno")
 	_, err := importer.ImportCollection(ctxA, lpA, profilestest.FixtureAnimeCollection(), localplatform.ImportReplace, "test")
 	require.NoError(t, err)
-	hs := history.New(e.db)
+	hs := librarysqlite.NewHistoryStore(e.db)
 	require.NoError(t, hs.Set(ctxA, &continuity.WatchHistoryItem{MediaId: profilestest.MediaBeta, EpisodeNumber: 6, CurrentTime: 300, Duration: 1440, Kind: continuity.MediastreamKind}))
 	sstore := settings.NewStore(e.db)
 	require.NoError(t, sstore.Save(ctxA, a.ID, &settings.ProfileSettings{MarkWatchingOnStart: new(false)}))

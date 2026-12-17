@@ -8,8 +8,11 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/debrid"
 	debridcontracts "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/modules/library"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
+	"seanime/internal/util/filecache"
 
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -60,6 +63,13 @@ func openCatalogCache(dataDir string) anilist.CatalogCache {
 func catalogCacheOf(app *core.App) *catalog.Cache {
 	cache, _ := app.CatalogCache.(*catalog.Cache)
 	return cache
+}
+
+// newContinuity builds the library module's watch history manager (refactor step S-17c).
+// core.NewApp calls it with its file cache, logger and database when it builds the players that
+// record the watch history, which are still legacy code.
+func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager {
+	return library.NewContinuity(fileCacher, logger, database)
 }
 
 // newDebridProviders builds the debrid module's provider factory (refactor step S-13). core.NewApp

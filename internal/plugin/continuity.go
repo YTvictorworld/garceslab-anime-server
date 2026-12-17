@@ -1,7 +1,7 @@
 package plugin
 
 import (
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/goja/goja_bindings"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"

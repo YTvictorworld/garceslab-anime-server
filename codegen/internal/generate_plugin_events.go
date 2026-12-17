@@ -28,10 +28,10 @@ var (
 		"modules/catalog/contracts/anilist.ListRecentAnime",
 		"modules/catalog/contracts/anilist.AnimeCollectionWithRelations",
 		"parked/onlinestream/contracts.Episode",
-		"continuity.WatchHistoryItem",
-		"continuity.WatchHistoryItemResponse",
-		"continuity.UpdateWatchHistoryItemOptions",
-		"continuity.WatchHistory",
+		"modules/library/contracts/continuity.WatchHistoryItem",
+		"modules/library/contracts/continuity.WatchHistoryItemResponse",
+		"modules/library/contracts/continuity.UpdateWatchHistoryItemOptions",
+		"modules/library/contracts/continuity.WatchHistory",
 		"parked/torrentclients/contracts.Torrent",
 	}
 )

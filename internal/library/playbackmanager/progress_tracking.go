@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"seanime/internal/continuity"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/events"
 	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/releases/localfile"

@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/fillermanager"
-	"seanime/internal/continuity"
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
@@ -26,6 +25,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	debrid "seanime/internal/modules/debrid/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -83,11 +83,10 @@ func (a *App) initModulesOnce() {
 	// |     Continuity      |
 	// +---------------------+
 
-	a.ContinuityManager = continuity.NewManager(&continuity.NewManagerOptions{
-		FileCacher: a.FileCacher,
-		Logger:     a.Logger,
-		Database:   a.Database,
-	})
+	// The library module's watch history manager (refactor step S-17c), built by internal/host.
+	if a.newContinuity != nil {
+		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database)
+	}
 
 	// +---------------------+
 	// |   Playback Manager  |
@@ -543,7 +542,7 @@ func (a *App) InitOrRefreshModules() {
 	// |     Continuity      |
 	// +---------------------+
 
-	if settings.Library != nil {
+	if settings.Library != nil && a.ContinuityManager != nil {
 		go a.ContinuityManager.SetSettings(&continuity.Settings{
 			WatchContinuityEnabled: settings.Library.EnableWatchContinuity,
 		})
