@@ -613,11 +613,7 @@ func (pm *PlaybackManager) updateProgress() (err error) {
 			return errors.New("no media file is being manually tracked")
 		}
 
-		defer func() {
-			if pm.manualTrackingCtxCancel != nil {
-				pm.manualTrackingCtxCancel()
-			}
-		}()
+		defer pm.cancelManualTracking()
 
 		/// Online
 		mediaId = pm.currentManualTrackingState.MustGet().MediaId

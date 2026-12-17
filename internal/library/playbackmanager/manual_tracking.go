@@ -15,6 +15,9 @@ import (
 // Manual progress tracking
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// manualTrackingInterval is how often the manually tracked episode is sent to the client.
+const manualTrackingInterval = 3 * time.Second
+
 type ManualTrackingState struct {
 	EpisodeNumber   int
 	MediaId         int
@@ -32,10 +35,23 @@ func (pm *PlaybackManager) CancelManualProgressTracking() {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
 
-	if pm.manualTrackingCtxCancel != nil {
-		pm.manualTrackingCtxCancel()
+	if pm.cancelManualTracking() {
 		pm.currentManualTrackingState = mo.None[*ManualTrackingState]()
 	}
+}
+
+// cancelManualTracking stops the manual tracking goroutine, if one was started, and reports
+// whether there was one. Its cancel function is set by StartManualProgressTracking before the
+// goroutine starts, so a stop right after a start is never lost.
+func (pm *PlaybackManager) cancelManualTracking() bool {
+	pm.manualTrackingMu.Lock()
+	cancel := pm.manualTrackingCtxCancel
+	pm.manualTrackingMu.Unlock()
+	if cancel == nil {
+		return false
+	}
+	cancel()
+	return true
 }
 
 func (pm *PlaybackManager) StartManualProgressTracking(opts *StartManualProgressTrackingOptions) (err error) {
@@ -49,9 +65,8 @@ func (pm *PlaybackManager) StartManualProgressTracking(opts *StartManualProgress
 	pm.Logger.Trace().Msg("playback manager: Starting manual progress tracking")
 
 	// Cancel manual tracking if active
-	if pm.manualTrackingCtxCancel != nil {
+	if pm.cancelManualTracking() {
 		pm.Logger.Trace().Msg("playback manager: Cancelling previous manual tracking context")
-		pm.manualTrackingCtxCancel()
 		pm.manualTrackingWg.Wait()
 	}
 
@@ -103,38 +118,52 @@ func (pm *PlaybackManager) StartManualProgressTracking(opts *StartManualProgress
 		Int("totalEpisodes", totalEpisodes).
 		Msg("playback manager: Starting manual progress tracking")
 
-	// Start sending the manual tracking events
+	// Start sending the manual tracking events. The context is created here, before the
+	// goroutine, so that a cancel right after this call stops it.
+	ctx, cancel := context.WithCancel(context.Background())
+	pm.manualTrackingMu.Lock()
+	pm.manualTrackingCtx, pm.manualTrackingCtxCancel = ctx, cancel
+	pm.manualTrackingMu.Unlock()
+
 	pm.manualTrackingWg.Add(1)
 	go func() {
 		defer pm.manualTrackingWg.Done()
-		// Create a new context
-		pm.manualTrackingCtx, pm.manualTrackingCtxCancel = context.WithCancel(context.Background())
-		defer func() {
-			if pm.manualTrackingCtxCancel != nil {
-				pm.manualTrackingCtxCancel()
-			}
-		}()
+		defer cancel()
+
+		ticker := time.NewTicker(manualTrackingInterval)
+		defer ticker.Stop()
+
+		stopped := func() {
+			pm.Logger.Debug().Msg("playback manager: Manual progress tracking canceled")
+			pm.wsEventManager.SendEvent(events.PlaybackManagerManualTrackingStopped, nil)
+		}
 
 		for {
 			select {
-			case <-pm.manualTrackingCtx.Done():
-				pm.Logger.Debug().Msg("playback manager: Manual progress tracking canceled")
-				pm.wsEventManager.SendEvent(events.PlaybackManagerManualTrackingStopped, nil)
+			case <-ctx.Done():
+				stopped()
 				return
 			default:
-				ps := playbackStatePool.Get().(*PlaybackState)
-				ps.EpisodeNumber = opts.EpisodeNumber
-				ps.MediaTitle = *media.GetTitle().GetUserPreferred()
-				ps.MediaTotalEpisodes = totalEpisodes
-				ps.Filename = ""
-				ps.CompletionPercentage = 0
-				ps.CanPlayNext = false
-				ps.ProgressUpdated = false
-				ps.MediaId = opts.MediaId
-				pm.wsEventManager.SendEvent(events.PlaybackManagerManualTrackingPlaybackState, ps)
-				playbackStatePool.Put(ps)
-				// Continuously send the progress to the client
-				time.Sleep(3 * time.Second)
+			}
+
+			ps := playbackStatePool.Get().(*PlaybackState)
+			ps.EpisodeNumber = opts.EpisodeNumber
+			ps.MediaTitle = *media.GetTitle().GetUserPreferred()
+			ps.MediaTotalEpisodes = totalEpisodes
+			ps.Filename = ""
+			ps.CompletionPercentage = 0
+			ps.CanPlayNext = false
+			ps.ProgressUpdated = false
+			ps.MediaId = opts.MediaId
+			pm.wsEventManager.SendEvent(events.PlaybackManagerManualTrackingPlaybackState, ps)
+			playbackStatePool.Put(ps)
+
+			// Continuously send the progress to the client; a cancel wakes the wait at once.
+			select {
+			case <-ctx.Done():
+				stopped()
+				return
+			case <-ticker.C:
 			}
 		}
 	}()
