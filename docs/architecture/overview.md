@@ -82,7 +82,7 @@ The fixture client for tests is `internal/testutil/anilistfixture`.
 **The library (S-17c).** The watch history and "continue watching" (continuity) and the write of
 an episode's progress to a profile's list are the `library` module: `contracts/continuity` (the
 `Manager` interface the players, handlers and plugins hold), `contracts/progress.go`
-(`Progress`, used by the playback manager), the manager in `application/continuity` and the
+(`Progress`; its only user, the desktop playback manager, is parked since S-16c), the manager in `application/continuity` and the
 per-profile history store (`watch_history`, `episode_progress`) in `infrastructure/sqlite`.
 `core.NewApp` still builds them, with constructors that host passes. The per-profile lists
 (`internal/profiles/localplatform`, `router`, `importer`) stay outside for now: legacy code uses
