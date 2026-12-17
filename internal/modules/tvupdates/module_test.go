@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"seanime/internal/modules/tvupdates/webapi"
+	"strings"
 	"testing"
 
 	"github.com/labstack/echo/v4"
@@ -68,5 +70,38 @@ func TestModuleRefusesAnInstallDuringPlayback(t *testing.T) {
 	code, out := call(t, m, http.MethodGet, "/api/v1/tv-updates/status")
 	if code != http.StatusOK || out["data"].(map[string]any)["configured"] != false {
 		t.Errorf("HTTP %d %v", code, out)
+	}
+}
+
+// A handler without a service (nil, or a typed nil *Service in the interface) answers every
+// endpoint instead of panicking: the status says "not configured", install and later 404
+// TV_UPDATER_NOT_CONFIGURED, the settings 503.
+func TestHandlerWithoutServiceAnswersInsteadOfPanicking(t *testing.T) {
+	var typedNil *Service
+	for name, h := range map[string]*webapi.Handler{
+		"nil":       webapi.NewHandler(nil, nil),
+		"typed nil": webapi.NewHandler(typedNil, fakePlayback{tv: "Ana"}),
+	} {
+		e := echo.New()
+		h.Routes(e.Group("/api/v1"))
+		for _, tc := range []struct {
+			method, path string
+			code         int
+			body         string
+		}{
+			{http.MethodGet, "/api/v1/tv-updates/status", http.StatusOK, `{"data":{"configured":false}}`},
+			{http.MethodPost, "/api/v1/tv-updates/install", http.StatusNotFound, `TV_UPDATER_NOT_CONFIGURED`},
+			{http.MethodPost, "/api/v1/tv-updates/later", http.StatusNotFound, `TV_UPDATER_NOT_CONFIGURED`},
+			{http.MethodGet, "/api/v1/tv-updates/settings", http.StatusServiceUnavailable, `TV updates are not available on this server`},
+			{http.MethodPatch, "/api/v1/tv-updates/settings", http.StatusServiceUnavailable, `TV updates are not available on this server`},
+		} {
+			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{}`))
+			req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, req)
+			if rec.Code != tc.code || !strings.Contains(rec.Body.String(), tc.body) {
+				t.Errorf("%s: %s %s = %d %s, want %d containing %s", name, tc.method, tc.path, rec.Code, rec.Body.String(), tc.code, tc.body)
+			}
+		}
 	}
 }

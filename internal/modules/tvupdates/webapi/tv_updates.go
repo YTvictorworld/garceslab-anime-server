@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"reflect"
 	tvupdates "seanime/internal/modules/tvupdates/contracts"
 	"seanime/internal/shared/httpx"
 
@@ -23,10 +24,33 @@ type Handler struct {
 	playback tvupdates.Playback
 }
 
-// NewHandler returns the handlers of the module. playback may be nil (no playback signal: an
-// install is never refused).
+// errUnavailable answers the settings endpoints when the handler has no service.
+var errUnavailable = errors.New("TV updates are not available on this server")
+
+// NewHandler returns the handlers of the module. service may be nil (every endpoint answers "not
+// configured" or "not available"); playback may be nil (no playback signal: an install is never
+// refused). A typed nil (a nil pointer in the interface) counts as nil.
 func NewHandler(service tvupdates.Service, playback tvupdates.Playback) *Handler {
-	return &Handler{service: service, playback: playback}
+	h := &Handler{}
+	if !isNil(service) {
+		h.service = service
+	}
+	if !isNil(playback) {
+		h.playback = playback
+	}
+	return h
+}
+
+// isNil reports whether v is nil or an interface holding a nil pointer, map, func, chan or slice.
+func isNil(v any) bool {
+	if v == nil {
+		return true
+	}
+	switch rv := reflect.ValueOf(v); rv.Kind() {
+	case reflect.Pointer, reflect.Map, reflect.Func, reflect.Chan, reflect.Slice, reflect.Interface:
+		return rv.IsNil()
+	}
+	return false
 }
 
 // Routes adds the module's routes to the /api/v1 group.
@@ -68,13 +92,14 @@ func (h *Handler) HandleGetTvUpdatesStatus(c echo.Context) error {
 //	@route /api/v1/tv-updates/install [POST]
 //	@returns tvupdates.ActionResponse
 func (h *Handler) HandleInstallTvUpdate(c echo.Context) error {
-	if !h.tvUpdates().Configured() {
+	svc := h.tvUpdates()
+	if svc == nil || !svc.Configured() {
 		return httpx.StatusError(c, http.StatusNotFound, tvupdates.ErrNotConfigured)
 	}
 	if err := h.tvPlaybackActive(); err != nil {
 		return httpx.StatusError(c, http.StatusConflict, err)
 	}
-	return h.tvUpdateAction(c, h.tvUpdates().Install)
+	return h.tvUpdateAction(c, svc.Install)
 }
 
 // HandleDismissTvUpdate
@@ -85,7 +110,11 @@ func (h *Handler) HandleInstallTvUpdate(c echo.Context) error {
 //	@route /api/v1/tv-updates/later [POST]
 //	@returns tvupdates.ActionResponse
 func (h *Handler) HandleDismissTvUpdate(c echo.Context) error {
-	return h.tvUpdateAction(c, h.tvUpdates().Later)
+	svc := h.tvUpdates()
+	if svc == nil {
+		return httpx.StatusError(c, http.StatusNotFound, tvupdates.ErrNotConfigured)
+	}
+	return h.tvUpdateAction(c, svc.Later)
 }
 
 func (h *Handler) tvUpdateAction(c echo.Context, f func(ctx context.Context) (tvupdates.ActionResponse, error)) error {
@@ -109,7 +138,11 @@ func (h *Handler) tvUpdateAction(c echo.Context, f func(ctx context.Context) (tv
 //	@route /api/v1/tv-updates/settings [GET]
 //	@returns tvupdates.SettingsView
 func (h *Handler) HandleGetTvUpdatesSettings(c echo.Context) error {
-	return httpx.Data(c, h.tvUpdates().View())
+	svc := h.tvUpdates()
+	if svc == nil {
+		return httpx.StatusError(c, http.StatusServiceUnavailable, errUnavailable)
+	}
+	return httpx.Data(c, svc.View())
 }
 
 // HandleSaveTvUpdatesSettings
@@ -130,7 +163,7 @@ func (h *Handler) HandleSaveTvUpdatesSettings(c echo.Context) error {
 	}
 	svc := h.tvUpdates()
 	if svc == nil {
-		return httpx.StatusError(c, http.StatusServiceUnavailable, errors.New("TV updates are not available on this server"))
+		return httpx.StatusError(c, http.StatusServiceUnavailable, errUnavailable)
 	}
 	view, err := svc.Update(tvupdates.SettingsPatch{URL: b.URL, Token: b.Token})
 	switch {
