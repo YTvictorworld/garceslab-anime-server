@@ -1,8 +1,11 @@
-package mediaplayer
+package contracts
 
 import (
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 )
+
+// The media player repository fired these hooks (internal/mediaplayers/mediaplayer before it was
+// parked). They still exist for plugins and never fire.
 
 // MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.
 // Prevent default to stop tracking.

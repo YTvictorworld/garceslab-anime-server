@@ -20,21 +20,14 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/library/autoscanner"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
-	"seanime/internal/mediaplayers/iina"
-	"seanime/internal/mediaplayers/mediaplayer"
-	"seanime/internal/mediaplayers/mpchc"
-	"seanime/internal/mediaplayers/mpv"
-	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
-	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
@@ -92,7 +85,6 @@ type (
 		// Library
 		FillerManager       *fillermanager.FillerManager
 		AutoScanner         *autoscanner.AutoScanner
-		PlaybackManager     *playbackmanager.PlaybackManager
 		episodeAvailability episodeAvailability
 
 		// Real-time communication
@@ -111,14 +103,7 @@ type (
 		NativePlayer         *nativeplayer.NativePlayer
 		VideoCore            *videocore.VideoCore
 		MediacoreCoordinator *mediacore.Coordinator
-		MediaPlayer          struct {
-			VLC   *vlc.VLC
-			MpcHc *mpchc.MpcHc
-			Mpv   *mpv.Mpv
-			Iina  *iina.Iina
-		}
-		MediaPlayerRepository *mediaplayer.Repository
-		MpvCore               *mpvcore.MpvCore
+		MpvCore              *mpvcore.MpvCore
 
 		// Manga services
 
@@ -198,7 +183,6 @@ type (
 		// (ConfigOptions.DebridProviders; nil: none).
 		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 		// newContinuity builds the watch history manager (ConfigOptions.NewContinuity; nil: none).
-		newProgress   func(platform func() platform.Platform) library.Progress
 		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
 	}
 )
@@ -404,7 +388,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ServerLocalAccountCollection: serverLocalAccountCollection,
 		newDebridProviders:           configOpts.DebridProviders,
 		newContinuity:                configOpts.NewContinuity,
-		newProgress:                  configOpts.NewProgress,
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
 		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),
@@ -425,7 +408,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ExtensionBankRef:             extensionBankRef,
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce
 		FillerManager:                nil, // Initialized in App.initModulesOnce
-		PlaybackManager:              nil, // Initialized in App.initModulesOnce
 		episodeAvailability:          nil, // Initialized in App.initModulesOnce
 		AutoScanner:                  nil, // Initialized in App.initModulesOnce
 		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
@@ -439,7 +421,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
 		NakamaManager:                nil, // Initialized in App.initModulesOnce
 		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
-		MediaPlayerRepository:        nil, // Initialized in App.InitOrRefreshModules
 		previousVersion:              previousVersion,
 		FeatureFlags:                 NewFeatureFlags(cfg, logger),
 		IsDesktopSidecar:             configOpts.Flags.IsDesktopSidecar,

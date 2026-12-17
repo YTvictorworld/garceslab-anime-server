@@ -105,6 +105,10 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: parkedImportPath + "/torrentclients", TSPrefix: "TorrentClient_"},                 // torrent_client
 	{ImportPath: parkedImportPath + "/autodownloader", TSPrefix: "AutoDownloader_"},
 	{ImportPath: parkedImportPath + "/autodownloader/models", TSPrefix: "Models_"}, // database/models
+	// The desktop media players (S-16c): internal/mediaplayers/mediaplayer had no prefix; the
+	// desktop playback manager's hook events keep PlaybackManager_.
+	{ImportPath: parkedImportPath + "/mediaplayers", TSPrefix: ""},
+	{ImportPath: parkedImportPath + "/mediaplayers/contracts/playbackmanager", TSPrefix: "PlaybackManager_"},
 }
 
 // isModuleImportPath reports whether the package is inside internal/modules/<module> or

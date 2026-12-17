@@ -1721,17 +1721,6 @@ export type RemoveOnlinestreamMapping_Variables = {
 /**
  * - Filepath: internal/handlers/playback_manager.go
  * - Filename: playback_manager.go
- * - Endpoint: /api/v1/playback-manager/play
- * @description
- * Route plays the video with the given path using the default media player.
- */
-export type PlaybackPlayVideo_Variables = {
-    path: string
-}
-
-/**
- * - Filepath: internal/handlers/playback_manager.go
- * - Filename: playback_manager.go
  * - Endpoint: /api/v1/playback-manager/manual-tracking/start
  * @description
  * Route starts manual tracking of a media.
@@ -1752,6 +1741,17 @@ export type PlaybackStartManualTracking_Variables = {
 export type PlaybackCancelManualTracking_Variables = {
     mediaId: number
     episodeNumber: number
+}
+
+/**
+ * - Filepath: internal/parked/mediaplayers/webapi/playback_manager.go
+ * - Filename: playback_manager.go
+ * - Endpoint: /api/v1/playback-manager/play
+ * @description
+ * Route plays the video with the given path using the default media player.
+ */
+export type PlaybackPlayVideo_Variables = {
+    path: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

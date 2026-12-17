@@ -1,12 +1,10 @@
 package nakama
 
 import (
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/player"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
-	"strings"
 	"sync"
 
 	"go.uber.org/atomic"
@@ -16,13 +14,13 @@ import (
 type WatchPartyGenericPlayerType string
 
 const (
-	WatchPartyPlaybackManager WatchPartyGenericPlayerType = "playbackmanager"
-	WatchPartyVideoCore       WatchPartyGenericPlayerType = "videocore"
-	WatchPartyMpvCore         WatchPartyGenericPlayerType = "mpvcore"
+	WatchPartyVideoCore WatchPartyGenericPlayerType = "videocore"
+	WatchPartyMpvCore   WatchPartyGenericPlayerType = "mpvcore"
 )
 
-// WatchPartyGenericPlayer is a player-agnostic interface for controlling
-// both the playbackmanager.PlaybackManager (system player) and the mediacore.Coordinator.
+// WatchPartyGenericPlayer is a player-agnostic interface for controlling the mediacore.Coordinator
+// (the video core or the mpv core). It also controlled the desktop media player (the playback
+// manager), which is parked (internal/parked/mediaplayers).
 type WatchPartyGenericPlayer struct {
 	manager       *Manager
 	current       atomic.String
@@ -35,7 +33,7 @@ func NewWatchPartyGenericPlayer(manager *Manager) *WatchPartyGenericPlayer {
 		manager:     manager,
 		subscribers: result.NewMap[string, *WatchPartyPlaybackSubscriber](),
 	}
-	ret.defaultPlayer.Store(string(WatchPartyPlaybackManager))
+	ret.defaultPlayer.Store(string(WatchPartyVideoCore))
 	ret.current.Store("")
 	return ret
 }
@@ -58,10 +56,6 @@ func (m *WatchPartyGenericPlayer) getCurrentType() WatchPartyGenericPlayerType {
 	return WatchPartyGenericPlayerType(m.defaultPlayer.Load())
 }
 
-func (m *WatchPartyGenericPlayer) isPlaybackManager() bool {
-	return m.getCurrentType() == WatchPartyPlaybackManager
-}
-
 func (m *WatchPartyGenericPlayer) isVideoCore() bool {
 	return m.getCurrentType() == WatchPartyVideoCore
 }
@@ -76,20 +70,6 @@ func (m *WatchPartyGenericPlayer) Reset() {
 
 // PullStatus returns the current playback status of whatever media player is currently in use.
 func (m *WatchPartyGenericPlayer) PullStatus() (*WatchPartyPlaybackStatus, bool) {
-	// Playback manager
-	if m.isPlaybackManager() {
-		status, ok := m.manager.playbackManager.PullStatus()
-		if !ok {
-			return nil, false
-		}
-
-		return &WatchPartyPlaybackStatus{
-			Paused:      !status.Playing,
-			CurrentTime: status.CurrentTimeInSeconds,
-			Duration:    status.DurationInSeconds,
-		}, true
-	}
-
 	// Pull from Mediacore Coordinator
 	status, ok := m.manager.mediacoreCoordinator.PullStatus()
 	if !ok {
@@ -104,20 +84,12 @@ func (m *WatchPartyGenericPlayer) PullStatus() (*WatchPartyPlaybackStatus, bool)
 }
 
 func (m *WatchPartyGenericPlayer) Pause() {
-	if m.isPlaybackManager() {
-		_ = m.manager.playbackManager.Pause()
-		return
-	}
 	if session, ok := m.manager.mediacoreCoordinator.GetActiveSession(); ok {
 		_ = m.manager.mediacoreCoordinator.Execute(session, player.Command{Type: player.CommandPause})
 	}
 }
 
 func (m *WatchPartyGenericPlayer) Resume() {
-	if m.isPlaybackManager() {
-		_ = m.manager.playbackManager.Resume()
-		return
-	}
 	if session, ok := m.manager.mediacoreCoordinator.GetActiveSession(); ok {
 		_ = m.manager.mediacoreCoordinator.Execute(session, player.Command{Type: player.CommandResume})
 	}
@@ -125,20 +97,12 @@ func (m *WatchPartyGenericPlayer) Resume() {
 
 func (m *WatchPartyGenericPlayer) Cancel() {
 	defer m.Reset()
-	if m.isPlaybackManager() {
-		_ = m.manager.playbackManager.Cancel()
-		return
-	}
 	if session, ok := m.manager.mediacoreCoordinator.GetActiveSession(); ok {
 		m.manager.mediacoreCoordinator.Terminate(session)
 	}
 }
 
 func (m *WatchPartyGenericPlayer) SeekTo(time float64) {
-	if m.isPlaybackManager() {
-		_ = m.manager.playbackManager.SeekTo(time)
-		return
-	}
 	if session, ok := m.manager.mediacoreCoordinator.GetActiveSession(); ok {
 		_ = m.manager.mediacoreCoordinator.Execute(session, player.Command{Type: player.CommandSeekTo, Payload: time})
 	}
@@ -150,11 +114,10 @@ type (
 		Type() string
 	}
 	WatchPartyPlaybackSubscriber struct {
-		id                        string
-		EventCh                   chan WatchPartyPlaybackEvent
-		closeOnce                 sync.Once
-		playbackManagerSubscriber *playbackmanager.PlaybackStatusSubscriber
-		mediacoreSubscriber       *mediacore.Subscriber
+		id                  string
+		EventCh             chan WatchPartyPlaybackEvent
+		closeOnce           sync.Once
+		mediacoreSubscriber *mediacore.Subscriber
 	}
 
 	WatchPartyPlayerBaseEvent struct{}
@@ -195,10 +158,6 @@ func (m *WatchPartyGenericPlayer) Unsubscribe(id string) {
 	defer util.HandlePanicInModuleThen("nakama/UnsubscribeToPlaybackStatus", func() {})
 
 	if subscriber, ok := m.subscribers.Pop(id); ok {
-		// Playback manager
-		if subscriber.playbackManagerSubscriber != nil {
-			m.manager.playbackManager.UnsubscribeFromPlaybackStatus(subscriber.id)
-		}
 		// Mediacore
 		if subscriber.mediacoreSubscriber != nil {
 			m.manager.mediacoreCoordinator.Unsubscribe(subscriber.id)
@@ -206,33 +165,6 @@ func (m *WatchPartyGenericPlayer) Unsubscribe(id string) {
 		subscriber.closeOnce.Do(func() {
 			close(subscriber.EventCh)
 		})
-	}
-}
-
-func fromPlaybackManagerStatus(event playbackmanager.PlaybackStatusChangedEvent) *WatchPartyPlayerVideoStatus {
-	streamType := WatchPartyStreamTypeFile
-	if strings.Contains(event.Status.Filepath, "type=file") {
-		streamType = WatchPartyStreamTypeFile
-	} else if strings.Contains(event.Status.Filepath, "/api/v1/torrentstream") {
-		streamType = WatchPartyStreamTypeTorrent
-	} else {
-		streamType = WatchPartyStreamTypeDebrid
-	}
-
-	return &WatchPartyPlayerVideoStatus{
-		Status: &WatchPartyPlaybackStatus{
-			Paused:      !event.Status.Playing,
-			CurrentTime: event.Status.CurrentTimeInSeconds,
-			Duration:    event.Status.DurationInSeconds,
-		},
-		State: &WatchPartyPlaybackState{
-			MediaId:       event.State.MediaId,
-			EpisodeNumber: event.State.EpisodeNumber,
-			AniDBEpisode:  event.State.AniDbEpisode,
-			StreamType:    streamType,
-		},
-		Filename: event.Status.Filename,
-		Filepath: event.Status.Filepath,
 	}
 }
 
@@ -282,7 +214,7 @@ func fromMediacoreStatus(event *player.StatusEvent, state *player.PlaybackState)
 	return ret
 }
 
-// Subscribe is a generic subscriber to PlaybackManager and Mediacore Coordinator.
+// Subscribe is a generic subscriber to the Mediacore Coordinator.
 func (m *WatchPartyGenericPlayer) Subscribe(id string) *WatchPartyPlaybackSubscriber {
 	defer util.HandlePanicInModuleThen("nakama/Subscribe", func() {})
 	subscriber := &WatchPartyPlaybackSubscriber{
@@ -291,45 +223,6 @@ func (m *WatchPartyGenericPlayer) Subscribe(id string) *WatchPartyPlaybackSubscr
 	}
 
 	m.subscribers.Set(id, subscriber)
-
-	playbackManagerSubscriber := m.manager.playbackManager.SubscribeToPlaybackStatus(id)
-	subscriber.playbackManagerSubscriber = playbackManagerSubscriber
-
-	go func() {
-		defer util.HandlePanicInModuleThen("nakama/Subscribe", func() {})
-		for e := range playbackManagerSubscriber.EventCh {
-			switch e.(type) {
-			case playbackmanager.StreamStartedEvent, playbackmanager.VideoStartedEvent:
-				m.SetType(WatchPartyPlaybackManager)
-			}
-			if !m.isPlaybackManager() {
-				continue
-			}
-			switch event := e.(type) {
-			case playbackmanager.StreamStartedEvent:
-				streamType := WatchPartyStreamTypeFile
-				if strings.Contains(event.Filepath, "type=file") {
-					streamType = WatchPartyStreamTypeFile
-				} else if strings.Contains(event.Filepath, "/api/v1/torrentstream") {
-					streamType = WatchPartyStreamTypeTorrent
-				} else {
-					streamType = WatchPartyStreamTypeDebrid
-				}
-
-				subscriber.EventCh <- &WatchPartyPlayerVideoStarted{
-					StreamType: streamType,
-				}
-			case playbackmanager.VideoStartedEvent:
-				subscriber.EventCh <- &WatchPartyPlayerVideoStarted{
-					StreamType: WatchPartyStreamTypeFile,
-				}
-			case playbackmanager.PlaybackStatusChangedEvent:
-				subscriber.EventCh <- fromPlaybackManagerStatus(event)
-			case playbackmanager.StreamStoppedEvent, playbackmanager.VideoStoppedEvent:
-				subscriber.EventCh <- &WatchPartyPlayerVideoEnded{}
-			}
-		}
-	}()
 
 	mediacoreSubscriber := m.manager.mediacoreCoordinator.Subscribe(id)
 	subscriber.mediacoreSubscriber = mediacoreSubscriber
@@ -345,9 +238,6 @@ func (m *WatchPartyGenericPlayer) Subscribe(id string) *WatchPartyPlaybackSubscr
 				} else if target == player.TargetMpvCore {
 					m.SetType(WatchPartyMpvCore)
 				}
-			}
-			if m.isPlaybackManager() {
-				continue
 			}
 			if target == player.TargetVideoCore && !m.isVideoCore() {
 				continue

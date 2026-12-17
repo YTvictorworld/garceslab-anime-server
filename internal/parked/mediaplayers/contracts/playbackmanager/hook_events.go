@@ -1,3 +1,6 @@
+// Package playbackmanager keeps the hook events of the desktop playback manager
+// (internal/library/playbackmanager before it was parked, see ../../README.md), with their
+// generated names (PlaybackManager_*). They still exist for plugins and never fire.
 package playbackmanager
 
 import (

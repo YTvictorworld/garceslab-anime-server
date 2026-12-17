@@ -12,7 +12,6 @@ import (
 	"path"
 	"path/filepath"
 	"runtime"
-	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/util"
 	"strings"
 	"sync"
@@ -36,17 +35,16 @@ type (
 		currentTorrentStatus TorrentStatus
 		cancelFunc           context.CancelFunc
 
-		mu                          sync.Mutex
-		stopCh                      chan struct{}                    // Closed when the media player stops
-		mediaPlayerPlaybackStatusCh chan *mediaplayer.PlaybackStatus // Continuously receives playback status
-		timeSinceLoggedSeeding      time.Time
-		lastSpeedCheck              time.Time // Track the last time we checked speeds
-		lastBytesCompleted          int64     // Track the last bytes completed
-		lastBytesReadUseful         int64     // Track the last bytes read useful data
-		lastBytesWrittenData        int64     // Track the last bytes written data
-		lastFileCleanup             time.Time
-		lastMetadataDuration        time.Duration // Track the duration of the last metadata fetch
-		lastProgressLog             time.Time     // Track when we last logged progress
+		mu                     sync.Mutex
+		stopCh                 chan struct{} // Closed when the media player stops
+		timeSinceLoggedSeeding time.Time
+		lastSpeedCheck         time.Time // Track the last time we checked speeds
+		lastBytesCompleted     int64     // Track the last bytes completed
+		lastBytesReadUseful    int64     // Track the last bytes read useful data
+		lastBytesWrittenData   int64     // Track the last bytes written data
+		lastFileCleanup        time.Time
+		lastMetadataDuration   time.Duration // Track the duration of the last metadata fetch
+		lastProgressLog        time.Time     // Track when we last logged progress
 	}
 
 	TorrentStatus struct {
@@ -66,12 +64,11 @@ type (
 
 func NewClient(repository *Repository) *Client {
 	ret := &Client{
-		repository:                  repository,
-		torrentClient:               mo.None[*torrent.Client](),
-		currentFile:                 mo.None[*torrent.File](),
-		currentTorrent:              mo.None[*torrent.Torrent](),
-		stopCh:                      make(chan struct{}),
-		mediaPlayerPlaybackStatusCh: make(chan *mediaplayer.PlaybackStatus, 1),
+		repository:     repository,
+		torrentClient:  mo.None[*torrent.Client](),
+		currentFile:    mo.None[*torrent.File](),
+		currentTorrent: mo.None[*torrent.Torrent](),
+		stopCh:         make(chan struct{}),
 	}
 
 	return ret
@@ -160,19 +157,6 @@ func (c *Client) initializeClient() error {
 				c.repository.logger.Debug().Msg("torrentstream: Context cancelled, stopping torrent client")
 				return
 
-			case status := <-c.mediaPlayerPlaybackStatusCh:
-				// DEVNOTE: When this is received, "default" case is executed right after
-				if status != nil && c.currentFile.IsPresent() && c.repository.playback.currentVideoDuration == 0 {
-					// If the stored video duration is 0 but the media player status shows a duration that is not 0
-					// we know that the video has been loaded and is playing
-					if c.repository.playback.currentVideoDuration == 0 && status.Duration > 0 {
-						// The media player has started playing the video
-						c.repository.logger.Debug().Msg("torrentstream: Media player started playing the video, sending event")
-						c.repository.sendStateEvent(eventTorrentStartedPlaying)
-						// Update the stored video duration
-						c.repository.playback.currentVideoDuration = status.Duration
-					}
-				}
 			default:
 				c.mu.Lock()
 				if c.torrentClient.IsPresent() && c.currentTorrent.IsPresent() && c.currentFile.IsPresent() {

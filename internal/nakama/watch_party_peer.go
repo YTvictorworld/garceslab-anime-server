@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"seanime/internal/catalog/customsource"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/player"
 	"seanime/internal/torrentstream"
@@ -409,15 +408,9 @@ func (wpm *WatchPartyManager) handleWatchPartyStateChangedEvent(payload *WatchPa
 		wpm.logger.Debug().Int("mediaId", payload.Session.CurrentMediaInfo.MediaId).Msg("nakama: Starting watch party media")
 
 		if payload.Session.CurrentMediaInfo.StreamType != WatchPartyStreamTypeOnlinestream {
-			if wpm.manager.GetUseDenshiPlayer() {
-				if wpm.manager.directstreamManager.GetPlaybackTarget() == directstream.PlaybackTargetVideoCore {
-					wpm.manager.genericPlayer.SetType(WatchPartyVideoCore)
-				} else {
-					wpm.manager.genericPlayer.SetType(WatchPartyMpvCore)
-				}
-			} else {
-				wpm.manager.genericPlayer.SetType(WatchPartyPlaybackManager)
-			}
+			// Direct streams always open in the video core; without the built-in player the stream
+			// fails with the parked error (desktop media players, internal/parked/mediaplayers).
+			wpm.manager.genericPlayer.SetType(WatchPartyVideoCore)
 		}
 
 		switch payload.Session.CurrentMediaInfo.StreamType {

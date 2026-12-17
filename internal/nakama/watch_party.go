@@ -508,18 +508,10 @@ func (m *Manager) currentPlaybackMedia() (*anilist.BaseAnime, bool) {
 	if m == nil {
 		return nil, false
 	}
-	if m.genericPlayer != nil && m.genericPlayer.isPlaybackManager() && m.playbackManager != nil {
-		if media, ok := m.playbackManager.GetCurrentMedia(); ok {
-			return media, true
-		}
-	}
 	if m.mediacoreCoordinator != nil {
 		if state, ok := m.mediacoreCoordinator.GetActivePlaybackState(); ok && state.PlaybackInfo != nil && state.PlaybackInfo.Media != nil {
 			return state.PlaybackInfo.Media, true
 		}
-	}
-	if m.playbackManager != nil {
-		return m.playbackManager.GetCurrentMedia()
 	}
 	return nil, false
 }

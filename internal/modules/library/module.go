@@ -53,9 +53,9 @@ func NewContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, databas
 	})
 }
 
-// NewProgress builds the Progress contract on the platform that platform returns on each call.
-// core.NewApp calls it (internal/host passes this function) for the playback manager, with the
-// playback's platform (the profile that owns the playback).
+// NewProgress builds the Progress contract on the platform that platform returns on each call
+// (the playback's platform: the profile that owns the playback). Its only user, the desktop
+// playback manager, is parked (internal/parked/mediaplayers), so nothing wires it now.
 func NewProgress(platform func() platform.Platform) library.Progress {
 	return progress.New(platform)
 }

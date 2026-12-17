@@ -187,7 +187,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 
 	v1.POST("/open-in-explorer", h.HandleOpenInExplorer)
 
-	v1.POST("/media-player/start", h.HandleStartDefaultMediaPlayer)
+	// The desktop media players are parked: internal/parked/mediaplayers mounts /media-player/start (501).
 
 	//
 	// AniList
@@ -324,16 +324,11 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	// Playback Manager
 	//
 
+	// The desktop playback manager is parked: internal/parked/mediaplayers mounts play, play-random,
+	// next-episode, autoplay-next-episode and the playlist routes (501). These three stay for the
+	// TV's direct play (per-device tracking, internal/profiles/sessions); without a viewer session
+	// they answer 501 too (the old global manual tracking is parked).
 	v1.POST("/playback-manager/sync-current-progress", h.HandlePlaybackSyncCurrentProgress)
-	v1.POST("/playback-manager/start-playlist", h.HandlePlaybackStartPlaylist)
-	v1.POST("/playback-manager/playlist-next", h.HandlePlaybackPlaylistNext)
-	v1.POST("/playback-manager/cancel-playlist", h.HandlePlaybackCancelCurrentPlaylist)
-	v1.POST("/playback-manager/next-episode", h.HandlePlaybackPlayNextEpisode)
-	v1.GET("/playback-manager/next-episode", h.HandlePlaybackGetNextEpisode)
-	v1.POST("/playback-manager/autoplay-next-episode", h.HandlePlaybackAutoPlayNextEpisode)
-	v1.POST("/playback-manager/play", h.HandlePlaybackPlayVideo)
-	v1.POST("/playback-manager/play-random", h.HandlePlaybackPlayRandomVideo)
-	//------------
 	v1.POST("/playback-manager/manual-tracking/start", h.HandlePlaybackStartManualTracking)
 	v1.POST("/playback-manager/manual-tracking/cancel", h.HandlePlaybackCancelManualTracking)
 

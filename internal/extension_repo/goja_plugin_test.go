@@ -16,18 +16,13 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
-	"seanime/internal/library/playbackmanager"
-	"seanime/internal/mediaplayers/mediaplayer"
-	"seanime/internal/mediaplayers/mpv"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/plugin"
 	plugin_ui "seanime/internal/plugin/ui"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
-	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strings"
@@ -131,7 +126,6 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 		AnilistPlatformRef: anilistPlatformRef,
 		WSEventManager:     wsEventManager,
 		AnimeLibraryPaths:  &[]string{},
-		PlaybackManager:    &playbackmanager.PlaybackManager{},
 	})
 
 	p, _, err := NewGojaPlugin(ext, opts.Language, logger, manager, wsEventManager, func(_ string) {})
@@ -218,65 +212,6 @@ func TestGojaPluginAnime(t *testing.T) {
 
 /////////////////////////////////////////////////////////////////////////////////////////////
 
-func TestGojaPluginMpv(t *testing.T) {
-	testutil.InitTestProvider(t, testutil.MediaPlayer(), testutil.Live())
-	sampleVideoPath := testutil.RequireSampleVideoPath(t)
-
-	payload := fmt.Sprintf(`
-function init() {
-
-	$ui.register(async (ctx) => {
-
-		console.log("Testing MPV");
-
-		await ctx.mpv.openAndPlay("%s")
-
-		const cancel = ctx.mpv.onEvent((event) => {
-			console.log("Event received", event)
-		})
-
-		ctx.setTimeout(() => {
-			const conn = ctx.mpv.getConnection()
-			if (conn) {
-				conn.call("set_property", "pause", true)
-			}
-		}, 3000)
-
-		ctx.setTimeout(async () => {
-			console.log("Cancelling event listener")
-			cancel()
-			await ctx.mpv.stop()
-		}, 5000)
-	});
-
-}
-	`, sampleVideoPath)
-
-	playbackManager, _, err := getPlaybackManager(t)
-	require.NoError(t, err)
-
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		PlaybackManager: playbackManager,
-	})
-
-	opts := DefaultTestPluginOptions()
-	opts.Payload = payload
-	opts.Permissions = extension.PluginPermissions{
-		Scopes: []extension.PluginPermissionScope{
-			extension.PluginPermissionPlayback,
-		},
-	}
-
-	_, _, manager, _, _, err := InitTestPlugin(t, opts)
-	require.NoError(t, err)
-
-	manager.PrintPluginPoolMetrics(opts.ID)
-
-	time.Sleep(8 * time.Second)
-}
-
-/////////////////////////////////////////////////////////////////////////////////////////////
-
 // Test that the plugin cannot access paths that are not allowed
 // $os.readDir should throw an error
 func TestGojaPluginPathNotAllowed(t *testing.T) {
@@ -310,57 +245,6 @@ function init() {
 
 	manager.PrintPluginPoolMetrics(opts.ID)
 
-}
-
-/////////////////////////////////////////////////////////////////////////////////////////////
-
-// Test that the plugin can play a video and listen to events
-func TestGojaPluginPlaybackEvents(t *testing.T) {
-	testutil.InitTestProvider(t, testutil.MediaPlayer(), testutil.Live())
-	sampleVideoPath := testutil.RequireSampleVideoPath(t)
-
-	payload := fmt.Sprintf(`
-function init() {
-
-	$ui.register((ctx) => {
-		console.log("Testing Playback");
-
-		const cancel = ctx.playback.registerEventListener("mySubscriber", (event) => {
-			console.log("Event received", event)
-		})
-
-		ctx.playback.playUsingMediaPlayer("%s")
-
-		ctx.setTimeout(() => {
-			console.log("Cancelling event listener")
-			cancel()
-		}, 15000)
-	});
-
-}
-	`, sampleVideoPath)
-
-	playbackManager, _, err := getPlaybackManager(t)
-	require.NoError(t, err)
-
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		PlaybackManager: playbackManager,
-	})
-
-	opts := DefaultTestPluginOptions()
-	opts.Payload = payload
-	opts.Permissions = extension.PluginPermissions{
-		Scopes: []extension.PluginPermissionScope{
-			extension.PluginPermissionPlayback,
-		},
-	}
-
-	_, _, manager, _, _, err := InitTestPlugin(t, opts)
-	require.NoError(t, err)
-
-	manager.PrintPluginPoolMetrics(opts.ID)
-
-	time.Sleep(16 * time.Second)
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -1273,56 +1157,3 @@ func TestGojaPluginStorage2(t *testing.T) {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////s
-
-func getPlaybackManager(t *testing.T) (*playbackmanager.PlaybackManager, *anilist.AnimeCollection, error) {
-	env := testutil.NewTestEnv(t)
-
-	logger := util.NewLogger()
-
-	wsEventManager := events.NewMockWSEventManager(logger)
-
-	database := env.MustNewDatabase(logger)
-
-	filecacher, err := filecache.NewCacher(t.TempDir())
-	require.NoError(t, err)
-	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistClientRef := util.NewRef(anilistClient)
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, util.NewRef(extension.NewUnifiedBank()), logger, database)
-	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), true)
-	metadataProvider := metadata_provider.NewTestProvider(t, database)
-	require.NoError(t, err)
-	continuityManager := continuity.NewManager(&continuity.NewManagerOptions{
-		FileCacher: filecacher,
-		Logger:     logger,
-		Database:   database,
-	})
-	anilistPlatformRef := util.NewRef[platform.Platform](anilistPlatform)
-	metadataProviderRef := util.NewRef(metadataProvider)
-
-	playbackManager := playbackmanager.New(&playbackmanager.NewPlaybackManagerOptions{
-		WSEventManager:      wsEventManager,
-		Logger:              logger,
-		PlatformRef:         anilistPlatformRef,
-		MetadataProviderRef: metadataProviderRef,
-		Database:            database,
-		RefreshAnimeCollectionFunc: func() {
-			// Do nothing
-		},
-		IsOfflineRef:      util.NewRef(false),
-		ContinuityManager: continuityManager,
-	})
-
-	playbackManager.SetAnimeCollection(animeCollection)
-	playbackManager.SetSettings(&playbackmanager.Settings{
-		AutoPlayNextEpisode: false,
-	})
-
-	playbackManager.SetMediaPlayerRepository(mediaplayer.NewRepository(&mediaplayer.NewRepositoryOptions{
-		Mpv:               mpv.New(logger, "", ""),
-		Logger:            logger,
-		Default:           "mpv",
-		ContinuityManager: continuityManager,
-	}))
-
-	return playbackManager, animeCollection, nil
-}

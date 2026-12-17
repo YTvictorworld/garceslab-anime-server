@@ -11,9 +11,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/library/autoscanner"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
-	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
@@ -37,8 +35,6 @@ type AppContextModules struct {
 	AnimeLibraryPaths               *[]string
 	AnilistPlatformRef              *util.Ref[platform.Platform]
 	AnilistTransport                *anilistapi.Transport
-	PlaybackManager                 *playbackmanager.PlaybackManager
-	MediaPlayerRepository           *mediaplayer.Repository
 	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
 	WSEventManager                  events.WSEventManagerInterface
 	TorrentRepository               *torrent.Repository
@@ -93,11 +89,9 @@ type AppContext interface {
 	SetLogger(logger *zerolog.Logger)
 
 	Database() mo.Option[*db.Database]
-	PlaybackManager() mo.Option[*playbackmanager.PlaybackManager]
 	VideoCore() mo.Option[*videocore.VideoCore]
 	MediacoreCoordinator() mo.Option[*mediacore.Coordinator]
 	DirectStreamManager() mo.Option[*directstream.Manager]
-	MediaPlayerRepository() mo.Option[*mediaplayer.Repository]
 	AnilistPlatformRef() mo.Option[*util.Ref[platform.Platform]]
 	MetadataProviderRef() mo.Option[*util.Ref[metadata_provider.Provider]]
 	WSEventManager() mo.Option[events.WSEventManagerInterface]
@@ -208,8 +202,6 @@ type AppContextImpl struct {
 
 	wsEventManager                  mo.Option[events.WSEventManagerInterface]
 	database                        mo.Option[*db.Database]
-	playbackManager                 mo.Option[*playbackmanager.PlaybackManager]
-	mediaplayerRepo                 mo.Option[*mediaplayer.Repository]
 	anilistPlatformRef              mo.Option[*util.Ref[platform.Platform]]
 	anilistTransport                *anilistapi.Transport // the process-wide AniList request state
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
@@ -239,8 +231,6 @@ func NewAppContext() AppContext {
 	appCtx := &AppContextImpl{
 		logger:                          new(zerolog.Nop()),
 		database:                        mo.None[*db.Database](),
-		playbackManager:                 mo.None[*playbackmanager.PlaybackManager](),
-		mediaplayerRepo:                 mo.None[*mediaplayer.Repository](),
 		anilistPlatformRef:              mo.None[*util.Ref[platform.Platform]](),
 		metadataProviderRef:             mo.None[*util.Ref[metadata_provider.Provider]](),
 		wsEventManager:                  mo.None[events.WSEventManagerInterface](),
@@ -277,10 +267,6 @@ func (a *AppContextImpl) Database() mo.Option[*db.Database] {
 	return a.database
 }
 
-func (a *AppContextImpl) PlaybackManager() mo.Option[*playbackmanager.PlaybackManager] {
-	return a.playbackManager
-}
-
 func (a *AppContextImpl) VideoCore() mo.Option[*videocore.VideoCore] {
 	return a.videoCore
 }
@@ -291,10 +277,6 @@ func (a *AppContextImpl) MediacoreCoordinator() mo.Option[*mediacore.Coordinator
 
 func (a *AppContextImpl) DirectStreamManager() mo.Option[*directstream.Manager] {
 	return a.directStreamManager
-}
-
-func (a *AppContextImpl) MediaPlayerRepository() mo.Option[*mediaplayer.Repository] {
-	return a.mediaplayerRepo
 }
 
 func (a *AppContextImpl) AnilistPlatformRef() mo.Option[*util.Ref[platform.Platform]] {
@@ -326,20 +308,12 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 		a.metadataProviderRef = mo.Some(modules.MetadataProviderRef)
 	}
 
-	if modules.PlaybackManager != nil {
-		a.playbackManager = mo.Some(modules.PlaybackManager)
-	}
-
 	if modules.AnilistPlatformRef.IsPresent() {
 		a.anilistPlatformRef = mo.Some(modules.AnilistPlatformRef)
 	}
 
 	if modules.AnilistTransport != nil {
 		a.anilistTransport = modules.AnilistTransport
-	}
-
-	if modules.MediaPlayerRepository != nil {
-		a.mediaplayerRepo = mo.Some(modules.MediaPlayerRepository)
 	}
 
 	if modules.FillerManager != nil {

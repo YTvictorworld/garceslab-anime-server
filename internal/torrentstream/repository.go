@@ -14,9 +14,7 @@ import (
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
-	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/autoselect"
@@ -43,19 +41,16 @@ type (
 		autoSelect *autoselect.AutoSelect
 
 		// Injected dependencies
-		torrentRepository               *torrent.Repository
-		baseAnimeCache                  *anilistapi.BaseAnimeCache
-		completeAnimeCache              *anilistapi.CompleteAnimeCache
-		platformRef                     *util.Ref[platform.Platform]
-		wsEventManager                  events.WSEventManagerInterface
-		metadataProviderRef             *util.Ref[metadata_provider.Provider]
-		playbackManager                 *playbackmanager.PlaybackManager
-		mediaPlayerRepository           *mediaplayer.Repository
-		mediaPlayerRepositorySubscriber *mediaplayer.RepositorySubscriber
-		directStreamManager             *directstream.Manager
-		mediacoreCoordinator            *mediacore.Coordinator
-		logger                          *zerolog.Logger
-		db                              *db.Database
+		torrentRepository    *torrent.Repository
+		baseAnimeCache       *anilistapi.BaseAnimeCache
+		completeAnimeCache   *anilistapi.CompleteAnimeCache
+		platformRef          *util.Ref[platform.Platform]
+		wsEventManager       events.WSEventManagerInterface
+		metadataProviderRef  *util.Ref[metadata_provider.Provider]
+		directStreamManager  *directstream.Manager
+		mediacoreCoordinator *mediacore.Coordinator
+		logger               *zerolog.Logger
+		db                   *db.Database
 
 		onEpisodeCollectionChanged func(ec *anime.EpisodeCollection)
 
@@ -91,7 +86,6 @@ type (
 		CompleteAnimeCache   *anilistapi.CompleteAnimeCache
 		PlatformRef          *util.Ref[platform.Platform]
 		MetadataProviderRef  *util.Ref[metadata_provider.Provider]
-		PlaybackManager      *playbackmanager.PlaybackManager
 		WSEventManager       events.WSEventManagerInterface
 		Database             *db.Database
 		DirectStreamManager  *directstream.Manager
@@ -102,26 +96,23 @@ type (
 // NewRepository creates a new injectable Repository instance
 func NewRepository(opts *NewRepositoryOptions) *Repository {
 	ret := &Repository{
-		client:                          nil,
-		handler:                         nil,
-		settings:                        mo.Option[Settings]{},
-		selectionHistoryMap:             result.NewMap[int, *hibiketorrent.AnimeTorrent](),
-		torrentRepository:               opts.TorrentRepository,
-		baseAnimeCache:                  opts.BaseAnimeCache,
-		completeAnimeCache:              opts.CompleteAnimeCache,
-		platformRef:                     opts.PlatformRef,
-		wsEventManager:                  opts.WSEventManager,
-		metadataProviderRef:             opts.MetadataProviderRef,
-		playbackManager:                 opts.PlaybackManager,
-		mediaPlayerRepository:           nil,
-		mediaPlayerRepositorySubscriber: nil,
-		logger:                          opts.Logger,
-		db:                              opts.Database,
-		directStreamManager:             opts.DirectStreamManager,
-		mediacoreCoordinator:            opts.MediacoreCoordinator,
-		previousStreamOptions:           mo.None[*StartStreamOptions](),
-		preloadedStream:                 mo.None[*preloadedStream](),
-		acceleratedStartup:              true,
+		client:                nil,
+		handler:               nil,
+		settings:              mo.Option[Settings]{},
+		selectionHistoryMap:   result.NewMap[int, *hibiketorrent.AnimeTorrent](),
+		torrentRepository:     opts.TorrentRepository,
+		baseAnimeCache:        opts.BaseAnimeCache,
+		completeAnimeCache:    opts.CompleteAnimeCache,
+		platformRef:           opts.PlatformRef,
+		wsEventManager:        opts.WSEventManager,
+		metadataProviderRef:   opts.MetadataProviderRef,
+		logger:                opts.Logger,
+		db:                    opts.Database,
+		directStreamManager:   opts.DirectStreamManager,
+		mediacoreCoordinator:  opts.MediacoreCoordinator,
+		previousStreamOptions: mo.None[*StartStreamOptions](),
+		preloadedStream:       mo.None[*preloadedStream](),
+		acceleratedStartup:    true,
 	}
 
 	ret.autoSelect = autoselect.New(&autoselect.NewAutoSelectOptions{
@@ -152,15 +143,6 @@ func (r *Repository) GetPreviousStreamOptions() (*StartStreamOptions, bool) {
 
 func (r *Repository) GetAutoSelect() *autoselect.AutoSelect {
 	return r.autoSelect
-}
-
-// SetMediaPlayerRepository sets the mediaplayer repository and listens to events.
-// This MUST be called after instantiating the repository and will run even if the module is disabled.
-//
-// // Note: This is also used for Debrid streaming
-func (r *Repository) SetMediaPlayerRepository(mediaPlayerRepository *mediaplayer.Repository) {
-	r.mediaPlayerRepository = mediaPlayerRepository
-	r.listenToMediaPlayerEvents()
 }
 
 // InitModules sets the settings for the torrentstream module.

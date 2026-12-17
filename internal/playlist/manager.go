@@ -9,12 +9,12 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/nakama"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/parking"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"sync"
@@ -80,6 +80,10 @@ const (
 	StateStopped   State = "stopped"
 )
 
+// desktopMediaPlayersFeature is the name in the error of a playlist that plays local files in the
+// desktop media player: it is parked (internal/parked/mediaplayers).
+const desktopMediaPlayersFeature = "Desktop media players"
+
 const (
 	SystemPlayer       = "system"
 	MpvCorePlayer      = "mpvcore"
@@ -113,7 +117,6 @@ type (
 		wsEventManager        events.WSEventManagerInterface
 
 		directstreamManager     *directstream.Manager
-		playbackManager         *playbackmanager.PlaybackManager
 		mediacoreCoordinator    *mediacore.Coordinator
 		torrentstreamRepository *torrentstream.Repository
 		debridClientRepository  *debrid_client.Repository
@@ -137,7 +140,6 @@ type (
 
 	NewManagerOptions struct {
 		DirectStreamManager     *directstream.Manager
-		PlaybackManager         *playbackmanager.PlaybackManager
 		TorrentstreamRepository *torrentstream.Repository
 		DebridClientRepository  *debrid_client.Repository
 		MediacoreCoordinator    *mediacore.Coordinator
@@ -152,7 +154,6 @@ type (
 func NewManager(opts *NewManagerOptions) *Manager {
 	ret := &Manager{
 		directstreamManager:     opts.DirectStreamManager,
-		playbackManager:         opts.PlaybackManager,
 		logger:                  opts.Logger,
 		torrentstreamRepository: opts.TorrentstreamRepository,
 		debridClientRepository:  opts.DebridClientRepository,
@@ -336,13 +337,10 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 
 	m.sendCurrentPlaylistToClient()
 
-	playbackManagerSubscriber := m.playbackManager.SubscribeToPlaybackStatus("playlist-manager")
 	var mediacoreSubscriber *mediacore.Subscriber
 	if m.mediacoreCoordinator != nil {
 		mediacoreSubscriber = m.mediacoreCoordinator.Subscribe("playlist-manager")
 	}
-
-	m.playbackManager.SetPlaylistActive(true)
 
 	// continue in goroutine
 	go func() {
@@ -351,74 +349,10 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 			case <-ctx.Done():
 				m.logger.Trace().Uint("dbId", playlist.DbId).Msg("playlist: Current playlist context done")
 				m.resetPlaylist()
-				m.playbackManager.UnsubscribeFromPlaybackStatus("playlist-manager")
 				if m.mediacoreCoordinator != nil {
 					m.mediacoreCoordinator.Unsubscribe("playlist-manager")
 				}
 				return
-			case event := <-playbackManagerSubscriber.EventCh:
-				switch e := event.(type) {
-				case playbackmanager.VideoCompletedEvent, playbackmanager.StreamCompletedEvent:
-					if m.playerType.Load() != SystemPlayer {
-						continue
-					}
-					m.state.Store(StateCompleted)
-
-				case playbackmanager.PlaybackErrorEvent, playbackmanager.VideoStoppedEvent, playbackmanager.StreamStoppedEvent:
-					if m.playerType.Load() != SystemPlayer {
-						continue
-					}
-					if m.state.Load() == StateStarted {
-						m.StopPlaylist("Playlist stopped")
-
-					} else if m.state.Load() == StateCompleted {
-						m.markCurrentAsCompleted()
-						m.playNextEpisode()
-					}
-					m.state.Store(StateIdle)
-					m.playerType.Store("")
-
-				case playbackmanager.VideoStartedEvent, playbackmanager.StreamStartedEvent:
-					m.state.Store(StateStarted)
-					m.playerType.Store(SystemPlayer)
-
-					data, ok := m.getPlaylistData()
-					if !ok {
-						continue
-					}
-
-					state := playbackmanager.PlaybackState{}
-					ok = false
-					switch e.(type) {
-					case playbackmanager.VideoStartedEvent:
-						state, ok = m.playbackManager.PullVideoState()
-					case playbackmanager.StreamStartedEvent:
-						state, ok = m.playbackManager.PullStreamState()
-					}
-					if ok {
-						// Check if correct episode
-						currentEpisode, ok := m.getCurrentEpisode()
-						if ok {
-							if currentEpisode.Episode.EpisodeNumber != state.EpisodeNumber || currentEpisode.Episode.BaseAnime.ID != state.MediaId {
-								// Find the episode
-								var actualEpisode *anime.PlaylistEpisode
-								for _, e := range data.playlist.Episodes {
-									if e.Episode.BaseAnime.ID == state.MediaId && e.Episode.AniDBEpisode == state.AniDbEpisode {
-										actualEpisode = e
-										break
-									}
-								}
-								if actualEpisode == nil {
-									m.logger.Error().Int("episodeNumber", state.EpisodeNumber).Int("mediaId", state.MediaId).Msg("playlist: Cannot find episode in playlist")
-									m.StopPlaylist("Playlist stopped, cannot find episode in playlist", true)
-									continue
-								}
-								m.setCurrentEpisode(actualEpisode)
-								m.sendCurrentPlaylistToClient()
-							}
-						}
-					}
-				}
 			case event := <-mediacoreSubscriber.Events():
 				key := event.GetSessionKey()
 				playerType := MpvCorePlayer
@@ -517,8 +451,8 @@ func (m *Manager) playNextEpisode() {
 	}
 
 	m.playEpisode(episode)
-
-	m.prepareNextEpisode()
+	// It used to append the next local file to the desktop media player (prepareNextEpisode),
+	// which is parked (internal/parked/mediaplayers).
 }
 
 func (m *Manager) hasNextEpisode() bool {
@@ -579,7 +513,6 @@ func (m *Manager) markCurrentAsCompleted() {
 }
 
 func (m *Manager) resetPlaylist() {
-	m.playbackManager.SetPlaylistActive(false)
 	m.stateMu.Lock()
 	m.currentPlaylistData = mo.None[*playlistData]()
 	m.currentEpisode = mo.None[*anime.PlaylistEpisode]()
@@ -596,9 +529,7 @@ func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
 
 	m.logger.Trace().Int("mediaId", episode.Episode.BaseAnime.ID).Str("aniDBEpisode", episode.Episode.AniDBEpisode).Msg("playlist: Playing episode")
 
-	m.logger.Trace().Msg("playlist: Canceling media player events before playing episode")
 	m.state.Store(StateIdle)
-	_ = m.playbackManager.Cancel()
 
 	m.wsEventManager.SendEventTo(m.getClientId(), string(events.PlaylistEvent), ServerEvent{
 		Type:    ServerEventPlayingEpisode,
@@ -645,18 +576,12 @@ func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
 		}
 	}
 
-	// local file and desktop media player, play it from server
+	// local file and desktop media player: the desktop media players are parked
+	// (internal/parked/mediaplayers, issue #143), so the playlist stops with the parked error.
 	if isLf && !isNakama && data.options.LocalFilePlaybackMethod == ClientPlaybackMethodDefault {
-		m.logger.Debug().Msg("playlist: Local file and desktop media player, playing from server")
-		err := m.playbackManager.StartPlayingUsingMediaPlayer(&playbackmanager.StartPlayingOptions{
-			Payload:   episode.Episode.LocalFile.Path,
-			UserAgent: "",
-			ClientId:  "",
-		})
-		if err != nil {
-			m.logger.Error().Err(err).Msg("playlist: Failed to start playing local file")
-			m.StopPlaylist("Failed to start playing local file")
-		}
+		err := parking.Error(desktopMediaPlayersFeature)
+		m.logger.Debug().Err(err).Msg("playlist: Cannot play local file in a desktop media player")
+		m.StopPlaylist(err.Error(), true)
 
 		m.currentPlaybackMethod = ClientPlaybackMethodDefault
 
@@ -704,40 +629,6 @@ func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
 }
 
 // Target check methods removed as routing and filtering is handled by the Coordinator.
-
-func (m *Manager) prepareNextEpisode() {
-	m.logger.Trace().Msg("playlist: Preparing next episode")
-
-	data, ok := m.getPlaylistData()
-	if !ok {
-		return
-	}
-
-	currentEpisode, ok := m.getCurrentEpisode()
-	if !ok {
-		return
-	}
-
-	nextEpisode, found := data.playlist.NextEpisode(currentEpisode)
-	if !found {
-		return
-	}
-
-	// Append local file to media player
-	if isLocalFile(nextEpisode) {
-		if data.options.LocalFilePlaybackMethod != ClientPlaybackMethodDefault {
-			return
-		}
-
-		err := m.playbackManager.AppendToMediaPlayer(&playbackmanager.AppendToMediaPlayerOptions{
-			Payload: nextEpisode.Episode.LocalFile.Path,
-		})
-		if err != nil {
-			m.logger.Error().Err(err).Msg("playlist: Failed to append to media player")
-			//m.StopPlaylist("Failed to append to media player")
-		}
-	}
-}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -801,7 +692,6 @@ func (m *Manager) PlayEpisode(which string, isCurrentCompleted bool) {
 					continue
 				}
 				m.playEpisode(playlistEp)
-				m.prepareNextEpisode()
 				break
 			}
 		}

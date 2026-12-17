@@ -10,7 +10,6 @@ import (
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/torrentstream"
@@ -40,7 +39,6 @@ type Manager struct {
 	settings                *models.NakamaSettings
 	wsEventManager          events.WSEventManagerInterface
 	platformRef             *util.Ref[platform.Platform]
-	playbackManager         *playbackmanager.PlaybackManager
 	torrentstreamRepository *torrentstream.Repository
 	debridClientRepository  *debrid_client.Repository
 	directstreamManager     *directstream.Manager
@@ -90,7 +88,6 @@ type Manager struct {
 type NewManagerOptions struct {
 	Logger                  *zerolog.Logger
 	WSEventManager          events.WSEventManagerInterface
-	PlaybackManager         *playbackmanager.PlaybackManager
 	TorrentstreamRepository *torrentstream.Repository
 	DebridClientRepository  *debrid_client.Repository
 	PlatformRef             *util.Ref[platform.Platform]
@@ -225,7 +222,6 @@ func NewManager(opts *NewManagerOptions) *Manager {
 		username:                "",
 		logger:                  opts.Logger,
 		wsEventManager:          opts.WSEventManager,
-		playbackManager:         opts.PlaybackManager,
 		peerConnections:         result.NewMap[string, *PeerConnection](),
 		platformRef:             opts.PlatformRef,
 		ctx:                     ctx,
@@ -274,15 +270,9 @@ func NewManager(opts *NewManagerOptions) *Manager {
 				//m.clientId = payload.ClientId
 				m.useDenshiPlayer = payload.UseDenshiPlayer
 				m.clientMu.Unlock()
-				if m.useDenshiPlayer {
-					if m.directstreamManager.GetPlaybackTarget() == directstream.PlaybackTargetVideoCore {
-						m.genericPlayer.SetDefaultType(WatchPartyVideoCore)
-					} else {
-						m.genericPlayer.SetDefaultType(WatchPartyMpvCore)
-					}
-				} else {
-					m.genericPlayer.SetDefaultType(WatchPartyPlaybackManager)
-				}
+				// Direct streams always open in the video core; the desktop media players (the
+				// playback manager) are parked (internal/parked/mediaplayers).
+				m.genericPlayer.SetDefaultType(WatchPartyVideoCore)
 
 				currSession, _ := m.GetWatchPartyManager().GetCurrentSession()
 

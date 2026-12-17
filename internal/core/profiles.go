@@ -252,9 +252,6 @@ func (a *App) InstallProfilesRuntime() {
 		if err != nil {
 			return
 		}
-		if a.PlaybackManager != nil {
-			a.PlaybackManager.SetAnimeCollection(col)
-		}
 		if a.DirectStreamManager != nil {
 			a.DirectStreamManager.SetAnimeCollection(col)
 		}
@@ -365,9 +362,6 @@ func (a *App) refreshAnimeCollectionProfiles(ctx context.Context) (*anilist.Anim
 
 	// Playback modules: the collection of the profile that owns the playback lane.
 	if pid == rt.Lane.OwnerID() {
-		if a.PlaybackManager != nil {
-			a.PlaybackManager.SetAnimeCollection(ret)
-		}
 		if a.DirectStreamManager != nil {
 			a.DirectStreamManager.SetAnimeCollection(ret)
 		}
