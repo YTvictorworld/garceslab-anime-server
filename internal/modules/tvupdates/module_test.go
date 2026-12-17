@@ -74,8 +74,8 @@ func TestModuleRefusesAnInstallDuringPlayback(t *testing.T) {
 }
 
 // A handler without a service (nil, or a typed nil *Service in the interface) answers every
-// endpoint instead of panicking: the status says "not configured", install and later 404
-// TV_UPDATER_NOT_CONFIGURED, the settings 503.
+// endpoint as a service without settings instead of panicking: the status and the settings say
+// "not configured", install and later 404 TV_UPDATER_NOT_CONFIGURED, a settings change 503.
 func TestHandlerWithoutServiceAnswersInsteadOfPanicking(t *testing.T) {
 	var typedNil *Service
 	for name, h := range map[string]*webapi.Handler{
@@ -92,7 +92,7 @@ func TestHandlerWithoutServiceAnswersInsteadOfPanicking(t *testing.T) {
 			{http.MethodGet, "/api/v1/tv-updates/status", http.StatusOK, `{"data":{"configured":false}}`},
 			{http.MethodPost, "/api/v1/tv-updates/install", http.StatusNotFound, `TV_UPDATER_NOT_CONFIGURED`},
 			{http.MethodPost, "/api/v1/tv-updates/later", http.StatusNotFound, `TV_UPDATER_NOT_CONFIGURED`},
-			{http.MethodGet, "/api/v1/tv-updates/settings", http.StatusServiceUnavailable, `TV updates are not available on this server`},
+			{http.MethodGet, "/api/v1/tv-updates/settings", http.StatusOK, `"configured":false`},
 			{http.MethodPatch, "/api/v1/tv-updates/settings", http.StatusServiceUnavailable, `TV updates are not available on this server`},
 		} {
 			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{}`))

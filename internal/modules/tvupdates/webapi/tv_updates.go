@@ -24,11 +24,11 @@ type Handler struct {
 	playback tvupdates.Playback
 }
 
-// errUnavailable answers the settings endpoints when the handler has no service.
+// errUnavailable answers a settings change when the handler has no service.
 var errUnavailable = errors.New("TV updates are not available on this server")
 
-// NewHandler returns the handlers of the module. service may be nil (every endpoint answers "not
-// configured" or "not available"); playback may be nil (no playback signal: an install is never
+// NewHandler returns the handlers of the module. service may be nil: the endpoints answer as for a
+// service without settings ("not configured"), and a settings change is "not available". playback may be nil (no playback signal: an install is never
 // refused). A typed nil (a nil pointer in the interface) counts as nil.
 func NewHandler(service tvupdates.Service, playback tvupdates.Playback) *Handler {
 	h := &Handler{}
@@ -140,7 +140,8 @@ func (h *Handler) tvUpdateAction(c echo.Context, f func(ctx context.Context) (tv
 func (h *Handler) HandleGetTvUpdatesSettings(c echo.Context) error {
 	svc := h.tvUpdates()
 	if svc == nil {
-		return httpx.StatusError(c, http.StatusServiceUnavailable, errUnavailable)
+		// As a service without settings: nothing configured.
+		return httpx.Data(c, tvupdates.SettingsView{})
 	}
 	return httpx.Data(c, svc.View())
 }
