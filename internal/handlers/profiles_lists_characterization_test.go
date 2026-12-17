@@ -20,7 +20,9 @@ import (
 	"seanime/internal/profiles/profilestest"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -52,9 +54,6 @@ func normalizeVolatile(v any) any {
 				continue
 			}
 			t[k] = normalizeVolatile(val)
-			if k == "entries" {
-				sortEntriesByMedia(t[k])
-			}
 		}
 		return t
 	case []any:
@@ -66,27 +65,17 @@ func normalizeVolatile(v any) any {
 	return v
 }
 
-// sortEntriesByMedia orders a list of entries by media id. Entries are stored "most recently
-// updated first" with times in whole seconds, so two edits in the same second keep their insertion
-// order and two edits across a second boundary don't: the order depends on the clock, not on the
-// code, and would make the golden file flaky.
-func sortEntriesByMedia(v any) {
-	list, ok := v.([]any)
-	if !ok {
-		return
+// steppingClock is the lists' clock in the characterization tests: it starts at a fixed time and
+// moves one second per call. Entries are stored "most recently updated first" with times in whole
+// seconds; on the wall clock two edits in the same second keep their insertion order and two edits
+// across a second boundary don't, so the order would depend on timing. One second per call keeps
+// every write's time distinct, so the golden file records the real order of the collection.
+func steppingClock() func() time.Time {
+	start := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.Local)
+	var calls atomic.Int64
+	return func() time.Time {
+		return start.Add(time.Duration(calls.Add(1)) * time.Second)
 	}
-	mediaID := func(e any) float64 {
-		m, _ := e.(map[string]any)
-		if id, ok := m["mediaId"].(float64); ok {
-			return id
-		}
-		if media, ok := m["media"].(map[string]any); ok {
-			id, _ := media["id"].(float64)
-			return id
-		}
-		return 0
-	}
-	sort.SliceStable(list, func(i, j int) bool { return mediaID(list[i]) < mediaID(list[j]) })
 }
 
 // charRecorder sends requests and writes one "METHOD path -> status" line and the normalized
@@ -165,7 +154,7 @@ func (r *charRecorder) check(t *testing.T, name string) {
 }
 
 func TestCharacterizationProfileListsEndpoints(t *testing.T) {
-	env, _ := newM2Env(t)
+	env, _ := newM2EnvWithClock(t, steppingClock())
 	ana, tokA := env.session("Ana", "tv")
 	bruno, tokB := env.session("Bruno", "web")
 	r := &charRecorder{env: env}
@@ -245,8 +234,6 @@ func TestCharacterizationProfileListsEndpoints(t *testing.T) {
 	_, exp := r.do("GET", "/api/v1/profiles/"+itoa(ana.ID)+"/export", "web", tokB, nil)
 	r.do("GET", "/api/v1/profiles/999/export", "web", tokB, nil)
 	data := exp.(map[string]any)["data"]
-	// Import in a fixed order (see sortEntriesByMedia): the import gives new ids in input order.
-	sortEntriesByMedia(data.(map[string]any)["entries"])
 	r.do("POST", "/api/v1/profiles/"+itoa(bruno.ID)+"/import/json", "web", tokB, map[string]any{"mode": "merge", "data": data})
 	r.do("POST", "/api/v1/profiles/"+itoa(bruno.ID)+"/import/json", "web", tokB, map[string]any{"mode": "replace", "data": data})
 	r.do("POST", "/api/v1/profiles/"+itoa(bruno.ID)+"/import/json", "web", tokB, map[string]any{"mode": "merge", "data": map[string]any{"format": "other"}})

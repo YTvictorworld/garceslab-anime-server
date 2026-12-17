@@ -199,6 +199,58 @@ GET /api/v1/anilist/collection -> OK
             {
               "completedAt": {},
               "createdAt": "\u003ctime\u003e",
+              "id": 3,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 30,
+                "endDate": {
+                  "day": 15,
+                  "month": 12,
+                  "year": 2020
+                },
+                "episodes": 2,
+                "format": "OVA",
+                "genres": [
+                  "Comedy"
+                ],
+                "id": 1005,
+                "idMal": 51005,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "FALL",
+                "seasonYear": 2020,
+                "siteUrl": "https://anilist.co/anime/1005",
+                "startDate": {
+                  "day": 1,
+                  "month": 12,
+                  "year": 2020
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Epsilon (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Epsilon",
+                  "romaji": "Fixture Epsilon",
+                  "userPreferred": "Fixture Epsilon"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
               "id": 2,
               "media": {
                 "countryOfOrigin": "JP",
@@ -243,58 +295,6 @@ GET /api/v1/anilist/collection -> OK
               },
               "private": false,
               "progress": 0,
-              "repeat": 0,
-              "score": 0,
-              "startedAt": {},
-              "status": "PLANNING",
-              "updatedAt": "\u003ctime\u003e"
-            },
-            {
-              "completedAt": {},
-              "createdAt": "\u003ctime\u003e",
-              "id": 3,
-              "media": {
-                "countryOfOrigin": "JP",
-                "coverImage": {
-                  "color": "#336699"
-                },
-                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
-                "duration": 30,
-                "endDate": {
-                  "day": 15,
-                  "month": 12,
-                  "year": 2020
-                },
-                "episodes": 2,
-                "format": "OVA",
-                "genres": [
-                  "Comedy"
-                ],
-                "id": 1005,
-                "idMal": 51005,
-                "isAdult": false,
-                "meanScore": 70,
-                "season": "FALL",
-                "seasonYear": 2020,
-                "siteUrl": "https://anilist.co/anime/1005",
-                "startDate": {
-                  "day": 1,
-                  "month": 12,
-                  "year": 2020
-                },
-                "status": "FINISHED",
-                "synonyms": [
-                  "Fixture Epsilon (synthetic)"
-                ],
-                "title": {
-                  "english": "Fixture Epsilon",
-                  "romaji": "Fixture Epsilon",
-                  "userPreferred": "Fixture Epsilon"
-                },
-                "type": "ANIME"
-              },
-              "private": false,
-              "progress": 1,
               "repeat": 0,
               "score": 0,
               "startedAt": {},
@@ -552,6 +552,58 @@ GET /api/v1/anilist/collection -> OK
             {
               "completedAt": {},
               "createdAt": "\u003ctime\u003e",
+              "id": 3,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 30,
+                "endDate": {
+                  "day": 15,
+                  "month": 12,
+                  "year": 2020
+                },
+                "episodes": 2,
+                "format": "OVA",
+                "genres": [
+                  "Comedy"
+                ],
+                "id": 1005,
+                "idMal": 51005,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "FALL",
+                "seasonYear": 2020,
+                "siteUrl": "https://anilist.co/anime/1005",
+                "startDate": {
+                  "day": 1,
+                  "month": 12,
+                  "year": 2020
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Epsilon (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Epsilon",
+                  "romaji": "Fixture Epsilon",
+                  "userPreferred": "Fixture Epsilon"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
               "id": 2,
               "media": {
                 "countryOfOrigin": "JP",
@@ -596,58 +648,6 @@ GET /api/v1/anilist/collection -> OK
               },
               "private": false,
               "progress": 0,
-              "repeat": 0,
-              "score": 0,
-              "startedAt": {},
-              "status": "PLANNING",
-              "updatedAt": "\u003ctime\u003e"
-            },
-            {
-              "completedAt": {},
-              "createdAt": "\u003ctime\u003e",
-              "id": 3,
-              "media": {
-                "countryOfOrigin": "JP",
-                "coverImage": {
-                  "color": "#336699"
-                },
-                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
-                "duration": 30,
-                "endDate": {
-                  "day": 15,
-                  "month": 12,
-                  "year": 2020
-                },
-                "episodes": 2,
-                "format": "OVA",
-                "genres": [
-                  "Comedy"
-                ],
-                "id": 1005,
-                "idMal": 51005,
-                "isAdult": false,
-                "meanScore": 70,
-                "season": "FALL",
-                "seasonYear": 2020,
-                "siteUrl": "https://anilist.co/anime/1005",
-                "startDate": {
-                  "day": 1,
-                  "month": 12,
-                  "year": 2020
-                },
-                "status": "FINISHED",
-                "synonyms": [
-                  "Fixture Epsilon (synthetic)"
-                ],
-                "title": {
-                  "english": "Fixture Epsilon",
-                  "romaji": "Fixture Epsilon",
-                  "userPreferred": "Fixture Epsilon"
-                },
-                "type": "ANIME"
-              },
-              "private": false,
-              "progress": 1,
               "repeat": 0,
               "score": 0,
               "startedAt": {},
@@ -1239,6 +1239,25 @@ GET /api/v1/profiles/1/export -> OK
       {
         "completedAt": {
           "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1005,
+        "private": false,
+        "progress": 1,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
           "month": 3,
           "year": 2024
         },
@@ -1269,25 +1288,6 @@ GET /api/v1/profiles/1/export -> OK
         "mediaId": 1004,
         "private": false,
         "progress": 0,
-        "repeat": 0,
-        "startedAt": {
-          "day": null,
-          "month": null,
-          "year": null
-        },
-        "status": "PLANNING",
-        "updatedAt": "\u003ctime\u003e"
-      },
-      {
-        "completedAt": {
-          "day": null,
-          "month": null,
-          "year": null
-        },
-        "createdAt": "\u003ctime\u003e",
-        "mediaId": 1005,
-        "private": false,
-        "progress": 1,
         "repeat": 0,
         "startedAt": {
           "day": null,
@@ -1560,7 +1560,7 @@ GET /api/v1/anilist/collection -> OK
                 "year": 2024
               },
               "createdAt": "\u003ctime\u003e",
-              "id": 7,
+              "id": 8,
               "media": {
                 "countryOfOrigin": "JP",
                 "coverImage": {
@@ -1685,7 +1685,59 @@ GET /api/v1/anilist/collection -> OK
             {
               "completedAt": {},
               "createdAt": "\u003ctime\u003e",
-              "id": 8,
+              "id": 7,
+              "media": {
+                "countryOfOrigin": "JP",
+                "coverImage": {
+                  "color": "#336699"
+                },
+                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+                "duration": 30,
+                "endDate": {
+                  "day": 15,
+                  "month": 12,
+                  "year": 2020
+                },
+                "episodes": 2,
+                "format": "OVA",
+                "genres": [
+                  "Comedy"
+                ],
+                "id": 1005,
+                "idMal": 51005,
+                "isAdult": false,
+                "meanScore": 70,
+                "season": "FALL",
+                "seasonYear": 2020,
+                "siteUrl": "https://anilist.co/anime/1005",
+                "startDate": {
+                  "day": 1,
+                  "month": 12,
+                  "year": 2020
+                },
+                "status": "FINISHED",
+                "synonyms": [
+                  "Fixture Epsilon (synthetic)"
+                ],
+                "title": {
+                  "english": "Fixture Epsilon",
+                  "romaji": "Fixture Epsilon",
+                  "userPreferred": "Fixture Epsilon"
+                },
+                "type": "ANIME"
+              },
+              "private": false,
+              "progress": 1,
+              "repeat": 0,
+              "score": 0,
+              "startedAt": {},
+              "status": "PLANNING",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            {
+              "completedAt": {},
+              "createdAt": "\u003ctime\u003e",
+              "id": 9,
               "media": {
                 "countryOfOrigin": "JP",
                 "coverImage": {
@@ -1729,58 +1781,6 @@ GET /api/v1/anilist/collection -> OK
               },
               "private": false,
               "progress": 0,
-              "repeat": 0,
-              "score": 0,
-              "startedAt": {},
-              "status": "PLANNING",
-              "updatedAt": "\u003ctime\u003e"
-            },
-            {
-              "completedAt": {},
-              "createdAt": "\u003ctime\u003e",
-              "id": 9,
-              "media": {
-                "countryOfOrigin": "JP",
-                "coverImage": {
-                  "color": "#336699"
-                },
-                "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
-                "duration": 30,
-                "endDate": {
-                  "day": 15,
-                  "month": 12,
-                  "year": 2020
-                },
-                "episodes": 2,
-                "format": "OVA",
-                "genres": [
-                  "Comedy"
-                ],
-                "id": 1005,
-                "idMal": 51005,
-                "isAdult": false,
-                "meanScore": 70,
-                "season": "FALL",
-                "seasonYear": 2020,
-                "siteUrl": "https://anilist.co/anime/1005",
-                "startDate": {
-                  "day": 1,
-                  "month": 12,
-                  "year": 2020
-                },
-                "status": "FINISHED",
-                "synonyms": [
-                  "Fixture Epsilon (synthetic)"
-                ],
-                "title": {
-                  "english": "Fixture Epsilon",
-                  "romaji": "Fixture Epsilon",
-                  "userPreferred": "Fixture Epsilon"
-                },
-                "type": "ANIME"
-              },
-              "private": false,
-              "progress": 1,
               "repeat": 0,
               "score": 0,
               "startedAt": {},
@@ -1852,22 +1852,6 @@ GET /api/v1/profiles/2/export -> OK
       {
         "createdAt": "\u003ctime\u003e",
         "kind": "imported",
-        "mediaId": 1001,
-        "mediaType": "ANIME",
-        "newValue": "COMPLETED 12",
-        "oldValue": "json"
-      },
-      {
-        "createdAt": "\u003ctime\u003e",
-        "kind": "imported",
-        "mediaId": 1004,
-        "mediaType": "ANIME",
-        "newValue": "PLANNING 0",
-        "oldValue": "json"
-      },
-      {
-        "createdAt": "\u003ctime\u003e",
-        "kind": "imported",
         "mediaId": 1005,
         "mediaType": "ANIME",
         "newValue": "PLANNING 1",
@@ -1895,6 +1879,22 @@ GET /api/v1/profiles/2/export -> OK
         "mediaId": 1005,
         "mediaType": "ANIME",
         "newValue": "PLANNING 1",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1001,
+        "mediaType": "ANIME",
+        "newValue": "COMPLETED 12",
+        "oldValue": "json"
+      },
+      {
+        "createdAt": "\u003ctime\u003e",
+        "kind": "imported",
+        "mediaId": 1004,
+        "mediaType": "ANIME",
+        "newValue": "PLANNING 0",
         "oldValue": "json"
       },
       {
@@ -1940,6 +1940,25 @@ GET /api/v1/profiles/2/export -> OK
       {
         "completedAt": {
           "day": null,
+          "month": null,
+          "year": null
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1005,
+        "private": false,
+        "progress": 1,
+        "repeat": 0,
+        "startedAt": {
+          "day": null,
+          "month": null,
+          "year": null
+        },
+        "status": "PLANNING",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
+          "day": null,
           "month": 3,
           "year": 2024
         },
@@ -1957,45 +1976,6 @@ GET /api/v1/profiles/2/export -> OK
           "day": 2,
           "month": 1,
           "year": 2024
-        },
-        "status": "COMPLETED",
-        "updatedAt": "\u003ctime\u003e"
-      },
-      {
-        "completedAt": {
-          "day": null,
-          "month": null,
-          "year": null
-        },
-        "createdAt": "\u003ctime\u003e",
-        "mediaId": 1002,
-        "private": false,
-        "progress": 5,
-        "repeat": 0,
-        "startedAt": {
-          "day": 3,
-          "month": 10,
-          "year": 2026
-        },
-        "status": "CURRENT",
-        "updatedAt": "\u003ctime\u003e"
-      },
-      {
-        "completedAt": {
-          "day": 1,
-          "month": 8,
-          "year": 2021
-        },
-        "createdAt": "\u003ctime\u003e",
-        "mediaId": 1003,
-        "private": false,
-        "progress": 1,
-        "repeat": 0,
-        "scoreRaw": 70,
-        "startedAt": {
-          "day": 1,
-          "month": 8,
-          "year": 2021
         },
         "status": "COMPLETED",
         "updatedAt": "\u003ctime\u003e"
@@ -2026,9 +2006,9 @@ GET /api/v1/profiles/2/export -> OK
           "year": null
         },
         "createdAt": "\u003ctime\u003e",
-        "mediaId": 1005,
+        "mediaId": 1006,
         "private": false,
-        "progress": 1,
+        "progress": 0,
         "repeat": 0,
         "startedAt": {
           "day": null,
@@ -2040,21 +2020,41 @@ GET /api/v1/profiles/2/export -> OK
       },
       {
         "completedAt": {
+          "day": 1,
+          "month": 8,
+          "year": 2021
+        },
+        "createdAt": "\u003ctime\u003e",
+        "mediaId": 1003,
+        "private": false,
+        "progress": 1,
+        "repeat": 0,
+        "scoreRaw": 70,
+        "startedAt": {
+          "day": 1,
+          "month": 8,
+          "year": 2021
+        },
+        "status": "COMPLETED",
+        "updatedAt": "\u003ctime\u003e"
+      },
+      {
+        "completedAt": {
           "day": null,
           "month": null,
           "year": null
         },
         "createdAt": "\u003ctime\u003e",
-        "mediaId": 1006,
+        "mediaId": 1002,
         "private": false,
-        "progress": 0,
+        "progress": 5,
         "repeat": 0,
         "startedAt": {
-          "day": null,
-          "month": null,
-          "year": null
+          "day": 3,
+          "month": 10,
+          "year": 2026
         },
-        "status": "PLANNING",
+        "status": "CURRENT",
         "updatedAt": "\u003ctime\u003e"
       }
     ],
