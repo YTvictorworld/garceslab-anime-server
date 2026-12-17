@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"errors"
+	"net/http"
 	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
@@ -13,6 +15,10 @@ import (
 
 // manualTrackingFeature is the name in the answer of the parked part of these routes.
 const manualTrackingFeature = "Manual progress tracking"
+
+// errNothingTracked is the 404 of sync-current-progress for a client with viewer sessions on but
+// no tracked episode.
+var errNothingTracked = errors.New("nothing is being tracked on this device")
 
 // HandlePlaybackSyncCurrentProgress
 //
@@ -28,6 +34,11 @@ func (h *Handler) HandlePlaybackSyncCurrentProgress(c echo.Context) error {
 			return h.RespondWithError(c, err)
 		}
 		return h.RespondWithData(c, mediaID)
+	}
+	if h.App.ViewerSessions() != nil {
+		// Viewer sessions are on, so this is not the parked global tracking: this device simply
+		// isn't tracking an episode (it never started one, or it already ended).
+		return h.RespondWithStatusError(c, http.StatusNotFound, errNothingTracked)
 	}
 	// The desktop players' and the global manual tracking's progress are parked.
 	return parking.Respond(c, manualTrackingFeature)

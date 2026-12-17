@@ -53,6 +53,8 @@ its own per-device tracking.
   viewer session (Garceslab Anime phase 2, `internal/profiles/sessions`) gets its own tracking and
   its own "watching" mark. Only without viewer sessions (no profiles) do they answer `501` with
   `{"error": "Manual progress tracking: this feature is parked in Garceslab Anime", ...}`.
+  With viewer sessions, `sync-current-progress` from a client that tracks nothing answers `404`
+  "nothing is being tracked on this device".
 - **Settings still work:** `models.Settings.MediaPlayer` (`MediaPlayerSettings`: default player,
   paths, sockets, arguments, "MpvPrism", and the video core options that live there too, such as
   the screenshot folder and the subtitle translation endpoint) loads and saves as before, and
