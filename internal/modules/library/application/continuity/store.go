@@ -74,10 +74,21 @@ func (m *Manager) SetHistoryStore(store HistoryStore, background func() context.
 }
 
 func (m *Manager) background() context.Context {
-	if m.backgroundCtx != nil {
-		return m.backgroundCtx()
+	m.mu.RLock()
+	background := m.backgroundCtx
+	m.mu.RUnlock()
+	if background != nil {
+		return background()
 	}
 	return context.Background()
+}
+
+// currentStore returns the history store. The store is read under the lock, then used without
+// it: the plugin hooks around the store calls must not run while the lock is held (#222).
+func (m *Manager) currentStore() HistoryStore {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.store
 }
 
 // GetSettingsCtx returns the continuity settings for the profile in ctx.

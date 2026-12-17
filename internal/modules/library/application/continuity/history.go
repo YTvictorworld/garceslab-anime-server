@@ -27,10 +27,7 @@ func (m *Manager) GetWatchHistory() WatchHistory {
 func (m *Manager) GetWatchHistoryCtx(ctx context.Context) WatchHistory {
 	defer util.HandlePanicInModuleThen("continuity/GetWatchHistory", func() {})
 
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-
-	items, err := m.store.All(ctx)
+	items, err := m.currentStore().All(ctx)
 	if err != nil {
 		m.logger.Error().Err(err).Msg("continuity: Failed to get watch history")
 		return nil
@@ -51,9 +48,6 @@ func (m *Manager) GetWatchHistoryItem(mediaId int) *WatchHistoryItemResponse {
 func (m *Manager) GetWatchHistoryItemCtx(ctx context.Context, mediaId int) *WatchHistoryItemResponse {
 	defer util.HandlePanicInModuleThen("continuity/GetWatchHistoryItem", func() {})
 
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-
 	i, found := m.getWatchHistory(ctx, mediaId)
 	return &WatchHistoryItemResponse{
 		Item:  i,
@@ -69,9 +63,42 @@ func (m *Manager) UpdateWatchHistoryItem(opts *UpdateWatchHistoryItemOptions) (e
 func (m *Manager) UpdateWatchHistoryItemCtx(ctx context.Context, opts *UpdateWatchHistoryItemOptions) (err error) {
 	defer util.HandlePanicInModuleWithError("continuity/UpdateWatchHistoryItem", &err)
 
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	// The read-modify-write is serialized by updateMu; the plugin hooks run outside the
+	// manager's lock, so a hook may read the history (#222).
+	i, added, err := m.updateItem(ctx, func() (*WatchHistoryItem, bool) {
+		return m.newOrUpdatedItem(ctx, opts)
+	})
+	if err != nil {
+		return fmt.Errorf("continuity: Failed to save watch history item: %w", err)
+	}
 
+	_ = hook.GlobalHookManager.OnWatchHistoryItemUpdated().Trigger(&WatchHistoryItemUpdatedEvent{
+		WatchHistoryItem: i,
+	})
+
+	// If the item was added, check if we need to remove the oldest item
+	if added {
+		_ = m.trimWatchHistoryItemsCtx(ctx)
+	}
+
+	return nil
+}
+
+// updateItem runs build (which reads the current item, with its hook) and saves its result,
+// serialized with the other updates and deletes. It returns the saved item and whether it was
+// added.
+func (m *Manager) updateItem(ctx context.Context, build func() (*WatchHistoryItem, bool)) (*WatchHistoryItem, bool, error) {
+	m.updateMu.Lock()
+	defer m.updateMu.Unlock()
+	i, added := build()
+	if err := m.currentStore().Set(ctx, i); err != nil {
+		return nil, false, err
+	}
+	return i, added, nil
+}
+
+// newOrUpdatedItem returns the item of opts.MediaId with opts applied, and whether it is new.
+func (m *Manager) newOrUpdatedItem(ctx context.Context, opts *UpdateWatchHistoryItemOptions) (*WatchHistoryItem, bool) {
 	added := false
 
 	// Get the current history
@@ -95,23 +122,7 @@ func (m *Manager) UpdateWatchHistoryItemCtx(ctx context.Context, opts *UpdateWat
 		i.Duration = opts.Duration
 		i.TimeUpdated = time.Now()
 	}
-
-	// Save the i
-	err = m.store.Set(ctx, i)
-	if err != nil {
-		return fmt.Errorf("continuity: Failed to save watch history item: %w", err)
-	}
-
-	_ = hook.GlobalHookManager.OnWatchHistoryItemUpdated().Trigger(&WatchHistoryItemUpdatedEvent{
-		WatchHistoryItem: i,
-	})
-
-	// If the item was added, check if we need to remove the oldest item
-	if added {
-		_ = m.trimWatchHistoryItemsCtx(ctx)
-	}
-
-	return nil
+	return i, added
 }
 
 func (m *Manager) DeleteWatchHistoryItem(mediaId int) (err error) {
@@ -121,10 +132,10 @@ func (m *Manager) DeleteWatchHistoryItem(mediaId int) (err error) {
 func (m *Manager) DeleteWatchHistoryItemCtx(ctx context.Context, mediaId int) (err error) {
 	defer util.HandlePanicInModuleWithError("continuity/DeleteWatchHistoryItem", &err)
 
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	m.updateMu.Lock()
+	defer m.updateMu.Unlock()
 
-	err = m.store.Delete(ctx, mediaId)
+	err = m.currentStore().Delete(ctx, mediaId)
 	if err != nil {
 		return fmt.Errorf("continuity: Failed to delete watch history item: %w", err)
 	}
@@ -139,11 +150,8 @@ func (m *Manager) DeleteWatchHistoryItemCtx(ctx context.Context, mediaId int) (e
 func (m *Manager) GetExternalPlayerEpisodeWatchHistoryItem(path string, isStream bool, episode, mediaId int) (ret *WatchHistoryItemResponse) {
 	defer util.HandlePanicInModuleThen("continuity/GetExternalPlayerEpisodeWatchHistoryItem", func() {})
 
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-
 	ctx := m.background() // profiles-hook
-	if !m.settingsLocked(ctx).WatchContinuityEnabled {
+	if !m.GetSettingsCtx(ctx).WatchContinuityEnabled {
 		return &WatchHistoryItemResponse{
 			Item:  nil,
 			Found: false,
@@ -271,24 +279,39 @@ func (m *Manager) GetExternalPlayerEpisodeWatchHistoryItem(path string, isStream
 func (m *Manager) UpdateExternalPlayerEpisodeWatchHistoryItem(currentTime, duration float64) {
 	defer util.HandlePanicInModuleThen("continuity/UpdateWatchHistoryItem", func() {})
 
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
 	ctx := m.background() // profiles-hook
-	if !m.settingsLocked(ctx).WatchContinuityEnabled {
+	if !m.GetSettingsCtx(ctx).WatchContinuityEnabled {
 		return
 	}
 
-	if m.externalPlayerEpisodeDetails.IsAbsent() {
-		return
-	}
+	m.mu.RLock()
+	details := m.externalPlayerEpisodeDetails
+	m.mu.RUnlock()
 
-	added := false
-
-	opts, ok := m.externalPlayerEpisodeDetails.Get()
+	opts, ok := details.Get()
 	if !ok {
 		return
 	}
+
+	// The read-modify-write is serialized by updateMu; the "item requested" hook runs outside
+	// the manager's lock (#222).
+	_, added, err := m.updateItem(ctx, func() (*WatchHistoryItem, bool) {
+		return m.newOrUpdatedExternalItem(ctx, opts, currentTime, duration)
+	})
+	if err != nil {
+		return
+	}
+
+	// If the item was added, check if we need to remove the oldest item
+	if added {
+		_ = m.trimWatchHistoryItemsCtx(ctx)
+	}
+}
+
+// newOrUpdatedExternalItem returns the external player's item with its new position, and
+// whether it is new.
+func (m *Manager) newOrUpdatedExternalItem(ctx context.Context, opts *ExternalPlayerEpisodeDetails, currentTime, duration float64) (*WatchHistoryItem, bool) {
+	added := false
 
 	// Get the current history
 	i, found := m.getWatchHistory(ctx, opts.MediaId)
@@ -311,16 +334,7 @@ func (m *Manager) UpdateExternalPlayerEpisodeWatchHistoryItem(currentTime, durat
 		i.Duration = duration
 		i.TimeUpdated = time.Now()
 	}
-
-	// Save the i
-	_ = m.store.Set(ctx, i)
-
-	// If the item was added, check if we need to remove the oldest item
-	if added {
-		_ = m.trimWatchHistoryItemsCtx(ctx)
-	}
-
-	return
+	return i, added
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -342,7 +356,7 @@ func (m *Manager) getWatchHistory(ctx context.Context, mediaId int) (ret *WatchH
 		return reqEvent.WatchHistoryItem, reqEvent.WatchHistoryItem != nil
 	}
 
-	ret, exists, _ = m.store.Get(ctx, mediaId)
+	ret, exists, _ = m.currentStore().Get(ctx, mediaId)
 
 	if exists && ret != nil && ret.Duration > 0 {
 		// If the item completion ratio is equal or above IgnoreRatioThreshold, don't return anything
@@ -367,7 +381,7 @@ func (m *Manager) trimWatchHistoryItems() error {
 func (m *Manager) trimWatchHistoryItemsCtx(ctx context.Context) error {
 	defer util.HandlePanicInModuleThen("continuity/TrimWatchHistoryItems", func() {})
 
-	if err := m.store.Trim(ctx, MaxWatchHistoryItems); err != nil {
+	if err := m.currentStore().Trim(ctx, MaxWatchHistoryItems); err != nil {
 		return fmt.Errorf("continuity: Failed to remove oldest watch history item: %w", err)
 	}
 
