@@ -14,9 +14,10 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anime"
+	libimporter "seanime/internal/modules/library/infrastructure/importer"
+	"seanime/internal/modules/library/infrastructure/localplatform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/importer"
-	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/settings"
 	"strconv"
 	"strings"
@@ -507,9 +508,9 @@ func importMode(s string) localplatform.ImportMode {
 
 func (h *Handler) respondImportError(c echo.Context, err error) error {
 	switch {
-	case errors.Is(err, importer.ErrInvalidUsername), errors.Is(err, importer.ErrInvalidFile), errors.Is(err, importer.ErrInvalidToken):
+	case errors.Is(err, libimporter.ErrInvalidUsername), errors.Is(err, libimporter.ErrInvalidFile), errors.Is(err, libimporter.ErrInvalidToken):
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
-	case errors.Is(err, importer.ErrListUnavailable), errors.Is(err, importer.ErrNothingToImport):
+	case errors.Is(err, libimporter.ErrListUnavailable), errors.Is(err, libimporter.ErrNothingToImport):
 		return h.RespondWithStatusError(c, http.StatusUnprocessableEntity, err)
 	}
 	return h.RespondWithError(c, err)
@@ -543,17 +544,17 @@ func (h *Handler) HandleImportProfileAnilist(c echo.Context) error {
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
 	}
 	rt := h.App.ProfilesRuntime
-	src := importer.AnilistSources{
-		Public:           importer.ClientFetcher{Client: rt.DirectAnilist},
-		PublicFavourites: importer.PublicFavourites{Query: importer.ClientQuery(rt.DirectAnilist), Logger: h.App.Logger},
-		NewAccount: func(token string) (importer.AccountFetcher, error) {
-			return importer.NewTokenClient(h.App.AnilistTransport, token, h.App.Logger)
+	src := libimporter.AnilistSources{
+		Public:           libimporter.ClientFetcher{Client: rt.DirectAnilist},
+		PublicFavourites: libimporter.PublicFavourites{Query: libimporter.ClientQuery(rt.DirectAnilist), Logger: h.App.Logger},
+		NewAccount: func(token string) (libimporter.AccountFetcher, error) {
+			return libimporter.NewTokenClient(h.App.AnilistTransport, token, h.App.Logger)
 		},
 	}
 	if profileImportSourcesForTest != nil {
 		src = profileImportSourcesForTest()
 	}
-	res, err := importer.ImportAnilist(c.Request().Context(), rt.Router.For(target.ID), src, importer.AnilistImportOptions{
+	res, err := libimporter.ImportAnilist(c.Request().Context(), rt.Router.For(target.ID), src, libimporter.AnilistImportOptions{
 		Username:   b.Username,
 		Token:      b.Token,
 		Mode:       importMode(b.Mode),
@@ -590,7 +591,7 @@ func (h *Handler) HandleImportProfileServerAccount(c echo.Context) error {
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
-	res, err := importer.ImportCollection(c.Request().Context(), h.App.ProfilesRuntime.Router.For(target.ID), col, importMode(b.Mode), source)
+	res, err := libimporter.ImportCollection(c.Request().Context(), h.App.ProfilesRuntime.Router.For(target.ID), col, importMode(b.Mode), source)
 	if err != nil {
 		return h.respondImportError(c, err)
 	}
@@ -615,14 +616,14 @@ func (h *Handler) HandleImportProfileJSON(c echo.Context) error {
 		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
 	}
 	if len(body) > MaxImportBodyBytes {
-		return h.RespondWithStatusError(c, http.StatusRequestEntityTooLarge, fmt.Errorf("%w: file too large", importer.ErrInvalidFile))
+		return h.RespondWithStatusError(c, http.StatusRequestEntityTooLarge, fmt.Errorf("%w: file too large", libimporter.ErrInvalidFile))
 	}
 	var b struct {
 		Mode string          `json:"mode"`
 		Data json.RawMessage `json:"data"`
 	}
 	if err := json.Unmarshal(body, &b); err != nil || len(b.Data) == 0 {
-		return h.RespondWithStatusError(c, http.StatusBadRequest, fmt.Errorf("%w: expected {\"mode\", \"data\"}", importer.ErrInvalidFile))
+		return h.RespondWithStatusError(c, http.StatusBadRequest, fmt.Errorf("%w: expected {\"mode\", \"data\"}", libimporter.ErrInvalidFile))
 	}
 	res, err := importer.ImportJSON(c.Request().Context(), h.App.Profiles.DB(), h.App.ProfilesRuntime.Router.For(target.ID), b.Data, importMode(b.Mode))
 	if err != nil {

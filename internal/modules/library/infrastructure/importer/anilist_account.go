@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/profiles/localplatform"
+	"seanime/internal/modules/library/infrastructure/localplatform"
 	"strings"
 
 	"github.com/rs/zerolog"

@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
-	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library/application/continuity"
+	"seanime/internal/modules/library/infrastructure/playlists"
 	"seanime/internal/mpvcore"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
@@ -211,7 +211,7 @@ func TestPlaylistManagerMarkCurrentAsCompletedPersistsAndUpdatesProgress(t *test
 		if len(calls) != 1 {
 			return false
 		}
-		storedPlaylist, err := db_bridge.GetPlaylist(h.database, playlist.DbId)
+		storedPlaylist, err := playlists.GetPlaylist(h.database, playlist.DbId)
 		if err != nil || len(storedPlaylist.Episodes) != 1 {
 			return false
 		}
@@ -254,7 +254,7 @@ func TestPlaylistManagerStopPlaylistDeletesCompletedPlaylistAndResetsState(t *te
 	// SQLite delete alone took 1.5 s once, so allow more than the 1 s used before; Eventually
 	// returns as soon as the row is gone.
 	require.Eventually(t, func() bool {
-		_, err := db_bridge.GetPlaylist(h.database, playlist.DbId)
+		_, err := playlists.GetPlaylist(h.database, playlist.DbId)
 		return err != nil
 	}, 10*time.Second, 10*time.Millisecond)
 

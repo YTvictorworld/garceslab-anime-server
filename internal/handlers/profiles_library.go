@@ -7,8 +7,8 @@ package handlers
 import (
 	"errors"
 	"net/http"
-	"seanime/internal/profiles/importer"
-	"seanime/internal/profiles/localplatform"
+	libimporter "seanime/internal/modules/library/infrastructure/importer"
+	"seanime/internal/modules/library/infrastructure/localplatform"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -16,7 +16,7 @@ import (
 
 // profileImportSourcesForTest replaces the AniList readers of the import endpoint
 // in tests (fake AniList, no network, no real token).
-var profileImportSourcesForTest func() importer.AnilistSources
+var profileImportSourcesForTest func() libimporter.AnilistSources
 
 func (h *Handler) registerProfileLibraryRoutes(v1 *echo.Group) {
 	v1.GET("/profiles/me/favourites", h.HandleGetMyFavourites)

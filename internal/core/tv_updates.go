@@ -3,7 +3,7 @@ package core
 // Garceslab Anime: proxy to an optional, self-hosted TV app updater
 // (internal/tvupdates, docs/features/tv-updates.md).
 
-import "seanime/internal/tvupdates"
+import "seanime/internal/modules/tvupdates"
 
 // initTVUpdates loads the TV updater settings (<data dir>/tv-updates.json and
 // SEANIME_TV_UPDATER_URL / SEANIME_TV_UPDATER_TOKEN). Nothing is contacted

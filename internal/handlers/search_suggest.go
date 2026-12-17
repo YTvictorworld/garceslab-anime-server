@@ -3,7 +3,7 @@ package handlers
 // Garceslab Anime: prefix typeahead suggestions from the local title index.
 
 import (
-	"seanime/internal/titleindex"
+	"seanime/internal/modules/titleindex"
 	"strconv"
 	"strings"
 

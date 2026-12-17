@@ -1,4 +1,4 @@
-package db_bridge
+package playlists
 
 import (
 	"seanime/internal/database/db"

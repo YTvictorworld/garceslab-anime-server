@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"seanime/internal/titleindex"
+	"seanime/internal/modules/titleindex"
 	"testing"
 	"time"
 

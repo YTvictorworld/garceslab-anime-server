@@ -9,8 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"seanime/internal/modules/tvupdates"
 	"seanime/internal/profiles/sessions"
-	"seanime/internal/tvupdates"
 
 	"github.com/labstack/echo/v4"
 )

@@ -4,13 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"seanime/internal/database/db"
-	"seanime/internal/database/db_bridge"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/library/infrastructure/playlists"
 	"seanime/internal/nakama"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
@@ -288,7 +288,7 @@ func (m *Manager) listenToEvents() {
 				if err := event.UnmarshalAs(&payload); err == nil {
 					// Get the playlist
 					m.setClientId(payload.ClientId)
-					playlist, err := db_bridge.GetPlaylist(m.db, payload.DbId)
+					playlist, err := playlists.GetPlaylist(m.db, payload.DbId)
 					if err != nil {
 						m.logger.Error().Err(err).Msg("playlist: failed to get playlist")
 						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, "Failed to retrieve playlist info")
@@ -496,7 +496,7 @@ func (m *Manager) markCurrentAsCompleted() {
 	_ = data
 	go func(currentEpisode anime.PlaylistEpisode) {
 		// update the playlist in db
-		err := db_bridge.UpdatePlaylist(m.db, data.playlist)
+		err := playlists.UpdatePlaylist(m.db, data.playlist)
 		if err != nil {
 			m.logger.Error().Err(err).Msg("playlist: Failed to update playlist")
 		}
@@ -653,7 +653,7 @@ func (m *Manager) StopPlaylist(reason string, isError ...bool) {
 			}
 		}
 		if completedEpisodes == len(d.playlist.Episodes) {
-			_ = db_bridge.DeletePlaylist(m.db, d.playlist.DbId)
+			_ = playlists.DeletePlaylist(m.db, d.playlist.DbId)
 			m.wsEventManager.SendEventTo(clientId, events.InvalidateQueries, []string{events.GetPlaylistsEndpoint})
 		}
 	}(data, ok)

@@ -4,6 +4,7 @@ import (
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/library/infrastructure/playlists"
 	"seanime/internal/releases/localfile"
 	"strconv"
 
@@ -35,7 +36,7 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 	playlist.SetEpisodes(b.Episodes)
 
 	// Save the playlist
-	if err := db_bridge.SavePlaylist(h.App.Database, playlist); err != nil {
+	if err := playlists.SavePlaylist(h.App.Database, playlist); err != nil {
 		return h.RespondWithError(c, err)
 	}
 
@@ -49,7 +50,7 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 //	@returns []anime.Playlist
 func (h *Handler) HandleGetPlaylists(c echo.Context) error {
 
-	playlists, err := db_bridge.GetPlaylists(h.App.Database)
+	playlists, err := playlists.GetPlaylists(h.App.Database)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -85,7 +86,7 @@ func (h *Handler) HandleUpdatePlaylist(c echo.Context) error {
 	playlist.SetEpisodes(b.Episodes)
 
 	// Save the playlist
-	if err := db_bridge.UpdatePlaylist(h.App.Database, playlist); err != nil {
+	if err := playlists.UpdatePlaylist(h.App.Database, playlist); err != nil {
 		return h.RespondWithError(c, err)
 	}
 
@@ -109,7 +110,7 @@ func (h *Handler) HandleDeletePlaylist(c echo.Context) error {
 
 	}
 
-	if err := db_bridge.DeletePlaylist(h.App.Database, b.DbId); err != nil {
+	if err := playlists.DeletePlaylist(h.App.Database, b.DbId); err != nil {
 		return h.RespondWithError(c, err)
 	}
 

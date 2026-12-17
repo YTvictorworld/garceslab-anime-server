@@ -8,9 +8,9 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 
 	"seanime/internal/catalog/anilist_platform"
+	"seanime/internal/modules/library/infrastructure/localplatform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
-	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/store"

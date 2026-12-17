@@ -5,7 +5,7 @@ package core
 
 import (
 	"path/filepath"
-	"seanime/internal/titleindex"
+	"seanime/internal/modules/titleindex"
 )
 
 // initTitleIndex loads the cached anime-offline-database from the data directory

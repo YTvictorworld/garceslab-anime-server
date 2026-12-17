@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/library/application/continuity"
+	libimporter "seanime/internal/modules/library/infrastructure/importer"
+	"seanime/internal/modules/library/infrastructure/localplatform"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
 	"seanime/internal/profiles/importer"
-	"seanime/internal/profiles/localplatform"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/settings"
@@ -53,49 +54,11 @@ type authenticated struct{ *profilestest.FakeAnilist }
 
 func (authenticated) IsAuthenticated() bool { return true }
 
-func TestImportPublicAnilist(t *testing.T) {
-	e := newEnv(t)
-	_, lp, ctx := e.profile(t, "Ana")
-	fetcher := importer.ClientFetcher{Client: e.fake}
-
-	_, err := importer.ImportPublicAnilist(ctx, lp, fetcher, "x", localplatform.ImportMerge)
-	assert.ErrorIs(t, err, importer.ErrInvalidUsername)
-	_, err = importer.ImportPublicAnilist(ctx, lp, fetcher, "SomePrivateUser", localplatform.ImportMerge)
-	assert.ErrorIs(t, err, importer.ErrListUnavailable)
-	_, err = importer.ImportPublicAnilist(ctx, lp, importer.ClientFetcher{Client: authenticated{e.fake}}, profilestest.FixtureUserName, localplatform.ImportMerge)
-	assert.Error(t, err, "a client with a token is refused")
-
-	res, err := importer.ImportPublicAnilist(ctx, lp, fetcher, profilestest.FixtureUserName, localplatform.ImportMerge)
-	require.NoError(t, err)
-	assert.Equal(t, 6, res.Imported)
-	assert.Zero(t, e.fake.Calls("SearchBaseAnimeByIds"), "the collection carries the media: no extra AniList calls")
-
-	col, err := lp.GetRawAnimeCollection(ctx, true)
-	require.NoError(t, err)
-	en, ok := col.GetListEntryFromAnimeId(profilestest.MediaAlpha)
-	require.True(t, ok)
-	assert.Equal(t, 85.0, *en.Score)
-	assert.Equal(t, "synthetic note", *en.Notes)
-	lists, err := lp.CustomLists(ctx)
-	require.NoError(t, err)
-	require.Len(t, lists, 1)
-	assert.Equal(t, "Fixture Custom", lists[0].Name)
-
-	var imported int
-	require.NoError(t, e.db.Raw("SELECT COUNT(*) FROM activity_log WHERE kind = 'imported'").Scan(&imported).Error)
-	assert.Equal(t, 6, imported)
-
-	// Importing again (merge) changes nothing.
-	res, err = importer.ImportPublicAnilist(ctx, lp, fetcher, profilestest.FixtureUserName, localplatform.ImportMerge)
-	require.NoError(t, err)
-	assert.Zero(t, res.Imported+res.Updated)
-}
-
 func TestExportImportRoundTrip(t *testing.T) {
 	e := newEnv(t)
 	a, lpA, ctxA := e.profile(t, "Ana")
 	b, lpB, ctxB := e.profile(t, "Bruno")
-	_, err := importer.ImportCollection(ctxA, lpA, profilestest.FixtureAnimeCollection(), localplatform.ImportReplace, "test")
+	_, err := libimporter.ImportCollection(ctxA, lpA, profilestest.FixtureAnimeCollection(), localplatform.ImportReplace, "test")
 	require.NoError(t, err)
 	hs := librarysqlite.NewHistoryStore(e.db)
 	require.NoError(t, hs.Set(ctxA, &continuity.WatchHistoryItem{MediaId: profilestest.MediaBeta, EpisodeNumber: 6, CurrentTime: 300, Duration: 1440, Kind: continuity.MediastreamKind}))
@@ -154,9 +117,53 @@ func TestParseJSON(t *testing.T) {
 	assert.Len(t, entries, 6)
 
 	_, _, err = importer.ParseJSON([]byte(`{"format":"something-else","version":1}`))
-	assert.ErrorIs(t, err, importer.ErrInvalidFile)
+	assert.ErrorIs(t, err, libimporter.ErrInvalidFile)
 	_, _, err = importer.ParseJSON([]byte(`{"format":"garceslab-anime-profile","version":99}`))
-	assert.ErrorIs(t, err, importer.ErrInvalidFile)
+	assert.ErrorIs(t, err, libimporter.ErrInvalidFile)
 	_, _, err = importer.ParseJSON([]byte(`not json`))
-	assert.ErrorIs(t, err, importer.ErrInvalidFile)
+	assert.ErrorIs(t, err, libimporter.ErrInvalidFile)
+}
+
+func TestExportImportFavouritesRoundTrip(t *testing.T) {
+	e := newEnv(t)
+	a, lpA, ctxA := e.profile(t, "Ana")
+	_, lpB, ctxB := e.profile(t, "Bruno")
+	require.NoError(t, lpA.EditEntry(ctxA, profilestest.MediaAlpha, localplatform.ProfileEntryEdit{Status: new("CURRENT"), Notes: new("n"), Private: new(true)}))
+	require.NoError(t, lpA.AddFavourite(ctxA, "ANIME", profilestest.MediaDelta))
+	require.NoError(t, lpA.AddFavourite(ctxA, "ANIME", profilestest.MediaAlpha))
+	require.NoError(t, lpA.AddFavourite(ctxA, "STUDIO", 42))
+
+	exp, err := importer.BuildExport(ctxA, e.db, lpA, a, time.Now())
+	require.NoError(t, err)
+	assert.Len(t, exp.Favourites, 3)
+	data, err := json.Marshal(exp)
+	require.NoError(t, err)
+	for _, key := range []string{`"version"`, `"profile"`, `"settings"`, `"entries"`, `"customLists"`, `"favourites"`, `"watchHistory"`, `"episodeProgress"`, `"activity"`} {
+		assert.Contains(t, string(data), key)
+	}
+
+	res, err := importer.ImportJSON(ctxB, e.db, lpB, data, localplatform.ImportReplace)
+	require.NoError(t, err)
+	assert.Equal(t, 3, res.Favourites)
+	favs, err := lpB.Favourites(ctxB, "ANIME")
+	require.NoError(t, err)
+	assert.Equal(t, []int{profilestest.MediaDelta, profilestest.MediaAlpha}, favIDs(favs))
+	d, err := lpB.EntryDetails(ctxB, profilestest.MediaAlpha)
+	require.NoError(t, err)
+	assert.True(t, d.Private)
+	assert.Equal(t, "n", *d.Notes)
+
+	// Favourites only (no entries) is still something to import.
+	_, lpC, ctxC := e.profile(t, "Carla")
+	res, err = importer.ImportJSON(ctxC, e.db, lpC, []byte(`{"format":"garceslab-anime-profile","version":1,"favourites":[{"kind":"ANIME","refId":1001,"position":0}]}`), localplatform.ImportMerge)
+	require.NoError(t, err)
+	assert.Equal(t, 1, res.Favourites)
+}
+
+func favIDs(favs []*localplatform.ProfileFavourite) []int {
+	ret := make([]int, 0, len(favs))
+	for _, f := range favs {
+		ret = append(ret, f.RefID)
+	}
+	return ret
 }
