@@ -61,9 +61,13 @@ its own per-device tracking.
   "Desktop media players: this feature is parked in Garceslab Anime".
 - Asking for the desktop player anyway fails with the parked error: a debrid or torrent stream with
   the playback type `default`, a playlist that plays local files with the desktop player, and a
-  Nakama stream without the built-in player. The web shows the desktop player choices, "Play
-  random episode", "Start media player", "Open in external player" and the media links page
-  disabled ("Coming soon").
+  Nakama stream without the built-in player. The web shows the "Desktop media player" choices of
+  Video Playback, the player cards of the Desktop Media Player settings and "Play random anime"
+  disabled ("Coming soon"); playing a downloaded file with the desktop player says it's coming
+  soon.
+- **The web's external player link stays** (opening a stream in an app on the user's device): the
+  browser plays debrid streams that way, the server side is the same one the TV's direct play
+  uses, and its manual tracking goes to the per-device tracking of viewer sessions.
 - No tables.
 
 ## TODO to bring it back
@@ -104,6 +108,8 @@ S-17c, so the latest version is in the commit before this pull request):
 - The desktop player branches of `internal/debrid/client/stream.go`, `internal/torrentstream/`,
   `internal/playlist/manager.go`, `internal/nakama/` (`share.go`, `watch_party_*.go`) and
   `internal/plugin/playback.go`.
-- The web: `seanime-web/src/app/(main)/_features/progress-tracking/`, the media player settings
-  (`settings/_components/mediaplayer-settings.tsx`) and the external player link
-  (`_listeners/external-player-link.listeners.ts`, `medialinks/`).
+- The web (still in the tree, disabled where it reaches the parked routes):
+  `seanime-web/src/app/(main)/_features/progress-tracking/` (only opens on server events, which
+  the desktop players no longer send), `settings/_components/mediaplayer-settings.tsx`,
+  `settings/_components/playback-settings.tsx`, `entry/_lib/handle-play-media.ts` and
+  `_features/anime-library/_containers/play-random-episode-button.tsx`.
