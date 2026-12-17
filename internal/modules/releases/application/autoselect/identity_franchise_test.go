@@ -121,16 +121,9 @@ func franchiseEntries() map[int]*anilist.CompleteAnime {
 	return m
 }
 
-func resetFranchiseCache() {
-	franchiseCache.Lock()
-	franchiseCache.m = map[int]franchiseEntry{}
-	franchiseCache.Unlock()
-}
-
 // franchiseVerdict judges one release name for an entry, as FindBestTorrent wires the check.
 func franchiseVerdict(t *testing.T, client anilist.AnilistClient, media *anilist.CompleteAnime, tor hibiketorrent.AnimeTorrent) (identity, string, string) {
 	t.Helper()
-	resetFranchiseCache()
 	buf := &logBuffer{}
 	logger := zerolog.New(buf)
 	s := New(&NewAutoSelectOptions{Logger: &logger, Platform: util.NewRef[platform.Platform](&relationsPlatform{client: client})})
@@ -195,7 +188,6 @@ func TestIdentity_RelationsUnavailable(t *testing.T) {
 }
 
 func TestLoadFranchise_ChainAndCache(t *testing.T) {
-	resetFranchiseCache()
 	entries := franchiseEntries()
 	client := &relationsAnilist{entries: entries}
 	s := New(&NewAutoSelectOptions{Logger: new(zerolog.Nop()), Platform: util.NewRef[platform.Platform](&relationsPlatform{client: client})})
@@ -211,7 +203,7 @@ func TestLoadFranchise_ChainAndCache(t *testing.T) {
 	assert.Len(t, client.calls, 3, "cached")
 
 	// Only loaded when a name has an earlier year.
-	resetFranchiseCache()
+	s.franchises = NewFranchiseCache()
 	client.calls = nil
 	c := newIdentityCheck(newWorkRef(entries[169755], 1), nil)
 	c.franchise = func() (*franchise, error) { return s.loadFranchise(context.Background(), entries[169755]) }
@@ -230,7 +222,6 @@ func TestFindBestTorrent_RemakeOriginalNeverPlays(t *testing.T) {
 	ep := func(subs ...trackprobe.Track) *trackprobe.Tracks {
 		return &trackprobe.Tracks{Audio: []trackprobe.Track{audio("jpn")}, Subtitles: subs, DurationMs: 23 * 60000}
 	}
-	resetFranchiseCache()
 	r := &identityRun{media: entries[11061], meta: meta, episode: 1, pref: NewTrackPreference("spa, eng", "jpn", ""),
 		anilist: &relationsAnilist{entries: entries}, releases: []identityRelease{
 			{hash: "old", name: old, cached: true, files: singleFile(old), tracks: ep(esASS)},
@@ -243,7 +234,6 @@ func TestFindBestTorrent_RemakeOriginalNeverPlays(t *testing.T) {
 	// Fullmetal Alchemist: Brotherhood vs the 2003 series.
 	old = "Fullmetal Alchemist (2003) - 01 - To Challenge the Sun [BD 1080p].mkv"
 	remake = "Fullmetal Alchemist Brotherhood - 01 - Fullmetal Alchemist [BD 1080p].mkv"
-	resetFranchiseCache()
 	r = &identityRun{media: entries[5114], meta: meta, episode: 1, pref: NewTrackPreference("spa, eng", "jpn", ""),
 		anilist: &relationsAnilist{entries: entries}, releases: []identityRelease{
 			{hash: "old", name: old, cached: true, files: singleFile(old), tracks: ep(esASS)},

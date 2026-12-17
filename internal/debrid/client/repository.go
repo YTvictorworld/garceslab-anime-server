@@ -2,6 +2,7 @@ package debrid_client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
@@ -13,9 +14,8 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
-	"seanime/internal/modules/releases/application/autoselect"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/torrents/torrent"
-	"seanime/internal/modules/releases/application/trackprobe"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 
@@ -46,13 +46,16 @@ type (
 		metadataProviderRef *util.Ref[metadata_provider.Provider]
 		platformRef         *util.Ref[platform.Platform]
 
-		autoSelect *autoselect.AutoSelect
+		// releases are the releases module's services (auto-select, file analysis, track probe
+		// cache; refactor step S-14). nil: debrid streams can't choose a release (mobile/).
+		releases   releases.Releases
+		autoSelect releases.AutoSelect
 
 		previousStreamOptions mo.Option[*StartStreamOptions]
 
 		directStreamObserver DirectStreamObserver // Garceslab Anime: viewer sessions
 
-		trackProbeCache *trackprobe.Cache // Garceslab Anime: subtitle-aware auto-select
+		trackProbeCache releases.TrackProbeCache // Garceslab Anime: subtitle-aware auto-select
 	}
 
 	NewRepositoryOptions struct {
@@ -70,8 +73,15 @@ type (
 		// TrackProbeCacheDir keeps the MKV track lists read by the
 		// subtitle-aware auto-select (Garceslab Anime; "" = no cache).
 		TrackProbeCacheDir string
+		// Releases are the releases module's services, passed in by internal/host through core.
+		// nil: no auto-select, so a stream can't choose a release (mobile/).
+		Releases releases.Releases
 	}
 )
+
+// errReleasesUnavailable: the server was built without the releases module (mobile/), so a
+// stream can't choose a release or its file.
+var errReleasesUnavailable = errors.New("choosing a release is not available in this build")
 
 func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 	ret = &Repository{
@@ -90,18 +100,19 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		ctxMap:                result.NewMap[string, context.CancelFunc](),
 		previousStreamOptions: mo.None[*StartStreamOptions](),
 		directStreamManager:   opts.DirectStreamManager,
-		trackProbeCache:       trackprobe.NewCache(opts.TrackProbeCacheDir, 0),
+		releases:              opts.Releases,
 	}
 
 	ret.streamManager = NewStreamManager(ret)
 
-	ret.autoSelect = autoselect.New(&autoselect.NewAutoSelectOptions{
-		Logger:            opts.Logger,
-		TorrentRepository: opts.TorrentRepository,
-		MetadataProvider:  opts.MetadataProviderRef,
-		Platform:          opts.PlatformRef,
-		OnStatusCtx: func(ctx context.Context, status autoselect.StreamAutoSelectStatusPayload) {
-			if clientId := autoselect.StatusClient(ctx); clientId != "" { // Garceslab Anime: direct stream
+	if opts.Releases == nil {
+		return
+	}
+	ret.trackProbeCache = opts.Releases.NewTrackProbeCache(opts.TrackProbeCacheDir)
+	ret.autoSelect = opts.Releases.NewAutoSelect(releases.AutoSelectOptions{
+		Logger: opts.Logger,
+		OnStatusCtx: func(ctx context.Context, status releases.StreamAutoSelectStatusPayload) {
+			if clientId := releases.StatusClient(ctx); clientId != "" { // Garceslab Anime: direct stream
 				opts.WSEventManager.SendEventTo(clientId, events.StreamAutoSelectStatus, status)
 				return
 			}

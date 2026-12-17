@@ -40,11 +40,6 @@ type candidate struct {
 	score     int
 }
 
-type TorrentWithCacheStatus struct {
-	Torrent  *hibiketorrent.AnimeTorrent
-	IsCached bool
-}
-
 // filterAndSort filters and sorts the torrents based on the profile or defaults.
 func (s *AutoSelect) filterAndSort(
 	ctx context.Context,

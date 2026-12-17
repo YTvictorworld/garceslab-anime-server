@@ -1,7 +1,6 @@
 package core
 
 import (
-	"context"
 	"errors"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
@@ -16,12 +15,9 @@ import (
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
-	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/modules/catalog/contracts/anime"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
-	"seanime/internal/modules/releases/application/autoselect"
-	torrent_availability "seanime/internal/modules/releases/application/availability"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -92,38 +88,12 @@ func (a *App) initModulesOnce() {
 		ExtensionBankRef:    a.ExtensionBankRef,
 	})
 
-	availabilitySearch := autoselect.New(&autoselect.NewAutoSelectOptions{
-		Logger:            a.Logger,
-		TorrentRepository: a.TorrentRepository,
-		MetadataProvider:  a.MetadataProviderRef,
-		Platform:          a.AnilistPlatformRef,
-	})
-	episodeAvailability := torrent_availability.NewMonitor(
-		func(ctx context.Context, providerID string, media *anilist.BaseAnime, episodeNumber int) (bool, error) {
-			torrents, err := availabilitySearch.SearchFresh(ctx, media, episodeNumber, &anime.AutoSelectProfile{
-				Providers: []string{providerID},
-			})
-			if errors.Is(err, autoselect.ErrNoTorrentsFound) {
-				return false, nil
-			}
-			return len(torrents) > 0, err
-		},
-		func() (string, bool) {
-			provider, found := a.TorrentRepository.GetSelectedAnimeProviderExtension()
-			if !found {
-				return "", false
-			}
-			return provider.GetID(), true
-		},
-		func() {
-			a.WSEventManager.SendEvent(events.InvalidateQueries, []string{
-				events.GetLibraryCollectionEndpoint,
-				events.GetMissingEpisodesEndpoint,
-			})
-		},
-	)
-	a.episodeAvailability = episodeAvailability
-	a.AddCleanupFunction(episodeAvailability.Stop)
+	// The releases module (S-14): the playback modules' auto-selects and file analysis use the
+	// playback platform (profiles-hook); the availability search uses the app's platform.
+	a.playbackReleases = a.buildReleases(a.playbackPlatformRef()) // profiles-hook
+	if availabilityReleases := a.buildReleases(a.AnilistPlatformRef); availabilityReleases != nil && a.newEpisodeAvailability != nil {
+		a.startEpisodeAvailability(availabilityReleases.NewAutoSelect(releases.AutoSelectOptions{Logger: a.Logger}))
+	}
 
 	// The manga reader and its downloader are parked (internal/parked/manga).
 
@@ -253,6 +223,7 @@ func (a *App) initModulesOnce() {
 		Database:             a.Database,
 		DirectStreamManager:  a.DirectStreamManager,
 		MediacoreCoordinator: a.MediacoreCoordinator,
+		Releases:             a.playbackReleases, // the releases module (S-14)
 	})
 
 	// +---------------------+
@@ -269,6 +240,7 @@ func (a *App) initModulesOnce() {
 		DirectStreamManager: a.DirectStreamManager,
 		Providers:           a.debridProviders(),
 		TrackProbeCacheDir:  filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
+		Releases:            a.playbackReleases,                                     // the releases module (S-14)
 	})
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{

@@ -99,6 +99,13 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/library/infrastructure/localplatform", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/library/infrastructure/importer", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/library/infrastructure/router", TSPrefix: ""},
+	// The releases module (S-14). The auto-select, track probe, analyzer and availability packages
+	// (internal/torrents/*) had no prefix and keep none; the matching moved from the local scanner
+	// keeps Scanner_ (its hook events).
+	{ImportPath: modulesImportPath + "/releases", TSPrefix: "Releases_"},
+	{ImportPath: modulesImportPath + "/releases/contracts", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/releases/application", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/releases/application/matching", TSPrefix: "Scanner_"},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

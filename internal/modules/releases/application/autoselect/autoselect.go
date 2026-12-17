@@ -10,26 +10,13 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	torrent_analyzer "seanime/internal/modules/releases/application/analyzer"
+	releases "seanime/internal/modules/releases/contracts"
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"sync"
 	"time"
 
-	"github.com/anacrolix/torrent"
 	"github.com/rs/zerolog"
-)
-
-type SelectionMode string
-
-const (
-	SelectionModeTorrent SelectionMode = "torrent"
-	SelectionModeDebrid  SelectionMode = "debrid"
-)
-
-var (
-	ErrNoFileFound     = fmt.Errorf("no file found")
-	ErrNoTorrentsFound = fmt.Errorf("no torrents found")
 )
 
 type (
@@ -42,6 +29,7 @@ type (
 		onStatus          func(StreamAutoSelectStatusPayload)
 		onStatusCtx       func(context.Context, StreamAutoSelectStatusPayload)
 		statusMu          sync.Mutex
+		franchises        *FranchiseCache
 	}
 
 	NewAutoSelectOptions struct {
@@ -54,54 +42,19 @@ type (
 		// OnStatusCtx, when set, is used instead of OnStatus (Garceslab Anime:
 		// the status of a direct debrid stream only goes to its client).
 		OnStatusCtx func(context.Context, StreamAutoSelectStatusPayload)
-	}
-
-	Result struct {
-		Torrent         *torrent.Torrent // For torrent client
-		File            *torrent.File    // For torrent client
-		AnalysisFile    *torrent_analyzer.File
-		DebridTorrent   *debrid.TorrentInfo         // For debrid
-		DebridFileID    string                      // For debrid
-		OriginalTorrent *hibiketorrent.AnimeTorrent // The original torrent object
-		// Timings of the auto-select's steps (Garceslab Anime, set by FindBestTorrent).
-		Timings StepTimings
-		// Garceslab Anime (#54): set when this release isn't cached on the debrid
-		// service and was picked for its subtitle language (the profile waits for
-		// it). Fallback is the best instantly available release, to start when the
-		// debrid service can't prepare this one in time; WaitLanguage names the
-		// language ("Spanish") for status texts.
-		Fallback     *Result
-		WaitLanguage string
-		// Garceslab Anime: set when the debrid service couldn't read this release's file
-		// list before it is added (debrid.ErrFileListUnavailable). DebridTorrent then has
-		// only its name and hash, DebridFileID is empty, and the stream start adds the
-		// release and chooses the episode's file once the service has its metadata.
-		FileListPending bool
-	}
-
-	StreamAutoSelectStatusPayload struct {
-		Active       bool                  `json:"active"`
-		MediaTitle   string                `json:"mediaTitle"`
-		Episode      int                   `json:"episode"`
-		Resolutions  []string              `json:"resolutions"`
-		MinSeeders   int                   `json:"minSeeders"`
-		Step         string                `json:"step"`       // "searching", "ranking", "analyzing", "probing" (Garceslab Anime: reading track languages), "completed"
-		StepDetail   string                `json:"stepDetail"` // Description of the current action
-		Candidates   []AutoSelectCandidate `json:"candidates"`
-		SelectedFile string                `json:"selectedFile"`
-	}
-
-	AutoSelectCandidate struct {
-		Name     string `json:"name"`
-		Provider string `json:"provider"`
-		Seeders  int    `json:"seeders"`
-		Score    int    `json:"score"`
-		Status   string `json:"status"` // "waiting", "analyzing", "skipped", "selected"
+		// Franchises is the relations cache of the "same work?" check, shared between
+		// auto-selects (nil: one of its own).
+		Franchises *FranchiseCache
 	}
 )
 
 func New(opts *NewAutoSelectOptions) *AutoSelect {
+	franchises := opts.Franchises
+	if franchises == nil {
+		franchises = NewFranchiseCache()
+	}
 	return &AutoSelect{
+		franchises:        franchises,
 		logger:            opts.Logger,
 		torrentRepository: opts.TorrentRepository,
 		metadataProvider:  opts.MetadataProvider,
@@ -110,11 +63,6 @@ func New(opts *NewAutoSelectOptions) *AutoSelect {
 		onStatus:          opts.OnStatus,
 		onStatusCtx:       opts.OnStatusCtx,
 	}
-}
-
-type TorrentClient interface {
-	AddTorrent(ctx context.Context, magnet string) (*torrent.Torrent, error)
-	RemoveTorrent(hash string) error
 }
 
 type DebridClient interface {
@@ -139,23 +87,6 @@ func (s *AutoSelect) updateStatus(ctx context.Context, status StreamAutoSelectSt
 	if s.onStatus != nil {
 		s.onStatus(status)
 	}
-}
-
-const statusClientKey contextKey = "autoselect-status-client"
-
-// WithStatusClient marks ctx as a search for one client (Garceslab Anime: a
-// direct debrid stream), so OnStatusCtx can send the status to it only.
-func WithStatusClient(ctx context.Context, clientId string) context.Context {
-	return context.WithValue(ctx, statusClientKey, clientId)
-}
-
-// StatusClient returns the client set by WithStatusClient ("" if none).
-func StatusClient(ctx context.Context) string {
-	if ctx == nil {
-		return ""
-	}
-	id, _ := ctx.Value(statusClientKey).(string)
-	return id
 }
 
 func (s *AutoSelect) updateStep(ctx context.Context, step string, detail string) {
@@ -211,15 +142,34 @@ func (s *AutoSelect) FindBestTorrent(
 	postSearchSort func([]*hibiketorrent.AnimeTorrent) []*TorrentWithCacheStatus,
 	torrentClient TorrentClient,
 	debridClient debrid.Provider,
-	options ...FindOption,
-) (res *Result, err error) {
-
-	var cfg findConfig
+	options ...releases.FindOption,
+) (*Result, error) {
+	var opts releases.FindOptions
 	for _, o := range options {
 		if o != nil {
-			o(&cfg)
+			o(&opts)
 		}
 	}
+	var cfg findConfig
+	if opts.TrackProbe != nil {
+		cfg.trackProbe = newTrackProbeOptions(opts.TrackProbe)
+	}
+	return s.findBestTorrent(ctx, media, episodeNumber, profile, mode, postSearchSort, torrentClient, debridClient, cfg)
+}
+
+// findBestTorrent is FindBestTorrent with the options converted to the package's own (tests call
+// it with options that have their test hooks set).
+func (s *AutoSelect) findBestTorrent(
+	ctx context.Context,
+	media *anilist.CompleteAnime,
+	episodeNumber int,
+	profile *anime.AutoSelectProfile,
+	mode SelectionMode,
+	postSearchSort func([]*hibiketorrent.AnimeTorrent) []*TorrentWithCacheStatus,
+	torrentClient TorrentClient,
+	debridClient debrid.Provider,
+	cfg findConfig,
+) (res *Result, err error) {
 
 	resolutions := []string{"1080p"}
 	minSeeders := 0

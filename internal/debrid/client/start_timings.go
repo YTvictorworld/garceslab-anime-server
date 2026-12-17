@@ -5,7 +5,7 @@ package debrid_client
 // durations, the media id, the episode and the outcome: never a name, link, hash or token.
 
 import (
-	"seanime/internal/modules/releases/application/autoselect"
+	releases "seanime/internal/modules/releases/contracts"
 	"sync"
 	"time"
 
@@ -15,8 +15,8 @@ import (
 type startTimings struct {
 	mu      sync.Mutex
 	start   time.Time
-	steps   autoselect.StepTimings // auto-select: search, rank, file list, analyze, probe
-	manual  time.Duration          // manual selection: analysing the chosen torrent
+	steps   releases.StepTimings // auto-select: search, rank, file list, analyze, probe
+	manual  time.Duration        // manual selection: analysing the chosen torrent
 	add     time.Duration
 	link    time.Duration
 	logged  bool
@@ -28,7 +28,7 @@ func newStartTimings(mediaId, episode int) *startTimings {
 	return &startTimings{start: time.Now(), mediaId: mediaId, episode: episode}
 }
 
-func (st *startTimings) setSteps(s autoselect.StepTimings) {
+func (st *startTimings) setSteps(s releases.StepTimings) {
 	st.mu.Lock()
 	st.steps = s
 	st.mu.Unlock()

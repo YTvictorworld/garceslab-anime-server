@@ -150,41 +150,58 @@ func (w *workRef) lenientEpisode() bool {
 
 // Sources that only carry anime. Keys are lowercase words of the provider ID, the indexer or the
 // streaming service ("Torrentio|NyaaSi" → "torrentio", "nyaasi").
-var (
-	animeOnlyProviders = map[string]bool{"nyaa": true, "nyaa-non-eng": true, "animetosho": true, "seadex": true, "nekobt": true}
-	animeOnlyIndexers  = map[string]bool{
-		"nyaa": true, "nyaasi": true, "nekobt": true, "animetosho": true, "anidex": true,
-		"tokyotosho": true, "animebytes": true, "seadex": true, "acgrip": true,
-	}
-	animeServices = map[string]bool{
+
+func animeServices() map[string]bool {
+	return map[string]bool{
 		"crunchyroll": true, "hidive": true, "funimation": true, "wakanim": true, "adn": true,
 		"animedigitalnetwork": true, "animelab": true,
 	}
-	// Short service tags of WEB release names ("CR WEB-DL", "HIDI WEB").
-	animeServiceTags = map[string]string{
+}
+
+// Short service tags of WEB release names ("CR WEB-DL", "HIDI WEB").
+func animeServiceTags() map[string]string {
+	return map[string]string{
 		"cr": "Crunchyroll", "crunchyroll": "Crunchyroll", "hidi": "HIDIVE", "hidive": "HIDIVE",
 		"funi": "Funimation", "funimation": "Funimation", "adn": "ADN", "wkn": "Wakanim", "wakanim": "Wakanim",
 	}
-)
+}
 
-var (
-	wordRe         = regexp.MustCompile(`[a-z0-9]+`)
-	dramaBracketRe = regexp.MustCompile(`(?i)[(\[]\s*drama\s*[)\]]`)
-	// The part of a name before the first episode, season or resolution marker holds the title
-	// and its year; what follows can be an episode title ("The Year 2000").
-	nameMarkerRe = regexp.MustCompile(`(?i)(^|[^a-z0-9])(s\d{1,2}(e\d{1,4})?|e\d{2,4}|\d{3,4}p|\d{1,2}x\d{2,4})([^a-z0-9]|$)`)
-)
+func animeOnlyProviders() map[string]bool {
+	return map[string]bool{"nyaa": true, "nyaa-non-eng": true, "animetosho": true, "seadex": true, "nekobt": true}
+}
+
+func animeOnlyIndexers() map[string]bool {
+	return map[string]bool{
+		"nyaa": true, "nyaasi": true, "nekobt": true, "animetosho": true, "anidex": true,
+		"tokyotosho": true, "animebytes": true, "seadex": true, "acgrip": true,
+	}
+}
+
+func wordRe() *regexp.Regexp {
+	return regexp.MustCompile(`[a-z0-9]+`)
+}
+
+// The part of a name before the first episode, season or resolution marker holds the title
+// and its year; what follows can be an episode title ("The Year 2000").
+func nameMarkerRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(^|[^a-z0-9])(s\d{1,2}(e\d{1,4})?|e\d{2,4}|\d{3,4}p|\d{1,2}x\d{2,4})([^a-z0-9]|$)`)
+}
+
+func dramaBracketRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)[(\[]\s*drama\s*[)\]]`)
+}
 
 // sourceLabel names the trusted anime source of a release, or "".
 func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 	if t == nil {
 		return ""
 	}
-	if animeOnlyProviders[strings.ToLower(t.Provider)] {
+	if animeOnlyProviders()[strings.ToLower(t.Provider)] {
 		return "provider " + t.Provider
 	}
+	wordRe, animeServices := wordRe(), animeServices()
 	for _, w := range wordRe.FindAllString(strings.ToLower(t.Indexer), -1) {
-		if animeOnlyIndexers[w] {
+		if animeOnlyIndexers()[w] {
 			return "indexer " + t.Indexer
 		}
 	}
@@ -201,6 +218,7 @@ func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 	}
 	tokens := tokenizeName(t.Name)
 	web := false
+	webTokens := webTokens()
 	for _, tok := range tokens {
 		if webTokens[tok.word] {
 			web = true
@@ -208,6 +226,7 @@ func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 		}
 	}
 	if web {
+		animeServiceTags := animeServiceTags()
 		for _, tok := range tokens {
 			if s, ok := animeServiceTags[tok.word]; ok {
 				return s + " release"
@@ -231,7 +250,7 @@ func liveActionName(name string) bool {
 			}
 		}
 	}
-	return dramaBracketRe.MatchString(name)
+	return dramaBracketRe().MatchString(name)
 }
 
 // yearToken returns a release year (1950 … next year) in a word.
@@ -251,7 +270,7 @@ func yearToken(word string) (int, bool) {
 // ("2024.01.05").
 func (w *workRef) nameYears(name string) []int {
 	head := name
-	if loc := nameMarkerRe.FindStringIndex(name); loc != nil {
+	if loc := nameMarkerRe().FindStringIndex(name); loc != nil {
 		head = name[:loc[0]]
 	}
 	tokens := tokenizeName(head)

@@ -44,6 +44,10 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		// The per-profile lists and the playlists are the library module's (S-17d).
 		NewProfileLists: library.NewProfileLists,
 		NewPlaylists:    library.NewPlaylists,
+		// Auto-select, the torrent analysis, the track probe and the episode availability are
+		// the releases module's (S-14).
+		NewReleases:            newReleases,
+		NewEpisodeAvailability: newEpisodeAvailability,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

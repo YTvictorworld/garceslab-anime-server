@@ -10,6 +10,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/releases/application/trackprobe"
+	releases "seanime/internal/modules/releases/contracts"
 	"strings"
 	"sync"
 	"testing"
@@ -108,10 +109,12 @@ func newProbeFixture(entries ...[2]string) *probeFixture {
 func (pf *probeFixture) options(linker debrid.CachedFileLinker, pref TrackPreference) *TrackProbeOptions {
 	return &TrackProbeOptions{
 		Preference: pref,
-		Linker:     linker,
-		ProviderID: "fake",
-		TopN:       4,
-		Pace:       time.Millisecond,
+		TrackProbeOptions: releases.TrackProbeOptions{
+			Linker:     linker,
+			ProviderID: "fake",
+			TopN:       4,
+			Pace:       time.Millisecond,
+		},
 		resolve: func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error) {
 			return pf.results[t.InfoHash], nil
 		},

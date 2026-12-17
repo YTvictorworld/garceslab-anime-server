@@ -2,16 +2,6 @@ package trackprobe
 
 import "strings"
 
-// Kind tells whether a subtitle track is text (can be read and machine
-// translated as is) or images (would need OCR first).
-type Kind string
-
-const (
-	KindText    Kind = "text"
-	KindImage   Kind = "image"
-	KindUnknown Kind = "unknown"
-)
-
 // codecInfo is what we know of a Matroska subtitle CodecID.
 type codecInfo struct {
 	label string // short name for logs and reports
@@ -20,30 +10,32 @@ type codecInfo struct {
 
 // subtitleCodecs lists the Matroska subtitle CodecIDs
 // (https://www.matroska.org/technical/codec_specs.html).
-var subtitleCodecs = map[string]codecInfo{
-	"S_TEXT/ASS":            {"ass", KindText},
-	"S_ASS":                 {"ass", KindText}, // deprecated form
-	"S_TEXT/SSA":            {"ssa", KindText},
-	"S_SSA":                 {"ssa", KindText}, // deprecated form
-	"S_TEXT/UTF8":           {"srt", KindText},
-	"S_TEXT/ASCII":          {"srt", KindText},
-	"S_TEXT/WEBVTT":         {"webvtt", KindText},
-	"D_WEBVTT/SUBTITLES":    {"webvtt", KindText}, // older mkvmerge
-	"D_WEBVTT/CAPTIONS":     {"webvtt", KindText},
-	"D_WEBVTT/DESCRIPTIONS": {"webvtt", KindText},
-	"S_TEXT/USF":            {"usf", KindText},
-	"S_HDMV/TEXTST":         {"textst", KindText},
-	"S_HDMV/PGS":            {"pgs", KindImage},
-	"S_VOBSUB":              {"vobsub", KindImage},
-	"S_VOBSUB/ZLIB":         {"vobsub", KindImage},
-	"S_DVBSUB":              {"dvbsub", KindImage},
-	"S_IMAGE/BMP":           {"bmp", KindImage},
+func subtitleCodecs() map[string]codecInfo {
+	return map[string]codecInfo{
+		"S_TEXT/ASS":            {"ass", KindText},
+		"S_ASS":                 {"ass", KindText}, // deprecated form
+		"S_TEXT/SSA":            {"ssa", KindText},
+		"S_SSA":                 {"ssa", KindText}, // deprecated form
+		"S_TEXT/UTF8":           {"srt", KindText},
+		"S_TEXT/ASCII":          {"srt", KindText},
+		"S_TEXT/WEBVTT":         {"webvtt", KindText},
+		"D_WEBVTT/SUBTITLES":    {"webvtt", KindText}, // older mkvmerge
+		"D_WEBVTT/CAPTIONS":     {"webvtt", KindText},
+		"D_WEBVTT/DESCRIPTIONS": {"webvtt", KindText},
+		"S_TEXT/USF":            {"usf", KindText},
+		"S_HDMV/TEXTST":         {"textst", KindText},
+		"S_HDMV/PGS":            {"pgs", KindImage},
+		"S_VOBSUB":              {"vobsub", KindImage},
+		"S_VOBSUB/ZLIB":         {"vobsub", KindImage},
+		"S_DVBSUB":              {"dvbsub", KindImage},
+		"S_IMAGE/BMP":           {"bmp", KindImage},
+	}
 }
 
 // SubtitleKind derives the kind of a subtitle track from its CodecID. A
 // missing or unlisted CodecID (S_KATE, S_ARIBSUB, …) is KindUnknown.
 func SubtitleKind(codecID string) Kind {
-	if ci, ok := subtitleCodecs[strings.ToUpper(strings.TrimSpace(codecID))]; ok {
+	if ci, ok := subtitleCodecs()[strings.ToUpper(strings.TrimSpace(codecID))]; ok {
 		return ci.kind
 	}
 	return KindUnknown
@@ -57,7 +49,7 @@ func CodecLabel(codecID string) string {
 	if id == "" {
 		return "unknown"
 	}
-	if ci, ok := subtitleCodecs[id]; ok {
+	if ci, ok := subtitleCodecs()[id]; ok {
 		return ci.label
 	}
 	if rest, ok := strings.CutPrefix(id, "A_"); ok {
@@ -99,13 +91,15 @@ func CodecSummary(tracks []Track) string {
 // directPlayCodecs are the subtitle formats the TV (webOS, direct play) can
 // show: text only (ASS/SSA, SRT, WebVTT). Image formats (PGS, VobSub, DVB)
 // and the rare text ones (USF, HDMV TextST) would need a transcode.
-var directPlayCodecs = map[string]bool{"ass": true, "ssa": true, "srt": true, "webvtt": true}
+func directPlayCodecs() map[string]bool {
+	return map[string]bool{"ass": true, "ssa": true, "srt": true, "webvtt": true}
+}
 
 // DirectPlayText tells whether a subtitle track with this CodecID can be shown
 // by the TV in direct play. A missing or unknown CodecID gives false; callers
 // holding tracks without codecs (cache v1, Tracks.CodecsUnknown) must not ask.
 func DirectPlayText(codecID string) bool {
 	id := strings.ToUpper(strings.TrimSpace(codecID))
-	ci, ok := subtitleCodecs[id]
-	return ok && directPlayCodecs[ci.label]
+	ci, ok := subtitleCodecs()[id]
+	return ok && directPlayCodecs()[ci.label]
 }

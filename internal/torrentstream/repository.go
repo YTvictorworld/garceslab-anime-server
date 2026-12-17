@@ -13,11 +13,11 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
+	releases "seanime/internal/modules/releases/contracts"
 
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/modules/releases/application/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -38,7 +38,10 @@ type (
 
 		selectionHistoryMap *result.Map[int, *hibiketorrent.AnimeTorrent] // Key: AniList media ID
 
-		autoSelect *autoselect.AutoSelect
+		// releases are the releases module's services (refactor step S-14); autoSelect is built
+		// with them. nil: no auto-select or file analysis (mobile/).
+		releases   releases.Releases
+		autoSelect releases.AutoSelect
 
 		// Injected dependencies
 		torrentRepository    *torrent.Repository
@@ -90,6 +93,8 @@ type (
 		Database             *db.Database
 		DirectStreamManager  *directstream.Manager
 		MediacoreCoordinator *mediacore.Coordinator
+		// Releases are the releases module's services, passed in by internal/host through core.
+		Releases releases.Releases
 	}
 )
 
@@ -115,15 +120,15 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		acceleratedStartup:    true,
 	}
 
-	ret.autoSelect = autoselect.New(&autoselect.NewAutoSelectOptions{
-		Logger:            opts.Logger,
-		TorrentRepository: opts.TorrentRepository,
-		MetadataProvider:  opts.MetadataProviderRef,
-		Platform:          opts.PlatformRef,
-		OnStatus: func(status autoselect.StreamAutoSelectStatusPayload) {
-			opts.WSEventManager.SendEvent(events.StreamAutoSelectStatus, status)
-		},
-	})
+	ret.releases = opts.Releases
+	if opts.Releases != nil {
+		ret.autoSelect = opts.Releases.NewAutoSelect(releases.AutoSelectOptions{
+			Logger: opts.Logger,
+			OnStatus: func(status releases.StreamAutoSelectStatusPayload) {
+				opts.WSEventManager.SendEvent(events.StreamAutoSelectStatus, status)
+			},
+		})
+	}
 
 	ret.client = NewClient(ret)
 	ret.handler = newHandler(ret)
@@ -141,7 +146,8 @@ func (r *Repository) GetPreviousStreamOptions() (*StartStreamOptions, bool) {
 	return r.previousStreamOptions.OrElse(nil), r.previousStreamOptions.IsPresent()
 }
 
-func (r *Repository) GetAutoSelect() *autoselect.AutoSelect {
+// GetAutoSelect is torrent streaming's auto-select (nil without the releases module, mobile/).
+func (r *Repository) GetAutoSelect() releases.AutoSelect {
 	return r.autoSelect
 }
 

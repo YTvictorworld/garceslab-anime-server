@@ -194,6 +194,11 @@ func (f *File) GetPath() string {
 	return f.path
 }
 
+// GetName is the file name (releases contract: AnalyzedFile).
+func (f *File) GetName() string {
+	return f.localFile.Name
+}
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // scanFiles scans the files and matches them with the media.

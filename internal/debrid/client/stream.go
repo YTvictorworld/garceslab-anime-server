@@ -11,8 +11,8 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/shared/parking"
-	"seanime/internal/modules/releases/application/autoselect"
 	"seanime/internal/util"
 	"strconv"
 	"sync"
@@ -182,7 +182,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	slot := s.takeSlot(opts)
 	ws := s.eventsFor(slot)
 	if slot.isDirect {
-		ctx = autoselect.WithStatusClient(ctx, slot.clientId)
+		ctx = releases.WithStatusClient(ctx, slot.clientId)
 	}
 	defer func() {
 		if err != nil {

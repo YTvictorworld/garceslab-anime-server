@@ -23,30 +23,6 @@ import (
 	lop "github.com/samber/lo/parallel"
 )
 
-var candidatesPool = sync.Pool{
-	New: func() interface{} {
-		return make([]*anime.NormalizedMedia, 0, 500)
-	},
-}
-
-var seenCandidatesPool = sync.Pool{
-	New: func() interface{} {
-		return make(map[int]struct{}, 500)
-	},
-}
-
-var synonymOwnersPool = sync.Pool{
-	New: func() interface{} {
-		return make(map[string][]*anime.NormalizedMedia, 500)
-	},
-}
-
-var ignoredSynonymsPool = sync.Pool{
-	New: func() interface{} {
-		return make(map[int]map[string]struct{}, 500)
-	},
-}
-
 type Matcher struct {
 	LocalFiles        []*localfile.LocalFile
 	MediaContainer    *MediaContainer
@@ -59,6 +35,45 @@ type Matcher struct {
 	UseLegacyMatching bool
 	Config            *Config
 	matchingRules     map[string]*compiledMatchingRule
+	// pools are the matcher's reusable buffers (were package-level pools; modules keep no
+	// package-level variables). Built on first use.
+	pools     *matcherPools
+	poolsOnce sync.Once
+}
+
+// matcherPools are reusable buffers of one Matcher, shared by its parallel file matches.
+type matcherPools struct {
+	candidates      sync.Pool
+	seenCandidates  sync.Pool
+	synonymOwners   sync.Pool
+	ignoredSynonyms sync.Pool
+	builders        sync.Pool
+}
+
+func newMatcherPools() *matcherPools {
+	return &matcherPools{
+		candidates: sync.Pool{New: func() interface{} {
+			return make([]*anime.NormalizedMedia, 0, 500)
+		}},
+		seenCandidates: sync.Pool{New: func() interface{} {
+			return make(map[int]struct{}, 500)
+		}},
+		synonymOwners: sync.Pool{New: func() interface{} {
+			return make(map[string][]*anime.NormalizedMedia, 500)
+		}},
+		ignoredSynonyms: sync.Pool{New: func() interface{} {
+			return make(map[int]map[string]struct{}, 500)
+		}},
+		builders: sync.Pool{New: func() any {
+			return new(strings.Builder)
+		}},
+	}
+}
+
+// pool returns the matcher's buffers.
+func (m *Matcher) pool() *matcherPools {
+	m.poolsOnce.Do(func() { m.pools = newMatcherPools() })
+	return m.pools
 }
 
 type compiledMatchingRule struct {
@@ -349,8 +364,8 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 	var candidates []*anime.NormalizedMedia
 
 	// Get pooled resources
-	pooledCandidates := candidatesPool.Get().([]*anime.NormalizedMedia)
-	pooledSeen := seenCandidatesPool.Get().(map[int]struct{})
+	pooledCandidates := m.pool().candidates.Get().([]*anime.NormalizedMedia)
+	pooledSeen := m.pool().seenCandidates.Get().(map[int]struct{})
 
 	// Reset pooled resources
 	pooledCandidates = pooledCandidates[:0]
@@ -360,10 +375,10 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 		for k := range pooledSeen {
 			delete(pooledSeen, k)
 		}
-		seenCandidatesPool.Put(pooledSeen)
+		m.pool().seenCandidates.Put(pooledSeen)
 
 		// Return slice
-		candidatesPool.Put(pooledCandidates)
+		m.pool().candidates.Put(pooledCandidates)
 	}()
 
 	if len(m.MediaContainer.TokenIndex) > 0 {
@@ -1106,16 +1121,10 @@ func calculateBaseTitleScore(
 	return bestScore
 }
 
-var builderPool = sync.Pool{
-	New: func() any {
-		return new(strings.Builder)
-	},
-}
-
 func (m *Matcher) getLogVariations(titleVariations []*string) string {
-	buf := builderPool.Get().(*strings.Builder)
+	buf := m.pool().builders.Get().(*strings.Builder)
 	buf.Reset()
-	defer builderPool.Put(buf)
+	defer m.pool().builders.Put(buf)
 
 	buf.WriteByte('[')
 	for i, t := range titleVariations {
@@ -1213,13 +1222,13 @@ func (m *Matcher) getIgnoredSynonyms(candidates []*anime.NormalizedMedia) map[in
 	// Filter out synonyms that are shared between multiple candidates
 	// We keep the synonym only for the candidate with the shortest main title
 	// This helps avoiding false positives when a synonym is overly generic or shared
-	synonymOwners := synonymOwnersPool.Get().(map[string][]*anime.NormalizedMedia)
+	synonymOwners := m.pool().synonymOwners.Get().(map[string][]*anime.NormalizedMedia)
 	defer func() {
 		// Clear map
 		for k := range synonymOwners {
 			delete(synonymOwners, k)
 		}
-		synonymOwnersPool.Put(synonymOwners)
+		m.pool().synonymOwners.Put(synonymOwners)
 	}()
 	for _, media := range candidates {
 		if titles, ok := m.MediaContainer.NormalizedTitlesCache[media.ID]; ok {
@@ -1231,7 +1240,7 @@ func (m *Matcher) getIgnoredSynonyms(candidates []*anime.NormalizedMedia) map[in
 		}
 	}
 
-	ignoredSynonyms := ignoredSynonymsPool.Get().(map[int]map[string]struct{})
+	ignoredSynonyms := m.pool().ignoredSynonyms.Get().(map[int]map[string]struct{})
 
 	for synonym, owners := range synonymOwners {
 		if len(owners) > 1 {

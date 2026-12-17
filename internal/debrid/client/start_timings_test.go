@@ -3,11 +3,10 @@ package debrid_client
 import (
 	"bytes"
 	"encoding/json"
+	releases "seanime/internal/modules/releases/contracts"
 	"strings"
 	"testing"
 	"time"
-
-	"seanime/internal/modules/releases/application/autoselect"
 
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
@@ -20,7 +19,7 @@ func TestStartTimingsLogLine(t *testing.T) {
 	logger := zerolog.New(&buf)
 
 	st := newStartTimings(21, 8)
-	st.setSteps(autoselect.StepTimings{
+	st.setSteps(releases.StepTimings{
 		Search:   11 * time.Second,
 		Rank:     300 * time.Millisecond,
 		FileList: 40 * time.Millisecond,

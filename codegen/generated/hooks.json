@@ -2316,867 +2316,6 @@
     }
   },
   {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanStartedEvent",
-      "formattedName": "Scanner_ScanStartedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LibraryPath",
-          "jsonName": "libraryPath",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "OtherLibraryPaths",
-          "jsonName": "otherLibraryPaths",
-          "goType": "[]string",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Enhanced",
-          "jsonName": "enhanced",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "SkipLocked",
-          "jsonName": "skipLocked",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "SkipIgnored",
-          "jsonName": "skipIgnored",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanStartedEvent is triggered when the scanning process begins.",
-        " Prevent default to skip the rest of the scanning process and return the local files."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanFilePathsRetrievedEvent",
-      "formattedName": "Scanner_ScanFilePathsRetrievedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "FilePaths",
-          "jsonName": "filePaths",
-          "goType": "[]string",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.",
-        " The event includes file paths from all directories to scan.",
-        " The event includes file paths of local files that will be skipped."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanLocalFilesParsedEvent",
-      "formattedName": "Scanner_ScanLocalFilesParsedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.",
-        " The event does not include local files that are skipped."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanCompletedEvent",
-      "formattedName": "Scanner_ScanCompletedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Duration",
-          "jsonName": "duration",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": [
-            " in milliseconds"
-          ]
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanCompletedEvent is triggered when the scanning process finishes.",
-        " The event includes all the local files (skipped and scanned) to be inserted as a new entry.",
-        " Right after this event, the local files will be inserted as a new entry."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanMediaFetcherStartedEvent",
-      "formattedName": "Scanner_ScanMediaFetcherStartedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "Enhanced",
-          "jsonName": "enhanced",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "EnhanceWithOfflineDatabase",
-          "jsonName": "enhanceWithOfflineDatabase",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "DisableAnimeCollection",
-          "jsonName": "disableAnimeCollection",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanMediaFetcherCompletedEvent",
-      "formattedName": "Scanner_ScanMediaFetcherCompletedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "AllMedia",
-          "jsonName": "allMedia",
-          "goType": "[]anime.NormalizedMedia",
-          "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
-          "usedTypescriptType": "Anime_NormalizedMedia",
-          "usedStructName": "anime.NormalizedMedia",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "UnknownMediaIds",
-          "jsonName": "unknownMediaIds",
-          "goType": "[]int",
-          "typescriptType": "Array\u003cnumber\u003e",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.",
-        " The event includes all the media fetched from AniList.",
-        " The event includes the media IDs that are not in the user's collection."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanMatchingStartedEvent",
-      "formattedName": "Scanner_ScanMatchingStartedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "NormalizedMedia",
-          "jsonName": "normalizedMedia",
-          "goType": "[]anime.NormalizedMedia",
-          "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
-          "usedTypescriptType": "Anime_NormalizedMedia",
-          "usedStructName": "anime.NormalizedMedia",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Algorithm",
-          "jsonName": "algorithm",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Threshold",
-          "jsonName": "threshold",
-          "goType": "float64",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanMatchingStartedEvent is triggered when the matching process begins.",
-        " Prevent default to skip the default matching, in which case modified local files will be used."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanLocalFileMatchedEvent",
-      "formattedName": "Scanner_ScanLocalFileMatchedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "Match",
-          "jsonName": "match",
-          "goType": "anime.NormalizedMedia",
-          "typescriptType": "Anime_NormalizedMedia",
-          "usedTypescriptType": "Anime_NormalizedMedia",
-          "usedStructName": "anime.NormalizedMedia",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Found",
-          "jsonName": "found",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "LocalFile",
-          "jsonName": "localFile",
-          "goType": "localfile.LocalFile",
-          "typescriptType": "Anime_LocalFile",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Score",
-          "jsonName": "score",
-          "goType": "float64",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanLocalFileMatchedEvent is triggered when a local file is matched with media and before the match is analyzed.",
-        " Prevent default to skip the default analysis and override the match."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanMatchingCompletedEvent",
-      "formattedName": "Scanner_ScanMatchingCompletedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanMatchingCompletedEvent is triggered when the matching process completes."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanHydrationStartedEvent",
-      "formattedName": "Scanner_ScanHydrationStartedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "AllMedia",
-          "jsonName": "allMedia",
-          "goType": "[]anime.NormalizedMedia",
-          "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
-          "usedTypescriptType": "Anime_NormalizedMedia",
-          "usedStructName": "anime.NormalizedMedia",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanHydrationStartedEvent is triggered when the file hydration process begins.",
-        " Prevent default to skip the rest of the hydration process, in which case the event's local files will be used."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanLocalFileHydrationStartedEvent",
-      "formattedName": "Scanner_ScanLocalFileHydrationStartedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFile",
-          "jsonName": "localFile",
-          "goType": "localfile.LocalFile",
-          "typescriptType": "Anime_LocalFile",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anime.NormalizedMedia",
-          "typescriptType": "Anime_NormalizedMedia",
-          "usedTypescriptType": "Anime_NormalizedMedia",
-          "usedStructName": "anime.NormalizedMedia",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanLocalFileHydrationStartedEvent is triggered when a local file's metadata is about to be hydrated.",
-        " Prevent default to skip the default hydration and override the hydration."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "scanner",
-    "goStruct": {
-      "filepath": "../internal/library/scanner/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "ScanLocalFileHydratedEvent",
-      "formattedName": "Scanner_ScanLocalFileHydratedEvent",
-      "package": "scanner",
-      "fields": [
-        {
-          "name": "LocalFile",
-          "jsonName": "localFile",
-          "goType": "localfile.LocalFile",
-          "typescriptType": "Anime_LocalFile",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Episode",
-          "jsonName": "episode",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated"
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
     "package": "manga",
     "goStruct": {
       "filepath": "../internal/manga/hook_events.go",
@@ -5370,6 +4509,867 @@
         }
       ],
       "comments": [],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanStartedEvent",
+      "formattedName": "Scanner_ScanStartedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LibraryPath",
+          "jsonName": "libraryPath",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "OtherLibraryPaths",
+          "jsonName": "otherLibraryPaths",
+          "goType": "[]string",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Enhanced",
+          "jsonName": "enhanced",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "SkipLocked",
+          "jsonName": "skipLocked",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "SkipIgnored",
+          "jsonName": "skipIgnored",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanStartedEvent is triggered when the scanning process begins.",
+        " Prevent default to skip the rest of the scanning process and return the local files."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanFilePathsRetrievedEvent",
+      "formattedName": "Scanner_ScanFilePathsRetrievedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "FilePaths",
+          "jsonName": "filePaths",
+          "goType": "[]string",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.",
+        " The event includes file paths from all directories to scan.",
+        " The event includes file paths of local files that will be skipped."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanLocalFilesParsedEvent",
+      "formattedName": "Scanner_ScanLocalFilesParsedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.",
+        " The event does not include local files that are skipped."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanCompletedEvent",
+      "formattedName": "Scanner_ScanCompletedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Duration",
+          "jsonName": "duration",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": [
+            " in milliseconds"
+          ]
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanCompletedEvent is triggered when the scanning process finishes.",
+        " The event includes all the local files (skipped and scanned) to be inserted as a new entry.",
+        " Right after this event, the local files will be inserted as a new entry."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanMediaFetcherStartedEvent",
+      "formattedName": "Scanner_ScanMediaFetcherStartedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "Enhanced",
+          "jsonName": "enhanced",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "EnhanceWithOfflineDatabase",
+          "jsonName": "enhanceWithOfflineDatabase",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "DisableAnimeCollection",
+          "jsonName": "disableAnimeCollection",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanMediaFetcherCompletedEvent",
+      "formattedName": "Scanner_ScanMediaFetcherCompletedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "AllMedia",
+          "jsonName": "allMedia",
+          "goType": "[]anime.NormalizedMedia",
+          "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
+          "usedTypescriptType": "Anime_NormalizedMedia",
+          "usedStructName": "anime.NormalizedMedia",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "UnknownMediaIds",
+          "jsonName": "unknownMediaIds",
+          "goType": "[]int",
+          "typescriptType": "Array\u003cnumber\u003e",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.",
+        " The event includes all the media fetched from AniList.",
+        " The event includes the media IDs that are not in the user's collection."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanMatchingStartedEvent",
+      "formattedName": "Scanner_ScanMatchingStartedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "NormalizedMedia",
+          "jsonName": "normalizedMedia",
+          "goType": "[]anime.NormalizedMedia",
+          "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
+          "usedTypescriptType": "Anime_NormalizedMedia",
+          "usedStructName": "anime.NormalizedMedia",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Algorithm",
+          "jsonName": "algorithm",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Threshold",
+          "jsonName": "threshold",
+          "goType": "float64",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanMatchingStartedEvent is triggered when the matching process begins.",
+        " Prevent default to skip the default matching, in which case modified local files will be used."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanLocalFileMatchedEvent",
+      "formattedName": "Scanner_ScanLocalFileMatchedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "Match",
+          "jsonName": "match",
+          "goType": "anime.NormalizedMedia",
+          "typescriptType": "Anime_NormalizedMedia",
+          "usedTypescriptType": "Anime_NormalizedMedia",
+          "usedStructName": "anime.NormalizedMedia",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Found",
+          "jsonName": "found",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "LocalFile",
+          "jsonName": "localFile",
+          "goType": "localfile.LocalFile",
+          "typescriptType": "Anime_LocalFile",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Score",
+          "jsonName": "score",
+          "goType": "float64",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanLocalFileMatchedEvent is triggered when a local file is matched with media and before the match is analyzed.",
+        " Prevent default to skip the default analysis and override the match."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanMatchingCompletedEvent",
+      "formattedName": "Scanner_ScanMatchingCompletedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanMatchingCompletedEvent is triggered when the matching process completes."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanHydrationStartedEvent",
+      "formattedName": "Scanner_ScanHydrationStartedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "AllMedia",
+          "jsonName": "allMedia",
+          "goType": "[]anime.NormalizedMedia",
+          "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
+          "usedTypescriptType": "Anime_NormalizedMedia",
+          "usedStructName": "anime.NormalizedMedia",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanHydrationStartedEvent is triggered when the file hydration process begins.",
+        " Prevent default to skip the rest of the hydration process, in which case the event's local files will be used."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanLocalFileHydrationStartedEvent",
+      "formattedName": "Scanner_ScanLocalFileHydrationStartedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFile",
+          "jsonName": "localFile",
+          "goType": "localfile.LocalFile",
+          "typescriptType": "Anime_LocalFile",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anime.NormalizedMedia",
+          "typescriptType": "Anime_NormalizedMedia",
+          "usedTypescriptType": "Anime_NormalizedMedia",
+          "usedStructName": "anime.NormalizedMedia",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanLocalFileHydrationStartedEvent is triggered when a local file's metadata is about to be hydrated.",
+        " Prevent default to skip the default hydration and override the hydration."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "modules/releases/application/matching",
+    "goStruct": {
+      "filepath": "../internal/modules/releases/application/matching/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "ScanLocalFileHydratedEvent",
+      "formattedName": "Scanner_ScanLocalFileHydratedEvent",
+      "package": "modules/releases/application/matching",
+      "fields": [
+        {
+          "name": "LocalFile",
+          "jsonName": "localFile",
+          "goType": "localfile.LocalFile",
+          "typescriptType": "Anime_LocalFile",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Episode",
+          "jsonName": "episode",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated"
+      ],
       "embeddedStructNames": [
         "modules/extensions/contracts/hook_resolver.Event"
       ]

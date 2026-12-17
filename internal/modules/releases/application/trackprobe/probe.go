@@ -30,39 +30,6 @@ const (
 var ErrTracksNotFound = errors.New("trackprobe: no tracks element in the header")
 
 type (
-	// Track is one audio or subtitle track.
-	Track struct {
-		Languages []string `json:"languages,omitempty"` // canonical keys, see Normalize
-		Name      string   `json:"name,omitempty"`
-		Forced    bool     `json:"forced,omitempty"`
-		// Number is the Matroska TrackNumber (0 in cache entries older than v2).
-		Number uint64 `json:"number,omitempty"`
-		// CodecID is the Matroska CodecID ("S_TEXT/ASS", "S_HDMV/PGS", "A_AAC", …);
-		// empty when the file has none or the cache entry is older than v2.
-		CodecID string `json:"codecId,omitempty"`
-		// Kind is set on subtitle tracks only (text, image or unknown).
-		Kind Kind `json:"kind,omitempty"`
-	}
-
-	// Tracks is the result of a probe.
-	Tracks struct {
-		Audio     []Track `json:"audio,omitempty"`
-		Subtitles []Track `json:"subtitles,omitempty"`
-		// NotMatroska: the file isn't an MKV (e.g. MP4), so its tracks are unknown.
-		NotMatroska bool `json:"notMatroska,omitempty"`
-		// DurationMs is the file's length from the Segment Info (Garceslab Anime,
-		// cache v3), in milliseconds; 0 when the header has none.
-		DurationMs int64 `json:"durationMs,omitempty"`
-		// DurationUnknown: read from a cache entry older than v3, which never
-		// looked for the duration (DurationMs is 0 for that reason, not because
-		// the file has none). Not stored: the entry's version says it.
-		DurationUnknown bool `json:"-"`
-		// CodecsUnknown: read from a cache entry older than v2, which kept only
-		// languages, names and the forced flag (Number, CodecID and Kind are
-		// empty). Not stored: the entry's version says it.
-		CodecsUnknown bool `json:"-"`
-	}
-
 	// Options for ProbeURL. Zero values use the defaults.
 	Options struct {
 		Client     *http.Client

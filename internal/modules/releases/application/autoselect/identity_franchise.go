@@ -93,10 +93,17 @@ type franchiseEntry struct {
 	at time.Time
 }
 
-var franchiseCache = struct {
+// FranchiseCache keeps the relations loaded for each entry for franchiseCacheTTL. One cache is
+// shared by every auto-select the releases module builds (it was a package-level variable).
+type FranchiseCache struct {
 	sync.Mutex
 	m map[int]franchiseEntry
-}{m: map[int]franchiseEntry{}}
+}
+
+// NewFranchiseCache returns an empty cache.
+func NewFranchiseCache() *FranchiseCache {
+	return &FranchiseCache{m: map[int]franchiseEntry{}}
+}
 
 // loadFranchise walks the media's PREQUEL/PARENT relations on AniList (the media's own relations
 // come with it; each earlier season is one request), within franchiseTimeout. An error means the
@@ -105,12 +112,12 @@ func (s *AutoSelect) loadFranchise(ctx context.Context, media *anilist.CompleteA
 	if media == nil {
 		return nil, errors.New("no media")
 	}
-	franchiseCache.Lock()
-	if e, ok := franchiseCache.m[media.ID]; ok && time.Since(e.at) < franchiseCacheTTL {
-		franchiseCache.Unlock()
+	s.franchises.Lock()
+	if e, ok := s.franchises.m[media.ID]; ok && time.Since(e.at) < franchiseCacheTTL {
+		s.franchises.Unlock()
 		return e.f, nil
 	}
-	franchiseCache.Unlock()
+	s.franchises.Unlock()
 
 	if s.platform == nil || s.platform.IsAbsent() || s.platform.Get().GetAnilistClient() == nil {
 		return nil, errors.New("no AniList client")
@@ -183,8 +190,8 @@ func (s *AutoSelect) loadFranchise(ctx context.Context, media *anilist.CompleteA
 		queue = append(queue, f.addEdges(m.Relations)...)
 	}
 
-	franchiseCache.Lock()
-	franchiseCache.m[media.ID] = franchiseEntry{f: f, at: time.Now()}
-	franchiseCache.Unlock()
+	s.franchises.Lock()
+	s.franchises.m[media.ID] = franchiseEntry{f: f, at: time.Now()}
+	s.franchises.Unlock()
 	return f, nil
 }

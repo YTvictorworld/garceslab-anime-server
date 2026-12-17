@@ -1,23 +1,28 @@
 package core
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/metadata"
 	sharedsettings "seanime/internal/shared/settings"
+	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strconv"
@@ -126,7 +131,33 @@ type ConfigOptions struct {
 	// NewPlaylists builds the library module's playlist queries on seanime.db (refactor step
 	// S-17d). nil: the app has no playlists (mobile/).
 	NewPlaylists func(database *db.Database) anime.PlaylistStore
+	// NewReleases builds the releases module's services (auto-select, the torrent analysis, the
+	// track probe cache; refactor step S-14) on the app's torrent search, metadata provider and
+	// an AniList platform. nil: no auto-select or file analysis, so debrid and torrent streams
+	// can't start (mobile/).
+	NewReleases func(deps ReleasesDeps) releases.Releases
+	// NewEpisodeAvailability builds the releases module's episode availability monitor
+	// (S-14). nil: episodes get no availability status (mobile/).
+	NewEpisodeAvailability NewEpisodeAvailabilityFunc
 }
+
+// ReleasesDeps are what core gives the releases module: the torrent search, the metadata
+// provider and the AniList platform its auto-selects and file analysis use.
+type ReleasesDeps struct {
+	Logger              *zerolog.Logger
+	TorrentRepository   *torrent.Repository
+	MetadataProviderRef *util.Ref[metadata_provider.Provider]
+	PlatformRef         *util.Ref[platform.Platform]
+}
+
+// NewEpisodeAvailabilityFunc builds the episode availability monitor: search answers whether a
+// provider has a release of an episode, providerID names the selected provider, onUpdated runs
+// when a status changes.
+type NewEpisodeAvailabilityFunc func(
+	search func(ctx context.Context, providerID string, media *anilist.BaseAnime, episodeNumber int) (bool, error),
+	providerID func() (string, bool),
+	onUpdated func(),
+) EpisodeAvailability
 
 // NewProfileListsFunc builds the per-profile lists on the profiles service, the shared anonymous
 // metadata, the anonymous AniList client without the cache layer and the AniList transport (for

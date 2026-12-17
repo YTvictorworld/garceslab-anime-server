@@ -18,29 +18,39 @@ import (
 
 // sourceLanguages are the subtitle languages the WEB releases of a source
 // carry. Keys are name tokens (lowercase).
-var sourceLanguages = map[string]struct {
+func sourceLanguages() map[string]struct {
 	label string
 	langs []string
-}{
-	"cr":          {"CR release", []string{"en", "es", "pt", "fr", "de"}},
-	"crunchyroll": {"CR release", []string{"en", "es", "pt", "fr", "de"}},
-	"dsnp":        {"DSNP release", []string{"en", "es", "pt", "fr", "de"}},
-	"nf":          {"NF release", []string{"en", "es", "pt", "fr", "de"}},
-	"netflix":     {"NF release", []string{"en", "es", "pt", "fr", "de"}},
+} {
+	return map[string]struct {
+		label string
+		langs []string
+	}{
+		"cr":          {"CR release", []string{"en", "es", "pt", "fr", "de"}},
+		"crunchyroll": {"CR release", []string{"en", "es", "pt", "fr", "de"}},
+		"dsnp":        {"DSNP release", []string{"en", "es", "pt", "fr", "de"}},
+		"nf":          {"NF release", []string{"en", "es", "pt", "fr", "de"}},
+		"netflix":     {"NF release", []string{"en", "es", "pt", "fr", "de"}},
+	}
 }
 
 // webTokens mark a streaming (WEB) release, which keeps the source's tracks.
-var webTokens = map[string]bool{"web": true, "webdl": true, "webrip": true}
+func webTokens() map[string]bool {
+	return map[string]bool{"web": true, "webdl": true, "webrip": true}
+}
 
 // multiSubRe matches names that say they carry several subtitle languages
 // (MultiSub, Multi-Subs, MSubs, Multiple Subtitle), not "Multi-Audio".
-var multiSubRe = regexp.MustCompile(`(?i)(^|[^a-z0-9])(multi[\s._-]?subs?|msubs?|multiple[\s._-]?sub(title)?s?)([^a-z0-9]|$)`)
+func multiSubRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(^|[^a-z0-9])(multi[\s._-]?subs?|msubs?|multiple[\s._-]?sub(title)?s?)([^a-z0-9]|$)`)
+}
 
 // SourceSubtitleGuess returns the subtitle languages a release probably has
 // from its WEB source, and a label for logs ("CR release"), or nil.
 func SourceSubtitleGuess(name string) ([]string, string) {
 	tokens := tokenizeName(name)
 	web := false
+	webTokens := webTokens()
 	for _, t := range tokens {
 		if webTokens[t.word] {
 			web = true
@@ -50,6 +60,7 @@ func SourceSubtitleGuess(name string) ([]string, string) {
 	if !web {
 		return nil, ""
 	}
+	sourceLanguages := sourceLanguages()
 	for _, t := range tokens {
 		if s, ok := sourceLanguages[t.word]; ok {
 			return s.langs, s.label
@@ -61,7 +72,7 @@ func SourceSubtitleGuess(name string) ([]string, string) {
 // MultiSubtitleName tells whether a release name says it has several subtitle
 // languages without listing them.
 func MultiSubtitleName(name string) bool {
-	return multiSubRe.MatchString(name)
+	return multiSubRe().MatchString(name)
 }
 
 // sourceGuess is what a release's source promises of the subtitle preference.

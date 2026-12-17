@@ -58,6 +58,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/releases/application/trackprobe"
+	releases "seanime/internal/modules/releases/contracts"
 	"slices"
 	"strings"
 	"sync"
@@ -67,7 +68,7 @@ import (
 )
 
 const (
-	DefaultProbeTopN   = 4
+	DefaultProbeTopN   = releases.DefaultProbeTopN
 	DefaultProbeBudget = 10 * time.Second
 	// A TorBox candidate that isn't in the account needs 3-5 s (#70: adding
 	// it took 0.6-5.1 s, its link 0.4-2.8 s in production), so 3.5 s cut off
@@ -92,41 +93,15 @@ const (
 )
 
 type (
-	// TrackPreference is what the requesting profile wants to hear and read.
-	TrackPreference struct {
-		Subtitles     []string // canonical language keys, in order
-		Dub           []string // audio languages preferred over Japanese
-		IgnoredLabels []string // lowercased subtitle name parts that don't count ("signs")
-	}
+	// TrackPreference is the contract's TrackPreference with the selection rules' methods.
+	TrackPreference releases.TrackPreference
 
-	// TrackProbeOptions turn on the subtitle-aware step of a debrid auto-select.
+	// TrackProbeOptions are the contract's TrackProbeOptions (FindBestTorrent's WithTrackProbe)
+	// with the package's own preference type and the test and search hooks.
 	TrackProbeOptions struct {
-		Preference   TrackPreference
-		Linker       debrid.CachedFileLinker
-		ProviderID   string
-		Cache        *trackprobe.Cache
-		TopN         int
-		Budget       time.Duration
-		PerCandidate time.Duration
-		Pace         time.Duration
-		// Stagger is how long a candidate runs alone before the next one
-		// starts next to it; Parallel caps how many run at once (0 = defaults).
-		Stagger  time.Duration
-		Parallel int
-		// ExtraCandidates and ExtraBudget extend the search while nothing has
-		// the first preferred language (0 = defaults; ExtraCandidates < 0
-		// turns the extension off).
-		ExtraCandidates int
-		ExtraBudget     time.Duration
-		// WaitForLanguage picks an uncached release that has a better
-		// language than every cached one (the profile's "wait for the
-		// release with my language"); otherwise the best cached one starts.
-		WaitForLanguage bool
-		// Probe reads the tracks of a link (default: trackprobe.ProbeURL).
-		Probe func(ctx context.Context, link string) (*trackprobe.Tracks, error)
-		// OnProgress also receives the progress text (e.g. for the TV's
-		// loading screen); it must route to the requesting client only.
-		OnProgress func(detail string)
+		releases.TrackProbeOptions
+		// Preference shadows the contract's: the same value, with the rules' methods.
+		Preference TrackPreference
 
 		// resolve finds the episode file of a candidate (tests).
 		resolve func(ctx context.Context, t *hibiketorrent.AnimeTorrent) (*Result, error)
@@ -134,17 +109,30 @@ type (
 		identity *identityCheck
 	}
 
-	// FindOption is an optional argument of FindBestTorrent.
-	FindOption func(*findConfig)
-
 	findConfig struct {
 		trackProbe *TrackProbeOptions
 	}
 )
 
-// WithTrackProbe enables the subtitle-aware step (debrid mode only).
-func WithTrackProbe(o *TrackProbeOptions) FindOption {
-	return func(c *findConfig) { c.trackProbe = o }
+// newTrackProbeOptions converts the contract's options.
+func newTrackProbeOptions(o *releases.TrackProbeOptions) *TrackProbeOptions {
+	return &TrackProbeOptions{TrackProbeOptions: *o, Preference: TrackPreference(o.Preference)}
+}
+
+// cacheGet reads the probe cache (none: nothing cached).
+func (o *TrackProbeOptions) cacheGet(key string) (*trackprobe.Tracks, bool) {
+	if o.Cache == nil {
+		return nil, false
+	}
+	return o.Cache.Get(key)
+}
+
+// cachePut writes the probe cache (none: nothing to write).
+func (o *TrackProbeOptions) cachePut(key string, tracks *trackprobe.Tracks) error {
+	if o.Cache == nil {
+		return nil
+	}
+	return o.Cache.Put(key, tracks)
 }
 
 // NewTrackPreference builds a preference from the TV player's comma-separated
@@ -1037,7 +1025,7 @@ func (s *AutoSelect) probeCandidate(
 	filePath := debridFilePath(pc.res)
 	key := trackprobe.Key(o.ProviderID, t.InfoHash, filePath)
 	idc := o.identity
-	if tr, ok := o.Cache.Get(key); ok && !(tr.DurationUnknown && !tr.NotMatroska && idc.lengthCheck()) {
+	if tr, ok := o.cacheGet(key); ok && !(tr.DurationUnknown && !tr.NotMatroska && idc.lengthCheck()) {
 		pc.tracks, pc.probed = tr, true
 		if tr.NotMatroska || tr.DurationUnknown {
 			idc.noteProbeFailed(t.InfoHash)
@@ -1092,7 +1080,7 @@ func (s *AutoSelect) probeCandidate(
 			Int64("ms", time.Since(began).Milliseconds()).
 			Msg("trackprobe > Subtitle tracks")
 	}
-	if err := o.Cache.Put(key, pc.tracks); err != nil {
+	if err := o.cachePut(key, pc.tracks); err != nil {
 		s.logger.Debug().Err(err).Msg("autoselect: Could not cache probe result")
 	}
 	return ""

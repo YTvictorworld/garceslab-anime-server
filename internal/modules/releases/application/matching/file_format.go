@@ -20,10 +20,18 @@ const (
 	fileFormatNC
 )
 
-var fileOVARegex = regexp.MustCompile(`(?i)(?:\b|_|\d)(?:OVA|OAD|OAV)\s*\d*(?:\b|_)`)
-var fileSpecialRegex = regexp.MustCompile(`(?i)(?:\b|_)(?:SP|Specials?)\s*\d*(?:\b|_)`)
-var fileMovieRegex = regexp.MustCompile(`(?i)(?:\b|_)(?:Movie|Film|Gekijouban|Gekijō|Gekijyou)(?:\b|_)`)
-var extrasFolderRegex = regexp.MustCompile(`(?i)(?:^|[/\\])(Extras?|Specials?)(?:[/\\]|$)`)
+func fileOVARegex() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(?:\b|_|\d)(?:OVA|OAD|OAV)\s*\d*(?:\b|_)`)
+}
+func fileSpecialRegex() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(?:\b|_)(?:SP|Specials?)\s*\d*(?:\b|_)`)
+}
+func fileMovieRegex() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(?:\b|_)(?:Movie|Film|Gekijouban|Gekijō|Gekijyou)(?:\b|_)`)
+}
+func extrasFolderRegex() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(?:^|[/\\])(Extras?|Specials?)(?:[/\\]|$)`)
+}
 
 // getFileFormatType detects the content format type from the filename and folder path.
 // Only the filename bc folder names are too unreliable
@@ -34,16 +42,16 @@ func getFileFormatType(lf *localfile.LocalFile) fileFormatType {
 	if comparison.ValueContainsNC(name) {
 		return fileFormatNC
 	}
-	if fileOVARegex.MatchString(name) {
+	if fileOVARegex().MatchString(name) {
 		return fileFormatOVA
 	}
-	if fileSpecialRegex.MatchString(name) {
+	if fileSpecialRegex().MatchString(name) {
 		return fileFormatSpecial
 	}
-	if fileMovieRegex.MatchString(name) {
+	if fileMovieRegex().MatchString(name) {
 		return fileFormatMovie
 	}
-	if extrasFolderRegex.MatchString(path) {
+	if extrasFolderRegex().MatchString(path) {
 		return fileFormatSpecial
 	}
 

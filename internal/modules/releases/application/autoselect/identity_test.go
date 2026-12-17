@@ -7,6 +7,7 @@ package autoselect
 import (
 	"context"
 	"fmt"
+	releases "seanime/internal/modules/releases/contracts"
 	"strconv"
 	"strings"
 	"testing"
@@ -332,15 +333,15 @@ func (r *identityRun) run(t *testing.T) (*Result, error) {
 		}
 		return out
 	}
-	var opts []FindOption
+	var cfg findConfig
 	if !r.noProbe {
 		r.linker = &stubLinker{}
 		cache := r.cache
 		if cache == nil {
 			cache = trackprobe.NewCache(t.TempDir(), 0)
 		}
-		o := &TrackProbeOptions{
-			Preference: r.pref, Linker: r.linker, ProviderID: "torbox", Cache: cache, TopN: DefaultProbeTopN,
+		o := &TrackProbeOptions{Preference: r.pref, TrackProbeOptions: releases.TrackProbeOptions{
+			Linker: r.linker, ProviderID: "torbox", Cache: cache, TopN: DefaultProbeTopN,
 			Pace: time.Millisecond, Stagger: time.Hour, WaitForLanguage: r.wait,
 			Probe: func(_ context.Context, link string) (*trackprobe.Tracks, error) {
 				tr := tracks[strings.TrimPrefix(link, "stub://")]
@@ -350,14 +351,14 @@ func (r *identityRun) run(t *testing.T) (*Result, error) {
 				cp := *tr
 				return &cp, nil
 			},
-		}
+		}}
 		if r.extra != nil {
 			r.extra(o)
 		}
-		opts = append(opts, WithTrackProbe(o))
+		cfg.trackProbe = o
 	}
 	profile := &anime.AutoSelectProfile{Resolutions: []string{"1080p"}}
-	return s.FindBestTorrent(context.Background(), r.media, r.episode, profile, SelectionModeDebrid, postSearchSort, nil, &identityDebrid{files: files}, opts...)
+	return s.findBestTorrent(context.Background(), r.media, r.episode, profile, SelectionModeDebrid, postSearchSort, nil, &identityDebrid{files: files}, cfg)
 }
 
 // The probed tracks of the bug report (2026-11-29): the live action has audio it/es/ja/en and

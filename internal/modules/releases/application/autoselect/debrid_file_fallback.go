@@ -191,16 +191,25 @@ type parsedFileName struct {
 	markers      []int // explicit absolute episode markers
 }
 
-var (
-	// "S05E07E08", "S05E01-E02", "E01-02": more than one episode in one file.
-	multiEpisodeRe = regexp.MustCompile(`(?i)\bS\d{1,2}E\d{1,4}(?:-E?|E)\d{1,4}\b`)
-	// "Episode.98", "Episode 98", "Ep98", "Ep. 98"
-	episodeWordRe = regexp.MustCompile(`(?i)(?:^|[^a-z])ep(?:isode)?[\s._-]*0*(\d{1,4})(?:v\d)?(?:[^0-9a-z]|$)`)
-	// "Show - 098 - Title", "Show - 098v2 - Title"
-	dashNumberRe = regexp.MustCompile(`\s-\s0*(\d{1,4})(?:v\d)?\s-\s`)
-	// "Show (98)"
-	parenNumberRe = regexp.MustCompile(`\(0*(\d{1,4})\)`)
-)
+// "Show (98)"
+func parenNumberRe() *regexp.Regexp {
+	return regexp.MustCompile(`\(0*(\d{1,4})\)`)
+}
+
+// "S05E07E08", "S05E01-E02", "E01-02": more than one episode in one file.
+func multiEpisodeRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)\bS\d{1,2}E\d{1,4}(?:-E?|E)\d{1,4}\b`)
+}
+
+// "Episode.98", "Episode 98", "Ep98", "Ep. 98"
+func episodeWordRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(?:^|[^a-z])ep(?:isode)?[\s._-]*0*(\d{1,4})(?:v\d)?(?:[^0-9a-z]|$)`)
+}
+
+// "Show - 098 - Title", "Show - 098v2 - Title"
+func dashNumberRe() *regexp.Regexp {
+	return regexp.MustCompile(`\s-\s0*(\d{1,4})(?:v\d)?\s-\s`)
+}
 
 func parseFileName(f *torrentanalyzer.File) parsedFileName {
 	lf := f.GetLocalFile()
@@ -212,7 +221,7 @@ func parseFileName(f *torrentanalyzer.File) parsedFileName {
 		n.episode, _ = strconv.Atoi(lf.ParsedData.Episode)
 		n.multiEpisode = len(lf.ParsedData.EpisodeRange) > 0 || len(lf.ParsedData.SeasonRange) > 0
 	}
-	if multiEpisodeRe.MatchString(name) {
+	if multiEpisodeRe().MatchString(name) {
 		n.multiEpisode = true
 	}
 	if n.season == 0 {
@@ -244,15 +253,15 @@ func parseFileName(f *torrentanalyzer.File) parsedFileName {
 		}
 		n.markers = append(n.markers, v)
 	}
-	for _, m := range episodeWordRe.FindAllStringSubmatch(name, -1) {
+	for _, m := range episodeWordRe().FindAllStringSubmatch(name, -1) {
 		v, _ := strconv.Atoi(m[1])
 		add(v, false)
 	}
-	for _, m := range dashNumberRe.FindAllStringSubmatch(name, -1) {
+	for _, m := range dashNumberRe().FindAllStringSubmatch(name, -1) {
 		v, _ := strconv.Atoi(m[1])
 		add(v, false)
 	}
-	for _, m := range parenNumberRe.FindAllStringSubmatch(name, -1) {
+	for _, m := range parenNumberRe().FindAllStringSubmatch(name, -1) {
 		v, _ := strconv.Atoi(m[1])
 		add(v, true)
 	}

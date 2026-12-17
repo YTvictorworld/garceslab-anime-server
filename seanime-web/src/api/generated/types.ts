@@ -363,49 +363,6 @@ export type Anime_UpcomingEpisodes = {
 export type Anime_WatchType = "localfile" | "debrid" | "torrent" | "nakama" | "online"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Autoselect
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/torrents/autoselect/autoselect.go
- * - Filename: autoselect.go
- * - Package: autoselect
- */
-export type AutoSelectCandidate = {
-    name: string
-    provider: string
-    seeders: number
-    score: number
-    /**
-     * "waiting", "analyzing", "skipped", "selected"
-     */
-    status: string
-}
-
-/**
- * - Filepath: internal/torrents/autoselect/autoselect.go
- * - Filename: autoselect.go
- * - Package: autoselect
- */
-export type StreamAutoSelectStatusPayload = {
-    active: boolean
-    mediaTitle: string
-    episode: number
-    resolutions?: Array<string>
-    minSeeders: number
-    /**
-     * "searching", "ranking", "analyzing", "probing" (Garceslab Anime: reading track languages), "completed"
-     */
-    step: string
-    /**
-     * Description of the current action
-     */
-    stepDetail: string
-    candidates?: Array<AutoSelectCandidate>
-    selectedFile: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Avatars
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -4386,6 +4343,49 @@ export type ProfileRecentlyWatched = {
     listStatus?: string
     listProgress?: number
     media?: AL_BaseAnime
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Releases/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/releases/contracts/autoselect.go
+ * - Filename: autoselect.go
+ * - Package: modules/releases/contracts
+ */
+export type AutoSelectCandidate = {
+    name: string
+    provider: string
+    seeders: number
+    score: number
+    /**
+     * "waiting", "analyzing", "skipped", "selected"
+     */
+    status: string
+}
+
+/**
+ * - Filepath: internal/modules/releases/contracts/autoselect.go
+ * - Filename: autoselect.go
+ * - Package: modules/releases/contracts
+ */
+export type StreamAutoSelectStatusPayload = {
+    active: boolean
+    mediaTitle: string
+    episode: number
+    resolutions?: Array<string>
+    minSeeders: number
+    /**
+     * "searching", "ranking", "analyzing", "probing" (Garceslab Anime: reading track languages), "completed"
+     */
+    step: string
+    /**
+     * Description of the current action
+     */
+    stepDetail: string
+    candidates?: Array<AutoSelectCandidate>
+    selectedFile: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -5,18 +5,13 @@ package autoselect
 
 import (
 	"context"
+	releases "seanime/internal/modules/releases/contracts"
 	"sync/atomic"
 	"time"
 )
 
-// StepTimings are the durations of an auto-select's steps.
-type StepTimings struct {
-	Search   time.Duration // provider search
-	Rank     time.Duration // filter and sort, including the debrid cache check
-	FileList time.Duration // debrid file lists of the candidates (GetTorrentInfo)
-	Analyze  time.Duration // matching the episode file in those lists
-	Probe    time.Duration // subtitle-aware step (track probe), 0 when off
-}
+// StepTimings are the durations of an auto-select's steps (the releases contract).
+type StepTimings = releases.StepTimings
 
 type stepTimer struct {
 	fileList atomic.Int64

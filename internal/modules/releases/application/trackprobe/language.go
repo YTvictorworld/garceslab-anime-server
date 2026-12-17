@@ -12,52 +12,54 @@ import (
 // names that mean it: ISO 639-2/B and /T codes, IETF tags and names in English
 // and in the language itself. Region subtags (es-419, pt-BR) are stripped
 // before the lookup.
-var languageTable = map[string][]string{
-	"es": {"es", "spa", "esp", "spanish", "español", "espanol", "castellano", "castilian", "latino", "latin american", "latinoamericano", "latinoamérica", "latinoamerica", "latam"},
-	"en": {"en", "eng", "english", "inglés", "ingles"},
-	"pt": {"pt", "por", "portuguese", "português", "portugues", "brazilian", "brasileiro"},
-	"fr": {"fr", "fre", "fra", "french", "français", "francais"},
-	"de": {"de", "ger", "deu", "german", "deutsch"},
-	"it": {"it", "ita", "italian", "italiano"},
-	"ja": {"ja", "jpn", "jp", "japanese", "日本語"},
-	"ru": {"ru", "rus", "russian", "русский"},
-	"ar": {"ar", "ara", "arabic", "العربية"},
-	"zh": {"zh", "chi", "zho", "chinese", "中文", "mandarin", "cantonese"},
-	"ko": {"ko", "kor", "korean", "한국어"},
-	"pl": {"pl", "pol", "polish", "polski"},
-	"tr": {"tr", "tur", "turkish", "türkçe"},
-	"id": {"id", "ind", "indonesian", "bahasa indonesia"},
-	"th": {"th", "tha", "thai"},
-	"vi": {"vi", "vie", "vietnamese", "tiếng việt"},
-	"hi": {"hi", "hin", "hindi"},
-	"nl": {"nl", "dut", "nld", "dutch", "nederlands"},
-	"ms": {"ms", "may", "msa", "malay"},
-	"uk": {"uk", "ukr", "ukrainian"},
+func languageTable() map[string][]string {
+	return map[string][]string{
+		"es": {"es", "spa", "esp", "spanish", "español", "espanol", "castellano", "castilian", "latino", "latin american", "latinoamericano", "latinoamérica", "latinoamerica", "latam"},
+		"en": {"en", "eng", "english", "inglés", "ingles"},
+		"pt": {"pt", "por", "portuguese", "português", "portugues", "brazilian", "brasileiro"},
+		"fr": {"fr", "fre", "fra", "french", "français", "francais"},
+		"de": {"de", "ger", "deu", "german", "deutsch"},
+		"it": {"it", "ita", "italian", "italiano"},
+		"ja": {"ja", "jpn", "jp", "japanese", "日本語"},
+		"ru": {"ru", "rus", "russian", "русский"},
+		"ar": {"ar", "ara", "arabic", "العربية"},
+		"zh": {"zh", "chi", "zho", "chinese", "中文", "mandarin", "cantonese"},
+		"ko": {"ko", "kor", "korean", "한국어"},
+		"pl": {"pl", "pol", "polish", "polski"},
+		"tr": {"tr", "tur", "turkish", "türkçe"},
+		"id": {"id", "ind", "indonesian", "bahasa indonesia"},
+		"th": {"th", "tha", "thai"},
+		"vi": {"vi", "vie", "vietnamese", "tiếng việt"},
+		"hi": {"hi", "hin", "hindi"},
+		"nl": {"nl", "dut", "nld", "dutch", "nederlands"},
+		"ms": {"ms", "may", "msa", "malay"},
+		"uk": {"uk", "ukr", "ukrainian"},
+	}
 }
 
 // aliasToKey is languageTable inverted.
-var aliasToKey = func() map[string]string {
+func aliasToKey() map[string]string {
 	m := make(map[string]string)
-	for key, aliases := range languageTable {
+	for key, aliases := range languageTable() {
 		for _, a := range aliases {
 			m[a] = key
 		}
 	}
 	return m
-}()
+}
 
 // nameWords are the aliases that are looked for as words inside a track name
 // ("Spanish (Latin America)", "Español [Castellano]"). Two- and three-letter
 // codes are left out: they would match too much ("it", "de", "lat").
-var nameWords = func() map[string]string {
+func nameWords() map[string]string {
 	m := make(map[string]string)
-	for alias, key := range aliasToKey {
+	for alias, key := range aliasToKey() {
 		if len([]rune(alias)) > 3 {
 			m[alias] = key
 		}
 	}
 	return m
-}()
+}
 
 // Normalize turns a language code, IETF tag or name into its canonical key
 // ("spa", "es-419", "Español" -> "es"). Unknown values are returned lowercased
@@ -67,6 +69,7 @@ func Normalize(value string) string {
 	if v == "" || v == "und" || v == "unk" || v == "zxx" || v == "mul" {
 		return ""
 	}
+	aliasToKey := aliasToKey()
 	if key, ok := aliasToKey[v]; ok {
 		return key
 	}
@@ -98,6 +101,7 @@ func LanguagesInName(name string) []string {
 		}
 		out = append(out, key)
 	}
+	nameWords := nameWords()
 	for i, w := range words {
 		if key, ok := nameWords[w]; ok {
 			add(key)
@@ -167,7 +171,7 @@ func ParseList(s string) []string {
 // Code3 returns the three-letter code of a canonical key ("es" -> "spa"), for
 // logs and status texts. Unknown keys are returned as they are.
 func Code3(key string) string {
-	for _, a := range languageTable[key] {
+	for _, a := range languageTable()[key] {
 		if len(a) == 3 && a == strings.ToLower(a) && isASCII(a) {
 			return a
 		}
@@ -187,7 +191,7 @@ func isASCII(s string) bool {
 // LanguageName returns the English name of a canonical key ("es" ->
 // "Spanish"), for logs and status texts; ok is false for an unknown key.
 func LanguageName(key string) (name string, ok bool) {
-	for _, a := range languageTable[key] {
+	for _, a := range languageTable()[key] {
 		if len(a) > 3 && isASCII(a) {
 			return strings.ToUpper(a[:1]) + a[1:], true
 		}

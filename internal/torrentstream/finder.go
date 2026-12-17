@@ -2,13 +2,13 @@ package torrentstream
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	torrentanalyzer "seanime/internal/modules/releases/application/analyzer"
-	"seanime/internal/modules/releases/application/autoselect"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/torrentutil"
 
@@ -30,6 +30,10 @@ type (
 
 // setPriorityDownloadStrategy sets piece priorities for optimal streaming experience
 // This helps to optimize initial buffering, seeking, and end-of-file playback
+// errReleasesUnavailable: the server was built without the releases module (mobile/), so a
+// stream can't choose a release or its file.
+var errReleasesUnavailable = errors.New("choosing a release is not available in this build")
+
 func (r *Repository) setPriorityDownloadStrategy(t *torrent.Torrent, file *torrent.File) {
 	torrentutil.PrioritizeDownloadPieces(t, file, r.logger)
 }
@@ -57,12 +61,15 @@ func (r *Repository) findBestTorrent(ctx context.Context, media *anilist.Complet
 		}
 	}
 
+	if r.autoSelect == nil {
+		return nil, errReleasesUnavailable
+	}
 	result, err := r.autoSelect.FindBestTorrent(
 		ctx,
 		media,
 		episodeNumber,
 		profile,
-		autoselect.SelectionModeTorrent,
+		releases.SelectionModeTorrent,
 		nil,
 		r.client,
 		nil,
@@ -144,18 +151,16 @@ func (r *Repository) findBestTorrentFromManualSelection(ctx context.Context, t *
 			return nil, fmt.Errorf("no files found in the torrent")
 		}
 
-		// Create a new Torrent Analyzer
-		analyzer := torrentanalyzer.NewAnalyzer(&torrentanalyzer.NewAnalyzerOptions{
-			Logger:              r.logger,
-			Filepaths:           filepaths,
-			Media:               media,
-			PlatformRef:         r.platformRef,
-			MetadataProviderRef: r.metadataProviderRef,
-			ForceMatch:          true,
+		if r.releases == nil {
+			return nil, errReleasesUnavailable
+		}
+		// Analyze torrent files (the releases module's torrent analysis)
+		analysis, err := r.releases.TorrentAnalyzer().AnalyzeTorrentFiles(releases.AnalyzeOptions{
+			Logger:     r.logger,
+			Filepaths:  filepaths,
+			Media:      media,
+			ForceMatch: true,
 		})
-
-		// Analyze torrent files
-		analysis, err := analyzer.AnalyzeTorrentFiles()
 		if err != nil {
 			r.logger.Warn().Err(err).Msg("torrentstream: Error analyzing torrent files")
 			// Remove torrent on failure
@@ -176,7 +181,7 @@ func (r *Repository) findBestTorrentFromManualSelection(ctx context.Context, t *
 			return nil, ErrNoEpisodeFound
 		}
 
-		r.logger.Debug().Msgf("torrentstream: Found corresponding file for episode %s: %s", aniDbEpisode, analysisFile.GetLocalFile().Name)
+		r.logger.Debug().Msgf("torrentstream: Found corresponding file for episode %s: %s", aniDbEpisode, analysisFile.GetName())
 
 		fileIndex = analysisFile.GetIndex()
 

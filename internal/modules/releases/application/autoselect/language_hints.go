@@ -20,39 +20,57 @@ type nameToken struct {
 	inBracket bool
 }
 
-var (
-	// "sub", "subs", "subtitles", "subtitulado", ... followed or preceded by a
-	// language: "sub. español", "Spanish Subs", "ENG SUB".
-	hintSubWords = map[string]bool{
+// The start of the technical part of a name (resolution, source, SxxEyy).
+func hintTailRe() *regexp.Regexp {
+	return regexp.MustCompile(`^(\d{3,4}p|s\d{1,2}e\d{1,4}|web|webrip|webdl|bluray|bdrip|bd|hdtv|dvd|dvdrip|x264|x265|hevc|avc)$`)
+}
+
+// "sub", "subs", "subtitles", "subtitulado", ... followed or preceded by a
+// language: "sub. español", "Spanish Subs", "ENG SUB".
+func hintSubWords() map[string]bool {
+	return map[string]bool{
 		"sub": true, "subs": true, "subbed": true, "subtitle": true, "subtitles": true, "subtitled": true,
 		"subtitulado": true, "subtitulada": true, "subtitulos": true, "subtítulos": true,
 		"legendado": true, "legendas": true,
 	}
-	// Tokens that mean "subtitled in X" on their own.
-	hintSubTokens = map[string]string{
+}
+
+// Tokens that mean "subtitled in X" on their own.
+func hintSubTokens() map[string]string {
+	return map[string]string{
 		"vose":   "es", // versión original subtitulada en español
 		"vostfr": "fr",
 		"esub":   "en", // ToonsHub's "ESub" (English subtitles)
 		"engsub": "en",
 		"espsub": "es",
 	}
-	// Short Spanish markers counted on their own (in brackets or after the
-	// episode/resolution part of the name only): ESP, SPA, LAT, CAST.
-	hintShortSpanish = map[string]bool{"esp": true, "spa": true, "lat": true, "cast": true}
-	// Words that mark several subtitle languages: the name says nothing about
-	// which ones, so it is unknown (MultiSub, Multi-Subs, MSubs, Multiple Subtitle).
-	hintMultiRe = regexp.MustCompile(`(?i)(^|[^a-z0-9])(multi[\s._-]?subs?|multisubs?|msubs?|multi|multiple)([^a-z0-9]|$)`)
-	// Words that make a bare language name more likely to be the audio
-	// ("Dual Audio Latino", "Castellano Dub"): then only explicit subtitle
-	// markers count.
-	hintDubWords = map[string]bool{
+}
+
+// Explicit IETF Spanish tags: es-419, es-LA, es-MX, es-ES.
+func hintSpanishTagRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(^|[^a-z0-9])es[-_](419|la|mx|es)([^a-z0-9]|$)`)
+}
+
+// Short Spanish markers counted on their own (in brackets or after the
+// episode/resolution part of the name only): ESP, SPA, LAT, CAST.
+func hintShortSpanish() map[string]bool {
+	return map[string]bool{"esp": true, "spa": true, "lat": true, "cast": true}
+}
+
+// Words that mark several subtitle languages: the name says nothing about
+// which ones, so it is unknown (MultiSub, Multi-Subs, MSubs, Multiple Subtitle).
+func hintMultiRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(^|[^a-z0-9])(multi[\s._-]?subs?|multisubs?|msubs?|multi|multiple)([^a-z0-9]|$)`)
+}
+
+// Words that make a bare language name more likely to be the audio
+// ("Dual Audio Latino", "Castellano Dub"): then only explicit subtitle
+// markers count.
+func hintDubWords() map[string]bool {
+	return map[string]bool{
 		"dub": true, "dubbed": true, "dual": true, "audio": true, "doblaje": true, "doblado": true, "doblada": true, "dublado": true,
 	}
-	// The start of the technical part of a name (resolution, source, SxxEyy).
-	hintTailRe = regexp.MustCompile(`^(\d{3,4}p|s\d{1,2}e\d{1,4}|web|webrip|webdl|bluray|bdrip|bd|hdtv|dvd|dvdrip|x264|x265|hevc|avc)$`)
-	// Explicit IETF Spanish tags: es-419, es-LA, es-MX, es-ES.
-	hintSpanishTagRe = regexp.MustCompile(`(?i)(^|[^a-z0-9])es[-_](419|la|mx|es)([^a-z0-9]|$)`)
-)
+}
 
 // tokenizeName splits a release name into lowercase words (letters and
 // digits), noting which are inside (), [] or {}.
@@ -106,7 +124,7 @@ func hintLanguage(word string) string {
 // (canonical keys, in order of appearance). A name marked as multi-subtitle
 // without listing them gives nil: unknown, not "every language".
 func SubtitleHints(name string) []string {
-	if name == "" || hintMultiRe.MatchString(name) {
+	if name == "" || hintMultiRe().MatchString(name) {
 		return nil
 	}
 	tokens := tokenizeName(name)
@@ -123,20 +141,22 @@ func SubtitleHints(name string) []string {
 		out = append(out, key)
 	}
 
+	// Built once per name (they are functions: modules keep no package-level variables).
+	tailRe, dubWords, subWords, subTokens, shortSpanish := hintTailRe(), hintDubWords(), hintSubWords(), hintSubTokens(), hintShortSpanish()
 	tail := len(tokens)
 	dubContext := false
 	for i, t := range tokens {
-		if tail == len(tokens) && hintTailRe.MatchString(t.word) {
+		if tail == len(tokens) && tailRe.MatchString(t.word) {
 			tail = i
 		}
-		if hintDubWords[t.word] {
+		if dubWords[t.word] {
 			dubContext = true
 		}
 	}
 
 	for i, t := range tokens {
 		// Explicit subtitle markers count anywhere.
-		if hintSubWords[t.word] {
+		if subWords[t.word] {
 			if i > 0 {
 				add(hintLanguage(tokens[i-1].word))
 			}
@@ -148,7 +168,7 @@ func SubtitleHints(name string) []string {
 			}
 			continue
 		}
-		if key, ok := hintSubTokens[t.word]; ok {
+		if key, ok := subTokens[t.word]; ok {
 			add(key)
 			continue
 		}
@@ -158,7 +178,7 @@ func SubtitleHints(name string) []string {
 		if dubContext || (!t.inBracket && i < tail) {
 			continue
 		}
-		if hintShortSpanish[t.word] {
+		if shortSpanish[t.word] {
 			add("es")
 			continue
 		}
@@ -166,7 +186,7 @@ func SubtitleHints(name string) []string {
 			add(hintLanguage(t.word))
 		}
 	}
-	if !dubContext && hintSpanishTagRe.MatchString(name) {
+	if !dubContext && hintSpanishTagRe().MatchString(name) {
 		add("es")
 	}
 	return out
