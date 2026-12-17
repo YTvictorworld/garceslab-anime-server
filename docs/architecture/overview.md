@@ -351,7 +351,7 @@ a few are grouped).
 | 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
 | 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | Parked **after S-14**: choosing the file inside a debrid release uses pieces of the scanner, which move to `releases` first. |
 | 11 | Nakama (watch together) | `nakama` | Parked last, on the server and in the TV app: it is entangled with `playlist` and `torrentstream`. |
-| 12 | Desktop media players | `mediaplayers`, `mpvcore` | Parked last: since S-17c the playback manager writes the progress through `library`'s `Progress` contract, so it is parked with the desktop players, manual tracking included (owner's decision); `mpvcore` waits for S-15. |
+| 12 | Desktop media players | `mediaplayers`, `mpvcore` | **Parked** (#225): `internal/parked/mediaplayers`, with the desktop playback manager (`library/playbackmanager`) and its global manual tracking (owner's decision). Direct streams always open in the video core. The manual tracking routes stay for the TV's direct play (per-device tracking in viewer sessions). `mpvcore` waits for S-15. |
 | — | Manga | `manga` | **Reader parked** (#159): `internal/parked/manga` (chapters, pages, sources, server downloads). The manga lists and entries (AniList data used by My Lists, Discover and the entry page) stay in `internal/manga`. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |
 | — | Electron and gomobile builds | `seanime-denshi/`, `mobile/` | Parked: the code is deleted and a `README.md` in a top-level `parked/` folder keeps what they did, the TODO list and the tag; they have no routes or models. |
 

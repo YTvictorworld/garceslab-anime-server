@@ -1,6 +1,6 @@
 # Desktop media players and manual tracking (parked)
 
-**Parked** in refactor step S-16c (#51, #143): switched off, with only this skeleton left. The
+**Parked** in refactor step S-16c (#51, #225): switched off, with only this skeleton left. The
 server runs headless in Docker, so nobody plays episodes on the server's screen: the TV and the web
 play in their own player (the video core), and the TV follows the progress of its direct play with
 its own per-device tracking.
