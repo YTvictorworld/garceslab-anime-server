@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
+	"seanime/internal/events"
 	"seanime/internal/shared/parking"
 	"strings"
 	"testing"
@@ -72,4 +73,38 @@ func TestSyncCurrentProgressThroughTheRoutes(t *testing.T) {
 		code, _ = env.call(http.MethodPost, "/api/v1/playback-manager/sync-current-progress", "tv-ana", token, map[string]any{})
 		require.Equal(t, http.StatusNotFound, code)
 	})
+}
+
+// A debrid or torrent stream start for the parked desktop media player (playbackType "default")
+// is refused up front with 501 feature_parked: no viewer session, no debrid call, no stream
+// events, instead of doing all the work and failing at the very end.
+func TestDesktopPlayerStreamStartsAreRefusedUpFront(t *testing.T) {
+	env, ws, _ := newViewersEnv(t)
+	_, token := env.session("Ana", "tv-ana")
+	want := "Desktop media players: this feature is parked in Garceslab Anime"
+	torrent := map[string]any{"name": "torrent-hash1", "infoHash": "hash1", "magnetLink": "magnet:?xt=urn:btih:hash1"}
+
+	code, res := env.call(http.MethodPost, "/api/v1/debrid/stream/start", "tv-ana", token, map[string]any{
+		"mediaId": 1, "episodeNumber": 1, "aniDBEpisode": "1", "fileId": "1",
+		"playbackType": "default", "clientId": "tv-ana", "torrent": torrent,
+	})
+	require.Equal(t, http.StatusNotImplemented, code, res)
+	require.Equal(t, parking.Code, res["code"])
+	require.Equal(t, want, res["error"])
+	require.Zero(t, env.app.ViewerSessions().Count(), "no viewer session was taken")
+	require.Empty(t, env.app.DebridClientRepository.DirectStreamClientIds())
+
+	// The torrent streaming repository isn't even set up here: the start never reaches it.
+	code, res = env.call(http.MethodPost, "/api/v1/torrentstream/start", "tv-ana", token, map[string]any{
+		"mediaId": 1, "episodeNumber": 1, "aniDBEpisode": "1", "autoSelect": false,
+		"playbackType": "default", "clientId": "tv-ana", "torrent": torrent,
+	})
+	require.Equal(t, http.StatusNotImplemented, code, res)
+	require.Equal(t, parking.Code, res["code"])
+	require.Equal(t, want, res["error"])
+
+	for _, e := range ws.events() {
+		require.NotEqual(t, events.DebridStreamState, e.kind, "no stream state was sent")
+		require.NotEqual(t, events.TorrentStreamState, e.kind, "no stream state was sent")
+	}
 }

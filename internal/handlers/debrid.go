@@ -12,6 +12,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/profiles/sessions"
+	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
 )
@@ -436,6 +437,12 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 	var b body
 	if err := c.Bind(&b); err != nil {
 		return h.RespondWithError(c, err)
+	}
+
+	// The desktop media player is parked: refuse before selecting the torrent, adding it to the
+	// debrid service and waiting for its cache, instead of failing at the very end.
+	if b.PlaybackType == debrid_client.PlaybackTypeDefault {
+		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
 	b.ClientId = getRequestClientId(c, b.ClientId)

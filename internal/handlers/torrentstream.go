@@ -8,6 +8,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/shared/parking"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 
@@ -145,6 +146,12 @@ func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
 	var b body
 	if err := c.Bind(&b); err != nil {
 		return h.RespondWithError(c, err)
+	}
+
+	// The desktop media player is parked: refuse before selecting the torrent and starting the
+	// download, instead of failing once the stream is ready.
+	if b.PlaybackType == torrentstream.PlaybackTypeExternal {
+		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
 	b.ClientId = getRequestClientId(c, b.ClientId)

@@ -62,11 +62,14 @@ its own per-device tracking.
 - Plugins: `ctx.playback` and `ctx.mpv` still have their functions; each throws
   "Desktop media players: this feature is parked in Garceslab Anime".
 - Asking for the desktop player anyway fails with the parked error: a debrid or torrent stream with
-  the playback type `default`, a playlist that plays local files with the desktop player, and a
+  the playback type `default` (refused by `/debrid/stream/start` and `/torrentstream/start` with
+  `501` before any work is done), a playlist that plays local files with the desktop player, and a
   Nakama stream without the built-in player. The web shows the "Desktop media player" choices of
   Video Playback, the player cards of the Desktop Media Player settings and "Play random anime"
   disabled ("Coming soon"); playing a downloaded file with the desktop player says it's coming
-  soon.
+  soon. A stored `default` choice is read as the external player link (for downloaded media, only
+  when media streaming is off on the device), and streams fall back to the external player link,
+  or to the built-in player in Denshi when no link is set.
 - **The web's external player link stays** (opening a stream in an app on the user's device): the
   browser plays debrid streams that way, the server side is the same one the TV's direct play
   uses, and its manual tracking goes to the per-device tracking of viewer sessions.

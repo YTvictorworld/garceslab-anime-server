@@ -16,6 +16,10 @@ import (
 // manualTrackingFeature is the name in the answer of the parked part of these routes.
 const manualTrackingFeature = "Manual progress tracking"
 
+// desktopMediaPlayersFeature is the name in the answer of a stream start that asks for the parked
+// desktop media player (playbackType "default").
+const desktopMediaPlayersFeature = "Desktop media players"
+
 // errNothingTracked is the 404 of sync-current-progress for a client with viewer sessions on but
 // no tracked episode.
 var errNothingTracked = errors.New("nothing is being tracked on this device")
