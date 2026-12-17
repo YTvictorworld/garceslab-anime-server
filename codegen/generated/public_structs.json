@@ -93764,7 +93764,7 @@
         "required": true,
         "public": false,
         "comments": [
-          " Closed when the media player stops"
+          " Unused: nothing closes or reads it since the desktop media players were parked (internal/parked/mediaplayers)"
         ]
       },
       {
