@@ -270,7 +270,8 @@ by the S-13 move into the settings store).
 
 In CI the coverage went from 64.6 % to 90.0 % (`debrid/torbox`), 14.0 % to 24.8 %
 (`debrid/realdebrid`), 0 % to 27.9 % (`debrid/alldebrid`), 0 % to 36.3 % (`debrid/premiumize`),
-0 % to 100 % (`debrid/debrid`) and 61.5 % to 62.7 % (`debrid/client`).
+0 % to 100 % (`debrid/debrid`), 61.4 % to 62.7 % (`debrid/client`) and 28.8 % to
+36.6 % (`database/db`).
 
 ## The AniList cache and the collection it returns (#181)
 
