@@ -9,7 +9,10 @@ package library
 
 import (
 	"seanime/internal/database/db"
+	"seanime/internal/modules/catalog/contracts/platform"
 	appcontinuity "seanime/internal/modules/library/application/continuity"
+	"seanime/internal/modules/library/application/progress"
+	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
@@ -48,4 +51,11 @@ func NewContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, databas
 		Logger:     logger,
 		Database:   database,
 	})
+}
+
+// NewProgress builds the Progress contract on the platform that platform returns on each call.
+// core.NewApp calls it (internal/host passes this function) for the playback manager, with the
+// playback's platform (the profile that owns the playback).
+func NewProgress(platform func() platform.Platform) library.Progress {
+	return progress.New(platform)
 }

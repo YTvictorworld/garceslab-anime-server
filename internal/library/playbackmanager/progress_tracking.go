@@ -4,9 +4,10 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/events"
 	"seanime/internal/mediaplayers/mediaplayer"
+	library "seanime/internal/modules/library/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 
@@ -629,7 +630,7 @@ func (pm *PlaybackManager) updateProgress() (err error) {
 	}
 
 	// Update the progress on AniList
-	err = pm.platformRef.Get().UpdateEntryProgress(
+	err = pm.listProgress().UpdateEpisodeProgress(
 		context.Background(),
 		mediaId,
 		epNum,
@@ -645,4 +646,20 @@ func (pm *PlaybackManager) updateProgress() (err error) {
 	pm.Logger.Info().Msg("playback manager: Updated progress on AniList")
 
 	return nil
+}
+
+// listProgress is the library module's Progress contract, or, without one, the platform's
+// UpdateEntryProgress (read from platformRef on every call).
+func (pm *PlaybackManager) listProgress() library.Progress {
+	if pm.progress != nil {
+		return pm.progress
+	}
+	return platformProgress{pm: pm}
+}
+
+// platformProgress writes the progress with the platform of the playback manager.
+type platformProgress struct{ pm *PlaybackManager }
+
+func (p platformProgress) UpdateEpisodeProgress(ctx context.Context, mediaID int, progress int, totalEpisodes *int) error {
+	return p.pm.platformRef.Get().UpdateEntryProgress(ctx, mediaID, progress, totalEpisodes)
 }

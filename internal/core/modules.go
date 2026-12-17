@@ -24,7 +24,9 @@ import (
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
+	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
@@ -93,10 +95,12 @@ func (a *App) initModulesOnce() {
 	// +---------------------+
 
 	// Playback Manager
+	playbackPlatformRef := a.playbackPlatformRef() // profiles-hook
 	a.PlaybackManager = playbackmanager.New(&playbackmanager.NewPlaybackManagerOptions{
 		Logger:              a.Logger,
-		WSEventManager:      a.playbackWS(),          // profiles-hook
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
+		WSEventManager:      a.playbackWS(), // profiles-hook
+		PlatformRef:         playbackPlatformRef,
+		Progress:            a.libraryProgress(playbackPlatformRef),
 		MetadataProviderRef: a.MetadataProviderRef,
 		Database:            a.Database,
 		IsOfflineRef:        a.IsOfflineRef(),
@@ -798,6 +802,16 @@ func (a *App) performActionsOnce() {
 
 	}()
 
+}
+
+// libraryProgress builds the library module's Progress contract on the playback's platform
+// (ConfigOptions.NewProgress, refactor step S-17c), or nil when internal/host didn't pass one
+// (mobile/): the playback manager then calls the platform directly, as before.
+func (a *App) libraryProgress(ref *util.Ref[platform.Platform]) library.Progress {
+	if a.newProgress == nil {
+		return nil
+	}
+	return a.newProgress(ref.Get)
 }
 
 // debridProviders builds the debrid client's provider factory from ConfigOptions.DebridProviders

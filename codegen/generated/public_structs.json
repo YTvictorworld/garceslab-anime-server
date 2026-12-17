@@ -4466,6 +4466,15 @@
         "comments": []
       },
       {
+        "name": "newProgress",
+        "jsonName": "newProgress",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "newContinuity",
         "jsonName": "newContinuity",
         "goType": "",
@@ -5242,6 +5251,15 @@
       {
         "name": "NewProfileHistory",
         "jsonName": "NewProfileHistory",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NewProgress",
+        "jsonName": "NewProgress",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -20253,6 +20271,17 @@
         "comments": []
       },
       {
+        "name": "progress",
+        "jsonName": "progress",
+        "goType": "library.Progress",
+        "typescriptType": "Library_Progress",
+        "usedTypescriptType": "Library_Progress",
+        "usedStructName": "modules/library/contracts.Progress",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "metadataProviderRef",
         "jsonName": "metadataProviderRef",
         "goType": "",
@@ -20976,6 +21005,17 @@
         "jsonName": "PlatformRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "Progress",
+        "goType": "library.Progress",
+        "typescriptType": "Library_Progress",
+        "usedTypescriptType": "Library_Progress",
+        "usedStructName": "modules/library/contracts.Progress",
         "required": false,
         "public": true,
         "comments": []
@@ -67349,6 +67389,28 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/application/progress/progress.go",
+    "filename": "progress.go",
+    "name": "Progress",
+    "formattedName": "Library_Progress",
+    "package": "modules/library/application/progress",
+    "fields": [
+      {
+        "name": "platform",
+        "jsonName": "platform",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Progress writes the progress through the platform in use: the profile's own list (profiles",
+      " router), or AniList without profiles."
+    ]
   },
   {
     "filepath": "../internal/modules/library/contracts/continuity/continuity.go",

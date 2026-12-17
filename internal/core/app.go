@@ -34,6 +34,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
+	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
@@ -197,6 +198,7 @@ type (
 		// (ConfigOptions.DebridProviders; nil: none).
 		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 		// newContinuity builds the watch history manager (ConfigOptions.NewContinuity; nil: none).
+		newProgress   func(platform func() platform.Platform) library.Progress
 		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
 	}
 )
@@ -402,6 +404,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ServerLocalAccountCollection: serverLocalAccountCollection,
 		newDebridProviders:           configOpts.DebridProviders,
 		newContinuity:                configOpts.NewContinuity,
+		newProgress:                  configOpts.NewProgress,
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
 		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),
