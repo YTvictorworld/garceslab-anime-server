@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/trackprobe"
 	"strings"

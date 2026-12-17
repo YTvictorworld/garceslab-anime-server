@@ -6,19 +6,25 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/debrid"
+	debridcontracts "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
 
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
-// newSettingsStores creates the store that caches the app settings for the whole server
-// (refactor step S-07): core.NewApp passes it to the app database. The legacy bridge
+// newSettingsStores creates the stores that cache the app settings (refactor step S-07) and the
+// debrid settings (S-13) for the whole server: core.NewApp passes them to the app database. The legacy bridge
 // db.CurrSettings reads it until it is removed (S-19). (The offline mode's store went with offline
 // mode, parked in S-16a.)
 func newSettingsStores() core.SettingsStores {
 	stores := core.SettingsStores{
 		App: settings.NewStore[models.Settings](),
+		// The debrid settings and the dummy debrid settings (refactor step S-13).
+		Debrid:      settings.NewStore[models.DebridSettings](),
+		DummyDebrid: settings.NewStore[models.DummyDebridSettings](),
 	}
 	db.UseSettingsStoreForCurrSettings(stores.App)
 	return stores
@@ -54,4 +60,12 @@ func openCatalogCache(dataDir string) anilist.CatalogCache {
 func catalogCacheOf(app *core.App) *catalog.Cache {
 	cache, _ := app.CatalogCache.(*catalog.Cache)
 	return cache
+}
+
+// newDebridProviders builds the debrid module's provider factory (refactor step S-13). core.NewApp
+// calls it with its logger, database and the dummy provider's feature flag when it builds the
+// debrid client, which is still legacy code; the bridge goes away when the client moves to the
+// playback module (S-15) and gets the factory from host directly.
+func newDebridProviders(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debridcontracts.ProviderFactory {
+	return debrid.New(debrid.Deps{Logger: logger, Database: database, DummyEnabled: dummyEnabled}).Providers()
 }

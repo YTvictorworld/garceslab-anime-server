@@ -1,14 +1,16 @@
 package debrid_client
 
 // Characterization tests (refactor step S-13): which provider adapter InitializeProvider builds
-// for each name in the debrid settings, and how Premiumize's transfer hashes are kept in the app
-// database. Only providers whose Authenticate makes no request are built here (TorBox,
-// Real-Debrid): no test calls a real debrid service.
+// for each name in the debrid settings (since S-13 with the debrid module's provider factory).
+// Only providers whose Authenticate makes no request are built here (TorBox, Real-Debrid): no
+// test calls a real debrid service. The Premiumize hash store moved to the module
+// (internal/modules/debrid/infrastructure/sqlite).
 
 import (
 	"context"
 	"seanime/internal/database/models"
-	"seanime/internal/debrid/debrid"
+	debridmodule "seanime/internal/modules/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -23,12 +25,14 @@ func newProviderTestRepository(t *testing.T) *Repository {
 	t.Helper()
 	logger := util.NewLogger()
 	env := testutil.NewTestEnv(t)
+	database := env.MustNewDatabase(logger)
 	repo := &Repository{
-		provider: mo.None[debrid.Provider](),
-		logger:   logger,
-		db:       env.MustNewDatabase(logger),
-		settings: &models.DebridSettings{},
-		ctxMap:   result.NewMap[string, context.CancelFunc](),
+		provider:  mo.None[debrid.Provider](),
+		logger:    logger,
+		db:        database,
+		settings:  &models.DebridSettings{},
+		ctxMap:    result.NewMap[string, context.CancelFunc](),
+		providers: debridmodule.New(debridmodule.Deps{Logger: logger, Database: database}),
 	}
 	t.Cleanup(func() {
 		if repo.downloadLoopCancelFunc != nil {
@@ -76,36 +80,4 @@ func TestInitializeProviderWithoutAProvider(t *testing.T) {
 		assert.False(t, repo.HasProvider())
 		assert.Same(t, disabled, repo.GetSettings())
 	})
-}
-
-func TestPremiumizeHashStoreKeepsHashesInTheDatabase(t *testing.T) {
-	logger := util.NewLogger()
-	env := testutil.NewTestEnv(t)
-	database := env.MustNewDatabase(logger)
-	store := &premiumizeHashStore{db: database}
-
-	got, err := store.LoadAll()
-	require.NoError(t, err)
-	assert.Empty(t, got)
-
-	store.Save("tr-1", "aaa")
-	store.Save("tr-2", "bbb")
-	store.Save("tr-1", "ccc") // the same transfer again replaces its hash
-	// Another provider's rows are not Premiumize's.
-	require.NoError(t, database.UpsertDebridTransferHash("other", "tr-3", "ddd"))
-
-	got, err = store.LoadAll()
-	require.NoError(t, err)
-	assert.Equal(t, map[string]string{"tr-1": "ccc", "tr-2": "bbb"}, got)
-
-	store.Delete("tr-1")
-	got, err = store.LoadAll()
-	require.NoError(t, err)
-	assert.Equal(t, map[string]string{"tr-2": "bbb"}, got)
-
-	rows, err := database.GetDebridTransferHashes("other")
-	require.NoError(t, err)
-	require.Len(t, rows, 1)
-	assert.Equal(t, "tr-3", rows[0].TransferID)
-
 }

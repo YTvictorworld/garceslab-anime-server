@@ -3,8 +3,8 @@ package autoselect
 import (
 	"context"
 	"fmt"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	torrentanalyzer "seanime/internal/torrents/analyzer"

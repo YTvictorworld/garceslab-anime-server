@@ -532,7 +532,7 @@ Each rejected file logs one INFO line:
 
 `internal/torrents/trackprobe` (MKV header reader; `codec.go` kinds, `cache.go` versions,
 `stats.go` report, run from `main.go`), `internal/torrents/autoselect/track_select.go`
-(the choice), `internal/torrents/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/debrid/torbox/cached_link.go` (links to cached files),
+(the choice), `internal/torrents/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/modules/debrid/infrastructure/torbox/cached_link.go` (links to cached files),
 `internal/debrid/client/track_probe.go` (wiring), `internal/torrents/autoselect/language_hints.go`
 (name hints, ranking), `internal/torrents/autoselect/source_guess.go` (source guess),
 `internal/torrents/autoselect/identity.go` (the same-work check), `identity_franchise.go`
@@ -541,7 +541,7 @@ Each rejected file logs one INFO line:
 Tests:
 
 ```sh
-go test ./internal/torrents/trackprobe/ ./internal/torrents/autoselect/ ./internal/debrid/torbox/ ./internal/debrid/client/
+go test ./internal/torrents/trackprobe/ ./internal/torrents/autoselect/ ./internal/modules/debrid/infrastructure/torbox/ ./internal/debrid/client/
 ```
 
 `language_hints_test.go` covers the name hints (positives and negatives), the ranking, an

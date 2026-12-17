@@ -31,6 +31,11 @@ type Database struct {
 	cleanupManager   *CleanupManager
 	// settings caches the app settings (GetSettings, UpsertSettings); see settings.go.
 	settings *sharedsettings.Store[models.Settings]
+	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
+	// settings (refactor step S-13: they were the package variables CurrentDebridSettings and
+	// CurrentDummyDebridSettings); see settings.go.
+	debridSettings      *sharedsettings.Store[models.DebridSettings]
+	dummyDebridSettings *sharedsettings.Store[models.DummyDebridSettings]
 }
 
 func (db *Database) Gorm() *gorm.DB {
@@ -53,8 +58,13 @@ func NewDatabaseWithSettingsStore(appDataDir, dbName string, logger *zerolog.Log
 type Options struct {
 	// SettingsStore is the store of the app settings; nil means a new, empty one.
 	SettingsStore *sharedsettings.Store[models.Settings]
+	// DebridSettingsStore and DummyDebridSettingsStore are the stores of the debrid settings and
+	// the dummy debrid settings; nil means a new, empty one.
+	DebridSettingsStore      *sharedsettings.Store[models.DebridSettings]
+	DummyDebridSettingsStore *sharedsettings.Store[models.DummyDebridSettings]
 	// ExtraModels are migrated with the app's own models: the models of the parked features
-	// (internal/parked/<x>/models), which internal/host passes in so their tables stay in
+	// (internal/parked/<x>/models) and of the modules' own tables (the debrid module's
+	// debrid_transfer_hashes, S-13), which internal/host passes in so their tables stay in
 	// seanime.db (refactor step S-16a). This package can't import them.
 	ExtraModels []any
 }
@@ -64,6 +74,14 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	settingsStore := opts.SettingsStore
 	if settingsStore == nil {
 		settingsStore = sharedsettings.NewStore[models.Settings]()
+	}
+	debridSettingsStore := opts.DebridSettingsStore
+	if debridSettingsStore == nil {
+		debridSettingsStore = sharedsettings.NewStore[models.DebridSettings]()
+	}
+	dummyDebridSettingsStore := opts.DummyDebridSettingsStore
+	if dummyDebridSettingsStore == nil {
+		dummyDebridSettingsStore = sharedsettings.NewStore[models.DummyDebridSettings]()
 	}
 
 	// Set the SQLite database path
@@ -115,6 +133,9 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 		Logger:           logger,
 		CurrMediaFillers: mo.None[map[int]*MediaFillerItem](),
 		settings:         settingsStore,
+
+		debridSettings:      debridSettingsStore,
+		dummyDebridSettings: dummyDebridSettingsStore,
 	}
 
 	// Initialize cleanup manager
@@ -149,7 +170,6 @@ func migrateTables(db *gorm.DB, extraModels ...any) error {
 		&models.DebridSettings{},
 		&models.DummyDebridSettings{},
 		&models.DebridTorrentItem{},
-		&models.DebridTransferHash{},
 		&models.PluginData{},
 		&models.CustomSourceCollection{},
 		&models.CustomSourceIdentifier{},

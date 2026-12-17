@@ -3,8 +3,8 @@ package debrid_client
 import (
 	"fmt"
 	"path/filepath"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"

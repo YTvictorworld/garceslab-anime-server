@@ -11,7 +11,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"seanime/internal/constants"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"sync"
 	"testing"
 

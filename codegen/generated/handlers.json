@@ -1901,7 +1901,7 @@
           "name": "TorrentItem",
           "jsonName": "torrentItem",
           "goType": "debrid.TorrentItem",
-          "usedStructType": "debrid.TorrentItem",
+          "usedStructType": "modules/debrid/contracts.TorrentItem",
           "typescriptType": "Debrid_TorrentItem",
           "required": true,
           "descriptions": []
@@ -1990,7 +1990,7 @@
           "name": "TorrentItem",
           "jsonName": "torrentItem",
           "goType": "debrid.TorrentItem",
-          "usedStructType": "debrid.TorrentItem",
+          "usedStructType": "modules/debrid/contracts.TorrentItem",
           "typescriptType": "Debrid_TorrentItem",
           "required": true,
           "descriptions": []
@@ -2026,8 +2026,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]debrid.TorrentItem",
-      "returnGoType": "debrid.TorrentItem",
+      "returns": "[]modules/debrid/contracts.TorrentItem",
+      "returnGoType": "modules/debrid/contracts.TorrentItem",
       "returnTypescriptType": "Array\u003cDebrid_TorrentItem\u003e"
     }
   },
@@ -2066,8 +2066,8 @@
           "descriptions": []
         }
       ],
-      "returns": "debrid.TorrentInfo",
-      "returnGoType": "debrid.TorrentInfo",
+      "returns": "modules/debrid/contracts.TorrentInfo",
+      "returnGoType": "modules/debrid/contracts.TorrentInfo",
       "returnTypescriptType": "Debrid_TorrentInfo"
     }
   },

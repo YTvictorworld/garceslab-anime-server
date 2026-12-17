@@ -2,9 +2,9 @@ package handlers
 
 import (
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util/result"
 	"strings"

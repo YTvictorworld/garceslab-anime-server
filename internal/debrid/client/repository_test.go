@@ -7,11 +7,11 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	databasepkg "seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/events"
 	"seanime/internal/hook"
+	debridmodule "seanime/internal/modules/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -79,11 +79,6 @@ func (f *fakeDebridProvider) DeleteTorrent(id string) error {
 }
 
 func TestInitializeProviderRequiresDummyFeatureFlag(t *testing.T) {
-	databasepkg.CurrentDummyDebridSettings = nil
-	t.Cleanup(func() {
-		databasepkg.CurrentDummyDebridSettings = nil
-	})
-
 	logger := util.NewLogger()
 	env := testutil.NewTestEnv(t)
 	database := env.MustNewDatabase(logger)
@@ -95,24 +90,24 @@ func TestInitializeProviderRequiresDummyFeatureFlag(t *testing.T) {
 	require.NoError(t, err)
 
 	disabledRepo := &Repository{
-		provider:           mo.None[debrid.Provider](),
-		logger:             logger,
-		db:                 database,
-		settings:           &models.DebridSettings{},
-		ctxMap:             result.NewMap[string, context.CancelFunc](),
-		dummyDebridEnabled: false,
+		provider:  mo.None[debrid.Provider](),
+		logger:    logger,
+		db:        database,
+		settings:  &models.DebridSettings{},
+		ctxMap:    result.NewMap[string, context.CancelFunc](),
+		providers: debridmodule.New(debridmodule.Deps{Logger: logger, Database: database, DummyEnabled: false}),
 	}
 	err = disabledRepo.InitializeProvider(&models.DebridSettings{Enabled: true, Provider: "dummy"})
 	require.NoError(t, err)
 	require.False(t, disabledRepo.HasProvider())
 
 	enabledRepo := &Repository{
-		provider:           mo.None[debrid.Provider](),
-		logger:             logger,
-		db:                 database,
-		settings:           &models.DebridSettings{},
-		ctxMap:             result.NewMap[string, context.CancelFunc](),
-		dummyDebridEnabled: true,
+		provider:  mo.None[debrid.Provider](),
+		logger:    logger,
+		db:        database,
+		settings:  &models.DebridSettings{},
+		ctxMap:    result.NewMap[string, context.CancelFunc](),
+		providers: debridmodule.New(debridmodule.Deps{Logger: logger, Database: database, DummyEnabled: true}),
 	}
 	t.Cleanup(func() {
 		if enabledRepo.downloadLoopCancelFunc != nil {

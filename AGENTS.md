@@ -24,7 +24,8 @@ being refactored into modules, step by step: read
 |---|---|
 | Profiles (store, PINs, tokens, middleware, importer, local platform, avatars) | `internal/profiles/`, hooks listed in `internal/profiles/HOOKS.md` |
 | Viewer sessions (three slots) | `internal/profiles/sessions/`, `internal/handlers/profiles_viewers.go` |
-| Debrid streams per client | `internal/debrid/client/` |
+| Debrid streams per client | `internal/debrid/client/` (the stream start; moves to `playback` in S-15) |
+| Debrid services (TorBox, Real-Debrid, AllDebrid, Premiumize, dummy) | the module: `internal/modules/debrid/` (`module.go`; the `Provider` and `ProviderFactory` contracts in `contracts/`, import it as `debrid`; the adapters in `infrastructure/<service>/`; its table `debrid_transfer_hashes` in `infrastructure/sqlite/`). The debrid settings tables and `debrid_torrent_items` are still in `internal/database/` (see `internal/modules/debrid/README.md`) |
 | Subtitle-aware auto-select | `internal/torrents/trackprobe/`, `internal/torrents/autoselect/track_select.go` |
 | Title index | `internal/titleindex/`, `internal/handlers/search_suggest.go` |
 | Episode tags (the first module) | `internal/modules/episodetags/` (`module.go` wires it; layers as in [the overview](docs/architecture/overview.md#the-first-module-episode-tags)) |

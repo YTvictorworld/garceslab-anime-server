@@ -5,6 +5,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/cron"
 	"seanime/internal/handlers"
+	"seanime/internal/modules/debrid"
 	"seanime/internal/updater"
 	"time"
 
@@ -32,6 +33,10 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		// The catalog's two-level AniList cache (catalog-cache.db), in front of every AniList
 		// cache layer; the catalog module gets it back through core.App (legacy.go).
 		CatalogCache: openCatalogCache,
+		// The debrid module's own table (refactor step S-13).
+		ModuleModels: debrid.Models(),
+		// The debrid client builds its providers with the debrid module (S-13).
+		DebridProviders: newDebridProviders,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

@@ -3791,7 +3791,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/debrid/debrid/debrid.go
+     * - Filepath: internal/modules/debrid/contracts/debrid.go
      */
     interface Debrid_AddTorrentOptions {
         magnetLink: string;
@@ -3803,7 +3803,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/debrid/debrid/debrid.go
+     * - Filepath: internal/modules/debrid/contracts/debrid.go
      */
     interface Debrid_CachedFile {
         size: number;
@@ -3811,7 +3811,7 @@ declare namespace $app {
     }
 
     /**
-     * - Filepath: internal/debrid/debrid/debrid.go
+     * - Filepath: internal/modules/debrid/contracts/debrid.go
      */
     interface Debrid_TorrentItemInstantAvailability {
         /**

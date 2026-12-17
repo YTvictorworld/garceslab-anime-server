@@ -202,7 +202,7 @@ reads cache first, per-user data network first. The catalog cache's own tests
 (`internal/modules/catalog/infrastructure/catalogcache`, a fake AniList client and a fake clock)
 cover memory eviction, the disk across a restart, times to live, one AniList call for identical
 requests, expired answers when AniList fails, per-user data not cached, and the cleanup
-([docs/features/catalog-cache.md](../features/catalog-cache.md)). In CI the coverage went from 3.3 % to 66.0 %
+([docs/features/catalog-cache.md](../features/catalog-cache.md)). In CI (before the move) the coverage went from 3.3 % to 66.0 %
 (`api/anilist`; 92.0 % of its hand-written code), 0 % to 99.4 % (`anilist_platform`) and
 39.5 % to 84.0 % (`shared_platform`).
 
@@ -243,27 +243,31 @@ there are all fixed now; the test that locked each one is its regression test:
   collections through the cache layer, as the app does.
 ## Characterization tests of the debrid providers (#202)
 
-Before step S-13 moves the debrid provider contract and the provider adapters into the `debrid`
-module, tests lock what they do today, right or wrong. Every adapter talks to a fake API on
+Before step S-13 moved the debrid provider contract and the provider adapters into the `debrid`
+module (`internal/modules/debrid`), tests locked what they did, right or wrong; they moved with
+the code and still pass unchanged. Every adapter talks to a fake API on
 `httptest`; nothing calls a real debrid service and no real key is used (the tests use
 `test-key`):
 
-- `internal/debrid/torbox/requests_test.go` (`newRecordingTorBox` records every request): the
+- `internal/modules/debrid/infrastructure/torbox/requests_test.go` (`newRecordingTorBox` records every request): the
   headers (`Bearer` key, `User-Agent`, content type), adding a torrent (one already in the account
   is reused, matched case-insensitively, else only the magnet is posted as a multipart form),
   the stream link (ready at once with one look at the torrent, polled every 1.5 s, cancelled,
   given up after 5 failed looks), the whole-torrent download link (a zip), the torrent list (at
   most 500, newest first) and its mapping, the status table, deleting, and the error messages;
-- `internal/debrid/{realdebrid,alldebrid,premiumize}`: settings, authentication (AllDebrid and
+- `internal/modules/debrid/infrastructure/{realdebrid,alldebrid,premiumize}`: settings, authentication (AllDebrid and
   Premiumize call their API, Real-Debrid and TorBox only keep the key), the torrent list and
   its mapping, the status tables, and Premiumize's transfer → info hash memory and its
   `HashStore`;
-- `internal/debrid/debrid/debrid_test.go`: `FilterVideoFiles`;
+- `internal/debrid/client/video_files_test.go`: `filterVideoFiles` (was
+  `debrid.FilterVideoFiles`);
 - `internal/debrid/client/providers_test.go`: which adapter `InitializeProvider` builds for
-  each name (only TorBox and Real-Debrid, whose authentication makes no request), and the
-  Premiumize hash store in the app database;
+  each name (only TorBox and Real-Debrid, whose authentication makes no request);
+  `internal/modules/debrid/module_test.go` checks the module's factory for every name;
+- `internal/modules/debrid/infrastructure/sqlite/transfer_hashes_test.go`: the transfer hash
+  table and the Premiumize hash store (were in `database/db` and `debrid/client`);
 - `internal/database/db/debrid_settings_characterization_test.go`: the debrid and dummy debrid
-  settings caches and the transfer hash table.
+  settings caches.
 
 Things they lock that look odd (a comment or the test name says so):
 
@@ -274,10 +278,12 @@ Things they lock that look odd (a comment or the test name says so):
   list is sorted by id as text; AllDebrid sends the key in the query string to delete a torrent.
 - Real-Debrid builds an "active" filter for its torrent list but never sends it.
 
-While writing them, the race detector found a data race in the two settings caches: #201 (fixed
-by the S-13 move into the settings store).
+While writing them, the race detector found a data race in the two settings caches: #201, fixed
+by the S-13 move into the settings stores. Regression test:
+`TestDebridSettingsConcurrentReadsAndSaves` (`internal/database/db/debrid_settings_race_test.go`),
+which fails under `-race` on the code before S-13.
 
-In CI the coverage went from 64.6 % to 90.0 % (`debrid/torbox`), 14.0 % to 24.8 %
+In CI (before the move) the coverage went from 64.6 % to 90.0 % (`debrid/torbox`), 14.0 % to 24.8 %
 (`debrid/realdebrid`), 0 % to 27.9 % (`debrid/alldebrid`), 0 % to 36.3 % (`debrid/premiumize`),
 0 % to 100 % (`debrid/debrid`), 61.4 % to 62.7 % (`debrid/client`) and 28.8 % to
 36.6 % (`database/db`).

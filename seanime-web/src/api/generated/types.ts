@@ -542,142 +542,6 @@ export type INTERNAL_FeatureKey = "ManageOfflineMode" |
     "PushRequests"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Debrid
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/debrid/debrid/debrid.go
- * - Filename: debrid.go
- * - Package: debrid
- */
-export type Debrid_CachedFile = {
-    size: number
-    name: string
-}
-
-/**
- * - Filepath: internal/debrid/debrid/debrid.go
- * - Filename: debrid.go
- * - Package: debrid
- */
-export type Debrid_TorrentInfo = {
-    /**
-     * ID of the torrent if added to the debrid service
-     */
-    id?: string
-    name: string
-    hash: string
-    size: number
-    files?: Array<Debrid_TorrentItemFile>
-}
-
-/**
- * - Filepath: internal/debrid/debrid/debrid.go
- * - Filename: debrid.go
- * - Package: debrid
- */
-export type Debrid_TorrentItem = {
-    id: string
-    /**
-     * Name of the torrent or file
-     */
-    name: string
-    /**
-     * SHA1 hash of the torrent
-     */
-    hash: string
-    /**
-     * Size of the selected files (size in bytes)
-     */
-    size: number
-    /**
-     * Formatted size of the selected files
-     */
-    formattedSize: string
-    /**
-     * Progress percentage (0 to 100)
-     */
-    completionPercentage: number
-    /**
-     * Formatted estimated time remaining
-     */
-    eta: string
-    /**
-     * Current download status
-     */
-    status: Debrid_TorrentItemStatus
-    /**
-     * Date when the torrent was added, RFC3339 format
-     */
-    added: string
-    /**
-     * Current download speed (optional, present in downloading state)
-     */
-    speed?: string
-    /**
-     * Number of seeders (optional, present in downloading state)
-     */
-    seeders?: number
-    /**
-     * Whether the torrent is ready to be downloaded
-     */
-    isReady: boolean
-    /**
-     * Whether Seanime has queued this torrent for local download
-     */
-    isQueuedForLocalDownload?: boolean
-    /**
-     * Whether Seanime is currently downloading this torrent locally
-     */
-    isDownloadingLocally?: boolean
-    /**
-     * List of files in the torrent (optional)
-     */
-    files?: Array<Debrid_TorrentItemFile>
-}
-
-/**
- * - Filepath: internal/debrid/debrid/debrid.go
- * - Filename: debrid.go
- * - Package: debrid
- */
-export type Debrid_TorrentItemFile = {
-    /**
-     * ID of the file, usually the index
-     */
-    id: string
-    index: number
-    name: string
-    path: string
-    size: number
-}
-
-/**
- * - Filepath: internal/debrid/debrid/debrid.go
- * - Filename: debrid.go
- * - Package: debrid
- */
-export type Debrid_TorrentItemInstantAvailability = {
-    /**
-     * Key is the file ID (or index)
-     */
-    cachedFiles?: Record<string, Debrid_CachedFile>
-}
-
-/**
- * - Filepath: internal/debrid/debrid/debrid.go
- * - Filename: debrid.go
- * - Package: debrid
- */
-export type Debrid_TorrentItemStatus = "downloading" |
-    "completed" |
-    "seeding" |
-    "error" |
-    "stalled" |
-    "paused" |
-    "other"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // DebridClient
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3886,6 +3750,142 @@ export type Metadata_EpisodeMetadata = {
      */
     hasImage: boolean
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Debrid/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/debrid/contracts/debrid.go
+ * - Filename: debrid.go
+ * - Package: modules/debrid/contracts
+ */
+export type Debrid_CachedFile = {
+    size: number
+    name: string
+}
+
+/**
+ * - Filepath: internal/modules/debrid/contracts/debrid.go
+ * - Filename: debrid.go
+ * - Package: modules/debrid/contracts
+ */
+export type Debrid_TorrentInfo = {
+    /**
+     * ID of the torrent if added to the debrid service
+     */
+    id?: string
+    name: string
+    hash: string
+    size: number
+    files?: Array<Debrid_TorrentItemFile>
+}
+
+/**
+ * - Filepath: internal/modules/debrid/contracts/debrid.go
+ * - Filename: debrid.go
+ * - Package: modules/debrid/contracts
+ */
+export type Debrid_TorrentItem = {
+    id: string
+    /**
+     * Name of the torrent or file
+     */
+    name: string
+    /**
+     * SHA1 hash of the torrent
+     */
+    hash: string
+    /**
+     * Size of the selected files (size in bytes)
+     */
+    size: number
+    /**
+     * Formatted size of the selected files
+     */
+    formattedSize: string
+    /**
+     * Progress percentage (0 to 100)
+     */
+    completionPercentage: number
+    /**
+     * Formatted estimated time remaining
+     */
+    eta: string
+    /**
+     * Current download status
+     */
+    status: Debrid_TorrentItemStatus
+    /**
+     * Date when the torrent was added, RFC3339 format
+     */
+    added: string
+    /**
+     * Current download speed (optional, present in downloading state)
+     */
+    speed?: string
+    /**
+     * Number of seeders (optional, present in downloading state)
+     */
+    seeders?: number
+    /**
+     * Whether the torrent is ready to be downloaded
+     */
+    isReady: boolean
+    /**
+     * Whether Seanime has queued this torrent for local download
+     */
+    isQueuedForLocalDownload?: boolean
+    /**
+     * Whether Seanime is currently downloading this torrent locally
+     */
+    isDownloadingLocally?: boolean
+    /**
+     * List of files in the torrent (optional)
+     */
+    files?: Array<Debrid_TorrentItemFile>
+}
+
+/**
+ * - Filepath: internal/modules/debrid/contracts/debrid.go
+ * - Filename: debrid.go
+ * - Package: modules/debrid/contracts
+ */
+export type Debrid_TorrentItemFile = {
+    /**
+     * ID of the file, usually the index
+     */
+    id: string
+    index: number
+    name: string
+    path: string
+    size: number
+}
+
+/**
+ * - Filepath: internal/modules/debrid/contracts/debrid.go
+ * - Filename: debrid.go
+ * - Package: modules/debrid/contracts
+ */
+export type Debrid_TorrentItemInstantAvailability = {
+    /**
+     * Key is the file ID (or index)
+     */
+    cachedFiles?: Record<string, Debrid_CachedFile>
+}
+
+/**
+ * - Filepath: internal/modules/debrid/contracts/debrid.go
+ * - Filename: debrid.go
+ * - Package: modules/debrid/contracts
+ */
+export type Debrid_TorrentItemStatus = "downloading" |
+    "completed" |
+    "seeding" |
+    "error" |
+    "stalled" |
+    "paused" |
+    "other"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Episodetags/Contracts

@@ -2,7 +2,7 @@ package autoselect
 
 import (
 	"context"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/torrents/trackprobe"
 	"strings"
 	"sync"
