@@ -143,6 +143,10 @@ func (db *Database) AutoUpdateProgressIsEnabled() (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	// No library section yet (before the first setup): the switch is off (#218).
+	if settings.Library == nil {
+		return false, nil
+	}
 	return settings.Library.AutoUpdateProgress, nil
 }
 

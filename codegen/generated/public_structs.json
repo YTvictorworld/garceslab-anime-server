@@ -67316,6 +67316,17 @@
         "comments": []
       },
       {
+        "name": "updateMu",
+        "jsonName": "updateMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "store",
         "jsonName": "store",
         "goType": "HistoryStore",

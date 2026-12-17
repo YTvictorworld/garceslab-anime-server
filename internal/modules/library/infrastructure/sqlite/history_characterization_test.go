@@ -173,8 +173,8 @@ func TestHistoryCharacterizationSetUpsertsPerMediaAndPerEpisode(t *testing.T) {
 }
 
 // An episode is "completed" in episode_progress when position/duration >= 0.9 (continuity's
-// IgnoreRatioThreshold); with no duration it never is. The flag is recomputed on every save, so
-// watching a completed episode again from the start clears it.
+// IgnoreRatioThreshold); with no duration it never is. Once completed it stays completed:
+// watching it again from the start keeps the flag (regression test for #221: it was cleared).
 func TestHistoryCharacterizationCompletedFlag(t *testing.T) {
 	e := newHistoryEnv(t)
 	ctx, p := e.profile(t, "Ana")
@@ -203,7 +203,7 @@ func TestHistoryCharacterizationCompletedFlag(t *testing.T) {
 	require.NoError(t, e.store.Set(ctx, item(30, 2, 10, 1000)))
 	rows, err := e.store.EpisodeProgress(ctx, 30)
 	require.NoError(t, err)
-	assert.False(t, rows[1].Completed, "a rewatch from the start clears the completed flag")
+	assert.True(t, rows[1].Completed, "a rewatch from the start keeps the completed flag")
 	assert.Equal(t, 10.0, rows[1].PositionSec)
 }
 
@@ -238,9 +238,9 @@ func TestHistoryCharacterizationEpisodeProgressIsPerProfileAndOrdered(t *testing
 	assert.Contains(t, all, 40)
 }
 
-// Delete removes the media's watch_history row of that profile only. Its episode_progress rows
-// stay (nothing deletes them besides removing the profile).
-func TestHistoryCharacterizationDeleteKeepsEpisodeProgress(t *testing.T) {
+// Delete removes the media's watch_history row and its episode_progress rows, of that profile
+// only (regression test for #221: the episode_progress rows stayed).
+func TestHistoryCharacterizationDeleteRemovesEpisodeProgress(t *testing.T) {
 	e := newHistoryEnv(t)
 	ctxA, a := e.profile(t, "Ana")
 	ctxB, b := e.profile(t, "Bruno")
@@ -254,7 +254,8 @@ func TestHistoryCharacterizationDeleteKeepsEpisodeProgress(t *testing.T) {
 	_, found, err := e.store.Get(ctxA, 50)
 	require.NoError(t, err)
 	assert.False(t, found)
-	assert.Len(t, e.progressRows(t, a.ID), 1, "episode_progress is kept")
+	assert.Empty(t, e.progressRows(t, a.ID), "episode_progress goes with the media")
+	assert.Len(t, e.progressRows(t, b.ID), 1, "the other profile keeps its episode_progress")
 	assert.Len(t, e.watchRows(t, b.ID), 1, "the other profile keeps its row")
 }
 

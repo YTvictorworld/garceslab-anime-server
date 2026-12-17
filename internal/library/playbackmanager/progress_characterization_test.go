@@ -129,8 +129,9 @@ func TestProgressCharacterizationSyncNeedsAPlayback(t *testing.T) {
 }
 
 // A stream sync sends the episode's progress number and the media's episode total to the platform, then refreshes the collection twice (once in the update, once after). With a
-// player status, the history gets an EMPTY playback state marked "progress updated" (the state
-// built for it is thrown away), and that empty state is what the web is told.
+// player status, the history gets the playback state of the episode marked "progress updated",
+// and the web is told that state (regression test for #219: it used to store and send an empty
+// state).
 func TestProgressCharacterizationStreamSync(t *testing.T) {
 	h := newPlaybackManagerTestWrapper(t)
 	pm := h.playbackManager
@@ -150,12 +151,17 @@ func TestProgressCharacterizationStreamSync(t *testing.T) {
 
 	pm.currentMediaPlaybackStatus = &mediaplayer.PlaybackStatus{Filename: "ep4.mkv", CompletionPercentage: 0.95}
 	require.NoError(t, pm.SyncCurrentProgress())
-	assert.Equal(t, PlaybackState{ProgressUpdated: true}, pm.historyMap["ep4.mkv"])
+	stored := pm.historyMap["ep4.mkv"]
+	assert.True(t, stored.ProgressUpdated)
+	assert.Equal(t, 4, stored.EpisodeNumber)
+	assert.Equal(t, 301, stored.MediaId)
+	assert.Equal(t, "ep4.mkv", stored.Filename)
+	assert.Equal(t, 0.95, stored.CompletionPercentage)
 	require.Equal(t, 1, h.wsEventManager.count(events.PlaybackManagerProgressUpdated))
 	h.wsEventManager.mu.Lock()
 	last := h.wsEventManager.events[len(h.wsEventManager.events)-1]
 	h.wsEventManager.mu.Unlock()
-	assert.Equal(t, PlaybackState{ProgressUpdated: true}, last.Payload)
+	assert.Equal(t, stored, last.Payload)
 }
 
 // A platform failure is reported as ErrProgressUpdateAnilist, with no refresh and nothing stored.

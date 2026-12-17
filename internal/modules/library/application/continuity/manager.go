@@ -23,6 +23,9 @@ type (
 		logger   *zerolog.Logger
 		settings *Settings
 		mu       sync.RWMutex
+		// updateMu serializes the read-modify-write of the history (updates and deletes). It is
+		// not held while the "item updated" hook runs.
+		updateMu sync.Mutex
 
 		// profiles-hook: pluggable history storage (see store.go)
 		store         HistoryStore
@@ -77,9 +80,7 @@ func (m *Manager) GetSettings() *Settings {
 		return nil
 	}
 
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return m.settingsLocked(m.background()) // profiles-hook: per-profile switch
+	return m.GetSettingsCtx(m.background()) // profiles-hook: per-profile switch
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

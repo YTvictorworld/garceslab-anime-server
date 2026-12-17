@@ -629,6 +629,10 @@ func (p *Platform) deleteEntry(ctx context.Context, mediaID int, entryID int) er
 		q := tx.Where("profile_id = ? AND media_type = ?", p.profileID, mediaTypeAnime)
 		if entryID > 0 {
 			q = q.Where("id = ?", entryID)
+			// The entry must also be the anime named in the call (#220).
+			if mediaID > 0 {
+				q = q.Where("media_id = ?", mediaID)
+			}
 		} else {
 			q = q.Where("media_id = ?", mediaID)
 		}
