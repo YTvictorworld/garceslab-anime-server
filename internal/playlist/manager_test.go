@@ -8,13 +8,12 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/mediacore"
-	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -123,9 +122,10 @@ func TestPlaylistManagerPlayEpisodePrevious(t *testing.T) {
 }
 
 func TestPlaylistManagerPlayEpisodeWithoutMediaPlayer(t *testing.T) {
-	// regression for issue #10: playEpisode cancels the desktop media player before every episode. Without a
-	// media player repository (no media player settings) that used to panic with a nil pointer; now the
-	// playlist keeps going and the client still gets the episode to play.
+	// regression for issue #10: playEpisode cancelled the desktop media player before every episode, and
+	// without a media player repository (no media player settings) that panicked with a nil pointer. The
+	// desktop media players are parked now (internal/parked/mediaplayers): the playlist keeps going and
+	// the client still gets the episode to play.
 	for _, tc := range []struct {
 		name    string
 		which   string
@@ -136,8 +136,7 @@ func TestPlaylistManagerPlayEpisodeWithoutMediaPlayer(t *testing.T) {
 		{name: "previous", which: "previous", current: new(1)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			h := newPlaylistTestWrapperWithMediaPlayer(t, false)
-			require.Nil(t, h.playbackManager.MediaPlayerRepository)
+			h := newPlaylistTestWrapper(t)
 			h.manager.clientId = "web"
 			episodes := []*anime.PlaylistEpisode{
 				newStreamPlaylistEpisode(251, 1, "1"),
@@ -166,6 +165,29 @@ func TestPlaylistManagerPlayEpisodeWithoutMediaPlayer(t *testing.T) {
 			require.Same(t, want, payload.PlaylistEpisode)
 		})
 	}
+}
+
+func TestPlaylistManagerDesktopMediaPlayerIsParked(t *testing.T) {
+	// a local file with the desktop media player ("default") used to play on the server's computer; the
+	// desktop media players are parked, so the playlist stops with the parked error instead.
+	h := newPlaylistTestWrapper(t)
+	h.manager.clientId = "web"
+	episode := newStreamPlaylistEpisode(261, 1, "1")
+	episode.Episode.LocalFile = &localfile.LocalFile{Path: "/library/episode 1.mkv", Name: "episode 1.mkv"}
+	options := newClientPlaylistOptions("web")
+	options.LocalFilePlaybackMethod = ClientPlaybackMethodDefault
+	h.manager.currentPlaylistData = mo.Some(&playlistData{
+		playlist: newPlaylistFixture("queue", episode),
+		options:  options,
+	})
+
+	require.NotPanics(t, func() { h.manager.PlayEpisode("next", false) })
+
+	toast := h.wsEventManager.lastDirectedEvent(t, events.ErrorToast)
+	require.Equal(t, "Desktop media players: this feature is parked in Garceslab Anime", toast.payload)
+	require.False(t, h.hasPlaylist())
+	_, sent := h.wsEventManager.tryLastPlaylistServerEvent(ServerEventPlayEpisode)
+	require.False(t, sent, "the episode isn't sent to the client to play")
 }
 
 func TestPlaylistManagerMarkCurrentAsCompletedPersistsAndUpdatesProgress(t *testing.T) {
@@ -375,24 +397,15 @@ func TestPlaylistManagerListenToEventsReopensCurrentEpisode(t *testing.T) {
 }
 
 type playlistTestWrapper struct {
-	database        *db.Database
-	wsEventManager  *recordingPlaylistWSEventManager
-	platform        *testmocks.FakePlatform
-	playbackManager *playbackmanager.PlaybackManager
-	mpvCore         *mpvcore.MpvCore
-	manager         *Manager
+	database       *db.Database
+	wsEventManager *recordingPlaylistWSEventManager
+	platform       *testmocks.FakePlatform
+	mpvCore        *mpvcore.MpvCore
+	manager        *Manager
 }
 
-// newPlaylistTestWrapper builds a manager whose playback manager has an in-memory media player
-// repository (no player is ever launched).
+// newPlaylistTestWrapper builds a manager on the mpv core backend (no player is ever launched).
 func newPlaylistTestWrapper(t *testing.T) *playlistTestWrapper {
-	t.Helper()
-	return newPlaylistTestWrapperWithMediaPlayer(t, true)
-}
-
-// newPlaylistTestWrapperWithMediaPlayer builds the manager with or without a media player repository;
-// without one it matches a server whose settings have no media player section yet (issue #10).
-func newPlaylistTestWrapperWithMediaPlayer(t *testing.T, withMediaPlayer bool) *playlistTestWrapper {
 	t.Helper()
 
 	env := testutil.NewTestEnv(t)
@@ -421,25 +434,6 @@ func newPlaylistTestWrapperWithMediaPlayer(t *testing.T, withMediaPlayer bool) *
 		MediaPlayer: &models.MediaPlayerSettings{},
 	})
 	t.Cleanup(mpvCore.Shutdown)
-	playbackManager := playbackmanager.New(&playbackmanager.NewPlaybackManagerOptions{
-		Logger:              logger,
-		Database:            database,
-		WSEventManager:      wsEventManager,
-		PlatformRef:         util.NewRef(platformInterface),
-		MetadataProviderRef: util.NewRef(provider),
-		IsOfflineRef:        util.NewRef(false),
-	})
-	if withMediaPlayer {
-		// SetMediaPlayerRepository stores the repository before returning, so the manager below can use it
-		// straight away; the cleanup stops its event listener.
-		playbackManager.SetMediaPlayerRepository(mediaplayer.NewRepository(&mediaplayer.NewRepositoryOptions{
-			Logger:         logger,
-			Default:        "",
-			WSEventManager: wsEventManager,
-		}))
-		t.Cleanup(func() { playbackManager.SetMediaPlayerRepository(nil) })
-	}
-
 	mediacoreCoordinator := mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
 		Logger:              logger,
 		MetadataProviderRef: util.NewRef(provider),
@@ -453,7 +447,6 @@ func newPlaylistTestWrapperWithMediaPlayer(t *testing.T, withMediaPlayer bool) *
 	t.Cleanup(func() { _ = mediacoreCoordinator.Close() })
 
 	manager := NewManager(&NewManagerOptions{
-		PlaybackManager:      playbackManager,
 		MediacoreCoordinator: mediacoreCoordinator,
 		Logger:               logger,
 		PlatformRef:          util.NewRef(platformInterface),
@@ -466,12 +459,11 @@ func newPlaylistTestWrapperWithMediaPlayer(t *testing.T, withMediaPlayer bool) *
 	manager.playerType.Store("")
 
 	return &playlistTestWrapper{
-		database:        database,
-		wsEventManager:  wsEventManager,
-		platform:        platformImpl,
-		playbackManager: playbackManager,
-		mpvCore:         mpvCore,
-		manager:         manager,
+		database:       database,
+		wsEventManager: wsEventManager,
+		platform:       platformImpl,
+		mpvCore:        mpvCore,
+		manager:        manager,
 	}
 }
 

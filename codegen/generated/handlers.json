@@ -4556,33 +4556,6 @@
     }
   },
   {
-    "name": "HandleStartDefaultMediaPlayer",
-    "trimmedName": "StartDefaultMediaPlayer",
-    "comments": [
-      "HandleStartDefaultMediaPlayer",
-      "",
-      "\t@summary launches the default media player (vlc or mpc-hc).",
-      "\t@route /api/v1/media-player/start [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/mediaplayer.go",
-    "filename": "mediaplayer.go",
-    "api": {
-      "summary": "launches the default media player (vlc or mpc-hc).",
-      "descriptions": [],
-      "endpoint": "/api/v1/media-player/start",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleGetMediastreamSettings",
     "trimmedName": "GetMediastreamSettings",
     "comments": [
@@ -5695,82 +5668,6 @@
     }
   },
   {
-    "name": "HandlePlaybackPlayVideo",
-    "trimmedName": "PlaybackPlayVideo",
-    "comments": [
-      "HandlePlaybackPlayVideo",
-      "",
-      "\t@summary plays the video with the given path using the default media player.",
-      "\t@desc This tells the Playback Manager to play the video using the default media player and start tracking progress.",
-      "\t@desc This returns 'true' if the video was successfully played.",
-      "\t@route /api/v1/playback-manager/play [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "plays the video with the given path using the default media player.",
-      "descriptions": [
-        "This tells the Playback Manager to play the video using the default media player and start tracking progress.",
-        "This returns 'true' if the video was successfully played."
-      ],
-      "endpoint": "/api/v1/playback-manager/play",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandlePlaybackPlayRandomVideo",
-    "trimmedName": "PlaybackPlayRandomVideo",
-    "comments": [
-      "HandlePlaybackPlayRandomVideo",
-      "",
-      "\t@summary plays a random, unwatched video using the default media player.",
-      "\t@desc This tells the Playback Manager to play a random, unwatched video using the media player and start tracking progress.",
-      "\t@desc It respects the user's progress data and will prioritize \"current\" and \"repeating\" media if they are many of them.",
-      "\t@desc This returns 'true' if the video was successfully played.",
-      "\t@route /api/v1/playback-manager/play-random [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "plays a random, unwatched video using the default media player.",
-      "descriptions": [
-        "This tells the Playback Manager to play a random, unwatched video using the media player and start tracking progress.",
-        "It respects the user's progress data and will prioritize \"current\" and \"repeating\" media if they are many of them.",
-        "This returns 'true' if the video was successfully played."
-      ],
-      "endpoint": "/api/v1/playback-manager/play-random",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandlePlaybackSyncCurrentProgress",
     "trimmedName": "PlaybackSyncCurrentProgress",
     "comments": [
@@ -5800,188 +5697,6 @@
       "returns": "int",
       "returnGoType": "int",
       "returnTypescriptType": "number"
-    }
-  },
-  {
-    "name": "HandlePlaybackPlayNextEpisode",
-    "trimmedName": "PlaybackPlayNextEpisode",
-    "comments": [
-      "HandlePlaybackPlayNextEpisode",
-      "",
-      "\t@summary plays the next episode of the currently playing media.",
-      "\t@desc This will play the next episode of the currently playing media.",
-      "\t@desc This is non-blocking so the client should prevent multiple calls until the next status is received.",
-      "\t@route /api/v1/playback-manager/next-episode [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "plays the next episode of the currently playing media.",
-      "descriptions": [
-        "This will play the next episode of the currently playing media.",
-        "This is non-blocking so the client should prevent multiple calls until the next status is received."
-      ],
-      "endpoint": "/api/v1/playback-manager/next-episode",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandlePlaybackGetNextEpisode",
-    "trimmedName": "PlaybackGetNextEpisode",
-    "comments": [
-      "HandlePlaybackGetNextEpisode",
-      "",
-      "\t@summary gets the next episode of the currently playing media.",
-      "\t@desc This is used by the client's autoplay feature",
-      "\t@route /api/v1/playback-manager/next-episode [GET]",
-      "\t@returns *localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "gets the next episode of the currently playing media.",
-      "descriptions": [
-        "This is used by the client's autoplay feature"
-      ],
-      "endpoint": "/api/v1/playback-manager/next-episode",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "*localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Anime_LocalFile"
-    }
-  },
-  {
-    "name": "HandlePlaybackAutoPlayNextEpisode",
-    "trimmedName": "PlaybackAutoPlayNextEpisode",
-    "comments": [
-      "HandlePlaybackAutoPlayNextEpisode",
-      "",
-      "\t@summary plays the next episode of the currently playing media.",
-      "\t@desc This will play the next episode of the currently playing media.",
-      "\t@route /api/v1/playback-manager/autoplay-next-episode [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "plays the next episode of the currently playing media.",
-      "descriptions": [
-        "This will play the next episode of the currently playing media."
-      ],
-      "endpoint": "/api/v1/playback-manager/autoplay-next-episode",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandlePlaybackStartPlaylist",
-    "trimmedName": "PlaybackStartPlaylist",
-    "comments": [
-      "HandlePlaybackStartPlaylist",
-      "",
-      "\t@summary starts playing a playlist.",
-      "\t@desc The client should refetch playlists.",
-      "\t@route /api/v1/playback-manager/start-playlist [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "starts playing a playlist.",
-      "descriptions": [
-        "The client should refetch playlists."
-      ],
-      "endpoint": "/api/v1/playback-manager/start-playlist",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandlePlaybackCancelCurrentPlaylist",
-    "trimmedName": "PlaybackCancelCurrentPlaylist",
-    "comments": [
-      "HandlePlaybackCancelCurrentPlaylist",
-      "",
-      "\t@summary ends the current playlist.",
-      "\t@desc This will stop the current playlist. This is non-blocking.",
-      "\t@route /api/v1/playback-manager/cancel-playlist [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "ends the current playlist.",
-      "descriptions": [
-        "This will stop the current playlist. This is non-blocking."
-      ],
-      "endpoint": "/api/v1/playback-manager/cancel-playlist",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandlePlaybackPlaylistNext",
-    "trimmedName": "PlaybackPlaylistNext",
-    "comments": [
-      "HandlePlaybackPlaylistNext",
-      "",
-      "\t@summary moves to the next item in the current playlist.",
-      "\t@desc This is non-blocking so the client should prevent multiple calls until the next status is received.",
-      "\t@route /api/v1/playback-manager/playlist-next [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playback_manager.go",
-    "filename": "playback_manager.go",
-    "api": {
-      "summary": "moves to the next item in the current playlist.",
-      "descriptions": [
-        "This is non-blocking so the client should prevent multiple calls until the next status is received."
-      ],
-      "endpoint": "/api/v1/playback-manager/playlist-next",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
     }
   },
   {
@@ -11852,6 +11567,291 @@
       "returns": "[]parked/manga/contracts.DownloadListItem",
       "returnGoType": "parked/manga/contracts.DownloadListItem",
       "returnTypescriptType": "Array\u003cManga_DownloadListItem\u003e"
+    }
+  },
+  {
+    "name": "HandleStartDefaultMediaPlayer",
+    "trimmedName": "StartDefaultMediaPlayer",
+    "comments": [
+      "HandleStartDefaultMediaPlayer",
+      "",
+      "\t@summary launches the default media player (vlc or mpc-hc).",
+      "\t@route /api/v1/media-player/start [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/mediaplayer.go",
+    "filename": "mediaplayer.go",
+    "api": {
+      "summary": "launches the default media player (vlc or mpc-hc).",
+      "descriptions": [],
+      "endpoint": "/api/v1/media-player/start",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackPlayVideo",
+    "trimmedName": "PlaybackPlayVideo",
+    "comments": [
+      "HandlePlaybackPlayVideo",
+      "",
+      "\t@summary plays the video with the given path using the default media player.",
+      "\t@desc This tells the Playback Manager to play the video using the default media player and start tracking progress.",
+      "\t@desc This returns 'true' if the video was successfully played.",
+      "\t@route /api/v1/playback-manager/play [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "plays the video with the given path using the default media player.",
+      "descriptions": [
+        "This tells the Playback Manager to play the video using the default media player and start tracking progress.",
+        "This returns 'true' if the video was successfully played."
+      ],
+      "endpoint": "/api/v1/playback-manager/play",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackPlayRandomVideo",
+    "trimmedName": "PlaybackPlayRandomVideo",
+    "comments": [
+      "HandlePlaybackPlayRandomVideo",
+      "",
+      "\t@summary plays a random, unwatched video using the default media player.",
+      "\t@desc This tells the Playback Manager to play a random, unwatched video using the media player and start tracking progress.",
+      "\t@desc It respects the user's progress data and will prioritize \"current\" and \"repeating\" media if they are many of them.",
+      "\t@desc This returns 'true' if the video was successfully played.",
+      "\t@route /api/v1/playback-manager/play-random [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "plays a random, unwatched video using the default media player.",
+      "descriptions": [
+        "This tells the Playback Manager to play a random, unwatched video using the media player and start tracking progress.",
+        "It respects the user's progress data and will prioritize \"current\" and \"repeating\" media if they are many of them.",
+        "This returns 'true' if the video was successfully played."
+      ],
+      "endpoint": "/api/v1/playback-manager/play-random",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackPlayNextEpisode",
+    "trimmedName": "PlaybackPlayNextEpisode",
+    "comments": [
+      "HandlePlaybackPlayNextEpisode",
+      "",
+      "\t@summary plays the next episode of the currently playing media.",
+      "\t@desc This will play the next episode of the currently playing media.",
+      "\t@desc This is non-blocking so the client should prevent multiple calls until the next status is received.",
+      "\t@route /api/v1/playback-manager/next-episode [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "plays the next episode of the currently playing media.",
+      "descriptions": [
+        "This will play the next episode of the currently playing media.",
+        "This is non-blocking so the client should prevent multiple calls until the next status is received."
+      ],
+      "endpoint": "/api/v1/playback-manager/next-episode",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackGetNextEpisode",
+    "trimmedName": "PlaybackGetNextEpisode",
+    "comments": [
+      "HandlePlaybackGetNextEpisode",
+      "",
+      "\t@summary gets the next episode of the currently playing media.",
+      "\t@desc This is used by the client's autoplay feature",
+      "\t@route /api/v1/playback-manager/next-episode [GET]",
+      "\t@returns *localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "gets the next episode of the currently playing media.",
+      "descriptions": [
+        "This is used by the client's autoplay feature"
+      ],
+      "endpoint": "/api/v1/playback-manager/next-episode",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "*localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Anime_LocalFile"
+    }
+  },
+  {
+    "name": "HandlePlaybackAutoPlayNextEpisode",
+    "trimmedName": "PlaybackAutoPlayNextEpisode",
+    "comments": [
+      "HandlePlaybackAutoPlayNextEpisode",
+      "",
+      "\t@summary plays the next episode of the currently playing media.",
+      "\t@desc This will play the next episode of the currently playing media.",
+      "\t@route /api/v1/playback-manager/autoplay-next-episode [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "plays the next episode of the currently playing media.",
+      "descriptions": [
+        "This will play the next episode of the currently playing media."
+      ],
+      "endpoint": "/api/v1/playback-manager/autoplay-next-episode",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackStartPlaylist",
+    "trimmedName": "PlaybackStartPlaylist",
+    "comments": [
+      "HandlePlaybackStartPlaylist",
+      "",
+      "\t@summary starts playing a playlist.",
+      "\t@desc The client should refetch playlists.",
+      "\t@route /api/v1/playback-manager/start-playlist [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "starts playing a playlist.",
+      "descriptions": [
+        "The client should refetch playlists."
+      ],
+      "endpoint": "/api/v1/playback-manager/start-playlist",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackCancelCurrentPlaylist",
+    "trimmedName": "PlaybackCancelCurrentPlaylist",
+    "comments": [
+      "HandlePlaybackCancelCurrentPlaylist",
+      "",
+      "\t@summary ends the current playlist.",
+      "\t@desc This will stop the current playlist. This is non-blocking.",
+      "\t@route /api/v1/playback-manager/cancel-playlist [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "ends the current playlist.",
+      "descriptions": [
+        "This will stop the current playlist. This is non-blocking."
+      ],
+      "endpoint": "/api/v1/playback-manager/cancel-playlist",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackPlaylistNext",
+    "trimmedName": "PlaybackPlaylistNext",
+    "comments": [
+      "HandlePlaybackPlaylistNext",
+      "",
+      "\t@summary moves to the next item in the current playlist.",
+      "\t@desc This is non-blocking so the client should prevent multiple calls until the next status is received.",
+      "\t@route /api/v1/playback-manager/playlist-next [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/mediaplayers/webapi/playback_manager.go",
+    "filename": "playback_manager.go",
+    "api": {
+      "summary": "moves to the next item in the current playlist.",
+      "descriptions": [
+        "This is non-blocking so the client should prevent multiple calls until the next status is received."
+      ],
+      "endpoint": "/api/v1/playback-manager/playlist-next",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
     }
   },
   {

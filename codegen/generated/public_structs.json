@@ -2713,6 +2713,28 @@
         "comments": []
       },
       {
+        "name": "mediaCacheGen",
+        "jsonName": "mediaCacheGen",
+        "goType": "atomic.Uint64",
+        "typescriptType": "Uint64",
+        "usedTypescriptType": "Uint64",
+        "usedStructName": "atomic.Uint64",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediaCacheMu",
+        "jsonName": "mediaCacheMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "ctx",
         "jsonName": "ctx",
         "goType": "context.Context",
@@ -3948,17 +3970,6 @@
         "comments": []
       },
       {
-        "name": "PlaybackManager",
-        "jsonName": "PlaybackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "episodeAvailability",
         "jsonName": "episodeAvailability",
         "goType": "episodeAvailability",
@@ -4062,29 +4073,6 @@
         "typescriptType": "Coordinator",
         "usedTypescriptType": "Coordinator",
         "usedStructName": "mediacore.Coordinator",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaPlayer",
-        "jsonName": "MediaPlayer",
-        "goType": "INTERNAL_App_MediaPlayer",
-        "inlineStructType": "struct{\nVLC vlc.VLC\nMpcHc mpchc.MpcHc\nMpv mpv.Mpv\nIina iina.Iina}",
-        "typescriptType": "INTERNAL_App_MediaPlayer",
-        "usedTypescriptType": "{ VLC: VLC; MpcHc: MpcHc; Mpv: Mpv; Iina: Iina; }",
-        "usedStructName": "core.App_MediaPlayer",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaPlayerRepository",
-        "jsonName": "MediaPlayerRepository",
-        "goType": "mediaplayer.Repository",
-        "typescriptType": "Repository",
-        "usedTypescriptType": "Repository",
-        "usedStructName": "mediaplayer.Repository",
         "required": false,
         "public": true,
         "comments": []
@@ -4466,75 +4454,12 @@
         "comments": []
       },
       {
-        "name": "newProgress",
-        "jsonName": "newProgress",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "newContinuity",
         "jsonName": "newContinuity",
         "goType": "",
         "typescriptType": "any",
         "required": true,
         "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/core/app.go",
-    "filename": "app.go",
-    "name": "App_MediaPlayer",
-    "formattedName": "INTERNAL_App_MediaPlayer",
-    "package": "core",
-    "fields": [
-      {
-        "name": "VLC",
-        "jsonName": "VLC",
-        "goType": "vlc.VLC",
-        "typescriptType": "VLC",
-        "usedTypescriptType": "VLC",
-        "usedStructName": "vlc.VLC",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MpcHc",
-        "jsonName": "MpcHc",
-        "goType": "mpchc.MpcHc",
-        "typescriptType": "MpcHc",
-        "usedTypescriptType": "MpcHc",
-        "usedStructName": "mpchc.MpcHc",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Mpv",
-        "jsonName": "Mpv",
-        "goType": "mpv.Mpv",
-        "typescriptType": "Mpv",
-        "usedTypescriptType": "Mpv",
-        "usedStructName": "mpv.Mpv",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Iina",
-        "jsonName": "Iina",
-        "goType": "iina.Iina",
-        "typescriptType": "Iina",
-        "usedTypescriptType": "Iina",
-        "usedStructName": "iina.Iina",
-        "required": false,
-        "public": true,
         "comments": []
       }
     ],
@@ -5251,15 +5176,6 @@
       {
         "name": "NewProfileHistory",
         "jsonName": "NewProfileHistory",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NewProgress",
-        "jsonName": "NewProgress",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -9447,17 +9363,6 @@
         "comments": []
       },
       {
-        "name": "playbackManager",
-        "jsonName": "playbackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "streamManager",
         "jsonName": "streamManager",
         "goType": "StreamManager",
@@ -9593,17 +9498,6 @@
         "typescriptType": "Torrent_Repository",
         "usedTypescriptType": "Torrent_Repository",
         "usedStructName": "torrent.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackManager",
-        "jsonName": "PlaybackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
         "required": false,
         "public": true,
         "comments": []
@@ -10514,17 +10408,6 @@
       {
         "name": "currentPlaybackTarget",
         "jsonName": "currentPlaybackTarget",
-        "goType": "PlaybackTarget",
-        "typescriptType": "Directstream_PlaybackTarget",
-        "usedTypescriptType": "Directstream_PlaybackTarget",
-        "usedStructName": "directstream.PlaybackTarget",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "defaultPlaybackTarget",
-        "jsonName": "defaultPlaybackTarget",
         "goType": "PlaybackTarget",
         "typescriptType": "Directstream_PlaybackTarget",
         "usedTypescriptType": "Directstream_PlaybackTarget",
@@ -19808,1520 +19691,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/library/playbackmanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "LocalFilePlaybackRequestedEvent",
-    "formattedName": "PlaybackManager_LocalFilePlaybackRequestedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.",
-      " Prevent default to skip the default playback and override the playback."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "StreamPlaybackRequestedEvent",
-    "formattedName": "PlaybackManager_StreamPlaybackRequestedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "WindowTitle",
-        "jsonName": "windowTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AniDbEpisode",
-        "jsonName": "aniDbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " StreamPlaybackRequestedEvent is triggered when a stream is requested to be played.",
-      " Prevent default to skip the default playback and override the playback."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "PlaybackBeforeTrackingEvent",
-    "formattedName": "PlaybackManager_PlaybackBeforeTrackingEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "IsStream",
-        "jsonName": "isStream",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PlaybackBeforeTrackingEvent is triggered just before the playback tracking starts.",
-      " Prevent default to skip playback tracking."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "PlaybackLocalFileDetailsRequestedEvent",
-    "formattedName": "PlaybackManager_PlaybackLocalFileDetailsRequestedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFiles",
-        "jsonName": "localFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeListEntry",
-        "jsonName": "animeListEntry",
-        "goType": "anilist.AnimeListEntry",
-        "typescriptType": "AL_AnimeListEntry",
-        "usedTypescriptType": "AL_AnimeListEntry",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFile",
-        "jsonName": "localFile",
-        "goType": "localfile.LocalFile",
-        "typescriptType": "Anime_LocalFile",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFileWrapperEntry",
-        "jsonName": "localFileWrapperEntry",
-        "goType": "localfile.LocalFileWrapperEntry",
-        "typescriptType": "Anime_LocalFileWrapperEntry",
-        "usedTypescriptType": "Anime_LocalFileWrapperEntry",
-        "usedStructName": "localfile.LocalFileWrapperEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PlaybackLocalFileDetailsRequestedEvent is triggered when the local files details for a specific path are requested.",
-      " This event is triggered right after the media player loads an episode.",
-      " The playback manager uses the local files details to track the progress, propose next episodes, etc.",
-      " In the current implementation, the details are fetched by selecting the local file from the database and making requests to retrieve the media and anime list entry.",
-      " Prevent default to skip the default fetching and override the details."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "PlaybackStreamDetailsRequestedEvent",
-    "formattedName": "PlaybackManager_PlaybackStreamDetailsRequestedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "AnimeCollection",
-        "jsonName": "animeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeListEntry",
-        "jsonName": "animeListEntry",
-        "goType": "anilist.AnimeListEntry",
-        "typescriptType": "AL_AnimeListEntry",
-        "usedTypescriptType": "AL_AnimeListEntry",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PlaybackStreamDetailsRequestedEvent is triggered when the stream details are requested.",
-      " Prevent default to skip the default fetching and override the details.",
-      " In the current implementation, the details are fetched by selecting the anime from the anime collection. If nothing is found, the stream is still tracked."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/manual_tracking.go",
-    "filename": "manual_tracking.go",
-    "name": "ManualTrackingState",
-    "formattedName": "PlaybackManager_ManualTrackingState",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentProgress",
-        "jsonName": "CurrentProgress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalEpisodes",
-        "jsonName": "TotalEpisodes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/manual_tracking.go",
-    "filename": "manual_tracking.go",
-    "name": "StartManualProgressTrackingOptions",
-    "formattedName": "PlaybackManager_StartManualProgressTrackingOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "ClientId",
-        "jsonName": "ClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/play_random_episode.go",
-    "filename": "play_random_episode.go",
-    "name": "StartRandomVideoOptions",
-    "formattedName": "PlaybackManager_StartRandomVideoOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "UserAgent",
-        "jsonName": "UserAgent",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientId",
-        "jsonName": "ClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackType",
-    "formattedName": "PlaybackManager_PlaybackType",
-    "package": "playbackmanager",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"localfile\"",
-        "\"stream\"",
-        "\"manual\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackManager",
-    "formattedName": "PlaybackManager_PlaybackManager",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaPlayerRepository",
-        "jsonName": "MediaPlayerRepository",
-        "goType": "mediaplayer.Repository",
-        "typescriptType": "Repository",
-        "usedTypescriptType": "Repository",
-        "usedStructName": "mediaplayer.Repository",
-        "required": false,
-        "public": true,
-        "comments": [
-          " MediaPlayerRepository is used to control the media player (nil until SetMediaPlayerRepository; read it with mediaPlayer())"
-        ]
-      },
-      {
-        "name": "mediaPlayerMu",
-        "jsonName": "mediaPlayerMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Guards MediaPlayerRepository, mediaPlayerRepoSubscriber and cancel"
-        ]
-      },
-      {
-        "name": "continuityManager",
-        "jsonName": "continuityManager",
-        "goType": "continuity.Manager",
-        "typescriptType": "Continuity_Manager",
-        "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "modules/library/contracts/continuity.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "Settings",
-        "typescriptType": "PlaybackManager_Settings",
-        "usedTypescriptType": "PlaybackManager_Settings",
-        "usedStructName": "playbackmanager.Settings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaPlayerRepoSubscriber",
-        "jsonName": "mediaPlayerRepoSubscriber",
-        "goType": "mediaplayer.RepositorySubscriber",
-        "typescriptType": "RepositorySubscriber",
-        "usedTypescriptType": "RepositorySubscriber",
-        "usedStructName": "mediaplayer.RepositorySubscriber",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Used to listen for media player events"
-        ]
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "progress",
-        "jsonName": "progress",
-        "goType": "library.Progress",
-        "typescriptType": "Library_Progress",
-        "usedTypescriptType": "Library_Progress",
-        "usedStructName": "modules/library/contracts.Progress",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "refreshAnimeCollectionFunc",
-        "jsonName": "refreshAnimeCollectionFunc",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " This function is called to refresh the AniList collection"
-        ]
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "eventMu",
-        "jsonName": "eventMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "historyMap",
-        "jsonName": "historyMap",
-        "goType": "map[string]PlaybackState",
-        "typescriptType": "Record\u003cstring, PlaybackManager_PlaybackState\u003e",
-        "usedTypescriptType": "PlaybackManager_PlaybackState",
-        "usedStructName": "playbackmanager.PlaybackState",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentPlaybackType",
-        "jsonName": "currentPlaybackType",
-        "goType": "PlaybackType",
-        "typescriptType": "PlaybackManager_PlaybackType",
-        "usedTypescriptType": "PlaybackManager_PlaybackType",
-        "usedStructName": "playbackmanager.PlaybackType",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentMediaPlaybackStatus",
-        "jsonName": "currentMediaPlaybackStatus",
-        "goType": "mediaplayer.PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": false,
-        "comments": [
-          " The current video playback status (can be nil)"
-        ]
-      },
-      {
-        "name": "autoPlayMu",
-        "jsonName": "autoPlayMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "nextEpisodeLocalFile",
-        "jsonName": "nextEpisodeLocalFile",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " The next episode's local file (for local file playback)"
-        ]
-      },
-      {
-        "name": "currentMediaListEntry",
-        "jsonName": "currentMediaListEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " List Entry for the current video playback"
-        ]
-      },
-      {
-        "name": "currentLocalFile",
-        "jsonName": "currentLocalFile",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Local file for the current video playback"
-        ]
-      },
-      {
-        "name": "currentLocalFileWrapperEntry",
-        "jsonName": "currentLocalFileWrapperEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " This contains the current media entry local file data"
-        ]
-      },
-      {
-        "name": "currentStreamEpisode",
-        "jsonName": "currentStreamEpisode",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentStreamMedia",
-        "jsonName": "currentStreamMedia",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentStreamAniDbEpisode",
-        "jsonName": "currentStreamAniDbEpisode",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manualTrackingMu",
-        "jsonName": "manualTrackingMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manualTrackingCtx",
-        "jsonName": "manualTrackingCtx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manualTrackingCtxCancel",
-        "jsonName": "manualTrackingCtxCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manualTrackingPlaybackState",
-        "jsonName": "manualTrackingPlaybackState",
-        "goType": "PlaybackState",
-        "typescriptType": "PlaybackManager_PlaybackState",
-        "usedTypescriptType": "PlaybackManager_PlaybackState",
-        "usedStructName": "playbackmanager.PlaybackState",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentManualTrackingState",
-        "jsonName": "currentManualTrackingState",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manualTrackingWg",
-        "jsonName": "manualTrackingWg",
-        "goType": "sync.WaitGroup",
-        "typescriptType": "WaitGroup",
-        "usedTypescriptType": "WaitGroup",
-        "usedStructName": "sync.WaitGroup",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isOfflineRef",
-        "jsonName": "isOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeCollection",
-        "jsonName": "animeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackStatusSubscribers",
-        "jsonName": "playbackStatusSubscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isPlaylistActive",
-        "jsonName": "isPlaylistActive",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackStatusSubscriber",
-    "formattedName": "PlaybackManager_PlaybackStatusSubscriber",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "EventCh",
-        "jsonName": "EventCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Canceled",
-        "jsonName": "Canceled",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackStartingEvent",
-    "formattedName": "PlaybackManager_PlaybackStartingEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Filepath",
-        "jsonName": "Filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackType",
-        "jsonName": "PlaybackType",
-        "goType": "PlaybackType",
-        "typescriptType": "PlaybackManager_PlaybackType",
-        "usedTypescriptType": "PlaybackManager_PlaybackType",
-        "usedStructName": "playbackmanager.PlaybackType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "Media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AniDbEpisode",
-        "jsonName": "AniDbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WindowTitle",
-        "jsonName": "WindowTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackStatusChangedEvent",
-    "formattedName": "PlaybackManager_PlaybackStatusChangedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "mediaplayer.PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "State",
-        "goType": "PlaybackState",
-        "typescriptType": "PlaybackManager_PlaybackState",
-        "usedTypescriptType": "PlaybackManager_PlaybackState",
-        "usedStructName": "playbackmanager.PlaybackState",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackErrorEvent",
-    "formattedName": "PlaybackManager_PlaybackErrorEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "VideoStartedEvent",
-    "formattedName": "PlaybackManager_VideoStartedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "Filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "VideoStoppedEvent",
-    "formattedName": "PlaybackManager_VideoStoppedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "VideoCompletedEvent",
-    "formattedName": "PlaybackManager_VideoCompletedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "StreamStartedEvent",
-    "formattedName": "PlaybackManager_StreamStartedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "Filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "StreamStoppedEvent",
-    "formattedName": "PlaybackManager_StreamStoppedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "StreamCompletedEvent",
-    "formattedName": "PlaybackManager_StreamCompletedEvent",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackStateType",
-    "formattedName": "PlaybackManager_PlaybackStateType",
-    "package": "playbackmanager",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": []
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "PlaybackState",
-    "formattedName": "PlaybackManager_PlaybackState",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The episode number"
-        ]
-      },
-      {
-        "name": "AniDbEpisode",
-        "jsonName": "aniDbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The AniDB episode number"
-        ]
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "mediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The title of the media"
-        ]
-      },
-      {
-        "name": "MediaCoverImage",
-        "jsonName": "mediaCoverImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The cover image of the media"
-        ]
-      },
-      {
-        "name": "MediaTotalEpisodes",
-        "jsonName": "mediaTotalEpisodes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The total number of episodes"
-        ]
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The filename"
-        ]
-      },
-      {
-        "name": "CompletionPercentage",
-        "jsonName": "completionPercentage",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The completion percentage"
-        ]
-      },
-      {
-        "name": "CanPlayNext",
-        "jsonName": "canPlayNext",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Whether the next episode can be played"
-        ]
-      },
-      {
-        "name": "ProgressUpdated",
-        "jsonName": "progressUpdated",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Whether the progress has been updated"
-        ]
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The media ID"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "NewPlaybackManagerOptions",
-    "formattedName": "PlaybackManager_NewPlaybackManagerOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "Progress",
-        "goType": "library.Progress",
-        "typescriptType": "Library_Progress",
-        "usedTypescriptType": "Library_Progress",
-        "usedStructName": "modules/library/contracts.Progress",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefreshAnimeCollectionFunc",
-        "jsonName": "RefreshAnimeCollectionFunc",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": [
-          " This function is called to refresh the AniList collection"
-        ]
-      },
-      {
-        "name": "IsOfflineRef",
-        "jsonName": "IsOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ContinuityManager",
-        "jsonName": "ContinuityManager",
-        "goType": "continuity.Manager",
-        "typescriptType": "Continuity_Manager",
-        "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "modules/library/contracts/continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "Settings",
-    "formattedName": "PlaybackManager_Settings",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "AutoPlayNextEpisode",
-        "jsonName": "AutoPlayNextEpisode",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "StartPlayingOptions",
-    "formattedName": "PlaybackManager_StartPlayingOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Payload",
-        "jsonName": "Payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " url or path"
-        ]
-      },
-      {
-        "name": "UserAgent",
-        "jsonName": "UserAgent",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientId",
-        "jsonName": "ClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playback_manager.go",
-    "filename": "playback_manager.go",
-    "name": "AppendToMediaPlayerOptions",
-    "formattedName": "PlaybackManager_AppendToMediaPlayerOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Payload",
-        "jsonName": "Payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playlist.go",
-    "filename": "playlist.go",
-    "name": "PlaylistState",
-    "formattedName": "PlaybackManager_PlaylistState",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Current",
-        "jsonName": "current",
-        "goType": "PlaylistStateItem",
-        "typescriptType": "PlaybackManager_PlaylistStateItem",
-        "usedTypescriptType": "PlaybackManager_PlaylistStateItem",
-        "usedStructName": "playbackmanager.PlaylistStateItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Next",
-        "jsonName": "next",
-        "goType": "PlaylistStateItem",
-        "typescriptType": "PlaybackManager_PlaylistStateItem",
-        "usedTypescriptType": "PlaybackManager_PlaylistStateItem",
-        "usedStructName": "playbackmanager.PlaylistStateItem",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Remaining",
-        "jsonName": "remaining",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/playlist.go",
-    "filename": "playlist.go",
-    "name": "PlaylistStateItem",
-    "formattedName": "PlaybackManager_PlaylistStateItem",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaImage",
-        "jsonName": "mediaImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/stream_magnet.go",
-    "filename": "stream_magnet.go",
-    "name": "StreamMagnetRequestOptions",
-    "formattedName": "PlaybackManager_StreamMagnetRequestOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "MagnetLink",
-        "jsonName": "magnet_link",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " magnet link to stream"
-        ]
-      },
-      {
-        "name": "OptionalMediaId",
-        "jsonName": "optionalMediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": [
-          " optional media ID to associate with the magnet link"
-        ]
-      },
-      {
-        "name": "Untracked",
-        "jsonName": "untracked",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/stream_magnet.go",
-    "filename": "stream_magnet.go",
-    "name": "TrackedStreamMagnetRequestResponse",
-    "formattedName": "PlaybackManager_TrackedStreamMagnetRequestResponse",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " episode number of the magnet link"
-        ]
-      },
-      {
-        "name": "EpisodeCollection",
-        "jsonName": "episodeCollection",
-        "goType": "anime.EpisodeCollection",
-        "typescriptType": "Anime_EpisodeCollection",
-        "usedTypescriptType": "Anime_EpisodeCollection",
-        "usedStructName": "anime.EpisodeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/playbackmanager/stream_magnet.go",
-    "filename": "stream_magnet.go",
-    "name": "TrackedStreamMagnetOptions",
-    "formattedName": "PlaybackManager_TrackedStreamMagnetOptions",
-    "package": "playbackmanager",
-    "fields": [
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AniDBEpisode",
-        "jsonName": "anidbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/library/scanner/config.go",
     "filename": "config.go",
     "name": "Config",
@@ -26568,2439 +24937,6 @@
       }
     ],
     "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/iina/iina.go",
-    "filename": "iina.go",
-    "name": "Playback",
-    "formattedName": "Playback",
-    "package": "iina",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "Paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "Position",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "Duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsRunning",
-        "jsonName": "IsRunning",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "Filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/iina/iina.go",
-    "filename": "iina.go",
-    "name": "Iina",
-    "formattedName": "Iina",
-    "package": "iina",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Playback",
-        "jsonName": "Playback",
-        "goType": "Playback",
-        "typescriptType": "Playback",
-        "usedTypescriptType": "Playback",
-        "usedStructName": "iina.Playback",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SocketName",
-        "jsonName": "SocketName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AppPath",
-        "jsonName": "AppPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Args",
-        "jsonName": "Args",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackMu",
-        "jsonName": "playbackMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for the context"
-        ]
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Subscribers to the iina events"
-        ]
-      },
-      {
-        "name": "conn",
-        "jsonName": "conn",
-        "goType": "mpvipc.Connection",
-        "typescriptType": "Connection",
-        "usedTypescriptType": "Connection",
-        "usedStructName": "mpvipc.Connection",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Reference to the mpv connection (iina uses mpv IPC)"
-        ]
-      },
-      {
-        "name": "cmd",
-        "jsonName": "cmd",
-        "goType": "exec.Cmd",
-        "typescriptType": "Cmd",
-        "usedTypescriptType": "Cmd",
-        "usedStructName": "exec.Cmd",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "prevSocketName",
-        "jsonName": "prevSocketName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "exitedCh",
-        "jsonName": "exitedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isFileLoaded",
-        "jsonName": "isFileLoaded",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "freshDuration",
-        "jsonName": "freshDuration",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/iina/iina.go",
-    "filename": "iina.go",
-    "name": "Subscriber",
-    "formattedName": "Subscriber",
-    "package": "iina",
-    "fields": [
-      {
-        "name": "eventCh",
-        "jsonName": "eventCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closedCh",
-        "jsonName": "closedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MediaPlayerLocalFileTrackingRequestedEvent",
-    "formattedName": "MediaPlayerLocalFileTrackingRequestedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "StartRefreshDelay",
-        "jsonName": "startRefreshDelay",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefreshDelay",
-        "jsonName": "refreshDelay",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxRetries",
-        "jsonName": "maxRetries",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.",
-      " Prevent default to stop tracking."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "MediaPlayerStreamTrackingRequestedEvent",
-    "formattedName": "MediaPlayerStreamTrackingRequestedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "StartRefreshDelay",
-        "jsonName": "startRefreshDelay",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefreshDelay",
-        "jsonName": "refreshDelay",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxRetries",
-        "jsonName": "maxRetries",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxRetriesAfterStart",
-        "jsonName": "maxRetriesAfterStart",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.",
-      " Prevent default to stop tracking."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "PlaybackType",
-    "formattedName": "PlaybackType",
-    "package": "mediaplayer",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"file\"",
-        "\"stream\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "Repository",
-    "formattedName": "Repository",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Default",
-        "jsonName": "Default",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VLC",
-        "jsonName": "VLC",
-        "goType": "vlc2.VLC",
-        "typescriptType": "VLC",
-        "usedTypescriptType": "VLC",
-        "usedStructName": "vlc2.VLC",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MpcHc",
-        "jsonName": "MpcHc",
-        "goType": "mpchc2.MpcHc",
-        "typescriptType": "MpcHc",
-        "usedTypescriptType": "MpcHc",
-        "usedStructName": "mpchc2.MpcHc",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Mpv",
-        "jsonName": "Mpv",
-        "goType": "mpv.Mpv",
-        "typescriptType": "Mpv",
-        "usedTypescriptType": "Mpv",
-        "usedStructName": "mpv.Mpv",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Iina",
-        "jsonName": "Iina",
-        "goType": "iina.Iina",
-        "typescriptType": "Iina",
-        "usedTypescriptType": "Iina",
-        "usedStructName": "iina.Iina",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "continuityManager",
-        "jsonName": "continuityManager",
-        "goType": "continuity.Manager",
-        "typescriptType": "Continuity_Manager",
-        "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "modules/library/contracts/continuity.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playerInUse",
-        "jsonName": "playerInUse",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "completionThreshold",
-        "jsonName": "completionThreshold",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isRunning",
-        "jsonName": "isRunning",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "trackingType",
-        "jsonName": "trackingType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " \"file\" or \"stream\" - tracks which type of tracking is active"
-        ]
-      },
-      {
-        "name": "currentPlaybackStatus",
-        "jsonName": "currentPlaybackStatus",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "exitedCh",
-        "jsonName": "exitedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Closed when the media player exits"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "NewRepositoryOptions",
-    "formattedName": "NewRepositoryOptions",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Default",
-        "jsonName": "Default",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VLC",
-        "jsonName": "VLC",
-        "goType": "vlc2.VLC",
-        "typescriptType": "VLC",
-        "usedTypescriptType": "VLC",
-        "usedStructName": "vlc2.VLC",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MpcHc",
-        "jsonName": "MpcHc",
-        "goType": "mpchc2.MpcHc",
-        "typescriptType": "MpcHc",
-        "usedTypescriptType": "MpcHc",
-        "usedStructName": "mpchc2.MpcHc",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Mpv",
-        "jsonName": "Mpv",
-        "goType": "mpv.Mpv",
-        "typescriptType": "Mpv",
-        "usedTypescriptType": "Mpv",
-        "usedStructName": "mpv.Mpv",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Iina",
-        "jsonName": "Iina",
-        "goType": "iina.Iina",
-        "typescriptType": "Iina",
-        "usedTypescriptType": "Iina",
-        "usedStructName": "iina.Iina",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ContinuityManager",
-        "jsonName": "ContinuityManager",
-        "goType": "continuity.Manager",
-        "typescriptType": "Continuity_Manager",
-        "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "modules/library/contracts/continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "RepositorySubscriber",
-    "formattedName": "RepositorySubscriber",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "EventCh",
-        "jsonName": "EventCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "TrackingStartedEvent",
-    "formattedName": "TrackingStartedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "TrackingRetryEvent",
-    "formattedName": "TrackingRetryEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "VideoCompletedEvent",
-    "formattedName": "VideoCompletedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "TrackingStoppedEvent",
-    "formattedName": "TrackingStoppedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "PlaybackStatusEvent",
-    "formattedName": "PlaybackStatusEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "StreamingTrackingStartedEvent",
-    "formattedName": "StreamingTrackingStartedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "StreamingTrackingRetryEvent",
-    "formattedName": "StreamingTrackingRetryEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "StreamingVideoCompletedEvent",
-    "formattedName": "StreamingVideoCompletedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "StreamingTrackingStoppedEvent",
-    "formattedName": "StreamingTrackingStoppedEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "StreamingPlaybackStatusEvent",
-    "formattedName": "StreamingPlaybackStatusEvent",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mediaplayer/repository.go",
-    "filename": "repository.go",
-    "name": "PlaybackStatus",
-    "formattedName": "PlaybackStatus",
-    "package": "mediaplayer",
-    "fields": [
-      {
-        "name": "CompletionPercentage",
-        "jsonName": "completionPercentage",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Playing",
-        "jsonName": "playing",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in ms"
-        ]
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentTimeInSeconds",
-        "jsonName": "currentTimeInSeconds",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in seconds"
-        ]
-      },
-      {
-        "name": "DurationInSeconds",
-        "jsonName": "durationInSeconds",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in seconds"
-        ]
-      },
-      {
-        "name": "PlaybackType",
-        "jsonName": "playbackType",
-        "goType": "PlaybackType",
-        "typescriptType": "PlaybackType",
-        "usedTypescriptType": "PlaybackType",
-        "usedStructName": "mediaplayer.PlaybackType",
-        "required": true,
-        "public": true,
-        "comments": [
-          " \"file\", \"stream\""
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpchc/mpc_hc.go",
-    "filename": "mpc_hc.go",
-    "name": "MpcHc",
-    "formattedName": "MpcHc",
-    "package": "mpchc",
-    "fields": [
-      {
-        "name": "Host",
-        "jsonName": "Host",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Port",
-        "jsonName": "Port",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpchc/variables.go",
-    "filename": "variables.go",
-    "name": "Variables",
-    "formattedName": "Variables",
-    "package": "mpchc",
-    "fields": [
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "File",
-        "jsonName": "file",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FilePath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileDir",
-        "jsonName": "filedir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StateString",
-        "jsonName": "statestring",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "position",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PositionString",
-        "jsonName": "positionstring",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DurationString",
-        "jsonName": "durationstring",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VolumeLevel",
-        "jsonName": "volumelevel",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Muted",
-        "jsonName": "muted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpv/mpv.go",
-    "filename": "mpv.go",
-    "name": "Playback",
-    "formattedName": "Playback",
-    "package": "mpv",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "Paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "Position",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "Duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsRunning",
-        "jsonName": "IsRunning",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "Filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpv/mpv.go",
-    "filename": "mpv.go",
-    "name": "Mpv",
-    "formattedName": "Mpv",
-    "package": "mpv",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Playback",
-        "jsonName": "Playback",
-        "goType": "Playback",
-        "typescriptType": "Playback",
-        "usedTypescriptType": "Playback",
-        "usedStructName": "mpv.Playback",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SocketName",
-        "jsonName": "SocketName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AppPath",
-        "jsonName": "AppPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Args",
-        "jsonName": "Args",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackMu",
-        "jsonName": "playbackMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for the context"
-        ]
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Subscribers to the mpv events"
-        ]
-      },
-      {
-        "name": "conn",
-        "jsonName": "conn",
-        "goType": "mpvipc.Connection",
-        "typescriptType": "Connection",
-        "usedTypescriptType": "Connection",
-        "usedStructName": "mpvipc.Connection",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Reference to the mpv connection"
-        ]
-      },
-      {
-        "name": "cmd",
-        "jsonName": "cmd",
-        "goType": "exec.Cmd",
-        "typescriptType": "Cmd",
-        "usedTypescriptType": "Cmd",
-        "usedStructName": "exec.Cmd",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "prevSocketName",
-        "jsonName": "prevSocketName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "exitedCh",
-        "jsonName": "exitedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackSwitch",
-        "jsonName": "playbackSwitch",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isFileLoaded",
-        "jsonName": "isFileLoaded",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "freshPosition",
-        "jsonName": "freshPosition",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "freshDuration",
-        "jsonName": "freshDuration",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "autoSocket",
-        "jsonName": "autoSocket",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "launchErrCh",
-        "jsonName": "launchErrCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "launchLogPath",
-        "jsonName": "launchLogPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpv/mpv.go",
-    "filename": "mpv.go",
-    "name": "Subscriber",
-    "formattedName": "Subscriber",
-    "package": "mpv",
-    "fields": [
-      {
-        "name": "eventCh",
-        "jsonName": "eventCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closedCh",
-        "jsonName": "closedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpvipc/mpvipc.go",
-    "filename": "mpvipc.go",
-    "name": "Connection",
-    "formattedName": "Connection",
-    "package": "mpvipc",
-    "fields": [
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "net.Conn",
-        "typescriptType": "Conn",
-        "usedTypescriptType": "Conn",
-        "usedStructName": "net.Conn",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "socketName",
-        "jsonName": "socketName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastRequest",
-        "jsonName": "lastRequest",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "waitingRequests",
-        "jsonName": "waitingRequests",
-        "goType": "map[uint]",
-        "typescriptType": "Record\u003cnumber, any\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastListener",
-        "jsonName": "lastListener",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "eventListeners",
-        "jsonName": "eventListeners",
-        "goType": "map[uint]",
-        "typescriptType": "Record\u003cnumber, any\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastCloseWaiter",
-        "jsonName": "lastCloseWaiter",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closeWaiters",
-        "jsonName": "closeWaiters",
-        "goType": "map[uint]",
-        "typescriptType": "Record\u003cnumber, any\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lock",
-        "jsonName": "lock",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Connection represents a connection to a mpv IPC socket"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/mpvipc/mpvipc.go",
-    "filename": "mpvipc.go",
-    "name": "Event",
-    "formattedName": "Event",
-    "package": "mpvipc",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "event",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reason",
-        "jsonName": "reason",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Prefix",
-        "jsonName": "prefix",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Level",
-        "jsonName": "level",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Text",
-        "jsonName": "text",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Data",
-        "jsonName": "data",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Event represents an event received from mpv. For a list of all possible",
-      " events, see https://mpv.io/manual/master/#list-of-events"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/browse.go",
-    "filename": "browse.go",
-    "name": "File",
-    "formattedName": "File",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " file or dir"
-        ]
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AccessTime",
-        "jsonName": "access_time",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UID",
-        "jsonName": "uid",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreationTime",
-        "jsonName": "creation_time",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GID",
-        "jsonName": "gid",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ModificationTime",
-        "jsonName": "modification_time",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Mode",
-        "jsonName": "mode",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URI",
-        "jsonName": "uri",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " File struct represents a single item in the browsed directory. Can be a file or a dir"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/playlist.go",
-    "filename": "playlist.go",
-    "name": "Node",
-    "formattedName": "Node",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Ro",
-        "jsonName": "ro",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " node or leaf"
-        ]
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URI",
-        "jsonName": "uri",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Current",
-        "jsonName": "current",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Children",
-        "jsonName": "children",
-        "goType": "[]Node",
-        "typescriptType": "Array\u003cNode\u003e",
-        "usedTypescriptType": "Node",
-        "usedStructName": "vlc.Node",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Node structure (node or leaf type) is the basic element of VLC's playlist tree representation.",
-      " Leafs are playlist items. Nodes are playlists or folders inside playlists."
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/status.go",
-    "filename": "status.go",
-    "name": "Status",
-    "formattedName": "Status",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Fullscreen",
-        "jsonName": "fullscreen",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Stats",
-        "jsonName": "stats",
-        "goType": "Stats",
-        "typescriptType": "Stats",
-        "usedTypescriptType": "Stats",
-        "usedStructName": "vlc.Stats",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AspectRatio",
-        "jsonName": "aspectratio",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AudioDelay",
-        "jsonName": "audiodelay",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "APIVersion",
-        "jsonName": "apiversion",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentPlID",
-        "jsonName": "currentplid",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Time",
-        "jsonName": "time",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Volume",
-        "jsonName": "volume",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Length",
-        "jsonName": "length",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Random",
-        "jsonName": "random",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AudioFilters",
-        "jsonName": "audiofilters",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Rate",
-        "jsonName": "rate",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VideoEffects",
-        "jsonName": "videoeffects",
-        "goType": "VideoEffects",
-        "typescriptType": "VideoEffects",
-        "usedTypescriptType": "VideoEffects",
-        "usedStructName": "vlc.VideoEffects",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Loop",
-        "jsonName": "loop",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Position",
-        "jsonName": "position",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Information",
-        "jsonName": "information",
-        "goType": "Information",
-        "typescriptType": "Information",
-        "usedTypescriptType": "Information",
-        "usedStructName": "vlc.Information",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Repeat",
-        "jsonName": "repeat",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SubtitleDelay",
-        "jsonName": "subtitledelay",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Equalizer",
-        "jsonName": "equalizer",
-        "goType": "[]Equalizer",
-        "typescriptType": "Array\u003cEqualizer\u003e",
-        "usedTypescriptType": "Equalizer",
-        "usedStructName": "vlc.Equalizer",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Status contains information related to the VLC instance status. Use parseStatus to parse the response from a",
-      " status.go function."
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/status.go",
-    "filename": "status.go",
-    "name": "Stats",
-    "formattedName": "Stats",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "InputBitRate",
-        "jsonName": "inputbitrate",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SentBytes",
-        "jsonName": "sentbytes",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LosABuffers",
-        "jsonName": "lostabuffers",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AveragedEMuxBitrate",
-        "jsonName": "averagedemuxbitrate",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReadPackets",
-        "jsonName": "readpackets",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DemuxReadPackets",
-        "jsonName": "demuxreadpackets",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LostPictures",
-        "jsonName": "lostpictures",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisplayedPictures",
-        "jsonName": "displayedpictures",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SentPackets",
-        "jsonName": "sentpackets",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DemuxReadBytes",
-        "jsonName": "demuxreadbytes",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DemuxBitRate",
-        "jsonName": "demuxbitrate",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlayedABuffers",
-        "jsonName": "playedabuffers",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DemuxDiscontinuity",
-        "jsonName": "demuxdiscontinuity",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DecodeAudio",
-        "jsonName": "decodedaudio",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SendBitRate",
-        "jsonName": "sendbitrate",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReadBytes",
-        "jsonName": "readbytes",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AverageInputBitRate",
-        "jsonName": "averageinputbitrate",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DemuxCorrupted",
-        "jsonName": "demuxcorrupted",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DecodedVideo",
-        "jsonName": "decodedvideo",
-        "goType": "uint",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Stats contains certain statistics of a VLC instance. A Stats variable is included in Status"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/status.go",
-    "filename": "status.go",
-    "name": "VideoEffects",
-    "formattedName": "VideoEffects",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Hue",
-        "jsonName": "hue",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Saturation",
-        "jsonName": "saturation",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Contrast",
-        "jsonName": "contrast",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Brightness",
-        "jsonName": "brightness",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Gamma",
-        "jsonName": "gamma",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " VideoEffects contains the current video effects configuration. A VideoEffects variable is included in Status"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/status.go",
-    "filename": "status.go",
-    "name": "Information",
-    "formattedName": "Information",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Chapter",
-        "jsonName": "chapter",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Chapters",
-        "jsonName": "chapters",
-        "goType": "[]",
-        "typescriptType": "Array\u003cany\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Category",
-        "jsonName": "category",
-        "goType": "map[string]__STRUCT__",
-        "inlineStructType": "map[string]struct{\nFilename string `json:\"filename\"`\nCodec string `json:\"Codec\"`\nChannels string `json:\"Channels\"`\nBitsPerSample string `json:\"Bits_per_sample\"`\nType string `json:\"Type\"`\nSampleRate string `json:\"Sample_rate\"`}",
-        "typescriptType": "Record\u003cstring, { filename: string; Codec: string; Channels: string; Bits_per_sample: string; Type: string; Sample_rate: string; }\u003e",
-        "usedTypescriptType": "{ filename: string; Codec: string; Channels: string; Bits_per_sample: string; Type: string; Sample_rate: string; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Titles",
-        "jsonName": "titles",
-        "goType": "[]",
-        "typescriptType": "Array\u003cany\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Information contains information related to the item currently being played. It is also part of Status"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/status.go",
-    "filename": "status.go",
-    "name": "Equalizer",
-    "formattedName": "Equalizer",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Presets",
-        "jsonName": "presets",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Bands",
-        "jsonName": "bands",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Preamp",
-        "jsonName": "preamp",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Equalizer contains information related to the equalizer configuration. An Equalizer variable is included in Status"
-    ]
-  },
-  {
-    "filepath": "../internal/mediaplayers/vlc/vlc.go",
-    "filename": "vlc.go",
-    "name": "VLC",
-    "formattedName": "VLC",
-    "package": "vlc",
-    "fields": [
-      {
-        "name": "Host",
-        "jsonName": "Host",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Port",
-        "jsonName": "Port",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Password",
-        "jsonName": "Password",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " VLC struct represents an http interface enabled VLC instance. Build using NewVLC()"
-    ]
   },
   {
     "filepath": "../internal/mediastream/cassette/cassette.go",
@@ -69410,17 +65346,6 @@
         "comments": []
       },
       {
-        "name": "playbackManager",
-        "jsonName": "playbackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "torrentstreamRepository",
         "jsonName": "torrentstreamRepository",
         "goType": "torrentstream.Repository",
@@ -69735,17 +65660,6 @@
         "typescriptType": "Events_WSEventManagerInterface",
         "usedTypescriptType": "Events_WSEventManagerInterface",
         "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackManager",
-        "jsonName": "PlaybackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
         "required": false,
         "public": true,
         "comments": []
@@ -72183,7 +68097,6 @@
       "goType": "string",
       "typescriptType": "string",
       "declaredValues": [
-        "\"playbackmanager\"",
         "\"videocore\"",
         "\"mpvcore\""
       ]
@@ -72243,8 +68156,9 @@
       }
     ],
     "comments": [
-      " WatchPartyGenericPlayer is a player-agnostic interface for controlling",
-      " both the playbackmanager.PlaybackManager (system player) and the mediacore.Coordinator."
+      " WatchPartyGenericPlayer is a player-agnostic interface for controlling the mediacore.Coordinator",
+      " (the video core or the mpv core). It also controlled the desktop media player (the playback",
+      " manager), which is parked (internal/parked/mediaplayers)."
     ]
   },
   {
@@ -72279,17 +68193,6 @@
         "typescriptType": "Once",
         "usedTypescriptType": "Once",
         "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackManagerSubscriber",
-        "jsonName": "playbackManagerSubscriber",
-        "goType": "playbackmanager.PlaybackStatusSubscriber",
-        "typescriptType": "PlaybackManager_PlaybackStatusSubscriber",
-        "usedTypescriptType": "PlaybackManager_PlaybackStatusSubscriber",
-        "usedStructName": "playbackmanager.PlaybackStatusSubscriber",
         "required": false,
         "public": false,
         "comments": []
@@ -76590,6 +72493,482 @@
     "name": "Handler",
     "formattedName": "Manga_Handler",
     "package": "parked/manga/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "PlaybackType",
+    "formattedName": "PlaybackType",
+    "package": "parked/mediaplayers/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"file\"",
+        "\"stream\""
+      ]
+    },
+    "comments": [
+      " PlaybackType is what the player is playing."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "PlaybackStatus",
+    "formattedName": "PlaybackStatus",
+    "package": "parked/mediaplayers/contracts",
+    "fields": [
+      {
+        "name": "CompletionPercentage",
+        "jsonName": "completionPercentage",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Playing",
+        "jsonName": "playing",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in ms"
+        ]
+      },
+      {
+        "name": "Filepath",
+        "jsonName": "filepath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentTimeInSeconds",
+        "jsonName": "currentTimeInSeconds",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in seconds"
+        ]
+      },
+      {
+        "name": "DurationInSeconds",
+        "jsonName": "durationInSeconds",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in seconds"
+        ]
+      },
+      {
+        "name": "PlaybackType",
+        "jsonName": "playbackType",
+        "goType": "PlaybackType",
+        "typescriptType": "PlaybackType",
+        "usedTypescriptType": "PlaybackType",
+        "usedStructName": "parked/mediaplayers/contracts.PlaybackType",
+        "required": true,
+        "public": true,
+        "comments": [
+          " \"file\", \"stream\""
+        ]
+      }
+    ],
+    "comments": [
+      " PlaybackStatus is what a desktop media player reported (internal/mediaplayers/mediaplayer",
+      " before it was parked)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MediaPlayerLocalFileTrackingRequestedEvent",
+    "formattedName": "MediaPlayerLocalFileTrackingRequestedEvent",
+    "package": "parked/mediaplayers/contracts",
+    "fields": [
+      {
+        "name": "StartRefreshDelay",
+        "jsonName": "startRefreshDelay",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefreshDelay",
+        "jsonName": "refreshDelay",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxRetries",
+        "jsonName": "maxRetries",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.",
+      " Prevent default to stop tracking."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "MediaPlayerStreamTrackingRequestedEvent",
+    "formattedName": "MediaPlayerStreamTrackingRequestedEvent",
+    "package": "parked/mediaplayers/contracts",
+    "fields": [
+      {
+        "name": "StartRefreshDelay",
+        "jsonName": "startRefreshDelay",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefreshDelay",
+        "jsonName": "refreshDelay",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxRetries",
+        "jsonName": "maxRetries",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxRetriesAfterStart",
+        "jsonName": "maxRetriesAfterStart",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.",
+      " Prevent default to stop tracking."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "LocalFilePlaybackRequestedEvent",
+    "formattedName": "PlaybackManager_LocalFilePlaybackRequestedEvent",
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.",
+      " Prevent default to skip the default playback and override the playback."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "StreamPlaybackRequestedEvent",
+    "formattedName": "PlaybackManager_StreamPlaybackRequestedEvent",
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "fields": [
+      {
+        "name": "WindowTitle",
+        "jsonName": "windowTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AniDbEpisode",
+        "jsonName": "aniDbEpisode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " StreamPlaybackRequestedEvent is triggered when a stream is requested to be played.",
+      " Prevent default to skip the default playback and override the playback."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "PlaybackBeforeTrackingEvent",
+    "formattedName": "PlaybackManager_PlaybackBeforeTrackingEvent",
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "fields": [
+      {
+        "name": "IsStream",
+        "jsonName": "isStream",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackBeforeTrackingEvent is triggered just before the playback tracking starts.",
+      " Prevent default to skip playback tracking."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "PlaybackLocalFileDetailsRequestedEvent",
+    "formattedName": "PlaybackManager_PlaybackLocalFileDetailsRequestedEvent",
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFiles",
+        "jsonName": "localFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeListEntry",
+        "jsonName": "animeListEntry",
+        "goType": "anilist.AnimeListEntry",
+        "typescriptType": "AL_AnimeListEntry",
+        "usedTypescriptType": "AL_AnimeListEntry",
+        "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFile",
+        "jsonName": "localFile",
+        "goType": "localfile.LocalFile",
+        "typescriptType": "Anime_LocalFile",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFileWrapperEntry",
+        "jsonName": "localFileWrapperEntry",
+        "goType": "localfile.LocalFileWrapperEntry",
+        "typescriptType": "Anime_LocalFileWrapperEntry",
+        "usedTypescriptType": "Anime_LocalFileWrapperEntry",
+        "usedStructName": "localfile.LocalFileWrapperEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackLocalFileDetailsRequestedEvent is triggered when the local files details for a specific path are requested.",
+      " This event is triggered right after the media player loads an episode.",
+      " The playback manager uses the local files details to track the progress, propose next episodes, etc.",
+      " In the current implementation, the details are fetched by selecting the local file from the database and making requests to retrieve the media and anime list entry.",
+      " Prevent default to skip the default fetching and override the details."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "PlaybackStreamDetailsRequestedEvent",
+    "formattedName": "PlaybackManager_PlaybackStreamDetailsRequestedEvent",
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "fields": [
+      {
+        "name": "AnimeCollection",
+        "jsonName": "animeCollection",
+        "goType": "anilist.AnimeCollection",
+        "typescriptType": "AL_AnimeCollection",
+        "usedTypescriptType": "AL_AnimeCollection",
+        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeListEntry",
+        "jsonName": "animeListEntry",
+        "goType": "anilist.AnimeListEntry",
+        "typescriptType": "AL_AnimeListEntry",
+        "usedTypescriptType": "AL_AnimeListEntry",
+        "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackStreamDetailsRequestedEvent is triggered when the stream details are requested.",
+      " Prevent default to skip the default fetching and override the details.",
+      " In the current implementation, the details are fetched by selecting the anime from the anime collection. If nothing is found, the stream is still tracked."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Module",
+    "package": "parked/mediaplayers",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "parked/mediaplayers/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked desktop media players (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mediaplayers/webapi/mediaplayer.go",
+    "filename": "mediaplayer.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "parked/mediaplayers/webapi",
     "fields": [],
     "comments": [
       " Handler serves the parked routes."
@@ -80931,17 +77310,6 @@
         "comments": []
       },
       {
-        "name": "playbackManager",
-        "jsonName": "playbackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "mediacoreCoordinator",
         "jsonName": "mediacoreCoordinator",
         "goType": "mediacore.Coordinator",
@@ -81110,17 +77478,6 @@
         "typescriptType": "Directstream_Manager",
         "usedTypescriptType": "Directstream_Manager",
         "usedStructName": "directstream.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackManager",
-        "jsonName": "PlaybackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
         "required": false,
         "public": true,
         "comments": []
@@ -81386,28 +77743,6 @@
         "typescriptType": "Transport",
         "usedTypescriptType": "Transport",
         "usedStructName": "anilistapi.Transport",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackManager",
-        "jsonName": "PlaybackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaPlayerRepository",
-        "jsonName": "MediaPlayerRepository",
-        "goType": "mediaplayer.Repository",
-        "typescriptType": "Repository",
-        "usedTypescriptType": "Repository",
-        "usedStructName": "mediaplayer.Repository",
         "required": false,
         "public": true,
         "comments": []
@@ -81809,24 +78144,6 @@
       {
         "name": "database",
         "jsonName": "database",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackManager",
-        "jsonName": "playbackManager",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaplayerRepo",
-        "jsonName": "mediaplayerRepo",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -82591,256 +78908,6 @@
         "usedStructName": "gojautil.Scheduler",
         "required": false,
         "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/plugin/playback.go",
-    "filename": "playback.go",
-    "name": "Playback",
-    "formattedName": "Playback",
-    "package": "plugin",
-    "fields": [
-      {
-        "name": "ctx",
-        "jsonName": "ctx",
-        "goType": "AppContextImpl",
-        "typescriptType": "AppContextImpl",
-        "usedTypescriptType": "AppContextImpl",
-        "usedStructName": "plugin.AppContextImpl",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "vm",
-        "jsonName": "vm",
-        "goType": "goja.Runtime",
-        "typescriptType": "Runtime",
-        "usedTypescriptType": "Runtime",
-        "usedStructName": "goja.Runtime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ext",
-        "jsonName": "ext",
-        "goType": "extension.Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "modules/extensions/contracts.Extension",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "scheduler",
-        "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/plugin/playback.go",
-    "filename": "playback.go",
-    "name": "ManualTrackingOptions",
-    "formattedName": "ManualTrackingOptions",
-    "package": "plugin",
-    "fields": [
-      {
-        "name": "ClientId",
-        "jsonName": "ClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/plugin/playback.go",
-    "filename": "playback.go",
-    "name": "PlaybackMPV",
-    "formattedName": "PlaybackMPV",
-    "package": "plugin",
-    "fields": [
-      {
-        "name": "mpv",
-        "jsonName": "mpv",
-        "goType": "mpv.Mpv",
-        "typescriptType": "Mpv",
-        "usedTypescriptType": "Mpv",
-        "usedStructName": "mpv.Mpv",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playback",
-        "jsonName": "playback",
-        "goType": "Playback",
-        "typescriptType": "Playback",
-        "usedTypescriptType": "Playback",
-        "usedStructName": "plugin.Playback",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/plugin/playback.go",
-    "filename": "playback.go",
-    "name": "PlaybackEvent",
-    "formattedName": "PlaybackEvent",
-    "package": "plugin",
-    "fields": [
-      {
-        "name": "IsVideoStarted",
-        "jsonName": "isVideoStarted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsVideoStopped",
-        "jsonName": "isVideoStopped",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsVideoCompleted",
-        "jsonName": "isVideoCompleted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsStreamStarted",
-        "jsonName": "isStreamStarted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsStreamStopped",
-        "jsonName": "isStreamStopped",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsStreamCompleted",
-        "jsonName": "isStreamCompleted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedEvent",
-        "jsonName": "startedEvent",
-        "goType": "__STRUCT__",
-        "typescriptType": "{ filename: string; }",
-        "usedTypescriptType": "{ filename: string; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StoppedEvent",
-        "jsonName": "stoppedEvent",
-        "goType": "__STRUCT__",
-        "typescriptType": "{ reason: string; }",
-        "usedTypescriptType": "{ reason: string; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedEvent",
-        "jsonName": "completedEvent",
-        "goType": "__STRUCT__",
-        "typescriptType": "{ filename: string; }",
-        "usedTypescriptType": "{ filename: string; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "playbackmanager.PlaybackState",
-        "typescriptType": "PlaybackManager_PlaybackState",
-        "usedTypescriptType": "PlaybackManager_PlaybackState",
-        "usedStructName": "playbackmanager.PlaybackState",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "mediaplayer.PlaybackStatus",
-        "typescriptType": "PlaybackStatus",
-        "usedTypescriptType": "PlaybackStatus",
-        "usedStructName": "mediaplayer.PlaybackStatus",
-        "required": false,
-        "public": true,
         "comments": []
       }
     ],
@@ -92417,7 +88484,7 @@
     ],
     "comments": [
       " ViewerTracking is the per-session manual progress tracking (upstream's",
-      " playbackmanager manual tracking, which is global)."
+      " playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers)."
     ]
   },
   {
@@ -97719,18 +93786,7 @@
         "required": true,
         "public": false,
         "comments": [
-          " Closed when the media player stops"
-        ]
-      },
-      {
-        "name": "mediaPlayerPlaybackStatusCh",
-        "jsonName": "mediaPlayerPlaybackStatusCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Continuously receives playback status"
+          " Unused: nothing closes or reads it since the desktop media players were parked (internal/parked/mediaplayers)"
         ]
       },
       {
@@ -98447,39 +94503,6 @@
         "comments": []
       },
       {
-        "name": "playbackManager",
-        "jsonName": "playbackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaPlayerRepository",
-        "jsonName": "mediaPlayerRepository",
-        "goType": "mediaplayer.Repository",
-        "typescriptType": "Repository",
-        "usedTypescriptType": "Repository",
-        "usedStructName": "mediaplayer.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaPlayerRepositorySubscriber",
-        "jsonName": "mediaPlayerRepositorySubscriber",
-        "goType": "mediaplayer.RepositorySubscriber",
-        "typescriptType": "RepositorySubscriber",
-        "usedTypescriptType": "RepositorySubscriber",
-        "usedStructName": "mediaplayer.RepositorySubscriber",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "directStreamManager",
         "jsonName": "directStreamManager",
         "goType": "directstream.Manager",
@@ -98724,17 +94747,6 @@
         "jsonName": "MetadataProviderRef",
         "goType": "",
         "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackManager",
-        "jsonName": "PlaybackManager",
-        "goType": "playbackmanager.PlaybackManager",
-        "typescriptType": "PlaybackManager_PlaybackManager",
-        "usedTypescriptType": "PlaybackManager_PlaybackManager",
-        "usedStructName": "playbackmanager.PlaybackManager",
         "required": false,
         "public": true,
         "comments": []

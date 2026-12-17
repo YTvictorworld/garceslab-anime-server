@@ -2316,380 +2316,6 @@
     }
   },
   {
-    "package": "playbackmanager",
-    "goStruct": {
-      "filepath": "../internal/library/playbackmanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "LocalFilePlaybackRequestedEvent",
-      "formattedName": "PlaybackManager_LocalFilePlaybackRequestedEvent",
-      "package": "playbackmanager",
-      "fields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.",
-        " Prevent default to skip the default playback and override the playback."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "playbackmanager",
-    "goStruct": {
-      "filepath": "../internal/library/playbackmanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "StreamPlaybackRequestedEvent",
-      "formattedName": "PlaybackManager_StreamPlaybackRequestedEvent",
-      "package": "playbackmanager",
-      "fields": [
-        {
-          "name": "WindowTitle",
-          "jsonName": "windowTitle",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Payload",
-          "jsonName": "payload",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anilist.BaseAnime",
-          "typescriptType": "AL_BaseAnime",
-          "usedTypescriptType": "AL_BaseAnime",
-          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "AniDbEpisode",
-          "jsonName": "aniDbEpisode",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " StreamPlaybackRequestedEvent is triggered when a stream is requested to be played.",
-        " Prevent default to skip the default playback and override the playback."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "playbackmanager",
-    "goStruct": {
-      "filepath": "../internal/library/playbackmanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "PlaybackBeforeTrackingEvent",
-      "formattedName": "PlaybackManager_PlaybackBeforeTrackingEvent",
-      "package": "playbackmanager",
-      "fields": [
-        {
-          "name": "IsStream",
-          "jsonName": "isStream",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " PlaybackBeforeTrackingEvent is triggered just before the playback tracking starts.",
-        " Prevent default to skip playback tracking."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "playbackmanager",
-    "goStruct": {
-      "filepath": "../internal/library/playbackmanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "PlaybackLocalFileDetailsRequestedEvent",
-      "formattedName": "PlaybackManager_PlaybackLocalFileDetailsRequestedEvent",
-      "package": "playbackmanager",
-      "fields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "typescriptType": "string",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "LocalFiles",
-          "jsonName": "localFiles",
-          "goType": "[]localfile.LocalFile",
-          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "AnimeListEntry",
-          "jsonName": "animeListEntry",
-          "goType": "anilist.AnimeListEntry",
-          "typescriptType": "AL_AnimeListEntry",
-          "usedTypescriptType": "AL_AnimeListEntry",
-          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "LocalFile",
-          "jsonName": "localFile",
-          "goType": "localfile.LocalFile",
-          "typescriptType": "Anime_LocalFile",
-          "usedTypescriptType": "Anime_LocalFile",
-          "usedStructName": "localfile.LocalFile",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "LocalFileWrapperEntry",
-          "jsonName": "localFileWrapperEntry",
-          "goType": "localfile.LocalFileWrapperEntry",
-          "typescriptType": "Anime_LocalFileWrapperEntry",
-          "usedTypescriptType": "Anime_LocalFileWrapperEntry",
-          "usedStructName": "localfile.LocalFileWrapperEntry",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " PlaybackLocalFileDetailsRequestedEvent is triggered when the local files details for a specific path are requested.",
-        " This event is triggered right after the media player loads an episode.",
-        " The playback manager uses the local files details to track the progress, propose next episodes, etc.",
-        " In the current implementation, the details are fetched by selecting the local file from the database and making requests to retrieve the media and anime list entry.",
-        " Prevent default to skip the default fetching and override the details."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "playbackmanager",
-    "goStruct": {
-      "filepath": "../internal/library/playbackmanager/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "PlaybackStreamDetailsRequestedEvent",
-      "formattedName": "PlaybackManager_PlaybackStreamDetailsRequestedEvent",
-      "package": "playbackmanager",
-      "fields": [
-        {
-          "name": "AnimeCollection",
-          "jsonName": "animeCollection",
-          "goType": "anilist.AnimeCollection",
-          "typescriptType": "AL_AnimeCollection",
-          "usedTypescriptType": "AL_AnimeCollection",
-          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "AnimeListEntry",
-          "jsonName": "animeListEntry",
-          "goType": "anilist.AnimeListEntry",
-          "typescriptType": "AL_AnimeListEntry",
-          "usedTypescriptType": "AL_AnimeListEntry",
-          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
-          "required": false,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " PlaybackStreamDetailsRequestedEvent is triggered when the stream details are requested.",
-        " Prevent default to skip the default fetching and override the details.",
-        " In the current implementation, the details are fetched by selecting the anime from the anime collection. If nothing is found, the stream is still tracked."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
     "package": "scanner",
     "goStruct": {
       "filepath": "../internal/library/scanner/hook_events.go",
@@ -3790,161 +3416,6 @@
       ],
       "comments": [
         " MangaLibraryCollectionEvent is triggered when the manga library collection is being returned."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "mediaplayer",
-    "goStruct": {
-      "filepath": "../internal/mediaplayers/mediaplayer/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "MediaPlayerLocalFileTrackingRequestedEvent",
-      "formattedName": "MediaPlayerLocalFileTrackingRequestedEvent",
-      "package": "mediaplayer",
-      "fields": [
-        {
-          "name": "StartRefreshDelay",
-          "jsonName": "startRefreshDelay",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "RefreshDelay",
-          "jsonName": "refreshDelay",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MaxRetries",
-          "jsonName": "maxRetries",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.",
-        " Prevent default to stop tracking."
-      ],
-      "embeddedStructNames": [
-        "modules/extensions/contracts/hook_resolver.Event"
-      ]
-    }
-  },
-  {
-    "package": "mediaplayer",
-    "goStruct": {
-      "filepath": "../internal/mediaplayers/mediaplayer/hook_events.go",
-      "filename": "hook_events.go",
-      "name": "MediaPlayerStreamTrackingRequestedEvent",
-      "formattedName": "MediaPlayerStreamTrackingRequestedEvent",
-      "package": "mediaplayer",
-      "fields": [
-        {
-          "name": "StartRefreshDelay",
-          "jsonName": "startRefreshDelay",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "RefreshDelay",
-          "jsonName": "refreshDelay",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MaxRetries",
-          "jsonName": "maxRetries",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "MaxRetriesAfterStart",
-          "jsonName": "maxRetriesAfterStart",
-          "goType": "int",
-          "typescriptType": "number",
-          "required": true,
-          "public": true,
-          "comments": []
-        },
-        {
-          "name": "next",
-          "jsonName": "next",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "preventDefault",
-          "jsonName": "preventDefault",
-          "goType": "",
-          "typescriptType": "any",
-          "required": true,
-          "public": false,
-          "comments": []
-        },
-        {
-          "name": "DefaultPrevented",
-          "jsonName": "defaultPrevented",
-          "goType": "bool",
-          "typescriptType": "boolean",
-          "required": true,
-          "public": true,
-          "comments": []
-        }
-      ],
-      "comments": [
-        " MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.",
-        " Prevent default to stop tracking."
       ],
       "embeddedStructNames": [
         "modules/extensions/contracts/hook_resolver.Event"
@@ -7683,6 +7154,535 @@
       "comments": [
         " MangaChapterContainerEvent is triggered when the manga chapter container is being returned.",
         " This event happens after the chapter container is fetched from the cache or provider."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "MediaPlayerLocalFileTrackingRequestedEvent",
+      "formattedName": "MediaPlayerLocalFileTrackingRequestedEvent",
+      "package": "parked/mediaplayers/contracts",
+      "fields": [
+        {
+          "name": "StartRefreshDelay",
+          "jsonName": "startRefreshDelay",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "RefreshDelay",
+          "jsonName": "refreshDelay",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MaxRetries",
+          "jsonName": "maxRetries",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.",
+        " Prevent default to stop tracking."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "MediaPlayerStreamTrackingRequestedEvent",
+      "formattedName": "MediaPlayerStreamTrackingRequestedEvent",
+      "package": "parked/mediaplayers/contracts",
+      "fields": [
+        {
+          "name": "StartRefreshDelay",
+          "jsonName": "startRefreshDelay",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "RefreshDelay",
+          "jsonName": "refreshDelay",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MaxRetries",
+          "jsonName": "maxRetries",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MaxRetriesAfterStart",
+          "jsonName": "maxRetriesAfterStart",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.",
+        " Prevent default to stop tracking."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "LocalFilePlaybackRequestedEvent",
+      "formattedName": "PlaybackManager_LocalFilePlaybackRequestedEvent",
+      "package": "parked/mediaplayers/contracts/playbackmanager",
+      "fields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.",
+        " Prevent default to skip the default playback and override the playback."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "StreamPlaybackRequestedEvent",
+      "formattedName": "PlaybackManager_StreamPlaybackRequestedEvent",
+      "package": "parked/mediaplayers/contracts/playbackmanager",
+      "fields": [
+        {
+          "name": "WindowTitle",
+          "jsonName": "windowTitle",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Payload",
+          "jsonName": "payload",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anilist.BaseAnime",
+          "typescriptType": "AL_BaseAnime",
+          "usedTypescriptType": "AL_BaseAnime",
+          "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "AniDbEpisode",
+          "jsonName": "aniDbEpisode",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " StreamPlaybackRequestedEvent is triggered when a stream is requested to be played.",
+        " Prevent default to skip the default playback and override the playback."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "PlaybackBeforeTrackingEvent",
+      "formattedName": "PlaybackManager_PlaybackBeforeTrackingEvent",
+      "package": "parked/mediaplayers/contracts/playbackmanager",
+      "fields": [
+        {
+          "name": "IsStream",
+          "jsonName": "isStream",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " PlaybackBeforeTrackingEvent is triggered just before the playback tracking starts.",
+        " Prevent default to skip playback tracking."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "PlaybackLocalFileDetailsRequestedEvent",
+      "formattedName": "PlaybackManager_PlaybackLocalFileDetailsRequestedEvent",
+      "package": "parked/mediaplayers/contracts/playbackmanager",
+      "fields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "typescriptType": "string",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "LocalFiles",
+          "jsonName": "localFiles",
+          "goType": "[]localfile.LocalFile",
+          "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "AnimeListEntry",
+          "jsonName": "animeListEntry",
+          "goType": "anilist.AnimeListEntry",
+          "typescriptType": "AL_AnimeListEntry",
+          "usedTypescriptType": "AL_AnimeListEntry",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "LocalFile",
+          "jsonName": "localFile",
+          "goType": "localfile.LocalFile",
+          "typescriptType": "Anime_LocalFile",
+          "usedTypescriptType": "Anime_LocalFile",
+          "usedStructName": "localfile.LocalFile",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "LocalFileWrapperEntry",
+          "jsonName": "localFileWrapperEntry",
+          "goType": "localfile.LocalFileWrapperEntry",
+          "typescriptType": "Anime_LocalFileWrapperEntry",
+          "usedTypescriptType": "Anime_LocalFileWrapperEntry",
+          "usedStructName": "localfile.LocalFileWrapperEntry",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " PlaybackLocalFileDetailsRequestedEvent is triggered when the local files details for a specific path are requested.",
+        " This event is triggered right after the media player loads an episode.",
+        " The playback manager uses the local files details to track the progress, propose next episodes, etc.",
+        " In the current implementation, the details are fetched by selecting the local file from the database and making requests to retrieve the media and anime list entry.",
+        " Prevent default to skip the default fetching and override the details."
+      ],
+      "embeddedStructNames": [
+        "modules/extensions/contracts/hook_resolver.Event"
+      ]
+    }
+  },
+  {
+    "package": "parked/mediaplayers/contracts/playbackmanager",
+    "goStruct": {
+      "filepath": "../internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go",
+      "filename": "hook_events.go",
+      "name": "PlaybackStreamDetailsRequestedEvent",
+      "formattedName": "PlaybackManager_PlaybackStreamDetailsRequestedEvent",
+      "package": "parked/mediaplayers/contracts/playbackmanager",
+      "fields": [
+        {
+          "name": "AnimeCollection",
+          "jsonName": "animeCollection",
+          "goType": "anilist.AnimeCollection",
+          "typescriptType": "AL_AnimeCollection",
+          "usedTypescriptType": "AL_AnimeCollection",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "typescriptType": "number",
+          "required": true,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "AnimeListEntry",
+          "jsonName": "animeListEntry",
+          "goType": "anilist.AnimeListEntry",
+          "typescriptType": "AL_AnimeListEntry",
+          "usedTypescriptType": "AL_AnimeListEntry",
+          "usedStructName": "modules/catalog/contracts/anilist.AnimeListEntry",
+          "required": false,
+          "public": true,
+          "comments": []
+        },
+        {
+          "name": "next",
+          "jsonName": "next",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "preventDefault",
+          "jsonName": "preventDefault",
+          "goType": "",
+          "typescriptType": "any",
+          "required": true,
+          "public": false,
+          "comments": []
+        },
+        {
+          "name": "DefaultPrevented",
+          "jsonName": "defaultPrevented",
+          "goType": "bool",
+          "typescriptType": "boolean",
+          "required": true,
+          "public": true,
+          "comments": []
+        }
+      ],
+      "comments": [
+        " PlaybackStreamDetailsRequestedEvent is triggered when the stream details are requested.",
+        " Prevent default to skip the default fetching and override the details.",
+        " In the current implementation, the details are fetched by selecting the anime from the anime collection. If nothing is found, the stream is still tracked."
       ],
       "embeddedStructNames": [
         "modules/extensions/contracts/hook_resolver.Event"

@@ -662,50 +662,6 @@ declare namespace $app {
 
 
     /**
-     * @package mediaplayer
-     */
-
-    /**
-     * @event MediaPlayerLocalFileTrackingRequestedEvent
-     * @file internal/mediaplayers/mediaplayer/hook_events.go
-     * @description
-     * MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.
-     * Prevent default to stop tracking.
-     */
-    function onMediaPlayerLocalFileTrackingRequested(cb: (event: MediaPlayerLocalFileTrackingRequestedEvent) => void): void;
-
-    interface MediaPlayerLocalFileTrackingRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        startRefreshDelay: number;
-        refreshDelay: number;
-        maxRetries: number;
-    }
-
-    /**
-     * @event MediaPlayerStreamTrackingRequestedEvent
-     * @file internal/mediaplayers/mediaplayer/hook_events.go
-     * @description
-     * MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.
-     * Prevent default to stop tracking.
-     */
-    function onMediaPlayerStreamTrackingRequested(cb: (event: MediaPlayerStreamTrackingRequestedEvent) => void): void;
-
-    interface MediaPlayerStreamTrackingRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        startRefreshDelay: number;
-        refreshDelay: number;
-        maxRetries: number;
-        maxRetriesAfterStart: number;
-    }
-
-
-    /**
      * @package modules/catalog/contracts/anilist
      */
 
@@ -1587,35 +1543,56 @@ declare namespace $app {
 
 
     /**
-     * @package parked/onlinestream/contracts
+     * @package parked/mediaplayers/contracts
      */
 
     /**
-     * @event HydrateOnlinestreamFillerDataRequestedEvent
-     * @file internal/parked/onlinestream/contracts/hook_events.go
+     * @event MediaPlayerLocalFileTrackingRequestedEvent
+     * @file internal/parked/mediaplayers/contracts/hook_events.go
      * @description
-     * HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.
-     * This is used by the online streaming episode list.
-     * Prevent default to skip the default behavior and return your own data.
+     * MediaPlayerLocalFileTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a local file.
+     * Prevent default to stop tracking.
      */
-    function onHydrateOnlinestreamFillerDataRequested(cb: (event: HydrateOnlinestreamFillerDataRequestedEvent) => void): void;
+    function onMediaPlayerLocalFileTrackingRequested(cb: (event: MediaPlayerLocalFileTrackingRequestedEvent) => void): void;
 
-    interface HydrateOnlinestreamFillerDataRequestedEvent {
+    interface MediaPlayerLocalFileTrackingRequestedEvent {
         next(): void;
 
         preventDefault(): void;
 
-        episodes?: Array<Onlinestream_Episode>;
+        startRefreshDelay: number;
+        refreshDelay: number;
+        maxRetries: number;
+    }
+
+    /**
+     * @event MediaPlayerStreamTrackingRequestedEvent
+     * @file internal/parked/mediaplayers/contracts/hook_events.go
+     * @description
+     * MediaPlayerStreamTrackingRequestedEvent is triggered when the playback manager wants to track the progress of a stream.
+     * Prevent default to stop tracking.
+     */
+    function onMediaPlayerStreamTrackingRequested(cb: (event: MediaPlayerStreamTrackingRequestedEvent) => void): void;
+
+    interface MediaPlayerStreamTrackingRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        startRefreshDelay: number;
+        refreshDelay: number;
+        maxRetries: number;
+        maxRetriesAfterStart: number;
     }
 
 
     /**
-     * @package playbackmanager
+     * @package parked/mediaplayers/contracts/playbackmanager
      */
 
     /**
      * @event LocalFilePlaybackRequestedEvent
-     * @file internal/library/playbackmanager/hook_events.go
+     * @file internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go
      * @description
      * LocalFilePlaybackRequestedEvent is triggered when a local file is requested to be played.
      * Prevent default to skip the default playback and override the playback.
@@ -1632,7 +1609,7 @@ declare namespace $app {
 
     /**
      * @event StreamPlaybackRequestedEvent
-     * @file internal/library/playbackmanager/hook_events.go
+     * @file internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go
      * @description
      * StreamPlaybackRequestedEvent is triggered when a stream is requested to be played.
      * Prevent default to skip the default playback and override the playback.
@@ -1652,7 +1629,7 @@ declare namespace $app {
 
     /**
      * @event PlaybackBeforeTrackingEvent
-     * @file internal/library/playbackmanager/hook_events.go
+     * @file internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go
      * @description
      * PlaybackBeforeTrackingEvent is triggered just before the playback tracking starts.
      * Prevent default to skip playback tracking.
@@ -1669,7 +1646,7 @@ declare namespace $app {
 
     /**
      * @event PlaybackLocalFileDetailsRequestedEvent
-     * @file internal/library/playbackmanager/hook_events.go
+     * @file internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go
      * @description
      * PlaybackLocalFileDetailsRequestedEvent is triggered when the local files details for a specific path are requested.
      * This event is triggered right after the media player loads an episode.
@@ -1693,7 +1670,7 @@ declare namespace $app {
 
     /**
      * @event PlaybackStreamDetailsRequestedEvent
-     * @file internal/library/playbackmanager/hook_events.go
+     * @file internal/parked/mediaplayers/contracts/playbackmanager/hook_events.go
      * @description
      * PlaybackStreamDetailsRequestedEvent is triggered when the stream details are requested.
      * Prevent default to skip the default fetching and override the details.
@@ -1709,6 +1686,29 @@ declare namespace $app {
         animeCollection?: AL_AnimeCollection;
         mediaId: number;
         animeListEntry?: AL_AnimeListEntry;
+    }
+
+
+    /**
+     * @package parked/onlinestream/contracts
+     */
+
+    /**
+     * @event HydrateOnlinestreamFillerDataRequestedEvent
+     * @file internal/parked/onlinestream/contracts/hook_events.go
+     * @description
+     * HydrateOnlinestreamFillerDataRequestedEvent is triggered when the filler manager requests to hydrate the filler data for online streaming episodes.
+     * This is used by the online streaming episode list.
+     * Prevent default to skip the default behavior and return your own data.
+     */
+    function onHydrateOnlinestreamFillerDataRequested(cb: (event: HydrateOnlinestreamFillerDataRequestedEvent) => void): void;
+
+    interface HydrateOnlinestreamFillerDataRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        episodes?: Array<Onlinestream_Episode>;
     }
 
 

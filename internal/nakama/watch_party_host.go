@@ -5,12 +5,9 @@ import (
 	"errors"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
-	"seanime/internal/library/playbackmanager"
-	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/player"
 	"seanime/internal/util"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -303,78 +300,12 @@ func (wpm *WatchPartyManager) hostPlaybackHandleStatus(opts hostPlaybackHandleSt
 	}
 }
 
-// listenToPlaybackManager listens to player events from the host.
+// listenToPlaybackAsHost listens to player events from the host (the mediacore coordinator; the
+// desktop media player is parked).
 // It handles starting a new watch party session and sending player status updates to peers.
 func (wpm *WatchPartyManager) listenToPlaybackAsHost() {
 	id := "nakama:watch-party:host"
-	playbackSubscriber := wpm.manager.playbackManager.SubscribeToPlaybackStatus(id)
 	mediacoreSubscriber := wpm.manager.mediacoreCoordinator.Subscribe(id)
-
-	go func() {
-		defer util.HandlePanicInModuleThen("nakama/listenToPlaybackAsHost", func() {})
-		defer func() {
-			wpm.logger.Debug().Msg("nakama: Stopping playback manager listener")
-			go wpm.manager.playbackManager.UnsubscribeFromPlaybackStatus(id)
-		}()
-
-		for {
-			select {
-			case <-wpm.sessionCtx.Done():
-				wpm.logger.Debug().Msg("nakama: Stopping playback manager listener")
-				return
-			case event := <-playbackSubscriber.EventCh:
-				switch event.(type) {
-				case playbackmanager.PlaybackStatusChangedEvent, playbackmanager.VideoStartedEvent, playbackmanager.StreamStartedEvent:
-					wpm.manager.genericPlayer.SetType(WatchPartyPlaybackManager)
-				}
-				if !wpm.manager.genericPlayer.isPlaybackManager() {
-					continue
-				}
-				_, ok := wpm.currentSession.Get()
-				if !ok {
-					continue
-				}
-
-				switch event := event.(type) {
-				case playbackmanager.VideoStoppedEvent, playbackmanager.StreamStoppedEvent:
-
-					wpm.hostPlaybackStopped()
-
-				case playbackmanager.PlaybackStatusChangedEvent:
-					if event.State.MediaId == 0 {
-						continue
-					}
-
-					go func(event playbackmanager.PlaybackStatusChangedEvent) {
-						wpm.manager.genericPlayer.PullStatus()
-
-						streamType := WatchPartyStreamTypeFile
-						if event.Status.PlaybackType == mediaplayer.PlaybackTypeStream {
-							if strings.Contains(event.Status.Filepath, "/api/v1/torrentstream") {
-								streamType = WatchPartyStreamTypeTorrent
-							} else {
-								streamType = WatchPartyStreamTypeDebrid
-							}
-						}
-						media, _ := wpm.manager.currentPlaybackMedia()
-
-						wpm.hostPlaybackHandleStatus(hostPlaybackHandleStatusOptions{
-							streamType:    streamType,
-							mediaId:       event.State.MediaId,
-							episodeNumber: event.State.EpisodeNumber,
-							aniDbEpisode:  event.State.AniDbEpisode,
-							media:         media,
-							localFilePath: event.Status.Filepath,
-							paused:        !event.Status.Playing,
-							currentTime:   event.Status.CurrentTimeInSeconds,
-							duration:      event.Status.DurationInSeconds,
-						})
-
-					}(event)
-				}
-			}
-		}
-	}()
 
 	go func() {
 		defer util.HandlePanicInModuleThen("nakama/listenToPlaybackAsHost", func() {})

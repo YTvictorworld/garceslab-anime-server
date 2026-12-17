@@ -41,8 +41,6 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		// The watch history manager is the library module's (S-17c).
 		NewContinuity:     newContinuity,
 		NewProfileHistory: library.NewProfileHistory,
-		// The playback manager writes an episode's progress through the library module (S-17c).
-		NewProgress: library.NewProgress,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

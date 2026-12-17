@@ -1,16 +1,13 @@
 package torrentstream
 
 import (
-	"context"
 	"seanime/internal/mediacore"
-	"seanime/internal/mediaplayers/mediaplayer"
 	"seanime/internal/player"
 )
 
 type (
 	playback struct {
-		mediaPlayerCtxCancelFunc context.CancelFunc
-		// Stores the video duration returned by the media player
+		// Stores the video duration returned by the player
 		// When this is greater than 0, the video is considered to be playing
 		currentVideoDuration int
 	}
@@ -23,61 +20,6 @@ func (r *Repository) resetPreloadFlag() {
 		return
 	}
 	r.shouldPreloadStream.Store(settings.PreloadNextStream)
-}
-
-func (r *Repository) listenToMediaPlayerEvents() {
-	subscriber := r.mediaPlayerRepository.Subscribe("torrentstream")
-	r.mediaPlayerRepositorySubscriber = subscriber
-
-	if r.playback.mediaPlayerCtxCancelFunc != nil {
-		r.playback.mediaPlayerCtxCancelFunc()
-	}
-
-	var ctx context.Context
-	ctx, r.playback.mediaPlayerCtxCancelFunc = context.WithCancel(context.Background())
-
-	// The listener gets its own subscriber as an argument instead of reading the field, which the
-	// next call replaces while this goroutine may still be running (#109).
-	go func(ctx context.Context, subscriber *mediaplayer.RepositorySubscriber) {
-		for {
-			select {
-			case <-ctx.Done():
-				r.logger.Debug().Msg("torrentstream: Media player context cancelled")
-				return
-			case event := <-subscriber.EventCh:
-				switch e := event.(type) {
-				case mediaplayer.StreamingTrackingStartedEvent:
-					// Reset the current video duration, as the video has stopped
-					// DEVNOTE: This is changed in client.go as well when the duration is updated over 0
-					r.playback.currentVideoDuration = 0
-					r.resetPreloadFlag()
-				case mediaplayer.StreamingVideoCompletedEvent:
-				case mediaplayer.StreamingTrackingStoppedEvent:
-					if r.client.currentTorrent.IsPresent() {
-						go func() {
-							defer func() {
-								if r := recover(); r != nil {
-								}
-							}()
-							r.logger.Debug().Msg("torrentstream: Media player stopped event received")
-							// Stop the stream
-							_ = r.StopStream()
-						}()
-					}
-				case mediaplayer.StreamingPlaybackStatusEvent:
-					go func() {
-						if e.Status != nil && r.client.currentTorrent.IsPresent() {
-							r.client.mediaPlayerPlaybackStatusCh <- e.Status
-						}
-						if r.shouldPreloadStream.Load() && e.Status.CompletionPercentage >= 0.5 {
-							r.shouldPreloadStream.Store(false)
-							r.sendStateEvent(eventPreloadNextStream)
-						}
-					}()
-				}
-			}
-		}
-	}(ctx, subscriber)
 }
 
 func (r *Repository) listenToMediacoreEvents() {

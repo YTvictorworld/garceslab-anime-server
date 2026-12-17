@@ -319,9 +319,9 @@ the `library` module, tests lock what it does today, right or wrong. They use an
 - `internal/modules/library/application/continuity/continuity_characterization_test.go` (was `internal/continuity`, moved in S-17c): the pluggable history store and its
   background context, per-profile settings, the 5 % / 90 % rules, store errors and panics, and
   the four hooks (with a private hook manager);
-- `internal/library/playbackmanager/progress_characterization_test.go`: the event names, the
-  current media, the pulled states, the progress sync and the automatic sync, and the manual
-  tracking lookups;
+- `internal/library/playbackmanager/progress_characterization_test.go` (removed when the desktop
+  playback manager was parked, #143): the event names, the current media, the pulled states, the
+  progress sync and the automatic sync, and the manual tracking lookups;
 - `internal/database/db_bridge/library_characterization_test.go`: the playlist and legacy
   playlist repositories, the local files cache, the shelved local files;
 - `internal/database/db/library_characterization_test.go`: the silenced entries and the "auto
@@ -428,8 +428,8 @@ which is kept out of git. They never needed that config.
   for a local test server; without them the request is refused.
 - **Async hooks finish after the call that fired them**: `GetAnime` returns before an
   `async` `onGetAnime` hook's `await` resolves, so wait for its effect with `require.Eventually`.
-- **Still skipped:** `TestGojaPluginMpv` and `TestGojaPluginPlaybackEvents` drive a real `mpv`
-  with a sample video (`flags.enable_live_tests`, `path.sampleVideoPath`); CI has neither.
+- **Removed:** `TestGojaPluginMpv` and `TestGojaPluginPlaybackEvents` drove a real `mpv`
+  with a sample video; `ctx.mpv` and `ctx.playback` are parked with the desktop media players (#143).
 
 ## Custom sources during an extension reload (#72)
 

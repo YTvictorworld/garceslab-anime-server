@@ -2274,6 +2274,39 @@
 // playback_manager
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// export function usePlaybackSyncCurrentProgress() {
+//     return useServerMutation<number>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackSyncCurrentProgress.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackSyncCurrentProgress.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackSyncCurrentProgress.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function usePlaybackStartManualTracking() {
+//     return useServerMutation<boolean, PlaybackStartManualTracking_Variables>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackStartManualTracking.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackStartManualTracking.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackStartManualTracking.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function usePlaybackCancelManualTracking() {
+//     return useServerMutation<boolean, PlaybackCancelManualTracking_Variables>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackCancelManualTracking.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackCancelManualTracking.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackCancelManualTracking.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
 // export function usePlaybackPlayVideo() {
 //     return useServerMutation<boolean, PlaybackPlayVideo_Variables>({
 //         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlayVideo.endpoint,
@@ -2290,17 +2323,6 @@
 //         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlayRandomVideo.endpoint,
 //         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlayRandomVideo.methods[0],
 //         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlayRandomVideo.key],
-//         onSuccess: async () => {
-//
-//         },
-//     })
-// }
-
-// export function usePlaybackSyncCurrentProgress() {
-//     return useServerMutation<number>({
-//         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackSyncCurrentProgress.endpoint,
-//         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackSyncCurrentProgress.methods[0],
-//         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackSyncCurrentProgress.key],
 //         onSuccess: async () => {
 //
 //         },
@@ -2365,28 +2387,6 @@
 //         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlaylistNext.endpoint,
 //         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlaylistNext.methods[0],
 //         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackPlaylistNext.key],
-//         onSuccess: async () => {
-//
-//         },
-//     })
-// }
-
-// export function usePlaybackStartManualTracking() {
-//     return useServerMutation<boolean, PlaybackStartManualTracking_Variables>({
-//         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackStartManualTracking.endpoint,
-//         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackStartManualTracking.methods[0],
-//         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackStartManualTracking.key],
-//         onSuccess: async () => {
-//
-//         },
-//     })
-// }
-
-// export function usePlaybackCancelManualTracking() {
-//     return useServerMutation<boolean, PlaybackCancelManualTracking_Variables>({
-//         endpoint: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackCancelManualTracking.endpoint,
-//         method: API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackCancelManualTracking.methods[0],
-//         mutationKey: [API_ENDPOINTS.PLAYBACK_MANAGER.PlaybackCancelManualTracking.key],
 //         onSuccess: async () => {
 //
 //         },

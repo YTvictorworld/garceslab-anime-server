@@ -12,7 +12,9 @@ endpoints, the same tables and the same TypeScript names.
     server without profiles);
   - `NewProfileHistory`: the per-profile history store on `profiles.db`, which the profiles
     runtime plugs into the manager (`SetHistoryStore`, `internal/core/profiles.go`);
-  - `NewProgress`: the `Progress` contract on the playback's platform, for the playback manager.
+  - `NewProgress`: the `Progress` contract on the playback's platform. Its only user, the desktop
+    playback manager, is parked (`internal/parked/mediaplayers`, #143), so nothing wires it now;
+    a player that writes progress through `library` uses it.
 
   No routes and no background work yet: the continuity endpoints are still
   `internal/handlers/continuity.go`.
@@ -42,10 +44,9 @@ endpoints, the same tables and the same TypeScript names.
 | The anime library entries (everything that holds a `LocalFile`) | `internal/library/entries` | legacy code and the parked onlinestream contracts import it, and it needs `LocalFile` (S-14) |
 | `playlists`, `playlist_entries`, `silenced_media_entries` (seanime.db) | `internal/database/models`, `internal/database/db`, `internal/database/db_bridge` | their models are API types (`Models_*`) read by the handlers and the plugins, and the playlists hold library entries |
 | The local files and their cache | `internal/database/db_bridge` | they belong to the scanner (parked after S-14) |
-| The playback manager (desktop players, manual tracking of external players) | `internal/library/playbackmanager` | it is parked with the desktop players after this step; only its progress write goes through `Progress` |
+| The playback manager (desktop players, manual tracking of external players) | was `internal/library/playbackmanager` | parked with the desktop players right after this step (S-16c, #143): `internal/parked/mediaplayers` |
 | The continuity and list endpoints | `internal/handlers` | they move to `webapi/` later |
 
 **`mobile/`** calls `core.NewApp` without `internal/host`, so it passes none of the constructors:
-there the app has no continuity manager, no per-profile history store, and the playback manager
-writes the progress through the platform directly. `mobile/` can't import a module (archtest),
+there the app has no continuity manager and no per-profile history store. `mobile/` can't import a module (archtest),
 and it is planned to be parked.

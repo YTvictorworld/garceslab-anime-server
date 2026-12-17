@@ -107,7 +107,7 @@ const (
 )
 
 // ViewerTracking is the per-session manual progress tracking (upstream's
-// playbackmanager manual tracking, which is global).
+// playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers).
 type ViewerTracking struct {
 	MediaID         int    `json:"mediaId"`
 	EpisodeNumber   int    `json:"episodeNumber"`

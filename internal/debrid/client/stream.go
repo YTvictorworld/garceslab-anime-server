@@ -8,10 +8,10 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/shared/parking"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/util"
 	"strconv"
@@ -55,8 +55,7 @@ type (
 		downloadCtxCancelFunc context.CancelFunc
 		currentStreamUrl      string
 
-		playbackSubscriberCtxCancelFunc context.CancelFunc
-		stopped                         bool
+		stopped bool
 	}
 
 	// DirectStreamEvent is what the observer of direct streams hears.
@@ -156,6 +155,10 @@ const (
 	PlaybackTypeNativePlayer   StreamPlaybackType = "nativeplayer"
 	PlaybackTypeExternalPlayer StreamPlaybackType = "externalPlayerLink"
 )
+
+// desktopMediaPlayersFeature is the name in the error of PlaybackTypeDefault: the desktop media
+// players are parked (internal/parked/mediaplayers).
+const desktopMediaPlayersFeature = "Desktop media players"
 
 // startStream is called by the client to start streaming a torrent
 func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOptions) (err error) {
@@ -641,10 +644,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		if err != nil {
 			s.repository.logger.Err(err).Msg("debridstream: Failed to send stream to media player")
 		}
-		windowTitle = event.WindowTitle
 		streamUrl = event.StreamURL
 		media := event.Media
-		aniDbEpisode := event.AniDbEpisode
 		playbackType := StreamPlaybackType(event.PlaybackType)
 
 		if event.DefaultPrevented {
@@ -674,57 +675,16 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			ready()
 
 		case PlaybackTypeDefault:
-			//
-			// Start the stream
-			//
-			s.repository.logger.Debug().Msg("debridstream: Starting the media player")
-
-			ws.SendEvent(events.InfoToast, "Sending stream to media player...")
-			ws.SendEvent(events.ShowIndefiniteLoader, "debridstream")
-
-			playbackSubscriberCtx, playbackSubscriberCancel := context.WithCancel(context.Background())
-			slot.setPlaybackSubscriberCancel(playbackSubscriberCancel)
-			playbackSubscriber := s.repository.playbackManager.SubscribeToPlaybackStatus("debridstream")
-
-			// Sends the stream to the media player
-			// DEVNOTE: Events are handled by the torrentstream.Repository module
-			err = s.repository.playbackManager.StartStreamingUsingMediaPlayer(windowTitle, &playbackmanager.StartPlayingOptions{
-				Payload:   streamUrl,
-				UserAgent: opts.UserAgent,
-				ClientId:  opts.ClientId,
-			}, media, aniDbEpisode)
-			if err != nil {
-				go s.repository.playbackManager.UnsubscribeFromPlaybackStatus("debridstream")
-				slot.cancelPlaybackSubscriber()
-				// Failed to start the stream, we'll drop the torrents and stop the server
-				ws.SendEvent(events.DebridStreamState, StreamState{
-					Status:      StreamStatusFailed,
-					TorrentName: selectedTorrent.Name,
-					Message:     fmt.Sprintf("Failed to send the stream to the media player, %v", err),
-				})
-				return
-			}
-
-			// Listen to the playback status
-			// Reset the current stream url when playback is stopped
-			go func() {
-				defer util.HandlePanicInModuleThen("debridstream/PlaybackSubscriber", func() {})
-				defer slot.cancelPlaybackSubscriber()
-				select {
-				case <-playbackSubscriberCtx.Done():
-					ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
-					s.repository.playbackManager.UnsubscribeFromPlaybackStatus("debridstream")
-					slot.setStreamURL("")
-				case event := <-playbackSubscriber.EventCh:
-					switch event.(type) {
-					case playbackmanager.StreamStartedEvent:
-						ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
-					case playbackmanager.StreamStoppedEvent:
-						go s.repository.playbackManager.UnsubscribeFromPlaybackStatus("debridstream")
-						slot.setStreamURL("")
-					}
-				}
-			}()
+			// The desktop media player on the server's computer is parked
+			// (internal/parked/mediaplayers, issue #143): fail with the parked message instead.
+			s.repository.logger.Debug().Msg("debridstream: Desktop media players are parked")
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusFailed,
+				TorrentName: selectedTorrent.Name,
+				Message:     fmt.Sprintf("Failed to send the stream to the media player, %v", parking.Error(desktopMediaPlayersFeature)),
+			})
+			slot.setStreamURL("")
+			return
 
 		case PlaybackTypeExternalPlayer:
 			// Send the external player link
@@ -969,22 +929,6 @@ func (sl *streamSlot) cancelDownload() {
 	}
 }
 
-func (sl *streamSlot) setPlaybackSubscriberCancel(cancel context.CancelFunc) {
-	sl.mu.Lock()
-	sl.playbackSubscriberCtxCancelFunc = cancel
-	sl.mu.Unlock()
-}
-
-func (sl *streamSlot) cancelPlaybackSubscriber() {
-	sl.mu.Lock()
-	cancel := sl.playbackSubscriberCtxCancelFunc
-	sl.playbackSubscriberCtxCancelFunc = nil
-	sl.mu.Unlock()
-	if cancel != nil {
-		cancel()
-	}
-}
-
 func (sl *streamSlot) setStreamURL(u string) {
 	sl.mu.Lock()
 	sl.currentStreamUrl = u
@@ -1008,17 +952,12 @@ func (sl *streamSlot) stop() string {
 	sl.mu.Lock()
 	sl.stopped = true
 	cancel := sl.downloadCtxCancelFunc
-	sub := sl.playbackSubscriberCtxCancelFunc
 	sl.downloadCtxCancelFunc = nil
-	sl.playbackSubscriberCtxCancelFunc = nil
 	sl.currentStreamUrl = ""
 	id := sl.currentTorrentItemId
 	sl.mu.Unlock()
 	if cancel != nil {
 		cancel()
-	}
-	if sub != nil {
-		sub()
 	}
 	return id
 }

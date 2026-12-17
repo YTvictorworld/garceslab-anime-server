@@ -5891,7 +5891,7 @@ export type ViewerState = "preparing" | "ready" | "playing"
  * - Package: sessions
  * @description
  *  ViewerTracking is the per-session manual progress tracking (upstream's
- *  playbackmanager manual tracking, which is global).
+ *  playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers).
  */
 export type ViewerTracking = {
     mediaId: number

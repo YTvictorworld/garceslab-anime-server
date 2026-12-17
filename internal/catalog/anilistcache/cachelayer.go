@@ -49,6 +49,14 @@ type (
 		// a cached collection back (a single media, a queued list change) use this user's.
 		collectionUser         atomic.Pointer[string]
 		pendingUpdateSyncMutex sync.Mutex
+		// Garceslab Anime (#226): a read of a single media (the mediaBuckets) reads
+		// mediaCacheGen before it sends its request. invalidateMediaCaches bumps it while it
+		// holds mediaCacheMu, and every cache write of the answer holds mediaCacheMu (read lock)
+		// and is skipped when the generation changed. So once invalidateMediaCaches returns, no
+		// answer requested before it is in the cache, or written to it later. The lock is never
+		// held across a request to AniList.
+		mediaCacheGen atomic.Uint64
+		mediaCacheMu  sync.RWMutex
 
 		// Garceslab Anime (#118): the background work (queued update sync, cache writes,
 		// collection tracking) is tied to the cache layer so Close can stop it and wait for
@@ -499,13 +507,51 @@ func (c *CacheLayer) updateCollectionTracking() {
 	})
 }
 
+// mediaBuckets are the caches of a single media that invalidateMediaCaches clears.
+var mediaBuckets = []string{
+	BaseAnimeBucket,
+	CompleteAnimeBucket,
+	AnimeDetailsBucket,
+	BaseMangaBucket,
+	MangaDetailsBucket,
+}
+
+func isMediaBucket(bucketName string) bool {
+	return slices.Contains(mediaBuckets, bucketName)
+}
+
+// mediaFetch says how a network-first read got its answer.
+type mediaFetch struct {
+	gen     uint64 // mediaCacheGen before the request was sent
+	fetched bool   // the answer came from AniList (false: from the cache)
+}
+
 // networkFirstGet performs a network-first get operation with caching
 func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, networkFn func() (*T, error)) (*T, error) {
+	res, _, err := networkFirstGetMedia(c, bucketName, cacheKey, networkFn)
+	return res, err
+}
+
+// networkFirstGetMedia is networkFirstGet that also says how the answer was got, for the
+// bounded cache write of a single media.
+//
+// Garceslab Anime (#226): for the mediaBuckets, the generation is read before any request, and
+// the answer is cached with setMediaPerm, so a request in flight when invalidateMediaCaches
+// runs doesn't put its stale answer in the cache (the AniList-down background request too).
+func networkFirstGetMedia[T any](c *CacheLayer, bucketName string, cacheKey string, networkFn func() (*T, error)) (*T, mediaFetch, error) {
+	fetch := mediaFetch{gen: c.mediaCacheGen.Load(), fetched: true}
 	if !c.health.ShouldCache.Load() {
-		return networkFn()
+		res, err := networkFn()
+		return res, fetch, err
 	}
 
 	bucket := c.buckets[bucketName]
+	setPerm := func(res *T) error {
+		if isMediaBucket(bucketName) {
+			return c.setMediaPerm(fetch.gen, bucket, cacheKey, res)
+		}
+		return c.fileCacher.SetPerm(bucket, cacheKey, res)
+	}
 
 	// Try network first if API is working
 	if c.health.IsWorking.Load() {
@@ -514,28 +560,51 @@ func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, n
 
 		if err == nil && res != nil {
 			// Cache the successful result
-			if err := c.fileCacher.SetPerm(bucket, cacheKey, res); err != nil {
+			if err := setPerm(res); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache result")
 			}
-			return res, nil
+			return res, fetch, nil
 		}
 	} else {
-		// If API is not working, try it in the background to check if it's back
+		// If API is not working, answer from the cache, then try it in the background to check
+		// if it's back. Garceslab Anime: the cache is read first, so the caller always gets the
+		// cached copy; read after, it raced with the background request writing a fresh one.
+		cached, cacheErr := getPermFallback[T](c, bucketName, cacheKey, "anilist cache: Serving from cache")
 		c.goBackground(func() {
 			res, err := networkFn()
 			c.checkAndUpdateWorkingState(err)
 			if err == nil && res != nil {
 				// Cache the result for future use
-				if err := c.fileCacher.SetPerm(bucket, cacheKey, res); err != nil {
+				if err := setPerm(res); err != nil {
 					c.logger.Warn().Err(err).Msg("anilist cache: Failed to cache background result")
 				}
 			}
 		})
+		return cached, mediaFetch{gen: fetch.gen}, cacheErr
 	}
 
 	// Fall back to cache
+	cached, err := getPermFallback[T](c, bucketName, cacheKey, "anilist cache: Serving from cache")
+	return cached, mediaFetch{gen: fetch.gen}, err
+}
+
+// setMediaPerm caches an answer of a single media requested at generation gen, unless
+// invalidateMediaCaches ran since then (then it writes nothing). It holds mediaCacheMu (read
+// lock), so the write either ends before an invalidation starts (which then deletes it) or
+// sees its new generation. It must not be called with mediaCacheMu held.
+func (c *CacheLayer) setMediaPerm(gen uint64, bucket filecache.PermanentBucket, cacheKey string, data interface{}) error {
+	c.mediaCacheMu.RLock()
+	defer c.mediaCacheMu.RUnlock()
+	if c.mediaCacheGen.Load() != gen {
+		return nil
+	}
+	return c.fileCacher.SetPerm(bucket, cacheKey, data)
+}
+
+// getPermFallback reads the cached copy of a network-first read.
+func getPermFallback[T any](c *CacheLayer, bucketName string, cacheKey string, msg string) (*T, error) {
 	var cached T
-	found, err := c.fileCacher.GetPerm(bucket, cacheKey, &cached)
+	found, err := c.fileCacher.GetPerm(c.buckets[bucketName], cacheKey, &cached)
 	if err != nil {
 		return nil, fmt.Errorf("cache lookup failed: %w", err)
 	}
@@ -543,13 +612,23 @@ func networkFirstGet[T any](c *CacheLayer, bucketName string, cacheKey string, n
 		return nil, fmt.Errorf("no cached data available")
 	}
 
-	c.logger.Debug().Str("bucket", bucketName).Str("key", cacheKey).Msg("anilist cache: Serving from cache")
+	c.logger.Debug().Str("bucket", bucketName).Str("key", cacheKey).Msg(msg)
 	return &cached, nil
 }
 
 // boundedCacheSet caches data with a limit on non-collection entries
-func (c *CacheLayer) boundedCacheSet(bucketName string, cacheKey string, data interface{}, mediaID int) error {
+//
+// Garceslab Anime (#226): gen is mediaCacheGen read before the data was requested. If
+// invalidateMediaCaches ran since then, the write is skipped: run after the invalidation, it
+// put the stale copy back. The check and the whole write hold mediaCacheMu (read lock), as in
+// setMediaPerm; nothing here takes it again.
+func (c *CacheLayer) boundedCacheSet(gen uint64, bucketName string, cacheKey string, data interface{}, mediaID int) error {
 	if !c.health.ShouldCache.Load() {
+		return nil
+	}
+	c.mediaCacheMu.RLock()
+	defer c.mediaCacheMu.RUnlock()
+	if c.mediaCacheGen.Load() != gen {
 		return nil
 	}
 
@@ -649,18 +728,17 @@ func (c *CacheLayer) invalidateMediaCaches(mediaID int) {
 		return
 	}
 
+	// Garceslab Anime (#226): no media cache write (setMediaPerm, boundedCacheSet) runs during
+	// the invalidation, and every answer requested before it sees the new generation and is
+	// skipped. Only cache file work is done under the lock (no request to AniList).
+	c.mediaCacheMu.Lock()
+	defer c.mediaCacheMu.Unlock()
+	c.mediaCacheGen.Add(1)
+
 	mediaIDStr := strconv.Itoa(mediaID)
 
 	// Delete from all media-specific buckets
-	buckets := []string{
-		BaseAnimeBucket,
-		CompleteAnimeBucket,
-		AnimeDetailsBucket,
-		BaseMangaBucket,
-		MangaDetailsBucket,
-	}
-
-	for _, bucketName := range buckets {
+	for _, bucketName := range mediaBuckets {
 		bucket := c.buckets[bucketName]
 		if err := c.fileCacher.DeletePerm(bucket, mediaIDStr); err != nil {
 			c.logger.Debug().Err(err).Str("bucket", bucketName).Int("mediaID", mediaID).Msg("anilist cache: Failed to invalidate cache entry")
@@ -791,7 +869,9 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 			return res, nil
 		}
 	} else {
-		// If API is not working, try it in the background to check if it's back
+		// If API is not working, answer from the cache, then try it in the background to check
+		// if it's back (the cache is read first, as in networkFirstGet).
+		cached, cacheErr := getPermFallback[T](c, bucketName, cacheKey, "anilist cache: Serving bounded result from cache")
 		c.goBackground(func() {
 			res, err := networkFn()
 			c.checkAndUpdateWorkingState(err)
@@ -807,20 +887,11 @@ func networkFirstGetWithBoundedCache[T any](c *CacheLayer, bucketName string, ca
 				}
 			}
 		})
+		return cached, cacheErr
 	}
 
 	// Fall back to cache
-	var cached T
-	found, err := c.fileCacher.GetPerm(bucket, cacheKey, &cached)
-	if err != nil {
-		return nil, fmt.Errorf("cache lookup failed: %w", err)
-	}
-	if !found {
-		return nil, fmt.Errorf("no cached data available")
-	}
-
-	c.logger.Debug().Str("bucket", bucketName).Str("key", cacheKey).Msg("anilist cache: Serving bounded result from cache")
-	return &cached, nil
+	return getPermFallback[T](c, bucketName, cacheKey, "anilist cache: Serving bounded result from cache")
 }
 
 func (c *CacheLayer) AnimeCollection(ctx context.Context, userName *string, interceptors ...clientv2.RequestInterceptor) (*anilist.AnimeCollection, error) {
@@ -889,7 +960,7 @@ func (c *CacheLayer) BaseAnimeByID(ctx context.Context, id *int, interceptors ..
 	}
 
 	cacheKey := c.generateCacheKey(id)
-	res, err := networkFirstGet(c, BaseAnimeBucket, cacheKey, func() (*anilist.BaseAnimeByID, error) {
+	res, fetch, err := networkFirstGetMedia(c, BaseAnimeBucket, cacheKey, func() (*anilist.BaseAnimeByID, error) {
 		return c.anilistClientRef.Get().BaseAnimeByID(ctx, id, interceptors...)
 	})
 
@@ -901,10 +972,12 @@ func (c *CacheLayer) BaseAnimeByID(ctx context.Context, id *int, interceptors ..
 		}
 	}
 
-	// If successful, update bounded cache for non-collection media
-	if err == nil && res != nil {
+	// If successful, update bounded cache for non-collection media. Garceslab Anime (#226):
+	// only an answer from AniList; one read from the cache is already there, and written back in
+	// the background it could replace a fresher copy.
+	if err == nil && res != nil && fetch.fetched {
 		c.goBackground(func() {
-			if err := c.boundedCacheSet(BaseAnimeBucket, cacheKey, res, *id); err != nil {
+			if err := c.boundedCacheSet(fetch.gen, BaseAnimeBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: Failed to update bounded cache")
 			}
 		})
@@ -926,14 +999,16 @@ func (c *CacheLayer) CompleteAnimeByID(ctx context.Context, id *int, interceptor
 	}
 
 	cacheKey := c.generateCacheKey(id)
-	res, err := networkFirstGet(c, CompleteAnimeBucket, cacheKey, func() (*anilist.CompleteAnimeByID, error) {
+	res, fetch, err := networkFirstGetMedia(c, CompleteAnimeBucket, cacheKey, func() (*anilist.CompleteAnimeByID, error) {
 		return c.anilistClientRef.Get().CompleteAnimeByID(ctx, id, interceptors...)
 	})
 
-	// If successful, update bounded cache for non-collection media
-	if err == nil && res != nil {
+	// If successful, update bounded cache for non-collection media. Garceslab Anime (#226):
+	// only an answer from AniList; one read from the cache is already there, and written back in
+	// the background it could replace a fresher copy.
+	if err == nil && res != nil && fetch.fetched {
 		c.goBackground(func() {
-			if err := c.boundedCacheSet(CompleteAnimeBucket, cacheKey, res, *id); err != nil {
+			if err := c.boundedCacheSet(fetch.gen, CompleteAnimeBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: failed to update bounded cache")
 			}
 		})
@@ -948,14 +1023,16 @@ func (c *CacheLayer) AnimeDetailsByID(ctx context.Context, id *int, interceptors
 	}
 
 	cacheKey := c.generateCacheKey(id)
-	res, err := networkFirstGet(c, AnimeDetailsBucket, cacheKey, func() (*anilist.AnimeDetailsByID, error) {
+	res, fetch, err := networkFirstGetMedia(c, AnimeDetailsBucket, cacheKey, func() (*anilist.AnimeDetailsByID, error) {
 		return c.anilistClientRef.Get().AnimeDetailsByID(ctx, id, interceptors...)
 	})
 
-	// If successful, update bounded cache for non-collection media
-	if err == nil && res != nil {
+	// If successful, update bounded cache for non-collection media. Garceslab Anime (#226):
+	// only an answer from AniList; one read from the cache is already there, and written back in
+	// the background it could replace a fresher copy.
+	if err == nil && res != nil && fetch.fetched {
 		c.goBackground(func() {
-			if err := c.boundedCacheSet(AnimeDetailsBucket, cacheKey, res, *id); err != nil {
+			if err := c.boundedCacheSet(fetch.gen, AnimeDetailsBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: failed to update bounded cache")
 			}
 		})
@@ -1118,7 +1195,7 @@ func (c *CacheLayer) BaseMangaByID(ctx context.Context, id *int, interceptors ..
 	}
 
 	cacheKey := c.generateCacheKey(id)
-	res, err := networkFirstGet(c, BaseMangaBucket, cacheKey, func() (*anilist.BaseMangaByID, error) {
+	res, fetch, err := networkFirstGetMedia(c, BaseMangaBucket, cacheKey, func() (*anilist.BaseMangaByID, error) {
 		return c.anilistClientRef.Get().BaseMangaByID(ctx, id, interceptors...)
 	})
 
@@ -1130,10 +1207,12 @@ func (c *CacheLayer) BaseMangaByID(ctx context.Context, id *int, interceptors ..
 		}
 	}
 
-	// If successful, update bounded cache for non-collection media
-	if err == nil && res != nil {
+	// If successful, update bounded cache for non-collection media. Garceslab Anime (#226):
+	// only an answer from AniList; one read from the cache is already there, and written back in
+	// the background it could replace a fresher copy.
+	if err == nil && res != nil && fetch.fetched {
 		c.goBackground(func() {
-			if err := c.boundedCacheSet(BaseMangaBucket, cacheKey, res, *id); err != nil {
+			if err := c.boundedCacheSet(fetch.gen, BaseMangaBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: Failed to update bounded cache")
 			}
 		})
@@ -1148,14 +1227,16 @@ func (c *CacheLayer) MangaDetailsByID(ctx context.Context, id *int, interceptors
 	}
 
 	cacheKey := c.generateCacheKey(id)
-	res, err := networkFirstGet(c, MangaDetailsBucket, cacheKey, func() (*anilist.MangaDetailsByID, error) {
+	res, fetch, err := networkFirstGetMedia(c, MangaDetailsBucket, cacheKey, func() (*anilist.MangaDetailsByID, error) {
 		return c.anilistClientRef.Get().MangaDetailsByID(ctx, id, interceptors...)
 	})
 
-	// If successful, update bounded cache for non-collection media
-	if err == nil && res != nil {
+	// If successful, update bounded cache for non-collection media. Garceslab Anime (#226):
+	// only an answer from AniList; one read from the cache is already there, and written back in
+	// the background it could replace a fresher copy.
+	if err == nil && res != nil && fetch.fetched {
 		c.goBackground(func() {
-			if err := c.boundedCacheSet(MangaDetailsBucket, cacheKey, res, *id); err != nil {
+			if err := c.boundedCacheSet(fetch.gen, MangaDetailsBucket, cacheKey, res, *id); err != nil {
 				c.logger.Warn().Err(err).Msg("anilist cache: failed to update bounded cache")
 			}
 		})

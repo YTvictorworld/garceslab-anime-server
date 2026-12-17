@@ -11,7 +11,6 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/torrents/autoselect"
@@ -42,7 +41,6 @@ type (
 		// providers builds the provider adapters (the debrid module, refactor step S-13).
 		providers debrid.ProviderFactory
 
-		playbackManager     *playbackmanager.PlaybackManager
 		streamManager       *StreamManager
 		completeAnimeCache  *anilistapi.CompleteAnimeCache
 		metadataProviderRef *util.Ref[metadata_provider.Provider]
@@ -63,7 +61,6 @@ type (
 		Database       *db.Database
 
 		TorrentRepository   *torrent.Repository
-		PlaybackManager     *playbackmanager.PlaybackManager
 		DirectStreamManager *directstream.Manager
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		PlatformRef         *util.Ref[platform.Platform]
@@ -87,7 +84,6 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		},
 		torrentRepository:     opts.TorrentRepository,
 		platformRef:           opts.PlatformRef,
-		playbackManager:       opts.PlaybackManager,
 		providers:             opts.Providers,
 		metadataProviderRef:   opts.MetadataProviderRef,
 		completeAnimeCache:    anilistapi.NewCompleteAnimeCache(),

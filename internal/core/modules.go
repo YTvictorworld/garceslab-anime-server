@@ -13,20 +13,12 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/library/autoscanner"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
-	"seanime/internal/mediaplayers/iina"
-	"seanime/internal/mediaplayers/mediaplayer"
-	"seanime/internal/mediaplayers/mpchc"
-	"seanime/internal/mediaplayers/mpv"
-	"seanime/internal/mediaplayers/vlc"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
-	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
-	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
@@ -89,26 +81,6 @@ func (a *App) initModulesOnce() {
 	if a.newContinuity != nil {
 		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database)
 	}
-
-	// +---------------------+
-	// |   Playback Manager  |
-	// +---------------------+
-
-	// Playback Manager
-	playbackPlatformRef := a.playbackPlatformRef() // profiles-hook
-	a.PlaybackManager = playbackmanager.New(&playbackmanager.NewPlaybackManagerOptions{
-		Logger:              a.Logger,
-		WSEventManager:      a.playbackWS(), // profiles-hook
-		PlatformRef:         playbackPlatformRef,
-		Progress:            a.libraryProgress(playbackPlatformRef),
-		MetadataProviderRef: a.MetadataProviderRef,
-		Database:            a.Database,
-		IsOfflineRef:        a.IsOfflineRef(),
-		ContinuityManager:   a.ContinuityManager,
-		RefreshAnimeCollectionFunc: func() {
-			_, _ = a.RefreshAnimeCollection()
-		},
-	})
 
 	// +---------------------+
 	// | Torrent Repository  |
@@ -277,7 +249,6 @@ func (a *App) initModulesOnce() {
 		MetadataProviderRef:  a.MetadataProviderRef,
 		TorrentRepository:    a.TorrentRepository,
 		PlatformRef:          a.playbackPlatformRef(), // profiles-hook
-		PlaybackManager:      a.PlaybackManager,
 		WSEventManager:       a.WSEventManager,
 		Database:             a.Database,
 		DirectStreamManager:  a.DirectStreamManager,
@@ -294,7 +265,6 @@ func (a *App) initModulesOnce() {
 		Database:            a.Database,
 		MetadataProviderRef: a.MetadataProviderRef,
 		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-		PlaybackManager:     a.PlaybackManager,
 		TorrentRepository:   a.TorrentRepository,
 		DirectStreamManager: a.DirectStreamManager,
 		Providers:           a.debridProviders(),
@@ -302,7 +272,6 @@ func (a *App) initModulesOnce() {
 	})
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		PlaybackManager:      a.PlaybackManager,
 		VideoCore:            a.VideoCore,
 		MediacoreCoordinator: a.MediacoreCoordinator,
 		DirectStreamManager:  a.DirectStreamManager,
@@ -337,7 +306,6 @@ func (a *App) initModulesOnce() {
 	a.NakamaManager = nakama.NewManager(&nakama.NewManagerOptions{
 		Logger:                  a.Logger,
 		WSEventManager:          a.WSEventManager,
-		PlaybackManager:         a.PlaybackManager,
 		TorrentstreamRepository: a.TorrentstreamRepository,
 		DebridClientRepository:  a.DebridClientRepository,
 		PlatformRef:             a.playbackPlatformRef(), // profiles-hook
@@ -357,7 +325,6 @@ func (a *App) initModulesOnce() {
 		DebridClientRepository:  a.DebridClientRepository,
 		DirectStreamManager:     a.DirectStreamManager,
 		PlatformRef:             a.playbackPlatformRef(), // profiles-hook
-		PlaybackManager:         a.PlaybackManager,
 		WSEventManager:          a.WSEventManager,
 		NakamaManager:           a.NakamaManager,
 		MediacoreCoordinator:    a.MediacoreCoordinator,
@@ -466,55 +433,15 @@ func (a *App) InitOrRefreshModules() {
 	}
 
 	if settings.MediaPlayer != nil {
-		a.MediaPlayer.VLC = &vlc.VLC{
-			Host:     settings.MediaPlayer.Host,
-			Port:     settings.MediaPlayer.VlcPort,
-			Password: settings.MediaPlayer.VlcPassword,
-			Path:     settings.MediaPlayer.VlcPath,
-			Logger:   a.Logger,
-		}
-		a.MediaPlayer.MpcHc = &mpchc.MpcHc{
-			Host:   settings.MediaPlayer.Host,
-			Port:   settings.MediaPlayer.MpcPort,
-			Path:   settings.MediaPlayer.MpcPath,
-			Logger: a.Logger,
-		}
-		a.MediaPlayer.Mpv = mpv.New(a.Logger, settings.MediaPlayer.MpvSocket, settings.MediaPlayer.MpvPath, settings.MediaPlayer.MpvArgs)
-		a.MediaPlayer.Iina = iina.New(a.Logger, settings.MediaPlayer.IinaSocket, settings.MediaPlayer.IinaPath, settings.MediaPlayer.IinaArgs)
-
-		// Set media player repository
-		a.MediaPlayerRepository = mediaplayer.NewRepository(&mediaplayer.NewRepositoryOptions{
-			Logger:            a.Logger,
-			Default:           settings.MediaPlayer.Default,
-			VLC:               a.MediaPlayer.VLC,
-			MpcHc:             a.MediaPlayer.MpcHc,
-			Mpv:               a.MediaPlayer.Mpv, // Socket
-			Iina:              a.MediaPlayer.Iina,
-			WSEventManager:    a.WSEventManager,
-			ContinuityManager: a.ContinuityManager,
-		})
-
-		a.PlaybackManager.SetMediaPlayerRepository(a.MediaPlayerRepository)
-		a.PlaybackManager.SetSettings(&playbackmanager.Settings{
-			AutoPlayNextEpisode: a.Settings.GetLibrary().AutoPlayNextEpisode,
-		})
-
+		// The desktop media players are parked (internal/parked/mediaplayers): their settings
+		// still load and save, and nothing reads the player parts.
 		a.DirectStreamManager.SetSettings(&directstream.Settings{
 			AutoPlayNextEpisode: a.Settings.GetLibrary().AutoPlayNextEpisode,
 			AutoUpdateProgress:  a.Settings.GetLibrary().AutoUpdateProgress,
 		})
 
-		playbackTarget := directstream.PlaybackTargetVideoCore
-		if a.Settings.GetMediaPlayer().MpvPrismEnabled {
-			playbackTarget = directstream.PlaybackTargetMpvCore
-		}
-		a.DirectStreamManager.SetPlaybackTarget(playbackTarget)
-
-		a.TorrentstreamRepository.SetMediaPlayerRepository(a.MediaPlayerRepository)
-
-		plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-			MediaPlayerRepository: a.MediaPlayerRepository,
-		})
+		// Direct streams always open in the video core (directstream.GetPlaybackTarget): the
+		// "MpvPrism" setting no longer sends them to the mpv core (desktop players are parked).
 	} else {
 		a.Logger.Warn().Msg("app: Did not initialize media player module, no settings found")
 	}
@@ -802,16 +729,6 @@ func (a *App) performActionsOnce() {
 
 	}()
 
-}
-
-// libraryProgress builds the library module's Progress contract on the playback's platform
-// (ConfigOptions.NewProgress, refactor step S-17c), or nil when internal/host didn't pass one
-// (mobile/): the playback manager then calls the platform directly, as before.
-func (a *App) libraryProgress(ref *util.Ref[platform.Platform]) library.Progress {
-	if a.newProgress == nil {
-		return nil
-	}
-	return a.newProgress(ref.Get)
 }
 
 // debridProviders builds the debrid client's provider factory from ConfigOptions.DebridProviders

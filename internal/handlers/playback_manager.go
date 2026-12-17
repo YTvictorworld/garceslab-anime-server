@@ -1,74 +1,28 @@
 package handlers
 
 import (
-	"seanime/internal/library/playbackmanager"
+	"errors"
+	"net/http"
+	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
 )
 
-// HandlePlaybackPlayVideo
-//
-//	@summary plays the video with the given path using the default media player.
-//	@desc This tells the Playback Manager to play the video using the default media player and start tracking progress.
-//	@desc This returns 'true' if the video was successfully played.
-//	@route /api/v1/playback-manager/play [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackPlayVideo(c echo.Context) error {
-	type body struct {
-		Path string `json:"path"`
-	}
-	b := new(body)
-	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
-	}
+// The desktop playback manager and the old global manual progress tracking are parked
+// (internal/parked/mediaplayers, issue #143). These three routes stay because the TV's direct play
+// uses them: a client with a viewer session (Garceslab Anime phase 2, internal/profiles/sessions)
+// gets its own tracking. Without viewer sessions they answer 501 feature_parked.
 
-	settings, err := h.App.Database.GetSettings()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-	if err := h.guardPrivilegedMediaPlayer(c, settings); err != nil {
-		return err
-	}
+// manualTrackingFeature is the name in the answer of the parked part of these routes.
+const manualTrackingFeature = "Manual progress tracking"
 
-	err = h.App.PlaybackManager.StartPlayingUsingMediaPlayer(&playbackmanager.StartPlayingOptions{
-		Payload:   b.Path,
-		UserAgent: c.Request().Header.Get("User-Agent"),
-		ClientId:  "",
-	})
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
+// desktopMediaPlayersFeature is the name in the answer of a stream start that asks for the parked
+// desktop media player (playbackType "default").
+const desktopMediaPlayersFeature = "Desktop media players"
 
-	return h.RespondWithData(c, true)
-}
-
-// HandlePlaybackPlayRandomVideo
-//
-//	@summary plays a random, unwatched video using the default media player.
-//	@desc This tells the Playback Manager to play a random, unwatched video using the media player and start tracking progress.
-//	@desc It respects the user's progress data and will prioritize "current" and "repeating" media if they are many of them.
-//	@desc This returns 'true' if the video was successfully played.
-//	@route /api/v1/playback-manager/play-random [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackPlayRandomVideo(c echo.Context) error {
-	settings, err := h.App.Database.GetSettings()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-	if err := h.guardPrivilegedMediaPlayer(c, settings); err != nil {
-		return err
-	}
-
-	err = h.App.PlaybackManager.StartRandomVideo(&playbackmanager.StartRandomVideoOptions{
-		UserAgent: c.Request().Header.Get("User-Agent"),
-		ClientId:  "",
-	})
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
-}
+// errNothingTracked is the 404 of sync-current-progress for a client with viewer sessions on but
+// no tracked episode.
+var errNothingTracked = errors.New("nothing is being tracked on this device")
 
 // HandlePlaybackSyncCurrentProgress
 //
@@ -78,135 +32,21 @@ func (h *Handler) HandlePlaybackPlayRandomVideo(c echo.Context) error {
 //	@route /api/v1/playback-manager/sync-current-progress [POST]
 //	@returns int
 func (h *Handler) HandlePlaybackSyncCurrentProgress(c echo.Context) error {
-	// Garceslab Anime phase 2: the requesting client's own tracking first.
+	// Garceslab Anime phase 2: the requesting client's own tracking.
 	if mediaID, handled, err := h.syncSessionManualTracking(c); handled {
 		if err != nil {
 			return h.RespondWithError(c, err)
 		}
 		return h.RespondWithData(c, mediaID)
 	}
-
-	err := h.App.PlaybackManager.SyncCurrentProgress()
-	if err != nil {
-		return h.RespondWithError(c, err)
+	if h.App.ViewerSessions() != nil {
+		// Viewer sessions are on, so this is not the parked global tracking: this device simply
+		// isn't tracking an episode (it never started one, or it already ended).
+		return h.RespondWithStatusError(c, http.StatusNotFound, errNothingTracked)
 	}
-
-	mId, _ := h.App.PlaybackManager.GetCurrentMediaID()
-
-	return h.RespondWithData(c, mId)
+	// The desktop players' and the global manual tracking's progress are parked.
+	return parking.Respond(c, manualTrackingFeature)
 }
-
-// HandlePlaybackPlayNextEpisode
-//
-//	@summary plays the next episode of the currently playing media.
-//	@desc This will play the next episode of the currently playing media.
-//	@desc This is non-blocking so the client should prevent multiple calls until the next status is received.
-//	@route /api/v1/playback-manager/next-episode [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackPlayNextEpisode(c echo.Context) error {
-
-	err := h.App.PlaybackManager.PlayNextEpisode()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
-}
-
-// HandlePlaybackGetNextEpisode
-//
-//	@summary gets the next episode of the currently playing media.
-//	@desc This is used by the client's autoplay feature
-//	@route /api/v1/playback-manager/next-episode [GET]
-//	@returns *localfile.LocalFile
-func (h *Handler) HandlePlaybackGetNextEpisode(c echo.Context) error {
-
-	lf := h.App.PlaybackManager.GetNextEpisode()
-	return h.RespondWithData(c, lf)
-}
-
-// HandlePlaybackAutoPlayNextEpisode
-//
-//	@summary plays the next episode of the currently playing media.
-//	@desc This will play the next episode of the currently playing media.
-//	@route /api/v1/playback-manager/autoplay-next-episode [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackAutoPlayNextEpisode(c echo.Context) error {
-
-	err := h.App.PlaybackManager.AutoPlayNextEpisode()
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// HandlePlaybackStartPlaylist
-//
-//	@summary starts playing a playlist.
-//	@desc The client should refetch playlists.
-//	@route /api/v1/playback-manager/start-playlist [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackStartPlaylist(c echo.Context) error {
-
-	//type body struct {
-	//	DbId uint `json:"dbId"`
-	//}
-	//
-	//var b body
-	//if err := c.Bind(&b); err != nil {
-	//	return h.RespondWithError(c, err)
-	//}
-	//
-	//// Get playlist
-	//playlist, err := db_bridge.GetLegacyPlaylist(h.App.Database, b.DbId)
-	//if err != nil {
-	//	return h.RespondWithError(c, err)
-	//}
-	//
-	//err = h.App.PlaybackManager.StartPlaylist(playlist)
-	//if err != nil {
-	//	return h.RespondWithError(c, err)
-	//}
-
-	return h.RespondWithData(c, true)
-}
-
-// HandlePlaybackCancelCurrentPlaylist
-//
-//	@summary ends the current playlist.
-//	@desc This will stop the current playlist. This is non-blocking.
-//	@route /api/v1/playback-manager/cancel-playlist [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackCancelCurrentPlaylist(c echo.Context) error {
-
-	//err := h.App.PlaybackManager.CancelCurrentPlaylist()
-	//if err != nil {
-	//	return h.RespondWithError(c, err)
-	//}
-
-	return h.RespondWithData(c, true)
-}
-
-// HandlePlaybackPlaylistNext
-//
-//	@summary moves to the next item in the current playlist.
-//	@desc This is non-blocking so the client should prevent multiple calls until the next status is received.
-//	@route /api/v1/playback-manager/playlist-next [POST]
-//	@returns bool
-func (h *Handler) HandlePlaybackPlaylistNext(c echo.Context) error {
-
-	//err := h.App.PlaybackManager.RequestNextPlaylistFile()
-	//if err != nil {
-	//	return h.RespondWithError(c, err)
-	//}
-
-	return h.RespondWithData(c, true)
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // HandlePlaybackStartManualTracking
 //
@@ -230,27 +70,15 @@ func (h *Handler) HandlePlaybackStartManualTracking(c echo.Context) error {
 	b.ClientId = getRequestClientId(c, b.ClientId)
 
 	// Garceslab Anime phase 2: a client with a viewer session (it plays a debrid
-	// link directly) gets its own tracking; the global one is left alone.
+	// link directly) gets its own tracking.
 	if handled, err := h.startSessionManualTracking(c, b.ClientId, b.MediaId, b.EpisodeNumber); handled {
 		if err != nil {
 			return h.RespondWithError(c, err)
 		}
 		return h.RespondWithData(c, true)
 	}
-	if err := h.acquireRelayedLane(c, b.ClientId); err != nil {
-		return h.respondPlaybackSlotError(c, err)
-	}
-
-	err := h.App.PlaybackManager.StartManualProgressTracking(&playbackmanager.StartManualProgressTrackingOptions{
-		ClientId:      b.ClientId,
-		MediaId:       b.MediaId,
-		EpisodeNumber: b.EpisodeNumber,
-	})
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
+	// Without viewer sessions this was the global manual tracking, which is parked.
+	return parking.Respond(c, manualTrackingFeature)
 }
 
 // HandlePlaybackCancelManualTracking
@@ -272,8 +100,6 @@ func (h *Handler) HandlePlaybackCancelManualTracking(c echo.Context) error {
 	if h.cancelSessionManualTracking(c, b.MediaId, b.EpisodeNumber) {
 		return h.RespondWithData(c, true)
 	}
-
-	h.App.PlaybackManager.CancelManualProgressTracking()
-
-	return h.RespondWithData(c, true)
+	// Without viewer sessions this was the global manual tracking, which is parked.
+	return parking.Respond(c, manualTrackingFeature)
 }

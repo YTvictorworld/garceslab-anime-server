@@ -1,7 +1,7 @@
 import { Anime_Episode } from "@/api/generated/types"
 import { useDirectstreamPlayLocalFile } from "@/api/hooks/directstream.hooks"
 import { useNakamaPlayVideo } from "@/api/hooks/nakama.hooks"
-import { usePlaybackPlayVideo, usePlaybackStartManualTracking } from "@/api/hooks/playback_manager.hooks"
+import { usePlaybackStartManualTracking } from "@/api/hooks/playback_manager.hooks"
 import {
     ElectronPlaybackMethod,
     PlaybackDownloadedMedia,
@@ -22,6 +22,9 @@ import { useAtomValue, useSetAtom } from "jotai"
 import React from "react"
 import { toast } from "sonner"
 
+// Garceslab Anime: the desktop media players are parked (S-16c, #143).
+const DESKTOP_PLAYER_COMING_SOON = "Desktop media player: coming soon. Choose another player in Settings > Video Playback."
+
 export function useHandlePlayMedia() {
     const router = useRouter()
     const serverStatus = useServerStatus()
@@ -38,7 +41,6 @@ export function useHandlePlayMedia() {
     const { getHMACTokenQueryParam: getServerHMACTokenQueryParam } = useServerHMACAuth()
 
     // Play using desktop external player
-    const { mutate: playVideo } = usePlaybackPlayVideo()
     const { mutate: playNakamaVideo } = useNakamaPlayVideo()
 
     const { mutate: directstreamPlayLocalFile } = useDirectstreamPlayLocalFile()
@@ -93,6 +95,15 @@ export function useHandlePlayMedia() {
                 }
                 return
             }
+            // Outside Denshi's built-in player this was the desktop media player, which is parked
+            // (#143): say so instead of calling the server.
+            if (!(__isElectronDesktop__ && (
+                (!forcePlaybackMethod && electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer) ||
+                (forcePlaybackMethod && forcePlaybackMethod === "nativeplayer")
+            ))) {
+                toast.info(DESKTOP_PLAYER_COMING_SOON)
+                return
+            }
             return playNakamaVideo({
                 path,
                 mediaId,
@@ -142,7 +153,9 @@ export function useHandlePlayMedia() {
             return
         }
 
-        return playVideo({ path })
+        // Garceslab Anime: the desktop media players are parked (S-16c, #143); their route answers
+        // 501, so don't call it.
+        toast.info(DESKTOP_PLAYER_COMING_SOON)
     }
 
     return {

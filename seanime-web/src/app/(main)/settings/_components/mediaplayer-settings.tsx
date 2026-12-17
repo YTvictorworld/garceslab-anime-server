@@ -1,4 +1,5 @@
 import { useExternalPlayerLink } from "@/app/(main)/_atoms/playback.atoms"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
 import { SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
@@ -33,10 +34,14 @@ export function MediaplayerSettings(props: MediaplayerSettingsProps) {
         <>
             <SettingsPageHeader
                 title="Desktop Media Player"
-                description="Garceslab Anime has built-in support for MPV, VLC, IINA, and MPC-HC."
+                description="Playing on the server's computer (MPV, VLC, IINA, MPC-HC) is coming soon. Auto play below works for the built-in player."
                 icon={LuMonitorPlay}
             />
 
+            {/* Garceslab Anime: the desktop media players are parked (S-16c, #143). Their settings
+                still load and save; the controls are disabled. */}
+            <ComingSoon label="Desktop media players" className="w-full block">
+            <fieldset disabled data-parked-desktop-player className="w-full space-y-4 opacity-60">
             <SettingsCard>
                 <Field.Select
                     name="defaultPlayer"
@@ -58,6 +63,8 @@ export function MediaplayerSettings(props: MediaplayerSettingsProps) {
                         your IINA general settings.</p>}
                 />}
             </SettingsCard>
+            </fieldset>
+            </ComingSoon>
 
             <SettingsCard title="Playback">
                 <Field.Switch
@@ -68,6 +75,8 @@ export function MediaplayerSettings(props: MediaplayerSettingsProps) {
                 />
             </SettingsCard>
 
+            <ComingSoon label="Desktop media players" className="w-full block">
+            <fieldset disabled data-parked-desktop-player className="w-full opacity-60">
             <SettingsCard title="Configuration">
 
 
@@ -199,6 +208,8 @@ export function MediaplayerSettings(props: MediaplayerSettingsProps) {
                     </AccordionItem>
                 </Accordion>
             </SettingsCard>
+            </fieldset>
+            </ComingSoon>
 
             <SettingsSubmitButton isPending={isPending} />
 

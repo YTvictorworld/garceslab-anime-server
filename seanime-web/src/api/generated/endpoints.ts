@@ -1823,6 +1823,39 @@ export const API_ENDPOINTS = {
     PLAYBACK_MANAGER: {
         /**
          *  @description
+         *  Route updates the AniList progress of the currently playing media.
+         *  This is called after 'Update progress' is clicked when watching a media.
+         *  This route returns the media ID of the currently playing media, so the client can refetch the media entry data.
+         */
+        PlaybackSyncCurrentProgress: {
+            key: "PLAYBACK-MANAGER-playback-sync-current-progress",
+            methods: ["POST"],
+            endpoint: "/api/v1/playback-manager/sync-current-progress",
+        },
+        /**
+         *  @description
+         *  Route starts manual tracking of a media.
+         *  Used for tracking progress of media that is not played through any integrated media player.
+         *  This should only be used for trackable episodes (episodes that count towards progress).
+         *  This returns 'true' if the tracking was successfully started.
+         */
+        PlaybackStartManualTracking: {
+            key: "PLAYBACK-MANAGER-playback-start-manual-tracking",
+            methods: ["POST"],
+            endpoint: "/api/v1/playback-manager/manual-tracking/start",
+        },
+        /**
+         *  @description
+         *  Route cancels manual tracking of a media.
+         *  This will stop the server from expecting progress updates for the media.
+         */
+        PlaybackCancelManualTracking: {
+            key: "PLAYBACK-MANAGER-playback-cancel-manual-tracking",
+            methods: ["POST"],
+            endpoint: "/api/v1/playback-manager/manual-tracking/cancel",
+        },
+        /**
+         *  @description
          *  Route plays the video with the given path using the default media player.
          *  This tells the Playback Manager to play the video using the default media player and start tracking progress.
          *  This returns 'true' if the video was successfully played.
@@ -1843,17 +1876,6 @@ export const API_ENDPOINTS = {
             key: "PLAYBACK-MANAGER-playback-play-random-video",
             methods: ["POST"],
             endpoint: "/api/v1/playback-manager/play-random",
-        },
-        /**
-         *  @description
-         *  Route updates the AniList progress of the currently playing media.
-         *  This is called after 'Update progress' is clicked when watching a media.
-         *  This route returns the media ID of the currently playing media, so the client can refetch the media entry data.
-         */
-        PlaybackSyncCurrentProgress: {
-            key: "PLAYBACK-MANAGER-playback-sync-current-progress",
-            methods: ["POST"],
-            endpoint: "/api/v1/playback-manager/sync-current-progress",
         },
         /**
          *  @description
@@ -1915,28 +1937,6 @@ export const API_ENDPOINTS = {
             key: "PLAYBACK-MANAGER-playback-playlist-next",
             methods: ["POST"],
             endpoint: "/api/v1/playback-manager/playlist-next",
-        },
-        /**
-         *  @description
-         *  Route starts manual tracking of a media.
-         *  Used for tracking progress of media that is not played through any integrated media player.
-         *  This should only be used for trackable episodes (episodes that count towards progress).
-         *  This returns 'true' if the tracking was successfully started.
-         */
-        PlaybackStartManualTracking: {
-            key: "PLAYBACK-MANAGER-playback-start-manual-tracking",
-            methods: ["POST"],
-            endpoint: "/api/v1/playback-manager/manual-tracking/start",
-        },
-        /**
-         *  @description
-         *  Route cancels manual tracking of a media.
-         *  This will stop the server from expecting progress updates for the media.
-         */
-        PlaybackCancelManualTracking: {
-            key: "PLAYBACK-MANAGER-playback-cancel-manual-tracking",
-            methods: ["POST"],
-            endpoint: "/api/v1/playback-manager/manual-tracking/cancel",
         },
     },
     PLAYLIST: {

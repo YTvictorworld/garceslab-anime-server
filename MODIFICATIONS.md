@@ -39,6 +39,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Library fixes found by the S-17c characterization tests (#218–#222)](modifications/architecture/2026-12-library-bugs-218-222.md)
 - [2026-12 · Tests that lock what the library lists, progress and continue-watching do today (#211)](modifications/architecture/2026-12-library-characterization-tests-211.md)
 - [2026-12 · The library module: watch history, continuity and progress (#217)](modifications/architecture/2026-12-library-module-217.md)
+- [2026-12 · The desktop media players and manual tracking are parked (#225)](modifications/architecture/2026-12-park-desktop-media-players-225.md)
 - [2026-12 · Discord rich presence is parked (#123)](modifications/architecture/2026-12-park-discord-presence-123.md)
 - [2026-12 · The extension playground is parked (#152)](modifications/architecture/2026-12-park-extension-playground-152.md)
 - [2026-12 · The issue recorder is parked (#124)](modifications/architecture/2026-12-park-issue-reports-124.md)
@@ -103,6 +104,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 - [2026-12 · Data race: AniList cache collection tracking (#60)](modifications/concurrency/2026-12-anilist-cache-60.md)
 - [2026-12 · The AniList cache layer's background work can be stopped (#118)](modifications/concurrency/2026-12-anilist-cache-background-work-118.md)
+- [2026-12 · The AniList cache answers and writes in a fixed order (#226)](modifications/concurrency/2026-12-anilist-cache-stale-writes-226.md)
 - [2026-12 · The AniList cache no longer reads your list while the server changes it (#181)](modifications/concurrency/2026-12-anilist-collection-tracking-181.md)
 - [2026-12 · The AniList rate-limit warning no longer races between requests (#195)](modifications/concurrency/2026-12-anilist-rate-limit-warning-195.md)
 - [2026-12 · Data races: extension fetch binding (#64)](modifications/concurrency/2026-12-extension-fetch-binding-64.md)

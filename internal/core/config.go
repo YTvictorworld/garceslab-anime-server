@@ -10,9 +10,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
-	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/profiles"
 	sharedsettings "seanime/internal/shared/settings"
@@ -117,10 +115,6 @@ type ConfigOptions struct {
 	// NewProfileHistory builds the library module's per-profile watch history store on
 	// profiles.db (refactor step S-17c). nil: continuity keeps its file cache history (mobile/).
 	NewProfileHistory func(svc *profiles.Service) continuity.HistoryStore
-	// NewProgress builds the library module's Progress contract on a platform (refactor step
-	// S-17c): the playback manager writes an episode's progress with it. nil: it calls the
-	// platform directly (mobile/).
-	NewProgress func(platform func() platform.Platform) library.Progress
 }
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means

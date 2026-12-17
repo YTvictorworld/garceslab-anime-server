@@ -9,6 +9,7 @@ import (
 	"seanime/internal/parked/libraryexplorer"
 	"seanime/internal/parked/manga"
 	mangamodels "seanime/internal/parked/manga/models"
+	"seanime/internal/parked/mediaplayers"
 	"seanime/internal/parked/offline"
 	offlinemodels "seanime/internal/parked/offline/models"
 	"seanime/internal/parked/onlinestream"
@@ -33,6 +34,7 @@ func parkedModules() []Module {
 		manga.New(),               // the manga reader (S-16a)
 		torrentclients.New(),      // the torrent clients (S-16a)
 		autodownloader.New(),      // the auto-downloader (S-16a)
+		mediaplayers.New(),        // the desktop media players and manual tracking (S-16c)
 	}
 }
 

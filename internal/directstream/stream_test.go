@@ -85,7 +85,7 @@ func TestServeContentRange(t *testing.T) {
 	require.True(t, rec.Flushed)
 }
 
-func TestDirectStreamPlaybackTargetsRemainIndependent(t *testing.T) {
+func TestDirectStreamAlwaysOpensTheVideoCore(t *testing.T) {
 	logger := util.NewLogger()
 	ws := events.NewMockWSEventManager(logger)
 	videoCore := videocore.New(videocore.NewVideoCoreOptions{WsEventManager: ws, Logger: logger})
@@ -120,13 +120,21 @@ func TestDirectStreamPlaybackTargetsRemainIndependent(t *testing.T) {
 		_ = coordinator.Close()
 	})
 
-	manager.SetPlaybackTarget(PlaybackTargetVideoCore)
+	// BeginOpen always opens the video core (the web and TV player), even with the mpv core
+	// mounted: the "MpvPrism" setting no longer sends direct streams to mpv (desktop media
+	// players are parked, issue #143).
+	require.Equal(t, PlaybackTargetVideoCore, manager.GetPlaybackTarget())
 	require.True(t, manager.BeginOpen("client", "video-core", nil))
 	require.Equal(t, string(events.NativePlayerEventType), ws.Events()[len(ws.Events())-1].Type)
 	require.True(t, manager.CloseOpen("client"))
 
-	manager.SetPlaybackTarget(PlaybackTargetMpvCore)
-	require.True(t, manager.BeginOpen("client", "mpv-core", nil))
+	// An unknown target falls back to the video core too (it used to fall back to the mpv core).
+	require.True(t, manager.BeginOpenWithTarget("client", "unknown-target", nil, ""))
+	require.Equal(t, string(events.NativePlayerEventType), ws.Events()[len(ws.Events())-1].Type)
+	require.True(t, manager.CloseOpen("client"))
+
+	// The mpv core stays reachable only when asked for explicitly (it goes with step S-15).
+	require.True(t, manager.BeginOpenWithTarget("client", "mpv-core", nil, PlaybackTargetMpvCore))
 	require.Equal(t, string(events.MpvCoreEventType), ws.Events()[len(ws.Events())-1].Type)
 }
 
@@ -279,7 +287,6 @@ func newDirectstreamMpvTestManager(t *testing.T) (*Manager, *events.MockWSEventM
 		WSEventManager:       ws,
 		MediacoreCoordinator: coordinator,
 	})
-	manager.SetPlaybackTarget(PlaybackTargetMpvCore)
 	t.Cleanup(func() {
 		_ = coordinator.Close()
 		mpvCore.Shutdown()
@@ -449,7 +456,7 @@ func TestStream_beginOpenTerminatesPreviousStream(t *testing.T) {
 
 	done := make(chan bool, 1)
 	go func() {
-		done <- manager.BeginOpen("player-client", "opening", nil)
+		done <- manager.BeginOpenWithTarget("player-client", "opening", nil, PlaybackTargetMpvCore)
 	}()
 
 	select {
@@ -481,7 +488,7 @@ func TestStream_beginOpenIgnoresReplacedPlaybackTermination(t *testing.T) {
 
 	activateMpvPlayback(t, ws, core, "player-client", "previous-playback-id")
 
-	require.True(t, manager.BeginOpen("player-client", "opening", nil))
+	require.True(t, manager.BeginOpenWithTarget("player-client", "opening", nil, PlaybackTargetMpvCore))
 	nextStream := &blockingStream{
 		clientID:       "player-client",
 		loadPlaybackCh: make(chan struct{}),
@@ -527,7 +534,7 @@ func TestStream_closeOpenReturnsWhileLoadPlaybackInfoIsBlocked(t *testing.T) {
 		close(stream.loadPlaybackCh)
 	})
 
-	require.True(t, manager.BeginOpen("player-client", "opening", nil))
+	require.True(t, manager.BeginOpenWithTarget("player-client", "opening", nil, PlaybackTargetMpvCore))
 
 	go manager.loadStream(stream)
 

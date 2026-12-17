@@ -7,11 +7,11 @@ import {
     useExternalPlayerLink,
 } from "@/app/(main)/_atoms/playback.atoms"
 import { mc_settings } from "@/app/(main)/_features/mpv-core/mpv-core.atoms"
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { useMediastreamActiveOnDevice } from "@/app/(main)/mediastream/_lib/mediastream.atoms"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
 import { __settings_tabAtom } from "@/app/(main)/settings/_components/settings-page.atoms"
-import { ExperimentalBadge } from "@/components/shared/beta-badge.tsx"
 import { Alert } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -227,8 +227,12 @@ export function PlaybackSettings() {
                                             title: "MpvCore",
                                             description: "Native player powered by libmpv, with broader codec support.",
                                             icon: SiMpv,
-                                            badge: <ExperimentalBadge />,
+                                            // Garceslab Anime: "MpvPrism" is parked with the desktop media players (#143)
+                                            badge: <ComingSoon label="MpvCore">
+                                                <Badge intent="gray" size="sm">Coming soon</Badge>
+                                            </ComingSoon>,
                                             preview: <MpvCorePreview />,
+                                            disabled: true,
                                         },
                                     ]}
                                 />
@@ -311,6 +315,9 @@ export function PlaybackSettings() {
                                 description: "Open the stream in your configured player with automatic tracking.",
                                 icon: LuLaptop,
                                 preview: <DesktopPlayerPreview />,
+                                // Garceslab Anime: the desktop media players are parked (S-16c, #143)
+                                badge: <DesktopPlayerComingSoon />,
+                                disabled: true,
                             },
                             {
                                 value: "mediastream",
@@ -356,6 +363,9 @@ export function PlaybackSettings() {
                                 description: "Open the stream in your configured player with automatic tracking.",
                                 icon: LuLaptop,
                                 preview: <TorrentDesktopPreview />,
+                                // Garceslab Anime: the desktop media players are parked (S-16c, #143)
+                                badge: <DesktopPlayerComingSoon />,
+                                disabled: true,
                             },
                             {
                                 value: PlaybackTorrentStreaming.ExternalPlayerLink,
@@ -374,6 +384,15 @@ export function PlaybackSettings() {
                 <span>Settings are saved automatically</span>
             </div>
         </>
+    )
+}
+
+// The badge of the parked "Desktop media player" choices, with the "Coming soon" tooltip.
+function DesktopPlayerComingSoon() {
+    return (
+        <ComingSoon label="Desktop media players">
+            <Badge intent="gray" size="sm">Coming soon</Badge>
+        </ComingSoon>
     )
 }
 

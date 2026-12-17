@@ -61,7 +61,14 @@ export function useHandleStartDebridStream() {
         )) {
             return "externalPlayerLink"
         }
-        return "default"
+        // Garceslab Anime: "default" is the desktop media player, which is parked (#143) and refused
+        // by the server, so fall back to a playable choice: the external player link if one is set,
+        // otherwise the built-in player of Denshi. A browser has no built-in player for streams, so
+        // it keeps the external player link and is asked to set one.
+        if (!!externalPlayerLink?.length || !__isElectronDesktop__) {
+            return "externalPlayerLink"
+        }
+        return "nativeplayer"
     }, [externalPlayerLink, torrentStreamingPlayback, electronPlaybackMethod])
 
     const handleStreamSelection = (params: DebridStreamSelectionProps) => {

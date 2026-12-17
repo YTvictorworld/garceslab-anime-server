@@ -11,10 +11,10 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/parking"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -144,6 +144,10 @@ func (m *Manager) GetHostAnimeLibrary(ctx context.Context) (ac *NakamaAnimeLibra
 	return entryResponse.Data, true
 }
 
+// desktopMediaPlayersFeature is the name in the error of a host stream sent to the desktop media
+// player: it is parked (internal/parked/mediaplayers).
+const desktopMediaPlayersFeature = "Desktop media players"
+
 func (m *Manager) PlayHostAnimeLibraryFile(path string, userAgent string, clientId string, media *anilist.BaseAnime, aniDBEpisode string, forcePlaybackMethod string) error {
 	if !m.settings.Enabled || !m.IsConnectedToHost() || m.IsRoomConnection() {
 		return errors.New("not connected to host")
@@ -181,11 +185,6 @@ func (m *Manager) PlayHostAnimeLibraryFile(path string, userAgent string, client
 	}
 	ret += m.directstreamManager.GetHMACTokenQueryParam("/api/v1/nakama/stream", "&")
 
-	windowTitle := media.GetPreferredTitle()
-	if !media.IsMovieOrSingleEpisode() {
-		windowTitle += " - Episode " + aniDBEpisode
-	}
-
 	playbackMethod := forcePlaybackMethod
 	if playbackMethod == "" {
 		if m.GetUseDenshiPlayer() {
@@ -195,28 +194,11 @@ func (m *Manager) PlayHostAnimeLibraryFile(path string, userAgent string, client
 		}
 	}
 
-	// Playback Manager
 	switch playbackMethod {
 	case "playbackmanager":
-		err = m.playbackManager.StartStreamingUsingMediaPlayer(windowTitle, &playbackmanager.StartPlayingOptions{
-			Payload:   ret,
-			UserAgent: userAgent,
-			ClientId:  clientId,
-		}, media, aniDBEpisode)
-		if err != nil {
-			m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-file")
-			go m.playbackManager.UnsubscribeFromPlaybackStatus("nakama-file")
-			return err
-		}
-
-		m.playbackManager.RegisterMediaPlayerCallback(func(event playbackmanager.PlaybackEvent) bool {
-			switch event.(type) {
-			case playbackmanager.StreamStartedEvent, playbackmanager.StreamStoppedEvent:
-				m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-file")
-				return false
-			}
-			return true
-		})
+		// The desktop media player (playback manager) is parked (internal/parked/mediaplayers).
+		m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-file")
+		return parking.Error(desktopMediaPlayersFeature)
 	case "nativeplayer":
 		// Native Player
 		err = m.directstreamManager.PlayNakamaStream(context.Background(), directstream.PlayNakamaStreamOptions{
@@ -229,7 +211,6 @@ func (m *Manager) PlayHostAnimeLibraryFile(path string, userAgent string, client
 		})
 		if err != nil {
 			m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-file")
-			go m.playbackManager.UnsubscribeFromPlaybackStatus("nakama-file")
 			return err
 		}
 
@@ -260,32 +241,10 @@ func (m *Manager) PlayHostAnimeStream(streamType WatchPartyStreamType, userAgent
 	}
 	ret += m.directstreamManager.GetHMACTokenQueryParam("/api/v1/nakama/stream", "&")
 
-	windowTitle := media.GetPreferredTitle()
-	if !media.IsMovieOrSingleEpisode() {
-		windowTitle += " - Episode " + aniDBEpisode
-	}
-
-	// Playback Manager
 	if !m.GetUseDenshiPlayer() {
-		err := m.playbackManager.StartStreamingUsingMediaPlayer(windowTitle, &playbackmanager.StartPlayingOptions{
-			Payload:   ret,
-			UserAgent: userAgent,
-			ClientId:  clientId,
-		}, media, aniDBEpisode)
-		if err != nil {
-			m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-stream")
-			go m.playbackManager.UnsubscribeFromPlaybackStatus("nakama-stream")
-			return err
-		}
-
-		m.playbackManager.RegisterMediaPlayerCallback(func(event playbackmanager.PlaybackEvent) bool {
-			switch event.(type) {
-			case playbackmanager.StreamStartedEvent, playbackmanager.StreamStoppedEvent:
-				m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-stream")
-				return false
-			}
-			return true
-		})
+		// The desktop media player (playback manager) is parked (internal/parked/mediaplayers).
+		m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-stream")
+		return parking.Error(desktopMediaPlayersFeature)
 	} else {
 		// Native Player
 		err := m.directstreamManager.PlayNakamaStream(context.Background(), directstream.PlayNakamaStreamOptions{
@@ -298,7 +257,6 @@ func (m *Manager) PlayHostAnimeStream(streamType WatchPartyStreamType, userAgent
 		})
 		if err != nil {
 			m.wsEventManager.SendEvent(events.HideIndefiniteLoader, "nakama-stream")
-			go m.playbackManager.UnsubscribeFromPlaybackStatus("nakama-stream")
 			return err
 		}
 

@@ -59,7 +59,6 @@ type (
 		preparationCanceled    bool
 		preparationCancelFunc  func()
 		currentPlaybackTarget  PlaybackTarget
-		defaultPlaybackTarget  PlaybackTarget
 
 		// \/ Stream playback
 		// This is set by [SetStreamEpisodeCollection]
@@ -109,7 +108,6 @@ func NewManager(options NewManagerOptions) *Manager {
 		nativePlayer:               options.NativePlayer,
 		videoCore:                  options.VideoCore,
 		mediacoreCoordinator:       options.MediacoreCoordinator,
-		defaultPlaybackTarget:      PlaybackTargetVideoCore,
 		parserCache:                result.NewCache[string, *mkvparser.MetadataParser](),
 	}
 	if ret.mediacoreCoordinator != nil {
@@ -123,23 +121,19 @@ func NewManager(options NewManagerOptions) *Manager {
 type PlaybackTarget string
 
 const (
+	// PlaybackTargetVideoCore is the web player (and the TV's): every direct stream opens in it.
 	PlaybackTargetVideoCore PlaybackTarget = "videocore"
-	PlaybackTargetMpvCore   PlaybackTarget = "mpvcore"
+	// PlaybackTargetMpvCore is the mpv player embedded in the desktop app ("MpvPrism"). Nothing
+	// chooses it any more (the desktop media players are parked, internal/parked/mediaplayers);
+	// the mpv core itself goes with refactor step S-15.
+	PlaybackTargetMpvCore PlaybackTarget = "mpvcore"
 )
 
-func (m *Manager) SetPlaybackTarget(target PlaybackTarget) {
-	if target != PlaybackTargetVideoCore && target != PlaybackTargetMpvCore {
-		return
-	}
-	m.playbackMu.Lock()
-	m.defaultPlaybackTarget = target
-	m.playbackMu.Unlock()
-}
-
+// GetPlaybackTarget is the player a direct stream opens in: always the video core. It used to be
+// the mpv core when "MpvPrism" was on in the media player settings (Garceslab Anime parked the
+// desktop media players). It must not lock playbackMu: loadStream calls it with playbackMu held.
 func (m *Manager) GetPlaybackTarget() PlaybackTarget {
-	m.playbackMu.Lock()
-	defer m.playbackMu.Unlock()
-	return m.defaultPlaybackTarget
+	return PlaybackTargetVideoCore
 }
 
 func (m *Manager) SetAnimeCollection(ac *anilist.AnimeCollection) {

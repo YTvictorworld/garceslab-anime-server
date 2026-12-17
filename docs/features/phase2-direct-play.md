@@ -57,7 +57,8 @@ the server instead." Decode errors go to the server at once. Details: the TV rep
   (`{sessionId, reason, mediaId, episodeNumber}`) to that device only, and cancels a
   debrid link still being resolved for it.
 - Manual progress tracking lives in the session: two devices no longer cancel each
-  other's tracking (upstream's playback manager has one global tracking).
+  other's tracking (upstream's playback manager had one global tracking; it is parked,
+  `internal/parked/mediaplayers`, and without viewer sessions these routes answer 501).
 - `GET /api/v1/profiles/viewers` lists the sessions (profile, device, anime, episode,
   state) and the relayed playback; client ids are not exposed.
 

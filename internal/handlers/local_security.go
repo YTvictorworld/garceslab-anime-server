@@ -388,19 +388,6 @@ func (h *Handler) guardMediaConsumption(c echo.Context) error {
 	return respondWithAbort(c, http.StatusForbidden, errPrivilegedExecutionDenied)
 }
 
-// guardPrivilegedMediaPlayer restricts access to privileged media player actions based on security settings and request origin validation.
-func (h *Handler) guardPrivilegedMediaPlayer(c echo.Context, settings *models.Settings) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
-		return nil
-	}
-
-	if isTrustedRequest(c.Request(), h.App.Config.Server.Password) || !isPrivilegedMediaPlayer(settings) {
-		return nil
-	}
-
-	return respondWithAbort(c, http.StatusForbidden, errPrivilegedExecutionDenied)
-}
-
 // guardPrivilegedMediastream ensures that privileged mediastream actions are restricted to trusted requests or server password authorization.
 func (h *Handler) guardPrivilegedMediastream(c echo.Context, settings *models.MediastreamSettings) error {
 	if h == nil || h.App == nil || h.App.Config == nil {
@@ -816,6 +803,9 @@ func privilegedMediastreamSettingsChanged(prev *models.MediastreamSettings, next
 	return isCustomHwAccel(next) && (prev.TranscodeHwAccel != next.TranscodeHwAccel || prev.TranscodeHwAccelCustomSettings != next.TranscodeHwAccelCustomSettings)
 }
 
+// isPrivilegedMediaPlayer reports whether the desktop media player settings launch a custom
+// executable or custom arguments. Its guard went with the routes that launched a player (the
+// desktop media players are parked, internal/parked/mediaplayers).
 func isPrivilegedMediaPlayer(settings *models.Settings) bool {
 	media := settings.GetMediaPlayer()
 

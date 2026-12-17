@@ -7,11 +7,11 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
-	"seanime/internal/library/playbackmanager"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/player"
+	"seanime/internal/shared/parking"
 	"seanime/internal/util"
 	"sync"
 	"time"
@@ -22,8 +22,12 @@ import (
 
 type PlaybackType string
 
+// desktopMediaPlayersFeature is the name in the error of PlaybackTypeExternal: the desktop media
+// players are parked (internal/parked/mediaplayers).
+const desktopMediaPlayersFeature = "Desktop media players"
+
 const (
-	PlaybackTypeExternal           PlaybackType = "default" // External player
+	PlaybackTypeExternal           PlaybackType = "default" // Desktop media player: parked (internal/parked/mediaplayers)
 	PlaybackTypeExternalPlayerLink PlaybackType = "externalPlayerLink"
 	PlaybackTypeNativePlayer       PlaybackType = "nativeplayer"
 	PlaybackTypeNone               PlaybackType = "none"
@@ -425,7 +429,6 @@ func (r *Repository) sendStreamToExternalPlayer(
 		r.logger.Error().Err(err).Msg("torrentstream: Failed to trigger hook")
 		return
 	}
-	windowTitle := event.WindowTitle
 	streamURL := event.StreamURL
 	baseAnime = event.Media
 	aniDbEpisode = event.AniDbEpisode
@@ -441,34 +444,13 @@ func (r *Repository) sendStreamToExternalPlayer(
 	// Desktop player
 	//
 	case PlaybackTypeExternal:
-		r.logger.Debug().Msgf("torrentstream: Starting the media player %s", streamURL)
-		err = r.playbackManager.StartStreamingUsingMediaPlayer(windowTitle, &playbackmanager.StartPlayingOptions{
-			Payload:   streamURL,
-			UserAgent: opts.UserAgent,
-			ClientId:  opts.ClientId,
-		}, baseAnime, aniDbEpisode)
-		if err != nil {
-			// Failed to start the stream, we'll drop the torrents and stop the server
-			r.sendStateEvent(eventLoadingFailed)
-			_ = r.StopStream()
-			r.logger.Error().Err(err).Msg("torrentstream: Failed to start the stream")
-			r.wsEventManager.SendEventTo(opts.ClientId, events.ErrorToast, err.Error())
-		}
-
-		r.wsEventManager.SendEvent(events.ShowIndefiniteLoader, "torrentstream")
-		defer func() {
-			r.wsEventManager.SendEvent(events.HideIndefiniteLoader, "torrentstream")
-		}()
-
-		r.playbackManager.RegisterMediaPlayerCallback(func(event playbackmanager.PlaybackEvent) bool {
-			switch event.(type) {
-			case playbackmanager.StreamStartedEvent:
-				r.logger.Debug().Msg("torrentstream: Media player started playing")
-				r.wsEventManager.SendEvent(events.HideIndefiniteLoader, "torrentstream")
-				return false
-			}
-			return true
-		})
+		// The desktop media player on the server's computer is parked
+		// (internal/parked/mediaplayers, issue #143).
+		err := parking.Error(desktopMediaPlayersFeature)
+		r.logger.Debug().Err(err).Msg("torrentstream: Cannot start the media player")
+		r.sendStateEvent(eventLoadingFailed)
+		_ = r.StopStream()
+		r.wsEventManager.SendEventTo(opts.ClientId, events.ErrorToast, err.Error())
 
 	//
 	// External player link
@@ -559,7 +541,6 @@ func (r *Repository) StopStream(fromNativePlayer ...bool) error {
 	r.client.currentFile = mo.None[*torrent.File]()              // Reset the current file
 	r.client.currentTorrentStatus = TorrentStatus{}              // Reset the torrent status
 	r.client.repository.sendStateEvent(eventTorrentStopped, nil) // Send torrent stopped event
-	r.client.repository.mediaPlayerRepository.Stop()             // Stop the media player gracefully if it's running
 	r.client.mu.Unlock()
 
 	if !fromNative {
@@ -593,8 +574,6 @@ func (r *Repository) DropTorrent() error {
 		t.Drop()
 		r.client.removeTorrentFiles(infoHash)
 	}
-
-	r.mediaPlayerRepository.Stop()
 
 	r.logger.Info().Msg("torrentstream: Dropped last torrent")
 
