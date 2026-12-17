@@ -104,6 +104,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 - [2026-12 · Data race: AniList cache collection tracking (#60)](modifications/concurrency/2026-12-anilist-cache-60.md)
 - [2026-12 · The AniList cache layer's background work can be stopped (#118)](modifications/concurrency/2026-12-anilist-cache-background-work-118.md)
+- [2026-12 · The AniList cache answers and writes in a fixed order (#226)](modifications/concurrency/2026-12-anilist-cache-stale-writes-226.md)
 - [2026-12 · The AniList cache no longer reads your list while the server changes it (#181)](modifications/concurrency/2026-12-anilist-collection-tracking-181.md)
 - [2026-12 · The AniList rate-limit warning no longer races between requests (#195)](modifications/concurrency/2026-12-anilist-rate-limit-warning-195.md)
 - [2026-12 · Data races: extension fetch binding (#64)](modifications/concurrency/2026-12-extension-fetch-binding-64.md)

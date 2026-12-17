@@ -85,6 +85,12 @@ func TestCharCacheLayerNetworkFirst(t *testing.T) {
 	// Marked down and nothing cached.
 	_, err = c.BaseAnimeByID(ctx, new(99))
 	assert.EqualError(t, err, "no cached data available")
+	// That read sent a background request too. Wait until it has failed and been recorded while
+	// AniList is still down: run after the line below, it would succeed and mark AniList working
+	// before the next read, or record its failure after the success that clears them. Three
+	// failures: the one above and the two background requests.
+	eventually(t, func() bool { return client.count("BaseAnimeByID") == before+2 }, "second background request")
+	eventually(t, func() bool { return c.health.getRecentFailureCount() == 3 }, "background failures recorded")
 
 	// The background request succeeds: AniList is marked working again and the cache updated.
 	client.down.Store(false)
@@ -579,4 +585,24 @@ func TestNewCacheLayerAcceptsAnotherClientType(t *testing.T) {
 	first.health.check()
 	assert.Equal(t, int32(1), other.calls.Load(), "the health check probes the newest client")
 	assert.False(t, first.health.IsWorking.Load(), "the probe fails: still down")
+}
+
+// A bounded cache write of data fetched before a list change is skipped: it runs in the
+// background after the read returns, and run after the change's invalidation it put the stale
+// copy back (TestCharCacheLayerMutations failed now and then with "21" still cached).
+func TestBoundedCacheWriteAfterInvalidationIsSkipped(t *testing.T) {
+	client := newCharClient(t)
+	c := newCharCacheLayer(t, client)
+
+	stale := &anilist.BaseAnimeByID{Media: &anilist.BaseAnime{ID: 21}}
+	gen := c.mediaCacheGen.Load() // the read fetched it now
+	c.invalidateMediaCaches(21)   // the list change
+	require.NoError(t, c.boundedCacheSet(gen, BaseAnimeBucket, "21", stale, 21))
+	_, ok := cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
+	assert.False(t, ok, "the stale copy is not written back")
+
+	// Fetched after the change: written.
+	require.NoError(t, c.boundedCacheSet(c.mediaCacheGen.Load(), BaseAnimeBucket, "21", stale, 21))
+	_, ok = cached[anilist.BaseAnimeByID](t, c, BaseAnimeBucket, "21")
+	assert.True(t, ok)
 }
