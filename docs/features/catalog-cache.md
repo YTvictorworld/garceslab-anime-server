@@ -16,12 +16,19 @@ Refactor plan §4.7 ter and §8.8; issue #203.
 - **Identical requests made at the same time** (several people opening the same anime) are one
   AniList request; the others wait for its answer.
 - **AniList fails** (or is marked down after several failures): an expired answer is served
-  instead of an error, as the old file cache did. While AniList is marked down, an expired answer
-  is served at once and refreshed in the background.
+  instead of an error, as the old file cache did, **if it expired less than 7 days ago**. Older
+  answers are never served, from memory or disk, even before the cleanup deletes them: the
+  caller gets AniList's error. While AniList is marked down, an expired answer (inside those 7
+  days) is served at once and refreshed in the background.
+- **A hung AniList request** ends after 30 s (`FetchTimeout`): the request runs without the
+  caller's cancellation, because other callers may be waiting for it, so it needs its own
+  deadline. Stopping the server cancels the requests in flight, and the module's `Stop` waits
+  at most until the host's stop timeout.
 - Every caller gets its own copy of the answer (the answer is stored as JSON and decoded for each
   read), so code that changes what it gets can't change the cache.
 - A logged-in AniList client and an anonymous one don't share answers (a few fields depend on who
-  asks).
+  asks). All logged-in clients share one scope (`auth`): accepted, because the server uses one
+  central AniList account (refactor plan §4.7 ter).
 - The "disable the AniList cache layer" setting also turns this cache off: every read goes to
   AniList.
 
@@ -45,12 +52,16 @@ The times to live are in `DefaultPolicy`
 | Searches and lists (browse, search, by ids) | 1 h |
 | Airing schedules and "recently aired" | 15 min |
 
-- "Seconds until the next episode" is computed again on every read from the airing time, so a
-  cached anime doesn't show a frozen countdown.
+- "Seconds until the next episode" (`timeUntilAiring`) is computed again on every read from the
+  airing time, so a cached answer doesn't show a frozen countdown: for a single anime, the
+  searches and lists, and every node of the airing schedules and "recently aired" lists.
+- "Recently aired" answers are keyed by their airing-time window. Plugins usually ask for a new
+  window each time, so they are rarely reused; they keep the 15 min time to live (they are
+  small, and the 7-day fallback only serves the same window).
 - Expired answers stay on disk **7 days** for the "AniList is down" fallback; the cleanup deletes
   them after that.
-- The disk level is kept under **200 MiB** of answers: above it, the cleanup deletes the least
-  recently used.
+- The disk level is kept under **200 MiB** of answers (bytes of JSON): above it, the cleanup
+  deletes the least recently used (the later of `last_hit_at` and `fetched_at`), in one pass.
 
 ## The database
 
@@ -62,14 +73,22 @@ table:
 |---|---|
 | `bucket` | the kind of answer (`base-anime`, `anime-details`, `list-anime`, `anime-airing-schedule`, …) |
 | `key` | `anon` or `auth`, then the request's parameters as JSON (`anon\|[21]`) |
-| `value` | the AniList answer, JSON |
+| `value` | the AniList answer, JSON (a BLOB, so its length is in bytes) |
 | `fetched_at`, `expires_at` | Unix milliseconds |
 | `hits`, `last_hit_at` | how often it was served, and when last (memory hits are counted in memory and written every minute) |
 
-**Deleting the file is safe**: the server creates it again, empty, and it fills up again (stop
-the server first, and delete `catalog-cache.db-wal` and `catalog-cache.db-shm` with it). A file
-that can't be opened as this cache is replaced at startup. If it can't be created at all, the
-server starts without it and asks AniList first, as before.
+The schema version is kept in `PRAGMA user_version` (now 2). A file with another version, or
+none, has its table dropped and created again at startup (it only holds copies of AniList
+answers); bump the version when the table changes.
+
+**Deleting the file is safe**: the best way is with the server stopped (delete
+`catalog-cache.db-wal` and `catalog-cache.db-shm` with it); the server creates it again, empty,
+and it fills up again. If it is deleted while the server runs, the connections already open keep
+the deleted file until they are recycled, and a new connection opens a new, empty file: the
+table is then created again on the first read or write that misses it, so the cache keeps
+working (with what was in the deleted file lost). A file SQLite can't use at all is replaced at
+startup. If it can't be created at all, the server starts without it and asks AniList first, as
+before.
 
 ## Watching it
 

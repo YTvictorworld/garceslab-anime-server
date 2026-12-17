@@ -444,21 +444,32 @@ func TestCleanup(t *testing.T) {
 	assert.Zero(t, rows, "everything is over one byte")
 }
 
+// TestCleanupSizeBoundKeepsTheRecent: the size bound deletes exactly the least recently used
+// rows that make the values fit (in bytes), in one pass.
 func TestCleanupSizeBoundKeepsTheRecent(t *testing.T) {
 	h := newHarness(t, "")
 	ctx := context.Background()
-	for id := 1; id <= 120; id++ {
+	for id := 100; id < 220; id++ { // three digits each: every value has the same size
 		h.anime(t, id)
 		h.clock.advance(time.Second)
 	}
+	h.anime(t, 100) // a memory hit: 100 is now the most recently used
+	h.cache.flushHits()
 	var one int64
 	require.NoError(t, h.cache.l2.db.QueryRow(`SELECT LENGTH(value) FROM catalog_cache LIMIT 1`).Scan(&one))
+	var bytes int64
+	require.NoError(t, h.cache.l2.db.QueryRow(`SELECT LENGTH(CAST(value AS BLOB)) FROM catalog_cache LIMIT 1`).Scan(&bytes))
+	assert.Equal(t, bytes, one, "LENGTH counts bytes (the value is a BLOB)")
+
 	deleted, err := h.cache.l2.cleanup(ctx, h.clock.Now(), time.Hour, one*60)
 	require.NoError(t, err)
-	assert.Equal(t, int64(100), deleted, "batches of 50 until it fits")
+	assert.Equal(t, int64(60), deleted, "just enough to fit")
 	var oldest int
-	require.NoError(t, h.cache.l2.db.QueryRow(`SELECT MIN(CAST(substr(key, 7, length(key) - 7) AS INTEGER)) FROM catalog_cache`).Scan(&oldest))
-	assert.Equal(t, 101, oldest, "the most recently fetched stay")
+	require.NoError(t, h.cache.l2.db.QueryRow(`SELECT MIN(CAST(substr(key, 7, length(key) - 7) AS INTEGER)) FROM catalog_cache WHERE key != 'anon|[100]'`).Scan(&oldest))
+	assert.Equal(t, 161, oldest, "the most recently fetched stay")
+	var kept int
+	require.NoError(t, h.cache.l2.db.QueryRow(`SELECT COUNT(*) FROM catalog_cache WHERE key = 'anon|[100]'`).Scan(&kept))
+	assert.Equal(t, 1, kept, "the oldest fetched but most recently used stays")
 }
 
 // TestStartRunsCleanupAndFlushesHits: Start runs the cleanup at once and periodically, and

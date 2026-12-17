@@ -35,6 +35,10 @@ type Policy struct {
 	// StaleFor is how long an expired answer stays in catalog-cache.db after it expired. It is
 	// served only when AniList fails ("AniList is down" fallback); the cleanup deletes it after.
 	StaleFor time.Duration
+	// FetchTimeout bounds one AniList request made for the cache. The request runs without the
+	// caller's cancellation (other callers may wait for it), so without a bound a hung AniList
+	// would keep it, and every identical read joining it, waiting forever.
+	FetchTimeout time.Duration
 	// MemoryEntries is the size of the in-memory LRU (L1).
 	MemoryEntries int
 	// MaxDiskBytes bounds the JSON kept in catalog-cache.db (L2): above it, the cleanup deletes
@@ -75,6 +79,7 @@ func DefaultPolicy() Policy {
 		DefaultTTL:    time.Hour,
 		AiringMargin:  5 * time.Minute,
 		StaleFor:      7 * 24 * time.Hour,
+		FetchTimeout:  30 * time.Second,
 		MemoryEntries: 500,
 		MaxDiskBytes:  200 << 20, // 200 MiB
 		CleanupEvery:  time.Hour,

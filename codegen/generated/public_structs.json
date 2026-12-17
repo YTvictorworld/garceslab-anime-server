@@ -63332,6 +63332,17 @@
         "comments": []
       },
       {
+        "name": "FetchTimeout",
+        "jsonName": "FetchTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "MemoryEntries",
         "jsonName": "MemoryEntries",
         "goType": "int",

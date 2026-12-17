@@ -12,9 +12,10 @@ Files: `internal/modules/catalog/infrastructure/catalogcache/`, `internal/module
   memory LRU, then from the `catalog_cache` table of `catalog-cache.db` (its own file in the data
   folder, WAL), then from AniList, with a time to live per kind (details 24 h, a single anime
   12 h or until its next episode airs, searches 1 h, schedules 15 min). Identical requests in
-  flight are one AniList call; when AniList fails, an expired answer is served. A cleanup removes
-  answers expired for more than 7 days and keeps the file under 200 MiB. Deleting the file is
-  safe.
+  flight are one AniList call (with a 30 s deadline, canceled when the server stops); when
+  AniList fails, an answer that expired less than 7 days ago is served. A cleanup removes older
+  answers and keeps the file under 200 MiB. The table has a schema version
+  (`PRAGMA user_version`) and is created again if the file is deleted while the server runs.
 - **Per-user data unchanged** (`internal/catalog/anilistcache`): the user's lists, viewer,
   stats, list changes and their queue, and raw queries still go through the network-first cache
   layer. `NewCacheLayer` hands out the catalog cache's client in front of the layer when the

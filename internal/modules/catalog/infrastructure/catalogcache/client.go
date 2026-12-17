@@ -80,6 +80,10 @@ func cached[T any](ctx context.Context, cl *Client, bucket, key string, fetch fu
 	if err != nil {
 		return nil, err
 	}
+	switch bucket {
+	case BucketSchedule, BucketScheduleRaw, BucketRecentAnime:
+		data = freshenJSON(data, cl.cache.now())
+	}
 	out := new(T)
 	if err := json.Unmarshal(data, out); err != nil {
 		return nil, err

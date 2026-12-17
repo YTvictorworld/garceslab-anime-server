@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -124,7 +125,12 @@ func (c *Cache) Start() {
 
 // Close stops the background work, writes the pending hit counters and closes L2. Reads made
 // after Close still work: they skip L2 and ask AniList. Close can be called more than once.
-func (c *Cache) Close() error {
+func (c *Cache) Close() error { return c.CloseContext(context.Background()) }
+
+// CloseContext is Close with a bound: the AniList requests in flight are canceled, and if the
+// background work still hasn't ended when ctx ends (an AniList client that ignores
+// cancellation), it gives up waiting and returns ctx's error; L2 is closed either way.
+func (c *Cache) CloseContext(ctx context.Context) error {
 	c.closeMu.Lock()
 	if c.closed {
 		c.closeMu.Unlock()
@@ -133,10 +139,20 @@ func (c *Cache) Close() error {
 	c.closed = true
 	c.closeMu.Unlock()
 
-	c.cancel()
-	c.background.Wait()
+	c.cancel() // also cancels the AniList requests in flight (fetchShared)
+	done := make(chan struct{})
+	go func() {
+		c.background.Wait()
+		close(done)
+	}()
+	var waitErr error
+	select {
+	case <-done:
+	case <-ctx.Done():
+		waitErr = fmt.Errorf("catalog cache: background work still running at close: %w", ctx.Err())
+	}
 	c.flushHits()
-	return c.l2.close()
+	return errors.Join(waitErr, c.l2.close())
 }
 
 func (c *Cache) isClosed() bool {
@@ -274,6 +290,9 @@ func (c *Cache) get(ctx context.Context, up *upstream, r request, fetch fetchFun
 	fkey := r.flightKey()
 	log := c.logger.Debug().Str("bucket", r.bucket).Str("key", r.rowKey())
 
+	// An expired answer is a fallback only within the stale window (Policy.StaleFor); older
+	// ones are never served, on any path, even before the cleanup deletes them.
+	oldest := now.Add(-c.policy.StaleFor)
 	var stale *entry
 	if e, ok := c.l1.get(fkey); ok {
 		if now.Before(e.expiresAt) {
@@ -282,10 +301,12 @@ func (c *Cache) get(ctx context.Context, up *upstream, r request, fetch fetchFun
 			log.Msg("catalog cache: Hit (memory)")
 			return e.value, nil
 		}
-		stale = &e
+		if !e.expiresAt.Before(oldest) {
+			stale = &e
+		}
 	}
 	if !c.isClosed() {
-		e, ok, err := c.l2.get(ctx, r.bucket, r.rowKey())
+		e, ok, err := c.l2.get(ctx, r.bucket, r.rowKey(), oldest)
 		switch {
 		case err != nil:
 			c.counters.diskErrors.Add(1)
@@ -326,9 +347,9 @@ func (c *Cache) get(ctx context.Context, up *upstream, r request, fetch fetchFun
 }
 
 // fetchShared asks AniList once for every identical request in flight (joined: this caller
-// waited for another one's request). The request runs
-// without the caller's cancellation (other callers may be waiting for it), but each caller stops
-// waiting when its own context ends.
+// waited for another one's request). The request runs without the caller's cancellation (other
+// callers may be waiting for it) but with Policy.FetchTimeout, and Close cancels it; each caller
+// stops waiting when its own context ends.
 func (c *Cache) fetchShared(ctx context.Context, r request, fetch fetchFunc) ([]byte, error, bool) {
 	ran := false // this caller's function ran: it is the one that asked AniList
 	ch := c.flight.DoChan(r.flightKey(), func() (any, error) {
@@ -337,7 +358,13 @@ func (c *Cache) fetchShared(ctx context.Context, r request, fetch fetchFunc) ([]
 		if c.track() {
 			defer c.background.Done()
 		}
-		value, _, err := c.fetch(context.WithoutCancel(ctx), r, fetch)
+		// Not the caller's cancellation (others may wait for this request), but a deadline,
+		// and Close cancels it: a hung AniList can't keep this flight, or Close, waiting.
+		fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), c.policy.FetchTimeout)
+		defer cancel()
+		stop := context.AfterFunc(c.ctx, cancel)
+		defer stop()
+		value, _, err := c.fetch(fctx, r, fetch)
 		return value, err
 	})
 	select {
@@ -374,7 +401,8 @@ func (c *Cache) fetch(ctx context.Context, r request, fetch fetchFunc) ([]byte, 
 	fkey := r.flightKey()
 	c.l1.put(fkey, e)
 	if !c.isClosed() {
-		if err := c.l2.put(ctx, r.bucket, r.rowKey(), e); err != nil {
+		// Its own context: the request's may be at its deadline, the answer is already here.
+		if err := c.l2.put(context.Background(), r.bucket, r.rowKey(), e); err != nil {
 			c.counters.diskErrors.Add(1)
 			c.logger.Warn().Err(err).Str("bucket", r.bucket).Msg("catalog cache: Could not write catalog-cache.db")
 		}

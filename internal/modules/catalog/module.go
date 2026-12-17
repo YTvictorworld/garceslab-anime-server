@@ -72,11 +72,12 @@ func (m *Module) Start(context.Context) error {
 	return nil
 }
 
-// Stop stops the cleanup and closes catalog-cache.db. AniList reads made after it skip the
-// cache's disk level.
-func (m *Module) Stop(context.Context) error {
+// Stop stops the cleanup, cancels the cache's AniList requests in flight and closes
+// catalog-cache.db, waiting at most until ctx ends (host's stop timeout). AniList reads made
+// after it skip the cache's disk level.
+func (m *Module) Stop(ctx context.Context) error {
 	if m.cache != nil {
-		return m.cache.Close()
+		return m.cache.CloseContext(ctx)
 	}
 	return nil
 }

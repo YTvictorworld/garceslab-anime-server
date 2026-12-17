@@ -1,6 +1,8 @@
 package catalogcache
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"time"
@@ -67,5 +69,46 @@ func freshenComplete(m *anilist.CompleteAnime, now time.Time) {
 func freshenBaseList(list []*anilist.BaseAnime, now time.Time) {
 	for _, m := range list {
 		freshenBase(m, now)
+	}
+}
+
+// freshenJSON recomputes every "timeUntilAiring" next to an "airingAt" in a cached answer (the
+// airing schedules and "recently aired" lists, whose nested shapes are many). It returns data
+// unchanged if it can't be read.
+func freshenJSON(data []byte, now time.Time) []byte {
+	if !bytes.Contains(data, []byte(`"timeUntilAiring"`)) {
+		return data
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return data
+	}
+	freshenValue(v, now)
+	out, err := json.Marshal(v)
+	if err != nil {
+		return data
+	}
+	return out
+}
+
+func freshenValue(v any, now time.Time) {
+	switch t := v.(type) {
+	case map[string]any:
+		if at, ok := t["airingAt"].(json.Number); ok {
+			if _, has := t["timeUntilAiring"]; has {
+				if n, err := at.Int64(); err == nil {
+					t["timeUntilAiring"] = secondsUntil(int(n), now)
+				}
+			}
+		}
+		for _, child := range t {
+			freshenValue(child, now)
+		}
+	case []any:
+		for _, child := range t {
+			freshenValue(child, now)
+		}
 	}
 }
