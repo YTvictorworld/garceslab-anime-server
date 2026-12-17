@@ -322,12 +322,13 @@ the `library` module, tests lock what it does today, right or wrong. They use an
 - `internal/library/playbackmanager/progress_characterization_test.go` (removed when the desktop
   playback manager was parked, #143): the event names, the current media, the pulled states, the
   progress sync and the automatic sync, and the manual tracking lookups;
-- `internal/database/db_bridge/library_characterization_test.go`: the playlist and legacy
-  playlist repositories, the local files cache, the shelved local files;
+- `internal/database/db_bridge/library_characterization_test.go`: the local files cache, the
+  shelved local files (the playlist and legacy playlist queries moved with their tests to
+  `internal/modules/library/infrastructure/playlists` in S-17d);
 - `internal/database/db/library_characterization_test.go`: the silenced entries and the "auto
   update progress" switch;
-- `internal/profiles/localplatform/library_characterization_test.go`: what the list tests next to
-  it didn't lock (delete by entry id, order, custom sources, the collection cache).
+- `internal/modules/library/infrastructure/localplatform/library_characterization_test.go` (was
+  `internal/profiles/localplatform`, moved in S-17d): what the list tests next to it didn't lock (delete by entry id, order, custom sources, the collection cache).
 
 Things they lock that look odd (a comment or the test name says so). **Fixed in the `fix` PR
 after S-17c**, each with its regression test: the "auto update progress" panic (#218), the empty

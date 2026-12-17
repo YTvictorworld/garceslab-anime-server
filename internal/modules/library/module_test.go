@@ -3,10 +3,15 @@ package library
 import (
 	"context"
 	"path/filepath"
+	"seanime/internal/database/db"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/platform"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/avatars"
+	"seanime/internal/profiles/metadata"
+	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/store"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
@@ -43,4 +48,49 @@ func TestModuleConstructors(t *testing.T) {
 	require.NoError(t, NewProgress(func() platform.Platform { return fake }).UpdateEpisodeProgress(ctx, 7, 1, nil))
 	require.Len(t, fake.UpdateEntryProgressCalls(), 1)
 	require.NotNil(t, New(Deps{}))
+}
+
+// NewProfileLists builds the per-profile lists behind the contract: one list per profile, none
+// for "no profile", the union over the profiles that aren't in the trash (asked to the profiles
+// service), and NewPlaylists the playlist queries (refactor step S-17d).
+func TestProfileListsAndPlaylistsConstructors(t *testing.T) {
+	st, err := store.Open("")
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = st.Close() })
+	svc, err := profiles.New(st, profiles.Options{})
+	require.NoError(t, err)
+	fake := profilestest.NewFakeAnilist(t)
+	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
+	require.NoError(t, err)
+	l := NewProfileLists(svc, meta, fake, nil, nil)
+	require.Nil(t, l.For(0))
+
+	ana, err := svc.Create(context.Background(), profiles.CreateInput{Name: "Ana", AvatarID: avatars.Catalog()[0].ID})
+	require.NoError(t, err)
+	bob, err := svc.Create(context.Background(), profiles.CreateInput{Name: "Bob", AvatarID: avatars.Catalog()[0].ID})
+	require.NoError(t, err)
+	ctxA := profiles.WithProfile(context.Background(), ana)
+	ctxB := profiles.WithProfile(context.Background(), bob)
+	require.NoError(t, l.For(ana.ID).EditEntry(ctxA, profilestest.MediaAlpha, lists.ProfileEntryEdit{Status: new("CURRENT")}))
+	require.NoError(t, l.For(bob.ID).EditEntry(ctxB, profilestest.MediaDelta, lists.ProfileEntryEdit{Status: new("PLANNING")}))
+	require.Equal(t, ana.ID, l.For(ana.ID).ProfileID())
+
+	union, err := l.UnionAnimeCollection(context.Background())
+	require.NoError(t, err)
+	_, ok := union.GetListEntryFromAnimeId(profilestest.MediaDelta)
+	require.True(t, ok)
+	require.NoError(t, svc.Delete(context.Background(), bob.ID))
+	union, err = l.UnionAnimeCollection(context.Background())
+	require.NoError(t, err)
+	_, ok = union.GetListEntryFromAnimeId(profilestest.MediaDelta)
+	require.False(t, ok, "a profile in the trash drops out of the union")
+
+	database, err := db.NewDatabase(t.TempDir(), "library_module_test", util.NewLogger())
+	require.NoError(t, err)
+	pl := NewPlaylists(database)
+	require.NoError(t, pl.SavePlaylist(anime.NewPlaylist("Weekend")))
+	all, err := pl.GetPlaylists()
+	require.NoError(t, err)
+	require.Len(t, all, 1)
+	require.NoError(t, pl.DeletePlaylist(all[0].DbId))
 }

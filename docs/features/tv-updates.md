@@ -254,18 +254,21 @@ the updater's own warning that the app will close still applies. `later` is neve
 
 ## Tests
 
-- `internal/tvupdates/tvupdates_test.go`: the proxy against a fake updater (`httptest`): not
+- `internal/modules/tvupdates/tvupdates_test.go` (the TV updates module, refactor step S-09:
+  `module.go`, the service in `tvupdates.go`, the answers in `contracts/`, the routes in
+  `webapi/tv_updates.go`; `internal/host` reads the environment): the proxy against a fake updater (`httptest`): not
   configured, unreachable, timeout, not JSON, pending, installing, install, already queued,
   later, wrong token, settings saved with mode `0600`, URL validation, environment precedence,
   token file, and the token never in responses or logs.
-- `internal/handlers/tv_updates_test.go`: the HTTP routes: the three status shapes, install and
-  later through the routes, a profile required when enforced, `PLAYBACK_ACTIVE` for a TV viewer
-  session and the relayed lane (not for a browser session), settings errors, and the token
-  absent from every response and from the logs (request logs included).
+- `internal/handlers/tv_updates_test.go`: the HTTP routes, mounted as `internal/host` mounts the
+  module's: the three status shapes, install and later through the routes, a profile required
+  when enforced, `PLAYBACK_ACTIVE` for a TV viewer session and the relayed lane (not for a browser
+  session), settings errors, the token absent from every response and from the logs (request
+  logs included), and the exact answers of every route (golden file).
 - `seanime-web/src/lib/tv-updates/tv-updates.test.ts`: grouping of changes and the texts of the
   Updates card.
 
 ```sh
-scripts/check.sh ./internal/tvupdates/ ./internal/handlers/
+scripts/check.sh ./internal/modules/tvupdates/... ./internal/handlers/
 cd seanime-web && npm test
 ```

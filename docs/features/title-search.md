@@ -34,9 +34,12 @@ attribution is in the [README](../../README.md#credits--license) and [NOTICE](..
 
 ## Code and tests
 
-`internal/titleindex` (download, normalisation, prefix index), `internal/core/title_index.go`,
-`internal/handlers/search_suggest.go`.
+The title index module, `internal/modules/titleindex` (refactor step S-09): the download, the
+normalisation and the prefix index at its root (`index.go`, `manager.go`, `normalize.go`),
+`module.go` (wired by `internal/host`, which reads `SEANIME_TITLE_INDEX_DISABLED`), the
+suggestion type in `contracts/` and the route in `webapi/search_suggest.go`. The exact answers of
+the route are locked by `internal/handlers/search_suggest_characterization_test.go`.
 
 ```sh
-go test ./internal/titleindex/
+go test ./internal/modules/titleindex/... ./internal/handlers/ -run 'SearchSuggest|TitleIndex|Normalize|Parse|Search|Manager'
 ```

@@ -84,11 +84,30 @@ an episode's progress to a profile's list are the `library` module: `contracts/c
 `Manager` interface the players, handlers and plugins hold), `contracts/progress.go`
 (`Progress`; its only user, the desktop playback manager, is parked since S-16c), the manager in `application/continuity` and the
 per-profile history store (`watch_history`, `episode_progress`) in `infrastructure/sqlite`.
-`core.NewApp` still builds them, with constructors that host passes. The per-profile lists
-(`internal/profiles/localplatform`, `router`, `importer`) stay outside for now: legacy code uses
-their GORM rows and many methods directly, so moving them is a rewrite in its own PR (see
-`internal/modules/library/README.md`). See
+`core.NewApp` still builds them, with constructors that host passes. See
 `internal/modules/catalog/README.md` ("What is still outside the module and why").
+
+**The per-profile lists (S-17d, #227).** Each profile's list entries, custom lists, favourites,
+activity log and the list imports (`list_entries`, `custom_lists`, `custom_list_items`,
+`favourites`, `activity_log` in profiles.db) and the playlist queries (seanime.db) moved into the
+`library` module too: the contract `contracts/lists` (`Lists`, the platform behind the app's
+AniList platform, and `ProfileList`, one profile's list, with the types the list endpoints answer
+with; TypeScript names without prefix, as before), and `infrastructure/{localplatform,router,
+importer,playlists}`. `core.NewApp` builds them with `library.NewProfileLists` and
+`library.NewPlaylists`, which host passes; the handlers and `core` use only the contract. The
+profile export keeps its file format, the profile's settings, theme and auto-select in
+`internal/profiles/importer` (it belongs to `profiles`, S-12) and asks the library for its part
+(`ExportLibrary`). The playlist store's interface is `PlaylistStore` in `internal/library/entries`,
+next to `Playlist`, because a contract can't carry a type that holds local files yet (S-14). See
+`internal/modules/library/README.md`.
+
+**The title index and the TV updates (S-09, #227)** are small flat modules:
+`internal/modules/titleindex` (`GET /api/v1/search/suggest`) and `internal/modules/tvupdates`
+(`/api/v1/tv-updates/*`), each with `module.go`, `contracts/` and `webapi/` (the handlers kept
+their file names, so the web's endpoint groups don't change). `internal/host` builds them
+(`modules.go`) and reads their environment variables (`module_config.go`); the TV updates get
+the viewer sessions and the playback lane through a `Playback` port that host passes
+(`core.App.TVUpdatesPlayback`).
 
 The debrid services moved in S-13 (`internal/modules/debrid`): the `Provider` contract and its
 types are `contracts/` (package `debrid`, TypeScript names `Debrid_…` as before), the TorBox,
@@ -268,7 +287,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | Documentation and rules | S-01a one file per change in `modifications/`; S-01b `docs/` by topic with an index and a link check; S-02 the rules in CONTRIBUTING and AGENTS, this page, no line limit in `archtest`; S-03 confirm the table owners, a test coverage baseline | done (#91, #97, #104, #106) |
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
-| First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)) |
+| First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)); S-09 is #227 (with S-17d, [the library](#target-layout)) |
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)) |

@@ -40,3 +40,27 @@ func TestEpisodeTagsConfigFromTheEnvironment(t *testing.T) {
 		})
 	}
 }
+
+// The title index's switch keeps the rule it had in internal/titleindex (refactor step S-09):
+// "1" and "true", "TRUE", "True"; anything else leaves the index on.
+func TestTitleIndexConfigFromTheEnvironment(t *testing.T) {
+	for value, want := range map[string]bool{"": false, "1": true, "true": true, "TRUE": true, "True": true, "t": false, "yes": false, "0": false} {
+		env := map[string]string{"SEANIME_TITLE_INDEX_DISABLED": value}
+		if got := titleIndexConfig(func(k string) string { return env[k] }).Disabled; got != want {
+			t.Errorf("SEANIME_TITLE_INDEX_DISABLED=%q: Disabled = %v, want %v", value, got, want)
+		}
+	}
+}
+
+// The TV updater's variables reach the module as they are; the module trims and checks them.
+func TestTVUpdatesConfigFromTheEnvironment(t *testing.T) {
+	env := map[string]string{
+		"SEANIME_TV_UPDATER_URL":        " http://192.0.2.10:8095 ",
+		"SEANIME_TV_UPDATER_TOKEN":      "made-up-token",
+		"SEANIME_TV_UPDATER_TOKEN_FILE": "/run/secrets/tv",
+	}
+	cfg := tvUpdatesConfig(func(k string) string { return env[k] })
+	if cfg.URL != " http://192.0.2.10:8095 " || cfg.Token != "made-up-token" || cfg.TokenFile != "/run/secrets/tv" {
+		t.Errorf("config = %+v", cfg)
+	}
+}
