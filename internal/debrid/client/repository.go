@@ -8,17 +8,12 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/debrid/alldebrid"
-	"seanime/internal/debrid/debrid"
-	"seanime/internal/debrid/dummy"
-	"seanime/internal/debrid/premiumize"
-	"seanime/internal/debrid/realdebrid"
-	"seanime/internal/debrid/torbox"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/library/playbackmanager"
 	"seanime/internal/modules/catalog/contracts/platform"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/torrents/autoselect"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrents/trackprobe"
@@ -44,7 +39,8 @@ type (
 		downloadLoopCancelFunc context.CancelFunc
 		torrentRepository      *torrent.Repository
 		directStreamManager    *directstream.Manager
-		dummyDebridEnabled     bool
+		// providers builds the provider adapters (the debrid module, refactor step S-13).
+		providers debrid.ProviderFactory
 
 		playbackManager     *playbackmanager.PlaybackManager
 		streamManager       *StreamManager
@@ -71,7 +67,9 @@ type (
 		DirectStreamManager *directstream.Manager
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		PlatformRef         *util.Ref[platform.Platform]
-		DummyDebridEnabled  bool
+		// Providers builds the provider the debrid settings name (the debrid module, passed
+		// in by internal/host through core). nil: no provider can be set.
+		Providers debrid.ProviderFactory
 		// TrackProbeCacheDir keeps the MKV track lists read by the
 		// subtitle-aware auto-select (Garceslab Anime; "" = no cache).
 		TrackProbeCacheDir string
@@ -90,7 +88,7 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		torrentRepository:     opts.TorrentRepository,
 		platformRef:           opts.PlatformRef,
 		playbackManager:       opts.PlaybackManager,
-		dummyDebridEnabled:    opts.DummyDebridEnabled,
+		providers:             opts.Providers,
 		metadataProviderRef:   opts.MetadataProviderRef,
 		completeAnimeCache:    anilistapi.NewCompleteAnimeCache(),
 		ctxMap:                result.NewMap[string, context.CancelFunc](),
@@ -161,25 +159,14 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 
 	r.closeProvider()
 
-	switch settings.Provider {
-	case "torbox":
-		r.provider = mo.Some(torbox.NewTorBox(r.logger))
-	case "realdebrid":
-		r.provider = mo.Some(realdebrid.NewRealDebrid(r.logger))
-	case "alldebrid":
-		r.provider = mo.Some(alldebrid.NewAllDebrid(r.logger))
-	case "premiumize":
-		r.provider = mo.Some(premiumize.NewPremiumize(r.logger, &premiumizeHashStore{db: r.db}))
-	case "dummy":
-		if r.dummyDebridEnabled {
-			r.provider = mo.Some(dummy.New(r.logger, r.db))
-		} else {
-			r.provider = mo.None[debrid.Provider]()
-			r.logger.Warn().Msg("debrid: Dummy provider is disabled")
+	// The debrid module builds the adapter (refactor step S-13; the switch moved there as is).
+	provider := mo.None[debrid.Provider]()
+	if r.providers != nil {
+		if p, ok := r.providers.NewProvider(settings.Provider); ok {
+			provider = mo.Some(p)
 		}
-	default:
-		r.provider = mo.None[debrid.Provider]()
 	}
+	r.provider = provider
 
 	if r.provider.IsAbsent() {
 		r.logger.Warn().Str("provider", settings.Provider).Msg("debrid: No provider set")
@@ -213,34 +200,6 @@ func (r *Repository) GetProvider() (debrid.Provider, error) {
 	}
 
 	return p, nil
-}
-
-// premiumizeHashStore implements premiumize.HashStore on top of the app database, so transfer
-// hashes survive a restart instead of only living in the provider's in-memory cache.
-type premiumizeHashStore struct {
-	db *db.Database
-}
-
-func (s *premiumizeHashStore) LoadAll() (map[string]string, error) {
-	rows, err := s.db.GetDebridTransferHashes("premiumize")
-	if err != nil {
-		return nil, err
-	}
-
-	ret := make(map[string]string, len(rows))
-	for _, row := range rows {
-		ret[row.TransferID] = row.Hash
-	}
-
-	return ret, nil
-}
-
-func (s *premiumizeHashStore) Save(transferId, hash string) {
-	_ = s.db.UpsertDebridTransferHash("premiumize", transferId, hash)
-}
-
-func (s *premiumizeHashStore) Delete(transferId string) {
-	_ = s.db.DeleteDebridTransferHash("premiumize", transferId)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -331,7 +290,7 @@ func (r *Repository) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.
 	}
 
 	// Remove non-video files
-	torrentInfo.Files = debrid.FilterVideoFiles(torrentInfo.Files)
+	torrentInfo.Files = filterVideoFiles(torrentInfo.Files)
 
 	return torrentInfo, nil
 }

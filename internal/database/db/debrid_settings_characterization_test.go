@@ -15,16 +15,13 @@ import (
 // forgetCachedDebridSettings empties both debrid caches, as a restart of the server does.
 func forgetCachedDebridSettings(t *testing.T, database *Database) {
 	t.Helper()
-	CurrentDebridSettings = nil
-	CurrentDummyDebridSettings = nil
+	database.DebridSettingsStore().Set(nil)
+	database.DummyDebridSettingsStore().Set(nil)
 }
 
 func newDebridSettingsTestDatabase(t *testing.T) *Database {
 	t.Helper()
-	database := newSettingsTestDatabase(t)
-	forgetCachedDebridSettings(t, database)
-	t.Cleanup(func() { forgetCachedDebridSettings(t, database) })
-	return database
+	return newSettingsTestDatabase(t)
 }
 
 func savedDebridSettings() *models.DebridSettings {
@@ -152,32 +149,4 @@ func TestDebridSettingsCharacterizationCachesAreSeparate(t *testing.T) {
 	got, found := database.GetDebridSettings()
 	require.True(t, found)
 	assert.Equal(t, "torbox", got.Provider)
-}
-
-// The transfer hashes of a debrid provider (Premiumize): one row per provider and transfer.
-func TestDebridTransferHashes(t *testing.T) {
-	database := newSettingsTestDatabase(t)
-
-	rows, err := database.GetDebridTransferHashes("premiumize")
-	require.NoError(t, err)
-	assert.Empty(t, rows)
-
-	require.NoError(t, database.UpsertDebridTransferHash("premiumize", "tr-1", "aaa"))
-	require.NoError(t, database.UpsertDebridTransferHash("premiumize", "tr-1", "bbb"))
-	require.NoError(t, database.UpsertDebridTransferHash("other", "tr-1", "ccc"))
-
-	rows, err = database.GetDebridTransferHashes("premiumize")
-	require.NoError(t, err)
-	require.Len(t, rows, 1)
-	assert.Equal(t, "tr-1", rows[0].TransferID)
-	assert.Equal(t, "bbb", rows[0].Hash)
-	assert.Equal(t, "premiumize", rows[0].Provider)
-
-	require.NoError(t, database.DeleteDebridTransferHash("premiumize", "tr-1"))
-	rows, err = database.GetDebridTransferHashes("premiumize")
-	require.NoError(t, err)
-	assert.Empty(t, rows)
-	rows, err = database.GetDebridTransferHashes("other")
-	require.NoError(t, err)
-	assert.Len(t, rows, 1)
 }

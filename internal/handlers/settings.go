@@ -146,14 +146,7 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 	if b.DebridProvider != "" && b.DebridProvider != "none" {
 		go func() {
 			defer util.HandlePanicThen(func() {})
-			prev, found := h.App.Database.GetDebridSettings()
-			if found {
-				prev.Enabled = true
-				prev.Provider = b.DebridProvider
-				prev.ApiKey = b.DebridApiKey
-				prev.IncludeDebridStreamInLibrary = true
-				_, _ = h.App.Database.UpsertDebridSettings(prev)
-			}
+			enableDebridFromGettingStarted(h.App.Database, b.DebridProvider, b.DebridApiKey)
 		}()
 	}
 
@@ -165,6 +158,22 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 	h.App.InitOrRefreshModules()
 
 	return h.RespondWithData(c, status)
+}
+
+// enableDebridFromGettingStarted turns on the debrid provider chosen in the first setup, if the
+// debrid settings exist (startup creates them). It saves a changed copy: the value
+// GetDebridSettings returns is cached and shared by every reader, so changing it in place was a
+// data race with the modules refresh that runs at the same time (#201).
+func enableDebridFromGettingStarted(database *db.Database, provider, apiKey string) {
+	prev, found := database.GetDebridSettings()
+	if found {
+		next := *prev
+		next.Enabled = true
+		next.Provider = provider
+		next.ApiKey = apiKey
+		next.IncludeDebridStreamInLibrary = true
+		_, _ = database.UpsertDebridSettings(&next)
+	}
 }
 
 // HandleSaveSettings

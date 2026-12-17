@@ -25,6 +25,7 @@ import (
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -293,7 +294,7 @@ func (a *App) initModulesOnce() {
 		PlaybackManager:     a.PlaybackManager,
 		TorrentRepository:   a.TorrentRepository,
 		DirectStreamManager: a.DirectStreamManager,
-		DummyDebridEnabled:  a.FeatureFlags.DummyDebrid,
+		Providers:           a.debridProviders(),
 		TrackProbeCacheDir:  filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
 	})
 
@@ -791,4 +792,13 @@ func (a *App) performActionsOnce() {
 
 	}()
 
+}
+
+// debridProviders builds the debrid client's provider factory from ConfigOptions.DebridProviders
+// (the debrid module, refactor step S-13), or nil when internal/host didn't pass one (mobile/).
+func (a *App) debridProviders() debrid.ProviderFactory {
+	if a.newDebridProviders == nil {
+		return nil
+	}
+	return a.newDebridProviders(a.Logger, a.Database, a.FeatureFlags.DummyDebrid)
 }

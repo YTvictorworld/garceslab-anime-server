@@ -5011,6 +5011,15 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "newDebridProviders",
+        "jsonName": "newDebridProviders",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -5738,6 +5747,26 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "ModuleModels",
+        "jsonName": "ModuleModels",
+        "goType": "[]any",
+        "typescriptType": "Array\u003cINTERNAL_any\u003e",
+        "usedTypescriptType": "INTERNAL_any",
+        "usedStructName": "core.any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridProviders",
+        "jsonName": "DebridProviders",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -5759,6 +5788,24 @@
         "comments": [
           " the app settings (db.Database)"
         ]
+      },
+      {
+        "name": "Debrid",
+        "jsonName": "Debrid",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DummyDebrid",
+        "jsonName": "DummyDebrid",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -6298,6 +6345,24 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "debridSettings",
+        "jsonName": "debridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "dummyDebridSettings",
+        "jsonName": "dummyDebridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -6312,6 +6377,24 @@
       {
         "name": "SettingsStore",
         "jsonName": "SettingsStore",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridSettingsStore",
+        "jsonName": "DebridSettingsStore",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DummyDebridSettingsStore",
+        "jsonName": "DummyDebridSettingsStore",
         "goType": "",
         "typescriptType": "any",
         "required": false,
@@ -9073,50 +9156,6 @@
   {
     "filepath": "../internal/database/models/models.go",
     "filename": "models.go",
-    "name": "DebridTransferHash",
-    "formattedName": "Models_DebridTransferHash",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TransferID",
-        "jsonName": "transferId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridTransferHash persists the info hash a debrid provider transfer was created from.",
-      " Some providers (e.g. Premiumize) never expose a transfer's info hash via their own API,",
-      " so this is the only way to recover the hash \u003c-\u003e transfer id mapping across restarts."
-    ],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
     "name": "PluginData",
     "formattedName": "Models_PluginData",
     "package": "models",
@@ -9277,484 +9316,6 @@
     "comments": null
   },
   {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "AllDebrid",
-    "formattedName": "AllDebrid",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "baseUrl",
-        "jsonName": "baseUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "apiKey",
-        "jsonName": "apiKey",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "Response",
-    "formattedName": "Response",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Data",
-        "jsonName": "data",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Error",
-        "jsonName": "error",
-        "goType": "__STRUCT__",
-        "typescriptType": "{ code: string; message: string; }",
-        "usedTypescriptType": "{ code: string; message: string; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "AddMagnetResponse",
-    "formattedName": "AddMagnetResponse",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Magnets",
-        "jsonName": "magnets",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nMagnet string `json:\"magnet\"`\nHash string `json:\"hash\"`\nName string `json:\"name\"`\nSize int64 `json:\"size\"`\nReady bool `json:\"ready\"`\nID int64 `json:\"id\"`\nError __STRUCT__ `json:\"error,omitempty\"`}",
-        "typescriptType": "Array\u003c{ magnet: string; hash: string; name: string; size: number; ready: boolean; id: number; error: { code: string; message: string; }; }\u003e",
-        "usedTypescriptType": "{ magnet: string; hash: string; name: string; size: number; ready: boolean; id: number; error: { code: string; message: string; }; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "AddTorrentFileResponse",
-    "formattedName": "AddTorrentFileResponse",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nFile string `json:\"file\"`\nName string `json:\"name\"`\nSize int64 `json:\"size\"`\nHash string `json:\"hash\"`\nReady bool `json:\"ready\"`\nID int64 `json:\"id\"`\nError __STRUCT__ `json:\"error,omitempty\"`}",
-        "typescriptType": "Array\u003c{ file: string; name: string; size: number; hash: string; ready: boolean; id: number; error: { code: string; message: string; }; }\u003e",
-        "usedTypescriptType": "{ file: string; name: string; size: number; hash: string; ready: boolean; id: number; error: { code: string; message: string; }; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "GetTorrentsResponse",
-    "formattedName": "GetTorrentsResponse",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Magnets",
-        "jsonName": "magnets",
-        "goType": "[]Torrent",
-        "typescriptType": "Array\u003cTorrent\u003e",
-        "usedTypescriptType": "Torrent",
-        "usedStructName": "alldebrid.Torrent",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "FileNode",
-    "formattedName": "FileNode",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "n",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Name of file or folder"
-        ]
-      },
-      {
-        "name": "Size",
-        "jsonName": "s",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Size (only for files)"
-        ]
-      },
-      {
-        "name": "Link",
-        "jsonName": "l",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Download link (only for files)"
-        ]
-      },
-      {
-        "name": "Entries",
-        "jsonName": "e",
-        "goType": "[]FileNode",
-        "typescriptType": "Array\u003cFileNode\u003e",
-        "usedTypescriptType": "FileNode",
-        "usedStructName": "alldebrid.FileNode",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Child entries (only for folders)"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "GetTorrentFilesResponse",
-    "formattedName": "GetTorrentFilesResponse",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Magnets",
-        "jsonName": "magnets",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nID string `json:\"id\"`\nFiles []FileNode `json:\"files,omitempty\"`\nError __STRUCT__ `json:\"error,omitempty\"`}",
-        "typescriptType": "Array\u003c{ id: string; files: Array\u003cFileNode\u003e; error: { code: string; message: string; }; }\u003e",
-        "usedTypescriptType": "{ id: string; files: Array\u003cFileNode\u003e; error: { code: string; message: string; }; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "Torrent",
-    "formattedName": "Torrent",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " \"Ready\", \"Downloading\", \"No peer after 30 minutes\", etc."
-        ]
-      },
-      {
-        "name": "StatusCode",
-        "jsonName": "statusCode",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Downloaded",
-        "jsonName": "downloaded",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Uploaded",
-        "jsonName": "uploaded",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Seeders",
-        "jsonName": "seeders",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadSpeed",
-        "jsonName": "downloadSpeed",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UploadSpeed",
-        "jsonName": "uploadSpeed",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UploadDate",
-        "jsonName": "uploadDate",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletionDate",
-        "jsonName": "completionDate",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Notified",
-        "jsonName": "notified",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NbLinks",
-        "jsonName": "nbLinks",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "GetTorrentResponse",
-    "formattedName": "GetTorrentResponse",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Magnets",
-        "jsonName": "magnets",
-        "goType": "Torrent",
-        "typescriptType": "Torrent",
-        "usedTypescriptType": "Torrent",
-        "usedStructName": "alldebrid.Torrent",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/alldebrid/alldebrid.go",
-    "filename": "alldebrid.go",
-    "name": "UnrestrictLinkResponse",
-    "formattedName": "UnrestrictLinkResponse",
-    "package": "alldebrid",
-    "fields": [
-      {
-        "name": "Link",
-        "jsonName": "link",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Host",
-        "jsonName": "host",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Streaming",
-        "jsonName": "streaming",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filesize",
-        "jsonName": "filesize",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/debrid/client/hook_events.go",
     "filename": "hook_events.go",
     "name": "DebridAutoSelectTorrentsFetchedEvent",
@@ -9903,7 +9464,7 @@
         "goType": "debrid.AddTorrentOptions",
         "typescriptType": "Debrid_AddTorrentOptions",
         "usedTypescriptType": "Debrid_AddTorrentOptions",
-        "usedStructName": "debrid.AddTorrentOptions",
+        "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
         "required": false,
         "public": true,
         "comments": []
@@ -9957,7 +9518,7 @@
         "goType": "debrid.AddTorrentOptions",
         "typescriptType": "Debrid_AddTorrentOptions",
         "usedTypescriptType": "Debrid_AddTorrentOptions",
-        "usedStructName": "debrid.AddTorrentOptions",
+        "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
         "required": false,
         "public": true,
         "comments": []
@@ -10377,11 +9938,13 @@
         "comments": []
       },
       {
-        "name": "dummyDebridEnabled",
-        "jsonName": "dummyDebridEnabled",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
+        "name": "providers",
+        "jsonName": "providers",
+        "goType": "debrid.ProviderFactory",
+        "typescriptType": "Debrid_ProviderFactory",
+        "usedTypescriptType": "Debrid_ProviderFactory",
+        "usedStructName": "modules/debrid/contracts.ProviderFactory",
+        "required": false,
         "public": false,
         "comments": []
       },
@@ -10577,11 +10140,13 @@
         "comments": []
       },
       {
-        "name": "DummyDebridEnabled",
-        "jsonName": "DummyDebridEnabled",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
+        "name": "Providers",
+        "jsonName": "Providers",
+        "goType": "debrid.ProviderFactory",
+        "typescriptType": "Debrid_ProviderFactory",
+        "usedTypescriptType": "Debrid_ProviderFactory",
+        "usedStructName": "modules/debrid/contracts.ProviderFactory",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -10997,1737 +10562,6 @@
         "goType": "bool",
         "typescriptType": "boolean",
         "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "AddTorrentOptions",
-    "formattedName": "Debrid_AddTorrentOptions",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "MagnetLink",
-        "jsonName": "magnetLink",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InfoHash",
-        "jsonName": "infoHash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SelectFileId",
-        "jsonName": "selectFileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Real-Debrid only, ID, IDs, or \"all\""
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "StreamTorrentOptions",
-    "formattedName": "Debrid_StreamTorrentOptions",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileId",
-        "jsonName": "fileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ID or index of the file to stream"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "GetTorrentInfoOptions",
-    "formattedName": "Debrid_GetTorrentInfoOptions",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "MagnetLink",
-        "jsonName": "magnetLink",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InfoHash",
-        "jsonName": "infoHash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "DownloadTorrentOptions",
-    "formattedName": "Debrid_DownloadTorrentOptions",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileId",
-        "jsonName": "fileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ID or index of the file to download"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "TorrentItem",
-    "formattedName": "Debrid_TorrentItem",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Name of the torrent or file"
-        ]
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " SHA1 hash of the torrent"
-        ]
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Size of the selected files (size in bytes)"
-        ]
-      },
-      {
-        "name": "FormattedSize",
-        "jsonName": "formattedSize",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Formatted size of the selected files"
-        ]
-      },
-      {
-        "name": "CompletionPercentage",
-        "jsonName": "completionPercentage",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Progress percentage (0 to 100)"
-        ]
-      },
-      {
-        "name": "ETA",
-        "jsonName": "eta",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Formatted estimated time remaining"
-        ]
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "TorrentItemStatus",
-        "typescriptType": "Debrid_TorrentItemStatus",
-        "usedTypescriptType": "Debrid_TorrentItemStatus",
-        "usedStructName": "debrid.TorrentItemStatus",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Current download status"
-        ]
-      },
-      {
-        "name": "AddedAt",
-        "jsonName": "added",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Date when the torrent was added, RFC3339 format"
-        ]
-      },
-      {
-        "name": "Speed",
-        "jsonName": "speed",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Current download speed (optional, present in downloading state)"
-        ]
-      },
-      {
-        "name": "Seeders",
-        "jsonName": "seeders",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Number of seeders (optional, present in downloading state)"
-        ]
-      },
-      {
-        "name": "IsReady",
-        "jsonName": "isReady",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Whether the torrent is ready to be downloaded"
-        ]
-      },
-      {
-        "name": "IsQueuedForLocalDownload",
-        "jsonName": "isQueuedForLocalDownload",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Whether Seanime has queued this torrent for local download"
-        ]
-      },
-      {
-        "name": "IsDownloadingLocally",
-        "jsonName": "isDownloadingLocally",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Whether Seanime is currently downloading this torrent locally"
-        ]
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]TorrentItemFile",
-        "typescriptType": "Array\u003cDebrid_TorrentItemFile\u003e",
-        "usedTypescriptType": "Debrid_TorrentItemFile",
-        "usedStructName": "debrid.TorrentItemFile",
-        "required": false,
-        "public": true,
-        "comments": [
-          " List of files in the torrent (optional)"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "TorrentItemFile",
-    "formattedName": "Debrid_TorrentItemFile",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ID of the file, usually the index"
-        ]
-      },
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "TorrentItemStatus",
-    "formattedName": "Debrid_TorrentItemStatus",
-    "package": "debrid",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"downloading\"",
-        "\"completed\"",
-        "\"seeding\"",
-        "\"error\"",
-        "\"stalled\"",
-        "\"paused\"",
-        "\"other\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "TorrentItemInstantAvailability",
-    "formattedName": "Debrid_TorrentItemInstantAvailability",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "CachedFiles",
-        "jsonName": "cachedFiles",
-        "goType": "map[string]CachedFile",
-        "typescriptType": "Record\u003cstring, Debrid_CachedFile\u003e",
-        "usedTypescriptType": "Debrid_CachedFile",
-        "usedStructName": "debrid.CachedFile",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Key is the file ID (or index)"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "TorrentInfo",
-    "formattedName": "Debrid_TorrentInfo",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " ID of the torrent if added to the debrid service"
-        ]
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]TorrentItemFile",
-        "typescriptType": "Array\u003cDebrid_TorrentItemFile\u003e",
-        "usedTypescriptType": "Debrid_TorrentItemFile",
-        "usedStructName": "debrid.TorrentItemFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "CachedFile",
-    "formattedName": "Debrid_CachedFile",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "Settings",
-    "formattedName": "Debrid_Settings",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "CachedFileLinkOptions",
-    "formattedName": "Debrid_CachedFileLinkOptions",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "MagnetLink",
-        "jsonName": "MagnetLink",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InfoHash",
-        "jsonName": "InfoHash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileId",
-        "jsonName": "FileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " TorrentItemFile.ID from GetTorrentInfo"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/debrid/debrid.go",
-    "filename": "debrid.go",
-    "name": "CachedFileLink",
-    "formattedName": "Debrid_CachedFileLink",
-    "package": "debrid",
-    "fields": [
-      {
-        "name": "URL",
-        "jsonName": "URL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Release",
-        "jsonName": "Release",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/dummy/dummy.go",
-    "filename": "dummy.go",
-    "name": "Dummy",
-    "formattedName": "Dummy",
-    "package": "dummy",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settingsProvider",
-        "jsonName": "settingsProvider",
-        "goType": "SettingsProvider",
-        "typescriptType": "SettingsProvider",
-        "usedTypescriptType": "SettingsProvider",
-        "usedStructName": "dummy.SettingsProvider",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "server",
-        "jsonName": "server",
-        "goType": "http.Server",
-        "typescriptType": "Server",
-        "usedTypescriptType": "Server",
-        "usedStructName": "http.Server",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "baseURL",
-        "jsonName": "baseURL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "items",
-        "jsonName": "items",
-        "goType": "map[string]debrid.TorrentItem",
-        "typescriptType": "Record\u003cstring, Debrid_TorrentItem\u003e",
-        "usedTypescriptType": "Debrid_TorrentItem",
-        "usedStructName": "debrid.TorrentItem",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/premiumize/premiumize.go",
-    "filename": "premiumize.go",
-    "name": "Premiumize",
-    "formattedName": "Premiumize",
-    "package": "premiumize",
-    "fields": [
-      {
-        "name": "baseUrl",
-        "jsonName": "baseUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "apiKey",
-        "jsonName": "apiKey",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hashStore",
-        "jsonName": "hashStore",
-        "goType": "HashStore",
-        "typescriptType": "HashStore",
-        "usedTypescriptType": "HashStore",
-        "usedStructName": "premiumize.HashStore",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hashCache",
-        "jsonName": "hashCache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/realdebrid/realdebrid.go",
-    "filename": "realdebrid.go",
-    "name": "RealDebrid",
-    "formattedName": "RealDebrid",
-    "package": "realdebrid",
-    "fields": [
-      {
-        "name": "baseUrl",
-        "jsonName": "baseUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "apiKey",
-        "jsonName": "apiKey",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/realdebrid/realdebrid.go",
-    "filename": "realdebrid.go",
-    "name": "ErrorResponse",
-    "formattedName": "ErrorResponse",
-    "package": "realdebrid",
-    "fields": [
-      {
-        "name": "Error",
-        "jsonName": "error",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ErrorDetails",
-        "jsonName": "error_details",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ErrorCode",
-        "jsonName": "error_code",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/realdebrid/realdebrid.go",
-    "filename": "realdebrid.go",
-    "name": "Torrent",
-    "formattedName": "Torrent",
-    "package": "realdebrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Bytes",
-        "jsonName": "bytes",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Host",
-        "jsonName": "host",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Split",
-        "jsonName": "split",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Added",
-        "jsonName": "added",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Links",
-        "jsonName": "links",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Ended",
-        "jsonName": "ended",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Speed",
-        "jsonName": "speed",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Seeders",
-        "jsonName": "seeders",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/realdebrid/realdebrid.go",
-    "filename": "realdebrid.go",
-    "name": "TorrentInfo",
-    "formattedName": "TorrentInfo",
-    "package": "realdebrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OriginalFilename",
-        "jsonName": "original_filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Bytes",
-        "jsonName": "bytes",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Size of selected files"
-        ]
-      },
-      {
-        "name": "OriginalBytes",
-        "jsonName": "original_bytes",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Size of the torrent"
-        ]
-      },
-      {
-        "name": "Host",
-        "jsonName": "host",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Split",
-        "jsonName": "split",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Added",
-        "jsonName": "added",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]TorrentInfoFile",
-        "typescriptType": "Array\u003cTorrentInfoFile\u003e",
-        "usedTypescriptType": "TorrentInfoFile",
-        "usedStructName": "realdebrid.TorrentInfoFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Links",
-        "jsonName": "links",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Ended",
-        "jsonName": "ended",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Speed",
-        "jsonName": "speed",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Seeders",
-        "jsonName": "seeders",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/realdebrid/realdebrid.go",
-    "filename": "realdebrid.go",
-    "name": "TorrentInfoFile",
-    "formattedName": "TorrentInfoFile",
-    "package": "realdebrid",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"/Big Buck Bunny/Big Buck Bunny.mp4\""
-        ]
-      },
-      {
-        "name": "Bytes",
-        "jsonName": "bytes",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Selected",
-        "jsonName": "selected",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " 1 if selected, 0 if not"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/realdebrid/realdebrid.go",
-    "filename": "realdebrid.go",
-    "name": "InstantAvailabilityItem",
-    "formattedName": "InstantAvailabilityItem",
-    "package": "realdebrid",
-    "fields": [
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nFilename string `json:\"filename\"`\nFilesize int `json:\"filesize\"`}",
-        "typescriptType": "Array\u003c{ filename: string; filesize: number; }\u003e",
-        "usedTypescriptType": "{ filename: string; filesize: number; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "TorBox",
-    "formattedName": "TorBox",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "baseUrl",
-        "jsonName": "baseUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "apiKey",
-        "jsonName": "apiKey",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileListsOnce",
-        "jsonName": "fileListsOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileListsCache",
-        "jsonName": "fileListsCache",
-        "goType": "fileListCache",
-        "typescriptType": "fileListCache",
-        "usedTypescriptType": "fileListCache",
-        "usedStructName": "torbox.fileListCache",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "Response",
-    "formattedName": "Response",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "Success",
-        "jsonName": "success",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Detail",
-        "jsonName": "detail",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Data",
-        "jsonName": "data",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "File",
-    "formattedName": "File",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MD5",
-        "jsonName": "md5",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "S3Path",
-        "jsonName": "s3_path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MimeType",
-        "jsonName": "mimetype",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ShortName",
-        "jsonName": "short_name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "Torrent",
-    "formattedName": "Torrent",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "created_at",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updated_at",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Magnet",
-        "jsonName": "magnet",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Active",
-        "jsonName": "active",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AuthID",
-        "jsonName": "auth_id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadState",
-        "jsonName": "download_state",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Seeds",
-        "jsonName": "seeds",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Peers",
-        "jsonName": "peers",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Ratio",
-        "jsonName": "ratio",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Progress",
-        "jsonName": "progress",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadSpeed",
-        "jsonName": "download_speed",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UploadSpeed",
-        "jsonName": "upload_speed",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ETA",
-        "jsonName": "eta",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Server",
-        "jsonName": "server",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentFile",
-        "jsonName": "torrent_file",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExpiresAt",
-        "jsonName": "expires_at",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadPresent",
-        "jsonName": "download_present",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadFinished",
-        "jsonName": "download_finished",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]File",
-        "typescriptType": "Array\u003cFile\u003e",
-        "usedTypescriptType": "File",
-        "usedStructName": "torbox.File",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InactiveCheck",
-        "jsonName": "inactive_check",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Availability",
-        "jsonName": "availability",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "TorrentInfo",
-    "formattedName": "TorrentInfo",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]TorrentInfoFile",
-        "typescriptType": "Array\u003cTorrentInfoFile\u003e",
-        "usedTypescriptType": "TorrentInfoFile",
-        "usedStructName": "torbox.TorrentInfoFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "TorrentInfoFile",
-    "formattedName": "TorrentInfoFile",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g. \"Big Buck Bunny/Big Buck Bunny.mp4\""
-        ]
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/torbox/torbox.go",
-    "filename": "torbox.go",
-    "name": "InstantAvailabilityItem",
-    "formattedName": "InstantAvailabilityItem",
-    "package": "torbox",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nName string `json:\"name\"`\nSize int64 `json:\"size\"`}",
-        "typescriptType": "Array\u003c{ name: string; size: number; }\u003e",
-        "usedTypescriptType": "{ name: string; size: number; }",
-        "required": false,
         "public": true,
         "comments": []
       }
@@ -62889,6 +60723,2396 @@
     ]
   },
   {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "AddTorrentOptions",
+    "formattedName": "Debrid_AddTorrentOptions",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "MagnetLink",
+        "jsonName": "magnetLink",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "infoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SelectFileId",
+        "jsonName": "selectFileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Real-Debrid only, ID, IDs, or \"all\""
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "StreamTorrentOptions",
+    "formattedName": "Debrid_StreamTorrentOptions",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileId",
+        "jsonName": "fileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ID or index of the file to stream"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "GetTorrentInfoOptions",
+    "formattedName": "Debrid_GetTorrentInfoOptions",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "MagnetLink",
+        "jsonName": "magnetLink",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "infoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "DownloadTorrentOptions",
+    "formattedName": "Debrid_DownloadTorrentOptions",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileId",
+        "jsonName": "fileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ID or index of the file to download"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "TorrentItem",
+    "formattedName": "Debrid_TorrentItem",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Name of the torrent or file"
+        ]
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " SHA1 hash of the torrent"
+        ]
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Size of the selected files (size in bytes)"
+        ]
+      },
+      {
+        "name": "FormattedSize",
+        "jsonName": "formattedSize",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Formatted size of the selected files"
+        ]
+      },
+      {
+        "name": "CompletionPercentage",
+        "jsonName": "completionPercentage",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Progress percentage (0 to 100)"
+        ]
+      },
+      {
+        "name": "ETA",
+        "jsonName": "eta",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Formatted estimated time remaining"
+        ]
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "TorrentItemStatus",
+        "typescriptType": "Debrid_TorrentItemStatus",
+        "usedTypescriptType": "Debrid_TorrentItemStatus",
+        "usedStructName": "modules/debrid/contracts.TorrentItemStatus",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Current download status"
+        ]
+      },
+      {
+        "name": "AddedAt",
+        "jsonName": "added",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Date when the torrent was added, RFC3339 format"
+        ]
+      },
+      {
+        "name": "Speed",
+        "jsonName": "speed",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Current download speed (optional, present in downloading state)"
+        ]
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Number of seeders (optional, present in downloading state)"
+        ]
+      },
+      {
+        "name": "IsReady",
+        "jsonName": "isReady",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Whether the torrent is ready to be downloaded"
+        ]
+      },
+      {
+        "name": "IsQueuedForLocalDownload",
+        "jsonName": "isQueuedForLocalDownload",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Whether Seanime has queued this torrent for local download"
+        ]
+      },
+      {
+        "name": "IsDownloadingLocally",
+        "jsonName": "isDownloadingLocally",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Whether Seanime is currently downloading this torrent locally"
+        ]
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]TorrentItemFile",
+        "typescriptType": "Array\u003cDebrid_TorrentItemFile\u003e",
+        "usedTypescriptType": "Debrid_TorrentItemFile",
+        "usedStructName": "modules/debrid/contracts.TorrentItemFile",
+        "required": false,
+        "public": true,
+        "comments": [
+          " List of files in the torrent (optional)"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "TorrentItemFile",
+    "formattedName": "Debrid_TorrentItemFile",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ID of the file, usually the index"
+        ]
+      },
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "TorrentItemStatus",
+    "formattedName": "Debrid_TorrentItemStatus",
+    "package": "modules/debrid/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"downloading\"",
+        "\"completed\"",
+        "\"seeding\"",
+        "\"error\"",
+        "\"stalled\"",
+        "\"paused\"",
+        "\"other\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "TorrentItemInstantAvailability",
+    "formattedName": "Debrid_TorrentItemInstantAvailability",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "CachedFiles",
+        "jsonName": "cachedFiles",
+        "goType": "map[string]CachedFile",
+        "typescriptType": "Record\u003cstring, Debrid_CachedFile\u003e",
+        "usedTypescriptType": "Debrid_CachedFile",
+        "usedStructName": "modules/debrid/contracts.CachedFile",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Key is the file ID (or index)"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "TorrentInfo",
+    "formattedName": "Debrid_TorrentInfo",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " ID of the torrent if added to the debrid service"
+        ]
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]TorrentItemFile",
+        "typescriptType": "Array\u003cDebrid_TorrentItemFile\u003e",
+        "usedTypescriptType": "Debrid_TorrentItemFile",
+        "usedStructName": "modules/debrid/contracts.TorrentItemFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "CachedFile",
+    "formattedName": "Debrid_CachedFile",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "Settings",
+    "formattedName": "Debrid_Settings",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "CachedFileLinkOptions",
+    "formattedName": "Debrid_CachedFileLinkOptions",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "MagnetLink",
+        "jsonName": "MagnetLink",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "InfoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileId",
+        "jsonName": "FileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " TorrentItemFile.ID from GetTorrentInfo"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/contracts/debrid.go",
+    "filename": "debrid.go",
+    "name": "CachedFileLink",
+    "formattedName": "Debrid_CachedFileLink",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "URL",
+        "jsonName": "URL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Release",
+        "jsonName": "Release",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "AllDebrid",
+    "formattedName": "AllDebrid",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "baseUrl",
+        "jsonName": "baseUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "apiKey",
+        "jsonName": "apiKey",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "Response",
+    "formattedName": "Response",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Data",
+        "jsonName": "data",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "__STRUCT__",
+        "typescriptType": "{ code: string; message: string; }",
+        "usedTypescriptType": "{ code: string; message: string; }",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "AddMagnetResponse",
+    "formattedName": "AddMagnetResponse",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Magnets",
+        "jsonName": "magnets",
+        "goType": "[]__STRUCT__",
+        "inlineStructType": "[]struct{\nMagnet string `json:\"magnet\"`\nHash string `json:\"hash\"`\nName string `json:\"name\"`\nSize int64 `json:\"size\"`\nReady bool `json:\"ready\"`\nID int64 `json:\"id\"`\nError __STRUCT__ `json:\"error,omitempty\"`}",
+        "typescriptType": "Array\u003c{ magnet: string; hash: string; name: string; size: number; ready: boolean; id: number; error: { code: string; message: string; }; }\u003e",
+        "usedTypescriptType": "{ magnet: string; hash: string; name: string; size: number; ready: boolean; id: number; error: { code: string; message: string; }; }",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "AddTorrentFileResponse",
+    "formattedName": "AddTorrentFileResponse",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]__STRUCT__",
+        "inlineStructType": "[]struct{\nFile string `json:\"file\"`\nName string `json:\"name\"`\nSize int64 `json:\"size\"`\nHash string `json:\"hash\"`\nReady bool `json:\"ready\"`\nID int64 `json:\"id\"`\nError __STRUCT__ `json:\"error,omitempty\"`}",
+        "typescriptType": "Array\u003c{ file: string; name: string; size: number; hash: string; ready: boolean; id: number; error: { code: string; message: string; }; }\u003e",
+        "usedTypescriptType": "{ file: string; name: string; size: number; hash: string; ready: boolean; id: number; error: { code: string; message: string; }; }",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "GetTorrentsResponse",
+    "formattedName": "GetTorrentsResponse",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Magnets",
+        "jsonName": "magnets",
+        "goType": "[]Torrent",
+        "typescriptType": "Array\u003cTorrent\u003e",
+        "usedTypescriptType": "Torrent",
+        "usedStructName": "modules/debrid/infrastructure/alldebrid.Torrent",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "FileNode",
+    "formattedName": "FileNode",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "n",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Name of file or folder"
+        ]
+      },
+      {
+        "name": "Size",
+        "jsonName": "s",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Size (only for files)"
+        ]
+      },
+      {
+        "name": "Link",
+        "jsonName": "l",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Download link (only for files)"
+        ]
+      },
+      {
+        "name": "Entries",
+        "jsonName": "e",
+        "goType": "[]FileNode",
+        "typescriptType": "Array\u003cFileNode\u003e",
+        "usedTypescriptType": "FileNode",
+        "usedStructName": "modules/debrid/infrastructure/alldebrid.FileNode",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Child entries (only for folders)"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "GetTorrentFilesResponse",
+    "formattedName": "GetTorrentFilesResponse",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Magnets",
+        "jsonName": "magnets",
+        "goType": "[]__STRUCT__",
+        "inlineStructType": "[]struct{\nID string `json:\"id\"`\nFiles []FileNode `json:\"files,omitempty\"`\nError __STRUCT__ `json:\"error,omitempty\"`}",
+        "typescriptType": "Array\u003c{ id: string; files: Array\u003cFileNode\u003e; error: { code: string; message: string; }; }\u003e",
+        "usedTypescriptType": "{ id: string; files: Array\u003cFileNode\u003e; error: { code: string; message: string; }; }",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "Torrent",
+    "formattedName": "Torrent",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " \"Ready\", \"Downloading\", \"No peer after 30 minutes\", etc."
+        ]
+      },
+      {
+        "name": "StatusCode",
+        "jsonName": "statusCode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Downloaded",
+        "jsonName": "downloaded",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Uploaded",
+        "jsonName": "uploaded",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadSpeed",
+        "jsonName": "downloadSpeed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UploadSpeed",
+        "jsonName": "uploadSpeed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UploadDate",
+        "jsonName": "uploadDate",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletionDate",
+        "jsonName": "completionDate",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notified",
+        "jsonName": "notified",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NbLinks",
+        "jsonName": "nbLinks",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "GetTorrentResponse",
+    "formattedName": "GetTorrentResponse",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Magnets",
+        "jsonName": "magnets",
+        "goType": "Torrent",
+        "typescriptType": "Torrent",
+        "usedTypescriptType": "Torrent",
+        "usedStructName": "modules/debrid/infrastructure/alldebrid.Torrent",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
+    "filename": "alldebrid.go",
+    "name": "UnrestrictLinkResponse",
+    "formattedName": "UnrestrictLinkResponse",
+    "package": "modules/debrid/infrastructure/alldebrid",
+    "fields": [
+      {
+        "name": "Link",
+        "jsonName": "link",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Host",
+        "jsonName": "host",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Streaming",
+        "jsonName": "streaming",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filesize",
+        "jsonName": "filesize",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/dummy/dummy.go",
+    "filename": "dummy.go",
+    "name": "Dummy",
+    "formattedName": "Dummy",
+    "package": "modules/debrid/infrastructure/dummy",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settingsProvider",
+        "jsonName": "settingsProvider",
+        "goType": "SettingsProvider",
+        "typescriptType": "SettingsProvider",
+        "usedTypescriptType": "SettingsProvider",
+        "usedStructName": "modules/debrid/infrastructure/dummy.SettingsProvider",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "server",
+        "jsonName": "server",
+        "goType": "http.Server",
+        "typescriptType": "Server",
+        "usedTypescriptType": "Server",
+        "usedStructName": "http.Server",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "baseURL",
+        "jsonName": "baseURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "items",
+        "jsonName": "items",
+        "goType": "map[string]debrid.TorrentItem",
+        "typescriptType": "Record\u003cstring, Debrid_TorrentItem\u003e",
+        "usedTypescriptType": "Debrid_TorrentItem",
+        "usedStructName": "modules/debrid/contracts.TorrentItem",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/premiumize/premiumize.go",
+    "filename": "premiumize.go",
+    "name": "Premiumize",
+    "formattedName": "Premiumize",
+    "package": "modules/debrid/infrastructure/premiumize",
+    "fields": [
+      {
+        "name": "baseUrl",
+        "jsonName": "baseUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "apiKey",
+        "jsonName": "apiKey",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hashStore",
+        "jsonName": "hashStore",
+        "goType": "HashStore",
+        "typescriptType": "HashStore",
+        "usedTypescriptType": "HashStore",
+        "usedStructName": "modules/debrid/infrastructure/premiumize.HashStore",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hashCache",
+        "jsonName": "hashCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/realdebrid/realdebrid.go",
+    "filename": "realdebrid.go",
+    "name": "RealDebrid",
+    "formattedName": "RealDebrid",
+    "package": "modules/debrid/infrastructure/realdebrid",
+    "fields": [
+      {
+        "name": "baseUrl",
+        "jsonName": "baseUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "apiKey",
+        "jsonName": "apiKey",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/realdebrid/realdebrid.go",
+    "filename": "realdebrid.go",
+    "name": "ErrorResponse",
+    "formattedName": "ErrorResponse",
+    "package": "modules/debrid/infrastructure/realdebrid",
+    "fields": [
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ErrorDetails",
+        "jsonName": "error_details",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ErrorCode",
+        "jsonName": "error_code",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/realdebrid/realdebrid.go",
+    "filename": "realdebrid.go",
+    "name": "Torrent",
+    "formattedName": "Torrent",
+    "package": "modules/debrid/infrastructure/realdebrid",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bytes",
+        "jsonName": "bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Host",
+        "jsonName": "host",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Split",
+        "jsonName": "split",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Added",
+        "jsonName": "added",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Links",
+        "jsonName": "links",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Ended",
+        "jsonName": "ended",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Speed",
+        "jsonName": "speed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/realdebrid/realdebrid.go",
+    "filename": "realdebrid.go",
+    "name": "TorrentInfo",
+    "formattedName": "TorrentInfo",
+    "package": "modules/debrid/infrastructure/realdebrid",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OriginalFilename",
+        "jsonName": "original_filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bytes",
+        "jsonName": "bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Size of selected files"
+        ]
+      },
+      {
+        "name": "OriginalBytes",
+        "jsonName": "original_bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Size of the torrent"
+        ]
+      },
+      {
+        "name": "Host",
+        "jsonName": "host",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Split",
+        "jsonName": "split",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Added",
+        "jsonName": "added",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]TorrentInfoFile",
+        "typescriptType": "Array\u003cTorrentInfoFile\u003e",
+        "usedTypescriptType": "TorrentInfoFile",
+        "usedStructName": "modules/debrid/infrastructure/realdebrid.TorrentInfoFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Links",
+        "jsonName": "links",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Ended",
+        "jsonName": "ended",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Speed",
+        "jsonName": "speed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/realdebrid/realdebrid.go",
+    "filename": "realdebrid.go",
+    "name": "TorrentInfoFile",
+    "formattedName": "TorrentInfoFile",
+    "package": "modules/debrid/infrastructure/realdebrid",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"/Big Buck Bunny/Big Buck Bunny.mp4\""
+        ]
+      },
+      {
+        "name": "Bytes",
+        "jsonName": "bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Selected",
+        "jsonName": "selected",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " 1 if selected, 0 if not"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/realdebrid/realdebrid.go",
+    "filename": "realdebrid.go",
+    "name": "InstantAvailabilityItem",
+    "formattedName": "InstantAvailabilityItem",
+    "package": "modules/debrid/infrastructure/realdebrid",
+    "fields": [
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]__STRUCT__",
+        "inlineStructType": "[]struct{\nFilename string `json:\"filename\"`\nFilesize int `json:\"filesize\"`}",
+        "typescriptType": "Array\u003c{ filename: string; filesize: number; }\u003e",
+        "usedTypescriptType": "{ filename: string; filesize: number; }",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/sqlite/hash_store.go",
+    "filename": "hash_store.go",
+    "name": "HashStore",
+    "formattedName": "HashStore",
+    "package": "modules/debrid/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "hashes",
+        "jsonName": "hashes",
+        "goType": "TransferHashes",
+        "typescriptType": "TransferHashes",
+        "usedTypescriptType": "TransferHashes",
+        "usedStructName": "modules/debrid/infrastructure/sqlite.TransferHashes",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HashStore implements premiumize.HashStore on top of the app database, so transfer hashes",
+      " survive a restart instead of only living in the provider's in-memory cache. (It was",
+      " premiumizeHashStore in internal/debrid/client until refactor step S-13.)"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/sqlite/models.go",
+    "filename": "models.go",
+    "name": "DebridTransferHash",
+    "formattedName": "DebridTransferHash",
+    "package": "modules/debrid/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TransferID",
+        "jsonName": "transferId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridTransferHash persists the info hash a debrid provider transfer was created from.",
+      " Some providers (e.g. Premiumize) never expose a transfer's info hash via their own API,",
+      " so this is the only way to recover the hash \u003c-\u003e transfer id mapping across restarts."
+    ],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/sqlite/transfer_hashes.go",
+    "filename": "transfer_hashes.go",
+    "name": "TransferHashes",
+    "formattedName": "TransferHashes",
+    "package": "modules/debrid/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TransferHashes reads and writes debrid_transfer_hashes (was internal/database/db's",
+      " GetDebridTransferHashes, UpsertDebridTransferHash and DeleteDebridTransferHash)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "TorBox",
+    "formattedName": "TorBox",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "baseUrl",
+        "jsonName": "baseUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "apiKey",
+        "jsonName": "apiKey",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileListsOnce",
+        "jsonName": "fileListsOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileListsCache",
+        "jsonName": "fileListsCache",
+        "goType": "fileListCache",
+        "typescriptType": "fileListCache",
+        "usedTypescriptType": "fileListCache",
+        "usedStructName": "modules/debrid/infrastructure/torbox.fileListCache",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "Response",
+    "formattedName": "Response",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "Success",
+        "jsonName": "success",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Detail",
+        "jsonName": "detail",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Data",
+        "jsonName": "data",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "File",
+    "formattedName": "File",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MD5",
+        "jsonName": "md5",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "S3Path",
+        "jsonName": "s3_path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MimeType",
+        "jsonName": "mimetype",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ShortName",
+        "jsonName": "short_name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "Torrent",
+    "formattedName": "Torrent",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "created_at",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updated_at",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Magnet",
+        "jsonName": "magnet",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Active",
+        "jsonName": "active",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AuthID",
+        "jsonName": "auth_id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadState",
+        "jsonName": "download_state",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeds",
+        "jsonName": "seeds",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Peers",
+        "jsonName": "peers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Ratio",
+        "jsonName": "ratio",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "progress",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadSpeed",
+        "jsonName": "download_speed",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UploadSpeed",
+        "jsonName": "upload_speed",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ETA",
+        "jsonName": "eta",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Server",
+        "jsonName": "server",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentFile",
+        "jsonName": "torrent_file",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExpiresAt",
+        "jsonName": "expires_at",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadPresent",
+        "jsonName": "download_present",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadFinished",
+        "jsonName": "download_finished",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]File",
+        "typescriptType": "Array\u003cFile\u003e",
+        "usedTypescriptType": "File",
+        "usedStructName": "modules/debrid/infrastructure/torbox.File",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InactiveCheck",
+        "jsonName": "inactive_check",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Availability",
+        "jsonName": "availability",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "TorrentInfo",
+    "formattedName": "TorrentInfo",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]TorrentInfoFile",
+        "typescriptType": "Array\u003cTorrentInfoFile\u003e",
+        "usedTypescriptType": "TorrentInfoFile",
+        "usedStructName": "modules/debrid/infrastructure/torbox.TorrentInfoFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "TorrentInfoFile",
+    "formattedName": "TorrentInfoFile",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g. \"Big Buck Bunny/Big Buck Bunny.mp4\""
+        ]
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/torbox/torbox.go",
+    "filename": "torbox.go",
+    "name": "InstantAvailabilityItem",
+    "formattedName": "InstantAvailabilityItem",
+    "package": "modules/debrid/infrastructure/torbox",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]__STRUCT__",
+        "inlineStructType": "[]struct{\nName string `json:\"name\"`\nSize int64 `json:\"size\"`}",
+        "typescriptType": "Array\u003c{ name: string; size: number; }\u003e",
+        "usedTypescriptType": "{ name: string; size: number; }",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Debrid_Deps",
+    "package": "modules/debrid",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DummyEnabled",
+        "jsonName": "DummyEnabled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs from internal/host. Today host gets them from core.NewApp, which",
+      " builds the debrid client (legacy) and asks for the provider factory with them."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/debrid/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Debrid_Module",
+    "package": "modules/debrid",
+    "fields": [
+      {
+        "name": "deps",
+        "jsonName": "deps",
+        "goType": "Deps",
+        "typescriptType": "Debrid_Deps",
+        "usedTypescriptType": "Debrid_Deps",
+        "usedStructName": "modules/debrid.Deps",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "transferHashes",
+        "jsonName": "transferHashes",
+        "goType": "sqlite.TransferHashes",
+        "typescriptType": "TransferHashes",
+        "usedTypescriptType": "TransferHashes",
+        "usedStructName": "modules/debrid/infrastructure/sqlite.TransferHashes",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the debrid module. It has no routes and no background work yet: the debrid",
+      " endpoints and the debrid client are still legacy code (internal/handlers, internal/debrid/client)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/episodetags/application/manager.go",
     "filename": "manager.go",
     "name": "Options",
@@ -95088,7 +95312,7 @@
         "goType": "debrid.TorrentInfo",
         "typescriptType": "Debrid_TorrentInfo",
         "usedTypescriptType": "Debrid_TorrentInfo",
-        "usedStructName": "debrid.TorrentInfo",
+        "usedStructName": "modules/debrid/contracts.TorrentInfo",
         "required": false,
         "public": true,
         "comments": [
@@ -95560,7 +95784,7 @@
         "goType": "debrid.CachedFileLinker",
         "typescriptType": "Debrid_CachedFileLinker",
         "usedTypescriptType": "Debrid_CachedFileLinker",
-        "usedStructName": "debrid.CachedFileLinker",
+        "usedStructName": "modules/debrid/contracts.CachedFileLinker",
         "required": false,
         "public": true,
         "comments": []
@@ -96169,7 +96393,7 @@
         "goType": "map[string]debrid.TorrentItemInstantAvailability",
         "typescriptType": "Record\u003cstring, Debrid_TorrentItemInstantAvailability\u003e",
         "usedTypescriptType": "Debrid_TorrentItemInstantAvailability",
-        "usedStructName": "debrid.TorrentItemInstantAvailability",
+        "usedStructName": "modules/debrid/contracts.TorrentItemInstantAvailability",
         "required": false,
         "public": true,
         "comments": [

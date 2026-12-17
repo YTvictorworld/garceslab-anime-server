@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anime"
+	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/trackprobe"
 

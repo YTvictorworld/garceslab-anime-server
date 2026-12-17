@@ -953,7 +953,7 @@
           "goType": "debrid.AddTorrentOptions",
           "typescriptType": "Debrid_AddTorrentOptions",
           "usedTypescriptType": "Debrid_AddTorrentOptions",
-          "usedStructName": "debrid.AddTorrentOptions",
+          "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
           "required": false,
           "public": true,
           "comments": []
@@ -1037,7 +1037,7 @@
           "goType": "debrid.AddTorrentOptions",
           "typescriptType": "Debrid_AddTorrentOptions",
           "usedTypescriptType": "Debrid_AddTorrentOptions",
-          "usedStructName": "debrid.AddTorrentOptions",
+          "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
           "required": false,
           "public": true,
           "comments": []

@@ -12,10 +12,10 @@ import (
 	"time"
 
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/debrid/debrid"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
+	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"

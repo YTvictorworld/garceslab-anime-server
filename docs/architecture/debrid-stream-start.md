@@ -60,7 +60,7 @@ files (`id`, `name`, `size`, `short_name`, `mimetype`). Source: TorBox's officia
 (the one the official SDKs are generated from, `api/openapi.yaml` in `TorBox-App/torbox-sdk-go`)
 and TorBox's `ai-skills` API guide, which also says not to use `torrentinfo` to check the cache.
 
-`internal/debrid/torbox/file_list.go`:
+`internal/modules/debrid/infrastructure/torbox/file_list.go`:
 
 - The instant-availability check (run on every search result to rank cached releases first)
   already called `checkcached` with `list_files=true`; its answers are now kept **per info hash**
@@ -159,8 +159,8 @@ continues with the usual download wait.
 - Normal auto-select (no language wait) still skips a candidate whose list can't be read and
   tries the next one.
 
-Code: `internal/debrid/debrid/pending_files.go`, `internal/debrid/client/pending_files.go`,
-`internal/debrid/torbox/file_list.go` (`AddedTorrentFiles`, `swarmUnavailable`).
+Code: `internal/modules/debrid/contracts/pending_files.go`, `internal/debrid/client/pending_files.go`,
+`internal/modules/debrid/infrastructure/torbox/file_list.go` (`AddedTorrentFiles`, `swarmUnavailable`).
 
 The search step is dominated by the slowest search provider. With AIOStreams, that is usually a
 live-scraping source and its own timeout (for example Comet's `LIVE_SCRAPE_TIMEOUT`); that is
@@ -168,13 +168,13 @@ configured where AIOStreams runs, not in this server.
 
 ## Code and tests
 
-`internal/debrid/torbox/file_list.go` (cache, fallback, file matching),
+`internal/modules/debrid/infrastructure/torbox/file_list.go` (cache, fallback, file matching),
 `internal/torrents/analyzer/analyzer.go` (no relation tree with a forced media),
 `internal/torrents/autoselect/timings.go` and `internal/debrid/client/start_timings.go` (the
 log line).
 
 ```sh
-go test ./internal/debrid/torbox/ ./internal/torrents/analyzer/ ./internal/torrents/autoselect/ ./internal/debrid/client/
+go test ./internal/modules/debrid/infrastructure/torbox/ ./internal/torrents/analyzer/ ./internal/torrents/autoselect/ ./internal/debrid/client/
 ```
 
 - `torbox/file_list_test.go` (fake TorBox API): a cached torrent's files come from one batched

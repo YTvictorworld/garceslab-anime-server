@@ -5,7 +5,7 @@ package realdebrid
 
 import (
 	"net/http"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"testing"
 
 	"github.com/rs/zerolog"

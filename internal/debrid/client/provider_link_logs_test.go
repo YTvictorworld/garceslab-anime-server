@@ -6,7 +6,7 @@ package debrid_client
 import (
 	"bytes"
 	"context"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"

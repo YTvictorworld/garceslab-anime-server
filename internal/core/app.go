@@ -33,6 +33,7 @@ import (
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
@@ -187,6 +188,10 @@ type (
 
 		// Garceslab Anime: proxy to the optional TV app updater (never nil after NewApp)
 		TVUpdates *tvupdates.Service
+
+		// newDebridProviders builds the debrid client's provider factory
+		// (ConfigOptions.DebridProviders; nil: none).
+		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 	}
 )
 
@@ -257,8 +262,10 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Initialize database connection
 	database, err := db.NewDatabaseWithOptions(cfg.Data.AppDataDir, cfg.Database.Name, logger, db.Options{
-		SettingsStore: configOpts.Settings.App,
-		ExtraModels:   configOpts.ParkedModels,
+		SettingsStore:            configOpts.Settings.App,
+		DebridSettingsStore:      configOpts.Settings.Debrid,
+		DummyDebridSettingsStore: configOpts.Settings.DummyDebrid,
+		ExtraModels:              append(append([]any{}, configOpts.ModuleModels...), configOpts.ParkedModels...),
 	})
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize database")
@@ -381,6 +388,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	app = &App{
 		ServerLocalAccountCollection: serverLocalAccountCollection,
+		newDebridProviders:           configOpts.DebridProviders,
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
 		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),

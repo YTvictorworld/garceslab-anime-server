@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/constants"
-	"seanime/internal/debrid/debrid"
+	debrid "seanime/internal/modules/debrid/contracts"
 	"sync"
 	"testing"
 

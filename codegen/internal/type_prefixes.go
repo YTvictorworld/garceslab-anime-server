@@ -82,6 +82,11 @@ var moduleTypePrefixes = []typePrefixRule{
 	// The anime model types without local files (auto-select and auto-downloader profiles, S-17b P4)
 	// keep the prefix of internal/catalog/anime.
 	{ImportPath: modulesImportPath + "/catalog/contracts/anime", TSPrefix: "Anime_"},
+	// The debrid module (S-13). Its contracts keep the prefix of internal/debrid/debrid; the
+	// provider adapters (internal/debrid/torbox, realdebrid, alldebrid, premiumize, dummy) had no
+	// prefix and still have none.
+	{ImportPath: modulesImportPath + "/debrid", TSPrefix: "Debrid_"},
+	{ImportPath: modulesImportPath + "/debrid/infrastructure", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

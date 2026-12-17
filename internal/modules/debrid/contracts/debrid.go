@@ -3,8 +3,6 @@ package debrid
 import (
 	"context"
 	"fmt"
-	"path/filepath"
-	"seanime/internal/util"
 )
 
 var (
@@ -115,17 +113,6 @@ const (
 	TorrentItemStatusPaused      TorrentItemStatus = "paused"
 	TorrentItemStatusOther       TorrentItemStatus = "other"
 )
-
-func FilterVideoFiles(files []*TorrentItemFile) []*TorrentItemFile {
-	var filtered []*TorrentItemFile
-	for _, file := range files {
-		ext := filepath.Ext(file.Name)
-		if util.IsValidVideoExtension(ext) {
-			filtered = append(filtered, file)
-		}
-	}
-	return filtered
-}
 
 // Garceslab Anime: subtitle-aware auto-select.
 

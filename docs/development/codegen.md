@@ -63,6 +63,8 @@ Every exported Go type becomes `<prefix><TypeName>` in TypeScript, e.g. `anilist
   | `seanime/internal/modules/catalog` | `Catalog_` |
   | `seanime/internal/modules/catalog/contracts/anilist` | `AL_` (as `internal/api/anilist` had) |
   | `seanime/internal/modules/catalog/contracts/metadata` | `Metadata_` (as `internal/api/metadata` had) |
+  | `seanime/internal/modules/debrid` | `Debrid_` (as `internal/debrid/debrid` had) |
+  | `seanime/internal/modules/debrid/infrastructure` | `""` (the provider adapters had no prefix) |
 
   (The table in the code has more rows, e.g. the extension contracts and the parked features.)
 

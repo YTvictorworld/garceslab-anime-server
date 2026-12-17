@@ -7,8 +7,10 @@ import (
 	"path/filepath"
 	"runtime"
 	"seanime/internal/constants"
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	debrid "seanime/internal/modules/debrid/contracts"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
 	"strconv"
@@ -91,12 +93,23 @@ type ConfigOptions struct {
 	// ParkedModels are the GORM models of the parked features (internal/parked/<x>/models) that
 	// live in seanime.db. internal/host passes them so the database keeps migrating their tables.
 	ParkedModels []any
+	// ModuleModels are the GORM models of the modules' own tables in seanime.db (the debrid
+	// module's, S-13). internal/host passes them so the database keeps migrating their tables.
+	ModuleModels []any
+	// DebridProviders builds the debrid module's provider factory for the debrid client, with
+	// the app's logger, database and dummy provider feature flag (internal/host builds it from
+	// internal/modules/debrid, refactor step S-13). nil: the debrid client can't set a provider.
+	DebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 }
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means
 // the database creates its own (mobile/, tests).
 type SettingsStores struct {
 	App *sharedsettings.Store[models.Settings] // the app settings (db.Database)
+	// Debrid and DummyDebrid are the debrid settings and the dummy debrid settings (db.Database;
+	// refactor step S-13).
+	Debrid      *sharedsettings.Store[models.DebridSettings]
+	DummyDebrid *sharedsettings.Store[models.DummyDebridSettings]
 }
 
 // NewConfig initializes the config
