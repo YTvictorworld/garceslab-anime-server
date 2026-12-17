@@ -13,3 +13,9 @@ with constructors that `internal/host` passes. The profile export keeps its form
 updates became the modules `titleindex` and `tvupdates`, wired by `internal/host`, which reads
 their environment variables. The routes, their answers and the generated TypeScript types are the
 same; the characterization tests in `internal/handlers` lock them.
+
+The one exception is the `mobile/` build, which calls `core.NewApp` and `handlers.InitRoutes`
+without `internal/host` and can't import a module: it gets no playlist store (the playlist routes
+answer 503 and the playlist manager refuses a start instead of crashing), and since its routes are
+mounted without modules, `GET /api/v1/search/suggest` and `/api/v1/tv-updates/*` answer 404 there.
+`mobile/` is planned to be parked; see `internal/modules/library/README.md`.

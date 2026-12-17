@@ -77,5 +77,9 @@ the same tables and the same TypeScript names.
 
 **`mobile/`** calls `core.NewApp` without `internal/host`, so it passes none of the constructors:
 there the app has no continuity manager, no per-profile history store, no per-profile lists (so no
-profiles runtime, as in offline mode) and no playlists. `mobile/` can't import a module (archtest),
+profiles runtime, as in offline mode) and no playlists: the playlist routes answer 503 ("playlists
+are not available in this build") and the playlist manager refuses a start with an error toast.
+It also calls `handlers.InitRoutes` without modules, so the routes that moved into modules in #227,
+`GET /api/v1/search/suggest` (`titleindex`) and `/api/v1/tv-updates/*` (`tvupdates`), answer 404
+there (before #227 the legacy handlers served them). `mobile/` can't import a module (archtest),
 and it is planned to be parked.
