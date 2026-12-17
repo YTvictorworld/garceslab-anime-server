@@ -16,9 +16,11 @@ import (
 // custom_lists, favourites and activity_log to the library module). They add to the tests next
 // to them what those don't lock yet, as it is today, on an in-memory profiles.db.
 
-// Deleting by entry id ignores the media id it is given: the entry with that id goes, whatever
-// anime it is. An entry id of another profile is "not found".
-func TestLibraryCharacterizationDeleteByEntryIDIgnoresTheMedia(t *testing.T) {
+// Deleting by entry id must match the media id given with it: an entry id of another anime, or of
+// another profile, is "not found" and nothing is deleted (regression test for #220: the media id
+// was ignored and the entry of the id went, whatever anime it was). An entry id alone (media id
+// 0) still deletes that entry.
+func TestLibraryCharacterizationDeleteByEntryIDChecksTheMedia(t *testing.T) {
 	e := newEnv(t)
 	ana := e.profile(t, "Ana")
 	lp, ctx := e.platform(ana)
@@ -31,11 +33,16 @@ func TestLibraryCharacterizationDeleteByEntryIDIgnoresTheMedia(t *testing.T) {
 
 	assert.ErrorIs(t, bruno.DeleteEntry(bctx, profilestest.MediaAlpha, int(alpha.ID)), localplatform.ErrMediaNotFound)
 
-	require.NoError(t, lp.DeleteEntry(ctx, profilestest.MediaDelta, int(alpha.ID)))
+	assert.ErrorIs(t, lp.DeleteEntry(ctx, profilestest.MediaDelta, int(alpha.ID)), localplatform.ErrMediaNotFound)
 	_, err = lp.Entry(ctx, profilestest.MediaAlpha)
-	assert.ErrorIs(t, err, localplatform.ErrMediaNotFound, "the entry of the id went")
+	assert.NoError(t, err, "the entry of the id stays")
 	_, err = lp.Entry(ctx, profilestest.MediaDelta)
 	assert.NoError(t, err, "the media named in the call stays")
+	assert.Equal(t, []string{"added"}, activityKinds(t, e.db, ana.ID, profilestest.MediaAlpha))
+
+	require.NoError(t, lp.DeleteEntry(ctx, 0, int(alpha.ID)))
+	_, err = lp.Entry(ctx, profilestest.MediaAlpha)
+	assert.ErrorIs(t, err, localplatform.ErrMediaNotFound)
 	assert.Equal(t, []string{"added", "deleted"}, activityKinds(t, e.db, ana.ID, profilestest.MediaAlpha))
 }
 
