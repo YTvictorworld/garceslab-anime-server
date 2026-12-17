@@ -232,6 +232,46 @@ there are all fixed now; the test that locked each one is its regression test:
 - **Data race #181 (fixed in #183):** the cache layer read the collection it returned in a
   background goroutine while the platform was still changing it. The platform tests now read
   collections through the cache layer, as the app does.
+## Characterization tests of the debrid providers (#202)
+
+Before step S-13 moves the debrid provider contract and the provider adapters into the `debrid`
+module, tests lock what they do today, right or wrong. Every adapter talks to a fake API on
+`httptest`; nothing calls a real debrid service and no real key is used (the tests use
+`test-key`):
+
+- `internal/debrid/torbox/requests_test.go` (`newRecordingTorBox` records every request): the
+  headers (`Bearer` key, `User-Agent`, content type), adding a torrent (one already in the account
+  is reused, matched case-insensitively, else only the magnet is posted as a multipart form),
+  the stream link (ready at once with one look at the torrent, polled every 1.5 s, cancelled,
+  given up after 5 failed looks), the whole-torrent download link (a zip), the torrent list (at
+  most 500, newest first) and its mapping, the status table, deleting, and the error messages;
+- `internal/debrid/{realdebrid,alldebrid,premiumize}`: settings, authentication (AllDebrid and
+  Premiumize call their API, Real-Debrid and TorBox only keep the key), the torrent list and
+  its mapping, the status tables, and Premiumize's transfer → info hash memory and its
+  `HashStore`;
+- `internal/debrid/debrid/debrid_test.go`: `FilterVideoFiles`;
+- `internal/debrid/client/providers_test.go`: which adapter `InitializeProvider` builds for
+  each name (only TorBox and Real-Debrid, whose authentication makes no request), and the
+  Premiumize hash store in the app database;
+- `internal/database/db/debrid_settings_characterization_test.go`: the debrid and dummy debrid
+  settings caches and the transfer hash table.
+
+Things they lock that look odd (a comment or the test name says so):
+
+- `GetDebridSettings` never caches what it reads: after a restart every call reads the row again
+  and returns a new value; `GetDummyDebridSettings` caches its first read. Both caches are
+  filled by `Upsert` with the caller's own value.
+- TorBox's torrent list keeps the first 500 entries TorBox returns, then sorts them; AllDebrid's
+  list is sorted by id as text; AllDebrid sends the key in the query string to delete a torrent.
+- Real-Debrid builds an "active" filter for its torrent list but never sends it.
+
+While writing them, the race detector found a data race in the two settings caches: #201 (fixed
+by the S-13 move into the settings store).
+
+In CI the coverage went from 64.6 % to 90.0 % (`debrid/torbox`), 14.0 % to 24.8 %
+(`debrid/realdebrid`), 0 % to 27.9 % (`debrid/alldebrid`), 0 % to 36.3 % (`debrid/premiumize`),
+0 % to 100 % (`debrid/debrid`) and 61.5 % to 62.7 % (`debrid/client`).
+
 ## The AniList cache and the collection it returns (#181)
 
 The AniList cache layer (`internal/catalog/anilistcache/cachelayer.go`, was
