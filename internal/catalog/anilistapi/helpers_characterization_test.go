@@ -120,12 +120,33 @@ func TestCharFetchMediaTree(t *testing.T) {
 	assert.EqualError(t, FetchMediaTree(&anilist.BaseAnime{ID: 404}, FetchMediaTreeAll, client, newTestLimiter(), NewCompleteAnimeRelationTree(), cache), "not found")
 	assert.NoError(t, FetchCompleteAnimeMediaTree(&anilist.CompleteAnime{ID: 5}, FetchMediaTreeAll, client, newTestLimiter(), NewCompleteAnimeRelationTree(), cache), "no relations")
 
-	// The relation passed down: "all" becomes prequels or sequels by edge; others are kept.
-	assert.Equal(t, FetchMediaTreePrequels, getEdgeRelation(treeEdge(anilist.MediaRelationPrequel, 1, anilist.MediaStatusFinished, anilist.MediaFormatTv), FetchMediaTreeAll))
-	assert.Equal(t, FetchMediaTreeSequels, getEdgeRelation(treeEdge(anilist.MediaRelationSequel, 1, anilist.MediaStatusFinished, anilist.MediaFormatTv), FetchMediaTreeAll))
-	assert.Equal(t, FetchMediaTreeAll, getEdgeRelation(treeEdge(anilist.MediaRelationSideStory, 1, anilist.MediaStatusFinished, anilist.MediaFormatTv), FetchMediaTreeAll))
-	// The relation filter doesn't change which edges are followed: "sequels" follows prequels too.
+	// Regression test for #194: the requested direction is followed. "sequels" follows only
+	// SEQUEL edges and "prequels" only PREQUEL edges, at every level; they followed both (the
+	// whole family, fetching more than needed). "all" follows both at every level, as before.
 	seqTree := NewCompleteAnimeRelationTree()
 	require.NoError(t, FetchCompleteAnimeMediaTree(client.media[2], FetchMediaTreeSequels, client, newTestLimiter(), seqTree, NewCompleteAnimeCache()))
-	assert.ElementsMatch(t, []int{0, 1, 2, 3}, seqTree.Keys())
+	assert.ElementsMatch(t, []int{2, 3}, seqTree.Keys())
+	preTree := NewCompleteAnimeRelationTree()
+	require.NoError(t, FetchCompleteAnimeMediaTree(client.media[2], FetchMediaTreePrequels, client, newTestLimiter(), preTree, NewCompleteAnimeCache()))
+	assert.ElementsMatch(t, []int{0, 1, 2}, preTree.Keys())
+	allTree := NewCompleteAnimeRelationTree()
+	require.NoError(t, FetchCompleteAnimeMediaTree(client.media[2], FetchMediaTreeAll, client, newTestLimiter(), allTree, NewCompleteAnimeCache()))
+	assert.ElementsMatch(t, []int{0, 1, 2, 3}, allTree.Keys())
+
+	// "all" keeps both directions below the first level: the prequel (11) of a sequel (12)
+	// that is not the starting anime is in the family too.
+	branch := &mediaTreeClient{calls: map[int]int{}, media: map[int]*anilist.CompleteAnime{
+		10: treeNode(10, treeEdge(anilist.MediaRelationSequel, 12, anilist.MediaStatusFinished, anilist.MediaFormatTv)),
+		12: treeNode(12,
+			treeEdge(anilist.MediaRelationPrequel, 10, anilist.MediaStatusFinished, anilist.MediaFormatTv),
+			treeEdge(anilist.MediaRelationPrequel, 11, anilist.MediaStatusFinished, anilist.MediaFormatOva),
+		),
+		11: treeNode(11),
+	}}
+	branchTree := NewCompleteAnimeRelationTree()
+	require.NoError(t, FetchCompleteAnimeMediaTree(branch.media[10], FetchMediaTreeAll, branch, newTestLimiter(), branchTree, NewCompleteAnimeCache()))
+	assert.ElementsMatch(t, []int{10, 11, 12}, branchTree.Keys())
+	branchTree = NewCompleteAnimeRelationTree()
+	require.NoError(t, FetchCompleteAnimeMediaTree(branch.media[10], FetchMediaTreeSequels, branch, newTestLimiter(), branchTree, NewCompleteAnimeCache()))
+	assert.ElementsMatch(t, []int{10, 12}, branchTree.Keys(), "only sequels: not the sequel's other prequel")
 }

@@ -64,13 +64,22 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### catalog
 
+- [2026-12 · Building the AniList cache no longer crashes with a second kind of AniList client (#190)](modifications/catalog/2026-12-anilist-cache-any-client-type-190.md)
+- [2026-12 · AniList data with missing parts no longer crashes the request that reads it (#193)](modifications/catalog/2026-12-anilist-helpers-missing-data-193.md)
+- [2026-12 · List dates known only by year or month no longer show the day before (#189)](modifications/catalog/2026-12-anilist-list-dates-189.md)
 - [2026-12 · The AniList client and cache state are no longer package globals](modifications/catalog/2026-12-anilist-state-out-of-globals.md)
 - [2026-12 · The AniList types and the custom source contracts move to module contracts](modifications/catalog/2026-12-anilist-types-to-catalog-contracts.md)
 - [2026-12 · The anime model splits from the library entries, so releases no longer loops through local files](modifications/catalog/2026-12-anime-model-split-from-library-entries.md)
+- [2026-12 · Building an anime's seasons follows the requested direction and no longer spins a CPU (#194)](modifications/catalog/2026-12-anime-relation-tree-direction-194.md)
+- [2026-12 · The country filter of the anime search works (#188)](modifications/catalog/2026-12-anime-search-country-filter-188.md)
 - [2026-12 · The catalog module: the AniList cache, the platform and custom sources move; the host bridge goes](modifications/catalog/2026-12-catalog-module-cache-platform-custom-sources.md)
 - [2026-12 · Custom sources stay available during an extension reload (#72)](modifications/catalog/2026-12-custom-sources-reload-72.md)
 - [2026-12 · The metadata provider and the filler manager join the catalog](modifications/catalog/2026-12-metadata-provider-and-fillers-join-the-catalog.md)
+- [2026-12 · While AniList is down, the cached list is your own and cached anime are found again (#184, #185)](modifications/catalog/2026-12-offline-collection-cache-per-user-184-185.md)
+- [2026-12 · While AniList is down, a tag search no longer shows another search's results (#186)](modifications/catalog/2026-12-offline-tag-search-cache-186.md)
+- [2026-12 · Replacing the AniList client stops the old AniList cache (#191)](modifications/catalog/2026-12-replaced-anilist-cache-closed-191.md)
 - [2026-12 · Completed and paused anime leave the schedule; rewatched anime stay in the library lists (#158, #163)](modifications/catalog/2026-12-schedule-statuses-and-rewatching-158-163.md)
+- [2026-12 · Searches with a genre or tag are answered from the search cache again (#187)](modifications/catalog/2026-12-search-cache-genres-tags-187.md)
 - [2026-11 · Canon, filler and recap episode tags](modifications/catalog/2026-11-episode-tags.md)
 - [2026-11 · Search suggestions from the first letters of a title](modifications/catalog/2026-11-search-suggestions.md)
 
@@ -118,6 +127,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### profiles
 
+- [2026-12 · A plugin can stop an episode progress update with an error from its hook (#192)](modifications/profiles/2026-12-progress-hook-errors-192.md)
 - [2026-11 · Plugin list writes act for the profile of the playback (#26)](modifications/profiles/2026-11-plugin-list-writes-26.md)
 - [2026-11 · Profiles phase 2: up to three people watching at once](modifications/profiles/2026-11-profiles-phase-2.md)
 - [2026-11 · Profiles phase 3: favourites, entry editor, custom lists, private AniList import](modifications/profiles/2026-11-profiles-phase-3.md)

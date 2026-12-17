@@ -301,20 +301,13 @@ func derefIDs(ids []*int) []int {
 	return ret
 }
 
-// boxedClient wraps every fake client these tests give to NewCacheLayer. NewCacheLayer stores
-// the client in the health state's last client (an atomic.Value, read by the health check),
-// and an atomic.Value panics when a later Store has another concrete type: with two fake
-// types given to one health state, the second NewCacheLayer would panic. One wrapper type for
-// all of them avoids that (see TestCharNewCacheLayerPanicsOnAnotherClientType).
-type boxedClient struct{ anilist.AnilistClient }
-
 // newCharCacheLayer builds a cache layer over the fake, online and with caching on (its own
 // health state, loops not started), and closes it (stopping its background work) when the
 // test ends.
 func newCharCacheLayer(t *testing.T, client *charClient) *CacheLayer {
 	t.Helper()
 
-	cl, ok := NewCacheLayer(NewHealth(), util.NewRef[anilist.AnilistClient](&boxedClient{client})).(*CacheLayer)
+	cl, ok := NewCacheLayer(NewHealth(), util.NewRef[anilist.AnilistClient](client)).(*CacheLayer)
 	require.True(t, ok)
 	t.Cleanup(cl.Close)
 	return cl

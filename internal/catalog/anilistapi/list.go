@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"strings"
 
 	"github.com/goccy/go-json"
 	"github.com/rs/zerolog"
@@ -51,7 +52,9 @@ func ListMissedSequels(
 					continue
 				}
 
-				if *sequel.GetStatus() == anilist.MediaStatusFinished || *sequel.GetStatus() == anilist.MediaStatusReleasing {
+				// Garceslab Anime (#193): a sequel without a status is skipped (it panicked, and
+				// the recovered panic failed the whole list).
+				if status := sequel.GetStatus(); status != nil && (*status == anilist.MediaStatusFinished || *status == anilist.MediaStatusReleasing) {
 					ids[sequel.GetID()] = struct{}{}
 				}
 			}
@@ -131,6 +134,20 @@ func ListMissedSequels(
 	return event.List, nil
 }
 
+// ListAnimeQuery is the query of the anime search page (ListAnimeM): the generated ListAnime
+// query with the country filter. Garceslab Anime (#188): ListAnimeM sent a countryOfOrigin
+// variable, but the generated query neither declared nor used it, so AniList ignored it and the
+// country filter did nothing. The generated query (queries/anime.graphql, client_gen.go) is left
+// as it is: regenerating it with the new variable would also give the generated ListAnime method
+// (the plugins' "list anime") a country argument it would send as null when unset, and whether
+// AniList treats an explicit null like a missing filter can't be checked here (the generated
+// client already avoids sending isAdult as null, through ListAnimeAll). ListAnimeM sends only the
+// variables that are set, so an unset country is absent, as the other filters already are.
+var ListAnimeQuery = strings.NewReplacer(
+	"$isAdult: Boolean)", "$isAdult: Boolean, $countryOfOrigin: CountryCode)",
+	"isAdult: $isAdult,", "isAdult: $isAdult, countryOfOrigin: $countryOfOrigin,",
+).Replace(anilist.ListAnimeDocument)
+
 func ListAnimeM(
 	client anilist.AnilistClient,
 	Page *int,
@@ -191,7 +208,7 @@ func ListAnimeM(
 		variables["countryOfOrigin"] = *CountryOfOrigin
 	}
 	requestBody, err := json.Marshal(map[string]interface{}{
-		"query":     anilist.ListAnimeDocument,
+		"query":     ListAnimeQuery,
 		"variables": variables,
 	})
 	if err != nil {
@@ -395,10 +412,10 @@ func ListAnimeCacheKey(
 		key += fmt.Sprintf("_%v", Status)
 	}
 	if Genres != nil {
-		key += fmt.Sprintf("_%v", Genres)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Genres))
 	}
 	if Tags != nil {
-		key += fmt.Sprintf("_%v", Tags)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Tags))
 	}
 	if AverageScoreGreater != nil {
 		key += fmt.Sprintf("_%d", *AverageScoreGreater)
@@ -454,10 +471,10 @@ func ListMangaCacheKey(
 		key += fmt.Sprintf("_%v", Status)
 	}
 	if Genres != nil {
-		key += fmt.Sprintf("_%v", Genres)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Genres))
 	}
 	if Tags != nil {
-		key += fmt.Sprintf("_%v", Tags)
+		key += fmt.Sprintf("_%v", cacheKeyStrings(Tags))
 	}
 	if AverageScoreGreater != nil {
 		key += fmt.Sprintf("_%d", *AverageScoreGreater)
@@ -480,6 +497,19 @@ func ListMangaCacheKey(
 
 	return key
 
+}
+
+// cacheKeyStrings returns the values of a []*string for a cache key (nil entries left out).
+// Garceslab Anime (#187): the keys printed the slice itself, i.e. pointer addresses, so a search
+// with a genre or a tag got a new key every time and was never answered from the cache.
+func cacheKeyStrings(values []*string) []string {
+	ret := make([]string, 0, len(values))
+	for _, v := range values {
+		if v != nil {
+			ret = append(ret, *v)
+		}
+	}
+	return ret
 }
 
 const ListRecentAiringAnimeQuery = `query ListRecentAnime ($page: Int, $perPage: Int, $airingAt_greater: Int, $airingAt_lesser: Int, $sort: [AiringSort], $notYetAired: Boolean = false) {

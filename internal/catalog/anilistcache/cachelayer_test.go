@@ -162,7 +162,7 @@ func TestCacheLayerQueuesEntryUpdateAndSyncsWhenOnline(t *testing.T) {
 		cacheDir:        t.TempDir(),
 		mangaCollection: newTestMangaCollection(202, 654, anilist.MediaListStatusCurrent, 4),
 	}
-	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer := newTestCacheLayerWithoutBackgroundSync(t, client)
 
 	// seed manga cache, then queue an edit while the api is marked down
 	_, err := cacheLayer.MangaCollection(context.Background(), new("user"))
@@ -203,7 +203,7 @@ func TestCacheLayerLiveProgressUpdateClearsQueuedUpdate(t *testing.T) {
 		cacheDir:        t.TempDir(),
 		animeCollection: newTestAnimeCollection(101, 321, anilist.MediaListStatusCurrent, 2),
 	}
-	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer := newTestCacheLayerWithoutBackgroundSync(t, client)
 
 	_, err := cacheLayer.AnimeCollection(context.Background(), new("user"))
 	require.NoError(t, err)
@@ -231,7 +231,7 @@ func TestCacheLayerLiveEntryUpdateClearsQueuedUpdate(t *testing.T) {
 		cacheDir:        t.TempDir(),
 		mangaCollection: newTestMangaCollection(202, 654, anilist.MediaListStatusCurrent, 4),
 	}
-	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer := newTestCacheLayerWithoutBackgroundSync(t, client)
 
 	_, err := cacheLayer.MangaCollection(context.Background(), new("user"))
 	require.NoError(t, err)
@@ -255,12 +255,24 @@ func TestCacheLayerLiveEntryUpdateClearsQueuedUpdate(t *testing.T) {
 	require.Equal(t, 13, *client.updateEntryCalls[0].Progress)
 }
 
+// newTestCacheLayerWithoutBackgroundSync is newTestCacheLayer with the background work stopped
+// (Close; calls still work). For tests that run syncQueuedUpdates themselves: otherwise the
+// cache layer's own first sync, started by NewCacheLayer, can run late (under load) and sync the
+// same queue at the same time, writing the test client's call list while the test reads it (a
+// data race in the test, seen once in `go test -race -count=20` under load).
+func newTestCacheLayerWithoutBackgroundSync(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
+	t.Helper()
+	cacheLayer := newTestCacheLayer(t, client)
+	cacheLayer.Close()
+	return cacheLayer
+}
+
 func newTestCacheLayer(t *testing.T, client *cacheLayerTestClient) *CacheLayer {
 	t.Helper()
 
 	// client.cacheDir is a t.TempDir() created before this cleanup is registered, so the
 	// cache layer is closed (its background work stopped) before the folder is removed.
-	clientRef := util.NewRef[anilist.AnilistClient](&boxedClient{client})
+	clientRef := util.NewRef[anilist.AnilistClient](client)
 	cacheLayer, ok := NewCacheLayer(NewHealth(), clientRef).(*CacheLayer)
 	require.True(t, ok)
 
@@ -332,7 +344,7 @@ func newTestMangaEntry(mediaID int, entryID int, status anilist.MediaListStatus,
 func getCachedAnimeCollection(t *testing.T, cacheLayer *CacheLayer) *anilist.AnimeCollection {
 	t.Helper()
 	var cached anilist.AnimeCollection
-	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[AnimeCollectionBucket], cacheLayer.generateCacheKey("collection", nil), &cached)
+	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[AnimeCollectionBucket], cacheLayer.collectionCacheKey("collection"), &cached) // the user's collection (#185)
 	require.NoError(t, err)
 	require.True(t, found)
 	return &cached
@@ -341,7 +353,7 @@ func getCachedAnimeCollection(t *testing.T, cacheLayer *CacheLayer) *anilist.Ani
 func getCachedMangaCollection(t *testing.T, cacheLayer *CacheLayer) *anilist.MangaCollection {
 	t.Helper()
 	var cached anilist.MangaCollection
-	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[MangaCollectionBucket], cacheLayer.generateCacheKey("collection", nil), &cached)
+	found, err := cacheLayer.fileCacher.GetPerm(cacheLayer.buckets[MangaCollectionBucket], cacheLayer.collectionCacheKey("collection"), &cached) // the user's collection (#185)
 	require.NoError(t, err)
 	require.True(t, found)
 	return &cached

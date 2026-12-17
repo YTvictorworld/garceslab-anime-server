@@ -42,7 +42,8 @@ func (ac *AnimeCollection) GetListEntryFromAnimeId(id int) (*AnimeListEntry, boo
 }
 
 func (ac *AnimeCollection) GetAllAnime() []*BaseAnime {
-	if ac == nil {
+	// Garceslab Anime (#193): also without MediaListCollection (it panicked).
+	if ac == nil || ac.MediaListCollection == nil {
 		return make([]*BaseAnime, 0)
 	}
 
@@ -63,7 +64,8 @@ func (ac *AnimeCollection) GetAllAnime() []*BaseAnime {
 }
 
 func (ac *AnimeCollection) FindAnime(mediaId int) (*BaseAnime, bool) {
-	if ac == nil {
+	// Garceslab Anime (#193): also without MediaListCollection (it panicked).
+	if ac == nil || ac.MediaListCollection == nil {
 		return nil, false
 	}
 
@@ -106,6 +108,10 @@ func (ac *AnimeCollectionWithRelations) GetListEntryFromMediaId(id int) (*AnimeC
 }
 
 func (ac *AnimeCollectionWithRelations) GetAllAnime() []*CompleteAnime {
+	// Garceslab Anime (#193): nil-safe like AnimeCollection.GetAllAnime (it panicked).
+	if ac == nil || ac.MediaListCollection == nil {
+		return make([]*CompleteAnime, 0)
+	}
 
 	var ret []*CompleteAnime
 	addedId := make(map[int]bool)
@@ -124,6 +130,10 @@ func (ac *AnimeCollectionWithRelations) GetAllAnime() []*CompleteAnime {
 }
 
 func (ac *AnimeCollectionWithRelations) FindAnime(mediaId int) (*CompleteAnime, bool) {
+	// Garceslab Anime (#193): nil-safe like AnimeCollection.FindAnime (it panicked).
+	if ac == nil || ac.MediaListCollection == nil {
+		return nil, false
+	}
 	for _, l := range ac.MediaListCollection.Lists {
 		if l.Entries == nil || len(l.Entries) == 0 {
 			continue
@@ -172,12 +182,14 @@ func fuzzyDateToString(year *int, month *int, day *int) string {
 	if _year == 0 {
 		return ""
 	}
-	_month := 0
-	if month != nil {
+	// Garceslab Anime (#189): a missing month or day is the first (January, the 1st). It was 0,
+	// which time.Date rolls back to the previous month or day ("2020" became 2019-11-30).
+	_month := 1
+	if month != nil && *month > 0 {
 		_month = *month
 	}
-	_day := 0
-	if day != nil {
+	_day := 1
+	if day != nil && *day > 0 {
 		_day = *day
 	}
 	return time.Date(_year, time.Month(_month), _day, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)

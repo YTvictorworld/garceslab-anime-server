@@ -201,22 +201,34 @@ Two things to know when you add tests there:
 
 - Each cache layer of a test gets its own health state (`anilistcache.NewHealth()`, the
   loops not started); the app has one, shared by all its cache layers and started in
-  `core.NewApp`. The fakes given to `NewCacheLayer` are all wrapped in one type (`boxedClient`):
-  the health state keeps the last client in an `atomic.Value`, which panics when a later client
-  given to the same health state has another concrete type.
+  `core.NewApp`. Any client type can be given to `NewCacheLayer` (until #190 the health state
+  kept the last client in a bare `atomic.Value`, which panicked on a second client type, and the
+  tests wrapped every fake in one `boxedClient` type).
 - The fakes fail `BaseAnimeByID(1)`: that is the request of the process-wide AniList health
   check (`Health.Start`), which would otherwise mark AniList "working" again in the middle of a
   test that marked it down.
 
-When a test locks something that looks wrong, a comment in the test says so. The main ones:
+When a test locks something that looks wrong, a comment in the test says so. The ones found
+there are all fixed now; the test that locked each one is its regression test:
 
-- The cache layer's fallback to the cached collection with relations never works: it is read
-  under the key of the plain collection.
-- The collection cache has one key for every user; the anime search cache key leaves out the tags.
-- The web's anime and manga search caches print genres and tags as pointer addresses, so a
-  search with a genre or a tag is never served from them.
-- The anime search sends the country filter, but its query doesn't use it.
-- `SetAnilistClient` doesn't close the cache layer it replaces (a #148 leftover).
+- **Fixed in #184:** the cache layer's fallback to the cached collection with relations never
+  worked (it was read under the key of the plain collection).
+- **Fixed in #185:** the collection cache had one key for every user; the anime and manga
+  collections are now cached per user name.
+- **Fixed in #186:** the anime search cache key left out the tags.
+- **Fixed in #187:** the web's anime and manga search caches printed genres and tags as pointer
+  addresses, so a search with a genre or a tag was never served from them.
+- **Fixed in #188:** the anime search sent the country filter, but its query didn't use it (the
+  search page's query now does; the generated `ListAnime` query is unchanged).
+- **Fixed in #189:** a date with only a year or a month showed as the day before.
+- **Fixed in #190:** `NewCacheLayer` panicked when a second kind of client was given to the same
+  health state.
+- **Fixed in #191:** `SetAnilistClient` didn't close the cache layer it replaced (a #148 leftover).
+- **Fixed in #192:** the progress update hooks' errors were ignored.
+- **Fixed in #193:** several helpers panicked on missing data (no title, no list, nil media, a
+  sequel without a status).
+- **Fixed in #194:** the relation tree followed both directions whatever was asked for, and
+  waited for its requests with a busy loop.
 - **Data race #181 (fixed in #183):** the cache layer read the collection it returned in a
   background goroutine while the platform was still changing it. The platform tests now read
   collections through the cache layer, as the app does.

@@ -42,7 +42,7 @@ func TestHealthCheck(t *testing.T) {
 	assert.True(t, h.IsWorking.Load())
 
 	client := &probeClient{err: errors.New("down")}
-	h.anilistClient.Store(anilist.AnilistClient(client))
+	h.setLastClient(client)
 
 	// Working: nothing asked.
 	h.check()

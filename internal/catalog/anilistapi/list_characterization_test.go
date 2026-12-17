@@ -24,7 +24,8 @@ func useTestHookManager(t *testing.T) hook.Manager {
 }
 
 // TestCharListAnimeM locks the variables of the anime search page's query: only the
-// arguments that are set are sent.
+// arguments that are set are sent. The query is ListAnimeQuery: the generated ListAnime query
+// with the country filter added (#188).
 func TestCharListAnimeM(t *testing.T) {
 	client := &customQueryRecorder{answer: decodeAnswer(t, `{"Page":{"pageInfo":{"total":1},"media":[{"id":21}]}}`)}
 
@@ -32,7 +33,6 @@ func TestCharListAnimeM(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 21, res.Page.Media[0].ID)
 	query, vars := client.lastRequest(t)
-	assert.Equal(t, anilist.ListAnimeDocument, query)
 	assert.Empty(t, vars, "no argument: no variable")
 	assert.Equal(t, []string{"tok"}, client.tokens[0])
 
@@ -42,7 +42,7 @@ func TestCharListAnimeM(t *testing.T) {
 		[]*string{new("Action")}, []*string{new("Isekai")}, new(70), new(anilist.MediaSeasonSummer), new(2024),
 		new(anilist.MediaFormatTv), new(true), new("JP"), testLogger(), "")
 	require.NoError(t, err)
-	_, vars = client.lastRequest(t)
+	query, vars = client.lastRequest(t)
 	assert.Equal(t, map[string]interface{}{
 		"page":                 float64(2),
 		"search":               "fake",
@@ -56,10 +56,15 @@ func TestCharListAnimeM(t *testing.T) {
 		"seasonYear":           float64(2024),
 		"format":               "TV",
 		"isAdult":              true,
-		// Sent, but the ListAnime query doesn't declare $countryOfOrigin, so AniList never
-		// filters anime by country.
-		"countryOfOrigin": "JP",
+		"countryOfOrigin":      "JP",
 	}, vars)
+	// Regression test for #188: the query sent declares $countryOfOrigin and passes it to
+	// media(...); the generated ListAnime query didn't, so AniList ignored the country. Apart
+	// from that, it is the generated query (same fields, same answer type). The generated
+	// document itself is unchanged (the plugins' ListAnime has no country argument).
+	assert.Contains(t, query, "$isAdult: Boolean, $countryOfOrigin: CountryCode)")
+	assert.Contains(t, query, "isAdult: $isAdult, countryOfOrigin: $countryOfOrigin,")
+	assert.Equal(t, anilist.ListAnimeDocument, strings.NewReplacer(", $countryOfOrigin: CountryCode", "", " countryOfOrigin: $countryOfOrigin,", "").Replace(query))
 	assert.NotContains(t, anilist.ListAnimeDocument, "$countryOfOrigin")
 
 	client.err = errors.New("offline")
@@ -132,9 +137,9 @@ func TestCharListRecentAiringAnimeM(t *testing.T) {
 }
 
 // TestCharListCacheKeys locks the in-memory cache keys of the anime and manga search pages.
-// Enum pointers print their value (they are Stringers), but genres and tags are []*string and
-// print as pointer addresses: two equal searches with a genre or tag get different keys, so
-// such a search is never served from that cache.
+// Enum pointers print their value (they are Stringers), and so do genres and tags. Regression
+// test for #187: genres and tags ([]*string) printed as pointer addresses, so two equal searches
+// with a genre or tag got different keys and were never served from that cache.
 func TestCharListCacheKeys(t *testing.T) {
 	assert.Equal(t, "ListAnime", ListAnimeCacheKey(nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil))
 
@@ -146,15 +151,20 @@ func TestCharListCacheKeys(t *testing.T) {
 	assert.Equal(t, key(nil, nil), key(nil, nil), "equal searches without genres or tags share a key")
 
 	withGenre := key([]*string{new("Action")}, []*string{new("Isekai")})
-	assert.Regexp(t, `^ListAnime_1_fake_20_\[TRENDING_DESC\]_\[RELEASING\]_\[0x[0-9a-f]+\]_\[0x[0-9a-f]+\]_70_WINTER_2024_TV_false_JP$`, withGenre)
-	assert.NotEqual(t, withGenre, key([]*string{new("Action")}, []*string{new("Isekai")}), "the same search, another key")
+	assert.Equal(t, "ListAnime_1_fake_20_[TRENDING_DESC]_[RELEASING]_[Action]_[Isekai]_70_WINTER_2024_TV_false_JP", withGenre)
+	assert.Equal(t, withGenre, key([]*string{new("Action")}, []*string{new("Isekai")}), "the same search, the same key")
+	assert.NotEqual(t, withGenre, key([]*string{new("Action")}, []*string{new("Romance")}), "other tags, another key")
+	assert.NotEqual(t, withGenre, key([]*string{new("Isekai")}, []*string{new("Action")}), "a genre is not a tag")
 
 	assert.Equal(t, "ListManga", ListMangaCacheKey(nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil))
 	assert.Equal(t, "ListManga_2_x_10_[SCORE_DESC]_[FINISHED]_7_SPRING_2020_MANGA_KR_true",
 		ListMangaCacheKey(new(2), new("x"), new(10), []*anilist.MediaSort{new(anilist.MediaSortScoreDesc)}, []*anilist.MediaStatus{new(anilist.MediaStatusFinished)},
 			nil, nil, new(7), new(anilist.MediaSeasonSpring), new(2020), new(anilist.MediaFormatManga), new("KR"), new(true)))
-	assert.Regexp(t, `^ListManga_\[0x[0-9a-f]+\]_\[0x[0-9a-f]+\]$`,
-		ListMangaCacheKey(nil, nil, nil, nil, nil, []*string{new("Drama")}, []*string{new("Tragedy")}, nil, nil, nil, nil, nil, nil))
+	mangaKey := func() string {
+		return ListMangaCacheKey(nil, nil, nil, nil, nil, []*string{new("Drama"), new("Comedy")}, []*string{new("Tragedy")}, nil, nil, nil, nil, nil, nil)
+	}
+	assert.Equal(t, "ListManga_[Drama Comedy]_[Tragedy]", mangaKey())
+	assert.Equal(t, mangaKey(), mangaKey(), "the same search, the same key")
 }
 
 func missedSequelsCollection(entries ...*anilist.AnimeCollectionWithRelations_MediaListCollection_Lists_Entries) *anilist.AnimeCollectionWithRelations {
@@ -234,10 +244,22 @@ func TestCharListMissedSequels(t *testing.T) {
 	})
 
 	t.Run("a sequel without a status", func(t *testing.T) {
-		// The status is dereferenced without a check: the panic is turned into an error.
-		_, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101})), testLogger(), "")
-		require.Error(t, err)
-		assert.True(t, strings.HasPrefix(err.Error(), "panic: "), err.Error())
+		// Regression test for #193: the status was dereferenced without a check (a panic,
+		// turned into an error, so the whole row failed). A sequel without a status is now
+		// skipped and the others are still asked for.
+		calls := client.calls()
+		got, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101})), testLogger(), "")
+		require.NoError(t, err)
+		assert.Empty(t, got)
+		assert.Equal(t, calls, client.calls(), "nothing to ask for: no request")
+
+		_, err = ListMissedSequels(client, missedSequelsCollection(
+			withSequel(1, &anilist.BaseAnime{ID: 101}),
+			withSequel(2, &anilist.BaseAnime{ID: 102, Status: new(anilist.MediaStatusFinished)}),
+		), testLogger(), "")
+		require.NoError(t, err)
+		_, vars := client.lastRequest(t)
+		assert.Equal(t, []interface{}{float64(102)}, vars["ids"])
 	})
 
 	t.Run("no media in the answer", func(t *testing.T) {

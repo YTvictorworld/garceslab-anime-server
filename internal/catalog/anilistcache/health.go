@@ -19,9 +19,10 @@ import (
 type Health struct {
 	ShouldCache atomic.Bool
 	IsWorking   atomic.Bool
-	// anilistClient is the last client given to NewCacheLayer. Still an atomic.Value: storing
-	// a client of another concrete type panics, as before (see
-	// TestCharNewCacheLayerPanicsOnAnotherClientType).
+	// anilistClient is the last client given to NewCacheLayer, always stored as a lastClient.
+	// Garceslab Anime (#190): it stored the client itself, and an atomic.Value panics when a
+	// later value has another concrete type, so a second kind of client made NewCacheLayer
+	// panic. The wrapper type never changes.
 	anilistClient atomic.Value
 
 	failureTracking      []failureRecord
@@ -31,6 +32,22 @@ type Health struct {
 	closeOnce sync.Once
 	stop      chan struct{}
 	loops     sync.WaitGroup
+}
+
+// lastClient is the one type stored in Health.anilistClient.
+type lastClient struct {
+	client anilist.AnilistClient
+}
+
+// setLastClient records the client the health check probes.
+func (h *Health) setLastClient(client anilist.AnilistClient) {
+	h.anilistClient.Store(lastClient{client: client})
+}
+
+// lastClient returns the client the health check probes (nil if none yet).
+func (h *Health) lastClient() anilist.AnilistClient {
+	last, _ := h.anilistClient.Load().(lastClient)
+	return last.client
 }
 
 type failureRecord struct {
@@ -110,12 +127,8 @@ func (h *Health) check() {
 	if h.IsWorking.Load() {
 		return
 	}
-	if h.anilistClient.Load() == nil {
-		h.IsWorking.Store(true)
-		return
-	}
-	anilistClient, ok := h.anilistClient.Load().(anilist.AnilistClient)
-	if !ok {
+	anilistClient := h.lastClient()
+	if anilistClient == nil {
 		h.IsWorking.Store(true)
 		return
 	}
