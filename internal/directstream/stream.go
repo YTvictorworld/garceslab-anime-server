@@ -93,7 +93,7 @@ func (m *Manager) BeginOpen(clientId string, step string, onCancel func()) bool 
 
 func (m *Manager) BeginOpenWithTarget(clientId string, step string, onCancel func(), target PlaybackTarget) bool {
 	if target != PlaybackTargetVideoCore && target != PlaybackTargetMpvCore {
-		target = PlaybackTargetMpvCore
+		target = PlaybackTargetVideoCore
 	}
 	// if there's a current stream, stop it
 	m.playbackMu.Lock()
@@ -377,7 +377,7 @@ func (m *Manager) loadStream(stream Stream) {
 	m.playbackMu.Lock()
 	target := m.preparingTarget
 	if target != PlaybackTargetVideoCore && target != PlaybackTargetMpvCore {
-		target = m.defaultPlaybackTarget
+		target = m.GetPlaybackTarget()
 	}
 	m.currentStream = mo.Some(stream)
 	m.playbackCtx = ctx

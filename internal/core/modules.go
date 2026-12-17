@@ -504,11 +504,8 @@ func (a *App) InitOrRefreshModules() {
 			AutoUpdateProgress:  a.Settings.GetLibrary().AutoUpdateProgress,
 		})
 
-		playbackTarget := directstream.PlaybackTargetVideoCore
-		if a.Settings.GetMediaPlayer().MpvPrismEnabled {
-			playbackTarget = directstream.PlaybackTargetMpvCore
-		}
-		a.DirectStreamManager.SetPlaybackTarget(playbackTarget)
+		// Direct streams always open in the video core (directstream.GetPlaybackTarget): the
+		// "MpvPrism" setting no longer sends them to the mpv core (desktop players are parked).
 
 		a.TorrentstreamRepository.SetMediaPlayerRepository(a.MediaPlayerRepository)
 
