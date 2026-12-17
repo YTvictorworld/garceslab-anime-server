@@ -553,9 +553,9 @@ func (pm *PlaybackManager) SyncCurrentProgress() error {
 		var _ps PlaybackState
 		switch pm.currentPlaybackType {
 		case LocalFilePlayback:
-			pm.getLocalFilePlaybackState(pm.currentMediaPlaybackStatus)
+			_ps = pm.getLocalFilePlaybackState(pm.currentMediaPlaybackStatus)
 		case StreamPlayback:
-			pm.getStreamPlaybackState(pm.currentMediaPlaybackStatus)
+			_ps = pm.getStreamPlaybackState(pm.currentMediaPlaybackStatus)
 		}
 		_ps.ProgressUpdated = true
 		pm.historyMap[pm.currentMediaPlaybackStatus.Filename] = _ps
