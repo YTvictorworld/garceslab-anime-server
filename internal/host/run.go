@@ -30,6 +30,9 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		ServerLocalAccountCollection: serverLocalAccountCollection,
 		// The tables of the parked features stay in seanime.db.
 		ParkedModels: parkedDatabaseModels(),
+		// The catalog's two-level AniList cache (catalog-cache.db), in front of every AniList
+		// cache layer; the catalog module gets it back through core.App (legacy.go).
+		CatalogCache: openCatalogCache,
 		// The debrid module's own table (refactor step S-13).
 		ModuleModels: debrid.Models(),
 		// The debrid client builds its providers with the debrid module (S-13).

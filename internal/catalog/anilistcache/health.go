@@ -25,6 +25,12 @@ type Health struct {
 	// panic. The wrapper type never changes.
 	anilistClient atomic.Value
 
+	// catalogCache is the catalog module's cache-first cache (PLAN §8.8), set once at startup
+	// by core.NewApp before any cache layer is built. NewCacheLayer hands out the client it
+	// wraps around the layer. Unset (mobile/, tests): the cache layer answers everything,
+	// network first, as before.
+	catalogCache atomic.Pointer[catalogCacheBox]
+
 	failureTracking      []failureRecord
 	failureTrackingMutex sync.RWMutex
 
@@ -32,6 +38,26 @@ type Health struct {
 	closeOnce sync.Once
 	stop      chan struct{}
 	loops     sync.WaitGroup
+}
+
+type catalogCacheBox struct{ cache anilist.CatalogCache }
+
+// UseCatalogCache makes every cache layer built after it sit behind cache: catalog reads come
+// from the catalog cache first (nil: none, the default).
+func (h *Health) UseCatalogCache(cache anilist.CatalogCache) {
+	if cache == nil {
+		h.catalogCache.Store(nil)
+		return
+	}
+	h.catalogCache.Store(&catalogCacheBox{cache: cache})
+}
+
+// CatalogCache returns the catalog cache set by UseCatalogCache (nil: none).
+func (h *Health) CatalogCache() anilist.CatalogCache {
+	if box := h.catalogCache.Load(); box != nil {
+		return box.cache
+	}
+	return nil
 }
 
 // lastClient is the one type stored in Health.anilistClient.
