@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"net/http"
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	anime "seanime/internal/library/entries"
@@ -10,6 +11,12 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/samber/lo"
 )
+
+// playlistsUnavailable answers when the app was built without the playlist queries (mobile/
+// passes no core.ConfigOptions.NewPlaylists, so App.Playlists is nil).
+func (h *Handler) playlistsUnavailable(c echo.Context) error {
+	return h.RespondWithStatusError(c, http.StatusServiceUnavailable, anime.ErrPlaylistsUnavailable)
+}
 
 // HandleCreatePlaylist
 //
@@ -35,6 +42,9 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 	playlist.SetEpisodes(b.Episodes)
 
 	// Save the playlist
+	if h.App.Playlists == nil {
+		return h.playlistsUnavailable(c)
+	}
 	if err := h.App.Playlists.SavePlaylist(playlist); err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -49,6 +59,9 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 //	@returns []anime.Playlist
 func (h *Handler) HandleGetPlaylists(c echo.Context) error {
 
+	if h.App.Playlists == nil {
+		return h.playlistsUnavailable(c)
+	}
 	playlists, err := h.App.Playlists.GetPlaylists()
 	if err != nil {
 		return h.RespondWithError(c, err)
@@ -85,6 +98,9 @@ func (h *Handler) HandleUpdatePlaylist(c echo.Context) error {
 	playlist.SetEpisodes(b.Episodes)
 
 	// Save the playlist
+	if h.App.Playlists == nil {
+		return h.playlistsUnavailable(c)
+	}
 	if err := h.App.Playlists.UpdatePlaylist(playlist); err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -109,6 +125,9 @@ func (h *Handler) HandleDeletePlaylist(c echo.Context) error {
 
 	}
 
+	if h.App.Playlists == nil {
+		return h.playlistsUnavailable(c)
+	}
 	if err := h.App.Playlists.DeletePlaylist(b.DbId); err != nil {
 		return h.RespondWithError(c, err)
 	}

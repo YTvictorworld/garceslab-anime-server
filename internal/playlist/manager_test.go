@@ -404,8 +404,80 @@ type playlistTestWrapper struct {
 	manager        *Manager
 }
 
+// mobile/ passes no playlist store. A start event (handled in the listenToEvents goroutine, which
+// has no recover), completing an episode and stopping a finished playlist must not panic: the
+// start is refused with an error toast, the save and the delete are skipped with a log line.
+func TestPlaylistManagerWithoutPlaylistStore(t *testing.T) {
+	h := newPlaylistTestWrapperWithStore(t, false)
+	require.Nil(t, h.manager.playlists)
+
+	// Start: refused with an error toast; the listener goroutine keeps running.
+	h.sendPlaylistClientEvent(t, "web", ClientEvent{Type: ClientEventStart, Payload: startPlaylistPayload{
+		DbId:                    1,
+		ClientId:                "web",
+		LocalFilePlaybackMethod: ClientPlaybackMethodNativePlayer,
+		StreamPlaybackMethod:    ClientPlaybackMethodNativePlayer,
+	}})
+	require.Eventually(t, func() bool {
+		for _, eventType := range h.wsEventManager.eventTypesForClient("web") {
+			if eventType == events.ErrorToast {
+				return true
+			}
+		}
+		return false
+	}, time.Second, 10*time.Millisecond)
+	require.Equal(t, anime.ErrPlaylistsUnavailable.Error(), h.wsEventManager.lastDirectedEvent(t, events.ErrorToast).payload)
+	require.False(t, h.hasPlaylist())
+	require.False(t, h.manager.isStartingPlaylist.Load())
+
+	// The listener survived: it still answers the current-playlist request.
+	h.sendPlaylistClientEvent(t, "web", ClientEvent{Type: ClientEventCurrentPlaylist})
+	h.wsEventManager.waitForPlaylistServerEvent(t, ServerEventCurrentPlaylist)
+
+	// Completing the current episode skips the save but still updates the progress.
+	episodeOne := newStreamPlaylistEpisode(701, 1, "1")
+	playlist := newPlaylistFixture("queue", episodeOne)
+	playlist.DbId = 1
+	h.manager.stateMu.Lock()
+	h.manager.clientId = "web"
+	h.manager.currentPlaylistData = mo.Some(&playlistData{playlist: playlist, options: newClientPlaylistOptions("web")})
+	h.manager.currentEpisode = mo.Some(episodeOne)
+	h.manager.stateMu.Unlock()
+	h.manager.markCurrentAsCompleted()
+	require.Eventually(t, func() bool {
+		return len(h.platform.UpdateEntryProgressCalls()) == 1
+	}, time.Second, 10*time.Millisecond)
+
+	// Stopping the finished playlist skips the delete (no invalidation) and resets the state.
+	h.manager.StopPlaylist("done")
+	require.False(t, h.hasPlaylist())
+	require.Eventually(t, func() bool {
+		for _, eventType := range h.wsEventManager.eventTypesForClient("web") {
+			if eventType == events.InfoToast {
+				return true
+			}
+		}
+		return false
+	}, time.Second, 10*time.Millisecond)
+	require.Never(t, func() bool {
+		for _, eventType := range h.wsEventManager.eventTypesForClient("web") {
+			if eventType == events.InvalidateQueries {
+				return true
+			}
+		}
+		return false
+	}, 200*time.Millisecond, 10*time.Millisecond)
+}
+
 // newPlaylistTestWrapper builds a manager on the mpv core backend (no player is ever launched).
 func newPlaylistTestWrapper(t *testing.T) *playlistTestWrapper {
+	t.Helper()
+	return newPlaylistTestWrapperWithStore(t, true)
+}
+
+// newPlaylistTestWrapperWithStore builds the wrapper; withStore false leaves NewManagerOptions.Playlists
+// nil, as on mobile/ (no core.ConfigOptions.NewPlaylists).
+func newPlaylistTestWrapperWithStore(t *testing.T, withStore bool) *playlistTestWrapper {
 	t.Helper()
 
 	env := testutil.NewTestEnv(t)
@@ -446,12 +518,16 @@ func newPlaylistTestWrapper(t *testing.T) *playlistTestWrapper {
 	})
 	t.Cleanup(func() { _ = mediacoreCoordinator.Close() })
 
+	var store anime.PlaylistStore
+	if withStore {
+		store = playlists.NewStore(database)
+	}
 	manager := NewManager(&NewManagerOptions{
 		MediacoreCoordinator: mediacoreCoordinator,
 		Logger:               logger,
 		PlatformRef:          util.NewRef(platformInterface),
 		WSEventManager:       wsEventManager,
-		Playlists:            playlists.NewStore(database),
+		Playlists:            store,
 	})
 	manager.currentPlaylistData = mo.None[*playlistData]()
 	manager.currentEpisode = mo.None[*anime.PlaylistEpisode]()

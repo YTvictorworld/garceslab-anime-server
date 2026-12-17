@@ -1,5 +1,11 @@
 package anime
 
+import "errors"
+
+// ErrPlaylistsUnavailable is returned when the app was built without a PlaylistStore
+// (core.ConfigOptions.NewPlaylists unset, as on mobile/): playlists can't be read or saved.
+var ErrPlaylistsUnavailable = errors.New("playlists are not available in this build")
+
 type (
 	// Playlist holds the data from models.Playlist
 	Playlist struct {

@@ -168,6 +168,17 @@ func NewManager(opts *NewManagerOptions) *Manager {
 	return ret
 }
 
+// playlistStore returns the playlist queries, or false (with a log line) when the app was built
+// without them (mobile/ passes no core.ConfigOptions.NewPlaylists). The callers run in
+// goroutines without a recover, so a nil store must never be called.
+func (m *Manager) playlistStore(action string) (anime.PlaylistStore, bool) {
+	if m.playlists == nil {
+		m.logger.Warn().Str("action", action).Msg("playlist: Playlists are not available in this build, ignoring")
+		return nil, false
+	}
+	return m.playlists, true
+}
+
 func (m *Manager) getClientId() string {
 	m.stateMu.RLock()
 	defer m.stateMu.RUnlock()
@@ -287,7 +298,13 @@ func (m *Manager) listenToEvents() {
 				if err := event.UnmarshalAs(&payload); err == nil {
 					// Get the playlist
 					m.setClientId(payload.ClientId)
-					playlist, err := m.playlists.GetPlaylist(payload.DbId)
+					store, ok := m.playlistStore("start")
+					if !ok {
+						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, anime.ErrPlaylistsUnavailable.Error())
+						m.isStartingPlaylist.Store(false)
+						continue
+					}
+					playlist, err := store.GetPlaylist(payload.DbId)
 					if err != nil {
 						m.logger.Error().Err(err).Msg("playlist: failed to get playlist")
 						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, "Failed to retrieve playlist info")
@@ -495,12 +512,13 @@ func (m *Manager) markCurrentAsCompleted() {
 	_ = data
 	go func(currentEpisode anime.PlaylistEpisode) {
 		// update the playlist in db
-		err := m.playlists.UpdatePlaylist(data.playlist)
-		if err != nil {
-			m.logger.Error().Err(err).Msg("playlist: Failed to update playlist")
+		if store, ok := m.playlistStore("update"); ok {
+			if err := store.UpdatePlaylist(data.playlist); err != nil {
+				m.logger.Error().Err(err).Msg("playlist: Failed to update playlist")
+			}
 		}
 		// update the progress
-		err = m.platformRef.Get().UpdateEntryProgress(context.Background(), currentEpisode.Episode.BaseAnime.GetID(), currentEpisode.Episode.ProgressNumber, currentEpisode.Episode.BaseAnime.Episodes)
+		err := m.platformRef.Get().UpdateEntryProgress(context.Background(), currentEpisode.Episode.BaseAnime.GetID(), currentEpisode.Episode.ProgressNumber, currentEpisode.Episode.BaseAnime.Episodes)
 		if err != nil {
 			m.logger.Error().Err(err).Msg("playlist: Failed to update progress")
 		}
@@ -652,7 +670,11 @@ func (m *Manager) StopPlaylist(reason string, isError ...bool) {
 			}
 		}
 		if completedEpisodes == len(d.playlist.Episodes) {
-			_ = m.playlists.DeletePlaylist(d.playlist.DbId)
+			store, ok := m.playlistStore("delete")
+			if !ok {
+				return
+			}
+			_ = store.DeletePlaylist(d.playlist.DbId)
 			m.wsEventManager.SendEventTo(clientId, events.InvalidateQueries, []string{events.GetPlaylistsEndpoint})
 		}
 	}(data, ok)
