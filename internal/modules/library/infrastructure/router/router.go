@@ -7,6 +7,7 @@ package router
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
@@ -298,10 +299,14 @@ func statusRank(st anilist.MediaListStatus) (int, bool) {
 	return 0, false
 }
 
+// ErrNoActiveProfileIDs is returned when the router was built without Options.ActiveProfileIDs:
+// it can't tell which profiles exist, so it must not answer "none" (an empty union).
+var ErrNoActiveProfileIDs = errors.New("router: Options.ActiveProfileIDs is not set")
+
 // ActiveProfileIDs returns the ids of the profiles that aren't in the trash.
 func (r *Router) ActiveProfileIDs(ctx context.Context) ([]int64, error) {
 	if r.activeProfileIDs == nil {
-		return nil, nil
+		return nil, ErrNoActiveProfileIDs
 	}
 	return r.activeProfileIDs(ctx)
 }

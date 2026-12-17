@@ -366,3 +366,19 @@ func TestEventsAreIsolated(t *testing.T) {
 	tags.Untag("web-b")
 	assert.Equal(t, int64(0), tags.ProfileOf("web-b"))
 }
+
+// A router built without Options.ActiveProfileIDs can't tell which profiles exist: it answers an
+// error, not an empty list (which would make the union of every profile's list silently empty).
+func TestActiveProfileIDsWithoutTheHookIsAnError(t *testing.T) {
+	e := newEnv(t)
+	meta, err := metadata.New(metadata.Options{Client: e.fake, DB: e.db})
+	require.NoError(t, err)
+	r := router.New(router.Options{Meta: meta, DB: e.db})
+
+	ids, err := r.ActiveProfileIDs(context.Background())
+	require.ErrorIs(t, err, router.ErrNoActiveProfileIDs)
+	require.Nil(t, ids)
+	col, err := r.UnionAnimeCollection(context.Background())
+	require.ErrorIs(t, err, router.ErrNoActiveProfileIDs)
+	require.Nil(t, col)
+}
