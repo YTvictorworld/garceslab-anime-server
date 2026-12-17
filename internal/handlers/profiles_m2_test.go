@@ -6,6 +6,7 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/library"
 	"seanime/internal/modules/library/application/continuity"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/profiles"
@@ -30,7 +31,7 @@ func newM2Env(t *testing.T) (*profilesTestEnv, *profilestest.FakeAnilist) {
 	logger := zerolog.Nop()
 	fake := profilestest.NewFakeAnilist(t)
 	ws := events.NewWSEventManager(&logger)
-	rt, err := core.NewProfilesRuntime(env.svc, ws, fake, fake, nil, &logger)
+	rt, err := core.NewProfilesRuntime(env.svc, ws, fake, fake, nil, &logger, library.NewProfileLists, nil)
 	if err == nil {
 		rt.History = librarysqlite.NewHistoryStore(env.svc.DB())
 	}
@@ -43,6 +44,7 @@ func newM2Env(t *testing.T) (*profilesTestEnv, *profilestest.FakeAnilist) {
 	require.NoError(t, err)
 	env.app.ContinuityManager = continuity.NewManager(&continuity.NewManagerOptions{FileCacher: cacher, Logger: &logger})
 	env.app.ContinuityManager.SetSettings(&continuity.Settings{WatchContinuityEnabled: true})
+	env.app.Playlists = library.NewPlaylists(env.app.Database)
 	env.app.InstallProfilesRuntime()
 	_, err = env.app.Database.UpsertSettings(&models.Settings{
 		BaseModel:      models.BaseModel{ID: 1},

@@ -29,8 +29,6 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
-	"seanime/internal/modules/titleindex"
-	"seanime/internal/modules/tvupdates"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -173,11 +171,9 @@ type (
 		// profiles-hook: router platform, playback lane, per-profile settings/history (nil in offline mode)
 		ProfilesRuntime *ProfilesRuntime
 
-		// Garceslab Anime: local title index for search suggestions (nil when disabled)
-		TitleIndex *titleindex.Manager
-
-		// Garceslab Anime: proxy to the optional TV app updater (never nil after NewApp)
-		TVUpdates *tvupdates.Service
+		// Playlists saves the playlists (the library module's queries; nil without
+		// ConfigOptions.NewPlaylists, mobile/).
+		Playlists anime.PlaylistStore
 
 		// newDebridProviders builds the debrid client's provider factory
 		// (ConfigOptions.DebridProviders; nil: none).
@@ -186,6 +182,14 @@ type (
 		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
 	}
 )
+
+// newPlaylists builds the playlist queries with the constructor internal/host passes (nil: none).
+func newPlaylists(build func(database *db.Database) anime.PlaylistStore, database *db.Database) anime.PlaylistStore {
+	if build == nil {
+		return nil
+	}
+	return build(database)
+}
 
 func (a *App) WithEpisodeAvailability(episodes []*anime.Episode) []*anime.Episode {
 	return a.episodeAvailability.WithEpisodes(episodes)
@@ -360,8 +364,9 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
-	if profilesPlatformEnabled(cfg) {
-		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger, configOpts.NewProfileHistory)
+	if profilesPlatformEnabled(cfg) && configOpts.NewProfileLists != nil {
+		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
+			configOpts.NewProfileHistory, configOpts.NewProfileLists)
 		activePlatformRef.Set(profilesRuntime.Router)
 		logger.Info().Msg("app: Using the local profiles platform")
 	}
@@ -388,6 +393,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ServerLocalAccountCollection: serverLocalAccountCollection,
 		newDebridProviders:           configOpts.DebridProviders,
 		newContinuity:                configOpts.NewContinuity,
+		Playlists:                    newPlaylists(configOpts.NewPlaylists, database),
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
 		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),
@@ -553,12 +559,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Run one-time initialization actions
 	app.performActionsOnce()
-
-	// Garceslab Anime: title index for search suggestions (loads and downloads in the background)
-	app.initTitleIndex()
-
-	// Garceslab Anime: optional TV app updater (docs/features/tv-updates.md)
-	app.initTVUpdates()
 
 	return app
 }

@@ -1,7 +1,9 @@
-package handlers
+// Package webapi holds the TV updates module's HTTP handlers. module.go mounts them under /api/v1
+// (Routes), with the same middleware as the legacy routes.
+package webapi
 
 // Garceslab Anime: proxy to an optional, self-hosted TV app updater
-// (internal/tvupdates, docs/features/tv-updates.md). The TV app and the web interface
+// (internal/modules/tvupdates, docs/features/tv-updates.md). The TV app and the web interface
 // ask this server; only the server knows the updater's URL and token.
 
 import (
@@ -9,21 +11,26 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"seanime/internal/modules/tvupdates"
-	"seanime/internal/profiles/sessions"
+	tvupdates "seanime/internal/modules/tvupdates/contracts"
+	"seanime/internal/shared/httpx"
 
 	"github.com/labstack/echo/v4"
 )
 
-// ErrPlaybackActive is returned by POST /tv-updates/install while the TV may be
-// playing something: installing closes the TV app.
-var ErrPlaybackActive = errors.New("PLAYBACK_ACTIVE")
+// Handler serves the module's endpoints.
+type Handler struct {
+	service  tvupdates.Service
+	playback tvupdates.Playback
+}
 
-// tvDeviceLabel is the device label of viewer sessions started from an LG
-// webOS TV (sessions.DeviceLabel).
-const tvDeviceLabel = "LG TV"
+// NewHandler returns the handlers of the module. playback may be nil (no playback signal: an
+// install is never refused).
+func NewHandler(service tvupdates.Service, playback tvupdates.Playback) *Handler {
+	return &Handler{service: service, playback: playback}
+}
 
-func (h *Handler) registerTVUpdatesRoutes(v1 *echo.Group) {
+// Routes adds the module's routes to the /api/v1 group.
+func (h *Handler) Routes(v1 *echo.Group) {
 	v1.GET("/tv-updates/status", h.HandleGetTvUpdatesStatus)
 	v1.POST("/tv-updates/install", h.HandleInstallTvUpdate)
 	v1.POST("/tv-updates/later", h.HandleDismissTvUpdate)
@@ -31,11 +38,8 @@ func (h *Handler) registerTVUpdatesRoutes(v1 *echo.Group) {
 	v1.PATCH("/tv-updates/settings", h.HandleSaveTvUpdatesSettings)
 }
 
-func (h *Handler) tvUpdates() *tvupdates.Service {
-	if h.App == nil {
-		return nil
-	}
-	return h.App.TVUpdates
+func (h *Handler) tvUpdates() tvupdates.Service {
+	return h.service
 }
 
 // HandleGetTvUpdatesStatus
@@ -49,9 +53,9 @@ func (h *Handler) tvUpdates() *tvupdates.Service {
 func (h *Handler) HandleGetTvUpdatesStatus(c echo.Context) error {
 	svc := h.tvUpdates()
 	if svc == nil {
-		return h.RespondWithData(c, tvupdates.StatusResponse{Configured: false})
+		return httpx.Data(c, tvupdates.StatusResponse{Configured: false})
 	}
-	return h.RespondWithData(c, svc.Status(c.Request().Context()))
+	return httpx.Data(c, svc.Status(c.Request().Context()))
 }
 
 // HandleInstallTvUpdate
@@ -65,10 +69,10 @@ func (h *Handler) HandleGetTvUpdatesStatus(c echo.Context) error {
 //	@returns tvupdates.ActionResponse
 func (h *Handler) HandleInstallTvUpdate(c echo.Context) error {
 	if !h.tvUpdates().Configured() {
-		return h.RespondWithStatusError(c, http.StatusNotFound, tvupdates.ErrNotConfigured)
+		return httpx.StatusError(c, http.StatusNotFound, tvupdates.ErrNotConfigured)
 	}
 	if err := h.tvPlaybackActive(); err != nil {
-		return h.RespondWithStatusError(c, http.StatusConflict, err)
+		return httpx.StatusError(c, http.StatusConflict, err)
 	}
 	return h.tvUpdateAction(c, h.tvUpdates().Install)
 }
@@ -88,13 +92,13 @@ func (h *Handler) tvUpdateAction(c echo.Context, f func(ctx context.Context) (tv
 	res, err := f(c.Request().Context())
 	switch {
 	case errors.Is(err, tvupdates.ErrNotConfigured):
-		return h.RespondWithStatusError(c, http.StatusNotFound, err)
+		return httpx.StatusError(c, http.StatusNotFound, err)
 	case errors.Is(err, tvupdates.ErrUnreachable):
-		return h.RespondWithStatusError(c, http.StatusBadGateway, err)
+		return httpx.StatusError(c, http.StatusBadGateway, err)
 	case err != nil:
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	return h.RespondWithData(c, res)
+	return httpx.Data(c, res)
 }
 
 // HandleGetTvUpdatesSettings
@@ -105,7 +109,7 @@ func (h *Handler) tvUpdateAction(c echo.Context, f func(ctx context.Context) (tv
 //	@route /api/v1/tv-updates/settings [GET]
 //	@returns tvupdates.SettingsView
 func (h *Handler) HandleGetTvUpdatesSettings(c echo.Context) error {
-	return h.RespondWithData(c, h.tvUpdates().View())
+	return httpx.Data(c, h.tvUpdates().View())
 }
 
 // HandleSaveTvUpdatesSettings
@@ -122,57 +126,40 @@ func (h *Handler) HandleSaveTvUpdatesSettings(c echo.Context) error {
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithStatusError(c, http.StatusBadRequest, errors.New("invalid request body"))
+		return httpx.StatusError(c, http.StatusBadRequest, errors.New("invalid request body"))
 	}
 	svc := h.tvUpdates()
 	if svc == nil {
-		return h.RespondWithStatusError(c, http.StatusServiceUnavailable, errors.New("TV updates are not available on this server"))
+		return httpx.StatusError(c, http.StatusServiceUnavailable, errors.New("TV updates are not available on this server"))
 	}
 	view, err := svc.Update(tvupdates.SettingsPatch{URL: b.URL, Token: b.Token})
 	switch {
 	case errors.Is(err, tvupdates.ErrInvalidSettings):
-		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
+		return httpx.StatusError(c, http.StatusBadRequest, err)
 	case errors.Is(err, tvupdates.ErrSetByEnv):
-		return h.RespondWithStatusError(c, http.StatusConflict, err)
+		return httpx.StatusError(c, http.StatusConflict, err)
 	case err != nil:
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	return h.RespondWithData(c, view)
+	return httpx.Data(c, view)
 }
 
 // tvPlaybackActive fails with PLAYBACK_ACTIVE when the TV may be playing:
-//   - a viewer session (direct play, phase 2) started from an LG TV, or
+//   - a viewer session (direct play, phase 2) started from an LG webOS TV, or
 //   - the relayed playback lane is in use: the server doesn't record which
 //     device holds it, so any playback through the server counts.
 //
 // Without profiles there are no viewer sessions or lane, so the server has no
 // signal and doesn't refuse (docs/features/tv-updates.md).
 func (h *Handler) tvPlaybackActive() error {
-	if h.App == nil {
+	if h.playback == nil {
 		return nil
 	}
-	if viewers := h.App.ViewerSessions(); viewers != nil {
-		for _, s := range viewers.List() {
-			if s.Device == tvDeviceLabel {
-				return fmt.Errorf("%w: %s is watching on the TV", ErrPlaybackActive, viewerName(s))
-			}
-		}
+	if name, ok := h.playback.TVViewer(); ok {
+		return fmt.Errorf("%w: %s is watching on the TV", tvupdates.ErrPlaybackActive, name)
 	}
-	if rt := h.App.ProfilesRuntime; rt != nil {
-		if p, busy := rt.Lane.ActiveOwner(); busy {
-			name := "Guest"
-			if p != nil && p.Name != "" {
-				name = p.Name
-			}
-			return fmt.Errorf("%w: %s is watching through the server", ErrPlaybackActive, name)
-		}
+	if name, ok := h.playback.ServerPlayback(); ok {
+		return fmt.Errorf("%w: %s is watching through the server", tvupdates.ErrPlaybackActive, name)
 	}
 	return nil
-}
-
-func viewerName(s sessions.ViewerSession) string {
-	if s.ProfileName == "" {
-		return "Guest"
-	}
-	return s.ProfileName
 }

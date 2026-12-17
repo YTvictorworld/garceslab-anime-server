@@ -2,6 +2,8 @@ package host
 
 import (
 	"seanime/internal/modules/episodetags"
+	"seanime/internal/modules/titleindex"
+	"seanime/internal/modules/tvupdates"
 	"strconv"
 	"strings"
 )
@@ -21,4 +23,20 @@ func episodeTagsConfig(getenv func(string) string) episodetags.Config {
 		}
 	}
 	return episodetags.Config{Disabled: disabled, Providers: providers}
+}
+
+// titleIndexConfig reads SEANIME_TITLE_INDEX_DISABLED ("1" or "true" in any of its usual cases
+// turn the title index off; titleindex.Disabled has the exact rule).
+func titleIndexConfig(getenv func(string) string) titleindex.Config {
+	return titleindex.Config{Disabled: titleindex.Disabled(getenv)}
+}
+
+// tvUpdatesConfig reads the TV updater set by the environment: SEANIME_TV_UPDATER_URL,
+// SEANIME_TV_UPDATER_TOKEN and SEANIME_TV_UPDATER_TOKEN_FILE (the module trims and checks them).
+func tvUpdatesConfig(getenv func(string) string) tvupdates.Config {
+	return tvupdates.Config{
+		URL:       getenv(tvupdates.EnvURL),
+		Token:     getenv(tvupdates.EnvToken),
+		TokenFile: getenv(tvupdates.EnvTokenFile),
+	}
 }

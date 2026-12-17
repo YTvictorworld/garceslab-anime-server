@@ -8,8 +8,9 @@ package router
 import (
 	"context"
 	"fmt"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/modules/catalog/contracts/platform"
+	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/library/infrastructure/localplatform"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/metadata"
@@ -29,19 +30,29 @@ type Options struct {
 	DB     *gorm.DB
 	Logger *zerolog.Logger
 	Now    func() time.Time
+	// ActiveProfileIDs returns the ids of the profiles that aren't in the trash (the profiles'
+	// table belongs to profiles: the router asks, it doesn't read it).
+	ActiveProfileIDs func(ctx context.Context) ([]int64, error)
+	// Direct is the anonymous AniList client without the cache layer: public list imports.
+	Direct anilist.AnilistClient
+	// Transport sends the AniList requests of a token import (nil: token imports fail).
+	Transport *anilistapi.Transport
 }
 
 type Router struct {
-	meta   *metadata.Service
-	db     *gorm.DB
-	logger *zerolog.Logger
-	now    func() time.Time
+	meta             *metadata.Service
+	db               *gorm.DB
+	logger           *zerolog.Logger
+	now              func() time.Time
+	activeProfileIDs func(ctx context.Context) ([]int64, error)
+	direct           anilist.AnilistClient
+	transport        *anilistapi.Transport
 
 	mu        sync.Mutex
 	platforms map[int64]*localplatform.Platform
 }
 
-var _ platform.Platform = (*Router)(nil)
+var _ lists.Lists = (*Router)(nil)
 
 func New(opts Options) *Router {
 	logger := opts.Logger
@@ -53,7 +64,8 @@ func New(opts Options) *Router {
 	if now == nil {
 		now = time.Now
 	}
-	r := &Router{meta: opts.Meta, db: opts.DB, logger: logger, now: now, platforms: map[int64]*localplatform.Platform{}}
+	r := &Router{meta: opts.Meta, db: opts.DB, logger: logger, now: now, activeProfileIDs: opts.ActiveProfileIDs,
+		direct: opts.Direct, transport: opts.Transport, platforms: map[int64]*localplatform.Platform{}}
 	opts.Meta.OnSnapshotsUpdated(func([]int) { r.InvalidateAll() })
 	return r
 }
@@ -61,8 +73,17 @@ func New(opts Options) *Router {
 // Meta returns the shared metadata service.
 func (r *Router) Meta() *metadata.Service { return r.meta }
 
-// For returns the local platform of a profile (created on first use).
-func (r *Router) For(profileID int64) *localplatform.Platform {
+// For returns the list of a profile (nil for a profile id <= 0).
+func (r *Router) For(profileID int64) lists.ProfileList {
+	p := r.Platform(profileID)
+	if p == nil {
+		return nil
+	}
+	return &profileList{Platform: p, r: r}
+}
+
+// Platform returns the local platform of a profile (created on first use).
+func (r *Router) Platform(profileID int64) *localplatform.Platform {
 	if profileID <= 0 {
 		return nil
 	}
@@ -82,7 +103,7 @@ func (r *Router) PlatformFor(ctx context.Context) (*localplatform.Platform, bool
 	if id <= 0 {
 		return nil, false
 	}
-	return r.For(id), true
+	return r.Platform(id), true
 }
 
 // ForgetProfile drops the cached platform of a deleted profile.
@@ -257,20 +278,32 @@ func (r *Router) Close() {}
 //----------------------------------------------------------------------------------------------------------------------
 // Union collection (global modules)
 
-var statusRank = map[anilist.MediaListStatus]int{
-	anilist.MediaListStatusCurrent:   0,
-	anilist.MediaListStatusRepeating: 1,
-	anilist.MediaListStatusPlanning:  2,
-	anilist.MediaListStatusPaused:    3,
-	anilist.MediaListStatusCompleted: 4,
-	anilist.MediaListStatusDropped:   5,
+// statusRank orders the statuses from the most "active" one (a function, not a package
+// variable: a module keeps no package-level state, archtest "globals").
+func statusRank(st anilist.MediaListStatus) (int, bool) {
+	switch st {
+	case anilist.MediaListStatusCurrent:
+		return 0, true
+	case anilist.MediaListStatusRepeating:
+		return 1, true
+	case anilist.MediaListStatusPlanning:
+		return 2, true
+	case anilist.MediaListStatusPaused:
+		return 3, true
+	case anilist.MediaListStatusCompleted:
+		return 4, true
+	case anilist.MediaListStatusDropped:
+		return 5, true
+	}
+	return 0, false
 }
 
 // ActiveProfileIDs returns the ids of the profiles that aren't in the trash.
 func (r *Router) ActiveProfileIDs(ctx context.Context) ([]int64, error) {
-	var ids []int64
-	err := r.db.WithContext(ctx).Raw("SELECT id FROM profiles WHERE deleted_at IS NULL ORDER BY id").Scan(&ids).Error
-	return ids, err
+	if r.activeProfileIDs == nil {
+		return nil, nil
+	}
+	return r.activeProfileIDs(ctx)
 }
 
 // UnionAnimeCollection merges the lists of every profile for the global modules
@@ -287,7 +320,7 @@ func (r *Router) UnionAnimeCollection(ctx context.Context) (*anilist.AnimeCollec
 	}
 	best := map[int]pick{}
 	for _, id := range ids {
-		col, err := r.For(id).GetAnimeCollection(profiles.WithProfile(ctx, &profiles.Profile{ID: id}), false)
+		col, err := r.Platform(id).GetAnimeCollection(profiles.WithProfile(ctx, &profiles.Profile{ID: id}), false)
 		if err != nil {
 			return nil, err
 		}
@@ -296,7 +329,7 @@ func (r *Router) UnionAnimeCollection(ctx context.Context) (*anilist.AnimeCollec
 				if e == nil || e.GetMedia() == nil || e.GetStatus() == nil {
 					continue
 				}
-				rank, ok := statusRank[*e.GetStatus()]
+				rank, ok := statusRank(*e.GetStatus())
 				if !ok {
 					rank = 99
 				}

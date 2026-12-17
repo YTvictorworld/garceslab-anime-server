@@ -17,22 +17,10 @@ import (
 	"gorm.io/gorm"
 )
 
-// MaxImportEntries caps an import.
-const MaxImportEntries = 20000
-
-var (
-	ErrInvalidUsername = errors.New("PROFILE_IMPORT_INVALID_USERNAME")
-	ErrListUnavailable = errors.New("PROFILE_IMPORT_LIST_UNAVAILABLE") // private or unknown user
-	ErrInvalidFile     = errors.New("PROFILE_IMPORT_INVALID_FILE")
-	ErrNothingToImport = errors.New("PROFILE_IMPORT_NOTHING_TO_IMPORT")
-)
-
-// AniList user names: 2-20 letters and digits.
-var usernameRe = regexp.MustCompile(`^[A-Za-z0-9_-]{2,20}$`)
-
-// AnimeCollectionFetcher is the anonymous AniList query used for public lists.
-type AnimeCollectionFetcher interface {
-	AnimeCollection(ctx context.Context, userName *string) (*anilist.AnimeCollection, error)
+// validUsername reports whether s looks like an AniList user name: 2-20 letters and digits. A
+// function, not a package variable: a module keeps no package-level state (archtest "globals").
+func validUsername(s string) bool {
+	return regexp.MustCompile(`^[A-Za-z0-9_-]{2,20}$`).MatchString(s)
 }
 
 // ClientFetcher adapts an anilist.AnilistClient. It refuses authenticated clients.
@@ -55,7 +43,7 @@ func (f ClientFetcher) AnimeCollection(ctx context.Context, userName *string) (*
 // ImportPublicAnilist imports the public anime list of an AniList user.
 func ImportPublicAnilist(ctx context.Context, p *localplatform.Platform, fetcher AnimeCollectionFetcher, username string, mode localplatform.ImportMode) (*localplatform.ProfileImportResult, error) {
 	username = strings.TrimSpace(username)
-	if !usernameRe.MatchString(username) {
+	if !validUsername(username) {
 		return nil, ErrInvalidUsername
 	}
 	col, err := fetcher.AnimeCollection(ctx, &username)

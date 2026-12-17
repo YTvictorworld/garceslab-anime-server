@@ -24,6 +24,8 @@ import (
 	"sync"
 	"time"
 
+	"seanime/internal/modules/tvupdates/contracts"
+
 	"github.com/rs/zerolog"
 )
 
@@ -52,59 +54,22 @@ const (
 )
 
 var (
-	// ErrNotConfigured: no updater URL (404).
-	ErrNotConfigured = errors.New("TV_UPDATER_NOT_CONFIGURED")
-	// ErrUnreachable: the updater didn't answer, or not with JSON (502).
-	ErrUnreachable = errors.New("TV_UPDATER_UNREACHABLE")
-	// ErrInvalidSettings: a bad URL or token in a settings change (400).
-	ErrInvalidSettings = errors.New("TV_UPDATER_INVALID_SETTINGS")
-	// ErrSetByEnv: the setting comes from an environment variable and can't be
-	// changed from the web (409).
-	ErrSetByEnv = errors.New("TV_UPDATER_SET_BY_ENV")
+	ErrNotConfigured   = contracts.ErrNotConfigured
+	ErrUnreachable     = contracts.ErrUnreachable
+	ErrInvalidSettings = contracts.ErrInvalidSettings
+	ErrSetByEnv        = contracts.ErrSetByEnv
 )
 
-// StatusResponse is GET /api/v1/tv-updates/status.
-//
-//   - not configured: {"configured": false}
-//   - unreachable:    {"configured": true, "reachable": false, "error": "..."}
-//   - ok:             {"configured": true, "reachable": true, "status": <updater GET /status>}
-type StatusResponse struct {
-	Configured bool `json:"configured"`
-	// Reachable is omitted when the updater is not configured.
-	Reachable *bool  `json:"reachable,omitempty"`
-	Error     string `json:"error,omitempty"`
-	// Status is the updater's GET /status JSON, passed through unchanged.
-	Status json.RawMessage `json:"status,omitempty"`
-}
+// The contract's types under their old names, so this file reads as before the move (refactor
+// step S-09).
+type (
+	StatusResponse = contracts.StatusResponse
+	ActionResponse = contracts.ActionResponse
+	SettingsView   = contracts.SettingsView
+	SettingsPatch  = contracts.SettingsPatch
+)
 
-// ActionResponse is POST /api/v1/tv-updates/install and /later: the updater's
-// answer. OK is true when the updater answered 2xx and its JSON doesn't say
-// "ok": false. Result is the updater's JSON, unchanged.
-type ActionResponse struct {
-	OK     bool            `json:"ok"`
-	Result json.RawMessage `json:"result"`
-}
-
-// SettingsView is what clients see of the settings: never the token.
-type SettingsView struct {
-	// Configured is true when an updater URL is set (saved or from the environment).
-	Configured bool `json:"configured"`
-	// URL is the effective updater URL ("" when not set).
-	URL string `json:"url"`
-	// TokenConfigured is true when a token is set; the token itself is never returned.
-	TokenConfigured bool `json:"tokenConfigured"`
-	// URLFromEnv / TokenFromEnv: the value comes from SEANIME_TV_UPDATER_URL /
-	// SEANIME_TV_UPDATER_TOKEN(_FILE) and can't be changed from the web.
-	URLFromEnv   bool `json:"urlFromEnv"`
-	TokenFromEnv bool `json:"tokenFromEnv"`
-}
-
-// SettingsPatch changes the saved settings. A nil field keeps its value; an
-// empty string clears it.
-type SettingsPatch struct {
-	URL   *string `json:"url,omitempty"`
-	Token *string `json:"token,omitempty"`
-}
+var _ contracts.Service = (*Service)(nil)
 
 // stored is the settings file. The token is in it: the file is 0600 in the
 // data directory, like the rest of the server's secrets.
@@ -118,7 +83,7 @@ type Options struct {
 	// DataDir holds tv-updates.json. Empty: settings are kept in memory only.
 	DataDir string
 	Logger  *zerolog.Logger
-	// Getenv reads the environment (os.Getenv by default; tests replace it).
+	// Getenv reads the environment variables EnvURL, EnvToken and EnvTokenFile (nil: none set).
 	Getenv        func(string) string
 	HTTPClient    *http.Client
 	StatusTimeout time.Duration
@@ -138,17 +103,19 @@ type Service struct {
 	actionTO time.Duration
 }
 
-// New loads the saved settings and reads the environment. An unreadable
+// NewService loads the saved settings and reads the environment. An unreadable
 // settings file is logged and ignored (the feature stays off), never fatal.
-func New(opts Options) *Service {
+func NewService(opts Options) *Service {
 	logger := opts.Logger
 	if logger == nil {
 		nop := zerolog.Nop()
 		logger = &nop
 	}
+	// The module never reads the environment itself: internal/host reads the variables
+	// (module.go passes them as Getenv); without Getenv there are none.
 	getenv := opts.Getenv
 	if getenv == nil {
-		getenv = os.Getenv
+		getenv = func(string) string { return "" }
 	}
 	s := &Service{
 		logger:   logger,

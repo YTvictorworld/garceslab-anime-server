@@ -6,23 +6,6 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 )
 
-// WatchingAction is what MarkWatchingOnStart did.
-type WatchingAction string
-
-const (
-	WatchingNone      WatchingAction = "none"
-	WatchingAdded     WatchingAction = "added"     // not in the list -> CURRENT
-	WatchingResumed   WatchingAction = "resumed"   // PLANNING/PAUSED/DROPPED -> CURRENT
-	WatchingRewatched WatchingAction = "rewatched" // COMPLETED -> REPEATING (or CURRENT)
-)
-
-// MarkWatchingOptions configures MarkWatchingOnStart (profile settings).
-type MarkWatchingOptions struct {
-	// CompletedAction is the status for an anime that was COMPLETED: REPEATING
-	// (default) or CURRENT.
-	CompletedAction anilist.MediaListStatus
-}
-
 // MarkWatchingOnStart is the native version of the auto-watching plugin (plan §3.8),
 // run when a playback of `episode` (AniList progress number; <= 0 for specials and
 // unknown episodes) starts:

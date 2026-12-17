@@ -12,6 +12,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/modules/tvupdates"
+	tvwebapi "seanime/internal/modules/tvupdates/webapi"
 	"seanime/internal/profiles"
 	"seanime/internal/profiles/sessions"
 	"strings"
@@ -19,7 +20,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -91,10 +91,17 @@ func (f *fakeTVUpdater) postCount() int {
 
 func tvUpdatesService(t *testing.T, url string, logger *zerolog.Logger) *tvupdates.Service {
 	vars := map[string]string{tvupdates.EnvURL: url, tvupdates.EnvToken: tvTestToken}
-	return tvupdates.New(tvupdates.Options{
+	return tvupdates.NewService(tvupdates.Options{
 		DataDir: t.TempDir(), Logger: logger, Getenv: func(k string) string { return vars[k] },
 		StatusTimeout: 500 * time.Millisecond, ActionTimeout: 500 * time.Millisecond,
 	})
+}
+
+// useTVUpdates mounts the TV updates module's routes on svc, as internal/host does (refactor
+// step S-09: they moved from internal/handlers to internal/modules/tvupdates), with the app's
+// playback signal. A nil svc behaves as before the move: a service without settings.
+func (env *profilesTestEnv) useTVUpdates(svc *tvupdates.Service) {
+	env.mountModules(tvwebapi.NewHandler(svc, env.app.TVUpdatesPlayback()).Routes)
 }
 
 // rawCall is env.call that also returns the raw body.
@@ -125,8 +132,8 @@ func (env *profilesTestEnv) rawCall(method, path, clientID, token string, body a
 func TestTVUpdatesNotConfigured(t *testing.T) {
 	env := newProfilesTestEnv(t)
 	// No service at all (older wiring) and a service without URL behave the same.
-	for _, svc := range []*tvupdates.Service{nil, tvupdates.New(tvupdates.Options{Getenv: func(string) string { return "" }})} {
-		env.app.TVUpdates = svc
+	for _, svc := range []*tvupdates.Service{nil, tvupdates.NewService(tvupdates.Options{Getenv: func(string) string { return "" }})} {
+		env.useTVUpdates(svc)
 		code, body := env.rawCall(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
 		require.Equal(t, 200, code)
 		assert.JSONEq(t, `{"data": {"configured": false}}`, body)
@@ -149,7 +156,7 @@ func TestTVUpdatesUnreachable(t *testing.T) {
 	dead := httptest.NewServer(http.NotFoundHandler())
 	url := dead.URL
 	dead.Close()
-	env.app.TVUpdates = tvUpdatesService(t, url, nil)
+	env.useTVUpdates(tvUpdatesService(t, url, nil))
 
 	code, res := env.call(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
 	require.Equal(t, 200, code)
@@ -167,7 +174,7 @@ func TestTVUpdatesUnreachable(t *testing.T) {
 func TestTVUpdatesPendingInstallLater(t *testing.T) {
 	env := newProfilesTestEnv(t)
 	f := newFakeTVUpdater(t)
-	env.app.TVUpdates = tvUpdatesService(t, f.srv.URL, nil)
+	env.useTVUpdates(tvUpdatesService(t, f.srv.URL, nil))
 
 	// Pending: the updater's status comes back unchanged.
 	code, res := env.call(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
@@ -213,7 +220,7 @@ func TestTVUpdatesPendingInstallLater(t *testing.T) {
 func TestTVUpdatesRequireAProfileWhenEnforced(t *testing.T) {
 	env, _ := newM2Env(t)
 	f := newFakeTVUpdater(t)
-	env.app.TVUpdates = tvUpdatesService(t, f.srv.URL, nil)
+	env.useTVUpdates(tvUpdatesService(t, f.srv.URL, nil))
 	_, tok := env.session("Ana", "web-ana")
 
 	for _, r := range []struct{ method, path string }{
@@ -236,7 +243,7 @@ func TestTVUpdatesRequireAProfileWhenEnforced(t *testing.T) {
 func TestTVUpdatesInstallRefusedDuringPlayback(t *testing.T) {
 	env, _ := newM2Env(t)
 	f := newFakeTVUpdater(t)
-	env.app.TVUpdates = tvUpdatesService(t, f.srv.URL, nil)
+	env.useTVUpdates(tvUpdatesService(t, f.srv.URL, nil))
 	ana, tok := env.session("Ana", "web-ana")
 	viewers := env.app.ViewerSessions()
 	require.NotNil(t, viewers)
@@ -296,11 +303,9 @@ func newTVUpdatesLoggedEnv(t *testing.T, logs *bytes.Buffer) *profilesTestEnv {
 		ClientIdentitySecret: "test-client-identity-secret",
 		Profiles:             svc,
 	}
-	app.TVUpdates = tvupdates.New(tvupdates.Options{DataDir: t.TempDir(), Logger: &logger, Getenv: func(string) string { return "" }})
-	e := echo.New()
-	e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutes(app, e)
-	return &profilesTestEnv{t: t, e: e, app: app, svc: svc, proof: map[string]string{}}
+	env := &profilesTestEnv{t: t, app: app, svc: svc, proof: map[string]string{}}
+	env.useTVUpdates(tvupdates.NewService(tvupdates.Options{DataDir: t.TempDir(), Logger: &logger, Getenv: func(string) string { return "" }}))
+	return env
 }
 
 func TestTVUpdatesTokenNeverLeaks(t *testing.T) {
@@ -349,7 +354,7 @@ func TestTVUpdatesTokenNeverLeaks(t *testing.T) {
 func TestTVUpdatesSettingsErrors(t *testing.T) {
 	env := newProfilesTestEnv(t)
 	vars := map[string]string{tvupdates.EnvURL: "http://tv-updater:8095"}
-	env.app.TVUpdates = tvupdates.New(tvupdates.Options{Getenv: func(k string) string { return vars[k] }})
+	env.useTVUpdates(tvupdates.NewService(tvupdates.Options{Getenv: func(k string) string { return vars[k] }}))
 
 	code, res := env.call(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"url": "http://other:1"})
 	assert.Equal(t, http.StatusConflict, code)
@@ -363,7 +368,7 @@ func TestTVUpdatesSettingsErrors(t *testing.T) {
 	assert.Equal(t, true, data["tokenConfigured"])
 	assert.Equal(t, "http://tv-updater:8095", data["url"])
 
-	env.app.TVUpdates = tvupdates.New(tvupdates.Options{Getenv: func(string) string { return "" }})
+	env.useTVUpdates(tvupdates.NewService(tvupdates.Options{Getenv: func(string) string { return "" }}))
 	code, res = env.call(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"url": "not a url"})
 	assert.Equal(t, http.StatusBadRequest, code)
 	assert.True(t, strings.HasPrefix(res["error"].(string), "TV_UPDATER_INVALID_SETTINGS"), res)
@@ -377,7 +382,7 @@ func TestCharacterizationTVUpdatesEndpoints(t *testing.T) {
 	r := &charRecorder{env: env}
 
 	// Not configured.
-	env.app.TVUpdates = tvupdates.New(tvupdates.Options{DataDir: t.TempDir(), Getenv: func(string) string { return "" }})
+	env.useTVUpdates(tvupdates.NewService(tvupdates.Options{DataDir: t.TempDir(), Getenv: func(string) string { return "" }}))
 	r.do(http.MethodGet, "/api/v1/tv-updates/status", "c1", "", nil)
 	r.do(http.MethodPost, "/api/v1/tv-updates/install", "c1", "", nil)
 	r.do(http.MethodPost, "/api/v1/tv-updates/later", "c1", "", nil)
@@ -399,7 +404,7 @@ func TestCharacterizationTVUpdatesEndpoints(t *testing.T) {
 	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", "not an object")
 
 	// Set by the environment: read-only.
-	env.app.TVUpdates = tvUpdatesService(t, f.srv.URL, nil)
+	env.useTVUpdates(tvUpdatesService(t, f.srv.URL, nil))
 	r.do(http.MethodGet, "/api/v1/tv-updates/settings", "c1", "", nil)
 	r.do(http.MethodPatch, "/api/v1/tv-updates/settings", "c1", "", map[string]any{"url": "http://192.0.2.1:1"})
 

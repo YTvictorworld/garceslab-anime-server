@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"seanime/internal/modules/titleindex/contracts"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -85,9 +86,10 @@ func NewManager(opts Options) *Manager {
 	return &Manager{opts: opts}
 }
 
-// Disabled reports whether the index was turned off with DisableEnvVar.
-func Disabled() bool {
-	v := os.Getenv(DisableEnvVar)
+// Disabled reports whether the index was turned off with DisableEnvVar; getenv reads the
+// environment (internal/host passes os.Getenv: the module never reads it itself).
+func Disabled(getenv func(string) string) bool {
+	v := getenv(DisableEnvVar)
 	return v == "1" || v == "true" || v == "TRUE" || v == "True"
 }
 
@@ -235,3 +237,5 @@ func parseCompressed(r io.Reader) (*Index, error) {
 	defer zr.Close()
 	return Parse(io.LimitReader(zr, maxDecodedSize))
 }
+
+var _ contracts.Service = (*Manager)(nil)

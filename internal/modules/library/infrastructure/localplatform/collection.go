@@ -5,23 +5,35 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 )
 
-// statusOrder and listNames follow AniList's default lists.
-var statusOrder = []anilist.MediaListStatus{
-	anilist.MediaListStatusCurrent,
-	anilist.MediaListStatusRepeating,
-	anilist.MediaListStatusCompleted,
-	anilist.MediaListStatusPaused,
-	anilist.MediaListStatusDropped,
-	anilist.MediaListStatusPlanning,
+// statusOrder and listNames follow AniList's default lists. They are functions, not package
+// variables: a module keeps no package-level state (archtest "globals").
+func statusOrder() []anilist.MediaListStatus {
+	return []anilist.MediaListStatus{
+		anilist.MediaListStatusCurrent,
+		anilist.MediaListStatusRepeating,
+		anilist.MediaListStatusCompleted,
+		anilist.MediaListStatusPaused,
+		anilist.MediaListStatusDropped,
+		anilist.MediaListStatusPlanning,
+	}
 }
 
-var listNames = map[anilist.MediaListStatus]string{
-	anilist.MediaListStatusCurrent:   "Watching",
-	anilist.MediaListStatusRepeating: "Rewatching",
-	anilist.MediaListStatusCompleted: "Completed",
-	anilist.MediaListStatusPaused:    "Paused",
-	anilist.MediaListStatusDropped:   "Dropped",
-	anilist.MediaListStatusPlanning:  "Planning",
+func listName(st anilist.MediaListStatus) string {
+	switch st {
+	case anilist.MediaListStatusCurrent:
+		return "Watching"
+	case anilist.MediaListStatusRepeating:
+		return "Rewatching"
+	case anilist.MediaListStatusCompleted:
+		return "Completed"
+	case anilist.MediaListStatusPaused:
+		return "Paused"
+	case anilist.MediaListStatusDropped:
+		return "Dropped"
+	case anilist.MediaListStatusPlanning:
+		return "Planning"
+	}
+	return ""
 }
 
 // CustomListRow is a row of custom_lists.
@@ -111,15 +123,16 @@ func (p *Platform) build(ctx context.Context) (raw, filtered *anilist.AnimeColle
 		p.logger.Warn().Int("count", missing).Int64("profileId", p.profileID).Msg("profiles: Some list entries have no metadata yet (AniList unreachable?)")
 	}
 
-	statusLists := make([]*anilist.AnimeCollection_MediaListCollection_Lists, 0, len(statusOrder))
-	for _, st := range statusOrder {
+	order := statusOrder()
+	statusLists := make([]*anilist.AnimeCollection_MediaListCollection_Lists, 0, len(order))
+	for _, st := range order {
 		entries := byStatus[st]
 		if len(entries) == 0 {
 			continue
 		}
 		statusLists = append(statusLists, &anilist.AnimeCollection_MediaListCollection_Lists{
 			Status:       new(st),
-			Name:         new(listNames[st]),
+			Name:         new(listName(st)),
 			IsCustomList: new(false),
 			Entries:      entries,
 		})

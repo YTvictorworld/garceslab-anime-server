@@ -6,7 +6,6 @@ package localplatform
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -14,47 +13,6 @@ import (
 
 	"gorm.io/gorm"
 )
-
-// MaxNotesLength caps the notes of an entry (in characters).
-const MaxNotesLength = 5000
-
-// ErrInvalidEntry is a malformed entry edit.
-var ErrInvalidEntry = errors.New("invalid list entry")
-
-// ProfileEntryEdit is a partial edit of a list entry. Nil fields are unchanged.
-// A date with every part null clears it; empty notes clear them.
-type ProfileEntryEdit struct {
-	Status                *string           `json:"status,omitempty"`
-	ScoreRaw              *int              `json:"scoreRaw,omitempty"` // 0-100, 0 clears it
-	Progress              *int              `json:"progress,omitempty"`
-	Repeat                *int              `json:"repeat,omitempty"`
-	Private               *bool             `json:"private,omitempty"`
-	HiddenFromStatusLists *bool             `json:"hiddenFromStatusLists,omitempty"`
-	Notes                 *string           `json:"notes,omitempty"`
-	StartedAt             *ProfileFuzzyDate `json:"startedAt,omitempty"`
-	CompletedAt           *ProfileFuzzyDate `json:"completedAt,omitempty"`
-	// CustomListIDs replaces the entry's custom list membership when set.
-	CustomListIDs *[]int64 `json:"customListIds,omitempty"`
-}
-
-// ProfileEntryDetails is one entry with every editable field.
-type ProfileEntryDetails struct {
-	ID                    int64            `json:"id"`
-	MediaID               int              `json:"mediaId"`
-	Status                string           `json:"status"`
-	Progress              int              `json:"progress"`
-	ScoreRaw              *int             `json:"scoreRaw,omitempty"`
-	Repeat                int              `json:"repeat"`
-	Private               bool             `json:"private"`
-	HiddenFromStatusLists bool             `json:"hiddenFromStatusLists"`
-	Notes                 *string          `json:"notes,omitempty"`
-	StartedAt             ProfileFuzzyDate `json:"startedAt"`
-	CompletedAt           ProfileFuzzyDate `json:"completedAt"`
-	CustomListIDs         []int64          `json:"customListIds"`
-	IsFavourite           bool             `json:"isFavourite"`
-	CreatedAt             int64            `json:"createdAt"`
-	UpdatedAt             int64            `json:"updatedAt"`
-}
 
 // EntryDetails returns the profile's entry for a media (ErrMediaNotFound if it
 // isn't in the list).
@@ -148,17 +106,16 @@ func (p *Platform) EditEntry(ctx context.Context, mediaID int, edit ProfileEntry
 	return nil
 }
 
-// ProfileRecentlyWatched is a media the profile watched recently (its latest
-// watch history position) with its list entry, if any.
-type ProfileRecentlyWatched struct {
-	MediaID       int                `json:"mediaId"`
-	EpisodeNumber int                `json:"episodeNumber"`
-	PositionSec   float64            `json:"positionSec"`
-	Duration      float64            `json:"duration"`
-	UpdatedAt     int64              `json:"updatedAt"`
-	ListStatus    *string            `json:"listStatus,omitempty"`
-	ListProgress  *int               `json:"listProgress,omitempty"`
-	Media         *anilist.BaseAnime `gorm:"-" json:"media,omitempty"`
+// recentlyWatchedScan is a row of the "recently watched" query (the contract's
+// ProfileRecentlyWatched has no GORM tags).
+type recentlyWatchedScan struct {
+	MediaID       int
+	EpisodeNumber int
+	PositionSec   float64
+	Duration      float64
+	UpdatedAt     int64
+	ListStatus    *string
+	ListProgress  *int
 }
 
 // RecentlyWatched returns the profile's most recently watched media, newest first.
@@ -166,13 +123,18 @@ func (p *Platform) RecentlyWatched(ctx context.Context, limit int) ([]*ProfileRe
 	if limit <= 0 || limit > 200 {
 		limit = 20
 	}
-	ret := make([]*ProfileRecentlyWatched, 0)
+	var rows []recentlyWatchedScan
 	if err := p.db.WithContext(ctx).Raw(`SELECT h.media_id, h.episode_number, h.position_sec, h.duration, h.time_updated AS updated_at,
   e.status AS list_status, e.progress AS list_progress
 FROM watch_history h
 LEFT JOIN list_entries e ON e.profile_id = h.profile_id AND e.media_id = h.media_id AND e.media_type = ?
-WHERE h.profile_id = ? ORDER BY h.time_updated DESC LIMIT ?`, mediaTypeAnime, p.profileID, limit).Scan(&ret).Error; err != nil {
+WHERE h.profile_id = ? ORDER BY h.time_updated DESC LIMIT ?`, mediaTypeAnime, p.profileID, limit).Scan(&rows).Error; err != nil {
 		return nil, err
+	}
+	ret := make([]*ProfileRecentlyWatched, 0, len(rows))
+	for _, r := range rows {
+		ret = append(ret, &ProfileRecentlyWatched{MediaID: r.MediaID, EpisodeNumber: r.EpisodeNumber, PositionSec: r.PositionSec,
+			Duration: r.Duration, UpdatedAt: r.UpdatedAt, ListStatus: r.ListStatus, ListProgress: r.ListProgress})
 	}
 	ids := make([]int, 0, len(ret))
 	for _, r := range ret {

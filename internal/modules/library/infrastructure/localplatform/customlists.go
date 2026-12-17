@@ -2,25 +2,11 @@ package localplatform
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"unicode/utf8"
 
 	"gorm.io/gorm"
 )
-
-var (
-	ErrCustomListNotFound = errors.New("custom list not found")
-	ErrInvalidListName    = errors.New("invalid custom list name")
-)
-
-// ProfileCustomList is a custom list with the media ids it holds.
-type ProfileCustomList struct {
-	ID       int64  `json:"id"`
-	Name     string `json:"name"`
-	Position int    `json:"position"`
-	MediaIDs []int  `json:"mediaIds"`
-}
 
 func normalizeListName(name string) (string, error) {
 	name = strings.TrimSpace(name)
@@ -150,9 +136,6 @@ func (p *Platform) setInCustomListTx(ctx context.Context, tx *gorm.DB, listID in
 	}
 	return tx.Exec("DELETE FROM custom_list_items WHERE list_id = ? AND entry_id = ?", listID, entry.ID).Error
 }
-
-// ErrDuplicateListName: another custom list of the profile has that name.
-var ErrDuplicateListName = errors.New("a custom list with that name already exists")
 
 // UpdateCustomList renames a custom list and/or moves it to another position
 // (0-based; the other lists are renumbered). Nil fields are unchanged.

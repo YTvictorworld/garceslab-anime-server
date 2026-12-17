@@ -43,7 +43,7 @@ func newEnv(t *testing.T) *env {
 	fake := profilestest.NewFakeAnilist(t) // fails the test on any token or mutation
 	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
 	require.NoError(t, err)
-	return &env{svc: svc, db: st.DB(), r: router.New(router.Options{Meta: meta, DB: st.DB()}), fake: fake}
+	return &env{svc: svc, db: st.DB(), r: router.New(router.Options{Meta: meta, DB: st.DB(), ActiveProfileIDs: svc.ActiveProfileIDs}), fake: fake}
 }
 
 func (e *env) ctxFor(t *testing.T, name string) (context.Context, *profiles.Profile) {

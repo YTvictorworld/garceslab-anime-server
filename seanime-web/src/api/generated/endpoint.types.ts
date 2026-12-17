@@ -2495,7 +2495,7 @@ export type DeleteTorrentstreamBatchHistory_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/tv_updates.go
+ * - Filepath: internal/modules/tvupdates/webapi/tv_updates.go
  * - Filename: tv_updates.go
  * - Endpoint: /api/v1/tv-updates/settings
  * @description

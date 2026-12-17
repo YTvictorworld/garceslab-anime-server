@@ -11,44 +11,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// ImportMode is the conflict policy of an import (plan §3.5).
-type ImportMode string
-
-const (
-	// ImportReplace deletes the profile's anime list and custom lists first.
-	ImportReplace ImportMode = "replace"
-	// ImportMerge keeps, for each media, the most recently updated entry.
-	ImportMerge ImportMode = "merge"
-)
-
-// ProfileImportEntry is one list entry to import (AniList list, JSON export...).
-type ProfileImportEntry struct {
-	MediaID               int                `json:"mediaId"`
-	Status                string             `json:"status"`
-	Progress              int                `json:"progress"`
-	ScoreRaw              *int               `json:"scoreRaw,omitempty"`
-	Repeat                int                `json:"repeat"`
-	Private               bool               `json:"private"`
-	HiddenFromStatusLists bool               `json:"hiddenFromStatusLists,omitempty"`
-	Notes                 *string            `json:"notes,omitempty"`
-	StartedAt             ProfileFuzzyDate   `json:"startedAt"`
-	CompletedAt           ProfileFuzzyDate   `json:"completedAt"`
-	CreatedAt             int64              `json:"createdAt,omitempty"`
-	UpdatedAt             int64              `json:"updatedAt,omitempty"`
-	CustomLists           []string           `json:"customLists,omitempty"`
-	Media                 *anilist.BaseAnime `json:"-"`
-}
-
-// ProfileImportResult summarizes an import.
-type ProfileImportResult struct {
-	Imported int      `json:"imported"`
-	Updated  int      `json:"updated"`
-	Skipped  int      `json:"skipped"`
-	Errors   []string `json:"errors,omitempty"`
-	// Favourites is how many favourites were added (phase 3).
-	Favourites int `json:"favourites,omitempty"`
-}
-
 // Import writes entries into the profile's list in one transaction, with an
 // activity_log 'imported' row per written entry. source is recorded in the log.
 func (p *Platform) Import(ctx context.Context, entries []ProfileImportEntry, mode ImportMode, source string) (*ProfileImportResult, error) {

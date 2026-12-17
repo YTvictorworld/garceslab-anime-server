@@ -19,9 +19,6 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// ErrInvalidToken: the token is malformed or AniList refused it.
-var ErrInvalidToken = errors.New("PROFILE_IMPORT_INVALID_TOKEN")
-
 const (
 	// MaxTokenLength: AniList access tokens are JWTs of about 1 KB.
 	MaxTokenLength = 4096
@@ -29,25 +26,17 @@ const (
 	MaxFavouritePages = 25
 )
 
-// AnilistFavourites are the ids of an AniList user's favourites, per kind.
-type AnilistFavourites struct {
-	Anime      []int
-	Manga      []int
-	Characters []int
-	Staff      []int
-	Studios    []int
-}
-
-func (f *AnilistFavourites) count() int {
+// favouritesCount is how many favourites f holds (0 for nil).
+func favouritesCount(f *AnilistFavourites) int {
 	if f == nil {
 		return 0
 	}
 	return len(f.Anime) + len(f.Manga) + len(f.Characters) + len(f.Staff) + len(f.Studios)
 }
 
-// ToProfile converts them to profile favourites, keeping AniList's order.
-func (f *AnilistFavourites) ToProfile() []localplatform.ProfileFavourite {
-	ret := make([]localplatform.ProfileFavourite, 0, f.count())
+// favouritesToProfile converts them to profile favourites, keeping AniList's order.
+func favouritesToProfile(f *AnilistFavourites) []localplatform.ProfileFavourite {
+	ret := make([]localplatform.ProfileFavourite, 0, favouritesCount(f))
 	if f == nil {
 		return ret
 	}
@@ -62,18 +51,6 @@ func (f *AnilistFavourites) ToProfile() []localplatform.ProfileFavourite {
 	add(localplatform.FavouriteStaff, f.Staff)
 	add(localplatform.FavouriteStudio, f.Studios)
 	return ret
-}
-
-// FavouritesFetcher reads the public favourites of an AniList user.
-type FavouritesFetcher interface {
-	UserFavourites(ctx context.Context, userName string) (*AnilistFavourites, error)
-}
-
-// AccountFetcher reads the AniList account of a token's owner.
-type AccountFetcher interface {
-	ViewerName(ctx context.Context) (string, error)
-	ViewerAnimeCollection(ctx context.Context, userName string) (*anilist.AnimeCollection, error)
-	ViewerFavourites(ctx context.Context) (*AnilistFavourites, error)
 }
 
 // QueryFunc runs a raw AniList GraphQL query (Transport.CustomQuery; tests pass a fake).
@@ -229,23 +206,6 @@ func (c *TokenClient) ViewerFavourites(ctx context.Context) (*AnilistFavourites,
 	return fetchFavourites(c.query, c.logger, viewerFavouritesQuery, nil, "Viewer", c.token)
 }
 
-// AnilistSources are the AniList readers of an import (fakes in tests).
-type AnilistSources struct {
-	Public           AnimeCollectionFetcher
-	PublicFavourites FavouritesFetcher
-	// NewAccount builds the reader for a token (NewTokenClient).
-	NewAccount func(token string) (AccountFetcher, error)
-}
-
-// AnilistImportOptions selects what to import. With Token, the token owner's list
-// (private entries included) is imported and Username is ignored.
-type AnilistImportOptions struct {
-	Username   string
-	Token      string
-	Mode       localplatform.ImportMode
-	Favourites bool
-}
-
 // ImportAnilist imports an AniList anime list (public by user name, or private with
 // a token) and optionally the user's favourites.
 func ImportAnilist(ctx context.Context, p *localplatform.Platform, src AnilistSources, opts AnilistImportOptions) (*localplatform.ProfileImportResult, error) {
@@ -278,7 +238,7 @@ func ImportAnilist(ctx context.Context, p *localplatform.Platform, src AnilistSo
 		source = "anilist-token:" + name
 	} else {
 		username := strings.TrimSpace(opts.Username)
-		if !usernameRe.MatchString(username) {
+		if !validUsername(username) {
 			return nil, ErrInvalidUsername
 		}
 		if src.Public == nil {
@@ -297,7 +257,7 @@ func ImportAnilist(ctx context.Context, p *localplatform.Platform, src AnilistSo
 
 	entries := localplatform.FromAnilistCollection(col)
 	hasList = len(entries) > 0
-	if !hasList && favs.count() == 0 {
+	if !hasList && favouritesCount(favs) == 0 {
 		if favErr != nil {
 			return nil, fmt.Errorf("%w: %v", ErrListUnavailable, favErr)
 		}
@@ -316,8 +276,8 @@ func ImportAnilist(ctx context.Context, p *localplatform.Platform, src AnilistSo
 	}
 	if favErr != nil {
 		res.Errors = append(res.Errors, "favourites: "+favErr.Error())
-	} else if favs.count() > 0 {
-		n, err := p.ImportFavourites(ctx, favs.ToProfile(), opts.Mode)
+	} else if favouritesCount(favs) > 0 {
+		n, err := p.ImportFavourites(ctx, favouritesToProfile(favs), opts.Mode)
 		if err != nil {
 			return nil, err
 		}

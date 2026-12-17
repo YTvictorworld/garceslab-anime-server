@@ -34,15 +34,6 @@ type EntryRow struct {
 
 func (EntryRow) TableName() string { return "list_entries" }
 
-// ProfileFuzzyDate is AniList's partial date (any part may be missing).
-type ProfileFuzzyDate struct {
-	Year  *int `json:"year"`
-	Month *int `json:"month"`
-	Day   *int `json:"day"`
-}
-
-func (d ProfileFuzzyDate) IsZero() bool { return d.Year == nil && d.Month == nil && d.Day == nil }
-
 func (r *EntryRow) StartedAt() ProfileFuzzyDate {
 	return ProfileFuzzyDate{Year: r.StartedY, Month: r.StartedM, Day: r.StartedD}
 }

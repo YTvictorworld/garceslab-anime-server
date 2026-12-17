@@ -22,14 +22,6 @@ import (
 	"gorm.io/gorm"
 )
 
-var (
-	// ErrMediaNotFound means the media is not in the profile's list.
-	ErrMediaNotFound = errors.New("media not found")
-	// ErrCustomSourceUnsupported: extension (custom source) media can't be saved in
-	// a profile list yet (their lists are global upstream).
-	ErrCustomSourceUnsupported = errors.New("custom source entries are not supported in profile lists yet")
-)
-
 const mediaTypeAnime = "ANIME"
 
 // Platform is the platform of one profile.

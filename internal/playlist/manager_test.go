@@ -451,7 +451,7 @@ func newPlaylistTestWrapper(t *testing.T) *playlistTestWrapper {
 		Logger:               logger,
 		PlatformRef:          util.NewRef(platformInterface),
 		WSEventManager:       wsEventManager,
-		Database:             database,
+		Playlists:            playlists.NewStore(database),
 	})
 	manager.currentPlaylistData = mo.None[*playlistData]()
 	manager.currentEpisode = mo.None[*anime.PlaylistEpisode]()

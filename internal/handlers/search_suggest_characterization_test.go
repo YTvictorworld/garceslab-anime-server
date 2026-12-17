@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/modules/titleindex"
+	titlewebapi "seanime/internal/modules/titleindex/webapi"
 	"testing"
 	"time"
 
@@ -69,9 +70,10 @@ func TestCharacterizationSearchSuggestEndpoint(t *testing.T) {
 	r := &charRecorder{env: env}
 
 	// No title index (disabled): an empty list.
+	env.mountModules(titlewebapi.NewHandler(nil).Routes)
 	r.do("GET", "/api/v1/search/suggest?q=bleach", "tv", "", nil)
 
-	env.app.TitleIndex = newSuggestTitleIndex(t)
+	env.mountModules(titlewebapi.NewHandler(newSuggestTitleIndex(t)).Routes)
 	r.do("GET", "/api/v1/search/suggest?q=bleach", "tv", "", nil)
 	r.do("GET", "/api/v1/search/suggest?q=BLEACH&limit=2", "tv", "", nil)
 	r.do("GET", "/api/v1/search/suggest?q=bl&limit=0", "tv", "", nil)

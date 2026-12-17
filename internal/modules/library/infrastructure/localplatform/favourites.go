@@ -8,36 +8,18 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/catalog/customsource"
-	"seanime/internal/modules/catalog/contracts/anilist"
 	"strings"
 
 	"gorm.io/gorm"
 )
 
-const (
-	FavouriteAnime     = "ANIME"
-	FavouriteManga     = "MANGA"
-	FavouriteCharacter = "CHARACTER"
-	FavouriteStaff     = "STAFF"
-	FavouriteStudio    = "STUDIO"
-	// MaxFavourites caps the favourites of one kind (AniList has no hard limit, but
-	// an import must not grow without bounds).
-	MaxFavourites = 5000
-)
-
-var (
-	ErrInvalidFavouriteKind = errors.New("invalid favourite kind")
-	ErrTooManyFavourites    = errors.New("too many favourites")
-)
-
-// ProfileFavourite is one of the profile's favourites. Media is set for anime
-// favourites when the metadata is available.
-type ProfileFavourite struct {
-	Kind      string             `gorm:"column:kind" json:"kind"`
-	RefID     int                `gorm:"column:ref_id" json:"refId"`
-	Position  int                `gorm:"column:position" json:"position"`
-	CreatedAt int64              `gorm:"column:created_at" json:"createdAt"`
-	Media     *anilist.BaseAnime `gorm:"-" json:"media,omitempty"`
+// favouriteScan is a favourite as read from the table (the contract's ProfileFavourite has no
+// GORM tags).
+type favouriteScan struct {
+	Kind      string `gorm:"column:kind"`
+	RefID     int    `gorm:"column:ref_id"`
+	Position  int    `gorm:"column:position"`
+	CreatedAt int64  `gorm:"column:created_at"`
 }
 
 type favouriteRow struct {
@@ -70,9 +52,13 @@ func (p *Platform) Favourites(ctx context.Context, kind string) ([]*ProfileFavou
 		}
 		q = q.Where("kind = ?", k)
 	}
-	ret := make([]*ProfileFavourite, 0)
-	if err := q.Order("kind, position, created_at").Scan(&ret).Error; err != nil {
+	var rows []favouriteScan
+	if err := q.Order("kind, position, created_at").Scan(&rows).Error; err != nil {
 		return nil, err
+	}
+	ret := make([]*ProfileFavourite, 0, len(rows))
+	for _, r := range rows {
+		ret = append(ret, &ProfileFavourite{Kind: r.Kind, RefID: r.RefID, Position: r.Position, CreatedAt: r.CreatedAt})
 	}
 	ids := make([]int, 0)
 	for _, f := range ret {

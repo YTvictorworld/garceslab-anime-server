@@ -881,24 +881,6 @@ export type MemoryStatsResponse = {
  * - Filename: profiles_data.go
  * - Package: handlers
  * @description
- *  ProfileActivity is a row of the current profile's activity log.
- */
-export type ProfileActivity = {
-    id: number
-    mediaType: string
-    mediaId: number
-    kind: string
-    episode?: number
-    oldValue?: string
-    newValue?: string
-    createdAt: number
-}
-
-/**
- * - Filepath: internal/handlers/profiles_data.go
- * - Filename: profiles_data.go
- * - Package: handlers
- * @description
  *  ProfileSettingsResponse is the current profile's settings.
  */
 export type ProfileSettingsResponse = {
@@ -1065,42 +1047,6 @@ export type ProfileExport = {
  * - Filename: importer.go
  * - Package: importer
  */
-export type ProfileExportActivity = {
-    mediaType: string
-    mediaId: number
-    kind: string
-    episode?: number
-    oldValue?: string
-    newValue?: string
-    createdAt: number
-}
-
-/**
- * - Filepath: internal/profiles/importer/importer.go
- * - Filename: importer.go
- * - Package: importer
- */
-export type ProfileExportCustomList = {
-    name: string
-    mediaIds?: Array<number>
-}
-
-/**
- * - Filepath: internal/profiles/importer/importer.go
- * - Filename: importer.go
- * - Package: importer
- */
-export type ProfileExportFavourite = {
-    kind: string
-    refId: number
-    position: number
-}
-
-/**
- * - Filepath: internal/profiles/importer/importer.go
- * - Filename: importer.go
- * - Package: importer
- */
 export type ProfileExportInfo = {
     name: string
     avatarId: string
@@ -1183,135 +1129,6 @@ export type Anime_LocalFileParsedData = {
  * - Package: localfile
  */
 export type Anime_LocalFileType = "main" | "special" | "nc"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Localplatform
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/localplatform/customlists.go
- * - Filename: customlists.go
- * - Package: localplatform
- * @description
- *  ProfileCustomList is a custom list with the media ids it holds.
- */
-export type ProfileCustomList = {
-    id: number
-    name: string
-    position: number
-    mediaIds?: Array<number>
-}
-
-/**
- * - Filepath: internal/profiles/localplatform/editor.go
- * - Filename: editor.go
- * - Package: localplatform
- * @description
- *  ProfileEntryDetails is one entry with every editable field.
- */
-export type ProfileEntryDetails = {
-    id: number
-    mediaId: number
-    status: string
-    progress: number
-    scoreRaw?: number
-    repeat: number
-    private: boolean
-    hiddenFromStatusLists: boolean
-    notes?: string
-    startedAt: ProfileFuzzyDate
-    completedAt: ProfileFuzzyDate
-    customListIds?: Array<number>
-    isFavourite: boolean
-    createdAt: number
-    updatedAt: number
-}
-
-/**
- * - Filepath: internal/profiles/localplatform/favourites.go
- * - Filename: favourites.go
- * - Package: localplatform
- * @description
- *  ProfileFavourite is one of the profile's favourites. Media is set for anime
- *  favourites when the metadata is available.
- */
-export type ProfileFavourite = {
-    kind: string
-    refId: number
-    position: number
-    createdAt: number
-    media?: AL_BaseAnime
-}
-
-/**
- * - Filepath: internal/profiles/localplatform/model.go
- * - Filename: model.go
- * - Package: localplatform
- * @description
- *  ProfileFuzzyDate is AniList's partial date (any part may be missing).
- */
-export type ProfileFuzzyDate = {
-    year?: number
-    month?: number
-    day?: number
-}
-
-/**
- * - Filepath: internal/profiles/localplatform/import.go
- * - Filename: import.go
- * - Package: localplatform
- * @description
- *  ProfileImportEntry is one list entry to import (AniList list, JSON export...).
- */
-export type ProfileImportEntry = {
-    mediaId: number
-    status: string
-    progress: number
-    scoreRaw?: number
-    repeat: number
-    private: boolean
-    hiddenFromStatusLists?: boolean
-    notes?: string
-    startedAt: ProfileFuzzyDate
-    completedAt: ProfileFuzzyDate
-    createdAt?: number
-    updatedAt?: number
-    customLists?: Array<string>
-}
-
-/**
- * - Filepath: internal/profiles/localplatform/import.go
- * - Filename: import.go
- * - Package: localplatform
- * @description
- *  ProfileImportResult summarizes an import.
- */
-export type ProfileImportResult = {
-    imported: number
-    updated: number
-    skipped: number
-    errors?: Array<string>
-    favourites?: number
-}
-
-/**
- * - Filepath: internal/profiles/localplatform/editor.go
- * - Filename: editor.go
- * - Package: localplatform
- * @description
- *  ProfileRecentlyWatched is a media the profile watched recently (its latest
- *  watch history position) with its list entry, if any.
- */
-export type ProfileRecentlyWatched = {
-    mediaId: number
-    episodeNumber: number
-    positionSec: number
-    duration: number
-    updatedAt: number
-    listStatus?: string
-    listProgress?: number
-    media?: AL_BaseAnime
-}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Manga
@@ -4389,6 +4206,262 @@ export type WatchHistoryRow = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Library/Contracts/Lists
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/exchange.go
+ * - Filename: exchange.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileActivity is a row of a profile's activity log.
+ */
+export type ProfileActivity = {
+    id: number
+    mediaType: string
+    mediaId: number
+    kind: string
+    episode?: number
+    oldValue?: string
+    newValue?: string
+    createdAt: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileCustomList is a custom list with the media ids it holds.
+ */
+export type ProfileCustomList = {
+    id: number
+    name: string
+    position: number
+    mediaIds?: Array<number>
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileEntryDetails is one entry with every editable field.
+ */
+export type ProfileEntryDetails = {
+    id: number
+    mediaId: number
+    status: string
+    progress: number
+    scoreRaw?: number
+    repeat: number
+    private: boolean
+    hiddenFromStatusLists: boolean
+    notes?: string
+    startedAt: ProfileFuzzyDate
+    completedAt: ProfileFuzzyDate
+    customListIds?: Array<number>
+    isFavourite: boolean
+    createdAt: number
+    updatedAt: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/exchange.go
+ * - Filename: exchange.go
+ * - Package: modules/library/contracts/lists
+ */
+export type ProfileExportActivity = {
+    mediaType: string
+    mediaId: number
+    kind: string
+    episode?: number
+    oldValue?: string
+    newValue?: string
+    createdAt: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/exchange.go
+ * - Filename: exchange.go
+ * - Package: modules/library/contracts/lists
+ */
+export type ProfileExportCustomList = {
+    name: string
+    mediaIds?: Array<number>
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/exchange.go
+ * - Filename: exchange.go
+ * - Package: modules/library/contracts/lists
+ */
+export type ProfileExportFavourite = {
+    kind: string
+    refId: number
+    position: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileFavourite is one of the profile's favourites. Media is set for anime
+ *  favourites when the metadata is available.
+ */
+export type ProfileFavourite = {
+    kind: string
+    refId: number
+    position: number
+    createdAt: number
+    media?: AL_BaseAnime
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileFuzzyDate is AniList's partial date (any part may be missing).
+ */
+export type ProfileFuzzyDate = {
+    year?: number
+    month?: number
+    day?: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileImportEntry is one list entry to import (AniList list, JSON export...).
+ */
+export type ProfileImportEntry = {
+    mediaId: number
+    status: string
+    progress: number
+    scoreRaw?: number
+    repeat: number
+    private: boolean
+    hiddenFromStatusLists?: boolean
+    notes?: string
+    startedAt: ProfileFuzzyDate
+    completedAt: ProfileFuzzyDate
+    createdAt?: number
+    updatedAt?: number
+    customLists?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileImportResult summarizes an import.
+ */
+export type ProfileImportResult = {
+    imported: number
+    updated: number
+    skipped: number
+    errors?: Array<string>
+    favourites?: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/lists/types.go
+ * - Filename: types.go
+ * - Package: modules/library/contracts/lists
+ * @description
+ *  ProfileRecentlyWatched is a media the profile watched recently (its latest
+ *  watch history position) with its list entry, if any.
+ */
+export type ProfileRecentlyWatched = {
+    mediaId: number
+    episodeNumber: number
+    positionSec: number
+    duration: number
+    updatedAt: number
+    listStatus?: string
+    listProgress?: number
+    media?: AL_BaseAnime
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Titleindex/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/titleindex/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/titleindex/contracts
+ * @description
+ *  Suggestion is one anime suggested for a partial title.
+ */
+export type TitleIndex_Suggestion = {
+    mediaId: number
+    title: string
+    matched?: string
+    year?: number
+    format?: string
+    episodes?: number
+    picture?: string
+    thumbnail?: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Tvupdates/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/tvupdates/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/tvupdates/contracts
+ * @description
+ *  ActionResponse is POST /api/v1/tv-updates/install and /later: the updater's
+ *  answer. OK is true when the updater answered 2xx and its JSON doesn't say
+ *  "ok": false. Result is the updater's JSON, unchanged.
+ */
+export type TVUpdates_ActionResponse = {
+    ok: boolean
+    result?: Record<string, any>
+}
+
+/**
+ * - Filepath: internal/modules/tvupdates/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/tvupdates/contracts
+ * @description
+ *  SettingsView is what clients see of the settings: never the token.
+ */
+export type TVUpdates_SettingsView = {
+    configured: boolean
+    url: string
+    tokenConfigured: boolean
+    urlFromEnv: boolean
+    tokenFromEnv: boolean
+}
+
+/**
+ * - Filepath: internal/modules/tvupdates/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/tvupdates/contracts
+ * @description
+ *  StatusResponse is GET /api/v1/tv-updates/status.
+ *  
+ *  - not configured: {"configured": false}
+ *  - unreachable:    {"configured": true, "reachable": false, "error": "..."}
+ *  - ok:             {"configured": true, "reachable": true, "status": <updater GET /status>}
+ */
+export type TVUpdates_StatusResponse = {
+    configured: boolean
+    reachable?: boolean
+    error?: string
+    status?: Record<string, any>
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Mpvcore
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -6072,28 +6145,6 @@ export type Summary_ScanSummaryLog = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Titleindex
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/titleindex/index.go
- * - Filename: index.go
- * - Package: titleindex
- * @description
- *  Suggestion is one anime suggested for a partial title.
- */
-export type TitleIndex_Suggestion = {
-    mediaId: number
-    title: string
-    matched?: string
-    year?: number
-    format?: string
-    episodes?: number
-    picture?: string
-    thumbnail?: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Torrent
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -6232,57 +6283,6 @@ export type Torrentstream_TorrentStatus = {
     uploadSpeed: string
     size: string
     seeders: number
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Tvupdates
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/tvupdates/tvupdates.go
- * - Filename: tvupdates.go
- * - Package: tvupdates
- * @description
- *  ActionResponse is POST /api/v1/tv-updates/install and /later: the updater's
- *  answer. OK is true when the updater answered 2xx and its JSON doesn't say
- *  "ok": false. Result is the updater's JSON, unchanged.
- */
-export type TVUpdates_ActionResponse = {
-    ok: boolean
-    result?: Record<string, any>
-}
-
-/**
- * - Filepath: internal/tvupdates/tvupdates.go
- * - Filename: tvupdates.go
- * - Package: tvupdates
- * @description
- *  SettingsView is what clients see of the settings: never the token.
- */
-export type TVUpdates_SettingsView = {
-    configured: boolean
-    url: string
-    tokenConfigured: boolean
-    urlFromEnv: boolean
-    tokenFromEnv: boolean
-}
-
-/**
- * - Filepath: internal/tvupdates/tvupdates.go
- * - Filename: tvupdates.go
- * - Package: tvupdates
- * @description
- *  StatusResponse is GET /api/v1/tv-updates/status.
- *  
- *  - not configured: {"configured": false}
- *  - unreachable:    {"configured": true, "reachable": false, "error": "..."}
- *  - ok:             {"configured": true, "reachable": true, "status": <updater GET /status>}
- */
-export type TVUpdates_StatusResponse = {
-    configured: boolean
-    reachable?: boolean
-    error?: string
-    status?: Record<string, any>
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

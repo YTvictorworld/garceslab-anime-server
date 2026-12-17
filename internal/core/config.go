@@ -6,13 +6,17 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/profiles"
+	"seanime/internal/profiles/metadata"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -115,7 +119,19 @@ type ConfigOptions struct {
 	// NewProfileHistory builds the library module's per-profile watch history store on
 	// profiles.db (refactor step S-17c). nil: continuity keeps its file cache history (mobile/).
 	NewProfileHistory func(svc *profiles.Service) continuity.HistoryStore
+	// NewProfileLists builds the library module's per-profile lists (refactor step S-17d): the
+	// platform behind the app's AniList platform, the custom lists, favourites, activity log and
+	// list imports. nil: the app has no profiles runtime, as in offline mode (mobile/).
+	NewProfileLists NewProfileListsFunc
+	// NewPlaylists builds the library module's playlist queries on seanime.db (refactor step
+	// S-17d). nil: the app has no playlists (mobile/).
+	NewPlaylists func(database *db.Database) anime.PlaylistStore
 }
+
+// NewProfileListsFunc builds the per-profile lists on the profiles service, the shared anonymous
+// metadata, the anonymous AniList client without the cache layer and the AniList transport (for
+// token imports). library.NewProfileLists is one.
+type NewProfileListsFunc func(svc *profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means
 // the database creates its own (mobile/, tests).

@@ -5,6 +5,7 @@ import (
 	catalogmodule "seanime/internal/modules/catalog"
 	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/platform"
+	tvupdates "seanime/internal/modules/tvupdates/contracts"
 	"seanime/internal/shared/eventbus"
 
 	"github.com/labstack/echo/v4"
@@ -51,4 +52,7 @@ type Deps struct {
 	// CatalogCache is the catalog module's AniList cache, opened by core.NewApp through
 	// openCatalogCache (nil: none). Only the catalog module gets it.
 	CatalogCache *catalogmodule.Cache
+	// TVPlayback says who may be watching (the viewer sessions and the playback lane, legacy.go
+	// reads them from core.App); the TV updates module refuses an install meanwhile.
+	TVPlayback tvupdates.Playback
 }

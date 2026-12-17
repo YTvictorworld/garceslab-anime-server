@@ -133,7 +133,7 @@ func newSvc(t *testing.T, vars map[string]string, logs *bytes.Buffer) *Service {
 	} else {
 		logger = zerolog.Nop()
 	}
-	return New(Options{DataDir: t.TempDir(), Logger: &logger, Getenv: env(vars), StatusTimeout: 300 * time.Millisecond, ActionTimeout: 300 * time.Millisecond})
+	return NewService(Options{DataDir: t.TempDir(), Logger: &logger, Getenv: env(vars), StatusTimeout: 300 * time.Millisecond, ActionTimeout: 300 * time.Millisecond})
 }
 
 func TestNotConfigured(t *testing.T) {
@@ -274,7 +274,7 @@ func TestSettingsSavedAndTokenNeverShown(t *testing.T) {
 	dir := t.TempDir()
 	var logs bytes.Buffer
 	logger := zerolog.New(&logs).Level(zerolog.DebugLevel)
-	s := New(Options{DataDir: dir, Logger: &logger, Getenv: env(nil)})
+	s := NewService(Options{DataDir: dir, Logger: &logger, Getenv: env(nil)})
 
 	u, tok := "http://tv-updater:8095/", secret
 	view, err := s.Update(SettingsPatch{URL: &u, Token: &tok})
@@ -290,7 +290,7 @@ func TestSettingsSavedAndTokenNeverShown(t *testing.T) {
 	assert.Equal(t, os.FileMode(0o600), fi.Mode().Perm())
 
 	// Reloaded from disk.
-	s2 := New(Options{DataDir: dir, Getenv: env(nil)})
+	s2 := NewService(Options{DataDir: dir, Getenv: env(nil)})
 	assert.Equal(t, view, s2.View())
 
 	// Only the URL changes; the token is kept. "" clears.
@@ -322,13 +322,13 @@ func TestSettingsRejectBadURLs(t *testing.T) {
 
 func TestEnvWinsOverSavedSettings(t *testing.T) {
 	dir := t.TempDir()
-	s := New(Options{DataDir: dir, Getenv: env(nil)})
+	s := NewService(Options{DataDir: dir, Getenv: env(nil)})
 	u, tok := "http://saved:1", "saved-token"
 	_, err := s.Update(SettingsPatch{URL: &u, Token: &tok})
 	require.NoError(t, err)
 
 	f := newFakeUpdater(t, secret)
-	s = New(Options{DataDir: dir, Getenv: env(map[string]string{EnvURL: f.URL(), EnvToken: secret})})
+	s = NewService(Options{DataDir: dir, Getenv: env(map[string]string{EnvURL: f.URL(), EnvToken: secret})})
 	view := s.View()
 	assert.Equal(t, f.URL(), view.URL)
 	assert.True(t, view.URLFromEnv)
@@ -343,7 +343,7 @@ func TestEnvWinsOverSavedSettings(t *testing.T) {
 	assert.True(t, res.OK, "the token from the environment is used")
 
 	// Only the URL from the environment: the saved token is used.
-	s = New(Options{DataDir: dir, Getenv: env(map[string]string{EnvURL: f.URL()})})
+	s = NewService(Options{DataDir: dir, Getenv: env(map[string]string{EnvURL: f.URL()})})
 	assert.False(t, s.View().TokenFromEnv)
 	assert.True(t, s.View().TokenConfigured)
 }
@@ -352,7 +352,7 @@ func TestTokenFromFile(t *testing.T) {
 	f := newFakeUpdater(t, secret)
 	file := filepath.Join(t.TempDir(), "token")
 	require.NoError(t, os.WriteFile(file, []byte(secret+"\n"), 0o600))
-	s := New(Options{Getenv: env(map[string]string{EnvURL: f.URL(), EnvTokenFile: file})})
+	s := NewService(Options{Getenv: env(map[string]string{EnvURL: f.URL(), EnvTokenFile: file})})
 	assert.True(t, s.View().TokenFromEnv)
 	res, err := s.Later(context.Background())
 	require.NoError(t, err)

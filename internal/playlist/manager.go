@@ -3,14 +3,12 @@ package playlist
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/database/db"
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
-	"seanime/internal/modules/library/infrastructure/playlists"
 	"seanime/internal/nakama"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
@@ -112,7 +110,7 @@ type (
 		currentPlaylistData   mo.Option[*playlistData]
 		currentEpisode        mo.Option[*anime.PlaylistEpisode]
 		currentPlaybackMethod ClientPlaybackMethod
-		db                    *db.Database
+		playlists             anime.PlaylistStore
 		platformRef           *util.Ref[platform.Platform]
 		wsEventManager        events.WSEventManagerInterface
 
@@ -147,7 +145,8 @@ type (
 		Logger                  *zerolog.Logger
 		PlatformRef             *util.Ref[platform.Platform]
 		WSEventManager          events.WSEventManagerInterface
-		Database                *db.Database
+		// Playlists saves the playlists (the library module's queries, refactor step S-17d).
+		Playlists anime.PlaylistStore
 	}
 )
 
@@ -160,7 +159,7 @@ func NewManager(opts *NewManagerOptions) *Manager {
 		mediacoreCoordinator:    opts.MediacoreCoordinator,
 		nakamaManager:           opts.NakamaManager,
 		platformRef:             opts.PlatformRef,
-		db:                      opts.Database,
+		playlists:               opts.Playlists,
 		wsEventManager:          opts.WSEventManager,
 	}
 
@@ -288,7 +287,7 @@ func (m *Manager) listenToEvents() {
 				if err := event.UnmarshalAs(&payload); err == nil {
 					// Get the playlist
 					m.setClientId(payload.ClientId)
-					playlist, err := playlists.GetPlaylist(m.db, payload.DbId)
+					playlist, err := m.playlists.GetPlaylist(payload.DbId)
 					if err != nil {
 						m.logger.Error().Err(err).Msg("playlist: failed to get playlist")
 						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, "Failed to retrieve playlist info")
@@ -496,7 +495,7 @@ func (m *Manager) markCurrentAsCompleted() {
 	_ = data
 	go func(currentEpisode anime.PlaylistEpisode) {
 		// update the playlist in db
-		err := playlists.UpdatePlaylist(m.db, data.playlist)
+		err := m.playlists.UpdatePlaylist(data.playlist)
 		if err != nil {
 			m.logger.Error().Err(err).Msg("playlist: Failed to update playlist")
 		}
@@ -653,7 +652,7 @@ func (m *Manager) StopPlaylist(reason string, isError ...bool) {
 			}
 		}
 		if completedEpisodes == len(d.playlist.Episodes) {
-			_ = playlists.DeletePlaylist(m.db, d.playlist.DbId)
+			_ = m.playlists.DeletePlaylist(d.playlist.DbId)
 			m.wsEventManager.SendEventTo(clientId, events.InvalidateQueries, []string{events.GetPlaylistsEndpoint})
 		}
 	}(data, ok)

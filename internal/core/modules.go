@@ -328,7 +328,7 @@ func (a *App) initModulesOnce() {
 		WSEventManager:          a.WSEventManager,
 		NakamaManager:           a.NakamaManager,
 		MediacoreCoordinator:    a.MediacoreCoordinator,
-		Database:                a.Database,
+		Playlists:               a.Playlists,
 		Logger:                  a.Logger,
 	})
 

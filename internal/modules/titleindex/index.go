@@ -5,28 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"seanime/internal/modules/titleindex/contracts"
 	"sort"
 	"strconv"
 	"strings"
 )
 
-// Suggestion is one anime suggested for a partial title.
-type Suggestion struct {
-	// MediaID is the AniList anime id.
-	MediaID int `json:"mediaId"`
-	// Title is the database's main title (usually the romaji title).
-	Title string `json:"title"`
-	// Matched is the synonym that matched the query, when it wasn't the main title.
-	Matched string `json:"matched,omitempty"`
-	// Year is the year the anime started (0 when unknown).
-	Year int `json:"year,omitempty"`
-	// Format is TV, MOVIE, OVA, ONA or SPECIAL (a subset of AniList's MediaFormat; empty when unknown).
-	Format   string `json:"format,omitempty"`
-	Episodes int    `json:"episodes,omitempty"`
-	// Picture and Thumbnail are cover image URLs from the database, when it has them.
-	Picture   string `json:"picture,omitempty"`
-	Thumbnail string `json:"thumbnail,omitempty"`
-}
+// Suggestion is the contract's type under its old name (refactor step S-09).
+type Suggestion = contracts.Suggestion
 
 // Match tiers, best first.
 const (
