@@ -85,7 +85,6 @@ const nakamaFeature = "Nakama"
 
 const (
 	SystemPlayer       = "system"
-	MpvCorePlayer      = "mpvcore"
 	NativePlayer       = "native"
 	ExternalPlayerLink = "externalPlayerLink"
 	Transcode          = "transcode"
@@ -368,11 +367,9 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 				}
 				return
 			case event := <-mediacoreSubscriber.Events():
-				key := event.GetSessionKey()
-				playerType := MpvCorePlayer
-				if key.Target == player.TargetVideoCore {
-					playerType = NativePlayer
-				}
+				// Every event comes from the video core, the media core's only backend (the
+				// desktop mpv core is parked), so the player is always the native one.
+				playerType := NativePlayer
 
 				switch event.(type) {
 				case *player.LoadedMetadataEvent:
