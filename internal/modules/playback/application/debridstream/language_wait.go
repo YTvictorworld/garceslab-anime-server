@@ -159,6 +159,7 @@ func providerName(id string) string {
 type fallbackStart struct {
 	ws           events.WSEventManagerInterface
 	slot         *streamSlot
+	run          *startRun
 	provider     debrid.Provider
 	links        StreamLinkProvider
 	opts         *StartStreamOptions
@@ -183,9 +184,12 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	selectedTorrent, fileId, filepath, streamUrl, err = f.selected, f.fileId, f.filepath, f.streamUrl, f.err
 	fallback := f.fallback
 	reason, gaveUp := f.wait.gaveUp()
-	if !gaveUp {
+	if gaveUp {
+		f.run.move(domain.StartStalled, reason)
+	} else {
 		reason = err.Error()
 	}
+	f.run.move(domain.StartAdding, fmt.Sprintf("the %s release wasn't ready (%s): adding another release", f.waitLanguage, reason))
 	s.repository.logger.Info().Msgf("debridstream: %s did not prepare the %s release %q (%s); starting %q instead",
 		f.serviceName, f.waitLanguage, selectedTorrent.Name, reason, fallback.torrent.Name)
 	f.ws.SendEvent(events.DebridStreamState, StreamState{
@@ -208,6 +212,7 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	} else {
 		f.slot.setTorrentItemId(fallbackId)
 		selectedTorrent, fileId, filepath = fallback.torrent, fallback.fileId, fallback.filepath
+		f.run.move(domain.StartWaitingLink, "asking the service for the other release's link")
 		streamUrl, err = f.links.StreamLink(ctx, fallbackId, fileId, f.itemCh)
 	}
 
