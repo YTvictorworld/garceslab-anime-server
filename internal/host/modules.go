@@ -50,5 +50,11 @@ func activeModules(deps Deps) []Module {
 		deps.Profiles.SetPorts(deps.ProfilesPorts)
 		mods = append(mods, deps.Profiles)
 	}
+	// The playback module (refactor step S-15): core.NewApp built it (newPlayback); its routes (the
+	// per-device manual tracking) get their ports now that core.App exists.
+	if deps.Playback != nil {
+		deps.Playback.SetPorts(deps.PlaybackPorts)
+		mods = append(mods, deps.Playback)
+	}
 	return mods
 }

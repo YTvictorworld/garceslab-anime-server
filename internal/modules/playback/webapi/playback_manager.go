@@ -1,0 +1,152 @@
+package webapi
+
+import (
+	"errors"
+	"net/http"
+	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/profiles/contracts/sessions"
+	"seanime/internal/shared/httpx"
+	"seanime/internal/shared/parking"
+	"strings"
+
+	"github.com/labstack/echo/v4"
+)
+
+// The desktop playback manager and the old global manual progress tracking are parked
+// (internal/parked/mediaplayers, issue #143). These three routes stay because the TV's direct play
+// uses them: a client with a viewer session (Garceslab Anime phase 2, internal/modules/profiles/application/sessions)
+// gets its own tracking (application/manualtracking). Without viewer sessions they answer 501
+// feature_parked. Refactor step S-15 (c) moved them here from internal/handlers; the file keeps
+// its name, so the web's endpoint group (PLAYBACK_MANAGER) doesn't change.
+
+// Ports are what the handlers need from the legacy request middleware.
+type Ports struct {
+	// ClientID is the client id the client identity middleware resolved ("" if none).
+	ClientID func(c echo.Context) string
+	// ClientPlatform is the client platform the middleware set ("" if none).
+	ClientPlatform func(c echo.Context) string
+}
+
+// Handler serves the playback module's routes.
+type Handler struct {
+	tracking *manualtracking.Tracking
+	ports    Ports
+}
+
+// NewHandler builds the handlers.
+func NewHandler(tracking *manualtracking.Tracking, ports Ports) *Handler {
+	return &Handler{tracking: tracking, ports: ports}
+}
+
+// Routes adds the per-device manual tracking routes.
+func (h *Handler) Routes(v1 *echo.Group) {
+	v1.POST("/playback-manager/sync-current-progress", h.HandlePlaybackSyncCurrentProgress)
+	v1.POST("/playback-manager/manual-tracking/start", h.HandlePlaybackStartManualTracking)
+	v1.POST("/playback-manager/manual-tracking/cancel", h.HandlePlaybackCancelManualTracking)
+}
+
+// requestClientID is the context's client id, else the one the client claims.
+func (h *Handler) requestClientID(c echo.Context, claimed string) string {
+	if h.ports.ClientID != nil {
+		if id := h.ports.ClientID(c); id != "" {
+			return id
+		}
+	}
+	return strings.TrimSpace(claimed)
+}
+
+// device names the requesting device for "Now watching".
+func (h *Handler) device(c echo.Context) string {
+	platform := ""
+	if h.ports.ClientPlatform != nil {
+		platform = h.ports.ClientPlatform(c)
+	}
+	return sessions.DeviceLabel(platform, c.Request().Header.Get("User-Agent"))
+}
+
+// manualTrackingFeature is the name in the answer of the parked part of these routes.
+const manualTrackingFeature = "Manual progress tracking"
+
+// errNothingTracked is the 404 of sync-current-progress for a client with viewer sessions on but
+// no tracked episode.
+var errNothingTracked = errors.New("nothing is being tracked on this device")
+
+// HandlePlaybackSyncCurrentProgress
+//
+//	@summary updates the AniList progress of the currently playing media.
+//	@desc This is called after 'Update progress' is clicked when watching a media.
+//	@desc This route returns the media ID of the currently playing media, so the client can refetch the media entry data.
+//	@route /api/v1/playback-manager/sync-current-progress [POST]
+//	@returns int
+func (h *Handler) HandlePlaybackSyncCurrentProgress(c echo.Context) error {
+	// Garceslab Anime phase 2: the requesting client's own tracking.
+	if mediaID, handled, err := h.tracking.Sync(c.Request().Context(), h.requestClientID(c, "")); handled {
+		if err != nil {
+			return httpx.Error(c, err)
+		}
+		return httpx.Data(c, mediaID)
+	}
+	if h.tracking.HasViewerSessions() {
+		// Viewer sessions are on, so this is not the parked global tracking: this device simply
+		// isn't tracking an episode (it never started one, or it already ended).
+		return httpx.StatusError(c, http.StatusNotFound, errNothingTracked)
+	}
+	// The desktop players' and the global manual tracking's progress are parked.
+	return parking.Respond(c, manualTrackingFeature)
+}
+
+// HandlePlaybackStartManualTracking
+//
+//	@summary starts manual tracking of a media.
+//	@desc Used for tracking progress of media that is not played through any integrated media player.
+//	@desc This should only be used for trackable episodes (episodes that count towards progress).
+//	@desc This returns 'true' if the tracking was successfully started.
+//	@route /api/v1/playback-manager/manual-tracking/start [POST]
+//	@returns bool
+func (h *Handler) HandlePlaybackStartManualTracking(c echo.Context) error {
+	type body struct {
+		MediaId       int    `json:"mediaId"`
+		EpisodeNumber int    `json:"episodeNumber"`
+		ClientId      string `json:"clientId"`
+	}
+	b := new(body)
+	if err := c.Bind(b); err != nil {
+		return httpx.Error(c, err)
+	}
+
+	b.ClientId = h.requestClientID(c, b.ClientId)
+
+	// Garceslab Anime phase 2: a client with a viewer session (it plays a debrid
+	// link directly) gets its own tracking.
+	if handled, err := h.tracking.Start(c.Request().Context(), b.ClientId, b.MediaId, b.EpisodeNumber, h.device(c)); handled {
+		if err != nil {
+			return httpx.Error(c, err)
+		}
+		return httpx.Data(c, true)
+	}
+	// Without viewer sessions this was the global manual tracking, which is parked.
+	return parking.Respond(c, manualTrackingFeature)
+}
+
+// HandlePlaybackCancelManualTracking
+//
+//	@summary cancels manual tracking of a media.
+//	@desc This will stop the server from expecting progress updates for the media.
+//	@route /api/v1/playback-manager/manual-tracking/cancel [POST]
+//	@returns bool
+func (h *Handler) HandlePlaybackCancelManualTracking(c echo.Context) error {
+	// Optional (Garceslab Anime): the episode whose tracking ends, so a late
+	// cancel of the previous episode doesn't end the session of the next one.
+	type body struct {
+		MediaId       int `json:"mediaId"`
+		EpisodeNumber int `json:"episodeNumber"`
+	}
+	var b body
+	_ = c.Bind(&b)
+
+	if h.tracking.Cancel(h.requestClientID(c, ""), b.MediaId, b.EpisodeNumber) {
+		return httpx.Data(c, true)
+	}
+	// Without viewer sessions this was the global manual tracking, which is parked.
+	return parking.Respond(c, manualTrackingFeature)
+}

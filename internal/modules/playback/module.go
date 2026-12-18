@@ -1,0 +1,209 @@
+// Package playback is the playback module: starting and cancelling the debrid streams (one slot
+// for the relayed stream and one per client for direct streams) and the players that play them
+// (the video core, the native player, the media core and the direct stream manager, with the
+// Matroska parser), refactor step S-15 (see README.md).
+//
+// This file wires the module (only internal/host imports it): New builds the players and the
+// debrid stream start from what host passes in Deps. Other code uses the module only through
+// contracts/ and the player port (internal/player).
+package playback
+
+import (
+	"context"
+	"seanime/internal/catalog/metadata_provider"
+	"seanime/internal/database/db"
+	"seanime/internal/database/models"
+	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
+	debrid "seanime/internal/modules/debrid/contracts"
+	continuity "seanime/internal/modules/library/contracts/continuity"
+	"seanime/internal/modules/playback/application/debridstream"
+	"seanime/internal/modules/playback/application/manualtracking"
+	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/playback/infrastructure/directstream"
+	"seanime/internal/modules/playback/infrastructure/mediacore"
+	"seanime/internal/modules/playback/infrastructure/nativeplayer"
+	"seanime/internal/modules/playback/infrastructure/videocore"
+	"seanime/internal/modules/playback/webapi"
+	"seanime/internal/modules/profiles/contracts/sessions"
+	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/player"
+	"seanime/internal/torrents/torrent"
+	"seanime/internal/util"
+
+	"github.com/labstack/echo/v4"
+	"github.com/rs/zerolog"
+)
+
+// Deps is what the module needs. core.NewApp builds most of them (the torrent search, the
+// metadata provider, the AniList platform and the watch history are still legacy or other
+// modules'), so internal/host passes New to core as a constructor (core.ConfigOptions.NewPlayback).
+type Deps struct {
+	Logger *zerolog.Logger
+	// WSEventManager sends the debrid client's events; PlayerWSEventManager the players' (only
+	// the devices of the profile that owns the playback hear their "broadcasts", profiles-hook).
+	WSEventManager       events.WSEventManagerInterface
+	PlayerWSEventManager events.WSEventManagerInterface
+	Database             *db.Database
+	TorrentRepository    *torrent.Repository
+	ContinuityManager    continuity.Manager
+	MetadataProviderRef  *util.Ref[metadata_provider.Provider]
+	// PlatformRef is the playback platform (the playing profile's lists, profiles-hook).
+	PlatformRef  *util.Ref[platform.Platform]
+	IsOfflineRef *util.Ref[bool]
+	// RefreshAnimeCollection refreshes the app's anime collection after a progress update.
+	RefreshAnimeCollection func()
+	// HMACTokenFunc signs the direct stream URLs with the server password ("" without one).
+	HMACTokenFunc func(endpoint string, symbol string) string
+	// Providers builds the debrid provider the settings name (the debrid module).
+	Providers debrid.ProviderFactory
+	// TrackProbeCacheDir keeps the MKV track lists read by the subtitle-aware auto-select.
+	TrackProbeCacheDir string
+	// Releases are the releases module's services (nil: streams can't choose a release).
+	Releases releases.Releases
+}
+
+// Module is the playback module. Its routes are the per-device manual tracking (the other
+// playback routes are still in internal/handlers); it has no background work of its own: the
+// players work on request.
+type Module struct {
+	videoCore     *videocore.VideoCore
+	coordinator   *mediacore.Coordinator
+	directStreams *directstream.Manager
+	debridClient  *debridstream.Repository
+	handler       *webapi.Handler
+}
+
+// Ports are what the module's routes need from legacy code (core.App and the request
+// middleware). core.NewApp builds the module before core.App is complete, so internal/host sets
+// them afterwards (SetPorts), as it does for the profiles module.
+type Ports struct {
+	// Viewers returns the viewer sessions registry (nil without profiles).
+	Viewers func() sessions.Registry
+	// AnimeCollection returns the requesting profile's anime collection.
+	AnimeCollection func(ctx context.Context) (*anilist.AnimeCollection, error)
+	// Platform returns the active AniList platform.
+	Platform func() platform.Platform
+	// RefreshCollection refreshes the requesting profile's anime collection.
+	RefreshCollection func(ctx context.Context)
+	// OnPlaying runs when a device starts playing an episode it tracks.
+	OnPlaying func(ctx context.Context, mediaID, episode int)
+	// ClientID and ClientPlatform read what the client identity middleware resolved.
+	ClientID       func(c echo.Context) string
+	ClientPlatform func(c echo.Context) string
+}
+
+// SetPorts sets the ports of the module's routes; call it before Routes.
+func (m *Module) SetPorts(ports Ports) {
+	tracking := manualtracking.New(manualtracking.Ports{
+		Viewers:           ports.Viewers,
+		AnimeCollection:   ports.AnimeCollection,
+		Platform:          ports.Platform,
+		RefreshCollection: ports.RefreshCollection,
+		OnPlaying:         ports.OnPlaying,
+	})
+	m.handler = webapi.NewHandler(tracking, webapi.Ports{ClientID: ports.ClientID, ClientPlatform: ports.ClientPlatform})
+}
+
+// Name is the module's folder name.
+func (m *Module) Name() string { return "playback" }
+
+// Routes adds the per-device manual tracking routes (nothing before SetPorts).
+func (m *Module) Routes(v1 *echo.Group) {
+	if m.handler != nil {
+		m.handler.Routes(v1)
+	}
+}
+
+// Start does nothing: the players work on request.
+func (m *Module) Start(context.Context) error { return nil }
+
+// Stop does nothing: core stops the media core on shutdown (Close), as before.
+func (m *Module) Stop(context.Context) error { return nil }
+
+// New builds the module from its Deps, in the order core built the players before: the video
+// core, the native player on it, the media core with the video core as its only backend (the
+// desktop mpv core is parked), the direct stream manager and the debrid stream start.
+func New(deps Deps) *Module {
+	vc := videocore.New(videocore.NewVideoCoreOptions{
+		WsEventManager:             deps.PlayerWSEventManager,
+		Logger:                     deps.Logger,
+		ContinuityManager:          deps.ContinuityManager,
+		MetadataProviderRef:        deps.MetadataProviderRef,
+		PlatformRef:                deps.PlatformRef,
+		RefreshAnimeCollectionFunc: deps.RefreshAnimeCollection,
+		IsOfflineRef:               deps.IsOfflineRef,
+	})
+	np := nativeplayer.New(nativeplayer.NewNativePlayerOptions{
+		WsEventManager: deps.PlayerWSEventManager,
+		Logger:         deps.Logger,
+		VideoCore:      vc,
+	})
+	coordinator := mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
+		Logger:                     deps.Logger,
+		MetadataProviderRef:        deps.MetadataProviderRef,
+		ContinuityManager:          deps.ContinuityManager,
+		PlatformRef:                deps.PlatformRef,
+		RefreshAnimeCollectionFunc: deps.RefreshAnimeCollection,
+		IsOfflineRef:               deps.IsOfflineRef,
+		Backends: map[player.Target]mediacore.Backend{
+			player.TargetVideoCore: videocore.NewAdapter(vc, np),
+		},
+	})
+	coordinator.SetupSharedEffects()
+	directStreams := directstream.NewManager(directstream.NewManagerOptions{
+		Logger:                     deps.Logger,
+		WSEventManager:             deps.PlayerWSEventManager,
+		ContinuityManager:          deps.ContinuityManager,
+		MetadataProviderRef:        deps.MetadataProviderRef,
+		PlatformRef:                deps.PlatformRef,
+		RefreshAnimeCollectionFunc: deps.RefreshAnimeCollection,
+		IsOfflineRef:               deps.IsOfflineRef,
+		NativePlayer:               np,
+		VideoCore:                  vc,
+		MediacoreCoordinator:       coordinator,
+		HMACTokenFunc:              deps.HMACTokenFunc,
+	})
+	return &Module{
+		videoCore:     vc,
+		coordinator:   coordinator,
+		directStreams: directStreams,
+		debridClient: debridstream.NewRepository(&debridstream.NewRepositoryOptions{
+			Logger:              deps.Logger,
+			WSEventManager:      deps.WSEventManager,
+			Database:            deps.Database,
+			TorrentRepository:   deps.TorrentRepository,
+			DirectStreamManager: directStreams,
+			MetadataProviderRef: deps.MetadataProviderRef,
+			PlatformRef:         deps.PlatformRef,
+			Providers:           deps.Providers,
+			TrackProbeCacheDir:  deps.TrackProbeCacheDir,
+			Releases:            deps.Releases,
+		}),
+	}
+}
+
+// DebridClient is the debrid client: the debrid streams and the torrents on the account.
+func (m *Module) DebridClient() playback.DebridClient { return m.debridClient }
+
+// VideoCore is the web and TV player's server side.
+func (m *Module) VideoCore() player.VideoCore { return m.videoCore }
+
+// Coordinator is the media core: the active playback session.
+func (m *Module) Coordinator() player.Coordinator { return m.coordinator }
+
+// DirectStreams is the direct stream manager.
+func (m *Module) DirectStreams() player.DirectStreams { return m.directStreams }
+
+// Close stops the media core (core runs it on shutdown, as before).
+func (m *Module) Close() error { return m.coordinator.Close() }
+
+// InitializeDebridProvider sets the debrid provider from the debrid settings (called each time
+// they change). The settings are a legacy model, so this is not part of the contract.
+func (m *Module) InitializeDebridProvider(settings *models.DebridSettings) error {
+	return m.debridClient.InitializeProvider(settings)
+}
+
+// DebridSettings returns the debrid settings the provider was set from.
+func (m *Module) DebridSettings() *models.DebridSettings { return m.debridClient.GetSettings() }

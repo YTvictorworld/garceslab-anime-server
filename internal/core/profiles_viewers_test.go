@@ -1,7 +1,8 @@
 package core
 
 import (
-	debrid_client "seanime/internal/debrid/client"
+	"seanime/internal/modules/playback/application/debridstream"
+	playback "seanime/internal/modules/playback/contracts"
 	viewersessions "seanime/internal/modules/profiles/application/sessions"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"sync"
@@ -17,7 +18,7 @@ type fakeDirectStreams struct {
 	cancelled []string
 }
 
-func (f *fakeDirectStreams) CancelDirectStream(clientID string, opts *debrid_client.CancelStreamOptions) bool {
+func (f *fakeDirectStreams) CancelDirectStream(clientID string, opts *playback.CancelStreamOptions) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if opts == nil || opts.RemoveTorrent {
@@ -60,7 +61,7 @@ func TestEndingAViewerSessionCancelsItsDebridResolve(t *testing.T) {
 }
 
 // Without a debrid client the session still ends (nothing to cancel), and directStreams never
-// hands back a nil *debrid_client.Repository inside the interface.
+// hands back a nil debrid client inside the interface.
 func TestEndingAViewerSessionWithoutDebridClient(t *testing.T) {
 	logger := zerolog.Nop()
 	app := &App{Logger: &logger}
@@ -74,6 +75,6 @@ func TestEndingAViewerSessionWithoutDebridClient(t *testing.T) {
 	require.NoError(t, err)
 	require.Zero(t, reg.Count())
 
-	app.DebridClientRepository = &debrid_client.Repository{}
+	app.DebridClientRepository = &debridstream.Repository{}
 	require.NotNil(t, app.directStreams())
 }

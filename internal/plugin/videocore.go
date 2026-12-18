@@ -5,11 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/directstream"
-	"seanime/internal/mediacore"
-	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
+	mkvparser "seanime/internal/modules/playback/contracts/matroska"
 	"seanime/internal/player"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
@@ -29,7 +27,7 @@ type VideoCore struct {
 	ext                 *extension.Extension
 	scheduler           *gojautil.Scheduler
 	listeners           *result.Map[string, *VideoCoreEventListener]
-	mediacoreSubscriber *mediacore.Subscriber
+	mediacoreSubscriber player.Subscriber
 	unsubscribeOnce     sync.Once
 }
 
@@ -140,7 +138,7 @@ func (p *VideoCore) playStream(streamUrl string, anidbEpisode string, media *ani
 	go func() {
 		clientId := p.getDenshiClientId()
 
-		opts := directstream.PlayUrlStreamOptions{
+		opts := player.PlayUrlStreamOptions{
 			ClientId:     clientId,
 			StreamUrl:    streamUrl,
 			AnidbEpisode: anidbEpisode,
@@ -192,7 +190,7 @@ func (p *VideoCore) playLocalFile(path string) goja.Value {
 			return
 		}
 
-		playErr := dsManager.PlayLocalFile(context.Background(), directstream.PlayLocalFileOptions{
+		playErr := dsManager.PlayLocalFile(context.Background(), player.PlayLocalFileOptions{
 			ClientId:   clientId,
 			Path:       path,
 			LocalFiles: lfs,

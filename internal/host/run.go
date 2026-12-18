@@ -23,7 +23,17 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 	selfupdater := updater.NewSelfUpdater()
 
 	// Create the app instance
-	app := core.NewApp(&core.ConfigOptions{
+	app := core.NewApp(appConfigOptions(flags, embeddedLogo), selfupdater)
+
+	app.InitLogging(flags.Update)
+
+	return app, flags, selfupdater
+}
+
+// appConfigOptions are core's options for the normal server: the modules core.NewApp builds
+// through internal/host. Tests build the app with them to go through the real wiring.
+func appConfigOptions(flags core.SeanimeFlags, embeddedLogo []byte) *core.ConfigOptions {
+	return &core.ConfigOptions{
 		Flags:        flags,
 		EmbeddedLogo: embeddedLogo,
 		Settings:     newSettingsStores(),
@@ -50,11 +60,9 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		// the releases module's (S-14).
 		NewReleases:            newReleases,
 		NewEpisodeAvailability: newEpisodeAvailability,
-	}, selfupdater)
-
-	app.InitLogging(flags.Update)
-
-	return app, flags, selfupdater
+		// The debrid stream start is the playback module's (S-15).
+		NewPlayback: newPlayback,
+	}
 }
 
 func startAppLoop(webFS *embed.FS, app *core.App, flags core.SeanimeFlags, selfupdater *updater.SelfUpdater) {

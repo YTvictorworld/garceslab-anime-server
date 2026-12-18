@@ -12,24 +12,22 @@ import (
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	debrid_client "seanime/internal/debrid/client"
-	"seanime/internal/directstream"
 	"seanime/internal/doh"
 	"seanime/internal/events"
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/library_explorer"
-	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
-	"seanime/internal/nativeplayer"
+	"seanime/internal/player"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/torrents/torrent"
@@ -39,7 +37,6 @@ import (
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"seanime/internal/util/result"
-	"seanime/internal/videocore"
 	"sync"
 	"sync/atomic"
 
@@ -62,8 +59,10 @@ type (
 		Logger   *zerolog.Logger
 
 		// Torrent and debrid services
-		TorrentRepository      *torrent.Repository
-		DebridClientRepository *debrid_client.Repository
+		TorrentRepository *torrent.Repository
+		// DebridClientRepository is the playback module's debrid client (refactor step S-15; nil
+		// without ConfigOptions.NewPlayback, which only tests leave out).
+		DebridClientRepository playback.DebridClient
 
 		// API clients and providers
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
@@ -90,14 +89,13 @@ type (
 		ExtensionBankRef    *util.Ref[*extension.UnifiedBank]
 
 		// Streaming
-		DirectStreamManager     *directstream.Manager
+		DirectStreamManager     player.DirectStreams
 		MediastreamRepository   *mediastream.Repository
 		TorrentstreamRepository *torrentstream.Repository
 
 		// Players
-		NativePlayer         *nativeplayer.NativePlayer
-		VideoCore            *videocore.VideoCore
-		MediacoreCoordinator *mediacore.Coordinator
+		VideoCore            player.VideoCore
+		MediacoreCoordinator player.Coordinator
 
 		// Manga services
 
@@ -186,6 +184,10 @@ type (
 		// streaming, on the playback platform (nil: none, mobile/).
 		playbackReleases       releases.Releases
 		newEpisodeAvailability NewEpisodeAvailabilityFunc
+		// newPlayback builds the playback module (ConfigOptions.NewPlayback; nil: none) and
+		// playbackParts are its parts (nil: none).
+		newPlayback   func(deps PlaybackDeps) *PlaybackParts
+		playbackParts *PlaybackParts
 	}
 )
 
@@ -409,6 +411,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		newContinuity:                configOpts.NewContinuity,
 		newReleases:                  configOpts.NewReleases,
 		newEpisodeAvailability:       configOpts.NewEpisodeAvailability,
+		newPlayback:                  configOpts.NewPlayback,
 		Playlists:                    newPlaylists(configOpts.NewPlaylists, database),
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
@@ -436,7 +439,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ContinuityManager:            nil, // Initialized in App.initModulesOnce
 		DebridClientRepository:       nil, // Initialized in App.initModulesOnce
 		DirectStreamManager:          nil, // Initialized in App.initModulesOnce
-		NativePlayer:                 nil, // Initialized in App.initModulesOnce
 		VideoCore:                    nil, // Initialized in App.initModulesOnce
 		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
 		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
@@ -533,6 +535,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,
+		DebridSettings:          app.debridSettings(),
 		MediastreamRepository:   app.MediastreamRepository,
 		TorrentstreamRepository: app.TorrentstreamRepository,
 	})

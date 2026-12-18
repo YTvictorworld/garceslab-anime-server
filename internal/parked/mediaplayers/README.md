@@ -48,8 +48,8 @@ its own per-device tracking.
   `API_ENDPOINTS.MEDIAPLAYER` and `API_ENDPOINTS.PLAYBACK_MANAGER`); each answers `501` with
   `{"error": "Desktop media players: this feature is parked in Garceslab Anime", "code": "feature_parked"}`.
 - **Still working, not parked:** `POST /api/v1/playback-manager/manual-tracking/start`,
-  `.../manual-tracking/cancel` and `.../sync-current-progress` stay in
-  `internal/handlers/playback_manager.go`, because the TV's direct play uses them: a client with a
+  `.../manual-tracking/cancel` and `.../sync-current-progress` stay working (in the playback
+  module since S-15 (c): `internal/modules/playback/webapi/playback_manager.go`), because the TV's direct play uses them: a client with a
   viewer session (Garceslab Anime phase 2, `internal/profiles/sessions`) gets its own tracking and
   its own "watching" mark. Only without viewer sessions (no profiles) do they answer `501` with
   `{"error": "Manual progress tracking: this feature is parked in Garceslab Anime", ...}`.

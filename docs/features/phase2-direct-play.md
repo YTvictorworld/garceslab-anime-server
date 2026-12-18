@@ -66,7 +66,7 @@ the server instead." Decode errors go to the server at once. Details: the TV rep
 
 Upstream keeps one global stream (`currentTorrentItemId`, one download context, one
 stream URL): starting a stream for one device cancelled another's, and every status
-event was broadcast. Now (`internal/debrid/client/stream.go`):
+event was broadcast. Now (`internal/modules/playback/application/debridstream/stream.go`):
 
 - A stream is a `streamSlot`. **Direct** playback types (`externalPlayerLink`, `none`,
   `noneAndAwait`) get one slot per client id; **relayed** ones (`default`, the server's
@@ -143,7 +143,7 @@ server instead (one viewer at a time again).
 
 ```bash
 # Unit and handler tests (fake debrid provider, no TorBox):
-go test ./internal/modules/profiles/application/sessions/ ./internal/debrid/client/ ./internal/handlers/ -run 'Viewer|Direct|Relayed|Lanes|Tracking|Disconnect|Idle'
+go test ./internal/modules/profiles/application/sessions/ ./internal/modules/playback/application/debridstream/ ./internal/handlers/ -run 'Viewer|Direct|Relayed|Lanes|Tracking|Disconnect|Idle'
 
 # End to end against a throwaway server with the Dummy Debrid provider:
 scripts/e2e-phase2.sh            # E2E_PORT (default 43391), E2E_DIR (default a temp dir)

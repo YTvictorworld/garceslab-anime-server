@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
@@ -336,7 +335,7 @@ func (r *Repository) StartStream(ctx context.Context, opts *StartStreamOptions) 
 		// Direct stream
 		//
 		case PlaybackTypeNativePlayer:
-			readyCh, err = r.directStreamManager.PlayTorrentStream(ctx, directstream.PlayTorrentStreamOptions{
+			readyCh, err = r.directStreamManager.PlayTorrentStream(ctx, player.PlayTorrentStreamOptions{
 				ClientId:      opts.ClientId,
 				EpisodeNumber: opts.EpisodeNumber,
 				AnidbEpisode:  opts.AniDBEpisode,

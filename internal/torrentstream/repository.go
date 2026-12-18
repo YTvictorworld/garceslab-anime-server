@@ -10,12 +10,11 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/player"
 
-	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/torrents/torrent"
@@ -50,8 +49,8 @@ type (
 		platformRef          *util.Ref[platform.Platform]
 		wsEventManager       events.WSEventManagerInterface
 		metadataProviderRef  *util.Ref[metadata_provider.Provider]
-		directStreamManager  *directstream.Manager
-		mediacoreCoordinator *mediacore.Coordinator
+		directStreamManager  player.DirectStreams
+		mediacoreCoordinator player.Coordinator
 		logger               *zerolog.Logger
 		db                   *db.Database
 
@@ -91,8 +90,8 @@ type (
 		MetadataProviderRef  *util.Ref[metadata_provider.Provider]
 		WSEventManager       events.WSEventManagerInterface
 		Database             *db.Database
-		DirectStreamManager  *directstream.Manager
-		MediacoreCoordinator *mediacore.Coordinator
+		DirectStreamManager  player.DirectStreams
+		MediacoreCoordinator player.Coordinator
 		// Releases are the releases module's services, passed in by internal/host through core.
 		Releases releases.Releases
 	}

@@ -69,7 +69,7 @@ Working on the code: generated types, tests and dependencies.
 |---|---|
 | [Codegen: the generated API types](development/codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, regenerating the AniList client, the "Stable codegen" CI check |
 | [Dependencies and updates](development/dependencies.md) | Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests |
-| [Go tests](development/testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup and settings, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162) |
+| [Go tests](development/testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162) |
 
 <!-- END GENERATED INDEX: development -->
 

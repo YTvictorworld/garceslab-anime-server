@@ -159,7 +159,7 @@ continues with the usual download wait.
 - Normal auto-select (no language wait) still skips a candidate whose list can't be read and
   tries the next one.
 
-Code: `internal/modules/debrid/contracts/pending_files.go`, `internal/debrid/client/pending_files.go`,
+Code: `internal/modules/debrid/contracts/pending_files.go`, `internal/modules/playback/application/debridstream/pending_files.go`,
 `internal/modules/debrid/infrastructure/torbox/file_list.go` (`AddedTorrentFiles`, `swarmUnavailable`).
 
 The search step is dominated by the slowest search provider. With AIOStreams, that is usually a
@@ -170,11 +170,11 @@ configured where AIOStreams runs, not in this server.
 
 `internal/modules/debrid/infrastructure/torbox/file_list.go` (cache, fallback, file matching),
 `internal/modules/releases/application/analyzer/analyzer.go` (no relation tree with a forced media),
-`internal/modules/releases/application/autoselect/timings.go` and `internal/debrid/client/start_timings.go` (the
+`internal/modules/releases/application/autoselect/timings.go` and `internal/modules/playback/application/debridstream/start_timings.go` (the
 log line).
 
 ```sh
-go test ./internal/modules/debrid/infrastructure/torbox/ ./internal/modules/releases/application/analyzer/ ./internal/modules/releases/application/autoselect/ ./internal/debrid/client/
+go test ./internal/modules/debrid/infrastructure/torbox/ ./internal/modules/releases/application/analyzer/ ./internal/modules/releases/application/autoselect/ ./internal/modules/playback/application/debridstream/
 ```
 
 - `torbox/file_list_test.go` (fake TorBox API): a cached torrent's files come from one batched

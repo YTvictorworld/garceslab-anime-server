@@ -12,14 +12,17 @@ import (
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/player"
 	"seanime/internal/profiles/metadata"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
@@ -143,6 +146,47 @@ type ConfigOptions struct {
 	// NewEpisodeAvailability builds the releases module's episode availability monitor
 	// (S-14). nil: episodes get no availability status (mobile/).
 	NewEpisodeAvailability NewEpisodeAvailabilityFunc
+	// NewPlayback builds the playback module (refactor step S-15): the players and the debrid
+	// stream start, on the app's legacy parts they still need. Both servers pass it (internal/host
+	// and, through host.MobileConfigOptions, mobile/): the players are not optional. nil (tests
+	// only): the app has no players and no debrid client.
+	NewPlayback func(deps PlaybackDeps) *PlaybackParts
+}
+
+// PlaybackDeps are what core gives the playback module: the legacy parts its players and the
+// debrid stream start still use.
+type PlaybackDeps struct {
+	Logger                 *zerolog.Logger
+	WSEventManager         events.WSEventManagerInterface
+	PlayerWSEventManager   events.WSEventManagerInterface
+	Database               *db.Database
+	TorrentRepository      *torrent.Repository
+	ContinuityManager      continuity.Manager
+	MetadataProviderRef    *util.Ref[metadata_provider.Provider]
+	PlatformRef            *util.Ref[platform.Platform]
+	IsOfflineRef           *util.Ref[bool]
+	RefreshAnimeCollection func()
+	HMACTokenFunc          func(endpoint string, symbol string) string
+	Providers              debrid.ProviderFactory
+	TrackProbeCacheDir     string
+	Releases               releases.Releases
+}
+
+// PlaybackParts are the playback module's parts core uses: the debrid client through the
+// module's contract, the players through the player port (internal/player), setting the debrid
+// provider from the debrid settings (a legacy model, so not part of the contract) and stopping
+// the media core on shutdown.
+type PlaybackParts struct {
+	DebridClient             playback.DebridClient
+	VideoCore                player.VideoCore
+	Coordinator              player.Coordinator
+	DirectStreams            player.DirectStreams
+	InitializeDebridProvider func(settings *models.DebridSettings) error
+	DebridSettings           func() *models.DebridSettings
+	Close                    func() error
+	// Module is the playback module (*playback.Module), which internal/host adds to its modules
+	// once core.App exists (its routes need core.App).
+	Module any
 }
 
 // ReleasesDeps are what core gives the releases module: the torrent search, the metadata

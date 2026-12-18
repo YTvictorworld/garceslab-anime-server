@@ -5,15 +5,16 @@ package host
 import (
 	"embed"
 	"fmt"
-	"fyne.io/systray"
-	"github.com/cli/browser"
-	"github.com/gonutz/w32/v2"
-	"github.com/rs/zerolog/log"
 	"seanime/internal/constants"
 	"seanime/internal/core"
 	"seanime/internal/handlers"
 	"seanime/internal/icon"
 	"seanime/internal/updater"
+
+	"fyne.io/systray"
+	"github.com/cli/browser"
+	"github.com/gonutz/w32/v2"
+	"github.com/rs/zerolog/log"
 )
 
 func Run(webFS embed.FS, embeddedLogo []byte) {

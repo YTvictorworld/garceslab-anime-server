@@ -413,60 +413,6 @@ export type INTERNAL_FeatureKey = "ManageOfflineMode" |
     "PushRequests"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// DebridClient
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_CancelStreamOptions = {
-    removeTorrent: boolean
-}
-
-/**
- * - Filepath: internal/debrid/client/previews.go
- * - Filename: previews.go
- * - Package: debrid_client
- */
-export type DebridClient_FilePreview = {
-    path: string
-    displayPath: string
-    displayTitle: string
-    episodeNumber: number
-    relativeEpisodeNumber: number
-    isLikely: boolean
-    index: number
-    fileId: string
-}
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_StreamPlaybackType = "none" | "noneAndAwait" | "default" | "nativeplayer" | "externalPlayerLink"
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_StreamState = {
-    status: DebridClient_StreamStatus
-    torrentName: string
-    message: string
-}
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ExtensionRepo
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1074,248 +1020,6 @@ export type Mediastream_MediaContainer = {
  * - Package: mediastream
  */
 export type Mediastream_StreamType = "transcode" | "optimized" | "direct"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Mkvparser
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- * @description
- *  AttachmentInfo holds extracted information about an attachment.
- */
-export type MKVParser_AttachmentInfo = {
-    uid: number
-    filename: string
-    mimetype: string
-    size: number
-    description?: string
-    type?: MKVParser_AttachmentType
-}
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- */
-export type MKVParser_AttachmentType = "font" | "subtitle" | "other"
-
-/**
- * - Filepath: internal/mkvparser/structs.go
- * - Filename: structs.go
- * - Package: mkvparser
- * @description
- *  AudioTrack contains audio-specific track data
- */
-export type MKVParser_AudioTrack = {
-    SamplingFrequency: number
-    Channels: number
-    BitDepth: number
-}
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- * @description
- *  ChapterInfo holds extracted information about a chapter.
- */
-export type MKVParser_ChapterInfo = {
-    uid: number
-    /**
-     * Start time in seconds
-     */
-    start: number
-    /**
-     * End time in seconds
-     */
-    end?: number
-    text?: string
-    /**
-     * Legacy 3-letter language codes
-     */
-    languages?: Array<string>
-    /**
-     * IETF language tags
-     */
-    languagesIETF?: Array<string>
-}
-
-/**
- * - Filepath: internal/mkvparser/structs.go
- * - Filename: structs.go
- * - Package: mkvparser
- * @description
- *  ContentCompression describes how the track data is compressed
- */
-export type MKVParser_ContentCompression = {
-    ContentCompAlgo: number
-    ContentCompSettings?: Array<string>
-}
-
-/**
- * - Filepath: internal/mkvparser/structs.go
- * - Filename: structs.go
- * - Package: mkvparser
- * @description
- *  ContentEncoding describes a single encoding applied to the track data
- */
-export type MKVParser_ContentEncoding = {
-    ContentEncodingOrder: number
-    ContentEncodingScope: number
-    ContentEncodingType: number
-    ContentCompression?: MKVParser_ContentCompression
-}
-
-/**
- * - Filepath: internal/mkvparser/structs.go
- * - Filename: structs.go
- * - Package: mkvparser
- * @description
- *  ContentEncodings contains information about how the track data is encoded
- */
-export type MKVParser_ContentEncodings = {
-    ContentEncoding?: Array<MKVParser_ContentEncoding>
-}
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- */
-export type MKVParser_CueInfo = {
-    /**
-     * Time in nanoseconds
-     */
-    Time: number
-    /**
-     * Absolute byte position of the cluster
-     */
-    Position: number
-}
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- * @description
- *  Metadata holds all extracted metadata.
- */
-export type MKVParser_Metadata = {
-    title?: string
-    /**
-     * Duration in seconds
-     */
-    duration: number
-    /**
-     * Original timecode scale from Info
-     */
-    timecodeScale: number
-    muxingApp?: string
-    writingApp?: string
-    tracks?: Array<MKVParser_TrackInfo>
-    videoTracks?: Array<MKVParser_TrackInfo>
-    audioTracks?: Array<MKVParser_TrackInfo>
-    subtitleTracks?: Array<MKVParser_TrackInfo>
-    chapters?: Array<MKVParser_ChapterInfo>
-    attachments?: Array<MKVParser_AttachmentInfo>
-    /**
-     * RFC 6381 codec string
-     */
-    mimeCodec?: string
-}
-
-/**
- * - Filepath: internal/mkvparser/mkvparser.go
- * - Filename: mkvparser.go
- * - Package: mkvparser
- * @description
- *  SubtitleEvent holds information for a single subtitle entry.
- */
-export type MKVParser_SubtitleEvent = {
-    trackNumber: number
-    /**
-     * Content
-     */
-    text: string
-    /**
-     * Start time in seconds
-     */
-    startTime: number
-    /**
-     * Duration in seconds
-     */
-    duration: number
-    /**
-     * e.g., "S_TEXT/ASS", "S_TEXT/UTF8"
-     */
-    codecID: string
-    extraData?: Record<string, string>
-}
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- * @description
- *  TrackInfo holds extracted information about a media track.
- */
-export type MKVParser_TrackInfo = {
-    number: number
-    uid: number
-    /**
-     * "video", "audio", "subtitle", etc.
-     */
-    type: MKVParser_TrackType
-    codecID: string
-    name?: string
-    /**
-     * Best effort language code
-     */
-    language?: string
-    /**
-     * IETF language code
-     */
-    languageIETF?: string
-    default: boolean
-    forced: boolean
-    enabled: boolean
-    /**
-     * Raw CodecPrivate data, often used for subtitle headers (e.g., ASS/SSA styles)
-     */
-    codecPrivate?: string
-    video?: MKVParser_VideoTrack
-    audio?: MKVParser_AudioTrack
-}
-
-/**
- * - Filepath: internal/mkvparser/metadata.go
- * - Filename: metadata.go
- * - Package: mkvparser
- * @description
- *  TrackType represents the type of a Matroska track.
- */
-export type MKVParser_TrackType = "video" |
-    "audio" |
-    "subtitle" |
-    "logo" |
-    "buttons" |
-    "complex" |
-    "unknown"
-
-/**
- * - Filepath: internal/mkvparser/structs.go
- * - Filename: structs.go
- * - Package: mkvparser
- * @description
- *  VideoTrack contains video-specific track data
- */
-export type MKVParser_VideoTrack = {
-    PixelWidth: number
-    PixelHeight: number
-}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Models
@@ -4239,6 +3943,684 @@ export type ProfileRecentlyWatched = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_CancelStreamOptions = {
+    removeTorrent: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_FilePreview = {
+    path: string
+    displayPath: string
+    displayTitle: string
+    episodeNumber: number
+    relativeEpisodeNumber: number
+    isLikely: boolean
+    index: number
+    fileId: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_StreamPlaybackType = "none" | "noneAndAwait" | "default" | "nativeplayer" | "externalPlayerLink"
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_StreamState = {
+    status: DebridClient_StreamStatus
+    torrentName: string
+    message: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Contracts/Matroska
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  AttachmentInfo holds extracted information about an attachment.
+ */
+export type MKVParser_AttachmentInfo = {
+    uid: number
+    filename: string
+    mimetype: string
+    size: number
+    description?: string
+    type?: MKVParser_AttachmentType
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ */
+export type MKVParser_AttachmentType = "font" | "subtitle" | "other"
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/structs.go
+ * - Filename: structs.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  AudioTrack contains audio-specific track data
+ */
+export type MKVParser_AudioTrack = {
+    SamplingFrequency: number
+    Channels: number
+    BitDepth: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  ChapterInfo holds extracted information about a chapter.
+ */
+export type MKVParser_ChapterInfo = {
+    uid: number
+    /**
+     * Start time in seconds
+     */
+    start: number
+    /**
+     * End time in seconds
+     */
+    end?: number
+    text?: string
+    /**
+     * Legacy 3-letter language codes
+     */
+    languages?: Array<string>
+    /**
+     * IETF language tags
+     */
+    languagesIETF?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/structs.go
+ * - Filename: structs.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  ContentCompression describes how the track data is compressed
+ */
+export type MKVParser_ContentCompression = {
+    ContentCompAlgo: number
+    ContentCompSettings?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/structs.go
+ * - Filename: structs.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  ContentEncoding describes a single encoding applied to the track data
+ */
+export type MKVParser_ContentEncoding = {
+    ContentEncodingOrder: number
+    ContentEncodingScope: number
+    ContentEncodingType: number
+    ContentCompression?: MKVParser_ContentCompression
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/structs.go
+ * - Filename: structs.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  ContentEncodings contains information about how the track data is encoded
+ */
+export type MKVParser_ContentEncodings = {
+    ContentEncoding?: Array<MKVParser_ContentEncoding>
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ */
+export type MKVParser_CueInfo = {
+    /**
+     * Time in nanoseconds
+     */
+    Time: number
+    /**
+     * Absolute byte position of the cluster
+     */
+    Position: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  Metadata holds all extracted metadata.
+ */
+export type MKVParser_Metadata = {
+    title?: string
+    /**
+     * Duration in seconds
+     */
+    duration: number
+    /**
+     * Original timecode scale from Info
+     */
+    timecodeScale: number
+    muxingApp?: string
+    writingApp?: string
+    tracks?: Array<MKVParser_TrackInfo>
+    videoTracks?: Array<MKVParser_TrackInfo>
+    audioTracks?: Array<MKVParser_TrackInfo>
+    subtitleTracks?: Array<MKVParser_TrackInfo>
+    chapters?: Array<MKVParser_ChapterInfo>
+    attachments?: Array<MKVParser_AttachmentInfo>
+    /**
+     * RFC 6381 codec string
+     */
+    mimeCodec?: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/subtitles.go
+ * - Filename: subtitles.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  SubtitleEvent holds information for a single subtitle entry.
+ */
+export type MKVParser_SubtitleEvent = {
+    trackNumber: number
+    /**
+     * Content
+     */
+    text: string
+    /**
+     * Start time in seconds
+     */
+    startTime: number
+    /**
+     * Duration in seconds
+     */
+    duration: number
+    /**
+     * e.g., "S_TEXT/ASS", "S_TEXT/UTF8"
+     */
+    codecID: string
+    extraData?: Record<string, string>
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  TrackInfo holds extracted information about a media track.
+ */
+export type MKVParser_TrackInfo = {
+    number: number
+    uid: number
+    /**
+     * "video", "audio", "subtitle", etc.
+     */
+    type: MKVParser_TrackType
+    codecID: string
+    name?: string
+    /**
+     * Best effort language code
+     */
+    language?: string
+    /**
+     * IETF language code
+     */
+    languageIETF?: string
+    default: boolean
+    forced: boolean
+    enabled: boolean
+    /**
+     * Raw CodecPrivate data, often used for subtitle headers (e.g., ASS/SSA styles)
+     */
+    codecPrivate?: string
+    video?: MKVParser_VideoTrack
+    audio?: MKVParser_AudioTrack
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/metadata.go
+ * - Filename: metadata.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  TrackType represents the type of a Matroska track.
+ */
+export type MKVParser_TrackType = "video" |
+    "audio" |
+    "subtitle" |
+    "logo" |
+    "buttons" |
+    "complex" |
+    "unknown"
+
+/**
+ * - Filepath: internal/modules/playback/contracts/matroska/structs.go
+ * - Filename: structs.go
+ * - Package: modules/playback/contracts/matroska
+ * @description
+ *  VideoTrack contains video-specific track data
+ */
+export type MKVParser_VideoTrack = {
+    PixelWidth: number
+    PixelHeight: number
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Infrastructure/Nativeplayer
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/nativeplayer/nativeplayer.go
+ * - Filename: nativeplayer.go
+ * - Package: modules/playback/infrastructure/nativeplayer
+ */
+export type NativePlayer_PlaybackInfo = {
+    id: string
+    streamType: NativePlayer_StreamType
+    streamPath: string
+    /**
+     * e.g. "video/mp4", "video/webm"
+     */
+    mimeType: string
+    /**
+     * URL of the stream
+     */
+    streamUrl: string
+    /**
+     * Size of the stream in bytes
+     */
+    contentLength: number
+    /**
+     * nil if not ebml
+     */
+    mkvMetadata?: MKVParser_Metadata
+    subtitleTracks?: Array<NativePlayer_VideoSubtitleTrack>
+    /**
+     * nil if not in list
+     */
+    entryListData?: Anime_EntryListData
+    episode?: Anime_Episode
+    media?: AL_BaseAnime
+    /**
+     * Is the stream from Nakama Watch Party
+     */
+    isNakamaWatchParty: boolean
+    localFile?: Anime_LocalFile
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/nativeplayer/events.go
+ * - Filename: events.go
+ * - Package: modules/playback/infrastructure/nativeplayer
+ */
+export type NativePlayer_ServerEvent = "open-and-await" |
+    "abort-open" |
+    "watch" |
+    "subtitle-event" |
+    "set-tracks" |
+    "error"
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/nativeplayer/nativeplayer.go
+ * - Filename: nativeplayer.go
+ * - Package: modules/playback/infrastructure/nativeplayer
+ */
+export type NativePlayer_StreamType = "torrent" | "localfile" | "debrid" | "url" | "nakama"
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/nativeplayer/events.go
+ * - Filename: events.go
+ * - Package: modules/playback/infrastructure/nativeplayer
+ */
+export type NativePlayer_SubtitleEventsPayload = {
+    events?: Array<MKVParser_SubtitleEvent>
+    playbackId: string
+    generationId: number
+    seekTime: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/nativeplayer/nativeplayer.go
+ * - Filename: nativeplayer.go
+ * - Package: modules/playback/infrastructure/nativeplayer
+ */
+export type NativePlayer_VideoSubtitleTrack = {
+    index: number
+    src?: string
+    content?: string
+    label: string
+    language: string
+    /**
+     * "srt" | "vtt" | "ass" | "ssa"
+     */
+    type?: string
+    default?: boolean
+    useLibassRenderer?: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Infrastructure/Videocore
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_ClientEventType = "video-loaded" |
+    "video-loaded-metadata" |
+    "video-can-play" |
+    "video-paused" |
+    "video-resumed" |
+    "video-status" |
+    "video-completed" |
+    "video-fullscreen" |
+    "video-pip" |
+    "video-subtitle-track" |
+    "video-media-caption-track" |
+    "video-subtitle-track-content" |
+    "video-anime-4k" |
+    "video-audio-track" |
+    "video-ended" |
+    "video-seeked" |
+    "video-error" |
+    "video-terminated" |
+    "video-playback-state" |
+    "subtitle-file-uploaded" |
+    "video-playlist" |
+    "video-text-tracks" |
+    "video-skip-data" |
+    "translate-text" |
+    "translate-subtitle-file-track"
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/insight.go
+ * - Filename: insight.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_InSightCharacter = {
+    mal_id: number
+    url: string
+    images: VideoCore_InSightCharacter_Images
+    name: string
+    role: string
+    favorites: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/insight.go
+ * - Filename: insight.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_InSightCharacterDetails = {
+    mal_id: number
+    url: string
+    images: VideoCore_InSightCharacterDetails_Images
+    name: string
+    name_kanji: string
+    nicknames?: Array<string>
+    favorites: number
+    about: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/insight.go
+ * - Filename: insight.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_InSightCharacterDetails_Images = {
+    jpg: { image_url: string; }
+    webp: { image_url: string; small_image_url: string; }
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/insight.go
+ * - Filename: insight.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_InSightCharacter_Images = {
+    jpg: { image_url: string; }
+    webp: { image_url: string; small_image_url: string; }
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/insight.go
+ * - Filename: insight.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_InSightData = {
+    characters?: Array<VideoCore_InSightCharacter>
+    suggestions?: Array<VideoCore_InSightSegment>
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/insight.go
+ * - Filename: insight.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_InSightSegment = {
+    characterId: number
+    startTime: number
+    endTime: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_OnlinestreamParams = {
+    mediaId: number
+    episodeNumber: number
+    provider: string
+    server: string
+    quality: string
+    dubbed: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_PlaybackState = {
+    clientId: string
+    playerType: VideoCore_PlayerType
+    playbackInfo?: VideoCore_VideoPlaybackInfo
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ * @description
+ *  PlaybackType is the playback method.
+ */
+export type VideoCore_PlaybackType = "localfile" |
+    "torrent" |
+    "debrid" |
+    "nakama" |
+    "onlinestream" |
+    "url"
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_PlayerType = "native" | "web"
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_ServerEvent = "pause" |
+    "resume" |
+    "seek" |
+    "seek-to" |
+    "set-fullscreen" |
+    "set-pip" |
+    "set-subtitle-track" |
+    "add-subtitle-track" |
+    "add-external-subtitle-track" |
+    "set-media-caption-track" |
+    "add-media-caption-track" |
+    "set-audio-track" |
+    "terminate" |
+    "start-onlinestream-watch-party" |
+    "get-status" |
+    "show-message" |
+    "play-playlist-episode" |
+    "get-text-tracks" |
+    "request-play-episode" |
+    "translated-text" |
+    "in-sight-data" |
+    "set-skip-data" |
+    "get-skip-data" |
+    "get-fullscreen" |
+    "get-pip" |
+    "get-anime-4k" |
+    "get-subtitle-track" |
+    "get-subtitle-track-content" |
+    "get-audio-track" |
+    "get-media-caption-track" |
+    "get-playback-state" |
+    "get-playlist"
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ * @description
+ *  VideoInitialState specifies the initial state for the player.
+ */
+export type VideoCore_VideoInitialState = {
+    currentTime?: number
+    paused?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ */
+export type VideoCore_VideoLibassFont = {
+    name?: string
+    src: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ * @description
+ *  VideoPlaybackInfo contains detailed information about the currently played media.
+ *  It is filled by the client, passed to the player and sent to the server during playback.
+ */
+export type VideoCore_VideoPlaybackInfo = {
+    id: string
+    playbackType: VideoCore_PlaybackType
+    streamUrl: string
+    /**
+     * e.g. /anime/episode 01.mkv
+     */
+    streamPath?: string
+    /**
+     * NativePlayer only
+     */
+    mkvMetadata?: MKVParser_Metadata
+    localFile?: Anime_LocalFile
+    onlinestreamParams?: VideoCore_OnlinestreamParams
+    subtitleTracks?: Array<VideoCore_VideoSubtitleTrack>
+    libassFonts?: Array<VideoCore_VideoLibassFont>
+    videoSources?: Array<VideoCore_VideoSource>
+    /**
+     * index of VideoSource
+     */
+    selectedVideoSource?: number
+    playlistExternalEpisodeNumbers?: Array<number>
+    disableRestoreFromContinuity?: boolean
+    initialState?: VideoCore_VideoInitialState
+    media?: AL_BaseAnime
+    episode?: Anime_Episode
+    /**
+     * "native" | "hls" | "unknown"
+     */
+    streamType: string
+    isNakamaWatchParty?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ * @description
+ *  VideoSource is an alternative video stream source (e.g., resolution options).
+ */
+export type VideoCore_VideoSource = {
+    index: number
+    resolution: string
+    url?: string
+    label?: string
+    moreInfo?: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/infrastructure/videocore/types.go
+ * - Filename: types.go
+ * - Package: modules/playback/infrastructure/videocore
+ * @description
+ *  VideoSubtitleTrack is an external subtitle track.
+ */
+export type VideoCore_VideoSubtitleTrack = {
+    index: number
+    src?: string
+    content?: string
+    label: string
+    language: string
+    /**
+     * "srt" | "vtt" | "ass" | "ssa"
+     */
+    type?: string
+    default?: boolean
+    useLibassRenderer?: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Profiles/Application/Avatars
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -4694,99 +5076,6 @@ export type TVUpdates_StatusResponse = {
     reachable?: boolean
     error?: string
     status?: Record<string, any>
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Nativeplayer
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/nativeplayer/nativeplayer.go
- * - Filename: nativeplayer.go
- * - Package: nativeplayer
- */
-export type NativePlayer_PlaybackInfo = {
-    id: string
-    streamType: NativePlayer_StreamType
-    streamPath: string
-    /**
-     * e.g. "video/mp4", "video/webm"
-     */
-    mimeType: string
-    /**
-     * URL of the stream
-     */
-    streamUrl: string
-    /**
-     * Size of the stream in bytes
-     */
-    contentLength: number
-    /**
-     * nil if not ebml
-     */
-    mkvMetadata?: MKVParser_Metadata
-    subtitleTracks?: Array<NativePlayer_VideoSubtitleTrack>
-    /**
-     * nil if not in list
-     */
-    entryListData?: Anime_EntryListData
-    episode?: Anime_Episode
-    media?: AL_BaseAnime
-    /**
-     * Is the stream from Nakama Watch Party
-     */
-    isNakamaWatchParty: boolean
-    localFile?: Anime_LocalFile
-}
-
-/**
- * - Filepath: internal/nativeplayer/events.go
- * - Filename: events.go
- * - Package: nativeplayer
- */
-export type NativePlayer_ServerEvent = "open-and-await" |
-    "abort-open" |
-    "watch" |
-    "subtitle-event" |
-    "set-tracks" |
-    "error"
-
-/**
- * - Filepath: internal/nativeplayer/nativeplayer.go
- * - Filename: nativeplayer.go
- * - Package: nativeplayer
- */
-export type NativePlayer_StreamType = "torrent" | "localfile" | "debrid" | "url" | "nakama"
-
-/**
- * - Filepath: internal/nativeplayer/events.go
- * - Filename: events.go
- * - Package: nativeplayer
- */
-export type NativePlayer_SubtitleEventsPayload = {
-    events?: Array<MKVParser_SubtitleEvent>
-    playbackId: string
-    generationId: number
-    seekTime: number
-}
-
-/**
- * - Filepath: internal/nativeplayer/nativeplayer.go
- * - Filename: nativeplayer.go
- * - Package: nativeplayer
- */
-export type NativePlayer_VideoSubtitleTrack = {
-    index: number
-    src?: string
-    content?: string
-    label: string
-    language: string
-    /**
-     * "srt" | "vtt" | "ass" | "ssa"
-     */
-    type?: string
-    default?: boolean
-    useLibassRenderer?: boolean
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -6064,7 +6353,7 @@ export type Player_SubtitleTrack = {
  * - Filename: types.go
  * - Package: player
  */
-export type Player_Target = "videocore" | "mpvcore"
+export type Player_Target = "videocore"
 
 /**
  * - Filepath: internal/player/types.go
@@ -6501,295 +6790,6 @@ export type Habari_Metadata = {
     video_resolution?: string
     video_term?: Array<string>
     volume_number?: Array<string>
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Videocore
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- */
-export type VideoCore_ClientEventType = "video-loaded" |
-    "video-loaded-metadata" |
-    "video-can-play" |
-    "video-paused" |
-    "video-resumed" |
-    "video-status" |
-    "video-completed" |
-    "video-fullscreen" |
-    "video-pip" |
-    "video-subtitle-track" |
-    "video-media-caption-track" |
-    "video-subtitle-track-content" |
-    "video-anime-4k" |
-    "video-audio-track" |
-    "video-ended" |
-    "video-seeked" |
-    "video-error" |
-    "video-terminated" |
-    "video-playback-state" |
-    "subtitle-file-uploaded" |
-    "video-playlist" |
-    "video-text-tracks" |
-    "video-skip-data" |
-    "translate-text" |
-    "translate-subtitle-file-track"
-
-/**
- * - Filepath: internal/videocore/insight.go
- * - Filename: insight.go
- * - Package: videocore
- */
-export type VideoCore_InSightCharacter = {
-    mal_id: number
-    url: string
-    images: VideoCore_InSightCharacter_Images
-    name: string
-    role: string
-    favorites: number
-}
-
-/**
- * - Filepath: internal/videocore/insight.go
- * - Filename: insight.go
- * - Package: videocore
- */
-export type VideoCore_InSightCharacterDetails = {
-    mal_id: number
-    url: string
-    images: VideoCore_InSightCharacterDetails_Images
-    name: string
-    name_kanji: string
-    nicknames?: Array<string>
-    favorites: number
-    about: string
-}
-
-/**
- * - Filepath: internal/videocore/insight.go
- * - Filename: insight.go
- * - Package: videocore
- */
-export type VideoCore_InSightCharacterDetails_Images = {
-    jpg: { image_url: string; }
-    webp: { image_url: string; small_image_url: string; }
-}
-
-/**
- * - Filepath: internal/videocore/insight.go
- * - Filename: insight.go
- * - Package: videocore
- */
-export type VideoCore_InSightCharacter_Images = {
-    jpg: { image_url: string; }
-    webp: { image_url: string; small_image_url: string; }
-}
-
-/**
- * - Filepath: internal/videocore/insight.go
- * - Filename: insight.go
- * - Package: videocore
- */
-export type VideoCore_InSightData = {
-    characters?: Array<VideoCore_InSightCharacter>
-    suggestions?: Array<VideoCore_InSightSegment>
-}
-
-/**
- * - Filepath: internal/videocore/insight.go
- * - Filename: insight.go
- * - Package: videocore
- */
-export type VideoCore_InSightSegment = {
-    characterId: number
-    startTime: number
-    endTime: number
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- */
-export type VideoCore_OnlinestreamParams = {
-    mediaId: number
-    episodeNumber: number
-    provider: string
-    server: string
-    quality: string
-    dubbed: boolean
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- */
-export type VideoCore_PlaybackState = {
-    clientId: string
-    playerType: VideoCore_PlayerType
-    playbackInfo?: VideoCore_VideoPlaybackInfo
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- * @description
- *  PlaybackType is the playback method.
- */
-export type VideoCore_PlaybackType = "localfile" |
-    "torrent" |
-    "debrid" |
-    "nakama" |
-    "onlinestream" |
-    "url"
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- */
-export type VideoCore_PlayerType = "native" | "web"
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- */
-export type VideoCore_ServerEvent = "pause" |
-    "resume" |
-    "seek" |
-    "seek-to" |
-    "set-fullscreen" |
-    "set-pip" |
-    "set-subtitle-track" |
-    "add-subtitle-track" |
-    "add-external-subtitle-track" |
-    "set-media-caption-track" |
-    "add-media-caption-track" |
-    "set-audio-track" |
-    "terminate" |
-    "start-onlinestream-watch-party" |
-    "get-status" |
-    "show-message" |
-    "play-playlist-episode" |
-    "get-text-tracks" |
-    "request-play-episode" |
-    "translated-text" |
-    "in-sight-data" |
-    "set-skip-data" |
-    "get-skip-data" |
-    "get-fullscreen" |
-    "get-pip" |
-    "get-anime-4k" |
-    "get-subtitle-track" |
-    "get-subtitle-track-content" |
-    "get-audio-track" |
-    "get-media-caption-track" |
-    "get-playback-state" |
-    "get-playlist"
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- * @description
- *  VideoInitialState specifies the initial state for the player.
- */
-export type VideoCore_VideoInitialState = {
-    currentTime?: number
-    paused?: boolean
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- */
-export type VideoCore_VideoLibassFont = {
-    name?: string
-    src: string
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- * @description
- *  VideoPlaybackInfo contains detailed information about the currently played media.
- *  It is filled by the client, passed to the player and sent to the server during playback.
- */
-export type VideoCore_VideoPlaybackInfo = {
-    id: string
-    playbackType: VideoCore_PlaybackType
-    streamUrl: string
-    /**
-     * e.g. /anime/episode 01.mkv
-     */
-    streamPath?: string
-    /**
-     * NativePlayer only
-     */
-    mkvMetadata?: MKVParser_Metadata
-    localFile?: Anime_LocalFile
-    onlinestreamParams?: VideoCore_OnlinestreamParams
-    subtitleTracks?: Array<VideoCore_VideoSubtitleTrack>
-    libassFonts?: Array<VideoCore_VideoLibassFont>
-    videoSources?: Array<VideoCore_VideoSource>
-    /**
-     * index of VideoSource
-     */
-    selectedVideoSource?: number
-    playlistExternalEpisodeNumbers?: Array<number>
-    disableRestoreFromContinuity?: boolean
-    initialState?: VideoCore_VideoInitialState
-    media?: AL_BaseAnime
-    episode?: Anime_Episode
-    /**
-     * "native" | "hls" | "unknown"
-     */
-    streamType: string
-    isNakamaWatchParty?: boolean
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- * @description
- *  VideoSource is an alternative video stream source (e.g., resolution options).
- */
-export type VideoCore_VideoSource = {
-    index: number
-    resolution: string
-    url?: string
-    label?: string
-    moreInfo?: string
-}
-
-/**
- * - Filepath: internal/videocore/types.go
- * - Filename: types.go
- * - Package: videocore
- * @description
- *  VideoSubtitleTrack is an external subtitle track.
- */
-export type VideoCore_VideoSubtitleTrack = {
-    index: number
-    src?: string
-    content?: string
-    label: string
-    language: string
-    /**
-     * "srt" | "vtt" | "ass" | "ssa"
-     */
-    type?: string
-    default?: boolean
-    useLibassRenderer?: boolean
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

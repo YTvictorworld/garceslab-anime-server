@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"path/filepath"
 	"seanime/internal/database/models"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/shared/parking"
 
@@ -220,7 +220,7 @@ func (h *Handler) HandleDebridDownloadTorrent(c echo.Context) error {
 	// Download the torrent locally
 	err := h.App.DebridClientRepository.DownloadTorrent(b.TorrentItem, b.Destination)
 	if err != nil {
-		if errors.Is(err, debrid_client.ErrDownloadAlreadyActive) {
+		if errors.Is(err, playback.ErrDownloadAlreadyActive) {
 			return h.RespondWithData(c, true)
 		}
 		return h.RespondWithError(c, err)
@@ -372,7 +372,7 @@ func (h *Handler) HandleDebridGetTorrentInfo(c echo.Context) error {
 // HandleDebridGetTorrentFilePreviews
 //
 //	@summary get list of torrent files
-//	@returns []debrid_client.FilePreview
+//	@returns []playback.FilePreview
 //	@route /api/v1/debrid/torrents/file-previews [POST]
 func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 	type body struct {
@@ -400,7 +400,7 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 		absoluteOffset = animeMetadata.GetOffset()
 	}
 
-	torrentInfo, err := h.App.DebridClientRepository.GetTorrentFilePreviewsFromManualSelection(&debrid_client.GetTorrentFilePreviewsOptions{
+	torrentInfo, err := h.App.DebridClientRepository.GetTorrentFilePreviewsFromManualSelection(&playback.GetTorrentFilePreviewsOptions{
 		Torrent:        b.Torrent,
 		Magnet:         magnet,
 		EpisodeNumber:  b.EpisodeNumber,
@@ -429,7 +429,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		Torrent           *hibiketorrent.AnimeTorrent      `json:"torrent"`
 		FileId            string                           `json:"fileId"`
 		FileIndex         *int                             `json:"fileIndex"`
-		PlaybackType      debrid_client.StreamPlaybackType `json:"playbackType"` // "default" or "externalPlayerLink"
+		PlaybackType      playback.StreamPlaybackType      `json:"playbackType"` // "default" or "externalPlayerLink"
 		ClientId          string                           `json:"clientId"`
 		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles `json:"batchEpisodeFiles"`
 	}
@@ -441,7 +441,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 
 	// The desktop media player is parked: refuse before selecting the torrent, adding it to the
 	// debrid service and waiting for its cache, instead of failing at the very end.
-	if b.PlaybackType == debrid_client.PlaybackTypeDefault {
+	if b.PlaybackType == playback.PlaybackTypeDefault {
 		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
@@ -475,7 +475,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		b.Torrent.MagnetLink = magnet
 	}
 
-	err := h.App.DebridClientRepository.StartStream(c.Request().Context(), &debrid_client.StartStreamOptions{
+	err := h.App.DebridClientRepository.StartStream(c.Request().Context(), &playback.StartStreamOptions{
 		MediaId:           b.MediaId,
 		EpisodeNumber:     b.EpisodeNumber,
 		AniDBEpisode:      b.AniDBEpisode,
@@ -504,7 +504,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 //	@route /api/v1/debrid/stream/cancel [POST]
 func (h *Handler) HandleDebridCancelStream(c echo.Context) error {
 	type body struct {
-		Options *debrid_client.CancelStreamOptions `json:"options"`
+		Options *playback.CancelStreamOptions `json:"options"`
 	}
 
 	var b body

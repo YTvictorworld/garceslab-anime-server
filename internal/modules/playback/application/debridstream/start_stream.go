@@ -1,0 +1,600 @@
+package debridstream
+
+// Starting a debrid stream (refactor step S-15 (a) split it out of stream.go): choose the release
+// and file (auto-select or the user's choice), add it to the debrid service, wait for the link
+// and hand it to the client (direct play) or the server's player.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"seanime/internal/database/db_bridge"
+	"seanime/internal/events"
+	"seanime/internal/hook"
+	debrid "seanime/internal/modules/debrid/contracts"
+	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/shared/parking"
+	"seanime/internal/util"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/samber/mo"
+)
+
+// desktopMediaPlayersFeature is the name in the error of PlaybackTypeDefault: the desktop media
+// players are parked (internal/parked/mediaplayers).
+const desktopMediaPlayersFeature = "Desktop media players"
+
+// startStream is called by the client to start streaming a torrent
+func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOptions) (err error) {
+	defer util.HandlePanicInModuleWithError("debrid/client/StartStream", &err)
+
+	s.mu.Lock()
+	s.repository.previousStreamOptions = mo.Some(opts)
+	s.mu.Unlock()
+
+	s.repository.logger.Info().
+		Str("clientId", opts.ClientId).
+		Any("playbackType", opts.PlaybackType).
+		Int("mediaId", opts.MediaId).Msgf("debridstream: Starting stream for episode %s", opts.AniDBEpisode)
+
+	provider, err := s.repository.GetProvider()
+	if err != nil {
+		return fmt.Errorf("debridstream: Failed to start stream: %w", err)
+	}
+
+	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces).
+	slot := s.takeSlot(opts)
+	ws := s.eventsFor(slot)
+	if slot.isDirect {
+		ctx = releases.WithStatusClient(ctx, slot.clientId)
+	}
+	defer func() {
+		if err != nil {
+			s.notifyDirect(slot, DirectStreamFailed)
+		}
+	}()
+
+	// Garceslab Anime: per-step durations, one INFO line per start (start_timings.go). The
+	// link step logs it when the stream URL arrives; an earlier failure logs it here.
+	timings := newStartTimings(opts.MediaId, opts.EpisodeNumber)
+	linkStepStarted := false
+	defer func() {
+		switch {
+		case err != nil:
+			timings.log(s.repository.logger, "failed")
+		case !linkStepStarted:
+			timings.log(s.repository.logger, "cancelled") // replaced or closed before the add
+		}
+	}()
+
+	ws.SendEvent(events.ShowIndefiniteLoader, "debridstream")
+	//defer func() {
+	//	ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+	//}()
+
+	if opts.PlaybackType == PlaybackTypeNativePlayer {
+		s.repository.directStreamManager.BeginOpen(opts.ClientId, "Selecting torrent...", func() {
+			s.repository.CancelStream(&CancelStreamOptions{RemoveTorrent: true})
+		})
+	}
+
+	//
+	// Get the media info
+	//
+	media, _, err := s.getMediaInfo(ctx, opts.MediaId)
+	if err != nil {
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		return err
+	}
+	if opts.PlaybackType == PlaybackTypeNativePlayer && !s.repository.directStreamManager.IsOpenActive(opts.ClientId) {
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		return nil
+	}
+	if slot.isDirect {
+		slot.mu.Lock()
+		slot.mediaTitle = media.GetPreferredTitle()
+		slot.mu.Unlock()
+		s.notifyDirect(slot, DirectStreamResolving)
+	}
+
+	episodeNumber := opts.EpisodeNumber
+	aniDbEpisode := strconv.Itoa(episodeNumber)
+
+	selectedTorrent := opts.Torrent
+	fileId := opts.FileId
+	filepath := ""
+	var fallback *playbackTorrent // Garceslab Anime (#54): started if the waited-for release isn't ready in time
+	waitLanguage := ""
+	// Garceslab Anime: the file is chosen after adding the release (pending_files.go).
+	pendingFiles := false
+	var pendingFileIndex *int
+
+	if opts.AutoSelect {
+
+		ws.SendEvent(events.DebridStreamState, StreamState{
+			Status:      StreamStatusDownloading,
+			TorrentName: "-",
+			Message:     "Selecting best torrent...",
+		})
+
+		// Garceslab Anime: the subtitle-aware step's progress on this client's loading screen.
+		onProgress := func(detail string) {
+			if opts.PlaybackType == PlaybackTypeNativePlayer {
+				s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, detail)
+			}
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusDownloading,
+				TorrentName: "-",
+				Message:     detail,
+			})
+		}
+		findBest := s.findBest
+		if findBest == nil {
+			findBest = s.repository.findBestTorrent
+		}
+		pt, err := findBest(ctx, provider, media, opts.EpisodeNumber, onProgress)
+		if err != nil {
+			if opts.PlaybackType == PlaybackTypeNativePlayer {
+				s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
+			}
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusFailed,
+				TorrentName: "-",
+				Message:     fmt.Sprintf("Failed to select best torrent, %v", err),
+			})
+			ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+			return fmt.Errorf("debridstream: Failed to start stream: %w", err)
+		}
+		selectedTorrent = pt.torrent
+		fileId = pt.fileId
+		filepath = pt.filepath
+		timings.setSteps(pt.timings)
+		fallback, waitLanguage = pt.fallback, pt.waitLanguage
+		pendingFiles = pt.pendingFiles
+	} else {
+		// Manual selection
+		if selectedTorrent == nil {
+			ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+			return fmt.Errorf("debridstream: Failed to start stream, no torrent provided")
+		}
+
+		ws.SendEvent(events.DebridStreamState, StreamState{
+			Status:      StreamStatusDownloading,
+			TorrentName: selectedTorrent.Name,
+			Message:     "Analyzing selected torrent...",
+		})
+
+		// If no fileId is provided, we need to analyze the torrent to find the correct file
+		if fileId == "" {
+			var chosenFileIndex *int
+			if opts.FileIndex != nil {
+				chosenFileIndex = opts.FileIndex
+			}
+			manualStart := time.Now()
+			pt, err := s.repository.findBestTorrentFromManualSelection(provider, selectedTorrent, media, opts.EpisodeNumber, chosenFileIndex)
+			timings.setManual(time.Since(manualStart))
+			if err != nil {
+				if opts.PlaybackType == PlaybackTypeNativePlayer {
+					s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
+				}
+				ws.SendEvent(events.DebridStreamState, StreamState{
+					Status:      StreamStatusFailed,
+					TorrentName: selectedTorrent.Name,
+					Message:     fmt.Sprintf("Failed to analyze torrent, %v", err),
+				})
+				ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+				return fmt.Errorf("debridstream: Failed to analyze torrent: %w", err)
+			}
+			selectedTorrent = pt.torrent
+			fileId = pt.fileId
+			filepath = pt.filepath
+			pendingFiles, pendingFileIndex = pt.pendingFiles, pt.fileIndex
+		}
+	}
+
+	if selectedTorrent == nil {
+		if opts.PlaybackType == PlaybackTypeNativePlayer {
+			s.repository.directStreamManager.AbortOpen(opts.ClientId, fmt.Errorf("debridstream: Failed to start stream, no torrent provided"))
+		}
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		return fmt.Errorf("debridstream: Failed to start stream, no torrent provided")
+	}
+	if opts.PlaybackType == PlaybackTypeNativePlayer && !s.repository.directStreamManager.IsOpenActive(opts.ClientId) {
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		return nil
+	}
+
+	ws.SendEvent(events.DebridStreamState, StreamState{
+		Status:      StreamStatusDownloading,
+		TorrentName: selectedTorrent.Name,
+		Message:     "Adding torrent...",
+	})
+
+	// Add the torrent to the debrid service
+	addStart := time.Now()
+	torrentItemId, err := provider.AddTorrent(debrid.AddTorrentOptions{
+		MagnetLink:   selectedTorrent.MagnetLink,
+		InfoHash:     selectedTorrent.InfoHash,
+		SelectFileId: fileId, // RD-only, download only the selected file
+	})
+	timings.setAdd(time.Since(addStart))
+	if err != nil {
+		ws.SendEvent(events.DebridStreamState, StreamState{
+			Status:      StreamStatusFailed,
+			TorrentName: selectedTorrent.Name,
+			Message:     fmt.Sprintf("Failed to add torrent, %v", err),
+		})
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		return fmt.Errorf("debridstream: Failed to add torrent: %w", err)
+	}
+
+	time.Sleep(150 * time.Millisecond)
+
+	// Save the current torrent item id
+	ctx, cancelCtx := context.WithCancel(context.Background())
+	if !slot.begin(torrentItemId, cancelCtx) {
+		// Replaced or cancelled while the torrent was being added
+		cancelCtx()
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		return nil
+	}
+
+	readyCh := make(chan struct{})
+	readyOnce := sync.Once{}
+	ready := func() {
+		readyOnce.Do(func() {
+			close(readyCh)
+		})
+	}
+
+	// Launch a goroutine that will listen to the added torrent's status
+	linkStepStarted = true
+	go func(ctx context.Context) {
+		defer util.HandlePanicInModuleThen("debrid/client/StartStream", func() {})
+		defer func() {
+			ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		}()
+
+		defer func() {
+			// Cancel the context
+			slot.cancelDownload()
+		}()
+
+		s.repository.logger.Debug().Msg("debridstream: Listening to torrent status")
+
+		// Garceslab Anime (#54): the fallback below may change which release
+		// streams; the goroutine works on its own copies.
+		selectedTorrent, fileId, filepath := selectedTorrent, fileId, filepath
+
+		// Garceslab Anime (#54): an uncached release picked for the profile's
+		// subtitle language is waited for within a limit (language_wait.go).
+		var wait *languageWait
+		linkCtx := ctx
+		if fallback != nil {
+			wait = newLanguageWait(ctx, languageWaitLimit(), s.repository.tune.stall())
+			defer wait.stop()
+			linkCtx = wait.ctx
+		}
+		serviceName := providerName(provider.GetSettings().ID)
+		var waiting atomic.Bool
+		waiting.Store(wait != nil)
+
+		startMessage := "Downloading torrent..."
+		if wait != nil {
+			startMessage = waitingMessage(serviceName, waitLanguage, 0)
+		}
+		ws.SendEvent(events.DebridStreamState, StreamState{
+			Status:      StreamStatusDownloading,
+			TorrentName: selectedTorrent.Name,
+			Message:     startMessage,
+		})
+
+		itemCh := make(chan debrid.TorrentItem, 1)
+
+		go func() {
+			for item := range itemCh {
+				step := fmt.Sprintf("Awaiting stream: %d%%", item.CompletionPercentage)
+				message := fmt.Sprintf("Downloading torrent: %d%%", item.CompletionPercentage)
+				if waiting.Load() {
+					wait.progress(item.CompletionPercentage)
+					step = waitingMessage(serviceName, waitLanguage, item.CompletionPercentage)
+					message = step
+				}
+				if opts.PlaybackType == PlaybackTypeNativePlayer {
+					if !s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, step) {
+						return
+					}
+				}
+
+				ws.SendEvent(events.DebridStreamState, StreamState{
+					Status:      StreamStatusDownloading,
+					TorrentName: item.Name,
+					Message:     message,
+				})
+			}
+		}()
+
+		// Await the stream URL
+		// For Torbox, this will wait until the entire torrent is downloaded
+		linkStart := time.Now()
+		var streamUrl string
+		var err error
+		if pendingFiles {
+			// Garceslab Anime: the release is in the account now; choose its file as soon
+			// as the service has its metadata (pending_files.go). Fetching the metadata
+			// isn't a stalled download, so the language wait only counts its time limit.
+			if wait != nil {
+				wait.pauseStall(true)
+			}
+			msg := pendingFilesMessage(serviceName)
+			if opts.PlaybackType == PlaybackTypeNativePlayer {
+				s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, msg)
+			}
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusDownloading,
+				TorrentName: selectedTorrent.Name,
+				Message:     msg,
+			})
+			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, provider, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
+			if wait != nil {
+				wait.pauseStall(false)
+			}
+		}
+		if err == nil {
+			streamUrl, err = provider.GetTorrentStreamUrl(linkCtx, debrid.StreamTorrentOptions{
+				ID:     torrentItemId,
+				FileId: fileId,
+			}, itemCh)
+		}
+		if wait != nil {
+			wait.stop()
+			waiting.Store(false)
+			if err != nil && ctx.Err() == nil {
+				// Not ready in time (or the service failed): start the best
+				// instantly available release instead (language_wait.go).
+				selectedTorrent, fileId, filepath, streamUrl, err = s.startFallback(ctx, fallbackStart{
+					ws: ws, slot: slot, provider: provider, opts: opts, wait: wait, itemCh: itemCh,
+					serviceName: serviceName, waitLanguage: waitLanguage, fallback: fallback,
+					selected: selectedTorrent, fileId: fileId, filepath: filepath, streamUrl: streamUrl, err: err,
+				})
+			}
+		}
+		timings.setLink(time.Since(linkStart))
+		switch {
+		case ctx.Err() != nil:
+			timings.log(s.repository.logger, "cancelled")
+		case err != nil:
+			timings.log(s.repository.logger, "failed")
+		default:
+			timings.log(s.repository.logger, "ok")
+		}
+
+		go func() {
+			close(itemCh)
+		}()
+
+		if ctx.Err() != nil {
+			s.repository.logger.Debug().Msg("debridstream: Context cancelled, stopping stream")
+			ready()
+			return
+		}
+		if opts.PlaybackType == PlaybackTypeNativePlayer && !s.repository.directStreamManager.IsOpenActive(opts.ClientId) {
+			ready()
+			return
+		}
+
+		if err != nil {
+			s.repository.logger.Err(err).Msg("debridstream: Failed to get stream URL")
+			if !errors.Is(err, context.Canceled) {
+				s.notifyDirect(slot, DirectStreamFailed)
+				ws.SendEvent(events.DebridStreamState, StreamState{
+					Status:      StreamStatusFailed,
+					TorrentName: selectedTorrent.Name,
+					Message:     fmt.Sprintf("Failed to get stream URL, %v", err),
+				})
+			}
+			ready()
+			return
+		}
+
+		skipCheckEvent := &DebridSkipStreamCheckEvent{
+			StreamURL:  streamUrl,
+			Retries:    4,
+			RetryDelay: 8,
+		}
+		_ = hook.GlobalHookManager.OnDebridSkipStreamCheck().Trigger(skipCheckEvent)
+		streamUrl = skipCheckEvent.StreamURL
+
+		// Default prevented, we check if we can stream the file
+		if skipCheckEvent.DefaultPrevented {
+			s.repository.logger.Debug().Msg("debridstream: Stream URL received, checking stream file")
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusDownloading,
+				TorrentName: selectedTorrent.Name,
+				Message:     "Checking stream file...",
+			})
+
+			retries := 0
+
+		streamUrlCheckLoop:
+			for { // Retry loop for a total of 4 times (32 seconds)
+				select {
+				case <-ctx.Done():
+					s.repository.logger.Debug().Msg("debridstream: Context cancelled, stopping stream")
+					return
+				default:
+					// Check if we can stream the URL
+					if canStream, reason := CanStream(streamUrl); !canStream {
+						if retries >= skipCheckEvent.Retries {
+							s.repository.logger.Error().Msg("debridstream: Cannot stream the file")
+							s.notifyDirect(slot, DirectStreamFailed)
+
+							ws.SendEvent(events.DebridStreamState, StreamState{
+								Status:      StreamStatusFailed,
+								TorrentName: selectedTorrent.Name,
+								Message:     fmt.Sprintf("Cannot stream this file: %s", reason),
+							})
+							return
+						}
+						s.repository.logger.Warn().Msg("debridstream: Rechecking stream file in 8 seconds")
+						ws.SendEvent(events.DebridStreamState, StreamState{
+							Status:      StreamStatusDownloading,
+							TorrentName: selectedTorrent.Name,
+							Message:     "Checking stream file...",
+						})
+						retries++
+						time.Sleep(time.Duration(skipCheckEvent.RetryDelay) * time.Second)
+						continue
+					}
+					break streamUrlCheckLoop
+				}
+			}
+		}
+
+		s.repository.logger.Debug().Msg("debridstream: Stream is ready")
+
+		// Signal to the client that the torrent is ready to stream
+		ws.SendEvent(events.DebridStreamState, StreamState{
+			Status:      StreamStatusReady,
+			TorrentName: selectedTorrent.Name,
+			Message:     "Ready to stream the file",
+		})
+
+		if ctx.Err() != nil {
+			s.repository.logger.Debug().Msg("debridstream: Context cancelled, stopping stream")
+			ready()
+			return
+		}
+
+		windowTitle := media.GetPreferredTitle()
+		if !media.IsMovieOrSingleEpisode() {
+			windowTitle += fmt.Sprintf(" - Episode %s", aniDbEpisode)
+		}
+
+		event := &DebridSendStreamToMediaPlayerEvent{
+			WindowTitle:  windowTitle,
+			StreamURL:    streamUrl,
+			Media:        media.ToBaseAnime(),
+			AniDbEpisode: aniDbEpisode,
+			PlaybackType: string(opts.PlaybackType),
+		}
+		err = hook.GlobalHookManager.OnDebridSendStreamToMediaPlayer().Trigger(event)
+		if err != nil {
+			s.repository.logger.Err(err).Msg("debridstream: Failed to send stream to media player")
+		}
+		streamUrl = event.StreamURL
+		media := event.Media
+		playbackType := StreamPlaybackType(event.PlaybackType)
+
+		if event.DefaultPrevented {
+			s.repository.logger.Debug().Msg("debridstream: Stream prevented by hook")
+			ready()
+			return
+		}
+
+		slot.setStreamURL(streamUrl)
+		s.notifyDirect(slot, DirectStreamReady)
+
+		switch playbackType {
+		case PlaybackTypeNone:
+			// No playback type selected, just signal to the client that the stream is ready
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusReady,
+				TorrentName: selectedTorrent.Name,
+				Message:     "External player link sent",
+			})
+		case PlaybackTypeNoneAndAwait:
+			// No playback type selected, just signal to the client that the stream is ready
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusReady,
+				TorrentName: selectedTorrent.Name,
+				Message:     "External player link sent",
+			})
+			ready()
+
+		case PlaybackTypeDefault:
+			// The desktop media player on the server's computer is parked
+			// (internal/parked/mediaplayers, issue #143): fail with the parked message instead.
+			s.repository.logger.Debug().Msg("debridstream: Desktop media players are parked")
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusFailed,
+				TorrentName: selectedTorrent.Name,
+				Message:     fmt.Sprintf("Failed to send the stream to the media player, %v", parking.Error(desktopMediaPlayersFeature)),
+			})
+			slot.setStreamURL("")
+			return
+
+		case PlaybackTypeExternalPlayer:
+			// Send the external player link
+			ws.SendEventTo(opts.ClientId, events.ExternalPlayerOpenURL, ExternalPlayerLinkPayload{
+				Url:           streamUrl,
+				MediaId:       opts.MediaId,
+				EpisodeNumber: opts.EpisodeNumber,
+				MediaTitle:    media.GetPreferredTitle(),
+				Torrent:       selectedTorrent,
+				FileId:        fileId,
+			}, true) // Garceslab Anime: never log the debrid link
+
+			// Signal to the client that the torrent has started playing (remove loading status)
+			// We can't know for sure
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusReady,
+				TorrentName: selectedTorrent.Name,
+				Message:     "External player link sent",
+			})
+		case PlaybackTypeNativePlayer:
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusReady,
+				TorrentName: selectedTorrent.Name,
+				Message:     "",
+			})
+
+			if !s.repository.directStreamManager.IsOpenActive(opts.ClientId) {
+				return
+			}
+			err := s.repository.directStreamManager.PlayDebridStream(ctx, filepath, PlayDebridStreamOptions{
+				StreamUrl:    streamUrl,
+				MediaId:      media.ID,
+				AnidbEpisode: opts.AniDBEpisode,
+				Media:        media,
+				Torrent:      selectedTorrent,
+				FileId:       fileId,
+				UserAgent:    opts.UserAgent,
+				ClientId:     opts.ClientId,
+				AutoSelect:   false,
+			})
+			if err != nil {
+				s.repository.logger.Error().Err(err).Msg("directstream: Failed to prepare new stream")
+				return
+			}
+		}
+
+		go func() {
+			defer util.HandlePanicInModuleThen("debridstream/AddBatchHistory", func() {})
+
+			if selectedTorrent.IsBatch {
+				_ = db_bridge.InsertTorrentstreamHistory(s.repository.db, media.GetID(), selectedTorrent, opts.BatchEpisodeFiles)
+
+				ws.SendEvent(events.InvalidateQueries, []string{events.GetTorrentstreamBatchHistoryEndpoint})
+			}
+		}()
+	}(ctx)
+
+	ws.SendEvent(events.DebridStreamState, StreamState{
+		Status:      StreamStatusStarted,
+		TorrentName: selectedTorrent.Name,
+		Message:     "Stream started",
+	})
+	s.repository.logger.Info().Msg("debridstream: Stream started")
+
+	if opts.PlaybackType == PlaybackTypeNoneAndAwait {
+		s.repository.logger.Debug().Msg("debridstream: Waiting for stream to be ready")
+		<-readyCh
+		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+	}
+
+	return nil
+}

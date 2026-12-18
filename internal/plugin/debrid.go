@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/torrentstream"
 	gojautil "seanime/internal/util/goja"
 
@@ -64,11 +64,15 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	})
 
 	_ = debridObj.Set("getSettings", func() goja.Value {
-		repo, ok := a.debridClientRepository.Get()
+		_, ok := a.debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
-		settings := repo.GetSettings()
+		debridSettings, ok := a.debridSettings.Get()
+		if !ok {
+			return goja.Undefined()
+		}
+		settings := debridSettings()
 		if settings == nil {
 			return goja.Undefined()
 		}
@@ -377,7 +381,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 				}
 			}
 
-			previews, err := repo.GetTorrentFilePreviewsFromManualSelection(&debrid_client.GetTorrentFilePreviewsOptions{
+			previews, err := repo.GetTorrentFilePreviewsFromManualSelection(&playback.GetTorrentFilePreviewsOptions{
 				Torrent:        opts.Torrent,
 				Magnet:         magnet,
 				EpisodeNumber:  opts.EpisodeNumber,
@@ -427,7 +431,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 		return vm.ToValue(streamURL)
 	})
 
-	_ = debridstreamObj.Set("startStream", func(opts debrid_client.StartStreamOptions) goja.Value {
+	_ = debridstreamObj.Set("startStream", func(opts playback.StartStreamOptions) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
 		repo, ok := a.debridClientRepository.Get()
@@ -461,7 +465,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
 
-		opts := debrid_client.CancelStreamOptions{}
+		opts := playback.CancelStreamOptions{}
 		if len(call.Arguments) > 0 && !goja.IsUndefined(call.Argument(0)) && !goja.IsNull(call.Argument(0)) {
 			if err := vm.ExportTo(call.Argument(0), &opts); err != nil {
 				goja_bindings.PanicThrowError(vm, err)
@@ -537,7 +541,7 @@ func validatePlaybackTarget(playbackType string, clientId string) error {
 		return errors.New("clientId is required for the selected playbackType")
 	}
 
-	if (playbackType == string(debrid_client.PlaybackTypeNativePlayer) || playbackType == string(debrid_client.PlaybackTypeExternalPlayer)) && clientId == "" {
+	if (playbackType == string(playback.PlaybackTypeNativePlayer) || playbackType == string(playback.PlaybackTypeExternalPlayer)) && clientId == "" {
 		return errors.New("clientId is required for the selected playbackType")
 	}
 
