@@ -106,6 +106,10 @@ Races fixed so far, and the pattern to avoid:
   `CurrTorrentstreamSettings`) are read and written under a lock now. Regression tests (`-race`):
   `handlers/getting_started_player_settings_test.go`,
   `mediastream/settings_copy_test.go`, `database/db/player_settings_race_test.go`.
+- **A value computed in the background and read by requests needs a lock or an atomic**
+  (library size, #233): `UpdateLibrarySize` wrote `App.TotalLibrarySize` from a goroutine while
+  the library collection read it. It is an `atomic.Uint64` behind `App.LibrarySize()` now.
+  Regression test: `core/watcher_test.go` (`-race`).
 
 ## Keeping tests deterministic
 

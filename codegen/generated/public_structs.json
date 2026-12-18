@@ -4190,12 +4190,14 @@
         "comments": []
       },
       {
-        "name": "TotalLibrarySize",
-        "jsonName": "TotalLibrarySize",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
+        "name": "totalLibrarySize",
+        "jsonName": "totalLibrarySize",
+        "goType": "atomic.Uint64",
+        "typescriptType": "Uint64",
+        "usedTypescriptType": "Uint64",
+        "usedStructName": "atomic.Uint64",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {
