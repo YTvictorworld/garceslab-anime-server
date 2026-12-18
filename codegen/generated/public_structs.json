@@ -62611,6 +62611,15 @@
         "comments": []
       },
       {
+        "name": "reclaimed",
+        "jsonName": "reclaimed",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "settings",
         "jsonName": "settings",
         "goType": "Settings",
@@ -63078,6 +63087,35 @@
         "jsonName": "destroyed",
         "goType": "bool",
         "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stoppingMu",
+        "jsonName": "stoppingMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopping",
+        "jsonName": "stopping",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopped",
+        "jsonName": "stopped",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
         "public": false,
         "comments": []

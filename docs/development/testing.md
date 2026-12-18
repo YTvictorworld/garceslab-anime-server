@@ -633,6 +633,46 @@ writes and channels, never sleeps.
   and lists two segments and then waits like the real one; it fails on the old code with that
   error, for video and audio.
 
+## Concurrent segment requests, half-written segments and cut-off files in the transcoder (#254, #255, #258)
+
+Tests in `internal/modules/playback/infrastructure/transcoder/cassette`
+(`segment_race_test.go`, `partial_segment_test.go`, `ffprobe_truncated_test.go`). Shell scripts
+stand in for ffprobe and ffmpeg; the steps are ordered with a named pipe, files the scripts write
+and channels, never sleeps.
+
+- **A field every request writes needs a lock** (#254): each segment request replaced the
+  pipeline's kill channel without a lock while other requests of the same pipeline read it.
+  `TestSegmentRequestsAtTheSameTimeDoNotRace` sends eight requests to one pipeline at once; it
+  fails under `-race` on the old code. The channel is now guarded by `headsMu` (which
+  `killHeadLocked` already holds when it closes it) and only replaced once a kill closed it, so
+  every waiting request hears about a kill.
+- **A file on disk is not proof that the process finished it** (#255): ffmpeg writes each segment
+  straight to its final name, and a new pipeline took every segment file on disk as ready. The
+  fake ffmpeg lists two segments and leaves a third half-written, like a real one stopped
+  mid-segment. `TestHalfWrittenSegmentOfAKilledEncoderIsNotReused` stops the session and checks
+  that the new pipeline reuses the two finished segments, not the third, and encodes it again; it
+  fails on the old code (the player got the half-written file). Now the reaper removes the files
+  a head didn't finish once its ffmpeg has exited.
+- **Drop-then-stop leaves a window** (#255): a pipeline is dropped under the session's lock and
+  stopped after it. `TestNewPipelineWaitsForTheStoppedEncoderBeforeReusingSegments` keeps the old
+  ffmpeg's stop open (a child of the fake holds its stderr until the test writes to a named pipe)
+  while a request creates a new pipeline; it fails if the new pipeline looks for reusable segments
+  before the old one has cleaned up. The session counts the pipelines being stopped
+  (`beginStop`/`endStop`); a new pipeline's reclaim waits for them without a lock, and `runHead`
+  waits for the reclaim (`Pipeline.reclaimed`).
+- **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
+  keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
+  `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that (then a full read); it fails on the
+  old code (the partial index was saved). An error on stderr counts as a failure only when the
+  last keyframe is also more than 30 s before the file's duration:
+  `TestFfprobeErrorOnAFileReadToTheEndIsAccepted` locks that a harmless error on a file read to
+  the end is still indexed.
+- **Every process, not only the first** (#258): `TestDestroyKillsAStuckDurationFfprobe` hangs the
+  second ffprobe (the duration call of the one-keyframe fallback) and destroys the transcoder; on
+  the old code the request waited for that call's own 40 s timeout (the test fails at 10 s).
+  `TestExtractionStoppedByDestroyIsNotLoggedAsAnError` reads the log: a stop by `Destroy` is
+  logged at debug level, not as an error.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
