@@ -38,7 +38,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 	token := c.QueryParam("token")
 
 	if path == "master.m3u8" {
-		ret, err := tc.GetMaster(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, clientId, token)
+		ret, err := tc.GetMaster(c.Request().Context(), mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, clientId, token)
 		if err != nil {
 			return err
 		}
@@ -59,7 +59,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 			return err
 		}
 
-		ret, err := tc.GetVideoIndex(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, quality, clientId, token)
+		ret, err := tc.GetVideoIndex(c.Request().Context(), mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, quality, clientId, token)
 		if err != nil {
 			return err
 		}
@@ -80,7 +80,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 			return err
 		}
 
-		ret, err := tc.GetAudioIndex(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, int32(audio), clientId, token)
+		ret, err := tc.GetAudioIndex(c.Request().Context(), mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, int32(audio), clientId, token)
 		if err != nil {
 			return err
 		}

@@ -49,6 +49,9 @@ type Cassette struct {
 	// keyframes caches the keyframe indexes by file hash until Destroy (a package variable before
 	// refactor step S-15 (d); Destroy cleared it, so its lifetime was already the cassette's).
 	keyframes *keyframeCache
+	// cancel stops the cassette's context (with ErrDestroyed): it kills the ffprobes still
+	// reading keyframes, so none outlives the cassette.
+	cancel context.CancelCauseFunc
 }
 
 // New creates and returns a cassette instance.
@@ -74,7 +77,9 @@ func New(opts *NewCassetteOptions) (*Cassette, error) {
 		CustomSettings: opts.HwAccelCustomSettings,
 	}, opts.FfmpegPath, opts.Logger)
 
+	ctx, cancel := context.WithCancelCause(context.Background())
 	c := &Cassette{
+		cancel:     cancel,
 		clientChan: make(chan ClientInfo, 1024),
 		governor:   NewGovernor(opts.MaxConcurrency, hwAccel.Name != "disabled", opts.Logger),
 		logger:     opts.Logger,
@@ -85,7 +90,7 @@ func New(opts *NewCassetteOptions) (*Cassette, error) {
 			FfprobePath: opts.FfprobePath,
 			FFprobe:     opts.FFprobe,
 		},
-		keyframes: &keyframeCache{},
+		keyframes: newKeyframeCache(ctx),
 	}
 	c.tracker = NewClientTracker(c)
 
@@ -119,6 +124,8 @@ func (c *Cassette) Destroy() {
 	c.sessionsMu.Lock()
 	c.destroyed = true
 	c.sessionsMu.Unlock()
+	// Kill the keyframe extractions still running: their waiting requests get the error.
+	c.cancel(ErrDestroyed)
 
 	c.tracker.Stop()
 	c.logger.Debug().Msg("cassette: destroying all sessions")
@@ -139,7 +146,11 @@ func (c *Cassette) Destroy() {
 
 // session management
 
+// getSession returns the file's session once its keyframes are ready. The wait ends with the
+// request (ctx). A session whose keyframes could not be read is forgotten and stopped, so the next
+// request starts a new one (and a new extraction).
 func (c *Cassette) getSession(
+	ctx context.Context,
 	filePath, hash string,
 	mediaInfo *videofile.MediaInfo,
 ) (*Session, error) {
@@ -157,9 +168,16 @@ func (c *Cassette) getSession(
 	}
 	c.sessionsMu.Unlock()
 
-	if err := s.WaitReady(); err != nil {
-		// Forget the failed session (not a newer one stored meanwhile): the next request tries again.
-		c.sessions.CompareAndDelete(filePath, s)
+	if err := s.WaitReady(ctx); err != nil {
+		if ctx.Err() != nil {
+			// This request went away; the session is fine for the next one.
+			return nil, err
+		}
+		// Forget the failed session (not a newer one stored meanwhile): the next request tries
+		// again. Stop the pipelines it may have started before its keyframes failed.
+		if c.sessions.CompareAndDelete(filePath, s) {
+			s.shutdown()
+		}
 		return nil, err
 	}
 	return s, nil
@@ -196,13 +214,14 @@ func (c *Cassette) sendClientInfo(info ClientInfo) {
 
 // GetMaster returns the hls master playlist
 func (c *Cassette) GetMaster(
+	ctx context.Context,
 	filePath, hash string,
 	mediaInfo *videofile.MediaInfo,
 	client string,
 	token string,
 ) (string, error) {
 	start := time.Now()
-	s, err := c.getSession(filePath, hash, mediaInfo)
+	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
 	if err != nil {
 		return "", err
 	}
@@ -217,13 +236,14 @@ func (c *Cassette) GetMaster(
 // GetVideoIndex returns the hls variant playlist for video quality.
 // fetching a variant is just a probe.
 func (c *Cassette) GetVideoIndex(
+	ctx context.Context,
 	filePath, hash string,
 	mediaInfo *videofile.MediaInfo,
 	quality Quality,
 	client string,
 	token string,
 ) (string, error) {
-	s, err := c.getSession(filePath, hash, mediaInfo)
+	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
 	if err != nil {
 		return "", err
 	}
@@ -232,13 +252,14 @@ func (c *Cassette) GetVideoIndex(
 
 // GetAudioIndex returns the hls variant playlist for an audio track.
 func (c *Cassette) GetAudioIndex(
+	ctx context.Context,
 	filePath, hash string,
 	mediaInfo *videofile.MediaInfo,
 	audio int32,
 	client string,
 	token string,
 ) (string, error) {
-	s, err := c.getSession(filePath, hash, mediaInfo)
+	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
 	if err != nil {
 		return "", err
 	}
@@ -254,7 +275,7 @@ func (c *Cassette) GetVideoSegment(
 	segment int32,
 	client string,
 ) (string, error) {
-	s, err := c.getSession(filePath, hash, mediaInfo)
+	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
 	if err != nil {
 		return "", err
 	}
@@ -273,7 +294,7 @@ func (c *Cassette) GetAudioSegment(
 	audio, segment int32,
 	client string,
 ) (string, error) {
-	s, err := c.getSession(filePath, hash, mediaInfo)
+	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
 	if err != nil {
 		return "", err
 	}

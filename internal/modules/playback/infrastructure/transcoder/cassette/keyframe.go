@@ -2,6 +2,8 @@ package cassette
 
 import (
 	"bufio"
+	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
@@ -9,9 +11,18 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/rs/zerolog"
 )
+
+// keyframeStallTimeout is how long ffprobe may print nothing before the keyframe extraction gives
+// up (a network drive that stopped answering mid-read). ffprobe prints a line per video packet, so
+// a working one is never silent this long; a slow but working read of a big file is not cut short.
+const keyframeStallTimeout = 2 * time.Minute
+
+// errFfprobeStalled is the cause given when ffprobe printed nothing for the stall timeout.
+var errFfprobeStalled = errors.New("ffprobe stopped answering (is the file on a drive that stopped responding?)")
 
 // KeyframeIndex holds extracted keyframe timestamps
 type KeyframeIndex struct {
@@ -23,8 +34,25 @@ type KeyframeIndex struct {
 	ready     sync.WaitGroup
 	readyOnce sync.Once
 	// err is why the first keyframes could not be read (set once, before ready is released).
-	err       error
+	err error
+	// failed is why the extraction stopped after the first keyframes (guarded by mu): the index is
+	// incomplete for good, so its session must not serve an open playlist that never ends.
+	failed    error
 	listeners []func(keyframes []float64)
+}
+
+// fail records that the extraction stopped after the first keyframes were released.
+func (ki *KeyframeIndex) fail(err error) {
+	ki.mu.Lock()
+	defer ki.mu.Unlock()
+	ki.failed = err
+}
+
+// failure returns why the extraction stopped after the first keyframes (nil if it didn't).
+func (ki *KeyframeIndex) failure() error {
+	ki.mu.RLock()
+	defer ki.mu.RUnlock()
+	return ki.failed
 }
 
 // release wakes everyone waiting for the first keyframes, once: with err == nil when they
@@ -113,6 +141,14 @@ func (ki *KeyframeIndex) append(values []float64) {
 type keyframeCache struct {
 	entries sync.Map // map[string]*KeyframeIndex
 	mu      sync.Mutex
+	// ctx is the cassette's: Destroy cancels it, which kills the ffprobes still reading keyframes.
+	ctx context.Context
+	// stallTimeout is keyframeStallTimeout (tests shorten it).
+	stallTimeout time.Duration
+}
+
+func newKeyframeCache(ctx context.Context) *keyframeCache {
+	return &keyframeCache{ctx: ctx, stallTimeout: keyframeStallTimeout}
 }
 
 // clear removes cached indexes
@@ -124,8 +160,9 @@ func (kc *keyframeCache) clear() {
 }
 
 // getOrExtractKeyframes returns a keyframe index once its first keyframes are known, or the
-// reason they could not be read (ffprobe can't start, or reads nothing and the duration fallback
-// fails). A failed index is removed from the cache, so the next request tries again.
+// reason they could not be read (ffprobe can't start, fails, stalls or is stopped by Destroy, or
+// reads nothing and the duration fallback fails). A failed index is removed from the cache, so the
+// next request tries again; one that fails after its first keyframes is marked failed as well.
 func (kc *keyframeCache) getOrExtractKeyframes(
 	path string,
 	hash string,
@@ -160,24 +197,31 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 		}
 
 		// Extract from the file
-		err := extractKeyframes(settings.FFprobe, settings.FfprobePath, path, ki, hash, logger)
+		err := extractKeyframes(kc.ctx, kc.stallTimeout, settings.FFprobe, settings.FfprobePath, path, ki, hash, logger)
 		if err == nil {
 			ki.save(diskPath)
 			return
 		}
 		logger.Error().Err(err).Str("path", path).Msg("cassette: failed to read the keyframes")
-		// Before the first keyframes: wake the waiters with the error and forget the index (the next
-		// request tries again). After them, the index keeps what it read.
-		if ki.release(fmt.Errorf("cassette: failed to read the keyframes: %w", err)) {
-			kc.entries.CompareAndDelete(hash, ki)
+		err = fmt.Errorf("cassette: failed to read the keyframes: %w", err)
+		// Before the first keyframes: wake the waiters with the error. After them: the index is
+		// incomplete for good, mark it failed (its session answers this error). Either way forget
+		// it, so the next request tries again; it was not saved to keyframes.json.
+		if !ki.release(err) {
+			ki.fail(err)
 		}
+		kc.entries.CompareAndDelete(hash, ki)
 	}()
 
 	return ki, ki.wait()
 }
 
-// extractKeyframes probes the file for keyframes
+// extractKeyframes probes the file for keyframes. ffprobe is killed when ctx is cancelled
+// (Destroy) or when it prints nothing for stallTimeout, and its exit error is returned: a
+// truncated read is never marked done.
 func extractKeyframes(
+	ctx context.Context,
+	stallTimeout time.Duration,
 	probe *videofile.FFprobe,
 	ffprobePath string,
 	path string,
@@ -192,7 +236,15 @@ func extractKeyframes(
 		probeBin = "ffprobe"
 	}
 
-	cmd := util.NewCmd(
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	stall := time.AfterFunc(stallTimeout, func() {
+		cancel(fmt.Errorf("%w: no output for %s", errFfprobeStalled, stallTimeout))
+	})
+	defer stall.Stop()
+
+	cmd := util.NewCmdCtx(
+		ctx,
 		probeBin,
 		"-loglevel", "error",
 		"-select_streams", "v:0",
@@ -200,6 +252,10 @@ func extractKeyframes(
 		"-of", "csv=print_section=0",
 		path,
 	)
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	// Don't let Wait hang on output a killed ffprobe's children still hold.
+	cmd.WaitDelay = 5 * time.Second
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -208,11 +264,18 @@ func extractKeyframes(
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+	// A cancelled ffprobe is killed, but a read blocked on its output (a child that inherited it)
+	// would still wait: close our end so the scan below returns.
+	stopRead := context.AfterFunc(ctx, func() { _ = stdout.Close() })
+	defer stopRead()
 
 	// Reap ffprobe whatever happens below (it stops early on a parse error or a "N/A" packet).
+	waited := false
 	defer func() {
-		_ = cmd.Process.Kill()
-		_ = cmd.Wait()
+		if !waited {
+			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
+		}
 	}()
 
 	scanner := bufio.NewScanner(stdout)
@@ -235,7 +298,9 @@ func extractKeyframes(
 		}
 	}
 
+	stoppedEarly := false
 	for scanner.Scan() {
+		stall.Reset(stallTimeout)
 		line := scanner.Text()
 		if line == "" {
 			continue
@@ -246,6 +311,7 @@ func extractKeyframes(
 		}
 		pts, flags := parts[0], parts[1]
 		if pts == "N/A" {
+			stoppedEarly = true
 			break
 		}
 		if len(flags) == 0 || flags[0] != 'K' {
@@ -258,6 +324,24 @@ func extractKeyframes(
 		buf = append(buf, fpts)
 		if len(buf) >= batchSize {
 			flush(false)
+		}
+	}
+	scanErr := scanner.Err()
+
+	// ffprobe must have read the whole file: a kill (Destroy, stall) or a failure mid-file leaves
+	// a truncated index, which must not be marked done or saved.
+	if !stoppedEarly {
+		waited = true
+		waitErr := cmd.Wait()
+		stall.Stop()
+		if waitErr != nil || scanErr != nil {
+			if cause := context.Cause(ctx); cause != nil {
+				return fmt.Errorf("ffprobe was stopped: %w", cause)
+			}
+			if waitErr != nil {
+				return fmt.Errorf("ffprobe failed: %w: %s", waitErr, strings.TrimSpace(stderr.String()))
+			}
+			return fmt.Errorf("reading ffprobe's output: %w", scanErr)
 		}
 	}
 

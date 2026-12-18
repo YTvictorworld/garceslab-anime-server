@@ -13,9 +13,9 @@ import (
 
 // Session represents a per-file transcode session
 type Session struct {
-	// ready is decremented once keyframes load
-	ready sync.WaitGroup
-	// err is set if initialization fails
+	// ready is closed once the first keyframes are known or could not be read.
+	ready chan struct{}
+	// err is set if initialization fails (written before ready is closed).
 	err error
 
 	Path      string
@@ -50,6 +50,7 @@ func NewSession(
 	logger *zerolog.Logger,
 ) *Session {
 	s := &Session{
+		ready:    make(chan struct{}),
 		Path:     path,
 		Out:      filepath.Join(settings.StreamDir, hash),
 		videos:   make(map[Quality]*Pipeline),
@@ -61,9 +62,8 @@ func NewSession(
 		logger:   logger,
 	}
 
-	s.ready.Add(1)
 	go func() {
-		defer s.ready.Done()
+		defer close(s.ready)
 		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
 	}()
 
@@ -77,10 +77,20 @@ func NewSession(
 	return s
 }
 
-// WaitReady blocks until the keyframe index is ready
-func (s *Session) WaitReady() error {
-	s.ready.Wait()
-	return s.err
+// WaitReady blocks until the keyframe index is ready, or until ctx is done (the request that
+// waits went away: the extraction goes on for the next one).
+func (s *Session) WaitReady(ctx context.Context) error {
+	select {
+	case <-s.ready:
+	case <-ctx.Done():
+		return fmt.Errorf("cassette: stopped waiting for the keyframes: %w", context.Cause(ctx))
+	}
+	if s.err != nil {
+		return s.err
+	}
+	// The extraction failed after the first keyframes: the index stays incomplete, and an open
+	// playlist that never grows would only make the player time out.
+	return s.Keyframes.failure()
 }
 
 // master / index / segment accessors
@@ -334,29 +344,43 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 
 // lifecycle
 
-// Kill stops all running encode pipelines
+// Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
+// (its context is cancelled for good), so the next request for the file (a client that came back
+// to it) must get a new one; a dropped pipeline's segments on disk are reclaimed by the new one.
+// The pipelines are stopped after the locks are released: Pipeline.Kill waits for ffmpeg to exit.
 func (s *Session) Kill() {
 	s.videosMu.Lock()
-	for _, p := range s.videos {
-		p.Kill()
-	}
+	videos := s.videos
+	s.videos = make(map[Quality]*Pipeline)
 	s.videosMu.Unlock()
 
 	s.audiosMu.Lock()
-	for _, p := range s.audios {
+	audios := s.audios
+	s.audios = make(map[int32]*Pipeline)
+	s.audiosMu.Unlock()
+
+	for _, p := range videos {
 		p.Kill()
 	}
-	s.audiosMu.Unlock()
+	for _, p := range audios {
+		p.Kill()
+	}
 }
 
 // Destroy stops everything and removes output directory
 func (s *Session) Destroy() {
 	s.logger.Debug().Str("path", s.Path).Msg("cassette: destroying session")
+	s.shutdown()
+	_ = os.RemoveAll(s.Out)
+}
+
+// shutdown marks the session destroyed (it creates no pipeline any more) and stops its
+// pipelines, but keeps its output: a newer session of the same file may already use it.
+func (s *Session) shutdown() {
 	s.videosMu.Lock()
 	s.audiosMu.Lock()
 	s.destroyed = true
 	s.audiosMu.Unlock()
 	s.videosMu.Unlock()
 	s.Kill()
-	_ = os.RemoveAll(s.Out)
 }

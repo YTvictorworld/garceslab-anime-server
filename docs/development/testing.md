@@ -599,6 +599,40 @@ run a missing ffmpeg/ffprobe or small shell scripts in their place, never the re
   released the requests: a test that removes its folder waits for that file first
   (`waitKeyframesSaved`).
 
+## A stuck ffprobe and going back to a file in the transcoder (#251, #249)
+
+Tests in `internal/modules/playback/infrastructure/transcoder/cassette`
+(`ffprobe_failure_test.go`, `file_switch_test.go`). Shell scripts stand in for ffprobe and ffmpeg; the steps are ordered with a named pipe (`mkfifo`) that the fake ffprobe reads, files it
+writes and channels, never sleeps.
+
+- **Every external process needs a way to be stopped** (#251): the keyframe ffprobe had no
+  context, so a hung one (a network drive that stopped answering) was never stopped, not even by
+  `Destroy`, and the requests waiting for it didn't watch their own context. ffprobe now runs with
+  the transcoder's context (cancelled by `Destroy` with `ErrDestroyed`) and a stall timeout (no
+  output for two minutes; `keyframeCache.stallTimeout`, shortened by the test), and the requests
+  wait with theirs. `TestDestroyKillsAStuckFfprobe`, `TestStalledFfprobeTimesOut` and
+  `TestRequestStopsWaitingForKeyframesWhenThePlayerLeaves` wait forever on the old code (they fail
+  at their 10 s deadline).
+- **A process's exit status is part of its output** (#251): ffprobe's exit error was discarded,
+  so a read cut short mid-file was marked complete and saved. A failure after the first
+  keyframes left an incomplete index cached (an open playlist that never grew). Now the error is
+  returned, the index is forgotten, and a session whose index failed answers that error and is
+  dropped. `TestFfprobeFailingMidFileIsRetriedNotSavedAsComplete` (a fake ffprobe that fails the
+  first time and works the second, so it also checks the retry) and
+  `TestFfprobeFailingAfterTheFirstKeyframesAnswersAnError` fail on the old code.
+  `TestFailedSessionDoesNotForgetANewerOne` locks the `CompareAndDelete` in `getSession`: it fails
+  if that line deletes the file's session unconditionally.
+- **Drop what you stop, if it can't be restarted** (#249): when a client switched from file A to
+  file B, the tracker stopped A's session, which cancelled its pipelines' contexts for good but
+  left them in the session. Back on A (before the session's 4-hour destruction), the requests got
+  those pipelines, and every segment not encoded yet failed with "governor denied slot: context
+  canceled". `Session.Kill` now drops the pipelines (the next request creates new ones, which
+  reclaim the segments on disk), and it and the tracker's idle reapers stop them after releasing
+  `videosMu`/`audiosMu` (`Pipeline.Kill` waits for ffmpeg to exit).
+  `TestGoingBackToAFileServesItsSegmentsAgain` switches A → B → A with a fake ffmpeg that writes
+  and lists two segments and then waits like the real one; it fails on the old code with that
+  error, for video and audio.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
