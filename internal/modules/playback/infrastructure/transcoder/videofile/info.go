@@ -87,6 +87,12 @@ type FFprobe struct {
 
 // FfprobeGetInfo runs ffprobe on path. A nil FFprobe sets the path on every call (tests).
 func (f *FFprobe) FfprobeGetInfo(ffprobePath, path, hash string) (*MediaInfo, error) {
+	return f.FfprobeGetInfoContext(context.Background(), ffprobePath, path, hash)
+}
+
+// FfprobeGetInfoContext is FfprobeGetInfo with a context: ffprobe is killed when ctx is done (or
+// after 40 s, as before).
+func (f *FFprobe) FfprobeGetInfoContext(ctx context.Context, ffprobePath, path, hash string) (*MediaInfo, error) {
 	if f == nil {
 		f = &FFprobe{}
 	}
@@ -97,7 +103,7 @@ func (f *FFprobe) FfprobeGetInfo(ffprobePath, path, hash string) (*MediaInfo, er
 		})
 	}
 
-	ffprobeCtx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	ffprobeCtx, cancel := context.WithTimeout(ctx, 40*time.Second)
 	defer cancel()
 
 	data, err := ffprobe.ProbeURL(ffprobeCtx, path)
