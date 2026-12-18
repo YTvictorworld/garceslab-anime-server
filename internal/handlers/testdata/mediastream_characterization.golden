@@ -1,0 +1,122 @@
+GET /api/v1/mediastream/settings -> Internal Server Error
+{
+  "error": "media streaming settings not found"
+}
+
+PATCH /api/v1/mediastream/settings -> OK
+{
+  "data": {
+    "createdAt": "\u003ctime\u003e",
+    "directPlayOnly": false,
+    "disableAutoSwitchToDirectPlay": true,
+    "ffmpegPath": "ffmpeg",
+    "ffprobePath": "ffprobe",
+    "id": 1,
+    "preTranscodeEnabled": false,
+    "preTranscodeLibraryDir": "",
+    "transcodeEnabled": false,
+    "transcodeHwAccel": "cpu",
+    "transcodeHwAccelCustomSettings": "",
+    "transcodePreset": "fast",
+    "transcodeThreads": 0,
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/mediastream/settings -> OK
+{
+  "data": {
+    "createdAt": "\u003ctime\u003e",
+    "directPlayOnly": false,
+    "disableAutoSwitchToDirectPlay": true,
+    "ffmpegPath": "ffmpeg",
+    "ffprobePath": "ffprobe",
+    "id": 1,
+    "preTranscodeEnabled": false,
+    "preTranscodeLibraryDir": "",
+    "transcodeEnabled": false,
+    "transcodeHwAccel": "cpu",
+    "transcodeHwAccelCustomSettings": "",
+    "transcodePreset": "fast",
+    "transcodeThreads": 0,
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+POST /api/v1/mediastream/request -> Internal Server Error
+{
+  "error": "failed to create media container: error running ffprobe <...>"
+}
+
+POST /api/v1/mediastream/preload -> Internal Server Error
+{
+  "error": "failed to create media container: error running ffprobe <...>"
+}
+
+POST /api/v1/mediastream/request -> Internal Server Error
+{
+  "error": "real-time transcoder not initialized, check your settings"
+}
+
+POST /api/v1/mediastream/preload -> Internal Server Error
+{
+  "error": "failed to create media container: error running ffprobe <...>"
+}
+
+POST /api/v1/mediastream/request -> Internal Server Error
+{
+  "error": "stream type optimized not implemented"
+}
+
+POST /api/v1/mediastream/preload -> Internal Server Error
+{
+  "error": "stream type optimized not implemented"
+}
+
+POST /api/v1/mediastream/request -> Internal Server Error
+{
+  "error": "stream type bogus not implemented"
+}
+
+POST /api/v1/mediastream/preload -> Internal Server Error
+{
+  "error": "stream type bogus not implemented"
+}
+
+POST /api/v1/mediastream/shutdown-transcode -> OK
+{
+  "data": true
+}
+
+POST /api/v1/mediastream/shutdown-transcode -> OK
+{
+  "data": true
+}
+
+GET /api/v1/mediastream/local-subtitles?path=<video> -> Not Found
+null
+
+GET /api/v1/mediastream/direct -> Internal Server Error
+cache-control="no-cache, no-store, must-revalidate" pragma="no-cache" expires="0" content-type="application/json"
+{"message":"Internal Server Error"}
+
+
+GET /api/v1/mediastream/transcode/master.m3u8 -> Internal Server Error
+cache-control="" pragma="" expires="" content-type="application/json"
+{"message":"Internal Server Error"}
+
+
+GET /api/v1/mediastream/subs/0.ass -> Internal Server Error
+cache-control="no-cache, no-store, must-revalidate" pragma="no-cache" expires="0" content-type="application/json"
+{"message":"Internal Server Error"}
+
+
+GET /api/v1/mediastream/att/font.ttf -> Internal Server Error
+cache-control="no-cache, no-store, must-revalidate" pragma="no-cache" expires="0" content-type="application/json"
+{"message":"Internal Server Error"}
+
+
+GET /api/v1/mediastream/file?path=<video> -> Not Found
+cache-control="" pragma="" expires="" content-type=""
+
+

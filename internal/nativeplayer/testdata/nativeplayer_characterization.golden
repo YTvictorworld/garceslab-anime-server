@@ -1,0 +1,25 @@
+# open and await
+sent to=tv native-player noLog=[] {"type":"open-and-await","payload":"Resolving the stream"}
+# open and await without client
+sent to=* native-player noLog=[] {"type":"open-and-await","payload":"Resolving the stream"}
+# abort open
+sent to=tv native-player noLog=[] {"type":"abort-open","payload":"cancelled"}
+# watch
+sent to=tv native-player noLog=[true] {"type":"watch","payload":{"id":"pb-1","streamType":"debrid","streamPath":"","mimeType":"video/x-matroska","streamUrl":"/api/v1/directstream/stream?id=pb-1","contentLength":1024,"episode":null,"media":null,"isNakamaWatchParty":false}}
+# one subtitle event
+videocore RecordEvent "Hello"
+sent to=tv native-player noLog=[true] {"type":"subtitle-event","payload":{"trackNumber":3,"text":"Hello","startTime":1.5,"duration":2,"codecID":"S_TEXT/ASS"}}
+# subtitle events
+videocore RecordEvent "One"
+videocore RecordEvent "Two"
+sent to=tv native-player noLog=[true] {"type":"subtitle-event","payload":[{"trackNumber":3,"text":"One","startTime":1.5,"duration":2,"codecID":"S_TEXT/ASS"},{"trackNumber":3,"text":"Two","startTime":1.5,"duration":2,"codecID":"S_TEXT/ASS"}]}
+# subtitle events with a generation
+videocore RecordEvent "After seek"
+sent to=tv native-player noLog=[true] {"type":"subtitle-event","payload":{"events":[{"trackNumber":3,"text":"After seek","startTime":1.5,"duration":2,"codecID":"S_TEXT/ASS"}],"playbackId":"pb-1","generationId":7,"seekTime":120.5}}
+# set tracks
+sent to=tv native-player noLog=[] {"type":"set-tracks","payload":[{"number":3,"uid":0,"type":"subtitle","codecID":"S_TEXT/ASS","name":"English","language":"eng","default":true,"forced":false,"enabled":false}]}
+# error
+sent to=tv native-player noLog=[] {"type":"error","payload":{"error":"the link expired"}}
+videocore Reset
+# stop
+videocore Terminate
