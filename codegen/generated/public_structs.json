@@ -62484,6 +62484,26 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "readStamp",
+        "jsonName": "readStamp",
+        "goType": "fileStamp",
+        "typescriptType": "fileStamp",
+        "usedTypescriptType": "fileStamp",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.fileStamp",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cutShort",
+        "jsonName": "cutShort",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [

@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
@@ -31,8 +32,8 @@ const keyframeEndTolerance = 30.0 // seconds
 
 // errReadCutShort is returned (wrapped) by extractKeyframes when ffprobe stopped well before the
 // end of the file without failing: the keyframes read are served and marked done, as before (the
-// file plays as far as it goes), but the index is not saved or kept in the cache, so a later
-// extraction reads the file again (an unfinished download may be complete by then).
+// file plays as far as it goes), but the index is never saved. It stays in the cache (memory
+// only) until the file changes (an unfinished download that went on): then it is read again.
 var errReadCutShort = errors.New("ffprobe stopped before the end of the file")
 
 // KeyframeIndex holds extracted keyframe timestamps
@@ -50,6 +51,43 @@ type KeyframeIndex struct {
 	// incomplete for good, so its session must not serve an open playlist that never ends.
 	failed    error
 	listeners []func(keyframes []float64)
+
+	// readStamp is the file's size and modification time when the extraction started, and
+	// cutShort whether ffprobe stopped well before its end (both guarded by mu). A cut-short
+	// index is kept in memory only, and read again once the file changed (changedSinceCutShort).
+	readStamp fileStamp
+	cutShort  bool
+}
+
+// fileStamp is what tells whether a file changed: its size and modification time (ok is false
+// when it could not be read, which also counts as a state to compare).
+type fileStamp struct {
+	ok    bool
+	size  int64
+	mtime int64
+}
+
+func stampOf(path string) fileStamp {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return fileStamp{}
+	}
+	return fileStamp{ok: true, size: fi.Size(), mtime: fi.ModTime().UnixNano()}
+}
+
+func (ki *KeyframeIndex) setReadStamp(st fileStamp) {
+	ki.mu.Lock()
+	defer ki.mu.Unlock()
+	ki.readStamp = st
+}
+
+// changedSinceCutShort reports whether this is a cut-short index of a file that changed since it
+// was read (a download that went on): it must be read again. A complete index never is.
+func (ki *KeyframeIndex) changedSinceCutShort(path string) bool {
+	ki.mu.RLock()
+	cutShort, st := ki.cutShort, ki.readStamp
+	ki.mu.RUnlock()
+	return cutShort && stampOf(path) != st
 }
 
 // fail records that the extraction stopped after the first keyframes were released.
@@ -99,10 +137,13 @@ func (ki *KeyframeIndex) save(path string) {
 	_ = saveInfo(path, &file)
 }
 
-func (ki *KeyframeIndex) markDone() {
+// markDone marks the index complete, as far as the file could be read (cutShort: ffprobe stopped
+// well before the end), in one step so no request sees it done but not yet cut short.
+func (ki *KeyframeIndex) markDone(cutShort bool) {
 	ki.mu.Lock()
 	defer ki.mu.Unlock()
 	ki.IsDone = true
+	ki.cutShort = cutShort
 }
 
 // Get returns the keyframe timestamp
@@ -183,7 +224,11 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 ) (*KeyframeIndex, error) {
 	if v, ok := kc.entries.Load(hash); ok {
 		ki := v.(*KeyframeIndex)
-		return ki, ki.wait()
+		if !ki.changedSinceCutShort(path) {
+			return ki, ki.wait()
+		}
+		// A cut-off file that changed since: read it again (no lock held while it is stat'ed).
+		kc.entries.CompareAndDelete(hash, ki)
 	}
 
 	kc.mu.Lock()
@@ -209,16 +254,16 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 		}
 
 		// Extract from the file
+		ki.setReadStamp(stampOf(path))
 		err := extractKeyframes(kc.ctx, kc.stallTimeout, settings.FFprobe, settings.FfprobePath, path, duration, ki, hash, logger)
 		if err == nil {
 			ki.save(diskPath)
 			return
 		}
 		if errors.Is(err, errReadCutShort) {
-			// Served to this session as it is (play as far as the file goes), but neither saved
-			// nor cached: the next extraction reads the file again.
+			// Served as it is (play as far as the file goes) and kept in memory, never saved: it
+			// is read again once the file changes.
 			logger.Warn().Err(err).Str("path", path).Msg("cassette: keyframes read only up to where the file ends, not saving them")
-			kc.entries.CompareAndDelete(hash, ki)
 			return
 		}
 		if errors.Is(err, ErrDestroyed) {
@@ -401,7 +446,7 @@ func extractKeyframes(
 	}
 
 	flush(true)
-	ki.markDone()
+	ki.markDone(cutShort != nil)
 	return cutShort
 }
 

@@ -672,10 +672,13 @@ and channels, never sleeps.
   removes nothing), and ffmpeg runs with `cmd.WaitDelay` (5 s).
 - **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
   keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
-  `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that (then a full read): the session
-  still serves the keyframes read (the file plays as far as it goes), nothing is saved, the index
-  leaves the cache and a later extraction runs ffprobe again; it fails on the old code (the
-  partial index was saved and stayed cached). A read counts as cut short only when ffprobe
+  `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that: the session still serves the
+  keyframes read (the file plays as far as it goes) and nothing is saved; it fails on the old code
+  (the partial index was saved). `TestCutOffFileIsReadAgainOnlyWhenItChanged` (review): the
+  partial index stays in memory, a new session of the unchanged file reuses it without running
+  ffprobe (a file mis-detected as cut off is not re-scanned every time, minutes on a network
+  drive), and once the file's size or modification time changed ffprobe runs again and the full
+  index is saved; it fails on the first version of the fix (ffprobe ran again every time). A read counts as cut short only when ffprobe
   reported an error and the last keyframe is also more than 30 s before the file's duration:
   `TestFfprobeErrorOnAFileReadToTheEndIsAccepted` locks that a harmless error on a file read to
   the end is still indexed. `TestCutOffFileWithOneKeyframeGetsTwoSecondKeyframes` (review): a

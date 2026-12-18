@@ -22,7 +22,7 @@ import (
 // it could read, says "File ended prematurely" on stderr and exits 0. The partial index was saved
 // to keyframes.json and kept as complete, so the episode ended early for good, even once the
 // download had finished. The session still plays the file as far as it goes, but the index is
-// neither saved nor kept in the cache: a later extraction runs ffprobe again.
+// not saved.
 func TestCutOffFileIsNotSavedAsFullyIndexed(t *testing.T) {
 	// The test file lasts 1440.5 s; the first read stops at 4 s, the second reads it all.
 	keyframes := make([]float64, 721)
@@ -40,9 +40,9 @@ func TestCutOffFileIsNotSavedAsFullyIndexed(t *testing.T) {
 	s := c.getSessionByPath(testMediaPath)
 	require.NotNil(t, s)
 	require.Eventually(t, func() bool {
-		_, cached := c.keyframes.entries.Load("episodehash")
-		return !cached
-	}, 5*time.Second, time.Millisecond, "the index of a cut-off file stayed cached")
+		_, done := s.Keyframes.Length()
+		return done
+	}, 5*time.Second, time.Millisecond, "the extraction never finished")
 	length, done := s.Keyframes.Length()
 	require.True(t, done)
 	require.Equal(t, []float64{0, 2, 4}, s.Keyframes.Slice(0, length))
@@ -52,14 +52,10 @@ func TestCutOffFileIsNotSavedAsFullyIndexed(t *testing.T) {
 	require.NoFileExists(t, filepath.Join(c.settings.StreamDir, "episodehash", "keyframes.json"),
 		"the index of a cut-off file was saved as complete")
 
-	// A later extraction (a new session of the file) runs ffprobe again and gets the whole file.
-	logger := zerolog.Nop()
-	ki, err := c.keyframes.getOrExtractKeyframes(testMediaPath, "episodehash", float64(info.Duration), &c.settings, &logger)
-	require.NoError(t, err)
-	waitKeyframesSaved(t, c, "episodehash")
-	length, done = ki.Length()
-	require.True(t, done)
-	require.Equal(t, keyframes, ki.Slice(0, length))
+	// It stays only in memory: TestCutOffFileIsReadAgainOnlyWhenItChanged checks when it is read
+	// again.
+	_, cached := c.keyframes.entries.Load("episodehash")
+	require.True(t, cached)
 }
 
 // Review of #258: a cut-off file where ffprobe read a single keyframe skipped the 2 s keyframes
@@ -84,6 +80,60 @@ printf '0.000000,K__\n'; echo '[matroska,webm @ 0x5581] File ended prematurely' 
 	require.Equal(t, []float64{0, 2, 4}, s.Keyframes.Slice(0, 3))
 	require.NoFileExists(t, filepath.Join(c.settings.StreamDir, "episodehash", "keyframes.json"),
 		"the index of a cut-off file was saved")
+}
+
+// Review of #258: a file mis-detected as cut off (its header says it is longer than it is, and
+// it has a decode error) was read again with ffprobe for every new session, minutes on a network
+// drive. The partial index stays in memory (never saved) and ffprobe runs again only when the
+// file changed since (a download that went on): its size or modification time.
+func TestCutOffFileIsReadAgainOnlyWhenItChanged(t *testing.T) {
+	media := filepath.Join(t.TempDir(), "episode.mkv")
+	require.NoError(t, os.WriteFile(media, []byte("first part"), 0o600))
+	runs := filepath.Join(t.TempDir(), "runs")
+	keyframes := make([]float64, 721)
+	for i := range keyframes {
+		keyframes[i] = float64(i * 2)
+	}
+	ffprobe := writeScript(t, "ffprobe", `echo run >> '`+runs+`'
+if [ "$(wc -l < '`+runs+`')" -eq 1 ]; then
+	printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n'; echo '[matroska,webm @ 0x5581] File ended prematurely' >&2; exit 0
+fi
+`+keyframesPrinted(721))
+	c := newTestCassette(t, "/nonexistent/ffmpeg", ffprobe)
+	logger := zerolog.Nop()
+	extract := func() *KeyframeIndex {
+		ki, err := c.keyframes.getOrExtractKeyframes(media, "episodehash", 1440.5, &c.settings, &logger)
+		require.NoError(t, err)
+		require.Eventually(t, func() bool {
+			_, done := ki.Length()
+			return done
+		}, 5*time.Second, time.Millisecond, "the extraction never finished")
+		return ki
+	}
+	ffprobeRuns := func() int {
+		b, err := os.ReadFile(runs)
+		require.NoError(t, err)
+		return strings.Count(string(b), "run")
+	}
+
+	partial := extract()
+	length, _ := partial.Length()
+	require.EqualValues(t, 3, length)
+	require.Equal(t, 1, ffprobeRuns())
+
+	// A new session of the unchanged file reuses the partial index: no new ffprobe.
+	require.Same(t, partial, extract(), "the unchanged cut-off file was read again")
+	require.Equal(t, 1, ffprobeRuns(), "the unchanged cut-off file was read again")
+	require.NoFileExists(t, filepath.Join(c.settings.StreamDir, "episodehash", "keyframes.json"))
+
+	// The download went on: the file is read again, completely this time, and saved.
+	require.NoError(t, os.WriteFile(media, []byte("first part, then the rest"), 0o600))
+	full := extract()
+	require.NotSame(t, partial, full)
+	require.Equal(t, 2, ffprobeRuns())
+	waitKeyframesSaved(t, c, "episodehash")
+	length, _ = full.Length()
+	require.Equal(t, keyframes, full.Slice(0, length))
 }
 
 // A file read to the end is still indexed when ffprobe also reported a harmless error on the way
