@@ -133,8 +133,10 @@ type (
 		}
 
 		// Metadata
-		Version          string
-		TotalLibrarySize uint64
+		Version string
+		// totalLibrarySize is written by UpdateLibrarySize while requests read it: read it
+		// with LibrarySize (Garceslab Anime: it was a plain field, a data race).
+		totalLibrarySize atomic.Uint64
 		LibraryDir       string
 		AnilistCacheDir  string
 		IsDesktopSidecar bool

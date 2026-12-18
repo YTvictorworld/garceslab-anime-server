@@ -84,5 +84,7 @@ func TestInitRoutesStillServesTheLegacyRoutes(t *testing.T) {
 	withModules := echo.New()
 	InitRoutesWithModules(app, withModules, ModuleRoutes{})
 	assert.Equal(t, len(e.Routes()), len(withModules.Routes()))
-	assert.Greater(t, len(e.Routes()), 200)
+	// A sanity floor: the parked features' routes (Nakama's 25 since S-16c (b)) are mounted by
+	// internal/host, not here.
+	assert.Greater(t, len(e.Routes()), 150)
 }
