@@ -44,13 +44,19 @@ type Module struct {
 	// franchises is the "same work?" check's relations cache, shared by every auto-select (it was
 	// a package-level variable of the auto-select).
 	franchises *autoselect.FranchiseCache
+	// langs is the language table and rules the name rules (word lists and regular expressions)
+	// of every auto-select and track probe: built once here, since the module keeps no
+	// package-level variables and building them per call made ranking a search ten times slower.
+	langs *trackprobe.Languages
+	rules *autoselect.NameRules
 }
 
 var _ releases.Releases = (*Module)(nil)
 
 // New builds the module from its Deps.
 func New(deps Deps) *Module {
-	return &Module{deps: deps, franchises: autoselect.NewFranchiseCache()}
+	langs := trackprobe.NewLanguages()
+	return &Module{deps: deps, franchises: autoselect.NewFranchiseCache(), langs: langs, rules: autoselect.NewNameRules(langs)}
 }
 
 // NewAutoSelect builds an auto-select for one user (releases.Releases).
@@ -68,6 +74,7 @@ func (m *Module) NewAutoSelect(opts releases.AutoSelectOptions) releases.AutoSel
 		OnStatus:          opts.OnStatus,
 		OnStatusCtx:       opts.OnStatusCtx,
 		Franchises:        m.franchises,
+		Rules:             m.rules,
 	})
 }
 
@@ -81,11 +88,11 @@ func (m *Module) NewTrackProbeCache(dir string) releases.TrackProbeCache {
 
 // NewTrackPreference builds a track preference from the TV player's settings (releases.Releases).
 func (m *Module) NewTrackPreference(subtitles, audio, ignoredLabels string) releases.TrackPreference {
-	return releases.TrackPreference(autoselect.NewTrackPreference(subtitles, audio, ignoredLabels))
+	return releases.TrackPreference(autoselect.NewTrackPreferenceWith(m.langs, subtitles, audio, ignoredLabels))
 }
 
 // ParseLanguages parses a comma-separated language list (releases.Releases).
-func (m *Module) ParseLanguages(list string) []string { return trackprobe.ParseList(list) }
+func (m *Module) ParseLanguages(list string) []string { return m.langs.ParseList(list) }
 
 // torrentAnalyzer is the contract's TorrentAnalyzer over the analyzer.
 type torrentAnalyzer struct{ m *Module }

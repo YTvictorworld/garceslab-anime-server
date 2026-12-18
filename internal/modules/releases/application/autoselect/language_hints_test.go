@@ -23,6 +23,7 @@ import (
 )
 
 func TestSubtitleHints(t *testing.T) {
+	rules := NewNameRules(nil)
 	tests := []struct {
 		name string
 		want []string
@@ -65,22 +66,23 @@ func TestSubtitleHints(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.want, SubtitleHints(tc.name))
+			assert.Equal(t, tc.want, rules.SubtitleHints(tc.name))
 		})
 	}
 }
 
 func TestTrackPreference_HintScore(t *testing.T) {
+	rules := NewNameRules(nil)
 	p := issue44Pref // Spanish, then English
-	es := p.hintScore("[kotopi] Show - 09 (WEB 1080p) (sub. español)")
+	es := p.hintScore(rules, "[kotopi] Show - 09 (WEB 1080p) (sub. español)")
 	assert.Equal(t, p.top().value, es.value)
 	assert.True(t, es.hinted)
-	assert.Equal(t, "spa subs by name", es.label())
-	en := p.hintScore("[Group] Show - 09 [1080p][ENG SUB]")
+	assert.Equal(t, "spa subs by name", es.label(nil))
+	en := p.hintScore(rules, "[Group] Show - 09 [1080p][ENG SUB]")
 	assert.Greater(t, es.value, en.value)
 	assert.Greater(t, en.value, 0)
-	assert.Zero(t, p.hintScore("[Group] Show - 09 [1080p] VOSTFR").value, "not a preferred language")
-	assert.Zero(t, TrackPreference{}.hintScore("[kotopi] Show - 09 (sub. español)").value, "no preference, no hint")
+	assert.Zero(t, p.hintScore(rules, "[Group] Show - 09 [1080p] VOSTFR").value, "not a preferred language")
+	assert.Zero(t, TrackPreference{}.hintScore(rules, "[kotopi] Show - 09 (sub. español)").value, "no preference, no hint")
 }
 
 // Ranking: a hint moves a release up past releases without one, never past a

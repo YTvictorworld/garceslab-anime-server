@@ -45,7 +45,7 @@ var issue44Pref = NewTrackPreference(issue44Subs, "jpn, jp, ja, japanese", "")
 // and the name, kind from the CodecID).
 func sub(language, ietf, name, codec string, forced bool) trackprobe.Track {
 	return trackprobe.Track{
-		Languages: trackprobe.TrackLanguages(language, ietf, name),
+		Languages: (*trackprobe.Languages)(nil).TrackLanguages(language, ietf, name),
 		Name:      name,
 		Forced:    forced,
 		CodecID:   codec,
@@ -54,7 +54,7 @@ func sub(language, ietf, name, codec string, forced bool) trackprobe.Track {
 }
 
 func audio(language string) trackprobe.Track {
-	return trackprobe.Track{Languages: trackprobe.TrackLanguages(language, "", ""), CodecID: "A_AAC"}
+	return trackprobe.Track{Languages: (*trackprobe.Languages)(nil).TrackLanguages(language, "", ""), CodecID: "A_AAC"}
 }
 
 func subs(tracks ...trackprobe.Track) *trackprobe.Tracks {
@@ -256,7 +256,7 @@ func assertLogMatchesTracks(t *testing.T, out string, pref TrackPreference, tr *
 	if m[2] == "dub" {
 		for _, a := range tr.Audio {
 			for _, l := range a.Languages {
-				found = found || trackprobe.Code3(l) == m[1]
+				found = found || (*trackprobe.Languages)(nil).Code3(l) == m[1]
 			}
 		}
 	} else {
@@ -265,7 +265,7 @@ func assertLogMatchesTracks(t *testing.T, out string, pref TrackPreference, tr *
 				continue
 			}
 			for _, l := range s.Languages {
-				found = found || trackprobe.Code3(l) == m[1]
+				found = found || (*trackprobe.Languages)(nil).Code3(l) == m[1]
 			}
 		}
 	}
@@ -285,20 +285,20 @@ func TestTrackPreference_Languages(t *testing.T) {
 		{"und", "", "Spanish (Latin America)", "es"},
 		{"eng", "", "", "en"},
 	} {
-		assert.Equal(t, []string{tc.want}, trackprobe.TrackLanguages(tc.language, tc.ietf, tc.name), "%+v", tc)
+		assert.Equal(t, []string{tc.want}, (*trackprobe.Languages)(nil).TrackLanguages(tc.language, tc.ietf, tc.name), "%+v", tc)
 	}
 }
 
 func TestTrackPreference_Score(t *testing.T) {
 	p := issue44Pref
 	top := p.top()
-	assert.Equal(t, "spa subs", top.label())
+	assert.Equal(t, "spa subs", top.label(nil))
 
 	es := p.score(subs(esASS))
 	en := p.score(fateZeroS01E14())
 	none := p.score(subs(frASS))
 	assert.Equal(t, top.value, es.value)
-	assert.Equal(t, "eng subs", en.label(), "the label is what was found")
+	assert.Equal(t, "eng subs", en.label(nil), "the label is what was found")
 	assert.Greater(t, es.value, en.value)
 	assert.Greater(t, en.value, none.value)
 	assert.Zero(t, none.value)

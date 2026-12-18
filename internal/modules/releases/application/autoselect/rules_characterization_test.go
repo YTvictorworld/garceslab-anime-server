@@ -84,6 +84,7 @@ func characterizationMovie() *anilist.CompleteAnime {
 }
 
 func TestCharacterizationReleaseRules(t *testing.T) {
+	rules := NewNameRules(nil)
 	var out bytes.Buffer
 	torrents := characterizationTorrents()
 	series := newIdentityCheck(newWorkRef(characterizationSeries(), 1), func() map[int]bool { return map[int]bool{112: true} })
@@ -93,16 +94,16 @@ func TestCharacterizationReleaseRules(t *testing.T) {
 	fmt.Fprintf(&out, "preference: %+v empty=%v\n\n", pref, pref.IsEmpty())
 	for _, tor := range torrents {
 		fmt.Fprintf(&out, "%s\n", tor.Name)
-		fmt.Fprintf(&out, "  hints=%v multiSub=%v\n", SubtitleHints(tor.Name), MultiSubtitleName(tor.Name))
-		langs, label := SourceSubtitleGuess(tor.Name)
-		fmt.Fprintf(&out, "  source=%v %q label=%q liveAction=%v\n", langs, label, sourceLabel(tor), liveActionName(tor.Name))
+		fmt.Fprintf(&out, "  hints=%v multiSub=%v\n", rules.SubtitleHints(tor.Name), rules.MultiSubtitleName(tor.Name))
+		langs, label := rules.SourceSubtitleGuess(tor.Name)
+		fmt.Fprintf(&out, "  source=%v %q label=%q liveAction=%v\n", langs, label, rules.sourceLabel(tor), rules.liveActionName(tor.Name))
 		season, last, ok := packRange(tor.Name)
 		fmt.Fprintf(&out, "  pack=%d,%d,%v suspicious=%q\n", season, last, ok, series.suspiciousPack(tor.Name))
 		v, why := series.decide(tor)
 		fmt.Fprintf(&out, "  series: %s (%s)\n", v, why)
 		v, why = movie.decide(tor)
 		fmt.Fprintf(&out, "  movie: %s (%s)\n", v, why)
-		hs := pref.hintScore(tor.Name)
+		hs := pref.hintScore(rules, tor.Name)
 		fmt.Fprintf(&out, "  hintScore=%d %q hinted=%v\n", hs.value, hs.lang, hs.hinted)
 	}
 

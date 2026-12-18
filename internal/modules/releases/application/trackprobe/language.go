@@ -37,39 +37,55 @@ func languageTable() map[string][]string {
 	}
 }
 
-// aliasToKey is languageTable inverted.
-func aliasToKey() map[string]string {
-	m := make(map[string]string)
-	for key, aliases := range languageTable() {
-		for _, a := range aliases {
-			m[a] = key
-		}
-	}
-	return m
+// Languages is the language table with its lookups (canonical key by alias, the names looked for
+// inside a track name), built once by NewLanguages and shared: modules keep no package-level
+// variables, and rebuilding the maps on every call made the auto-select's ranking ten times
+// slower. It is read-only after NewLanguages, so it is safe for concurrent use. A nil
+// *Languages works too (it builds a table for that call: tests, one-off callers).
+type Languages struct {
+	// table maps a canonical key to its aliases (languageTable).
+	table map[string][]string
+	// aliasToKey is table inverted.
+	aliasToKey map[string]string
+	// nameWords are the aliases that are looked for as words inside a track name
+	// ("Spanish (Latin America)", "Español [Castellano]"). Two- and three-letter codes are left
+	// out: they would match too much ("it", "de", "lat").
+	nameWords map[string]string
 }
 
-// nameWords are the aliases that are looked for as words inside a track name
-// ("Spanish (Latin America)", "Español [Castellano]"). Two- and three-letter
-// codes are left out: they would match too much ("it", "de", "lat").
-func nameWords() map[string]string {
-	m := make(map[string]string)
-	for alias, key := range aliasToKey() {
-		if len([]rune(alias)) > 3 {
-			m[alias] = key
+// NewLanguages builds the language table and its lookups.
+func NewLanguages() *Languages {
+	l := &Languages{table: languageTable(), aliasToKey: make(map[string]string), nameWords: make(map[string]string)}
+	for key, aliases := range l.table {
+		for _, a := range aliases {
+			l.aliasToKey[a] = key
 		}
 	}
-	return m
+	for alias, key := range l.aliasToKey {
+		if len([]rune(alias)) > 3 {
+			l.nameWords[alias] = key
+		}
+	}
+	return l
+}
+
+// orNew is l, or a new table when l is nil.
+func (l *Languages) orNew() *Languages {
+	if l != nil {
+		return l
+	}
+	return NewLanguages()
 }
 
 // Normalize turns a language code, IETF tag or name into its canonical key
 // ("spa", "es-419", "Español" -> "es"). Unknown values are returned lowercased
 // and trimmed; "" and "und" give "".
-func Normalize(value string) string {
+func (l *Languages) Normalize(value string) string {
 	v := strings.ToLower(strings.TrimSpace(value))
 	if v == "" || v == "und" || v == "unk" || v == "zxx" || v == "mul" {
 		return ""
 	}
-	aliasToKey := aliasToKey()
+	aliasToKey := l.orNew().aliasToKey
 	if key, ok := aliasToKey[v]; ok {
 		return key
 	}
@@ -84,7 +100,7 @@ func Normalize(value string) string {
 
 // LanguagesInName returns the languages named in a track name, in order
 // ("Spanish (Latin America)" -> ["es"]). It only knows full names, not codes.
-func LanguagesInName(name string) []string {
+func (l *Languages) LanguagesInName(name string) []string {
 	lower := strings.ToLower(name)
 	if lower == "" {
 		return nil
@@ -101,7 +117,7 @@ func LanguagesInName(name string) []string {
 		}
 		out = append(out, key)
 	}
-	nameWords := nameWords()
+	nameWords := l.orNew().nameWords
 	for i, w := range words {
 		if key, ok := nameWords[w]; ok {
 			add(key)
@@ -121,7 +137,8 @@ func LanguagesInName(name string) []string {
 // LanguageIETF, Language and Name. LanguageIETF wins over Language (Matroska
 // defaults Language to "eng" when the element is missing); languages named in
 // the track name are added after it.
-func TrackLanguages(language, languageIETF, name string) []string {
+func (l *Languages) TrackLanguages(language, languageIETF, name string) []string {
+	l = l.orNew()
 	var out []string
 	add := func(key string) {
 		if key == "" {
@@ -134,12 +151,12 @@ func TrackLanguages(language, languageIETF, name string) []string {
 		}
 		out = append(out, key)
 	}
-	if ietf := Normalize(languageIETF); ietf != "" {
+	if ietf := l.Normalize(languageIETF); ietf != "" {
 		add(ietf)
 	} else {
-		add(Normalize(language))
+		add(l.Normalize(language))
 	}
-	for _, k := range LanguagesInName(name) {
+	for _, k := range l.LanguagesInName(name) {
 		add(k)
 	}
 	return out
@@ -147,10 +164,11 @@ func TrackLanguages(language, languageIETF, name string) []string {
 
 // ParseList parses a comma-separated preference ("spa, es, spanish") into
 // canonical keys, deduplicated, in order.
-func ParseList(s string) []string {
+func (l *Languages) ParseList(s string) []string {
+	l = l.orNew()
 	var out []string
 	for _, part := range strings.Split(s, ",") {
-		key := Normalize(part)
+		key := l.Normalize(part)
 		if key == "" {
 			continue
 		}
@@ -170,8 +188,8 @@ func ParseList(s string) []string {
 
 // Code3 returns the three-letter code of a canonical key ("es" -> "spa"), for
 // logs and status texts. Unknown keys are returned as they are.
-func Code3(key string) string {
-	for _, a := range languageTable()[key] {
+func (l *Languages) Code3(key string) string {
+	for _, a := range l.orNew().table[key] {
 		if len(a) == 3 && a == strings.ToLower(a) && isASCII(a) {
 			return a
 		}
@@ -190,8 +208,8 @@ func isASCII(s string) bool {
 
 // LanguageName returns the English name of a canonical key ("es" ->
 // "Spanish"), for logs and status texts; ok is false for an unknown key.
-func LanguageName(key string) (name string, ok bool) {
-	for _, a := range languageTable()[key] {
+func (l *Languages) LanguageName(key string) (name string, ok bool) {
+	for _, a := range l.orNew().table[key] {
 		if len(a) > 3 && isASCII(a) {
 			return strings.ToUpper(a[:1]) + a[1:], true
 		}

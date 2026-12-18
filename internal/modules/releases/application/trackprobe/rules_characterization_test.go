@@ -23,31 +23,32 @@ var updateGolden = flag.Bool("update-golden", false, "rewrite the golden files o
 
 func TestCharacterizationLanguageAndCodecRules(t *testing.T) {
 	var out bytes.Buffer
+	langs := NewLanguages()
 	values := []string{"", "und", "spa", "es-419", "es_MX", "Español", "castellano", "LATINO", "eng", "en-US",
 		"jpn", "ja", "japanese", "pt-BR", "brazilian", "fre", "ger", "ita", "chi", "zh-Hant", "kor", "rus", "ara",
 		"pol", "tur", "ind", "tha", "vie", "hin", "dut", "may", "ukr", "heb", "klingon", "mul", "zxx"}
 	for _, v := range values {
-		key := Normalize(v)
-		name, ok := LanguageName(key)
-		fmt.Fprintf(&out, "%q -> %q code3=%q name=%q,%v\n", v, key, Code3(key), name, ok)
+		key := langs.Normalize(v)
+		name, ok := langs.LanguageName(key)
+		fmt.Fprintf(&out, "%q -> %q code3=%q name=%q,%v\n", v, key, langs.Code3(key), name, ok)
 	}
 	for _, list := range []string{"spa, es, spanish", "eng,jpn, en", " , und, latino, pt-br", "es-419,es-ES,ita"} {
-		fmt.Fprintf(&out, "ParseList(%q) = %v\n", list, ParseList(list))
+		fmt.Fprintf(&out, "ParseList(%q) = %v\n", list, langs.ParseList(list))
 	}
 	for _, n := range []string{"Spanish (Latin America)", "Español [Castellano]", "English Signs & Songs",
 		"Bahasa Indonesia", "Latin American Spanish", "Full Subs", "Português (Brasil)", "Deutsch", "it de lat"} {
-		fmt.Fprintf(&out, "LanguagesInName(%q) = %v\n", n, LanguagesInName(n))
+		fmt.Fprintf(&out, "LanguagesInName(%q) = %v\n", n, langs.LanguagesInName(n))
 	}
 	for _, tl := range [][3]string{{"eng", "", ""}, {"eng", "es-419", "Latino"}, {"spa", "", "English Subs"},
 		{"", "", "Spanish (Latin America)"}, {"und", "pt-BR", ""}} {
-		fmt.Fprintf(&out, "TrackLanguages(%q, %q, %q) = %v\n", tl[0], tl[1], tl[2], TrackLanguages(tl[0], tl[1], tl[2]))
+		fmt.Fprintf(&out, "TrackLanguages(%q, %q, %q) = %v\n", tl[0], tl[1], tl[2], langs.TrackLanguages(tl[0], tl[1], tl[2]))
 	}
 	codecs := []string{"S_TEXT/ASS", "S_ASS", "S_TEXT/SSA", "S_TEXT/UTF8", "S_TEXT/WEBVTT", "D_WEBVTT/SUBTITLES",
 		"S_HDMV/PGS", "S_VOBSUB", "S_DVBSUB", "S_HDMV/TEXTST", "S_TEXT/USF", "S_IMAGE/BMP", "A_AAC", "A_OPUS", "", "S_UNKNOWN"}
 	var tracks []Track
 	for i, c := range codecs {
 		fmt.Fprintf(&out, "codec %q: kind=%q label=%q directPlay=%v\n", c, SubtitleKind(c), CodecLabel(c), DirectPlayText(c))
-		tr := Track{Languages: []string{Normalize(values[2+i%20])}, CodecID: c, Kind: SubtitleKind(c), Number: uint64(i + 1)}
+		tr := Track{Languages: []string{langs.Normalize(values[2+i%20])}, CodecID: c, Kind: SubtitleKind(c), Number: uint64(i + 1)}
 		fmt.Fprintf(&out, "  TrackLanguage=%q\n", TrackLanguage(tr))
 		tracks = append(tracks, tr)
 	}

@@ -30,6 +30,7 @@ type (
 		onStatusCtx       func(context.Context, StreamAutoSelectStatusPayload)
 		statusMu          sync.Mutex
 		franchises        *FranchiseCache
+		rules             *NameRules
 	}
 
 	NewAutoSelectOptions struct {
@@ -45,6 +46,8 @@ type (
 		// Franchises is the relations cache of the "same work?" check, shared between
 		// auto-selects (nil: one of its own).
 		Franchises *FranchiseCache
+		// Rules read release and file names, shared between auto-selects (nil: its own).
+		Rules *NameRules
 	}
 )
 
@@ -53,8 +56,13 @@ func New(opts *NewAutoSelectOptions) *AutoSelect {
 	if franchises == nil {
 		franchises = NewFranchiseCache()
 	}
+	rules := opts.Rules
+	if rules == nil {
+		rules = NewNameRules(nil)
+	}
 	return &AutoSelect{
 		franchises:        franchises,
+		rules:             rules,
 		logger:            opts.Logger,
 		torrentRepository: opts.TorrentRepository,
 		metadataProvider:  opts.MetadataProvider,
@@ -244,6 +252,7 @@ func (s *AutoSelect) findBestTorrent(
 	})
 	idc.franchise = func() (*franchise, error) { return s.loadFranchise(ctx, media) }
 	idc.logger = s.logger
+	idc.rules = s.rules
 	idc.noteProvider(torrents)
 	canProbe := mode == SelectionModeDebrid && cfg.trackProbe != nil && cfg.trackProbe.Linker != nil
 	if canProbe {

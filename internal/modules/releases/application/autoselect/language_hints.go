@@ -10,7 +10,6 @@ package autoselect
 
 import (
 	"regexp"
-	"seanime/internal/modules/releases/application/trackprobe"
 	"strings"
 	"unicode"
 )
@@ -19,6 +18,9 @@ type nameToken struct {
 	word      string
 	inBracket bool
 }
+
+// The functions below build the word lists and regular expressions of the hints; NewNameRules
+// calls them once (NameRules).
 
 // The start of the technical part of a name (resolution, source, SxxEyy).
 func hintTailRe() *regexp.Regexp {
@@ -109,12 +111,12 @@ func tokenizeName(name string) []nameToken {
 // hintLanguage returns the canonical language of a word used next to a
 // subtitle marker ("español", "spanish", "spa", "eng"), or "". Two-letter codes
 // are left out: "sub it" or "sub de" are too ambiguous.
-func hintLanguage(word string) string {
+func (r *NameRules) hintLanguage(word string) string {
 	if len([]rune(word)) < 3 {
 		return ""
 	}
-	key := trackprobe.Normalize(word)
-	if _, ok := trackprobe.LanguageName(key); !ok {
+	key := r.langs.Normalize(word)
+	if _, ok := r.langs.LanguageName(key); !ok {
 		return ""
 	}
 	return key
@@ -123,8 +125,9 @@ func hintLanguage(word string) string {
 // SubtitleHints returns the subtitle languages a release name says it has
 // (canonical keys, in order of appearance). A name marked as multi-subtitle
 // without listing them gives nil: unknown, not "every language".
-func SubtitleHints(name string) []string {
-	if name == "" || hintMultiRe().MatchString(name) {
+func (r *NameRules) SubtitleHints(name string) []string {
+	r = r.orNew()
+	if name == "" || r.hintMulti.MatchString(name) {
 		return nil
 	}
 	tokens := tokenizeName(name)
@@ -141,8 +144,7 @@ func SubtitleHints(name string) []string {
 		out = append(out, key)
 	}
 
-	// Built once per name (they are functions: modules keep no package-level variables).
-	tailRe, dubWords, subWords, subTokens, shortSpanish := hintTailRe(), hintDubWords(), hintSubWords(), hintSubTokens(), hintShortSpanish()
+	tailRe, dubWords, subWords, subTokens, shortSpanish := r.hintTail, r.hintDubWords, r.hintSubWords, r.hintSubTokens, r.hintShortSpanish
 	tail := len(tokens)
 	dubContext := false
 	for i, t := range tokens {
@@ -158,10 +160,10 @@ func SubtitleHints(name string) []string {
 		// Explicit subtitle markers count anywhere.
 		if subWords[t.word] {
 			if i > 0 {
-				add(hintLanguage(tokens[i-1].word))
+				add(r.hintLanguage(tokens[i-1].word))
 			}
 			for j := i + 1; j < len(tokens) && j <= i+2; j++ {
-				if key := hintLanguage(tokens[j].word); key != "" {
+				if key := r.hintLanguage(tokens[j].word); key != "" {
 					add(key)
 					break
 				}
@@ -183,10 +185,10 @@ func SubtitleHints(name string) []string {
 			continue
 		}
 		if len([]rune(t.word)) > 3 {
-			add(hintLanguage(t.word))
+			add(r.hintLanguage(t.word))
 		}
 	}
-	if !dubContext && hintSpanishTagRe().MatchString(name) {
+	if !dubContext && r.hintSpanishTag.MatchString(name) {
 		add("es")
 	}
 	return out
@@ -194,12 +196,12 @@ func SubtitleHints(name string) []string {
 
 // hintScore is what a release name promises of the subtitle preference: the
 // most preferred hinted language, marked as hinted (not seen in the tracks).
-func (p TrackPreference) hintScore(name string) trackScore {
+func (p TrackPreference) hintScore(r *NameRules, name string) trackScore {
 	if len(p.Subtitles) == 0 {
 		return trackScore{}
 	}
 	best := -1
-	for _, h := range SubtitleHints(name) {
+	for _, h := range r.SubtitleHints(name) {
 		for i, w := range p.Subtitles {
 			if h == w && (best < 0 || i < best) {
 				best = i
@@ -216,15 +218,16 @@ func (p TrackPreference) hintScore(name string) trackScore {
 // language up the ranked list, past releases with a weaker (or no) hint, but
 // never past a release of a better resolution: a hint can't make a lower
 // resolution win. Without hints the order is unchanged.
-func promoteHinted(candidates []*candidate, subtitles []string, resScore func(*candidate) int) {
+func promoteHinted(r *NameRules, candidates []*candidate, subtitles []string, resScore func(*candidate) int) {
 	if len(subtitles) == 0 || len(candidates) < 2 {
 		return
 	}
+	r = r.orNew()
 	pref := TrackPreference{Subtitles: subtitles}
 	hint := make(map[*candidate]int, len(candidates))
 	any := false
 	for _, c := range candidates {
-		hint[c] = pref.hintScore(c.torrent.Name).value
+		hint[c] = pref.hintScore(r, c.torrent.Name).value
 		any = any || hint[c] > 0
 	}
 	if !any {

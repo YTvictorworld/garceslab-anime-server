@@ -109,7 +109,7 @@ func (l *lazySeasonGuard) rejectsFile(f *torrentanalyzer.File) bool {
 	if f == nil || f.GetLocalFile() == nil {
 		return false
 	}
-	n := parseFileName(f)
+	n := l.s.rules.parseFileName(f)
 	if !hasLaterSeason(n) {
 		return false
 	}

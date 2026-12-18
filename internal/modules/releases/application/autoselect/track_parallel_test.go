@@ -299,6 +299,7 @@ func TestPreferTracks_BudgetCutOffIsLogged(t *testing.T) {
 }
 
 func TestSourceSubtitleGuess(t *testing.T) {
+	rules := NewNameRules(nil)
 	for name, want := range map[string]string{
 		"Show.S01E09.1080p.CR.WEB-DL.AAC2.0.H.264-VARYG.mkv":                  "CR release",
 		"[Erai-raws] Show - 10 [1080p CR WEB-DL AVC AAC][MultiSub][D2C0ADA4]": "CR release",
@@ -310,14 +311,15 @@ func TestSourceSubtitleGuess(t *testing.T) {
 		"Show.S01E09.1080p.BILI.WEB-DL.JPN.AAC2.0.H.265.MSubs-ToonsHub.mkv": "",
 		"Show.S01E14.1080p.BluRay.CR.mkv":                                   "", // not a WEB release
 	} {
-		_, got := SourceSubtitleGuess(name)
+		_, got := rules.SourceSubtitleGuess(name)
 		assert.Equal(t, want, got, name)
 	}
-	assert.Equal(t, "spa subs likely (CR release)", issue44Pref.sourceGuess("Show.S01E09.1080p.CR.WEB-DL.mkv").label())
-	assert.Equal(t, 0, NewTrackPreference("ita", "", "").sourceGuess("Show.S01E09.1080p.CR.WEB-DL.mkv").value, "Italian isn't promised")
+	assert.Equal(t, "spa subs likely (CR release)", issue44Pref.sourceGuess(rules, "Show.S01E09.1080p.CR.WEB-DL.mkv").label(nil))
+	assert.Equal(t, 0, NewTrackPreference("ita", "", "").sourceGuess(rules, "Show.S01E09.1080p.CR.WEB-DL.mkv").value, "Italian isn't promised")
 }
 
 func TestMultiSubtitleName(t *testing.T) {
+	rules := NewNameRules(nil)
 	for name, want := range map[string]bool{
 		"[DragsterPS] Yu-Gi-Oh! S01E02 [480p] [Multi-Audio] [Multi-Subs] [137EDBFA].mkv": true,
 		"[Erai-raws] Show - 01 [720p CR WEB-DL AVC AAC][MultiSub][CC2767AF].mkv":         true,
@@ -325,6 +327,6 @@ func TestMultiSubtitleName(t *testing.T) {
 		"[Group] Show - 01 [Multi-Audio].mkv":                                            false,
 		"[SubsPlease] Show - 01 (1080p).mkv":                                             false,
 	} {
-		assert.Equal(t, want, MultiSubtitleName(name), name)
+		assert.Equal(t, want, rules.MultiSubtitleName(name), name)
 	}
 }

@@ -42,7 +42,7 @@ func (s *AutoSelect) chooseDebridFile(media *anilist.CompleteAnime, analysis ana
 	}
 
 	isBatch := t != nil && t.IsBatch
-	file, rule, ok := pickFallbackFile(analysis.GetFiles(), episodeNumber, isBatch, s.episodeMetadata(media))
+	file, rule, ok := pickFallbackFile(s.rules, analysis.GetFiles(), episodeNumber, isBatch, s.episodeMetadata(media))
 	if !ok {
 		return nil, "", fmt.Errorf("episode not found")
 	}
@@ -87,7 +87,8 @@ func (s *AutoSelect) fetchEpisodeMetadata(media *anilist.CompleteAnime) (*metada
 //     on exactly one video file whose season/episode doesn't contradict the metadata.
 //
 // Nothing is guessed: when a rule finds zero or several files, it doesn't pick one.
-func pickFallbackFile(files []*torrentanalyzer.File, episode int, isBatch bool, meta *metadata.AnimeMetadata) (*torrentanalyzer.File, string, bool) {
+func pickFallbackFile(r *NameRules, files []*torrentanalyzer.File, episode int, isBatch bool, meta *metadata.AnimeMetadata) (*torrentanalyzer.File, string, bool) {
+	r = r.orNew()
 	// The analyzer already dropped non-video files (.nfo, -thumb.jpg, subtitles), unless the
 	// torrent has no video at all; keep only real videos either way.
 	videos := make([]*torrentanalyzer.File, 0, len(files))
@@ -109,7 +110,7 @@ func pickFallbackFile(files []*torrentanalyzer.File, episode int, isBatch bool, 
 			// result: not trustworthy without a match.
 			return nil, "", false
 		}
-		n := parseFileName(videos[0])
+		n := r.parseFileName(videos[0])
 		if n.contradicts(episode, want, haveMapping) {
 			return nil, "", false
 		}
@@ -120,7 +121,7 @@ func pickFallbackFile(files []*torrentanalyzer.File, episode int, isBatch bool, 
 	if haveMapping {
 		var match []*torrentanalyzer.File
 		for _, f := range videos {
-			n := parseFileName(f)
+			n := r.parseFileName(f)
 			if !n.multiEpisode && n.season == want.season && n.episode == want.episode {
 				match = append(match, f)
 			}
@@ -136,7 +137,7 @@ func pickFallbackFile(files []*torrentanalyzer.File, episode int, isBatch bool, 
 	// 3. Explicit absolute marker
 	var match []*torrentanalyzer.File
 	for _, f := range videos {
-		n := parseFileName(f)
+		n := r.parseFileName(f)
 		if n.multiEpisode || !n.hasOnlyMarker(episode) {
 			continue
 		}
@@ -211,7 +212,8 @@ func dashNumberRe() *regexp.Regexp {
 	return regexp.MustCompile(`\s-\s0*(\d{1,4})(?:v\d)?\s-\s`)
 }
 
-func parseFileName(f *torrentanalyzer.File) parsedFileName {
+func (r *NameRules) parseFileName(f *torrentanalyzer.File) parsedFileName {
+	r = r.orNew()
 	lf := f.GetLocalFile()
 	var n parsedFileName
 	name := strings.TrimSuffix(path.Base(f.GetPath()), path.Ext(f.GetPath()))
@@ -221,7 +223,7 @@ func parseFileName(f *torrentanalyzer.File) parsedFileName {
 		n.episode, _ = strconv.Atoi(lf.ParsedData.Episode)
 		n.multiEpisode = len(lf.ParsedData.EpisodeRange) > 0 || len(lf.ParsedData.SeasonRange) > 0
 	}
-	if multiEpisodeRe().MatchString(name) {
+	if r.multiEpisode.MatchString(name) {
 		n.multiEpisode = true
 	}
 	if n.season == 0 {
@@ -253,15 +255,15 @@ func parseFileName(f *torrentanalyzer.File) parsedFileName {
 		}
 		n.markers = append(n.markers, v)
 	}
-	for _, m := range episodeWordRe().FindAllStringSubmatch(name, -1) {
+	for _, m := range r.episodeWord.FindAllStringSubmatch(name, -1) {
 		v, _ := strconv.Atoi(m[1])
 		add(v, false)
 	}
-	for _, m := range dashNumberRe().FindAllStringSubmatch(name, -1) {
+	for _, m := range r.dashNumber.FindAllStringSubmatch(name, -1) {
 		v, _ := strconv.Atoi(m[1])
 		add(v, false)
 	}
-	for _, m := range parenNumberRe().FindAllStringSubmatch(name, -1) {
+	for _, m := range r.parenNumber.FindAllStringSubmatch(name, -1) {
 		v, _ := strconv.Atoi(m[1])
 		add(v, true)
 	}

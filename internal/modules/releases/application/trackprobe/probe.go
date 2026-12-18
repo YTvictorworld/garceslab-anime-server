@@ -35,6 +35,8 @@ type (
 		Client     *http.Client
 		MaxBytes   int64
 		ChunkBytes int64
+		// Languages reads the tracks' languages (nil: a table built for this probe).
+		Languages *Languages
 	}
 
 	// Stats tell how much a probe fetched.
@@ -54,7 +56,7 @@ func ProbeURL(ctx context.Context, link string, opts Options) (*Tracks, Stats, e
 		opts.ChunkBytes = DefaultChunkBytes
 	}
 	rr := newRangeReader(ctx, opts.Client, link, opts.ChunkBytes, opts.MaxBytes)
-	tracks, err := ProbeReader(rr)
+	tracks, err := probeReader(rr, opts.Languages)
 	return tracks, Stats{Requests: rr.requests, Bytes: rr.fetched}, err
 }
 
@@ -62,6 +64,11 @@ func ProbeURL(ctx context.Context, link string, opts Options) (*Tracks, Stats, e
 // the top-level elements up to Tracks, skipping (not reading) everything else
 // and following the SeekHead when Tracks comes later in the file.
 func ProbeReader(rs io.ReadSeeker) (*Tracks, error) {
+	return probeReader(rs, nil)
+}
+
+// probeReader is ProbeReader with the language table to use (nil: a new one).
+func probeReader(rs io.ReadSeeker, langs *Languages) (*Tracks, error) {
 	er := matroska.NewEBMLReader(rs)
 	if _, err := er.Seek(0, io.SeekStart); err != nil {
 		return nil, err
@@ -118,7 +125,7 @@ func ProbeReader(rs io.ReadSeeker) (*Tracks, error) {
 			if err != nil {
 				return nil, err
 			}
-			out, err := parseTracks(ebmlRaw, raw)
+			out, err := parseTracks(langs, ebmlRaw, raw)
 			if err != nil {
 				return nil, err
 			}
@@ -278,7 +285,8 @@ func segmentInfoDuration(data []byte) int64 {
 
 // parseTracks feeds the EBML header and the Tracks element to the matroska
 // parser as a tiny file (EBML header, unknown-size Segment, Tracks).
-func parseTracks(ebmlRaw, tracksRaw []byte) (*Tracks, error) {
+func parseTracks(langs *Languages, ebmlRaw, tracksRaw []byte) (*Tracks, error) {
+	langs = langs.orNew()
 	var syn bytes.Buffer
 	syn.Grow(len(ebmlRaw) + 12 + len(tracksRaw))
 	syn.Write(ebmlRaw)
@@ -301,7 +309,7 @@ func parseTracks(ebmlRaw, tracksRaw []byte) (*Tracks, error) {
 			continue
 		}
 		t := Track{
-			Languages: TrackLanguages(ti.Language, ti.LanguageIETF, ti.Name),
+			Languages: langs.TrackLanguages(ti.Language, ti.LanguageIETF, ti.Name),
 			Name:      strings.TrimSpace(ti.Name),
 			Forced:    ti.Forced,
 			Number:    uint64(ti.Number),

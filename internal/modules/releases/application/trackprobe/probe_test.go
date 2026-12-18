@@ -22,6 +22,7 @@ import (
 )
 
 func TestNormalize(t *testing.T) {
+	langs := NewLanguages()
 	cases := map[string]string{
 		"spa": "es", "es": "es", "es-419": "es", "es-ES": "es", "ES_mx": "es", "Español": "es",
 		"castellano": "es", "Latino": "es", "eng": "en", "en-US": "en", "fre": "fr", "fra": "fr",
@@ -31,30 +32,32 @@ func TestNormalize(t *testing.T) {
 		"lat": "lat",
 	}
 	for in, want := range cases {
-		assert.Equal(t, want, Normalize(in), in)
+		assert.Equal(t, want, langs.Normalize(in), in)
 	}
 }
 
 func TestTrackLanguages(t *testing.T) {
-	assert.Equal(t, []string{"es"}, TrackLanguages("spa", "es-419", "Spanish (Latin America)"))
-	assert.Equal(t, []string{"es"}, TrackLanguages("spa", "", ""))
+	langs := NewLanguages()
+	assert.Equal(t, []string{"es"}, langs.TrackLanguages("spa", "es-419", "Spanish (Latin America)"))
+	assert.Equal(t, []string{"es"}, langs.TrackLanguages("spa", "", ""))
 	// Language defaulted to eng by Matroska, the name says Spanish.
-	assert.Equal(t, []string{"en", "es"}, TrackLanguages("eng", "", "Español (Latino)"))
+	assert.Equal(t, []string{"en", "es"}, langs.TrackLanguages("eng", "", "Español (Latino)"))
 	// IETF wins over Language.
-	assert.Equal(t, []string{"pt"}, TrackLanguages("eng", "pt-BR", ""))
-	assert.Equal(t, []string{"es"}, TrackLanguages("und", "", "Castellano"))
+	assert.Equal(t, []string{"pt"}, langs.TrackLanguages("eng", "pt-BR", ""))
+	assert.Equal(t, []string{"es"}, langs.TrackLanguages("und", "", "Castellano"))
 	// Codes are not looked for inside names ("it" in "Signs (it)" stays out).
-	assert.Equal(t, []string{"en"}, TrackLanguages("eng", "", "Signs it de"))
-	assert.Nil(t, TrackLanguages("und", "", ""))
+	assert.Equal(t, []string{"en"}, langs.TrackLanguages("eng", "", "Signs it de"))
+	assert.Nil(t, langs.TrackLanguages("und", "", ""))
 }
 
 func TestParseList(t *testing.T) {
-	assert.Equal(t, []string{"es", "en"}, ParseList("spa, es, spanish, eng, en, english"))
-	assert.Equal(t, []string{"ja"}, ParseList("jpn, jp, ja, japanese"))
-	assert.Empty(t, ParseList(" , "))
-	assert.Equal(t, "spa", Code3("es"))
-	assert.Equal(t, "fre", Code3("fr"))
-	assert.Equal(t, "eng", Code3("en"))
+	langs := NewLanguages()
+	assert.Equal(t, []string{"es", "en"}, langs.ParseList("spa, es, spanish, eng, en, english"))
+	assert.Equal(t, []string{"ja"}, langs.ParseList("jpn, jp, ja, japanese"))
+	assert.Empty(t, langs.ParseList(" , "))
+	assert.Equal(t, "spa", langs.Code3("es"))
+	assert.Equal(t, "fre", langs.Code3("fr"))
+	assert.Equal(t, "eng", langs.Code3("en"))
 }
 
 // rangeServer serves a file with Range support and counts what it sent.

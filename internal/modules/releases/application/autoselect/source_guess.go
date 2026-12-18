@@ -16,16 +16,16 @@ import (
 	"regexp"
 )
 
-// sourceLanguages are the subtitle languages the WEB releases of a source
-// carry. Keys are name tokens (lowercase).
-func sourceLanguages() map[string]struct {
+// sourceLanguage is what a source's WEB releases carry: the label for logs and the languages.
+type sourceLanguage struct {
 	label string
 	langs []string
-} {
-	return map[string]struct {
-		label string
-		langs []string
-	}{
+}
+
+// sourceLanguages are the subtitle languages the WEB releases of a source
+// carry. Keys are name tokens (lowercase).
+func sourceLanguages() map[string]sourceLanguage {
+	return map[string]sourceLanguage{
 		"cr":          {"CR release", []string{"en", "es", "pt", "fr", "de"}},
 		"crunchyroll": {"CR release", []string{"en", "es", "pt", "fr", "de"}},
 		"dsnp":        {"DSNP release", []string{"en", "es", "pt", "fr", "de"}},
@@ -47,10 +47,11 @@ func multiSubRe() *regexp.Regexp {
 
 // SourceSubtitleGuess returns the subtitle languages a release probably has
 // from its WEB source, and a label for logs ("CR release"), or nil.
-func SourceSubtitleGuess(name string) ([]string, string) {
+func (r *NameRules) SourceSubtitleGuess(name string) ([]string, string) {
+	r = r.orNew()
 	tokens := tokenizeName(name)
 	web := false
-	webTokens := webTokens()
+	webTokens := r.webTokens
 	for _, t := range tokens {
 		if webTokens[t.word] {
 			web = true
@@ -60,7 +61,7 @@ func SourceSubtitleGuess(name string) ([]string, string) {
 	if !web {
 		return nil, ""
 	}
-	sourceLanguages := sourceLanguages()
+	sourceLanguages := r.sourceLanguages
 	for _, t := range tokens {
 		if s, ok := sourceLanguages[t.word]; ok {
 			return s.langs, s.label
@@ -71,16 +72,16 @@ func SourceSubtitleGuess(name string) ([]string, string) {
 
 // MultiSubtitleName tells whether a release name says it has several subtitle
 // languages without listing them.
-func MultiSubtitleName(name string) bool {
-	return multiSubRe().MatchString(name)
+func (r *NameRules) MultiSubtitleName(name string) bool {
+	return r.orNew().multiSub.MatchString(name)
 }
 
 // sourceGuess is what a release's source promises of the subtitle preference.
-func (p TrackPreference) sourceGuess(name string) trackScore {
+func (p TrackPreference) sourceGuess(r *NameRules, name string) trackScore {
 	if len(p.Subtitles) == 0 {
 		return trackScore{}
 	}
-	langs, label := SourceSubtitleGuess(name)
+	langs, label := r.SourceSubtitleGuess(name)
 	best := -1
 	for _, l := range langs {
 		for i, w := range p.Subtitles {

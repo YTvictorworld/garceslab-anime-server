@@ -66680,6 +66680,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "rules",
+        "jsonName": "rules",
+        "goType": "NameRules",
+        "typescriptType": "NameRules",
+        "usedTypescriptType": "NameRules",
+        "usedStructName": "modules/releases/application/autoselect.NameRules",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -66768,6 +66779,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Rules",
+        "jsonName": "Rules",
+        "goType": "NameRules",
+        "typescriptType": "NameRules",
+        "usedTypescriptType": "NameRules",
+        "usedStructName": "modules/releases/application/autoselect.NameRules",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -66797,6 +66819,248 @@
     ],
     "embeddedStructNames": [
       "sync.Mutex"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/application/autoselect/rules.go",
+    "filename": "rules.go",
+    "name": "NameRules",
+    "formattedName": "NameRules",
+    "package": "modules/releases/application/autoselect",
+    "fields": [
+      {
+        "name": "langs",
+        "jsonName": "langs",
+        "goType": "trackprobe.Languages",
+        "typescriptType": "Languages",
+        "usedTypescriptType": "Languages",
+        "usedStructName": "modules/releases/application/trackprobe.Languages",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintTail",
+        "jsonName": "hintTail",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintSubWords",
+        "jsonName": "hintSubWords",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintSubTokens",
+        "jsonName": "hintSubTokens",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintSpanishTag",
+        "jsonName": "hintSpanishTag",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintShortSpanish",
+        "jsonName": "hintShortSpanish",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintMulti",
+        "jsonName": "hintMulti",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hintDubWords",
+        "jsonName": "hintDubWords",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sourceLanguages",
+        "jsonName": "sourceLanguages",
+        "goType": "map[string]sourceLanguage",
+        "typescriptType": "Record\u003cstring, sourceLanguage\u003e",
+        "usedTypescriptType": "sourceLanguage",
+        "usedStructName": "modules/releases/application/autoselect.sourceLanguage",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "webTokens",
+        "jsonName": "webTokens",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "multiSub",
+        "jsonName": "multiSub",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "animeServices",
+        "jsonName": "animeServices",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "animeServiceTags",
+        "jsonName": "animeServiceTags",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "animeOnlyProviders",
+        "jsonName": "animeOnlyProviders",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "animeOnlyIndexers",
+        "jsonName": "animeOnlyIndexers",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "word",
+        "jsonName": "word",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "nameMarker",
+        "jsonName": "nameMarker",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "dramaBracket",
+        "jsonName": "dramaBracket",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "parenNumber",
+        "jsonName": "parenNumber",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "multiEpisode",
+        "jsonName": "multiEpisode",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "episodeWord",
+        "jsonName": "episodeWord",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "dashNumber",
+        "jsonName": "dashNumber",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " NameRules are the word lists and regular expressions the auto-select reads release and file",
+      " names with (language hints, the streaming source, the \"same work?\" check, the debrid file",
+      " fallback) and the language table they use. Modules keep no package-level variables, and",
+      " building them again on every call made ranking a search ten times slower, so they are built",
+      " once (NewNameRules; releases.New does it for the whole module) and shared. They are read-only",
+      " after NewNameRules, so safe for concurrent use. A nil *NameRules works too: it builds the",
+      " rules for that call (tests, one-off callers)."
     ]
   },
   {
@@ -68109,6 +68373,49 @@
     ]
   },
   {
+    "filepath": "../internal/modules/releases/application/trackprobe/language.go",
+    "filename": "language.go",
+    "name": "Languages",
+    "formattedName": "Languages",
+    "package": "modules/releases/application/trackprobe",
+    "fields": [
+      {
+        "name": "table",
+        "jsonName": "table",
+        "goType": "map[string][]string",
+        "typescriptType": "Record\u003cstring, Array\u003cstring\u003e\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "aliasToKey",
+        "jsonName": "aliasToKey",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "nameWords",
+        "jsonName": "nameWords",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Languages is the language table with its lookups (canonical key by alias, the names looked for",
+      " inside a track name), built once by NewLanguages and shared: modules keep no package-level",
+      " variables, and rebuilding the maps on every call made the auto-select's ranking ten times",
+      " slower. It is read-only after NewLanguages, so it is safe for concurrent use. A nil",
+      " *Languages works too (it builds a table for that call: tests, one-off callers)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/releases/application/trackprobe/probe.go",
     "filename": "probe.go",
     "name": "Options",
@@ -68141,6 +68448,17 @@
         "goType": "int64",
         "typescriptType": "number",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Languages",
+        "jsonName": "Languages",
+        "goType": "Languages",
+        "typescriptType": "Languages",
+        "usedTypescriptType": "Languages",
+        "usedStructName": "modules/releases/application/trackprobe.Languages",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -69368,6 +69686,28 @@
         "typescriptType": "FranchiseCache",
         "usedTypescriptType": "FranchiseCache",
         "usedStructName": "modules/releases/application/autoselect.FranchiseCache",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "langs",
+        "jsonName": "langs",
+        "goType": "trackprobe.Languages",
+        "typescriptType": "Languages",
+        "usedTypescriptType": "Languages",
+        "usedStructName": "modules/releases/application/trackprobe.Languages",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "rules",
+        "jsonName": "rules",
+        "goType": "autoselect.NameRules",
+        "typescriptType": "NameRules",
+        "usedTypescriptType": "NameRules",
+        "usedStructName": "modules/releases/application/autoselect.NameRules",
         "required": false,
         "public": false,
         "comments": []

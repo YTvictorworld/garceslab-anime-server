@@ -74,7 +74,7 @@ func (s *AutoSelect) filterAndSort(
 	// language ("sub. español") moves up past releases without it, never past
 	// a better resolution.
 	if langs, _ := ctx.Value(hintLanguagesKey).([]string); len(langs) > 0 {
-		promoteHinted(candidates, langs, func(c *candidate) int { return resolutionScore(c, profile) })
+		promoteHinted(s.rules, candidates, langs, func(c *candidate) int { return resolutionScore(c, profile) })
 	}
 
 	var filteredTorrents []*hibiketorrent.AnimeTorrent

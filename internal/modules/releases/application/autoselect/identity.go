@@ -148,6 +148,9 @@ func (w *workRef) lenientEpisode() bool {
 	return w.episode <= 1 || (w.episodes > 0 && w.episode >= w.episodes)
 }
 
+// The functions below build the word lists and regular expressions of the check; NewNameRules
+// calls them once (NameRules).
+
 // Sources that only carry anime. Keys are lowercase words of the provider ID, the indexer or the
 // streaming service ("Torrentio|NyaaSi" → "torrentio", "nyaasi").
 
@@ -192,16 +195,17 @@ func dramaBracketRe() *regexp.Regexp {
 }
 
 // sourceLabel names the trusted anime source of a release, or "".
-func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
+func (r *NameRules) sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 	if t == nil {
 		return ""
 	}
-	if animeOnlyProviders()[strings.ToLower(t.Provider)] {
+	r = r.orNew()
+	if r.animeOnlyProviders[strings.ToLower(t.Provider)] {
 		return "provider " + t.Provider
 	}
-	wordRe, animeServices := wordRe(), animeServices()
+	wordRe, animeServices := r.word, r.animeServices
 	for _, w := range wordRe.FindAllString(strings.ToLower(t.Indexer), -1) {
-		if animeOnlyIndexers()[w] {
+		if r.animeOnlyIndexers[w] {
 			return "indexer " + t.Indexer
 		}
 	}
@@ -218,7 +222,7 @@ func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 	}
 	tokens := tokenizeName(t.Name)
 	web := false
-	webTokens := webTokens()
+	webTokens := r.webTokens
 	for _, tok := range tokens {
 		if webTokens[tok.word] {
 			web = true
@@ -226,7 +230,7 @@ func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 		}
 	}
 	if web {
-		animeServiceTags := animeServiceTags()
+		animeServiceTags := r.animeServiceTags
 		for _, tok := range tokens {
 			if s, ok := animeServiceTags[tok.word]; ok {
 				return s + " release"
@@ -238,7 +242,7 @@ func sourceLabel(t *hibiketorrent.AnimeTorrent) string {
 
 // liveActionName tells whether a name says it's a live action. Most live-action names don't, so
 // this only ever rejects.
-func liveActionName(name string) bool {
+func (r *NameRules) liveActionName(name string) bool {
 	tokens := tokenizeName(name)
 	for i, tok := range tokens {
 		switch tok.word {
@@ -250,7 +254,7 @@ func liveActionName(name string) bool {
 			}
 		}
 	}
-	return dramaBracketRe().MatchString(name)
+	return r.orNew().dramaBracket.MatchString(name)
 }
 
 // yearToken returns a release year (1950 … next year) in a word.
@@ -268,9 +272,9 @@ func yearToken(word string) (int, bool) {
 // nameYears returns the years in the title part of a name (before the first episode, season or
 // resolution marker), leaving out years that are part of the work's titles and dates
 // ("2024.01.05").
-func (w *workRef) nameYears(name string) []int {
+func (w *workRef) nameYears(r *NameRules, name string) []int {
 	head := name
-	if loc := nameMarkerRe().FindStringIndex(name); loc != nil {
+	if loc := r.orNew().nameMarker.FindStringIndex(name); loc != nil {
 		head = name[:loc[0]]
 	}
 	tokens := tokenizeName(head)
@@ -314,11 +318,11 @@ func isDatePart(word string, maxValue int) bool {
 //
 // A live action that came out while the anime still airs (One Piece 2023) passes this rule; the
 // length check rejects it.
-func (w *workRef) yearVerdict(name string) (verdict int, why string, earlier []int) {
+func (w *workRef) yearVerdict(r *NameRules, name string) (verdict int, why string, earlier []int) {
 	if w.startYear == 0 {
 		return 0, "", nil
 	}
-	years := w.nameYears(name)
+	years := w.nameYears(r, name)
 	if len(years) == 0 {
 		return 0, "", nil
 	}
@@ -372,6 +376,8 @@ type identityCheck struct {
 	// only called for a name with a year before the series' start.
 	franchise func() (*franchise, error)
 	logger    *zerolog.Logger
+	// rules read the release names (nil: built for each call, as in tests).
+	rules *NameRules
 	// deadline bounds the probes the check adds (the subtitle step's budget, 10 s + 5 s).
 	deadline time.Time
 
@@ -568,17 +574,18 @@ func (c *identityCheck) verdict(t *hibiketorrent.AnimeTorrent) (identity, string
 
 func (c *identityCheck) decide(t *hibiketorrent.AnimeTorrent) (identity, string) {
 	w := c.ref
-	source := sourceLabel(t)
+	r := c.rules.orNew()
+	source := r.sourceLabel(t)
 
 	// Rejections come first and override everything below, the trusted source included: a
 	// release from Nyaa with the year of another version ("Hunter x Hunter (1999)" for the 2011
 	// series) is another work, and so is one whose length doesn't fit.
 
 	// 2. Name: live-action words, a year of another work.
-	if liveActionName(t.Name) {
+	if r.liveActionName(t.Name) {
 		return identityRejected, "the name says live action"
 	}
-	year, yearWhy, earlier := w.yearVerdict(t.Name)
+	year, yearWhy, earlier := w.yearVerdict(r, t.Name)
 	if year < 0 {
 		return identityRejected, yearWhy
 	}

@@ -59,9 +59,12 @@ Nothing that the app does. Two kinds of change were needed to follow the module 
   (language tables, codec tables, release name patterns and word lists) are functions that build
   them; the matcher's reusable buffers belong to each `Matcher`; the "same work?" relations cache
   (24 h) belongs to the module and is shared by its auto-selects (it was one per process). The
-  characterization tests (golden files next to each package) pass unchanged. Building the tables
-  on each call costs a little: ranking 18 releases with hints went from about 14 ms to 17 ms in a
-  benchmark.
+  language table (`trackprobe.Languages`) and the auto-select's name rules (`autoselect.NameRules`)
+  are built once by `releases.New` and shared by every auto-select and track probe: building them
+  on each call made ranking a search slower than before the move. With them shared, ranking 18
+  releases takes the same as before (about 14 ms; the name hints of the 18 names 0.22 ms, see
+  `BenchmarkFilterAndSort` and `BenchmarkNameHints` in `application/autoselect`). The
+  characterization tests (golden files next to each package) pass unchanged.
 - **Legacy code uses only the contract**, so the types it shares with the auto-select moved to
   `contracts/` and the analysis result is an interface (`AnalyzedFile` with `GetIndex`, `GetPath`
   and `GetName`).

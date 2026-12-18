@@ -242,10 +242,10 @@ func (a *Analyzer) scanFiles() error {
 
 	if !a.forceMatch {
 		matcher := &matching.Matcher{
-			LocalFiles:        lfs,
-			MediaContainer:    mc,
-			Logger:            util.NewLogger(),
-			ScanLogger:        nil,
+			LocalFiles:     lfs,
+			MediaContainer: mc,
+			Logger:         util.NewLogger(),
+			ScanLogger:     nil,
 		}
 
 		err := matcher.MatchLocalFilesWithMedia()

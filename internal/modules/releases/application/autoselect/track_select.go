@@ -138,8 +138,13 @@ func (o *TrackProbeOptions) cachePut(key string, tracks *trackprobe.Tracks) erro
 // NewTrackPreference builds a preference from the TV player's comma-separated
 // settings ("spa, es, spanish").
 func NewTrackPreference(subtitles, audio, ignoredLabels string) TrackPreference {
-	p := TrackPreference{Subtitles: trackprobe.ParseList(subtitles)}
-	for _, l := range trackprobe.ParseList(audio) {
+	return NewTrackPreferenceWith(nil, subtitles, audio, ignoredLabels)
+}
+
+// NewTrackPreferenceWith is NewTrackPreference on a shared language table (nil: a new one).
+func NewTrackPreferenceWith(langs *trackprobe.Languages, subtitles, audio, ignoredLabels string) TrackPreference {
+	p := TrackPreference{Subtitles: langs.ParseList(subtitles)}
+	for _, l := range langs.ParseList(audio) {
 		if l == "ja" {
 			break
 		}
@@ -174,13 +179,13 @@ type trackScore struct {
 }
 
 // label is the short text for logs: "spa subs", "spa dub", "spa subs by name".
-func (s trackScore) label() string {
+func (s trackScore) label(langs *trackprobe.Languages) string {
 	if s.value <= 0 {
 		return "nothing preferred"
 	}
-	l := trackprobe.Code3(s.lang) + " subs"
+	l := langs.Code3(s.lang) + " subs"
 	if s.dub {
-		l = trackprobe.Code3(s.lang) + " dub"
+		l = langs.Code3(s.lang) + " dub"
 	}
 	switch {
 	case s.hinted:
@@ -192,11 +197,11 @@ func (s trackScore) label() string {
 }
 
 // hasLabel is label for "Picked X (has spa subs)" / "Picked X (spa subs by name)".
-func (s trackScore) hasLabel() string {
+func (s trackScore) hasLabel(langs *trackprobe.Languages) string {
 	if s.hinted || s.guess != "" || s.value <= 0 {
-		return s.label()
+		return s.label(langs)
 	}
-	return "has " + s.label()
+	return "has " + s.label(langs)
 }
 
 // subValue and dubValue map a preference position to a score value.
@@ -286,7 +291,7 @@ func (p TrackPreference) ignoredLabel(name string) string {
 // describeTracks is the short text for logs of what a file has: its subtitle
 // languages, a language whose tracks all don't count marked with why
 // ("eng, spa(pgs) only", "spa(forced) only", "no subs").
-func (p TrackPreference) describeTracks(tr *trackprobe.Tracks, err error) string {
+func (p TrackPreference) describeTracks(tr *trackprobe.Tracks, err error, langs *trackprobe.Languages) string {
 	switch {
 	case err != nil:
 		return "unknown"
@@ -318,7 +323,7 @@ func (p TrackPreference) describeTracks(tr *trackprobe.Tracks, err error) string
 	}
 	codes := make([]string, 0, len(order))
 	for _, l := range order {
-		c := trackprobe.Code3(l)
+		c := langs.Code3(l)
 		if li := info[l]; !li.usable {
 			c += "(" + li.issue + ")"
 		}
@@ -467,25 +472,25 @@ func (pc *probedCandidate) certainty() int {
 }
 
 // describe is the short text for logs of what a candidate has.
-func (pc *probedCandidate) describe(p TrackPreference) string {
+func (pc *probedCandidate) describe(p TrackPreference, langs *trackprobe.Languages) string {
 	if pc.confirmed() || (pc.probed && pc.hint.value <= 0) {
-		return p.describeTracks(pc.tracks, pc.err)
+		return p.describeTracks(pc.tracks, pc.err, langs)
 	}
 	if pc.hint.value > 0 {
-		return pc.hint.label()
+		return pc.hint.label(langs)
 	}
 	if pc.unread() {
 		// The reason, and what the source promises: "unknown: timed out
 		// after 8.0s getting a link from TorBox; spa subs likely (CR release)".
 		d := "unknown: " + pc.whyUnknown()
 		if pc.score.guess != "" {
-			d += "; " + pc.score.label()
+			d += "; " + pc.score.label(langs)
 		} else if pc.maybe {
 			d += "; multi-subtitle name"
 		}
 		return d
 	}
-	return p.describeTracks(pc.tracks, pc.err)
+	return p.describeTracks(pc.tracks, pc.err, langs)
 }
 
 // preferTracks runs the subtitle-aware step on top of the name-based choice.
@@ -509,7 +514,7 @@ func (s *AutoSelect) preferTracks(
 	pref := o.Preference
 	idc := o.identity
 	winner := chosen.OriginalTorrent
-	winnerHint := pref.hintScore(winner.Name)
+	winnerHint := pref.hintScore(s.rules, winner.Name)
 	if !cached[winner.InfoHash] && winnerHint.value <= 0 {
 		s.logger.Debug().Msg("autoselect: Name-based choice is not cached, not checking subtitle languages")
 		return chosen
@@ -538,7 +543,7 @@ func (s *AutoSelect) preferTracks(
 
 	res := strings.ToLower(habari.Parse(winner.Name).VideoResolution)
 	first := &probedCandidate{torrent: winner, rank: winnerIdx, cached: cached[winner.InfoHash], res: chosen, hint: winnerHint,
-		guess: pref.sourceGuess(winner.Name), maybe: MultiSubtitleName(winner.Name)}
+		guess: pref.sourceGuess(s.rules, winner.Name), maybe: s.rules.MultiSubtitleName(winner.Name)}
 	var hintedCached, otherCached, uncached []*probedCandidate
 	if !first.cached {
 		uncached = append(uncached, first)
@@ -547,8 +552,8 @@ func (s *AutoSelect) preferTracks(
 		if t.InfoHash == "" || strings.ToLower(habari.Parse(t.Name).VideoResolution) != res {
 			continue
 		}
-		pc := &probedCandidate{torrent: t, rank: winnerIdx + 1 + i, cached: cached[t.InfoHash], hint: pref.hintScore(t.Name),
-			guess: pref.sourceGuess(t.Name), maybe: MultiSubtitleName(t.Name)}
+		pc := &probedCandidate{torrent: t, rank: winnerIdx + 1 + i, cached: cached[t.InfoHash], hint: pref.hintScore(s.rules, t.Name),
+			guess: pref.sourceGuess(s.rules, t.Name), maybe: s.rules.MultiSubtitleName(t.Name)}
 		switch {
 		case !pc.cached:
 			if pc.hint.value > 0 {
@@ -668,7 +673,7 @@ func (s *AutoSelect) preferTracks(
 				default:
 					if !extended {
 						extended = true
-						s.logger.Info().Msgf("autoselect: No candidate has %s in %d checked, checking up to %d more", top.label(), i, min(extraN, len(list)-i))
+						s.logger.Info().Msgf("autoselect: No candidate has %s in %d checked, checking up to %d more", top.label(s.rules.langs), i, min(extraN, len(list)-i))
 					}
 					parent = ectx
 				}
@@ -859,16 +864,16 @@ func (s *AutoSelect) preferTracks(
 			// Nothing instantly available at this resolution: the uncached
 			// choice stays (the debrid service prepares it, as before).
 			s.logger.Info().Msgf("autoselect: Kept %s (%s); no release with it is ready on the debrid service",
-				winner.Name, waiting.score.label())
+				winner.Name, waiting.score.label(s.rules.langs))
 			s.releaseLinks(list, nil)
 			s.updateCandidateStatus(ctx, winner.Name, "selected")
 			return chosen
 		case o.WaitForLanguage:
 			if r := s.resolveWaiting(ctx, waiting, resolve, perCandidate); r != nil {
 				r.Fallback = instant.res
-				r.WaitLanguage = languageName(waiting.score.lang)
+				r.WaitLanguage = languageName(s.rules.langs, waiting.score.lang)
 				msg := fmt.Sprintf("%s release %q isn't ready on %s (not cached); waiting for it, falls back to %q (%s) if it isn't ready in time",
-					r.WaitLanguage, waiting.torrent.Name, providerLabel(o.ProviderID), instant.torrent.Name, instant.describe(pref))
+					r.WaitLanguage, waiting.torrent.Name, providerLabel(o.ProviderID), instant.torrent.Name, instant.describe(pref, s.rules.langs))
 				s.logger.Info().Msg("autoselect: " + msg)
 				s.log(msg)
 				s.releaseLinks(list, nil)
@@ -877,14 +882,14 @@ func (s *AutoSelect) preferTracks(
 				return r
 			}
 			s.logger.Info().Msgf("autoselect: Could not find the episode file of %s release %q, starting %q instead",
-				languageName(waiting.score.lang), waiting.torrent.Name, instant.torrent.Name)
+				languageName(s.rules.langs, waiting.score.lang), waiting.torrent.Name, instant.torrent.Name)
 		default:
 			msg := fmt.Sprintf("%s release %q isn't ready on %s (not cached); started %q %s instead (profile order: %s)",
-				languageName(waiting.score.lang), waiting.torrent.Name, providerLabel(o.ProviderID), instant.torrent.Name, pref.withLanguage(instant), pref.order())
+				languageName(s.rules.langs, waiting.score.lang), waiting.torrent.Name, providerLabel(o.ProviderID), instant.torrent.Name, pref.withLanguage(instant, s.rules.langs), pref.order(s.rules.langs))
 			s.logger.Info().Msg("autoselect: " + msg)
 			s.log(msg)
 			if o.OnProgress != nil {
-				o.OnProgress(pref.notReadyNote(waiting.score.lang, instant))
+				o.OnProgress(pref.notReadyNote(waiting.score.lang, instant, s.rules.langs))
 			}
 		}
 	}
@@ -893,7 +898,7 @@ func (s *AutoSelect) preferTracks(
 	if stopReason != "" {
 		s.logger.Info().Msgf("autoselect: Stopped checking track languages (%s)", stopReason)
 	}
-	winnerDesc := first.describe(pref)
+	winnerDesc := first.describe(pref, s.rules.langs)
 	checked := reached
 	bestScore := trackScore{}
 	if picked != nil && picked.score.value > 0 {
@@ -902,24 +907,24 @@ func (s *AutoSelect) preferTracks(
 	// The log says what was found, never the preference in its place.
 	switch {
 	case result != chosen:
-		msg := fmt.Sprintf("Picked %s (%s)", result.OriginalTorrent.Name, bestScore.hasLabel())
+		msg := fmt.Sprintf("Picked %s (%s)", result.OriginalTorrent.Name, bestScore.hasLabel(s.rules.langs))
 		short := ""
 		if !(picked.confirmed() && bestScore.value >= top.value) {
-			short = fmt.Sprintf("; no checked candidate has %s (%d checked)", top.label(), checked)
+			short = fmt.Sprintf("; no checked candidate has %s (%d checked)", top.label(s.rules.langs), checked)
 		}
 		s.logger.Info().Msgf("autoselect: %s over %s (%s)%s", msg, winner.Name, winnerDesc, short)
 		s.log(msg + short)
 		s.updateCandidateStatus(ctx, winner.Name, "skipped")
 		s.updateCandidateStatus(ctx, result.OriginalTorrent.Name, "selected")
 	case bestScore.value >= top.value && first.confirmed():
-		s.logger.Info().Msgf("autoselect: Kept %s (has %s)", winner.Name, bestScore.label())
+		s.logger.Info().Msgf("autoselect: Kept %s (has %s)", winner.Name, bestScore.label(s.rules.langs))
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	case bestScore.value > 0 && !first.confirmed():
-		s.logger.Info().Msgf("autoselect: Kept %s (%s)", winner.Name, bestScore.label())
+		s.logger.Info().Msgf("autoselect: Kept %s (%s)", winner.Name, bestScore.label(s.rules.langs))
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	default:
 		s.logger.Info().Msgf("autoselect: No checked candidate has %s (%d checked), keeping %s (%s)",
-			top.label(), checked, winner.Name, winnerDesc)
+			top.label(s.rules.langs), checked, winner.Name, winnerDesc)
 		s.updateCandidateStatus(ctx, winner.Name, "selected")
 	}
 	return result
@@ -934,7 +939,7 @@ func (s *AutoSelect) probeFuncs(media *anilist.CompleteAnime, episodeNumber int,
 	probe := o.Probe
 	if probe == nil {
 		probe = func(ctx context.Context, link string) (*trackprobe.Tracks, error) {
-			tr, _, err := trackprobe.ProbeURL(ctx, link, trackprobe.Options{})
+			tr, _, err := trackprobe.ProbeURL(ctx, link, trackprobe.Options{Languages: s.rules.langs})
 			return tr, err
 		}
 	}
@@ -1167,7 +1172,7 @@ func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elaps
 	var parts []string
 	timedOut, cutOff := 0, 0
 	for _, pc := range checked {
-		state := pc.score.label()
+		state := pc.score.label(s.rules.langs)
 		switch {
 		case pc.rejected():
 			state = "another work: " + pc.identWhy
@@ -1185,7 +1190,7 @@ func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elaps
 			state = pc.whyUnknown()
 			switch {
 			case pc.score.hinted || pc.score.guess != "":
-				state += ", " + pc.score.label()
+				state += ", " + pc.score.label(s.rules.langs)
 			case pc.maybe && pc.unread():
 				state += ", multi-subtitle name"
 			}
@@ -1195,7 +1200,7 @@ func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elaps
 		parts = append(parts, fmt.Sprintf("%s: %s", pc.torrent.Name, state))
 	}
 	for _, pc := range uncached {
-		parts = append(parts, fmt.Sprintf("%s: %s, not cached", pc.torrent.Name, pc.hint.label()))
+		parts = append(parts, fmt.Sprintf("%s: %s, not cached", pc.torrent.Name, pc.hint.label(s.rules.langs)))
 	}
 	ev := s.logger.Info().
 		Int("checked", len(checked)).
@@ -1223,16 +1228,16 @@ func providerLabel(id string) string {
 }
 
 // languageName is the English name of a canonical key ("Spanish").
-func languageName(key string) string {
-	name, _ := trackprobe.LanguageName(key)
+func languageName(langs *trackprobe.Languages, key string) string {
+	name, _ := langs.LanguageName(key)
 	return name
 }
 
 // order is the profile's subtitle order for logs: "spa > eng".
-func (p TrackPreference) order() string {
+func (p TrackPreference) order(langs *trackprobe.Languages) string {
 	codes := make([]string, 0, len(p.Subtitles))
 	for _, l := range p.Subtitles {
-		codes = append(codes, trackprobe.Code3(l))
+		codes = append(codes, langs.Code3(l))
 	}
 	return strings.Join(codes, " > ")
 }
@@ -1240,13 +1245,13 @@ func (p TrackPreference) order() string {
 // withLanguage says what the started release has, for the "not ready" log:
 // "with English subtitles", "with Spanish subtitles (by name)", "without
 // Spanish or English subtitles".
-func (p TrackPreference) withLanguage(pc *probedCandidate) string {
+func (p TrackPreference) withLanguage(pc *probedCandidate, langs *trackprobe.Languages) string {
 	if pc.score.value > 0 {
 		what := "subtitles"
 		if pc.score.dub {
 			what = "dub"
 		}
-		s := fmt.Sprintf("with %s %s", languageName(pc.score.lang), what)
+		s := fmt.Sprintf("with %s %s", languageName(langs, pc.score.lang), what)
 		if pc.score.hinted {
 			s += " (by name)"
 		}
@@ -1254,7 +1259,7 @@ func (p TrackPreference) withLanguage(pc *probedCandidate) string {
 	}
 	names := make([]string, 0, len(p.Subtitles))
 	for _, l := range p.Subtitles {
-		names = append(names, languageName(l))
+		names = append(names, languageName(langs, l))
 	}
 	if pc.confirmed() {
 		return "without " + strings.Join(names, " or ") + " subtitles"
@@ -1264,11 +1269,11 @@ func (p TrackPreference) withLanguage(pc *probedCandidate) string {
 
 // notReadyNote is the short text for the requesting device: "Spanish not
 // ready yet, playing with English".
-func (p TrackPreference) notReadyNote(lang string, instant *probedCandidate) string {
+func (p TrackPreference) notReadyNote(lang string, instant *probedCandidate, langs *trackprobe.Languages) string {
 	if instant.score.value > 0 && !instant.score.dub {
-		return fmt.Sprintf("%s not ready yet, playing with %s", languageName(lang), languageName(instant.score.lang))
+		return fmt.Sprintf("%s not ready yet, playing with %s", languageName(langs, lang), languageName(langs, instant.score.lang))
 	}
-	return fmt.Sprintf("%s not ready yet, playing another release", languageName(lang))
+	return fmt.Sprintf("%s not ready yet, playing another release", languageName(langs, lang))
 }
 
 // resolveWithin runs resolve but gives up when ctx ends (the debrid file
