@@ -8,7 +8,6 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/library_explorer"
@@ -212,18 +211,22 @@ func (a *App) initModulesOnce() {
 	// | Debrid Client Repo  |
 	// +---------------------+
 
-	a.DebridClientRepository = debrid_client.NewRepository(&debrid_client.NewRepositoryOptions{
-		Logger:              a.Logger,
-		WSEventManager:      a.WSEventManager,
-		Database:            a.Database,
-		MetadataProviderRef: a.MetadataProviderRef,
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-		TorrentRepository:   a.TorrentRepository,
-		DirectStreamManager: a.DirectStreamManager,
-		Providers:           a.debridProviders(),
-		TrackProbeCacheDir:  filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
-		Releases:            a.playbackReleases,                                     // the releases module (S-14)
-	})
+	// The playback module (refactor step S-15), built by internal/host.
+	if a.newPlayback != nil {
+		a.playbackParts = a.newPlayback(PlaybackDeps{
+			Logger:              a.Logger,
+			WSEventManager:      a.WSEventManager,
+			Database:            a.Database,
+			MetadataProviderRef: a.MetadataProviderRef,
+			PlatformRef:         a.playbackPlatformRef(), // profiles-hook
+			TorrentRepository:   a.TorrentRepository,
+			DirectStreamManager: a.DirectStreamManager,
+			Providers:           a.debridProviders(),
+			TrackProbeCacheDir:  filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
+			Releases:            a.playbackReleases,                                     // the releases module (S-14)
+		})
+		a.DebridClientRepository = a.playbackParts.DebridClient
+	}
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		VideoCore:            a.VideoCore,
@@ -521,7 +524,10 @@ func (a *App) InitOrRefreshDebridSettings() {
 
 	a.SecondarySettings.Debrid = settings
 
-	err := a.DebridClientRepository.InitializeProvider(settings)
+	if a.playbackParts == nil {
+		return // no debrid client (mobile/)
+	}
+	err := a.playbackParts.InitializeDebridProvider(settings)
 	if err != nil {
 		a.Logger.Error().Err(err).Msg("app: Failed to initialize debrid provider")
 		return
@@ -624,6 +630,15 @@ func (a *App) performActionsOnce() {
 
 	}()
 
+}
+
+// debridSettings returns how plugins read the debrid client's settings (nil without the playback
+// module, mobile/).
+func (a *App) debridSettings() func() *models.DebridSettings {
+	if a.playbackParts == nil {
+		return nil
+	}
+	return a.playbackParts.DebridSettings
 }
 
 // debridProviders builds the debrid client's provider factory from ConfigOptions.DebridProviders

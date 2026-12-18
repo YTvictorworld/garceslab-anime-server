@@ -48,7 +48,7 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 		"\"seanime/internal/api/tvdb\"",
 		"continuity \"seanime/internal/modules/library/contracts/continuity\"",
 		"\"seanime/internal/database/models\"",
-		"\"seanime/internal/debrid/client\"",
+		"\"seanime/internal/modules/playback/application/debridstream\"",
 		"debrid \"seanime/internal/modules/debrid/contracts\"",
 		"extension \"seanime/internal/modules/extensions/contracts\"",
 		"hibikemanga \"seanime/internal/modules/extensions/contracts/hibike/manga\"",

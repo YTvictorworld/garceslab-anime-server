@@ -6,7 +6,6 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/extension_repo/prompt"
@@ -15,6 +14,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	playback "seanime/internal/modules/playback/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
@@ -29,15 +29,17 @@ import (
 )
 
 type AppContextModules struct {
-	IsOfflineRef                    *util.Ref[bool]
-	Database                        *db.Database
-	AnimeLibraryPaths               *[]string
-	AnilistPlatformRef              *util.Ref[platform.Platform]
-	AnilistTransport                *anilistapi.Transport
-	MetadataProviderRef             *util.Ref[metadata_provider.Provider]
-	WSEventManager                  events.WSEventManagerInterface
-	TorrentRepository               *torrent.Repository
-	DebridClientRepository          *debrid_client.Repository
+	IsOfflineRef           *util.Ref[bool]
+	Database               *db.Database
+	AnimeLibraryPaths      *[]string
+	AnilistPlatformRef     *util.Ref[platform.Platform]
+	AnilistTransport       *anilistapi.Transport
+	MetadataProviderRef    *util.Ref[metadata_provider.Provider]
+	WSEventManager         events.WSEventManagerInterface
+	TorrentRepository      *torrent.Repository
+	DebridClientRepository playback.DebridClient
+	// DebridSettings returns the settings the debrid provider was set from (the playback module).
+	DebridSettings                  func() *models.DebridSettings
 	ContinuityManager               continuity.Manager
 	FileCacher                      *filecache.Cacher
 	MediastreamRepository           *mediastream.Repository
@@ -205,7 +207,8 @@ type AppContextImpl struct {
 	metadataProviderRef             mo.Option[*util.Ref[metadata_provider.Provider]]
 	fillerManager                   mo.Option[*fillermanager.FillerManager]
 	torrentRepository               mo.Option[*torrent.Repository]
-	debridClientRepository          mo.Option[*debrid_client.Repository]
+	debridClientRepository          mo.Option[playback.DebridClient]
+	debridSettings                  mo.Option[func() *models.DebridSettings]
 	torrentstreamRepository         mo.Option[*torrentstream.Repository]
 	mediastreamRepository           mo.Option[*mediastream.Repository]
 	continuityManager               mo.Option[continuity.Manager]
@@ -233,7 +236,8 @@ func NewAppContext() AppContext {
 		wsEventManager:                  mo.None[events.WSEventManagerInterface](),
 		fillerManager:                   mo.None[*fillermanager.FillerManager](),
 		torrentRepository:               mo.None[*torrent.Repository](),
-		debridClientRepository:          mo.None[*debrid_client.Repository](),
+		debridClientRepository:          mo.None[playback.DebridClient](),
+		debridSettings:                  mo.None[func() *models.DebridSettings](),
 		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
 		mediastreamRepository:           mo.None[*mediastream.Repository](),
 		continuityManager:               mo.None[continuity.Manager](),
@@ -338,6 +342,10 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.DebridClientRepository != nil {
 		a.debridClientRepository = mo.Some(modules.DebridClientRepository)
+	}
+
+	if modules.DebridSettings != nil {
+		a.debridSettings = mo.Some(modules.DebridSettings)
 	}
 
 	if modules.TorrentstreamRepository != nil {

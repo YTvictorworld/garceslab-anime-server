@@ -50,6 +50,8 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		// the releases module's (S-14).
 		NewReleases:            newReleases,
 		NewEpisodeAvailability: newEpisodeAvailability,
+		// The debrid stream start is the playback module's (S-15).
+		NewPlayback: newPlayback,
 	}, selfupdater)
 
 	app.InitLogging(flags.Update)

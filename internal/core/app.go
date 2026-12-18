@@ -12,7 +12,6 @@ import (
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/doh"
 	"seanime/internal/events"
@@ -27,6 +26,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/nativeplayer"
@@ -62,8 +62,10 @@ type (
 		Logger   *zerolog.Logger
 
 		// Torrent and debrid services
-		TorrentRepository      *torrent.Repository
-		DebridClientRepository *debrid_client.Repository
+		TorrentRepository *torrent.Repository
+		// DebridClientRepository is the playback module's debrid client (refactor step S-15; nil
+		// without ConfigOptions.NewPlayback, mobile/).
+		DebridClientRepository playback.DebridClient
 
 		// API clients and providers
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
@@ -186,6 +188,10 @@ type (
 		// streaming, on the playback platform (nil: none, mobile/).
 		playbackReleases       releases.Releases
 		newEpisodeAvailability NewEpisodeAvailabilityFunc
+		// newPlayback builds the playback module (ConfigOptions.NewPlayback; nil: none) and
+		// playbackParts are its parts (nil: none).
+		newPlayback   func(deps PlaybackDeps) *PlaybackParts
+		playbackParts *PlaybackParts
 	}
 )
 
@@ -409,6 +415,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		newContinuity:                configOpts.NewContinuity,
 		newReleases:                  configOpts.NewReleases,
 		newEpisodeAvailability:       configOpts.NewEpisodeAvailability,
+		newPlayback:                  configOpts.NewPlayback,
 		Playlists:                    newPlaylists(configOpts.NewPlaylists, database),
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
@@ -533,6 +540,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,
+		DebridSettings:          app.debridSettings(),
 		MediastreamRepository:   app.MediastreamRepository,
 		TorrentstreamRepository: app.TorrentstreamRepository,
 	})

@@ -401,159 +401,6 @@ declare namespace $app {
 
 
     /**
-     * @package debrid_client
-     */
-
-    /**
-     * @event DebridAutoSelectTorrentsFetchedEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridAutoSelectTorrentsFetchedEvent is triggered when the torrents are fetched for auto select.
-     * The torrents are sorted by seeders from highest to lowest.
-     * This event is triggered before the top 3 torrents are analyzed.
-     */
-    function onDebridAutoSelectTorrentsFetched(cb: (event: DebridAutoSelectTorrentsFetchedEvent) => void): void;
-
-    interface DebridAutoSelectTorrentsFetchedEvent {
-        next(): void;
-
-        Torrents?: Array<HibikeTorrent_AnimeTorrent>;
-    }
-
-    /**
-     * @event DebridSkipStreamCheckEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridSkipStreamCheckEvent is triggered when the debrid client is about to skip the stream check.
-     * Prevent default to enable the stream check.
-     */
-    function onDebridSkipStreamCheck(cb: (event: DebridSkipStreamCheckEvent) => void): void;
-
-    interface DebridSkipStreamCheckEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        streamURL: string;
-        retries: number;
-    /**
-     * in seconds
-     */
-        retryDelay: number;
-    }
-
-    /**
-     * @event DebridSendStreamToMediaPlayerEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridSendStreamToMediaPlayerEvent is triggered when the debrid client is about to send a stream to the media player.
-     * Prevent default to skip the playback.
-     */
-    function onDebridSendStreamToMediaPlayer(cb: (event: DebridSendStreamToMediaPlayerEvent) => void): void;
-
-    interface DebridSendStreamToMediaPlayerEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        windowTitle: string;
-        streamURL: string;
-        media?: AL_BaseAnime;
-        aniDbEpisode: string;
-        playbackType: string;
-    }
-
-    /**
-     * @event DebridAddTorrentRequestedEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridAddTorrentRequestedEvent is triggered when Seanime is about to add a torrent to the debrid provider.
-     * Prevent default to bypass the native add call and provide TorrentItemID yourself.
-     */
-    function onDebridAddTorrentRequested(cb: (event: DebridAddTorrentRequestedEvent) => void): void;
-
-    interface DebridAddTorrentRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        options?: Debrid_AddTorrentOptions;
-        destination: string;
-        mediaId: number;
-        torrentItemId: string;
-    }
-
-    /**
-     * @event DebridAddTorrentEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridAddTorrentEvent is triggered after Seanime adds a torrent to the debrid provider and queues it locally.
-     */
-    function onDebridAddTorrent(cb: (event: DebridAddTorrentEvent) => void): void;
-
-    interface DebridAddTorrentEvent {
-        next(): void;
-
-        options?: Debrid_AddTorrentOptions;
-        destination: string;
-        mediaId: number;
-        torrentItemId: string;
-    }
-
-    /**
-     * @event DebridLocalDownloadRequestedEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridLocalDownloadRequestedEvent is triggered when Seanime is about to download a debrid torrent locally.
-     * Prevent default to skip the default download and override the download.
-     */
-    function onDebridLocalDownloadRequested(cb: (event: DebridLocalDownloadRequestedEvent) => void): void;
-
-    interface DebridLocalDownloadRequestedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        torrentName: string;
-        destination: string;
-        downloadUrl: string;
-    }
-
-    /**
-     * @event DebridLocalDownloadStartedEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridLocalDownloadStartedEvent is triggered right after Seanime accepts a local debrid download.
-     */
-    function onDebridLocalDownloadStarted(cb: (event: DebridLocalDownloadStartedEvent) => void): void;
-
-    interface DebridLocalDownloadStartedEvent {
-        next(): void;
-
-        torrentItemId: string;
-        torrentName: string;
-        destination: string;
-        downloadUrl: string;
-    }
-
-    /**
-     * @event DebridLocalDownloadCompletedEvent
-     * @file internal/debrid/client/hook_events.go
-     * @description
-     * DebridLocalDownloadCompletedEvent is triggered when Seanime finishes a local debrid download.
-     */
-    function onDebridLocalDownloadCompleted(cb: (event: DebridLocalDownloadCompletedEvent) => void): void;
-
-    interface DebridLocalDownloadCompletedEvent {
-        next(): void;
-
-        torrentItemId: string;
-        torrentName: string;
-        destination: string;
-    }
-
-
-    /**
      * @package fillermanager
      */
 
@@ -1133,6 +980,159 @@ declare namespace $app {
         Episode: number;
         MediaId: number;
         watchHistoryItem?: Continuity_WatchHistoryItem;
+    }
+
+
+    /**
+     * @package modules/playback/application/debridstream
+     */
+
+    /**
+     * @event DebridAutoSelectTorrentsFetchedEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridAutoSelectTorrentsFetchedEvent is triggered when the torrents are fetched for auto select.
+     * The torrents are sorted by seeders from highest to lowest.
+     * This event is triggered before the top 3 torrents are analyzed.
+     */
+    function onDebridAutoSelectTorrentsFetched(cb: (event: DebridAutoSelectTorrentsFetchedEvent) => void): void;
+
+    interface DebridAutoSelectTorrentsFetchedEvent {
+        next(): void;
+
+        Torrents?: Array<HibikeTorrent_AnimeTorrent>;
+    }
+
+    /**
+     * @event DebridSkipStreamCheckEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridSkipStreamCheckEvent is triggered when the debrid client is about to skip the stream check.
+     * Prevent default to enable the stream check.
+     */
+    function onDebridSkipStreamCheck(cb: (event: DebridSkipStreamCheckEvent) => void): void;
+
+    interface DebridSkipStreamCheckEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        streamURL: string;
+        retries: number;
+    /**
+     * in seconds
+     */
+        retryDelay: number;
+    }
+
+    /**
+     * @event DebridSendStreamToMediaPlayerEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridSendStreamToMediaPlayerEvent is triggered when the debrid client is about to send a stream to the media player.
+     * Prevent default to skip the playback.
+     */
+    function onDebridSendStreamToMediaPlayer(cb: (event: DebridSendStreamToMediaPlayerEvent) => void): void;
+
+    interface DebridSendStreamToMediaPlayerEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        windowTitle: string;
+        streamURL: string;
+        media?: AL_BaseAnime;
+        aniDbEpisode: string;
+        playbackType: string;
+    }
+
+    /**
+     * @event DebridAddTorrentRequestedEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridAddTorrentRequestedEvent is triggered when Seanime is about to add a torrent to the debrid provider.
+     * Prevent default to bypass the native add call and provide TorrentItemID yourself.
+     */
+    function onDebridAddTorrentRequested(cb: (event: DebridAddTorrentRequestedEvent) => void): void;
+
+    interface DebridAddTorrentRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        options?: Debrid_AddTorrentOptions;
+        destination: string;
+        mediaId: number;
+        torrentItemId: string;
+    }
+
+    /**
+     * @event DebridAddTorrentEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridAddTorrentEvent is triggered after Seanime adds a torrent to the debrid provider and queues it locally.
+     */
+    function onDebridAddTorrent(cb: (event: DebridAddTorrentEvent) => void): void;
+
+    interface DebridAddTorrentEvent {
+        next(): void;
+
+        options?: Debrid_AddTorrentOptions;
+        destination: string;
+        mediaId: number;
+        torrentItemId: string;
+    }
+
+    /**
+     * @event DebridLocalDownloadRequestedEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridLocalDownloadRequestedEvent is triggered when Seanime is about to download a debrid torrent locally.
+     * Prevent default to skip the default download and override the download.
+     */
+    function onDebridLocalDownloadRequested(cb: (event: DebridLocalDownloadRequestedEvent) => void): void;
+
+    interface DebridLocalDownloadRequestedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        torrentName: string;
+        destination: string;
+        downloadUrl: string;
+    }
+
+    /**
+     * @event DebridLocalDownloadStartedEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridLocalDownloadStartedEvent is triggered right after Seanime accepts a local debrid download.
+     */
+    function onDebridLocalDownloadStarted(cb: (event: DebridLocalDownloadStartedEvent) => void): void;
+
+    interface DebridLocalDownloadStartedEvent {
+        next(): void;
+
+        torrentItemId: string;
+        torrentName: string;
+        destination: string;
+        downloadUrl: string;
+    }
+
+    /**
+     * @event DebridLocalDownloadCompletedEvent
+     * @file internal/modules/playback/application/debridstream/hook_events.go
+     * @description
+     * DebridLocalDownloadCompletedEvent is triggered when Seanime finishes a local debrid download.
+     */
+    function onDebridLocalDownloadCompleted(cb: (event: DebridLocalDownloadCompletedEvent) => void): void;
+
+    interface DebridLocalDownloadCompletedEvent {
+        next(): void;
+
+        torrentItemId: string;
+        torrentName: string;
+        destination: string;
     }
 
 

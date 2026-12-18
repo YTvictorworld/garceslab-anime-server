@@ -13,7 +13,6 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
@@ -21,6 +20,7 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/player"
@@ -89,6 +89,9 @@ type ProfilesRuntime struct {
 
 	watchMu     sync.Mutex
 	watchRecent map[string]time.Time
+	// trackPreference reads the TV player languages of the profile in a context; the debrid
+	// client gets it in InstallProfilesRuntime (profiles-hook).
+	trackPreference playback.TrackPreferenceFunc
 
 	viewersRunOnce sync.Once
 
@@ -186,7 +189,7 @@ func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 		return p, true
 	}
 	// Subtitle-aware debrid auto-select: the TV player languages of the profile that asked.
-	debrid_client.TrackPreferenceCtxHook = func(ctx context.Context) (string, string, string, bool) {
+	rt.trackPreference = func(ctx context.Context) (string, string, string, bool) {
 		pid := profiles.IDFromContext(ctx)
 		if pid <= 0 {
 			return "", "", "", false
@@ -247,6 +250,9 @@ func (a *App) InstallProfilesRuntime() {
 		return 0
 	}
 	a.installViewerSessions()
+	if a.DebridClientRepository != nil {
+		a.DebridClientRepository.SetTrackPreference(rt.trackPreference)
+	}
 	rt.Lane.SetOnAcquire(func(p *profiles.Profile) {
 		// The playback modules get the collection of the profile that plays.
 		ctx := profiles.WithProfile(context.Background(), p)
@@ -516,13 +522,13 @@ func (a *App) installViewerSessions() {
 	// the same profile) stops its client's pending debrid resolve.
 	viewers.SetOnRelease(onViewerSessionEnded(a.directStreams, a.Logger))
 	if a.DebridClientRepository != nil {
-		a.DebridClientRepository.SetDirectStreamObserver(func(clientId string, info debrid_client.DirectStreamInfo, ev debrid_client.DirectStreamEvent) {
+		a.DebridClientRepository.SetDirectStreamObserver(func(clientId string, info playback.DirectStreamInfo, ev playback.DirectStreamEvent) {
 			switch ev {
-			case debrid_client.DirectStreamResolving:
+			case playback.DirectStreamResolving:
 				viewers.SetTitle(clientId, info.MediaId, info.EpisodeNumber, info.MediaTitle)
-			case debrid_client.DirectStreamReady:
+			case playback.DirectStreamReady:
 				viewers.SetState(clientId, info.MediaId, info.EpisodeNumber, sessions.StateReady)
-			case debrid_client.DirectStreamFailed:
+			case playback.DirectStreamFailed:
 				viewers.Release(clientId, info.MediaId, info.EpisodeNumber, sessions.ReasonFailed)
 			}
 		})
@@ -531,13 +537,12 @@ func (a *App) installViewerSessions() {
 }
 
 // directStreamCanceller is the part of the debrid client a viewer session's end uses (the
-// server's *debrid_client.Repository; a fake in tests).
+// playback module's debrid client; a fake in tests).
 type directStreamCanceller interface {
-	CancelDirectStream(clientId string, opts *debrid_client.CancelStreamOptions) bool
+	CancelDirectStream(clientId string, opts *playback.CancelStreamOptions) bool
 }
 
-// directStreams returns the debrid client, read when a session ends (nil without one: never a
-// nil *debrid_client.Repository inside the interface).
+// directStreams returns the debrid client, read when a session ends (nil without one).
 func (a *App) directStreams() directStreamCanceller {
 	if a.DebridClientRepository == nil {
 		return nil
@@ -550,7 +555,7 @@ func (a *App) directStreams() directStreamCanceller {
 func onViewerSessionEnded(streams func() directStreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
 	return func(s sessions.ViewerSession, reason sessions.Reason) {
 		if c := streams(); c != nil {
-			c.CancelDirectStream(s.ClientID, &debrid_client.CancelStreamOptions{RemoveTorrent: false})
+			c.CancelDirectStream(s.ClientID, &playback.CancelStreamOptions{RemoveTorrent: false})
 		}
 		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
 	}

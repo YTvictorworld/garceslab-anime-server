@@ -1,0 +1,161 @@
+package playback
+
+import (
+	"context"
+	"errors"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	debrid "seanime/internal/modules/debrid/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+)
+
+// Streams starts and cancels the debrid streams: one slot for the relayed stream (played through
+// the server) and one per client for direct streams (the client plays the debrid link itself). It
+// is the debrid stream start of application/debridstream.
+type Streams interface {
+	// StartStream chooses the release and file, adds it to the debrid service, waits for the link
+	// and hands it over (events, the direct stream manager or the client).
+	StartStream(ctx context.Context, opts *StartStreamOptions) error
+	// CancelStream cancels the relayed stream.
+	CancelStream(opts *CancelStreamOptions)
+	// CancelStreamFor cancels the client's direct stream, else the relayed one.
+	CancelStreamFor(clientId string, opts *CancelStreamOptions)
+	// CancelDirectStream cancels only the client's direct stream; false if it had none.
+	CancelDirectStream(clientId string, opts *CancelStreamOptions) bool
+	// GetStreamURL returns the URL of the relayed stream.
+	GetStreamURL() (string, bool)
+	// GetStreamURLFor returns the URL of the client's direct stream, else the relayed one.
+	GetStreamURLFor(clientId string) (string, bool)
+	// GetPreviousStreamOptions returns the options of the last relayed start.
+	GetPreviousStreamOptions() (*StartStreamOptions, bool)
+	// DirectStreamClientIds lists the clients that have a direct stream slot.
+	DirectStreamClientIds() []string
+	// SetDirectStreamObserver sets who hears how each direct stream went (the viewer sessions).
+	SetDirectStreamObserver(f DirectStreamObserver)
+	// SetTrackPreference sets where a start reads the requesting profile's TV player languages
+	// for the subtitle-aware auto-select (profiles-hook).
+	SetTrackPreference(f TrackPreferenceFunc)
+}
+
+// DebridTorrents is the rest of the debrid client: the active provider, the torrents on the
+// account, their file previews and the local downloads.
+type DebridTorrents interface {
+	GetProvider() (debrid.Provider, error)
+	HasProvider() bool
+	AddAndQueueTorrent(opts debrid.AddTorrentOptions, destination string, mId int) (string, error)
+	GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.TorrentInfo, error)
+	GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentFilePreviewsOptions) ([]*FilePreview, error)
+	DownloadTorrent(item debrid.TorrentItem, destination string) error
+	CancelDownload(itemID string) error
+	IsDownloadActive(itemID string) bool
+}
+
+// DebridClient is the debrid client: its streams and its torrents.
+type DebridClient interface {
+	Streams
+	DebridTorrents
+}
+
+// TrackPreferenceFunc returns the TV player's language preferences of the profile in ctx
+// (comma-separated subtitle and audio languages, ignored subtitle labels); ok is false when the
+// profile has none.
+type TrackPreferenceFunc func(ctx context.Context) (subtitles, audio, ignored string, ok bool)
+
+// ErrDownloadAlreadyActive is DownloadTorrent's error for an item already downloading.
+var ErrDownloadAlreadyActive = errors.New("debrid: download already active")
+
+type (
+	// DirectStreamEvent is what the observer of direct streams hears.
+	DirectStreamEvent string
+
+	// DirectStreamObserver hears how the direct stream of a client went
+	// (Garceslab Anime: the viewer sessions registry frees a slot on failure).
+	DirectStreamObserver func(clientId string, info DirectStreamInfo, ev DirectStreamEvent)
+
+	// DirectStreamInfo describes a direct stream for its observer (never the link).
+	DirectStreamInfo struct {
+		MediaId       int
+		EpisodeNumber int
+		MediaTitle    string
+	}
+
+	StreamPlaybackType string
+
+	StreamStatus string
+
+	StreamState struct {
+		Status      StreamStatus `json:"status"`
+		TorrentName string       `json:"torrentName"`
+		Message     string       `json:"message"`
+	}
+
+	StartStreamOptions struct {
+		MediaId           int
+		EpisodeNumber     int                         // RELATIVE Episode number to identify the file
+		AniDBEpisode      string                      // Anizip episode
+		Torrent           *hibiketorrent.AnimeTorrent // Selected torrent
+		FileId            string                      // File ID or index
+		FileIndex         *int                        // Index of the file to stream (Manual selection)
+		UserAgent         string
+		ClientId          string
+		PlaybackType      StreamPlaybackType
+		AutoSelect        bool
+		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles
+	}
+
+	CancelStreamOptions struct {
+		// Whether to remove the torrent from the debrid service
+		RemoveTorrent bool `json:"removeTorrent"`
+	}
+)
+
+const (
+	StreamStatusDownloading StreamStatus = "downloading"
+	StreamStatusReady       StreamStatus = "ready"
+	StreamStatusFailed      StreamStatus = "failed"
+	StreamStatusStarted     StreamStatus = "started"
+)
+
+const (
+	DirectStreamResolving DirectStreamEvent = "resolving" // the media is known (MediaTitle set)
+	DirectStreamReady     DirectStreamEvent = "ready"
+	DirectStreamFailed    DirectStreamEvent = "failed"
+)
+
+// IsDirect reports whether the client plays the debrid link itself (Garceslab
+// Anime): the server only resolves the link and never relays the video.
+func (t StreamPlaybackType) IsDirect() bool {
+	switch t {
+	case PlaybackTypeExternalPlayer, PlaybackTypeNone, PlaybackTypeNoneAndAwait:
+		return true
+	}
+	return false
+}
+
+const (
+	PlaybackTypeNone           StreamPlaybackType = "none"
+	PlaybackTypeNoneAndAwait   StreamPlaybackType = "noneAndAwait"
+	PlaybackTypeDefault        StreamPlaybackType = "default"
+	PlaybackTypeNativePlayer   StreamPlaybackType = "nativeplayer"
+	PlaybackTypeExternalPlayer StreamPlaybackType = "externalPlayerLink"
+)
+
+type (
+	FilePreview struct {
+		Path                  string `json:"path"`
+		DisplayPath           string `json:"displayPath"`
+		DisplayTitle          string `json:"displayTitle"`
+		EpisodeNumber         int    `json:"episodeNumber"`
+		RelativeEpisodeNumber int    `json:"relativeEpisodeNumber"`
+		IsLikely              bool   `json:"isLikely"`
+		Index                 int    `json:"index"`
+		FileId                string `json:"fileId"`
+	}
+
+	GetTorrentFilePreviewsOptions struct {
+		Torrent        *hibiketorrent.AnimeTorrent
+		Magnet         string
+		EpisodeNumber  int
+		AbsoluteOffset int
+		Media          *anilist.BaseAnime
+	}
+)

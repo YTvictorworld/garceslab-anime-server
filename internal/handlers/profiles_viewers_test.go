@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"net/http"
 	"seanime/internal/catalog/metadata_provider"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/modules/playback/application/debridstream"
 	appsessions "seanime/internal/modules/profiles/application/sessions"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/testmocks"
@@ -136,7 +136,7 @@ func newViewersEnv(t *testing.T) (*profilesTestEnv, *viewerWS, *fakeDirectProvid
 	ws := &viewerWS{MockWSEventManager: events.NewMockWSEventManager(&logger)}
 	provider := &fakeDirectProvider{}
 	meta := &syncMeta{FakeMetadataProvider: testmocks.NewFakeMetadataProviderBuilder().Build()}
-	repo := debrid_client.NewRepository(&debrid_client.NewRepositoryOptions{
+	repo := debridstream.NewRepository(&debridstream.NewRepositoryOptions{
 		Logger:              &logger,
 		WSEventManager:      ws,
 		Database:            env.app.Database,

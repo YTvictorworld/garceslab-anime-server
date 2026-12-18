@@ -16,6 +16,7 @@ import (
 	"seanime/internal/modules/library"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	"seanime/internal/modules/playback"
 	"seanime/internal/modules/profiles"
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
@@ -190,4 +191,27 @@ func newEpisodeAvailability(
 // playback module (S-15) and gets the factory from host directly.
 func newDebridProviders(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debridcontracts.ProviderFactory {
 	return debrid.New(debrid.Deps{Logger: logger, Database: database, DummyEnabled: dummyEnabled}).Providers()
+}
+
+// newPlayback builds the playback module (refactor step S-15): the debrid stream start. core.NewApp
+// calls it (ConfigOptions.NewPlayback) with the legacy parts the start still uses, and keeps the
+// module's parts.
+func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
+	m := playback.New(playback.Deps{
+		Logger:              deps.Logger,
+		WSEventManager:      deps.WSEventManager,
+		Database:            deps.Database,
+		TorrentRepository:   deps.TorrentRepository,
+		DirectStreamManager: deps.DirectStreamManager,
+		MetadataProviderRef: deps.MetadataProviderRef,
+		PlatformRef:         deps.PlatformRef,
+		Providers:           deps.Providers,
+		TrackProbeCacheDir:  deps.TrackProbeCacheDir,
+		Releases:            deps.Releases,
+	})
+	return &core.PlaybackParts{
+		DebridClient:             m.DebridClient(),
+		InitializeDebridProvider: m.InitializeDebridProvider,
+		DebridSettings:           m.DebridSettings,
+	}
 }

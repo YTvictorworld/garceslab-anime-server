@@ -413,60 +413,6 @@ export type INTERNAL_FeatureKey = "ManageOfflineMode" |
     "PushRequests"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// DebridClient
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_CancelStreamOptions = {
-    removeTorrent: boolean
-}
-
-/**
- * - Filepath: internal/debrid/client/previews.go
- * - Filename: previews.go
- * - Package: debrid_client
- */
-export type DebridClient_FilePreview = {
-    path: string
-    displayPath: string
-    displayTitle: string
-    episodeNumber: number
-    relativeEpisodeNumber: number
-    isLikely: boolean
-    index: number
-    fileId: string
-}
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_StreamPlaybackType = "none" | "noneAndAwait" | "default" | "nativeplayer" | "externalPlayerLink"
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_StreamState = {
-    status: DebridClient_StreamStatus
-    torrentName: string
-    message: string
-}
-
-/**
- * - Filepath: internal/debrid/client/stream.go
- * - Filename: stream.go
- * - Package: debrid_client
- */
-export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ExtensionRepo
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -4237,6 +4183,60 @@ export type ProfileRecentlyWatched = {
     listProgress?: number
     media?: AL_BaseAnime
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_CancelStreamOptions = {
+    removeTorrent: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_FilePreview = {
+    path: string
+    displayPath: string
+    displayTitle: string
+    episodeNumber: number
+    relativeEpisodeNumber: number
+    isLikely: boolean
+    index: number
+    fileId: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_StreamPlaybackType = "none" | "noneAndAwait" | "default" | "nativeplayer" | "externalPlayerLink"
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_StreamState = {
+    status: DebridClient_StreamStatus
+    torrentName: string
+    message: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/streams.go
+ * - Filename: streams.go
+ * - Package: modules/playback/contracts
+ */
+export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Profiles/Application/Avatars

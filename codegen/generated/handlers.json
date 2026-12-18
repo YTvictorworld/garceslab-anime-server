@@ -2025,7 +2025,7 @@
       "HandleDebridGetTorrentFilePreviews",
       "",
       "\t@summary get list of torrent files",
-      "\t@returns []debrid_client.FilePreview",
+      "\t@returns []playback.FilePreview",
       "\t@route /api/v1/debrid/torrents/file-previews [POST]",
       ""
     ],
@@ -2068,8 +2068,8 @@
           "descriptions": []
         }
       ],
-      "returns": "[]debrid_client.FilePreview",
-      "returnGoType": "debrid_client.FilePreview",
+      "returns": "[]modules/playback/contracts.FilePreview",
+      "returnGoType": "modules/playback/contracts.FilePreview",
       "returnTypescriptType": "Array\u003cDebridClient_FilePreview\u003e"
     }
   },
@@ -2164,8 +2164,8 @@
         {
           "name": "PlaybackType",
           "jsonName": "playbackType",
-          "goType": "debrid_client.StreamPlaybackType",
-          "usedStructType": "debrid_client.StreamPlaybackType",
+          "goType": "playback.StreamPlaybackType",
+          "usedStructType": "modules/playback/contracts.StreamPlaybackType",
           "typescriptType": "DebridClient_StreamPlaybackType",
           "required": true,
           "descriptions": []
@@ -2222,8 +2222,8 @@
         {
           "name": "Options",
           "jsonName": "options",
-          "goType": "debrid_client.CancelStreamOptions",
-          "usedStructType": "debrid_client.CancelStreamOptions",
+          "goType": "playback.CancelStreamOptions",
+          "usedStructType": "modules/playback/contracts.CancelStreamOptions",
           "typescriptType": "DebridClient_CancelStreamOptions",
           "required": false,
           "descriptions": []

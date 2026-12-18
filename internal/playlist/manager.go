@@ -3,12 +3,12 @@ package playlist
 import (
 	"context"
 	"encoding/json"
-	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/parking"
@@ -120,7 +120,7 @@ type (
 		directstreamManager     *directstream.Manager
 		mediacoreCoordinator    *mediacore.Coordinator
 		torrentstreamRepository *torrentstream.Repository
-		debridClientRepository  *debrid_client.Repository
+		debridClientRepository  playback.DebridClient
 
 		mu     sync.Mutex
 		logger *zerolog.Logger
@@ -141,7 +141,7 @@ type (
 	NewManagerOptions struct {
 		DirectStreamManager     *directstream.Manager
 		TorrentstreamRepository *torrentstream.Repository
-		DebridClientRepository  *debrid_client.Repository
+		DebridClientRepository  playback.DebridClient
 		MediacoreCoordinator    *mediacore.Coordinator
 		Logger                  *zerolog.Logger
 		PlatformRef             *util.Ref[platform.Platform]

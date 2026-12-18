@@ -3868,10 +3868,10 @@
       {
         "name": "DebridClientRepository",
         "jsonName": "DebridClientRepository",
-        "goType": "debrid_client.Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
         "required": false,
         "public": true,
         "comments": []
@@ -4448,6 +4448,26 @@
         "usedTypescriptType": "INTERNAL_NewEpisodeAvailabilityFunc",
         "usedStructName": "core.NewEpisodeAvailabilityFunc",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "newPlayback",
+        "jsonName": "newPlayback",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playbackParts",
+        "jsonName": "playbackParts",
+        "goType": "PlaybackParts",
+        "typescriptType": "INTERNAL_PlaybackParts",
+        "usedTypescriptType": "INTERNAL_PlaybackParts",
+        "usedStructName": "core.PlaybackParts",
+        "required": false,
         "public": false,
         "comments": []
       }
@@ -5221,9 +5241,178 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "NewPlayback",
+        "jsonName": "NewPlayback",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PlaybackDeps",
+    "formattedName": "INTERNAL_PlaybackDeps",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentRepository",
+        "jsonName": "TorrentRepository",
+        "goType": "torrent.Repository",
+        "typescriptType": "Torrent_Repository",
+        "usedTypescriptType": "Torrent_Repository",
+        "usedStructName": "torrent.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DirectStreamManager",
+        "jsonName": "DirectStreamManager",
+        "goType": "directstream.Manager",
+        "typescriptType": "Directstream_Manager",
+        "usedTypescriptType": "Directstream_Manager",
+        "usedStructName": "directstream.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MetadataProviderRef",
+        "jsonName": "MetadataProviderRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlatformRef",
+        "jsonName": "PlatformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Providers",
+        "jsonName": "Providers",
+        "goType": "debrid.ProviderFactory",
+        "typescriptType": "Debrid_ProviderFactory",
+        "usedTypescriptType": "Debrid_ProviderFactory",
+        "usedStructName": "modules/debrid/contracts.ProviderFactory",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TrackProbeCacheDir",
+        "jsonName": "TrackProbeCacheDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Releases",
+        "jsonName": "Releases",
+        "goType": "releases.Releases",
+        "typescriptType": "Releases",
+        "usedTypescriptType": "Releases",
+        "usedStructName": "modules/releases/contracts.Releases",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackDeps are what core gives the playback module: the legacy parts the debrid stream",
+      " start still uses."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PlaybackParts",
+    "formattedName": "INTERNAL_PlaybackParts",
+    "package": "core",
+    "fields": [
+      {
+        "name": "DebridClient",
+        "jsonName": "DebridClient",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InitializeDebridProvider",
+        "jsonName": "InitializeDebridProvider",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridSettings",
+        "jsonName": "DebridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackParts are the playback module's parts core uses: the debrid client through the",
+      " module's contract, and setting its provider from the debrid settings (a legacy model, so not",
+      " part of the contract)."
+    ]
   },
   {
     "filepath": "../internal/core/config.go",
@@ -5717,6 +5906,17 @@
         "goType": "map[string]time.Time",
         "typescriptType": "Record\u003cstring, string\u003e",
         "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "trackPreference",
+        "jsonName": "trackPreference",
+        "goType": "playback.TrackPreferenceFunc",
+        "typescriptType": "DebridClient_TrackPreferenceFunc",
+        "usedTypescriptType": "DebridClient_TrackPreferenceFunc",
+        "usedStructName": "modules/playback/contracts.TrackPreferenceFunc",
         "required": false,
         "public": false,
         "comments": []
@@ -8904,1259 +9104,6 @@
       "declaredValues": null
     },
     "comments": null
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridAutoSelectTorrentsFetchedEvent",
-    "formattedName": "DebridClient_DebridAutoSelectTorrentsFetchedEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Torrents",
-        "jsonName": "Torrents",
-        "goType": "[]hibiketorrent.AnimeTorrent",
-        "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
-        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridAutoSelectTorrentsFetchedEvent is triggered when the torrents are fetched for auto select.",
-      " The torrents are sorted by seeders from highest to lowest.",
-      " This event is triggered before the top 3 torrents are analyzed."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridSkipStreamCheckEvent",
-    "formattedName": "DebridClient_DebridSkipStreamCheckEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "StreamURL",
-        "jsonName": "streamURL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Retries",
-        "jsonName": "retries",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RetryDelay",
-        "jsonName": "retryDelay",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in seconds"
-        ]
-      }
-    ],
-    "comments": [
-      " DebridSkipStreamCheckEvent is triggered when the debrid client is about to skip the stream check.",
-      " Prevent default to enable the stream check."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridSendStreamToMediaPlayerEvent",
-    "formattedName": "DebridClient_DebridSendStreamToMediaPlayerEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "WindowTitle",
-        "jsonName": "windowTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StreamURL",
-        "jsonName": "streamURL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AniDbEpisode",
-        "jsonName": "aniDbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackType",
-        "jsonName": "playbackType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridSendStreamToMediaPlayerEvent is triggered when the debrid client is about to send a stream to the media player.",
-      " Prevent default to skip the playback."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridAddTorrentRequestedEvent",
-    "formattedName": "DebridClient_DebridAddTorrentRequestedEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Options",
-        "jsonName": "options",
-        "goType": "debrid.AddTorrentOptions",
-        "typescriptType": "Debrid_AddTorrentOptions",
-        "usedTypescriptType": "Debrid_AddTorrentOptions",
-        "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Destination",
-        "jsonName": "destination",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentItemID",
-        "jsonName": "torrentItemId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridAddTorrentRequestedEvent is triggered when Seanime is about to add a torrent to the debrid provider.",
-      " Prevent default to bypass the native add call and provide TorrentItemID yourself."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridAddTorrentEvent",
-    "formattedName": "DebridClient_DebridAddTorrentEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Options",
-        "jsonName": "options",
-        "goType": "debrid.AddTorrentOptions",
-        "typescriptType": "Debrid_AddTorrentOptions",
-        "usedTypescriptType": "Debrid_AddTorrentOptions",
-        "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Destination",
-        "jsonName": "destination",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentItemID",
-        "jsonName": "torrentItemId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridAddTorrentEvent is triggered after Seanime adds a torrent to the debrid provider and queues it locally."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridLocalDownloadRequestedEvent",
-    "formattedName": "DebridClient_DebridLocalDownloadRequestedEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "TorrentName",
-        "jsonName": "torrentName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Destination",
-        "jsonName": "destination",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadUrl",
-        "jsonName": "downloadUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridLocalDownloadRequestedEvent is triggered when Seanime is about to download a debrid torrent locally.",
-      " Prevent default to skip the default download and override the download."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridLocalDownloadStartedEvent",
-    "formattedName": "DebridClient_DebridLocalDownloadStartedEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "TorrentItemID",
-        "jsonName": "torrentItemId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentName",
-        "jsonName": "torrentName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Destination",
-        "jsonName": "destination",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DownloadUrl",
-        "jsonName": "downloadUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridLocalDownloadStartedEvent is triggered right after Seanime accepts a local debrid download."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "DebridLocalDownloadCompletedEvent",
-    "formattedName": "DebridClient_DebridLocalDownloadCompletedEvent",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "TorrentItemID",
-        "jsonName": "torrentItemId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentName",
-        "jsonName": "torrentName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Destination",
-        "jsonName": "destination",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " DebridLocalDownloadCompletedEvent is triggered when Seanime finishes a local debrid download."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/debrid/client/previews.go",
-    "filename": "previews.go",
-    "name": "FilePreview",
-    "formattedName": "DebridClient_FilePreview",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisplayPath",
-        "jsonName": "displayPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisplayTitle",
-        "jsonName": "displayTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RelativeEpisodeNumber",
-        "jsonName": "relativeEpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsLikely",
-        "jsonName": "isLikely",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileId",
-        "jsonName": "fileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/previews.go",
-    "filename": "previews.go",
-    "name": "GetTorrentFilePreviewsOptions",
-    "formattedName": "DebridClient_GetTorrentFilePreviewsOptions",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Torrent",
-        "jsonName": "Torrent",
-        "goType": "hibiketorrent.AnimeTorrent",
-        "typescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Magnet",
-        "jsonName": "Magnet",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AbsoluteOffset",
-        "jsonName": "AbsoluteOffset",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "Media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/repository.go",
-    "filename": "repository.go",
-    "name": "Repository",
-    "formattedName": "DebridClient_Repository",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "provider",
-        "jsonName": "provider",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "models.DebridSettings",
-        "typescriptType": "Models_DebridSettings",
-        "usedTypescriptType": "Models_DebridSettings",
-        "usedStructName": "models.DebridSettings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ctxMap",
-        "jsonName": "ctxMap",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "downloadLoopCancelFunc",
-        "jsonName": "downloadLoopCancelFunc",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "torrentRepository",
-        "jsonName": "torrentRepository",
-        "goType": "torrent.Repository",
-        "typescriptType": "Torrent_Repository",
-        "usedTypescriptType": "Torrent_Repository",
-        "usedStructName": "torrent.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "directStreamManager",
-        "jsonName": "directStreamManager",
-        "goType": "directstream.Manager",
-        "typescriptType": "Directstream_Manager",
-        "usedTypescriptType": "Directstream_Manager",
-        "usedStructName": "directstream.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "providers",
-        "jsonName": "providers",
-        "goType": "debrid.ProviderFactory",
-        "typescriptType": "Debrid_ProviderFactory",
-        "usedTypescriptType": "Debrid_ProviderFactory",
-        "usedStructName": "modules/debrid/contracts.ProviderFactory",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "streamManager",
-        "jsonName": "streamManager",
-        "goType": "StreamManager",
-        "typescriptType": "DebridClient_StreamManager",
-        "usedTypescriptType": "DebridClient_StreamManager",
-        "usedStructName": "debrid_client.StreamManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "completeAnimeCache",
-        "jsonName": "completeAnimeCache",
-        "goType": "anilistapi.CompleteAnimeCache",
-        "typescriptType": "CompleteAnimeCache",
-        "usedTypescriptType": "CompleteAnimeCache",
-        "usedStructName": "anilistapi.CompleteAnimeCache",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "releases",
-        "jsonName": "releases",
-        "goType": "releases.Releases",
-        "typescriptType": "Releases",
-        "usedTypescriptType": "Releases",
-        "usedStructName": "modules/releases/contracts.Releases",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "autoSelect",
-        "jsonName": "autoSelect",
-        "goType": "releases.AutoSelect",
-        "typescriptType": "AutoSelect",
-        "usedTypescriptType": "AutoSelect",
-        "usedStructName": "modules/releases/contracts.AutoSelect",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "previousStreamOptions",
-        "jsonName": "previousStreamOptions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "directStreamObserver",
-        "jsonName": "directStreamObserver",
-        "goType": "DirectStreamObserver",
-        "typescriptType": "DebridClient_DirectStreamObserver",
-        "usedTypescriptType": "DebridClient_DirectStreamObserver",
-        "usedStructName": "debrid_client.DirectStreamObserver",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Garceslab Anime: viewer sessions"
-        ]
-      },
-      {
-        "name": "trackProbeCache",
-        "jsonName": "trackProbeCache",
-        "goType": "releases.TrackProbeCache",
-        "typescriptType": "TrackProbeCache",
-        "usedTypescriptType": "TrackProbeCache",
-        "usedStructName": "modules/releases/contracts.TrackProbeCache",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Garceslab Anime: subtitle-aware auto-select"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/repository.go",
-    "filename": "repository.go",
-    "name": "NewRepositoryOptions",
-    "formattedName": "DebridClient_NewRepositoryOptions",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentRepository",
-        "jsonName": "TorrentRepository",
-        "goType": "torrent.Repository",
-        "typescriptType": "Torrent_Repository",
-        "usedTypescriptType": "Torrent_Repository",
-        "usedStructName": "torrent.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DirectStreamManager",
-        "jsonName": "DirectStreamManager",
-        "goType": "directstream.Manager",
-        "typescriptType": "Directstream_Manager",
-        "usedTypescriptType": "Directstream_Manager",
-        "usedStructName": "directstream.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Providers",
-        "jsonName": "Providers",
-        "goType": "debrid.ProviderFactory",
-        "typescriptType": "Debrid_ProviderFactory",
-        "usedTypescriptType": "Debrid_ProviderFactory",
-        "usedStructName": "modules/debrid/contracts.ProviderFactory",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TrackProbeCacheDir",
-        "jsonName": "TrackProbeCacheDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Releases",
-        "jsonName": "Releases",
-        "goType": "releases.Releases",
-        "typescriptType": "Releases",
-        "usedTypescriptType": "Releases",
-        "usedStructName": "modules/releases/contracts.Releases",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "StreamManager",
-    "formattedName": "DebridClient_StreamManager",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "repository",
-        "jsonName": "repository",
-        "goType": "Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "relayed",
-        "jsonName": "relayed",
-        "goType": "streamSlot",
-        "typescriptType": "DebridClient_streamSlot",
-        "usedTypescriptType": "DebridClient_streamSlot",
-        "usedStructName": "debrid_client.streamSlot",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "direct",
-        "jsonName": "direct",
-        "goType": "map[string]streamSlot",
-        "typescriptType": "Record\u003cstring, DebridClient_streamSlot\u003e",
-        "usedTypescriptType": "DebridClient_streamSlot",
-        "usedStructName": "debrid_client.streamSlot",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "findBest",
-        "jsonName": "findBest",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "DirectStreamEvent",
-    "formattedName": "DebridClient_DirectStreamEvent",
-    "package": "debrid_client",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"resolving\"",
-        "\"ready\"",
-        "\"failed\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "DirectStreamInfo",
-    "formattedName": "DebridClient_DirectStreamInfo",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "MediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "StreamPlaybackType",
-    "formattedName": "DebridClient_StreamPlaybackType",
-    "package": "debrid_client",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"none\"",
-        "\"noneAndAwait\"",
-        "\"default\"",
-        "\"nativeplayer\"",
-        "\"externalPlayerLink\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "StreamStatus",
-    "formattedName": "DebridClient_StreamStatus",
-    "package": "debrid_client",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"downloading\"",
-        "\"ready\"",
-        "\"failed\"",
-        "\"started\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "StreamState",
-    "formattedName": "DebridClient_StreamState",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "StreamStatus",
-        "typescriptType": "DebridClient_StreamStatus",
-        "usedTypescriptType": "DebridClient_StreamStatus",
-        "usedStructName": "debrid_client.StreamStatus",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentName",
-        "jsonName": "torrentName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "StartStreamOptions",
-    "formattedName": "DebridClient_StartStreamOptions",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "EpisodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " RELATIVE Episode number to identify the file"
-        ]
-      },
-      {
-        "name": "AniDBEpisode",
-        "jsonName": "AniDBEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Anizip episode"
-        ]
-      },
-      {
-        "name": "Torrent",
-        "jsonName": "Torrent",
-        "goType": "hibiketorrent.AnimeTorrent",
-        "typescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Selected torrent"
-        ]
-      },
-      {
-        "name": "FileId",
-        "jsonName": "FileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " File ID or index"
-        ]
-      },
-      {
-        "name": "FileIndex",
-        "jsonName": "FileIndex",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Index of the file to stream (Manual selection)"
-        ]
-      },
-      {
-        "name": "UserAgent",
-        "jsonName": "UserAgent",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientId",
-        "jsonName": "ClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackType",
-        "jsonName": "PlaybackType",
-        "goType": "StreamPlaybackType",
-        "typescriptType": "DebridClient_StreamPlaybackType",
-        "usedTypescriptType": "DebridClient_StreamPlaybackType",
-        "usedStructName": "debrid_client.StreamPlaybackType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoSelect",
-        "jsonName": "AutoSelect",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BatchEpisodeFiles",
-        "jsonName": "BatchEpisodeFiles",
-        "goType": "hibiketorrent.BatchEpisodeFiles",
-        "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
-        "usedTypescriptType": "HibikeTorrent_BatchEpisodeFiles",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "ExternalPlayerLinkPayload",
-    "formattedName": "DebridClient_ExternalPlayerLinkPayload",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "Url",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "mediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Torrent",
-        "jsonName": "torrent",
-        "goType": "hibiketorrent.AnimeTorrent",
-        "typescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileId",
-        "jsonName": "fileId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/debrid/client/stream.go",
-    "filename": "stream.go",
-    "name": "CancelStreamOptions",
-    "formattedName": "DebridClient_CancelStreamOptions",
-    "package": "debrid_client",
-    "fields": [
-      {
-        "name": "RemoveTorrent",
-        "jsonName": "removeTorrent",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
   },
   {
     "filepath": "../internal/directstream/debridstream.go",
@@ -56390,7 +55337,7 @@
     ],
     "comments": [
       " Module is the debrid module. It has no routes and no background work yet: the debrid",
-      " endpoints and the debrid client are still legacy code (internal/handlers, internal/debrid/client)."
+      " endpoints are still legacy code (internal/handlers); the debrid client is the playback module's."
     ]
   },
   {
@@ -63236,6 +62183,1421 @@
     ],
     "comments": [
       " Handler serves the per-profile list routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridAutoSelectTorrentsFetchedEvent",
+    "formattedName": "DebridClient_DebridAutoSelectTorrentsFetchedEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Torrents",
+        "jsonName": "Torrents",
+        "goType": "[]hibiketorrent.AnimeTorrent",
+        "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
+        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridAutoSelectTorrentsFetchedEvent is triggered when the torrents are fetched for auto select.",
+      " The torrents are sorted by seeders from highest to lowest.",
+      " This event is triggered before the top 3 torrents are analyzed."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridSkipStreamCheckEvent",
+    "formattedName": "DebridClient_DebridSkipStreamCheckEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "StreamURL",
+        "jsonName": "streamURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Retries",
+        "jsonName": "retries",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RetryDelay",
+        "jsonName": "retryDelay",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in seconds"
+        ]
+      }
+    ],
+    "comments": [
+      " DebridSkipStreamCheckEvent is triggered when the debrid client is about to skip the stream check.",
+      " Prevent default to enable the stream check."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridSendStreamToMediaPlayerEvent",
+    "formattedName": "DebridClient_DebridSendStreamToMediaPlayerEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "WindowTitle",
+        "jsonName": "windowTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StreamURL",
+        "jsonName": "streamURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AniDbEpisode",
+        "jsonName": "aniDbEpisode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlaybackType",
+        "jsonName": "playbackType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridSendStreamToMediaPlayerEvent is triggered when the debrid client is about to send a stream to the media player.",
+      " Prevent default to skip the playback."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridAddTorrentRequestedEvent",
+    "formattedName": "DebridClient_DebridAddTorrentRequestedEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Options",
+        "jsonName": "options",
+        "goType": "debrid.AddTorrentOptions",
+        "typescriptType": "Debrid_AddTorrentOptions",
+        "usedTypescriptType": "Debrid_AddTorrentOptions",
+        "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Destination",
+        "jsonName": "destination",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentItemID",
+        "jsonName": "torrentItemId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridAddTorrentRequestedEvent is triggered when Seanime is about to add a torrent to the debrid provider.",
+      " Prevent default to bypass the native add call and provide TorrentItemID yourself."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridAddTorrentEvent",
+    "formattedName": "DebridClient_DebridAddTorrentEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Options",
+        "jsonName": "options",
+        "goType": "debrid.AddTorrentOptions",
+        "typescriptType": "Debrid_AddTorrentOptions",
+        "usedTypescriptType": "Debrid_AddTorrentOptions",
+        "usedStructName": "modules/debrid/contracts.AddTorrentOptions",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Destination",
+        "jsonName": "destination",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentItemID",
+        "jsonName": "torrentItemId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridAddTorrentEvent is triggered after Seanime adds a torrent to the debrid provider and queues it locally."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridLocalDownloadRequestedEvent",
+    "formattedName": "DebridClient_DebridLocalDownloadRequestedEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "TorrentName",
+        "jsonName": "torrentName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Destination",
+        "jsonName": "destination",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadUrl",
+        "jsonName": "downloadUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridLocalDownloadRequestedEvent is triggered when Seanime is about to download a debrid torrent locally.",
+      " Prevent default to skip the default download and override the download."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridLocalDownloadStartedEvent",
+    "formattedName": "DebridClient_DebridLocalDownloadStartedEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "TorrentItemID",
+        "jsonName": "torrentItemId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentName",
+        "jsonName": "torrentName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Destination",
+        "jsonName": "destination",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadUrl",
+        "jsonName": "downloadUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridLocalDownloadStartedEvent is triggered right after Seanime accepts a local debrid download."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "DebridLocalDownloadCompletedEvent",
+    "formattedName": "DebridClient_DebridLocalDownloadCompletedEvent",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "TorrentItemID",
+        "jsonName": "torrentItemId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentName",
+        "jsonName": "torrentName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Destination",
+        "jsonName": "destination",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DebridLocalDownloadCompletedEvent is triggered when Seanime finishes a local debrid download."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/repository.go",
+    "filename": "repository.go",
+    "name": "Repository",
+    "formattedName": "DebridClient_Repository",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "provider",
+        "jsonName": "provider",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "models.DebridSettings",
+        "typescriptType": "Models_DebridSettings",
+        "usedTypescriptType": "Models_DebridSettings",
+        "usedStructName": "models.DebridSettings",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctxMap",
+        "jsonName": "ctxMap",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "downloadLoopCancelFunc",
+        "jsonName": "downloadLoopCancelFunc",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "torrentRepository",
+        "jsonName": "torrentRepository",
+        "goType": "torrent.Repository",
+        "typescriptType": "Torrent_Repository",
+        "usedTypescriptType": "Torrent_Repository",
+        "usedStructName": "torrent.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "directStreamManager",
+        "jsonName": "directStreamManager",
+        "goType": "directstream.Manager",
+        "typescriptType": "Directstream_Manager",
+        "usedTypescriptType": "Directstream_Manager",
+        "usedStructName": "directstream.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "providers",
+        "jsonName": "providers",
+        "goType": "debrid.ProviderFactory",
+        "typescriptType": "Debrid_ProviderFactory",
+        "usedTypescriptType": "Debrid_ProviderFactory",
+        "usedStructName": "modules/debrid/contracts.ProviderFactory",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "streamManager",
+        "jsonName": "streamManager",
+        "goType": "StreamManager",
+        "typescriptType": "DebridClient_StreamManager",
+        "usedTypescriptType": "DebridClient_StreamManager",
+        "usedStructName": "modules/playback/application/debridstream.StreamManager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "completeAnimeCache",
+        "jsonName": "completeAnimeCache",
+        "goType": "anilistapi.CompleteAnimeCache",
+        "typescriptType": "CompleteAnimeCache",
+        "usedTypescriptType": "CompleteAnimeCache",
+        "usedStructName": "anilistapi.CompleteAnimeCache",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "metadataProviderRef",
+        "jsonName": "metadataProviderRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "platformRef",
+        "jsonName": "platformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "releases",
+        "jsonName": "releases",
+        "goType": "releases.Releases",
+        "typescriptType": "Releases",
+        "usedTypescriptType": "Releases",
+        "usedStructName": "modules/releases/contracts.Releases",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "autoSelect",
+        "jsonName": "autoSelect",
+        "goType": "releases.AutoSelect",
+        "typescriptType": "AutoSelect",
+        "usedTypescriptType": "AutoSelect",
+        "usedStructName": "modules/releases/contracts.AutoSelect",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "previousStreamOptions",
+        "jsonName": "previousStreamOptions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "directStreamObserver",
+        "jsonName": "directStreamObserver",
+        "goType": "DirectStreamObserver",
+        "typescriptType": "DebridClient_DirectStreamObserver",
+        "usedTypescriptType": "DebridClient_DirectStreamObserver",
+        "usedStructName": "modules/playback/application/debridstream.DirectStreamObserver",
+        "required": true,
+        "public": false,
+        "comments": [
+          " Garceslab Anime: viewer sessions"
+        ]
+      },
+      {
+        "name": "trackProbeCache",
+        "jsonName": "trackProbeCache",
+        "goType": "releases.TrackProbeCache",
+        "typescriptType": "TrackProbeCache",
+        "usedTypescriptType": "TrackProbeCache",
+        "usedStructName": "modules/releases/contracts.TrackProbeCache",
+        "required": false,
+        "public": false,
+        "comments": [
+          " Garceslab Anime: subtitle-aware auto-select"
+        ]
+      },
+      {
+        "name": "trackPreferenceFunc",
+        "jsonName": "trackPreferenceFunc",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tune",
+        "jsonName": "tune",
+        "goType": "tunables",
+        "typescriptType": "DebridClient_tunables",
+        "usedTypescriptType": "DebridClient_tunables",
+        "usedStructName": "modules/playback/application/debridstream.tunables",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/repository.go",
+    "filename": "repository.go",
+    "name": "NewRepositoryOptions",
+    "formattedName": "DebridClient_NewRepositoryOptions",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentRepository",
+        "jsonName": "TorrentRepository",
+        "goType": "torrent.Repository",
+        "typescriptType": "Torrent_Repository",
+        "usedTypescriptType": "Torrent_Repository",
+        "usedStructName": "torrent.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DirectStreamManager",
+        "jsonName": "DirectStreamManager",
+        "goType": "directstream.Manager",
+        "typescriptType": "Directstream_Manager",
+        "usedTypescriptType": "Directstream_Manager",
+        "usedStructName": "directstream.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MetadataProviderRef",
+        "jsonName": "MetadataProviderRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlatformRef",
+        "jsonName": "PlatformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Providers",
+        "jsonName": "Providers",
+        "goType": "debrid.ProviderFactory",
+        "typescriptType": "Debrid_ProviderFactory",
+        "usedTypescriptType": "Debrid_ProviderFactory",
+        "usedStructName": "modules/debrid/contracts.ProviderFactory",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TrackProbeCacheDir",
+        "jsonName": "TrackProbeCacheDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Releases",
+        "jsonName": "Releases",
+        "goType": "releases.Releases",
+        "typescriptType": "Releases",
+        "usedTypescriptType": "Releases",
+        "usedStructName": "modules/releases/contracts.Releases",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/stream.go",
+    "filename": "stream.go",
+    "name": "StreamManager",
+    "formattedName": "DebridClient_StreamManager",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "repository",
+        "jsonName": "repository",
+        "goType": "Repository",
+        "typescriptType": "DebridClient_Repository",
+        "usedTypescriptType": "DebridClient_Repository",
+        "usedStructName": "modules/playback/application/debridstream.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "relayed",
+        "jsonName": "relayed",
+        "goType": "streamSlot",
+        "typescriptType": "DebridClient_streamSlot",
+        "usedTypescriptType": "DebridClient_streamSlot",
+        "usedStructName": "modules/playback/application/debridstream.streamSlot",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "direct",
+        "jsonName": "direct",
+        "goType": "map[string]streamSlot",
+        "typescriptType": "Record\u003cstring, DebridClient_streamSlot\u003e",
+        "usedTypescriptType": "DebridClient_streamSlot",
+        "usedStructName": "modules/playback/application/debridstream.streamSlot",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "findBest",
+        "jsonName": "findBest",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/stream.go",
+    "filename": "stream.go",
+    "name": "ExternalPlayerLinkPayload",
+    "formattedName": "DebridClient_ExternalPlayerLinkPayload",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Url",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaTitle",
+        "jsonName": "mediaTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Torrent",
+        "jsonName": "torrent",
+        "goType": "hibiketorrent.AnimeTorrent",
+        "typescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileId",
+        "jsonName": "fileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "DirectStreamEvent",
+    "formattedName": "DebridClient_DirectStreamEvent",
+    "package": "modules/playback/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"resolving\"",
+        "\"ready\"",
+        "\"failed\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "DirectStreamInfo",
+    "formattedName": "DebridClient_DirectStreamInfo",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "MediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "EpisodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaTitle",
+        "jsonName": "MediaTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "StreamPlaybackType",
+    "formattedName": "DebridClient_StreamPlaybackType",
+    "package": "modules/playback/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"none\"",
+        "\"noneAndAwait\"",
+        "\"default\"",
+        "\"nativeplayer\"",
+        "\"externalPlayerLink\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "StreamStatus",
+    "formattedName": "DebridClient_StreamStatus",
+    "package": "modules/playback/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"downloading\"",
+        "\"ready\"",
+        "\"failed\"",
+        "\"started\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "StreamState",
+    "formattedName": "DebridClient_StreamState",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Status",
+        "jsonName": "status",
+        "goType": "StreamStatus",
+        "typescriptType": "DebridClient_StreamStatus",
+        "usedTypescriptType": "DebridClient_StreamStatus",
+        "usedStructName": "modules/playback/contracts.StreamStatus",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentName",
+        "jsonName": "torrentName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "StartStreamOptions",
+    "formattedName": "DebridClient_StartStreamOptions",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "MediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "EpisodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " RELATIVE Episode number to identify the file"
+        ]
+      },
+      {
+        "name": "AniDBEpisode",
+        "jsonName": "AniDBEpisode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Anizip episode"
+        ]
+      },
+      {
+        "name": "Torrent",
+        "jsonName": "Torrent",
+        "goType": "hibiketorrent.AnimeTorrent",
+        "typescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Selected torrent"
+        ]
+      },
+      {
+        "name": "FileId",
+        "jsonName": "FileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " File ID or index"
+        ]
+      },
+      {
+        "name": "FileIndex",
+        "jsonName": "FileIndex",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Index of the file to stream (Manual selection)"
+        ]
+      },
+      {
+        "name": "UserAgent",
+        "jsonName": "UserAgent",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientId",
+        "jsonName": "ClientId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlaybackType",
+        "jsonName": "PlaybackType",
+        "goType": "StreamPlaybackType",
+        "typescriptType": "DebridClient_StreamPlaybackType",
+        "usedTypescriptType": "DebridClient_StreamPlaybackType",
+        "usedStructName": "modules/playback/contracts.StreamPlaybackType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AutoSelect",
+        "jsonName": "AutoSelect",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BatchEpisodeFiles",
+        "jsonName": "BatchEpisodeFiles",
+        "goType": "hibiketorrent.BatchEpisodeFiles",
+        "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
+        "usedTypescriptType": "HibikeTorrent_BatchEpisodeFiles",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "CancelStreamOptions",
+    "formattedName": "DebridClient_CancelStreamOptions",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "RemoveTorrent",
+        "jsonName": "removeTorrent",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "FilePreview",
+    "formattedName": "DebridClient_FilePreview",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DisplayPath",
+        "jsonName": "displayPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DisplayTitle",
+        "jsonName": "displayTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RelativeEpisodeNumber",
+        "jsonName": "relativeEpisodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsLikely",
+        "jsonName": "isLikely",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileId",
+        "jsonName": "fileId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/streams.go",
+    "filename": "streams.go",
+    "name": "GetTorrentFilePreviewsOptions",
+    "formattedName": "DebridClient_GetTorrentFilePreviewsOptions",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Torrent",
+        "jsonName": "Torrent",
+        "goType": "hibiketorrent.AnimeTorrent",
+        "typescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Magnet",
+        "jsonName": "Magnet",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "EpisodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AbsoluteOffset",
+        "jsonName": "AbsoluteOffset",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "Media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Playback_Deps",
+    "package": "modules/playback",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentRepository",
+        "jsonName": "TorrentRepository",
+        "goType": "torrent.Repository",
+        "typescriptType": "Torrent_Repository",
+        "usedTypescriptType": "Torrent_Repository",
+        "usedStructName": "torrent.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DirectStreamManager",
+        "jsonName": "DirectStreamManager",
+        "goType": "directstream.Manager",
+        "typescriptType": "Directstream_Manager",
+        "usedTypescriptType": "Directstream_Manager",
+        "usedStructName": "directstream.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MetadataProviderRef",
+        "jsonName": "MetadataProviderRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlatformRef",
+        "jsonName": "PlatformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Providers",
+        "jsonName": "Providers",
+        "goType": "debrid.ProviderFactory",
+        "typescriptType": "Debrid_ProviderFactory",
+        "usedTypescriptType": "Debrid_ProviderFactory",
+        "usedStructName": "modules/debrid/contracts.ProviderFactory",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TrackProbeCacheDir",
+        "jsonName": "TrackProbeCacheDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Releases",
+        "jsonName": "Releases",
+        "goType": "releases.Releases",
+        "typescriptType": "Releases",
+        "usedTypescriptType": "Releases",
+        "usedStructName": "modules/releases/contracts.Releases",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs. core.NewApp builds most of them (the torrent search, the",
+      " metadata provider, the AniList platform and the direct stream manager are still legacy), so",
+      " internal/host passes New to core as a constructor (core.ConfigOptions.NewPlayback)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Playback_Module",
+    "package": "modules/playback",
+    "fields": [
+      {
+        "name": "debridClient",
+        "jsonName": "debridClient",
+        "goType": "debridstream.Repository",
+        "typescriptType": "DebridClient_Repository",
+        "usedTypescriptType": "DebridClient_Repository",
+        "usedStructName": "modules/playback/application/debridstream.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the playback module. It has no routes and no background work of its own yet: the",
+      " debrid stream routes are still in internal/handlers."
     ]
   },
   {
@@ -81354,10 +81716,10 @@
       {
         "name": "debridClientRepository",
         "jsonName": "debridClientRepository",
-        "goType": "debrid_client.Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
         "required": false,
         "public": false,
         "comments": []
@@ -81505,10 +81867,10 @@
       {
         "name": "DebridClientRepository",
         "jsonName": "DebridClientRepository",
-        "goType": "debrid_client.Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
         "required": false,
         "public": true,
         "comments": []
@@ -81779,11 +82141,20 @@
       {
         "name": "DebridClientRepository",
         "jsonName": "DebridClientRepository",
-        "goType": "debrid_client.Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridSettings",
+        "jsonName": "DebridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -82189,6 +82560,15 @@
       {
         "name": "debridClientRepository",
         "jsonName": "debridClientRepository",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "debridSettings",
+        "jsonName": "debridSettings",
         "goType": "",
         "typescriptType": "any",
         "required": true,

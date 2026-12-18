@@ -114,6 +114,11 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/releases/contracts", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/releases/application", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/releases/application/matching", TSPrefix: "Scanner_"},
+	// The playback module (S-15). The debrid stream start (internal/debrid/client) and its types,
+	// now the module's contract, keep DebridClient_.
+	{ImportPath: modulesImportPath + "/playback", TSPrefix: "Playback_"},
+	{ImportPath: modulesImportPath + "/playback/contracts", TSPrefix: "DebridClient_"},
+	{ImportPath: modulesImportPath + "/playback/application/debridstream", TSPrefix: "DebridClient_"},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

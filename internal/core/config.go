@@ -12,12 +12,15 @@ import (
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/directstream"
+	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/profiles/metadata"
@@ -143,6 +146,33 @@ type ConfigOptions struct {
 	// NewEpisodeAvailability builds the releases module's episode availability monitor
 	// (S-14). nil: episodes get no availability status (mobile/).
 	NewEpisodeAvailability NewEpisodeAvailabilityFunc
+	// NewPlayback builds the playback module (refactor step S-15): the debrid stream start, on
+	// the app's legacy parts it still needs. nil: the app has no debrid client (mobile/).
+	NewPlayback func(deps PlaybackDeps) *PlaybackParts
+}
+
+// PlaybackDeps are what core gives the playback module: the legacy parts the debrid stream
+// start still uses.
+type PlaybackDeps struct {
+	Logger              *zerolog.Logger
+	WSEventManager      events.WSEventManagerInterface
+	Database            *db.Database
+	TorrentRepository   *torrent.Repository
+	DirectStreamManager *directstream.Manager
+	MetadataProviderRef *util.Ref[metadata_provider.Provider]
+	PlatformRef         *util.Ref[platform.Platform]
+	Providers           debrid.ProviderFactory
+	TrackProbeCacheDir  string
+	Releases            releases.Releases
+}
+
+// PlaybackParts are the playback module's parts core uses: the debrid client through the
+// module's contract, and setting its provider from the debrid settings (a legacy model, so not
+// part of the contract).
+type PlaybackParts struct {
+	DebridClient             playback.DebridClient
+	InitializeDebridProvider func(settings *models.DebridSettings) error
+	DebridSettings           func() *models.DebridSettings
 }
 
 // ReleasesDeps are what core gives the releases module: the torrent search, the metadata

@@ -32,7 +32,7 @@ type Deps struct {
 }
 
 // Module is the debrid module. It has no routes and no background work yet: the debrid
-// endpoints and the debrid client are still legacy code (internal/handlers, internal/debrid/client).
+// endpoints are still legacy code (internal/handlers); the debrid client is the playback module's.
 type Module struct {
 	deps           Deps
 	transferHashes *sqlite.TransferHashes
