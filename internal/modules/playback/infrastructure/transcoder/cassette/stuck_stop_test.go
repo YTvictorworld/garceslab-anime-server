@@ -232,3 +232,29 @@ read -r _ || true`)
 		require.True(t, recovered, "%s never came back while the old encoder was stuck", name)
 	}
 }
+
+// Third review of #255: the generation in the file names was unique only within a session, but
+// the folder is per file. A new session of the same file (after a failed one was dropped, after
+// Destroy gave up waiting, or in a new transcoder) started again at g1 in the same folder, where
+// the old session's stuck ffmpeg could still write or its reaper delete the new session's files.
+func TestNewSessionOfTheSameFileSharesNoFileWithAStuckOldOne(t *testing.T) {
+	c, old, release := stuckSession(t)
+	stuck := pipelineOf(old, false)
+	require.NotNil(t, stuck)
+	// The old session is forgotten and stopped without removing its folder, like a failed one.
+	require.True(t, c.sessions.CompareAndDelete(testMediaPath, old))
+	old.shutdown()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	path, err := c.GetVideoSegment(ctx, testMediaPath, "episodehash", charMediaInfos()[0].info, P480, 2, "client")
+	require.NoError(t, err)
+	require.NotSame(t, old, c.getSessionByPath(testMediaPath))
+	b, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, "complete\n", string(b))
+
+	release() // the old session's stuck stop ends: its reaper must not touch the new session's files
+	waitStopped(t, stuck, "the stuck encoder never stopped after its child exited")
+	require.FileExists(t, path, "the old session's reaper deleted the new session's segment")
+}

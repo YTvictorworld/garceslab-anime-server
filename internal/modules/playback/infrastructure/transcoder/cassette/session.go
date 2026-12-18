@@ -2,6 +2,8 @@ package cassette
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -43,8 +45,12 @@ type Session struct {
 	droppedVideos map[Quality]*Pipeline
 	droppedAudios map[int32]*Pipeline
 
-	// generation numbers the session's pipelines; it is part of their segment file names, so two
-	// pipelines (one still stopping, one new) never write, reuse or delete the same file.
+	// id (random, set once) and generation (numbers the session's pipelines) are part of the
+	// segment file names, so two pipelines (one still stopping, one new) never write, reuse or
+	// delete the same file: not in the same session, and not across sessions of the same file,
+	// which share the folder (a failed session dropped without removing it, a Destroy that gave
+	// up waiting, a new transcoder while an old ffmpeg is stuck).
+	id         string
 	generation atomic.Int64
 
 	// finished records, per quality or audio track (Pipeline.reuseKey), the segment files an
@@ -71,6 +77,7 @@ func NewSession(
 		ready:  make(chan struct{}),
 		Path:   path,
 		Out:    filepath.Join(settings.StreamDir, hash),
+		id:     newSessionID(),
 		videos: make(map[Quality]*Pipeline),
 		audios: make(map[int32]*Pipeline),
 
@@ -269,7 +276,7 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 
 	gen := s.generation.Add(1)
 	outFmt := func(eid int) string {
-		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-g%d-%d-%%d.ts", q, gen, eid))
+		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-s%s-g%d-%d-%%d.ts", q, s.id, gen, eid))
 	}
 
 	label := fmt.Sprintf("video (%s)", q)
@@ -356,7 +363,7 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 
 	gen := s.generation.Add(1)
 	outFmt := func(eid int) string {
-		return filepath.Join(s.Out, fmt.Sprintf("segment-a%d-g%d-%d-%%d.ts", idx, gen, eid))
+		return filepath.Join(s.Out, fmt.Sprintf("segment-a%d-s%s-g%d-%d-%%d.ts", idx, s.id, gen, eid))
 	}
 
 	p := NewPipeline(PipelineConfig{
@@ -374,6 +381,16 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 	delete(s.droppedAudios, idx)
 	s.audios[idx] = p
 	return p, nil
+}
+
+// newSessionID returns a random id for a session's segment file names (unique across sessions
+// and transcoders, which a counter in one of them wouldn't be).
+func newSessionID() string {
+	b := make([]byte, 6)
+	if _, err := rand.Read(b); err != nil {
+		return fmt.Sprintf("%x", time.Now().UnixNano())
+	}
+	return hex.EncodeToString(b)
 }
 
 // lifecycle

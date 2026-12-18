@@ -661,12 +661,17 @@ and channels, never sleeps.
 - **Two processes must never share a file** (#255, second review): encoder numbers restarted at
   0 in every pipeline, so a pipeline made while an older one of the same quality was still
   stopping wrote, reused and could have its files deleted under the same names. Each pipeline now
-  has a generation (a session-wide counter, never reused) in its file names, and a new pipeline
+  has a generation (a session-wide counter, never reused) and its session's random id in its file
+  names (`segment-<q>-s<id>-g<gen>-<eid>-N.ts`), and a new pipeline
   reuses only the segments an ffmpeg listed as finished (`Session.finished`, recorded when the
   segment list says so), never a file just because it is on disk. `TestOverlappingStopsNeverShareSegmentFiles`
   (A stuck stopping, B made and dropped, then C) fails on the code before that (C served A's
   half-written segment): C encodes it itself, and A's reaper, once it runs, deletes none of C's
-  files. `TestGivingUpOnAStuckStopReusesNothingItLeft` shortens `Settings.previousStopLimit` (zero
+  files. The session id is there because sessions of the same file share its folder (third
+  review): `TestNewSessionOfTheSameFileSharesNoFileWithAStuckOldOne` drops a session whose 480p
+  stop is stuck (like a failed one, without removing the folder) and makes a new one; with only
+  the generation, the new session's first files had the old one's names and the old reaper
+  deleted them (the test fails that way). `TestGivingUpOnAStuckStopReusesNothingItLeft` shortens `Settings.previousStopLimit` (zero
   means 5 s) so the new pipeline gives up waiting for the stuck one: it encodes on its own, the
   stuck encoder's reaper later deletes none of its files, and the next pipeline (whose previous
   one stopped cleanly) doesn't take the stuck encoder's half-written segment as ready; that last

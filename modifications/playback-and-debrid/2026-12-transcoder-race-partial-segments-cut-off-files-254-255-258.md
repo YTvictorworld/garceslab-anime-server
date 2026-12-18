@@ -21,7 +21,7 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go
   was stopped in the middle of a segment (switching files, the idle cleaner), the next one served
   the cut file. Now a new encoder reuses only the segments an ffmpeg reported as finished (a
   record kept by the session), never a file just because it is on disk; each encoder writes to
-  file names of its own (a generation number in the name), so one still stopping can neither be
+  file names of its own (its session's random id and a generation number in the name), so one still stopping can neither be
   reused half-written nor delete a newer one's files; and once ffmpeg has exited, the files it
   didn't finish are removed to free the disk. A new encoder of the same quality or audio track
   waits for the stopped one to exit only to avoid two encoders at once: with the request's

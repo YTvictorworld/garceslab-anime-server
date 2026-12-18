@@ -63183,6 +63183,15 @@
         "comments": []
       },
       {
+        "name": "id",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "generation",
         "jsonName": "generation",
         "goType": "atomic.Int64",
