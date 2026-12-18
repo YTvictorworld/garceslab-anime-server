@@ -2,6 +2,7 @@ package cassette
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -28,11 +29,17 @@ type NewCassetteOptions struct {
 	FFprobe *videofile.FFprobe
 }
 
+// ErrDestroyed is returned by a transcoder (or one of its sessions) after Destroy: a request that
+// still holds it gets an error and starts nothing (the player asks again and gets the current one).
+var ErrDestroyed = errors.New("cassette: the transcoder was restarted, try again")
+
 // Cassette is the top-level transcoding orchestrator.
 // it manages sessions, client tracking, and resource allocation.
 type Cassette struct {
 	sessions   sync.Map // map[string]*Session keyed by file path.
 	sessionsMu sync.Mutex
+	// destroyed is set by Destroy (guarded by sessionsMu): no session is created after it.
+	destroyed bool
 
 	clientChan chan ClientInfo
 	tracker    *ClientTracker
@@ -108,6 +115,11 @@ func (c *Cassette) Destroy() {
 		}
 	}()
 
+	// No new session from here on: a request still holding this cassette gets ErrDestroyed.
+	c.sessionsMu.Lock()
+	c.destroyed = true
+	c.sessionsMu.Unlock()
+
 	c.tracker.Stop()
 	c.logger.Debug().Msg("cassette: destroying all sessions")
 
@@ -131,38 +143,24 @@ func (c *Cassette) getSession(
 	filePath, hash string,
 	mediaInfo *videofile.MediaInfo,
 ) (*Session, error) {
-	// session already exists
-	if v, ok := c.sessions.Load(filePath); ok {
-		s := v.(*Session)
-		s.WaitReady()
-		if s.err != nil {
-			c.sessions.Delete(filePath)
-			return nil, s.err
-		}
-		return s, nil
-	}
-
-	// create session
 	c.sessionsMu.Lock()
-	if v, ok := c.sessions.Load(filePath); ok {
+	if c.destroyed {
 		c.sessionsMu.Unlock()
-		s := v.(*Session)
-		s.WaitReady()
-		if s.err != nil {
-			c.sessions.Delete(filePath)
-			return nil, s.err
-		}
-		return s, nil
+		return nil, ErrDestroyed
 	}
-
-	s := NewSession(filePath, hash, mediaInfo, &c.settings, c.governor, c.keyframes, c.logger)
-	c.sessions.Store(filePath, s)
+	var s *Session
+	if v, ok := c.sessions.Load(filePath); ok {
+		s = v.(*Session)
+	} else {
+		s = NewSession(filePath, hash, mediaInfo, &c.settings, c.governor, c.keyframes, c.logger)
+		c.sessions.Store(filePath, s)
+	}
 	c.sessionsMu.Unlock()
 
-	s.WaitReady()
-	if s.err != nil {
-		c.sessions.Delete(filePath)
-		return nil, s.err
+	if err := s.WaitReady(); err != nil {
+		// Forget the failed session (not a newer one stored meanwhile): the next request tries again.
+		c.sessions.CompareAndDelete(filePath, s)
+		return nil, err
 	}
 	return s, nil
 }

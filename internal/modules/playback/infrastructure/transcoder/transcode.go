@@ -176,7 +176,7 @@ func (r *Repository) ShutdownTranscodeStream(clientId string) {
 	}
 
 	// Load a new transcoder
-	r.initializeTranscoder(r.currentSettings())
+	r.initializeTranscoder()
 
 	// Send event
 	r.wsEventManager.SendEvent(events.MediastreamShutdownStream, nil)

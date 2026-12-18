@@ -31,6 +31,10 @@ type Session struct {
 	audiosMu sync.Mutex
 	audios   map[int32]*Pipeline
 
+	// destroyed is set by Destroy while holding videosMu and audiosMu (read under either): a
+	// destroyed session creates no pipeline, so it starts no ffmpeg.
+	destroyed bool
+
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
@@ -60,7 +64,7 @@ func NewSession(
 	s.ready.Add(1)
 	go func() {
 		defer s.ready.Done()
-		s.Keyframes = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
+		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
 	}()
 
 	if len(s.Ladder) > 0 {
@@ -88,7 +92,10 @@ func (s *Session) GetMaster(token string) string {
 
 // GetVideoIndex returns the hls variant playlist for a quality
 func (s *Session) GetVideoIndex(q Quality, token string) (string, error) {
-	p := s.getVideoPipeline(q)
+	p, err := s.getVideoPipeline(q)
+	if err != nil {
+		return "", err
+	}
 	return p.GetIndex(token)
 }
 
@@ -102,7 +109,11 @@ func (s *Session) GetVideoSegment(ctx context.Context, q Quality, seg int32) (st
 	ch := make(chan result, 1)
 
 	go func() {
-		p := s.getVideoPipeline(q)
+		p, err := s.getVideoPipeline(q)
+		if err != nil {
+			ch <- result{"", err}
+			return
+		}
 		path, err := p.GetSegment(ctx, seg)
 		ch <- result{path, err}
 	}()
@@ -117,24 +128,33 @@ func (s *Session) GetVideoSegment(ctx context.Context, q Quality, seg int32) (st
 
 // GetAudioIndex returns the hls variant playlist for an audio track
 func (s *Session) GetAudioIndex(audio int32, token string) (string, error) {
-	p := s.getAudioPipeline(audio)
+	p, err := s.getAudioPipeline(audio)
+	if err != nil {
+		return "", err
+	}
 	return p.GetIndex(token)
 }
 
 // GetAudioSegment returns the path to an audio segment
 func (s *Session) GetAudioSegment(ctx context.Context, audio, seg int32) (string, error) {
-	p := s.getAudioPipeline(audio)
+	p, err := s.getAudioPipeline(audio)
+	if err != nil {
+		return "", err
+	}
 	return p.GetSegment(ctx, seg)
 }
 
 // video pipeline factory
 
-func (s *Session) getVideoPipeline(q Quality) *Pipeline {
+func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 	s.videosMu.Lock()
 	defer s.videosMu.Unlock()
 
+	if s.destroyed {
+		return nil, ErrDestroyed
+	}
 	if p, ok := s.videos[q]; ok {
-		return p
+		return p, nil
 	}
 
 	s.logger.Trace().Str("file", filepath.Base(s.Path)).Str("quality", string(q)).
@@ -231,18 +251,21 @@ func (s *Session) getVideoPipeline(q Quality) *Pipeline {
 		OutPathFmt: outFmt,
 	})
 	s.videos[q] = p
-	return p
+	return p, nil
 }
 
 // audio pipeline factory
 
 // getAudioPipeline creates or retrieves an audio pipeline.
-func (s *Session) getAudioPipeline(idx int32) *Pipeline {
+func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 	s.audiosMu.Lock()
 	defer s.audiosMu.Unlock()
 
+	if s.destroyed {
+		return nil, ErrDestroyed
+	}
 	if p, ok := s.audios[idx]; ok {
-		return p
+		return p, nil
 	}
 
 	s.logger.Trace().Str("file", filepath.Base(s.Path)).Int32("audio", idx).
@@ -306,7 +329,7 @@ func (s *Session) getAudioPipeline(idx int32) *Pipeline {
 		OutPathFmt: outFmt,
 	})
 	s.audios[idx] = p
-	return p
+	return p, nil
 }
 
 // lifecycle
@@ -329,6 +352,11 @@ func (s *Session) Kill() {
 // Destroy stops everything and removes output directory
 func (s *Session) Destroy() {
 	s.logger.Debug().Str("path", s.Path).Msg("cassette: destroying session")
+	s.videosMu.Lock()
+	s.audiosMu.Lock()
+	s.destroyed = true
+	s.audiosMu.Unlock()
+	s.videosMu.Unlock()
 	s.Kill()
 	_ = os.RemoveAll(s.Out)
 }

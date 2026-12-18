@@ -564,6 +564,41 @@ in a full run.
 - **Pattern:** in a test, never call `require`/`t.FailNow` inside `scheduler.Schedule` (or any
   goroutine but the test's): read the values in the job and assert after it.
 
+## The transcoder after a failure or a settings save (#244, #246, #247)
+
+Tests in `internal/modules/playback/infrastructure/transcoder` and its `cassette` package. They
+run a missing ffmpeg/ffprobe or small shell scripts in their place, never the real tools.
+
+- **A failure must wake everyone who waits** (#244): the requests for a local file wait for its
+  first keyframes, read by ffprobe in a goroutine. When ffprobe couldn't start (or read nothing
+  and the duration fallback failed too), the goroutine returned without waking them, and the
+  stuck index stayed cached: the request and every later one for the file waited forever. Now
+  the index is released with the error (once, `KeyframeIndex.release`), removed from the cache
+  (the next request tries again), and the request answers the error. Tests
+  `TestTranscodeRequestFailsWhenFfprobeCannotStart` and
+  `TestTranscodeRequestFailsWhenNoKeyframeAndNoDuration` time out on the old code. ffprobe is
+  also reaped now (`cmd.Wait`), and `keyframes.json` is written from a copy taken under the
+  index's lock: marshalling the index itself copied its wait group while requests waited on it,
+  a data race `TestTranscodeRequestReadsTheKeyframes` finds with `-race` on the old code.
+- **Read shared state after taking the lock that orders the writers** (#246): a settings save,
+  a transcode request and a stream shutdown all restart the transcoder, one at a time (`initMu`).
+  The request read the settings before waiting for its turn, so it could wait while a save of B
+  restarted the transcoder and then restart it again with the old A. `initializeTranscoder`
+  reads the settings itself, under `initMu`. `TestTranscoderRestartUsesTheSettingsSavedWhileItWaited`
+  orders the steps with a hook and channels (`beforeTranscoderRestart`, no sleeps) and fails on
+  the old code.
+- **A destroyed object must refuse new work** (#247): each request keeps the transcoder it
+  started with, and a settings save or a stream shutdown can destroy it meanwhile. Nothing marked
+  it destroyed, so the request could create a new session in it, or a new encoding pipeline in a
+  destroyed session, and start an ffmpeg nobody would stop (the transcoder's tracker is stopped).
+  Now `Destroy` sets a flag under the lock that guards creating sessions (and pipelines), and they
+  return `ErrDestroyed`: the request answers an error and the player's next request uses the
+  current transcoder. `TestDestroyedTranscoderStartsNoSession` and
+  `TestDestroyedSessionStartsNoEncoder` (`cassette/destroy_test.go`, a fake ffmpeg that leaves a
+  file behind) fail on the old code. The keyframe extraction writes `keyframes.json` after it has
+  released the requests: a test that removes its folder waits for that file first
+  (`waitKeyframesSaved`).
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
