@@ -43,9 +43,6 @@ func publicPrefixes() []string {
 		"/api/v1/mediastream/direct",
 		"/api/v1/mediastream/file",
 		"/api/v1/torrentstream/stream/",
-		"/api/v1/nakama/ws", // Nakama peers authenticate with their own password
-		"/api/v1/nakama/host/",
-		"/api/v1/nakama/stream",
 	}
 }
 

@@ -3,7 +3,6 @@ package handlers
 import (
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/labstack/echo/v4"
 )
@@ -52,29 +51,10 @@ func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
 			}
 		}
 
-		// Handle Nakama client connections
-		if h.App.Settings.GetNakama().Enabled && h.App.Settings.GetNakama().IsHost {
-			// Verify the Nakama host password in the client request
-			nakamaPasswordHeader := req.Header.Get("X-Seanime-Nakama-Token")
-
-			// Allow WebSocket connections for peer-to-host communication
-			if path == "/api/v1/nakama/ws" {
-				if nakamaPasswordHeader == h.App.Settings.GetNakama().HostPassword {
-					authFailureRateLimits.reset(authKey)
-					c.Response().Header().Set("X-Seanime-Nakama-Is-Client", "true")
-					return next(c)
-				}
-			}
-
-			// Only allow the following paths to be accessed by Nakama clients
-			if strings.HasPrefix(path, "/api/v1/nakama/host/") {
-				if nakamaPasswordHeader == h.App.Settings.GetNakama().HostPassword {
-					authFailureRateLimits.reset(authKey)
-					c.Response().Header().Set("X-Seanime-Nakama-Is-Client", "true")
-					return next(c)
-				}
-			}
-		}
+		// Garceslab Anime: Nakama is parked (internal/parked/nakama), so its peers no longer get
+		// their own password check here. The old branch only reached the 501 answer, and it reset
+		// the failed-login counter (with an empty host password, on every request), which let a
+		// client keep guessing the server password without hitting the limit.
 
 		if !authFailureRateLimits.allow(authKey, maxAuthFailuresPerWindow, authFailureWindow) {
 			return h.RespondWithStatusError(c, http.StatusTooManyRequests, errTooManyAuthenticationAttempts)
