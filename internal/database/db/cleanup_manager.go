@@ -23,50 +23,10 @@ func NewCleanupManager(gormdb *gorm.DB, logger *zerolog.Logger) *CleanupManager 
 func (cm *CleanupManager) RunAllCleanupOperations() {
 	cm.logger.Debug().Msg("database: Starting cleanup operations")
 
-	cm.trimScanSummaryEntries()
 	cm.trimLocalFileEntries()
 	cm.trimTorrentstreamHistory()
 
 	cm.logger.Debug().Msg("database: Cleanup operations completed")
-}
-
-// trimScanSummaryEntries trims scan summary entries
-func (cm *CleanupManager) trimScanSummaryEntries() {
-	var count int64
-	err := cm.gormdb.Model(&models.ScanSummary{}).Count(&count).Error
-	if err != nil {
-		cm.logger.Error().Err(err).Msg("database: Failed to count scan summary entries")
-		return
-	}
-	if count > 10 {
-		var idsToDelete []uint
-		err = cm.gormdb.Model(&models.ScanSummary{}).
-			Select("id").
-			Order("id ASC").
-			Limit(int(count-5)).
-			Pluck("id", &idsToDelete).Error
-		if err != nil {
-			cm.logger.Error().Err(err).Msg("database: Failed to get scan summary IDs to delete")
-			return
-		}
-
-		if len(idsToDelete) > 0 {
-			batchSize := 900
-			for i := 0; i < len(idsToDelete); i += batchSize {
-				end := i + batchSize
-				if end > len(idsToDelete) {
-					end = len(idsToDelete)
-				}
-				batch := idsToDelete[i:end]
-				err = cm.gormdb.Delete(&models.ScanSummary{}, batch).Error
-				if err != nil {
-					cm.logger.Error().Err(err).Msg("database: Failed to delete old scan summary entries")
-					return // Exit on first error
-				}
-			}
-			cm.logger.Debug().Int("deleted", len(idsToDelete)).Msg("database: Deleted old scan summary entries")
-		}
-	}
 }
 
 // trimLocalFileEntries trims local file entries

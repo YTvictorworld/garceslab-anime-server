@@ -254,17 +254,6 @@
 //     })
 // }
 
-// export function useAnimeEntryManualMatch() {
-//     return useServerMutation<Array<Anime_LocalFile>, AnimeEntryManualMatch_Variables>({
-//         endpoint: API_ENDPOINTS.ANIME_ENTRIES.AnimeEntryManualMatch.endpoint,
-//         method: API_ENDPOINTS.ANIME_ENTRIES.AnimeEntryManualMatch.methods[0],
-//         mutationKey: [API_ENDPOINTS.ANIME_ENTRIES.AnimeEntryManualMatch.key],
-//         onSuccess: async () => {
-//
-//         },
-//     })
-// }
-
 // export function useGetMissingEpisodes() {
 //     return useServerQuery<Anime_MissingEpisodes>({
 //         endpoint: API_ENDPOINTS.ANIME_ENTRIES.GetMissingEpisodes.endpoint,
@@ -319,6 +308,17 @@
 //         endpoint: API_ENDPOINTS.ANIME_ENTRIES.UpdateAnimeEntryRepeat.endpoint,
 //         method: API_ENDPOINTS.ANIME_ENTRIES.UpdateAnimeEntryRepeat.methods[0],
 //         mutationKey: [API_ENDPOINTS.ANIME_ENTRIES.UpdateAnimeEntryRepeat.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useAnimeEntryManualMatch() {
+//     return useServerMutation<Array<Anime_LocalFile>, AnimeEntryManualMatch_Variables>({
+//         endpoint: API_ENDPOINTS.ANIME_ENTRIES.AnimeEntryManualMatch.endpoint,
+//         method: API_ENDPOINTS.ANIME_ENTRIES.AnimeEntryManualMatch.methods[0],
+//         mutationKey: [API_ENDPOINTS.ANIME_ENTRIES.AnimeEntryManualMatch.key],
 //         onSuccess: async () => {
 //
 //         },

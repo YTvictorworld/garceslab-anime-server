@@ -246,7 +246,6 @@ func (a *Analyzer) scanFiles() error {
 			MediaContainer:    mc,
 			Logger:            util.NewLogger(),
 			ScanLogger:        nil,
-			ScanSummaryLogger: nil,
 		}
 
 		err := matcher.MatchLocalFilesWithMedia()
@@ -274,7 +273,6 @@ func (a *Analyzer) scanFiles() error {
 		AnilistRateLimiter:  anilistRateLimiter,
 		Logger:              a.logger,
 		ScanLogger:          nil,
-		ScanSummaryLogger:   nil,
 		ForceMediaId:        map[bool]int{true: a.media.GetID(), false: 0}[a.forceMatch],
 	}
 

@@ -1,7 +1,6 @@
 package db_bridge
 
 import (
-	"errors"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/releases/localfile"
@@ -9,7 +8,6 @@ import (
 
 	"github.com/goccy/go-json"
 	"github.com/samber/mo"
-	"gorm.io/gorm"
 )
 
 // localFilesCache keeps the latest local files and the id of their row. Requests read and write
@@ -120,50 +118,3 @@ func InsertLocalFiles(db *db.Database, lfs []*localfile.LocalFile) ([]*localfile
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-func GetShelvedLocalFiles(db *db.Database) ([]*localfile.LocalFile, error) {
-	var res models.ShelvedLocalFiles
-	err := db.Gorm().Last(&res).Error
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, nil
-		}
-		return nil, err
-	}
-
-	lfsBytes := res.Value
-	var lfs []*localfile.LocalFile
-	if err := json.Unmarshal(lfsBytes, &lfs); err != nil {
-		return nil, err
-	}
-
-	db.Logger.Debug().Msg("db: Shelved local files retrieved")
-
-	return lfs, nil
-}
-
-func SaveShelvedLocalFiles(db *db.Database, lfs []*localfile.LocalFile) error {
-	// Marshal the local files
-	marshaledLfs, err := json.Marshal(lfs)
-	if err != nil {
-		return err
-	}
-
-	// Save the local files
-	ret, err := db.UpsertShelvedLocalFiles(&models.ShelvedLocalFiles{
-		BaseModel: models.BaseModel{
-			ID: 1,
-		},
-		Value: marshaledLfs,
-	})
-	if err != nil {
-		return err
-	}
-
-	// Unmarshal the saved local files
-	var retLfs []*localfile.LocalFile
-	if err := json.Unmarshal(ret.Value, &retLfs); err != nil {
-		return nil
-	}
-
-	return nil
-}

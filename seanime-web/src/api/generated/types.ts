@@ -5544,6 +5544,71 @@ export type Report_WebSocketLog = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Scanner/Contracts/Summary
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/scanner/contracts/summary/scan_summary.go
+ * - Filename: scan_summary.go
+ * - Package: parked/scanner/contracts/summary
+ */
+export type Summary_ScanSummary = {
+    id: string
+    groups?: Array<Summary_ScanSummaryGroup>
+    unmatchedFiles?: Array<Summary_ScanSummaryFile>
+}
+
+/**
+ * - Filepath: internal/parked/scanner/contracts/summary/scan_summary.go
+ * - Filename: scan_summary.go
+ * - Package: parked/scanner/contracts/summary
+ */
+export type Summary_ScanSummaryFile = {
+    id: string
+    localFile?: Anime_LocalFile
+    logs?: Array<Summary_ScanSummaryLog>
+}
+
+/**
+ * - Filepath: internal/parked/scanner/contracts/summary/scan_summary.go
+ * - Filename: scan_summary.go
+ * - Package: parked/scanner/contracts/summary
+ */
+export type Summary_ScanSummaryGroup = {
+    id: string
+    files?: Array<Summary_ScanSummaryFile>
+    mediaId: number
+    mediaTitle: string
+    mediaImage: string
+    /**
+     * Whether the media is in the user's AniList collection
+     */
+    mediaIsInCollection: boolean
+}
+
+/**
+ * - Filepath: internal/parked/scanner/contracts/summary/scan_summary.go
+ * - Filename: scan_summary.go
+ * - Package: parked/scanner/contracts/summary
+ */
+export type Summary_ScanSummaryItem = {
+    createdAt?: string
+    scanSummary?: Summary_ScanSummary
+}
+
+/**
+ * - Filepath: internal/parked/scanner/contracts/summary/scan_summary.go
+ * - Filename: scan_summary.go
+ * - Package: parked/scanner/contracts/summary
+ */
+export type Summary_ScanSummaryLog = {
+    id: string
+    filePath: string
+    level: string
+    message: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Torrentclients/Contracts
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -6077,71 +6142,6 @@ export type TVPlayerPrefs = {
 export type WebPlayerPrefs = {
     videoCore?: Record<string, any>
     mediaCore?: Record<string, any>
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Summary
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/library/summary/scan_summary.go
- * - Filename: scan_summary.go
- * - Package: summary
- */
-export type Summary_ScanSummary = {
-    id: string
-    groups?: Array<Summary_ScanSummaryGroup>
-    unmatchedFiles?: Array<Summary_ScanSummaryFile>
-}
-
-/**
- * - Filepath: internal/library/summary/scan_summary.go
- * - Filename: scan_summary.go
- * - Package: summary
- */
-export type Summary_ScanSummaryFile = {
-    id: string
-    localFile?: Anime_LocalFile
-    logs?: Array<Summary_ScanSummaryLog>
-}
-
-/**
- * - Filepath: internal/library/summary/scan_summary.go
- * - Filename: scan_summary.go
- * - Package: summary
- */
-export type Summary_ScanSummaryGroup = {
-    id: string
-    files?: Array<Summary_ScanSummaryFile>
-    mediaId: number
-    mediaTitle: string
-    mediaImage: string
-    /**
-     * Whether the media is in the user's AniList collection
-     */
-    mediaIsInCollection: boolean
-}
-
-/**
- * - Filepath: internal/library/summary/scan_summary.go
- * - Filename: scan_summary.go
- * - Package: summary
- */
-export type Summary_ScanSummaryItem = {
-    createdAt?: string
-    scanSummary?: Summary_ScanSummary
-}
-
-/**
- * - Filepath: internal/library/summary/scan_summary.go
- * - Filename: scan_summary.go
- * - Package: summary
- */
-export type Summary_ScanSummaryLog = {
-    id: string
-    filePath: string
-    level: string
-    message: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

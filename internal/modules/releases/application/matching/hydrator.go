@@ -7,7 +7,6 @@ import (
 	"seanime/internal/catalog/anime"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/hook"
-	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -36,9 +35,8 @@ type FileHydrator struct {
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	AnilistRateLimiter  *limiter.Limiter
 	Logger              *zerolog.Logger
-	ScanLogger          *ScanLogger                // optional
-	ScanSummaryLogger   *summary.ScanSummaryLogger // optional
-	ForceMediaId        int                        // optional - force all local files to have this media ID
+	ScanLogger          *ScanLogger // optional
+	ForceMediaId        int         // optional - force all local files to have this media ID
 	Config              *Config
 	hydrationRules      map[string]*compiledHydrationRule
 }
@@ -162,7 +160,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 					Str("filename", lf.Name).
 					Msg("Panic occurred, file un-matched")
 			}
-			fh.ScanSummaryLogger.LogPanic(lf, stackTrace)
 		})
 
 		episode := -1
@@ -196,7 +193,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 					Str("filename", lf.Name).
 					Msg("Default hydration skipped by hook")
 			}
-			fh.ScanSummaryLogger.LogDebug(lf, "Default hydration skipped by hook")
 			return
 		}
 
@@ -234,7 +230,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				fh.logFileHydration(zerolog.DebugLevel, lf, mId, episode).
 					Msg("File has been marked as NC")
 			}
-			fh.ScanSummaryLogger.LogMetadataNC(lf)
 			return
 		}
 
@@ -266,7 +261,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				fh.logFileHydration(zerolog.DebugLevel, lf, mId, episode).
 					Msg("File has been marked as special")
 			}
-			fh.ScanSummaryLogger.LogMetadataSpecial(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 		}
 		// Movie metadata
@@ -279,7 +273,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				fh.logFileHydration(zerolog.DebugLevel, lf, mId, episode).
 					Msg("File has been marked as main")
 			}
-			fh.ScanSummaryLogger.LogMetadataMain(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 		}
 
@@ -299,7 +292,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 					fh.logFileHydration(zerolog.DebugLevel, lf, mId, episode).
 						Msg("File has been marked as main")
 				}
-				fh.ScanSummaryLogger.LogMetadataEpisodeZero(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 				return
 			}
 
@@ -311,7 +303,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				fh.logFileHydration(zerolog.DebugLevel, lf, mId, episode).
 					Msg("File has been marked as main")
 			}
-			fh.ScanSummaryLogger.LogMetadataMain(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 		}
 
@@ -328,7 +319,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 					Str("warning", "File's episode number is higher than the media's episode count, but the media only has 1 episode").
 					Msg("File has been marked as main")
 			}
-			fh.ScanSummaryLogger.LogMetadataMain(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 		}
 
@@ -343,7 +333,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 					Str("warning", "No episode number found, but the media only has 1 episode").
 					Msg("File has been marked as main")
 			}
-			fh.ScanSummaryLogger.LogMetadataMain(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 		}
 
@@ -360,7 +349,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				fh.logFileHydration(zerolog.ErrorLevel, lf, mId, episode).
 					Msg("No episode number found, file has been marked as special")
 			}
-			fh.ScanSummaryLogger.LogMetadataEpisodeNormalizationFailed(lf, errors.New("no episode number found"), lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 		}
 
@@ -383,7 +371,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 						).
 						Msg("File normalized via part-relative detection")
 				}
-				fh.ScanSummaryLogger.LogMetadataMain(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 				return
 			}
 
@@ -416,7 +403,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 								Any("branches", mediaTreeAnalysis.printBranches()).
 								Msg("Media tree fetched")
 						}
-						fh.ScanSummaryLogger.LogMetadataMediaTreeFetched(lf, time.Since(mediaTreeFetchStart).Milliseconds(), len(mediaTreeAnalysis.branches))
 					}
 				} else {
 					if fh.ScanLogger != nil {
@@ -426,7 +412,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 							Int64("ms", time.Since(mediaTreeFetchStart).Milliseconds()).
 							Msg("Could not fetch media tree")
 					}
-					fh.ScanSummaryLogger.LogMetadataMediaTreeFetchFailed(lf, err, time.Since(mediaTreeFetchStart).Milliseconds())
 				}
 			}
 
@@ -443,7 +428,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 						).
 						Msg("File has been marked as special")
 				}
-				fh.ScanSummaryLogger.LogMetadataEpisodeNormalizationFailed(lf, err, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			} else {
 				/*Log */
 				if fh.ScanLogger != nil {
@@ -455,7 +439,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 						).
 						Msg("File has been marked as main")
 				}
-				fh.ScanSummaryLogger.LogMetadataEpisodeNormalized(lf, mId, episode, lf.Metadata.Episode, lf.MediaId, lf.Metadata.AniDBEpisode)
 			}
 			return
 		}
@@ -476,7 +459,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				lf.Metadata.Episode = episode
 				lf.Metadata.AniDBEpisode = strconv.Itoa(episode)
 				lf.MediaId = fh.ForceMediaId
-				fh.ScanSummaryLogger.LogMetadataEpisodeNormalizationFailed(lf, errors.New("could not fetch AniDB metadata"), lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 				return
 			}
 
@@ -491,7 +473,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				lf.Metadata.Episode = episode
 				lf.Metadata.AniDBEpisode = strconv.Itoa(episode)
 				lf.MediaId = fh.ForceMediaId
-				fh.ScanSummaryLogger.LogMetadataEpisodeNormalizationFailed(lf, errors.New("could not find absolute episode offset"), lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 				return
 			}
 
@@ -533,7 +514,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				lf.Metadata.Episode = episode
 				lf.Metadata.AniDBEpisode = strconv.Itoa(episode)
 				lf.MediaId = fh.ForceMediaId
-				fh.ScanSummaryLogger.LogMetadataEpisodeNormalizationFailed(lf, errors.New("could not find relative episode number"), lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 				return
 			}
 
@@ -548,7 +528,6 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 			lf.Metadata.Episode = relativeEp
 			lf.Metadata.AniDBEpisode = strconv.Itoa(relativeEp)
 			lf.MediaId = fh.ForceMediaId
-			fh.ScanSummaryLogger.LogMetadataMain(lf, lf.Metadata.Episode, lf.Metadata.AniDBEpisode)
 			return
 
 		}
@@ -751,7 +730,6 @@ func (fh *FileHydrator) applyHydrationRule(lf *localfile.LocalFile) bool {
 				Str("filename", lf.Name).
 				Msg("Panic occurred when applying matching rule")
 		}
-		fh.ScanSummaryLogger.LogPanic(lf, stackTrace)
 	})
 
 	for _, rule := range fh.hydrationRules {

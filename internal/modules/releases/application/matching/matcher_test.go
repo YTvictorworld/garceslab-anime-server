@@ -91,12 +91,11 @@ func TestMatcher1(t *testing.T) {
 			// +---------------------+
 
 			matcher := &Matcher{
-				LocalFiles:        lfs,
-				MediaContainer:    mc,
-				Logger:            util.NewLogger(),
-				ScanLogger:        scanLogger,
-				ScanSummaryLogger: nil,
-				Debug:             true,
+				LocalFiles:     lfs,
+				MediaContainer: mc,
+				Logger:         util.NewLogger(),
+				ScanLogger:     scanLogger,
+				Debug:          true,
 			}
 
 			err = matcher.MatchLocalFilesWithMedia()
@@ -241,12 +240,11 @@ func TestMatcher2(t *testing.T) {
 			// +---------------------+
 
 			matcher := &Matcher{
-				LocalFiles:        lfs,
-				MediaContainer:    mc,
-				Logger:            util.NewLogger(),
-				ScanLogger:        scanLogger,
-				ScanSummaryLogger: nil,
-				Debug:             true,
+				LocalFiles:     lfs,
+				MediaContainer: mc,
+				Logger:         util.NewLogger(),
+				ScanLogger:     scanLogger,
+				Debug:          true,
 			}
 
 			err = matcher.MatchLocalFilesWithMedia()
@@ -921,12 +919,11 @@ func TestMatcher3(t *testing.T) {
 			// +---------------------+
 
 			matcher := &Matcher{
-				LocalFiles:        lfs,
-				MediaContainer:    mc,
-				Logger:            util.NewLogger(),
-				ScanLogger:        scanLogger,
-				ScanSummaryLogger: nil,
-				Debug:             true,
+				LocalFiles:     lfs,
+				MediaContainer: mc,
+				Logger:         util.NewLogger(),
+				ScanLogger:     scanLogger,
+				Debug:          true,
 			}
 
 			err = matcher.MatchLocalFilesWithMedia()
@@ -1335,13 +1332,12 @@ func TestMatcher_applyMatchingRule(t *testing.T) {
 				},
 			}
 			matcher := &Matcher{
-				LocalFiles:        lfs,
-				MediaContainer:    mc,
-				Logger:            util.NewLogger(),
-				ScanLogger:        scanLogger,
-				ScanSummaryLogger: nil,
-				Debug:             true,
-				Config:            config,
+				LocalFiles:     lfs,
+				MediaContainer: mc,
+				Logger:         util.NewLogger(),
+				ScanLogger:     scanLogger,
+				Debug:          true,
+				Config:         config,
 			}
 
 			err = matcher.MatchLocalFilesWithMedia()

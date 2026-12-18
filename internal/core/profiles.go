@@ -368,14 +368,8 @@ func (a *App) refreshAnimeCollectionProfiles(ctx context.Context) (*anilist.Anim
 			a.DirectStreamManager.SetAnimeCollection(ret)
 		}
 	}
-	// Global modules: the union of every profile's list (plan §3.4.3).
-	if union, uerr := rt.Router.UnionAnimeCollection(context.Background()); uerr == nil {
-		if a.AutoScanner != nil {
-			a.AutoScanner.SetAnimeCollection(union)
-		}
-	} else {
-		a.Logger.Warn().Err(uerr).Msg("profiles: Could not build the union collection")
-	}
+	// The union of every profile's list fed the auto scanner (plan §3.4.3), parked with the local
+	// library scanner (S-16b).
 
 	if pid > 0 {
 		a.ProfileWS(pid).SendEvent(events.RefreshedAnilistAnimeCollection, nil)

@@ -3877,17 +3877,6 @@
         "comments": []
       },
       {
-        "name": "Watcher",
-        "jsonName": "Watcher",
-        "goType": "scanner.Watcher",
-        "typescriptType": "Scanner_Watcher",
-        "usedTypescriptType": "Scanner_Watcher",
-        "usedStructName": "scanner.Watcher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "AnilistClientRef",
         "jsonName": "AnilistClientRef",
         "goType": "",
@@ -3954,17 +3943,6 @@
         "typescriptType": "FillerManager",
         "usedTypescriptType": "FillerManager",
         "usedStructName": "fillermanager.FillerManager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoScanner",
-        "jsonName": "AutoScanner",
-        "goType": "autoscanner.AutoScanner",
-        "typescriptType": "AutoScanner_AutoScanner",
-        "usedTypescriptType": "AutoScanner_AutoScanner",
-        "usedStructName": "autoscanner.AutoScanner",
         "required": false,
         "public": true,
         "comments": []
@@ -6135,28 +6113,6 @@
   {
     "filepath": "../internal/database/models/models.go",
     "filename": "models.go",
-    "name": "ShelvedLocalFiles",
-    "formattedName": "Models_ShelvedLocalFiles",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
     "name": "Settings",
     "formattedName": "Models_Settings",
     "package": "models",
@@ -7354,28 +7310,6 @@
         "goType": "time.Time",
         "typescriptType": "string",
         "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "ScanSummary",
-    "formattedName": "Models_ScanSummary",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
         "required": false,
         "public": true,
         "comments": []
@@ -14372,34 +14306,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/handlers/manual_dump.go",
-    "filename": "manual_dump.go",
-    "name": "RequestBody",
-    "formattedName": "RequestBody",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Dir",
-        "jsonName": "dir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Username",
-        "jsonName": "userName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/handlers/profiles_data.go",
     "filename": "profiles_data.go",
     "name": "ProfileSettingsResponse",
@@ -16477,294 +16383,6 @@
       " other modules' contracts), always as values passed in, never as globals. activeModules",
       " (modules.go) gives each module only the fields it uses, in the module's own Deps."
     ]
-  },
-  {
-    "filepath": "../internal/library/autoscanner/autoscanner.go",
-    "filename": "autoscanner.go",
-    "name": "AutoScanner",
-    "formattedName": "AutoScanner_AutoScanner",
-    "package": "autoscanner",
-    "fields": [
-      {
-        "name": "fileActionCh",
-        "jsonName": "fileActionCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Used to notify the scanner that a file action has occurred."
-        ]
-      },
-      {
-        "name": "waiting",
-        "jsonName": "waiting",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Used to prevent multiple scans from occurring at the same time."
-        ]
-      },
-      {
-        "name": "missedAction",
-        "jsonName": "missedAction",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Used to indicate that a file action was missed while scanning."
-        ]
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "scannedCh",
-        "jsonName": "scannedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "waitTime",
-        "jsonName": "waitTime",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Wait time to listen to additional changes before triggering a scan."
-        ]
-      },
-      {
-        "name": "enabled",
-        "jsonName": "enabled",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "models.LibrarySettings",
-        "typescriptType": "Models_LibrarySettings",
-        "usedTypescriptType": "Models_LibrarySettings",
-        "usedStructName": "models.LibrarySettings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Database instance is required to update the local files."
-        ]
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logsDir",
-        "jsonName": "logsDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "scanning",
-        "jsonName": "scanning",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onRefreshCollection",
-        "jsonName": "onRefreshCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "animeCollection",
-        "jsonName": "animeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/autoscanner/autoscanner.go",
-    "filename": "autoscanner.go",
-    "name": "NewAutoScannerOptions",
-    "formattedName": "AutoScanner_NewAutoScannerOptions",
-    "package": "autoscanner",
-    "fields": [
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Enabled",
-        "jsonName": "Enabled",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WaitTime",
-        "jsonName": "WaitTime",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LogsDir",
-        "jsonName": "LogsDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnRefreshCollection",
-        "jsonName": "OnRefreshCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
   },
   {
     "filepath": "../internal/library/entries/collection.go",
@@ -19746,833 +19364,6 @@
         "goType": "string",
         "typescriptType": "string",
         "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/scanner/media_fetcher.go",
-    "filename": "media_fetcher.go",
-    "name": "MediaFetcher",
-    "formattedName": "Scanner_MediaFetcher",
-    "package": "scanner",
-    "fields": [
-      {
-        "name": "AllMedia",
-        "jsonName": "AllMedia",
-        "goType": "[]anime.NormalizedMedia",
-        "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
-        "usedTypescriptType": "Anime_NormalizedMedia",
-        "usedStructName": "anime.NormalizedMedia",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CollectionMediaIds",
-        "jsonName": "CollectionMediaIds",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UnknownMediaIds",
-        "jsonName": "UnknownMediaIds",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Media IDs that are not in the user's collection"
-        ]
-      },
-      {
-        "name": "AnimeCollectionWithRelations",
-        "jsonName": "AnimeCollectionWithRelations",
-        "goType": "anilist.AnimeCollectionWithRelations",
-        "typescriptType": "AL_AnimeCollectionWithRelations",
-        "usedTypescriptType": "AL_AnimeCollectionWithRelations",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollectionWithRelations",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScanLogger",
-        "jsonName": "ScanLogger",
-        "goType": "matching.ScanLogger",
-        "typescriptType": "Scanner_ScanLogger",
-        "usedTypescriptType": "Scanner_ScanLogger",
-        "usedStructName": "modules/releases/application/matching.ScanLogger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MediaFetcher holds all anilist.BaseAnime that will be used for the comparison process"
-    ]
-  },
-  {
-    "filepath": "../internal/library/scanner/media_fetcher.go",
-    "filename": "media_fetcher.go",
-    "name": "MediaFetcherOptions",
-    "formattedName": "Scanner_MediaFetcherOptions",
-    "package": "scanner",
-    "fields": [
-      {
-        "name": "Enhanced",
-        "jsonName": "Enhanced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnhanceWithOfflineDatabase",
-        "jsonName": "EnhanceWithOfflineDatabase",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFiles",
-        "jsonName": "LocalFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompleteAnimeCache",
-        "jsonName": "CompleteAnimeCache",
-        "goType": "anilistapi.CompleteAnimeCache",
-        "typescriptType": "CompleteAnimeCache",
-        "usedTypescriptType": "CompleteAnimeCache",
-        "usedStructName": "anilistapi.CompleteAnimeCache",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnilistRateLimiter",
-        "jsonName": "AnilistRateLimiter",
-        "goType": "limiter.Limiter",
-        "typescriptType": "Limiter",
-        "usedTypescriptType": "Limiter",
-        "usedStructName": "limiter.Limiter",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisableAnimeCollection",
-        "jsonName": "DisableAnimeCollection",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScanLogger",
-        "jsonName": "ScanLogger",
-        "goType": "matching.ScanLogger",
-        "typescriptType": "Scanner_ScanLogger",
-        "usedTypescriptType": "Scanner_ScanLogger",
-        "usedStructName": "modules/releases/application/matching.ScanLogger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OptionalAnimeCollection",
-        "jsonName": "OptionalAnimeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/scanner/scan.go",
-    "filename": "scan.go",
-    "name": "Scanner",
-    "formattedName": "Scanner_Scanner",
-    "package": "scanner",
-    "fields": [
-      {
-        "name": "DirPath",
-        "jsonName": "DirPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OtherDirPaths",
-        "jsonName": "OtherDirPaths",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Enhanced",
-        "jsonName": "Enhanced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnhanceWithOfflineDatabase",
-        "jsonName": "EnhanceWithOfflineDatabase",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExistingLocalFiles",
-        "jsonName": "ExistingLocalFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SkipLockedFiles",
-        "jsonName": "SkipLockedFiles",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SkipIgnoredFiles",
-        "jsonName": "SkipIgnoredFiles",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScanSummaryLogger",
-        "jsonName": "ScanSummaryLogger",
-        "goType": "summary.ScanSummaryLogger",
-        "typescriptType": "Summary_ScanSummaryLogger",
-        "usedTypescriptType": "Summary_ScanSummaryLogger",
-        "usedStructName": "summary.ScanSummaryLogger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScanLogger",
-        "jsonName": "ScanLogger",
-        "goType": "matching.ScanLogger",
-        "typescriptType": "Scanner_ScanLogger",
-        "usedTypescriptType": "Scanner_ScanLogger",
-        "usedStructName": "modules/releases/application/matching.ScanLogger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UseLegacyMatching",
-        "jsonName": "UseLegacyMatching",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MatchingThreshold",
-        "jsonName": "MatchingThreshold",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " only used by legacy"
-        ]
-      },
-      {
-        "name": "MatchingAlgorithm",
-        "jsonName": "MatchingAlgorithm",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " only used by legacy"
-        ]
-      },
-      {
-        "name": "WithShelving",
-        "jsonName": "WithShelving",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExistingShelvedFiles",
-        "jsonName": "ExistingShelvedFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "shelvedLocalFiles",
-        "jsonName": "shelvedLocalFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "Config",
-        "jsonName": "Config",
-        "goType": "matching.Config",
-        "typescriptType": "Scanner_Config",
-        "usedTypescriptType": "Scanner_Config",
-        "usedStructName": "modules/releases/application/matching.Config",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ConfigAsString",
-        "jsonName": "ConfigAsString",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeCollection",
-        "jsonName": "AnimeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/scanner/watcher.go",
-    "filename": "watcher.go",
-    "name": "Watcher",
-    "formattedName": "Scanner_Watcher",
-    "package": "scanner",
-    "fields": [
-      {
-        "name": "Watcher",
-        "jsonName": "Watcher",
-        "goType": "fsnotify.Watcher",
-        "typescriptType": "Watcher",
-        "usedTypescriptType": "Watcher",
-        "usedStructName": "fsnotify.Watcher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalSize",
-        "jsonName": "TotalSize",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Watcher is a custom file system event watcher"
-    ]
-  },
-  {
-    "filepath": "../internal/library/scanner/watcher.go",
-    "filename": "watcher.go",
-    "name": "NewWatcherOptions",
-    "formattedName": "Scanner_NewWatcherOptions",
-    "package": "scanner",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/scanner/watcher.go",
-    "filename": "watcher.go",
-    "name": "WatchLibraryFilesOptions",
-    "formattedName": "Scanner_WatchLibraryFilesOptions",
-    "package": "scanner",
-    "fields": [
-      {
-        "name": "LibraryPaths",
-        "jsonName": "LibraryPaths",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "LogType",
-    "formattedName": "Summary_LogType",
-    "package": "summary",
-    "fields": [],
-    "aliasOf": {
-      "goType": "int",
-      "typescriptType": "number",
-      "declaredValues": []
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "ScanSummaryLogger",
-    "formattedName": "Summary_ScanSummaryLogger",
-    "package": "summary",
-    "fields": [
-      {
-        "name": "logsMu",
-        "jsonName": "logsMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "Logs",
-        "jsonName": "Logs",
-        "goType": "[]ScanSummaryLog",
-        "typescriptType": "Array\u003cSummary_ScanSummaryLog\u003e",
-        "usedTypescriptType": "Summary_ScanSummaryLog",
-        "usedStructName": "summary.ScanSummaryLog",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFiles",
-        "jsonName": "LocalFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AllMedia",
-        "jsonName": "AllMedia",
-        "goType": "[]anime.NormalizedMedia",
-        "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
-        "usedTypescriptType": "Anime_NormalizedMedia",
-        "usedStructName": "anime.NormalizedMedia",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeCollection",
-        "jsonName": "AnimeCollection",
-        "goType": "anilist.AnimeCollectionWithRelations",
-        "typescriptType": "AL_AnimeCollectionWithRelations",
-        "usedTypescriptType": "AL_AnimeCollectionWithRelations",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollectionWithRelations",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "ScanSummaryLog",
-    "formattedName": "Summary_ScanSummaryLog",
-    "package": "summary",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FilePath",
-        "jsonName": "filePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Level",
-        "jsonName": "level",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "ScanSummary",
-    "formattedName": "Summary_ScanSummary",
-    "package": "summary",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Groups",
-        "jsonName": "groups",
-        "goType": "[]ScanSummaryGroup",
-        "typescriptType": "Array\u003cSummary_ScanSummaryGroup\u003e",
-        "usedTypescriptType": "Summary_ScanSummaryGroup",
-        "usedStructName": "summary.ScanSummaryGroup",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UnmatchedFiles",
-        "jsonName": "unmatchedFiles",
-        "goType": "[]ScanSummaryFile",
-        "typescriptType": "Array\u003cSummary_ScanSummaryFile\u003e",
-        "usedTypescriptType": "Summary_ScanSummaryFile",
-        "usedStructName": "summary.ScanSummaryFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "ScanSummaryFile",
-    "formattedName": "Summary_ScanSummaryFile",
-    "package": "summary",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFile",
-        "jsonName": "localFile",
-        "goType": "localfile.LocalFile",
-        "typescriptType": "Anime_LocalFile",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logs",
-        "jsonName": "logs",
-        "goType": "[]ScanSummaryLog",
-        "typescriptType": "Array\u003cSummary_ScanSummaryLog\u003e",
-        "usedTypescriptType": "Summary_ScanSummaryLog",
-        "usedStructName": "summary.ScanSummaryLog",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "ScanSummaryGroup",
-    "formattedName": "Summary_ScanSummaryGroup",
-    "package": "summary",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Files",
-        "jsonName": "files",
-        "goType": "[]ScanSummaryFile",
-        "typescriptType": "Array\u003cSummary_ScanSummaryFile\u003e",
-        "usedTypescriptType": "Summary_ScanSummaryFile",
-        "usedStructName": "summary.ScanSummaryFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "mediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaImage",
-        "jsonName": "mediaImage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaIsInCollection",
-        "jsonName": "mediaIsInCollection",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Whether the media is in the user's AniList collection"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/library/summary/scan_summary.go",
-    "filename": "scan_summary.go",
-    "name": "ScanSummaryItem",
-    "formattedName": "Summary_ScanSummaryItem",
-    "package": "summary",
-    "fields": [
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScanSummary",
-        "jsonName": "scanSummary",
-        "goType": "ScanSummary",
-        "typescriptType": "Summary_ScanSummary",
-        "usedTypescriptType": "Summary_ScanSummary",
-        "usedStructName": "summary.ScanSummary",
-        "required": false,
         "public": true,
         "comments": []
       }
@@ -65214,249 +64005,6 @@
   {
     "filepath": "../internal/modules/releases/application/matching/hook_events.go",
     "filename": "hook_events.go",
-    "name": "ScanStartedEvent",
-    "formattedName": "Scanner_ScanStartedEvent",
-    "package": "modules/releases/application/matching",
-    "fields": [
-      {
-        "name": "LibraryPath",
-        "jsonName": "libraryPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OtherLibraryPaths",
-        "jsonName": "otherLibraryPaths",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Enhanced",
-        "jsonName": "enhanced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SkipLocked",
-        "jsonName": "skipLocked",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SkipIgnored",
-        "jsonName": "skipIgnored",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFiles",
-        "jsonName": "localFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ScanStartedEvent is triggered when the scanning process begins.",
-      " Prevent default to skip the rest of the scanning process and return the local files."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/modules/releases/application/matching/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "ScanFilePathsRetrievedEvent",
-    "formattedName": "Scanner_ScanFilePathsRetrievedEvent",
-    "package": "modules/releases/application/matching",
-    "fields": [
-      {
-        "name": "FilePaths",
-        "jsonName": "filePaths",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.",
-      " The event includes file paths from all directories to scan.",
-      " The event includes file paths of local files that will be skipped."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/modules/releases/application/matching/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "ScanLocalFilesParsedEvent",
-    "formattedName": "Scanner_ScanLocalFilesParsedEvent",
-    "package": "modules/releases/application/matching",
-    "fields": [
-      {
-        "name": "LocalFiles",
-        "jsonName": "localFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.",
-      " The event does not include local files that are skipped."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/modules/releases/application/matching/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "ScanCompletedEvent",
-    "formattedName": "Scanner_ScanCompletedEvent",
-    "package": "modules/releases/application/matching",
-    "fields": [
-      {
-        "name": "LocalFiles",
-        "jsonName": "localFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in milliseconds"
-        ]
-      }
-    ],
-    "comments": [
-      " ScanCompletedEvent is triggered when the scanning process finishes.",
-      " The event includes all the local files (skipped and scanned) to be inserted as a new entry.",
-      " Right after this event, the local files will be inserted as a new entry."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/modules/releases/application/matching/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "ScanMediaFetcherStartedEvent",
-    "formattedName": "Scanner_ScanMediaFetcherStartedEvent",
-    "package": "modules/releases/application/matching",
-    "fields": [
-      {
-        "name": "Enhanced",
-        "jsonName": "enhanced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnhanceWithOfflineDatabase",
-        "jsonName": "enhanceWithOfflineDatabase",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisableAnimeCollection",
-        "jsonName": "disableAnimeCollection",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/modules/releases/application/matching/hook_events.go",
-    "filename": "hook_events.go",
-    "name": "ScanMediaFetcherCompletedEvent",
-    "formattedName": "Scanner_ScanMediaFetcherCompletedEvent",
-    "package": "modules/releases/application/matching",
-    "fields": [
-      {
-        "name": "AllMedia",
-        "jsonName": "allMedia",
-        "goType": "[]anime.NormalizedMedia",
-        "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
-        "usedTypescriptType": "Anime_NormalizedMedia",
-        "usedStructName": "anime.NormalizedMedia",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UnknownMediaIds",
-        "jsonName": "unknownMediaIds",
-        "goType": "[]int",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.",
-      " The event includes all the media fetched from AniList.",
-      " The event includes the media IDs that are not in the user's collection."
-    ],
-    "embeddedStructNames": [
-      "modules/extensions/contracts/hook_resolver.Event"
-    ]
-  },
-  {
-    "filepath": "../internal/modules/releases/application/matching/hook_events.go",
-    "filename": "hook_events.go",
     "name": "ScanMatchingStartedEvent",
     "formattedName": "Scanner_ScanMatchingStartedEvent",
     "package": "modules/releases/application/matching",
@@ -65810,19 +64358,6 @@
         ]
       },
       {
-        "name": "ScanSummaryLogger",
-        "jsonName": "ScanSummaryLogger",
-        "goType": "summary.ScanSummaryLogger",
-        "typescriptType": "Summary_ScanSummaryLogger",
-        "usedTypescriptType": "Summary_ScanSummaryLogger",
-        "usedStructName": "summary.ScanSummaryLogger",
-        "required": false,
-        "public": true,
-        "comments": [
-          " optional"
-        ]
-      },
-      {
         "name": "ForceMediaId",
         "jsonName": "ForceMediaId",
         "goType": "int",
@@ -65911,19 +64446,6 @@
         "required": false,
         "public": true,
         "comments": []
-      },
-      {
-        "name": "ScanSummaryLogger",
-        "jsonName": "ScanSummaryLogger",
-        "goType": "summary.ScanSummaryLogger",
-        "typescriptType": "Summary_ScanSummaryLogger",
-        "usedTypescriptType": "Summary_ScanSummaryLogger",
-        "usedStructName": "summary.ScanSummaryLogger",
-        "required": false,
-        "public": true,
-        "comments": [
-          " optional"
-        ]
       },
       {
         "name": "Algorithm",
@@ -79284,6 +77806,630 @@
     ]
   },
   {
+    "filepath": "../internal/parked/scanner/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ScanOptions",
+    "formattedName": "Scanner_ScanOptions",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "Enhanced",
+        "jsonName": "Enhanced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EnhanceWithOfflineDatabase",
+        "jsonName": "EnhanceWithOfflineDatabase",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipLockedFiles",
+        "jsonName": "SkipLockedFiles",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipIgnoredFiles",
+        "jsonName": "SkipIgnoredFiles",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ScanOptions are the options of a library scan (the body of POST /api/v1/library/scan)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "ScanStartedEvent",
+    "formattedName": "Scanner_ScanStartedEvent",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "LibraryPath",
+        "jsonName": "libraryPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OtherLibraryPaths",
+        "jsonName": "otherLibraryPaths",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Enhanced",
+        "jsonName": "enhanced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipLocked",
+        "jsonName": "skipLocked",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipIgnored",
+        "jsonName": "skipIgnored",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFiles",
+        "jsonName": "localFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ScanStartedEvent is triggered when the scanning process begins.",
+      " Prevent default to skip the rest of the scanning process and return the local files."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "ScanFilePathsRetrievedEvent",
+    "formattedName": "Scanner_ScanFilePathsRetrievedEvent",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "FilePaths",
+        "jsonName": "filePaths",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.",
+      " The event includes file paths from all directories to scan.",
+      " The event includes file paths of local files that will be skipped."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "ScanLocalFilesParsedEvent",
+    "formattedName": "Scanner_ScanLocalFilesParsedEvent",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "LocalFiles",
+        "jsonName": "localFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.",
+      " The event does not include local files that are skipped."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "ScanCompletedEvent",
+    "formattedName": "Scanner_ScanCompletedEvent",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "LocalFiles",
+        "jsonName": "localFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in milliseconds"
+        ]
+      }
+    ],
+    "comments": [
+      " ScanCompletedEvent is triggered when the scanning process finishes.",
+      " The event includes all the local files (skipped and scanned) to be inserted as a new entry.",
+      " Right after this event, the local files will be inserted as a new entry."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "ScanMediaFetcherStartedEvent",
+    "formattedName": "Scanner_ScanMediaFetcherStartedEvent",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "Enhanced",
+        "jsonName": "enhanced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EnhanceWithOfflineDatabase",
+        "jsonName": "enhanceWithOfflineDatabase",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DisableAnimeCollection",
+        "jsonName": "disableAnimeCollection",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/hook_events.go",
+    "filename": "hook_events.go",
+    "name": "ScanMediaFetcherCompletedEvent",
+    "formattedName": "Scanner_ScanMediaFetcherCompletedEvent",
+    "package": "parked/scanner/contracts",
+    "fields": [
+      {
+        "name": "AllMedia",
+        "jsonName": "allMedia",
+        "goType": "[]anime.NormalizedMedia",
+        "typescriptType": "Array\u003cAnime_NormalizedMedia\u003e",
+        "usedTypescriptType": "Anime_NormalizedMedia",
+        "usedStructName": "anime.NormalizedMedia",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UnknownMediaIds",
+        "jsonName": "unknownMediaIds",
+        "goType": "[]int",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.",
+      " The event includes all the media fetched from AniList.",
+      " The event includes the media IDs that are not in the user's collection."
+    ],
+    "embeddedStructNames": [
+      "modules/extensions/contracts/hook_resolver.Event"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/summary/scan_summary.go",
+    "filename": "scan_summary.go",
+    "name": "ScanSummaryLog",
+    "formattedName": "Summary_ScanSummaryLog",
+    "package": "parked/scanner/contracts/summary",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilePath",
+        "jsonName": "filePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Level",
+        "jsonName": "level",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/summary/scan_summary.go",
+    "filename": "scan_summary.go",
+    "name": "ScanSummary",
+    "formattedName": "Summary_ScanSummary",
+    "package": "parked/scanner/contracts/summary",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Groups",
+        "jsonName": "groups",
+        "goType": "[]ScanSummaryGroup",
+        "typescriptType": "Array\u003cSummary_ScanSummaryGroup\u003e",
+        "usedTypescriptType": "Summary_ScanSummaryGroup",
+        "usedStructName": "parked/scanner/contracts/summary.ScanSummaryGroup",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UnmatchedFiles",
+        "jsonName": "unmatchedFiles",
+        "goType": "[]ScanSummaryFile",
+        "typescriptType": "Array\u003cSummary_ScanSummaryFile\u003e",
+        "usedTypescriptType": "Summary_ScanSummaryFile",
+        "usedStructName": "parked/scanner/contracts/summary.ScanSummaryFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/summary/scan_summary.go",
+    "filename": "scan_summary.go",
+    "name": "ScanSummaryFile",
+    "formattedName": "Summary_ScanSummaryFile",
+    "package": "parked/scanner/contracts/summary",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFile",
+        "jsonName": "localFile",
+        "goType": "localfile.LocalFile",
+        "typescriptType": "Anime_LocalFile",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logs",
+        "jsonName": "logs",
+        "goType": "[]ScanSummaryLog",
+        "typescriptType": "Array\u003cSummary_ScanSummaryLog\u003e",
+        "usedTypescriptType": "Summary_ScanSummaryLog",
+        "usedStructName": "parked/scanner/contracts/summary.ScanSummaryLog",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/summary/scan_summary.go",
+    "filename": "scan_summary.go",
+    "name": "ScanSummaryGroup",
+    "formattedName": "Summary_ScanSummaryGroup",
+    "package": "parked/scanner/contracts/summary",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Files",
+        "jsonName": "files",
+        "goType": "[]ScanSummaryFile",
+        "typescriptType": "Array\u003cSummary_ScanSummaryFile\u003e",
+        "usedTypescriptType": "Summary_ScanSummaryFile",
+        "usedStructName": "parked/scanner/contracts/summary.ScanSummaryFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaTitle",
+        "jsonName": "mediaTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaImage",
+        "jsonName": "mediaImage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaIsInCollection",
+        "jsonName": "mediaIsInCollection",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Whether the media is in the user's AniList collection"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/scanner/contracts/summary/scan_summary.go",
+    "filename": "scan_summary.go",
+    "name": "ScanSummaryItem",
+    "formattedName": "Summary_ScanSummaryItem",
+    "package": "parked/scanner/contracts/summary",
+    "fields": [
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScanSummary",
+        "jsonName": "scanSummary",
+        "goType": "ScanSummary",
+        "typescriptType": "Summary_ScanSummary",
+        "usedTypescriptType": "Summary_ScanSummary",
+        "usedStructName": "parked/scanner/contracts/summary.ScanSummary",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/scanner/models/models.go",
+    "filename": "models.go",
+    "name": "ShelvedLocalFiles",
+    "formattedName": "Models_ShelvedLocalFiles",
+    "package": "parked/scanner/models",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/models/models.go",
+    "filename": "models.go",
+    "name": "ScanSummary",
+    "formattedName": "Models_ScanSummary",
+    "package": "parked/scanner/models",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Scanner_Module",
+    "package": "parked/scanner",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "parked/scanner/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked local library scanner (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/scanner/webapi/manual_dump.go",
+    "filename": "manual_dump.go",
+    "name": "RequestBody",
+    "formattedName": "RequestBody",
+    "package": "parked/scanner/webapi",
+    "fields": [
+      {
+        "name": "Dir",
+        "jsonName": "dir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Username",
+        "jsonName": "userName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/scanner/webapi/scan.go",
+    "filename": "scan.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "parked/scanner/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
     "filepath": "../internal/parked/torrentclients/contracts/builtin.go",
     "filename": "builtin.go",
     "name": "TorrentSnapshot",
@@ -82558,17 +81704,6 @@
         "comments": []
       },
       {
-        "name": "AutoScanner",
-        "jsonName": "AutoScanner",
-        "goType": "autoscanner.AutoScanner",
-        "typescriptType": "AutoScanner_AutoScanner",
-        "usedTypescriptType": "AutoScanner_AutoScanner",
-        "usedStructName": "autoscanner.AutoScanner",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "FileCacher",
         "jsonName": "FileCacher",
         "goType": "filecache.Cacher",
@@ -82986,15 +82121,6 @@
       {
         "name": "continuityManager",
         "jsonName": "continuityManager",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "autoScanner",
-        "jsonName": "autoScanner",
         "goType": "",
         "typescriptType": "any",
         "required": true,

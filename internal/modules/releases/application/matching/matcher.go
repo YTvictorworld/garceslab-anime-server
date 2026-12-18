@@ -8,7 +8,6 @@ import (
 	"runtime"
 	"seanime/internal/catalog/anime"
 	"seanime/internal/hook"
-	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
@@ -28,7 +27,6 @@ type Matcher struct {
 	MediaContainer    *MediaContainer
 	Logger            *zerolog.Logger
 	ScanLogger        *ScanLogger
-	ScanSummaryLogger *summary.ScanSummaryLogger // optional
 	Algorithm         string
 	Threshold         float64
 	Debug             bool
@@ -244,7 +242,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msgf("Panic occurred in matchLocalFile: %v", s)
 		}
-		m.ScanSummaryLogger.LogPanic(lf, s)
 	})
 
 	// Check if the local file has already been matched
@@ -264,7 +261,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("No parsed title found")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "No parsed title found")
 		return
 	}
 
@@ -277,7 +273,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("No title variations found")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "No title variations found")
 		return
 	}
 
@@ -287,7 +282,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 			Interface("titleVariations", titleVariations).
 			Msg("Found title variations")
 	}
-	m.ScanSummaryLogger.LogDebug(lf, fmt.Sprintf("Title variations: %s", m.getLogVariations(titleVariations)))
 
 	// identify extra titles (parent folder titles)
 	// they'll be penalized later so they don't outcompete more specific files/folders
@@ -323,7 +317,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("No valid title variations")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "No valid title variations")
 		return
 	}
 
@@ -354,7 +347,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 			Int("year", fileYear).
 			Msg("Extracted metadata")
 	}
-	m.ScanSummaryLogger.LogDebug(lf, fmt.Sprintf("Extracted metadata: season=%d, part=%d, year=%d", fileSeason, filePart, fileYear))
 
 	bestScore := 0.0
 	var bestMedia *anime.NormalizedMedia
@@ -410,7 +402,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 			Int("candidates", len(candidates)).
 			Msg("Found candidates")
 	}
-	m.ScanSummaryLogger.LogDebug(lf, fmt.Sprintf("Found %d candidates", len(candidates)))
 
 	sd := titlenorm.GetEfficientDice()
 	defer titlenorm.PutEfficientDice(sd)
@@ -556,9 +547,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 		}
 		if bestMedia != nil {
 			lf.MediaId = bestMedia.ID
-			if m.ScanSummaryLogger != nil {
-				m.ScanSummaryLogger.LogSuccessfullyMatched(lf, bestMedia.ID)
-			}
 		}
 		return
 	}
@@ -566,9 +554,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 	// Threshold check
 	if bestScore >= thresholdMatch && bestMedia != nil {
 		lf.MediaId = bestMedia.ID
-		if m.ScanSummaryLogger != nil {
-			m.ScanSummaryLogger.LogSuccessfullyMatched(lf, bestMedia.ID)
-		}
 		if m.ScanLogger != nil {
 			m.ScanLogger.LogMatcher(zerolog.DebugLevel).
 				Str("filename", lf.Name).
@@ -577,8 +562,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 				Float64("score", bestScore).
 				Msg("Best match found")
 		}
-		m.ScanSummaryLogger.LogDebug(lf, fmt.Sprintf("Candidate %d: %q | score=%.2f titles=%s",
-			bestMedia.ID, bestMedia.GetTitleSafe(), bestScore, strings.Join(getMediaTitlesExpanded(bestMedia), ", ")))
 
 	} else {
 		if m.ScanLogger != nil {
@@ -587,7 +570,6 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 				Float64("score", bestScore).
 				Msg("No match found")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, fmt.Sprintf("Score too low: %.2f", bestScore))
 	}
 }
 
@@ -1186,7 +1168,6 @@ func (m *Matcher) applyMatcingRule(lf *localfile.LocalFile) bool {
 				Str("filename", lf.Name).
 				Msg("Panic occurred when applying matching rule")
 		}
-		m.ScanSummaryLogger.LogPanic(lf, stackTrace)
 	})
 
 	for _, rule := range m.matchingRules {
@@ -1207,9 +1188,6 @@ func (m *Matcher) applyMatcingRule(lf *localfile.LocalFile) bool {
 					Str("match", title).
 					Str("rule", rule.rule.Pattern).
 					Msg("Matched by rule")
-			}
-			if m.ScanSummaryLogger != nil {
-				m.ScanSummaryLogger.LogSuccessfullyMatched(lf, rule.rule.MediaID)
 			}
 			return true
 		}
@@ -1291,7 +1269,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("Panic occurred, file un-matched")
 		}
-		m.ScanSummaryLogger.LogPanic(lf, stackTrace)
 	})
 
 	// Check if the local file has already been matched
@@ -1301,7 +1278,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("File already matched")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "Already matched")
 		return
 	}
 	// Check if the local file has a title
@@ -1311,7 +1287,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("File has no parsed title")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "No parsed title found")
 		return
 	}
 
@@ -1326,7 +1301,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("No titles found")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "No title variations found")
 		return
 	}
 
@@ -1336,7 +1310,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 			Interface("titleVariations", titleVariations).
 			Msg("Matching local file")
 	}
-	m.ScanSummaryLogger.LogDebug(lf, util.InlineSpewT(titleVariations))
 
 	//------------------
 
@@ -1395,7 +1368,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Interface("results", compResults).
 				Msg("Jaccard match")
 		}
-		m.ScanSummaryLogger.LogComparison(lf, "Jaccard", *jaccardMatch.Value, "Rating", util.InlineSpewT(jaccardMatch.Rating))
 
 	} else if m.Algorithm == "sorensen-dice" {
 		// Using Sorensen-Dice
@@ -1450,7 +1422,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Interface("results", compResults).
 				Msg("Sorensen-Dice match")
 		}
-		m.ScanSummaryLogger.LogComparison(lf, "Sorensen-Dice", *sdMatch.Value, "Rating", util.InlineSpewT(sdMatch.Rating))
 
 	} else {
 		// Using Levenshtein
@@ -1503,7 +1474,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Int("distance", levMatch.Distance).
 				Msg("Levenshtein match")
 		}
-		m.ScanSummaryLogger.LogComparison(lf, "Levenshtein", *levMatch.Value, "Distance", util.InlineSpewT(levMatch.Distance))
 	}
 
 	//------------------
@@ -1524,7 +1494,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 		dice := titlenorm.GetEfficientDice()
 		finalRating = dice.Compare(*levMatch.OriginalValue, *levMatch.Value)
 		titlenorm.PutEfficientDice(dice)
-		m.ScanSummaryLogger.LogComparison(lf, "Sorensen-Dice", *levMatch.Value, "Final rating", util.InlineSpewT(finalRating))
 		mediaMatch, found = m.MediaContainer.GetMediaFromTitleOrSynonym(levMatch.Value)
 	}
 
@@ -1570,7 +1539,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Str("filename", lf.Name).
 				Msg("No media found from comparison result")
 		}
-		m.ScanSummaryLogger.LogFileNotMatched(lf, "No media found from comparison result")
 		return
 	}
 
@@ -1590,7 +1558,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 				Float64("threshold", m.Threshold).
 				Msg("Best match Sorensen-Dice rating too low, un-matching file")
 		}
-		m.ScanSummaryLogger.LogFailedMatch(lf, "Rating too low, threshold is "+fmt.Sprintf("%f", m.Threshold))
 		return
 	}
 
@@ -1601,7 +1568,6 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 			Float64("threshold", m.Threshold).
 			Msg("Best match rating high enough, matching file")
 	}
-	m.ScanSummaryLogger.LogSuccessfullyMatched(lf, mediaMatch.ID)
 
 	lf.MediaId = mediaMatch.ID
 }

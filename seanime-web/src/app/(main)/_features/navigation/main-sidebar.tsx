@@ -267,11 +267,14 @@ function SidebarNavigation({ isCollapsed, containerRef }: { isCollapsed: boolean
             isCurrent: pathname === "/debrid",
         }] : [],
         ...(!!serverStatus?.settings?.library?.libraryPath) ? [{
+            // Garceslab Anime: the scan summaries are parked with the local library scanner (S-16b)
             id: "scan-summaries",
             iconType: TbReportSearch,
-            name: "Scan summaries",
-            href: "/scan-summaries",
-            isCurrent: pathname === "/scan-summaries",
+            name: `Scan summaries (${COMING_SOON.toLowerCase()})`,
+            href: null,
+            className: "opacity-50 cursor-not-allowed",
+            onClick: (e: React.MouseEvent<HTMLElement>) => e.preventDefault(),
+            isCurrent: false,
         }] : [],
         ...(serverStatus?.settings?.library?.torrentProvider !== TORRENT_PROVIDER.NONE && !!serverStatus?.settings?.library?.libraryPath) ? [{
             // Garceslab Anime: the auto-downloader is parked (S-16a)

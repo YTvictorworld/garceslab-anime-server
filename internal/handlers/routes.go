@@ -181,7 +181,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	// PATCH /settings/auto-downloader above still saves its settings.
 
 	// Other
-	v1.POST("/test-dump", h.HandleTestDump)
+	// The test dump (POST /test-dump) is parked with the local library scanner.
 
 	v1.POST("/directory-selector", h.HandleDirectorySelector)
 
@@ -239,7 +239,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 
 	v1Library := v1.Group("/library")
 
-	v1Library.POST("/scan", h.HandleScanLocalFiles)
+	// The local library scanner is parked: internal/parked/scanner mounts POST /library/scan,
+	// GET /library/scan-summaries and POST /library/anime-entry/manual-match (501).
 
 	v1Library.DELETE("/empty-directories", h.HandleRemoveEmptyDirectories)
 
@@ -255,14 +256,12 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1Library.GET("/collection", h.HandleGetLibraryCollection)
 	v1Library.GET("/schedule", h.HandleGetAnimeCollectionSchedule)
 
-	v1Library.GET("/scan-summaries", h.HandleGetScanSummaries)
 
 	v1Library.GET("/missing-episodes", h.HandleGetMissingEpisodes)
 	v1Library.GET("/upcoming-episodes", h.HandleGetUpcomingEpisodes)
 
 	v1Library.GET("/anime-entry/:id", h.HandleGetAnimeEntry)
 	v1Library.POST("/anime-entry/suggestions", h.HandleFetchAnimeEntrySuggestions)
-	v1Library.POST("/anime-entry/manual-match", h.HandleAnimeEntryManualMatch)
 	v1Library.PATCH("/anime-entry/bulk-action", h.HandleAnimeEntryBulkAction)
 	v1Library.POST("/anime-entry/open-in-explorer", h.HandleOpenAnimeEntryInExplorer)
 	v1Library.POST("/anime-entry/update-progress", h.HandleUpdateAnimeEntryProgress)

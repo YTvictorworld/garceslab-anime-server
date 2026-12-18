@@ -15,6 +15,8 @@ import (
 	"seanime/internal/parked/onlinestream"
 	onlinestreammodels "seanime/internal/parked/onlinestream/models"
 	"seanime/internal/parked/report"
+	"seanime/internal/parked/scanner"
+	scannermodels "seanime/internal/parked/scanner/models"
 	"seanime/internal/parked/torrentclients"
 	torrentclientsmodels "seanime/internal/parked/torrentclients/models"
 )
@@ -35,6 +37,7 @@ func parkedModules() []Module {
 		torrentclients.New(),      // the torrent clients (S-16a)
 		autodownloader.New(),      // the auto-downloader (S-16a)
 		mediaplayers.New(),        // the desktop media players and manual tracking (S-16c)
+		scanner.New(),             // the local library scanner (S-16b)
 	}
 }
 
@@ -64,5 +67,6 @@ func parkedDatabaseModels() []any {
 	all = append(all, mangamodels.All()...)
 	all = append(all, torrentclientsmodels.All()...)
 	all = append(all, autodownloadermodels.All()...)
+	all = append(all, scannermodels.All()...)
 	return all
 }

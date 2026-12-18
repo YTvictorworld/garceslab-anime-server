@@ -1141,112 +1141,6 @@ declare namespace $app {
      */
 
     /**
-     * @event ScanStartedEvent
-     * @file internal/modules/releases/application/matching/hook_events.go
-     * @description
-     * ScanStartedEvent is triggered when the scanning process begins.
-     * Prevent default to skip the rest of the scanning process and return the local files.
-     */
-    function onScanStarted(cb: (event: ScanStartedEvent) => void): void;
-
-    interface ScanStartedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        libraryPath: string;
-        otherLibraryPaths?: Array<string>;
-        enhanced: boolean;
-        skipLocked: boolean;
-        skipIgnored: boolean;
-        localFiles?: Array<Anime_LocalFile>;
-    }
-
-    /**
-     * @event ScanFilePathsRetrievedEvent
-     * @file internal/modules/releases/application/matching/hook_events.go
-     * @description
-     * ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.
-     * The event includes file paths from all directories to scan.
-     * The event includes file paths of local files that will be skipped.
-     */
-    function onScanFilePathsRetrieved(cb: (event: ScanFilePathsRetrievedEvent) => void): void;
-
-    interface ScanFilePathsRetrievedEvent {
-        next(): void;
-
-        filePaths?: Array<string>;
-    }
-
-    /**
-     * @event ScanLocalFilesParsedEvent
-     * @file internal/modules/releases/application/matching/hook_events.go
-     * @description
-     * ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.
-     * The event does not include local files that are skipped.
-     */
-    function onScanLocalFilesParsed(cb: (event: ScanLocalFilesParsedEvent) => void): void;
-
-    interface ScanLocalFilesParsedEvent {
-        next(): void;
-
-        localFiles?: Array<Anime_LocalFile>;
-    }
-
-    /**
-     * @event ScanCompletedEvent
-     * @file internal/modules/releases/application/matching/hook_events.go
-     * @description
-     * ScanCompletedEvent is triggered when the scanning process finishes.
-     * The event includes all the local files (skipped and scanned) to be inserted as a new entry.
-     * Right after this event, the local files will be inserted as a new entry.
-     */
-    function onScanCompleted(cb: (event: ScanCompletedEvent) => void): void;
-
-    interface ScanCompletedEvent {
-        next(): void;
-
-        localFiles?: Array<Anime_LocalFile>;
-    /**
-     * in milliseconds
-     */
-        duration: number;
-    }
-
-    /**
-     * @event ScanMediaFetcherStartedEvent
-     * @file internal/modules/releases/application/matching/hook_events.go
-     * @description
-     * ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files.
-     */
-    function onScanMediaFetcherStarted(cb: (event: ScanMediaFetcherStartedEvent) => void): void;
-
-    interface ScanMediaFetcherStartedEvent {
-        next(): void;
-
-        enhanced: boolean;
-        enhanceWithOfflineDatabase: boolean;
-        disableAnimeCollection: boolean;
-    }
-
-    /**
-     * @event ScanMediaFetcherCompletedEvent
-     * @file internal/modules/releases/application/matching/hook_events.go
-     * @description
-     * ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.
-     * The event includes all the media fetched from AniList.
-     * The event includes the media IDs that are not in the user's collection.
-     */
-    function onScanMediaFetcherCompleted(cb: (event: ScanMediaFetcherCompletedEvent) => void): void;
-
-    interface ScanMediaFetcherCompletedEvent {
-        next(): void;
-
-        allMedia?: Array<Anime_NormalizedMedia>;
-        unknownMediaIds?: Array<number>;
-    }
-
-    /**
      * @event ScanMatchingStartedEvent
      * @file internal/modules/releases/application/matching/hook_events.go
      * @description
@@ -1926,6 +1820,117 @@ declare namespace $app {
         preventDefault(): void;
 
         episodes?: Array<Onlinestream_Episode>;
+    }
+
+
+    /**
+     * @package parked/scanner/contracts
+     */
+
+    /**
+     * @event ScanStartedEvent
+     * @file internal/parked/scanner/contracts/hook_events.go
+     * @description
+     * ScanStartedEvent is triggered when the scanning process begins.
+     * Prevent default to skip the rest of the scanning process and return the local files.
+     */
+    function onScanStarted(cb: (event: ScanStartedEvent) => void): void;
+
+    interface ScanStartedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        libraryPath: string;
+        otherLibraryPaths?: Array<string>;
+        enhanced: boolean;
+        skipLocked: boolean;
+        skipIgnored: boolean;
+        localFiles?: Array<Anime_LocalFile>;
+    }
+
+    /**
+     * @event ScanFilePathsRetrievedEvent
+     * @file internal/parked/scanner/contracts/hook_events.go
+     * @description
+     * ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.
+     * The event includes file paths from all directories to scan.
+     * The event includes file paths of local files that will be skipped.
+     */
+    function onScanFilePathsRetrieved(cb: (event: ScanFilePathsRetrievedEvent) => void): void;
+
+    interface ScanFilePathsRetrievedEvent {
+        next(): void;
+
+        filePaths?: Array<string>;
+    }
+
+    /**
+     * @event ScanLocalFilesParsedEvent
+     * @file internal/parked/scanner/contracts/hook_events.go
+     * @description
+     * ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.
+     * The event does not include local files that are skipped.
+     */
+    function onScanLocalFilesParsed(cb: (event: ScanLocalFilesParsedEvent) => void): void;
+
+    interface ScanLocalFilesParsedEvent {
+        next(): void;
+
+        localFiles?: Array<Anime_LocalFile>;
+    }
+
+    /**
+     * @event ScanCompletedEvent
+     * @file internal/parked/scanner/contracts/hook_events.go
+     * @description
+     * ScanCompletedEvent is triggered when the scanning process finishes.
+     * The event includes all the local files (skipped and scanned) to be inserted as a new entry.
+     * Right after this event, the local files will be inserted as a new entry.
+     */
+    function onScanCompleted(cb: (event: ScanCompletedEvent) => void): void;
+
+    interface ScanCompletedEvent {
+        next(): void;
+
+        localFiles?: Array<Anime_LocalFile>;
+    /**
+     * in milliseconds
+     */
+        duration: number;
+    }
+
+    /**
+     * @event ScanMediaFetcherStartedEvent
+     * @file internal/parked/scanner/contracts/hook_events.go
+     * @description
+     * ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files.
+     */
+    function onScanMediaFetcherStarted(cb: (event: ScanMediaFetcherStartedEvent) => void): void;
+
+    interface ScanMediaFetcherStartedEvent {
+        next(): void;
+
+        enhanced: boolean;
+        enhanceWithOfflineDatabase: boolean;
+        disableAnimeCollection: boolean;
+    }
+
+    /**
+     * @event ScanMediaFetcherCompletedEvent
+     * @file internal/parked/scanner/contracts/hook_events.go
+     * @description
+     * ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.
+     * The event includes all the media fetched from AniList.
+     * The event includes the media IDs that are not in the user's collection.
+     */
+    function onScanMediaFetcherCompleted(cb: (event: ScanMediaFetcherCompletedEvent) => void): void;
+
+    interface ScanMediaFetcherCompletedEvent {
+        next(): void;
+
+        allMedia?: Array<Anime_NormalizedMedia>;
+        unknownMediaIds?: Array<number>;
     }
 
 

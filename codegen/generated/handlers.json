@@ -1029,59 +1029,6 @@
     }
   },
   {
-    "name": "HandleAnimeEntryManualMatch",
-    "trimmedName": "AnimeEntryManualMatch",
-    "comments": [
-      "HandleAnimeEntryManualMatch",
-      "",
-      "\t@summary matches un-matched local files in the given directory to the given media.",
-      "\t@desc It is used by the \"Resolve unmatched media\" feature to manually match local files to a specific media entry.",
-      "\t@desc Matching involves the use of scanner.FileHydrator. It will also lock the files.",
-      "\t@desc The response is not used in the frontend. The client should just refetch the entire library collection.",
-      "\t@route /api/v1/library/anime-entry/manual-match [POST]",
-      "\t@returns []localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "matches un-matched local files in the given directory to the given media.",
-      "descriptions": [
-        "It is used by the \"Resolve unmatched media\" feature to manually match local files to a specific media entry.",
-        "Matching involves the use of scanner.FileHydrator. It will also lock the files.",
-        "The response is not used in the frontend. The client should just refetch the entire library collection."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/manual-match",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Paths",
-          "jsonName": "paths",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
-    }
-  },
-  {
     "name": "HandleGetMissingEpisodes",
     "trimmedName": "GetMissingEpisodes",
     "comments": [
@@ -4530,32 +4477,6 @@
     }
   },
   {
-    "name": "HandleTestDump",
-    "trimmedName": "TestDump",
-    "comments": [
-      "HandleTestDump",
-      "",
-      "\t@summary this is a dummy handler for testing purposes.",
-      "\t@route /api/v1/test-dump [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/manual_dump.go",
-    "filename": "manual_dump.go",
-    "api": {
-      "summary": "this is a dummy handler for testing purposes.",
-      "descriptions": [],
-      "endpoint": "/api/v1/test-dump",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleGetMediastreamSettings",
     "trimmedName": "GetMediastreamSettings",
     "comments": [
@@ -7441,102 +7362,6 @@
       "returns": "string",
       "returnGoType": "string",
       "returnTypescriptType": "string"
-    }
-  },
-  {
-    "name": "HandleScanLocalFiles",
-    "trimmedName": "ScanLocalFiles",
-    "comments": [
-      "HandleScanLocalFiles",
-      "",
-      "\t@summary scans the user's library.",
-      "\t@desc This will scan the user's library.",
-      "\t@desc The response is ignored, the client should re-fetch the library after this.",
-      "\t@route /api/v1/library/scan [POST]",
-      "\t@returns []localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/scan.go",
-    "filename": "scan.go",
-    "api": {
-      "summary": "scans the user's library.",
-      "descriptions": [
-        "This will scan the user's library.",
-        "The response is ignored, the client should re-fetch the library after this."
-      ],
-      "endpoint": "/api/v1/library/scan",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Enhanced",
-          "jsonName": "enhanced",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EnhanceWithOfflineDatabase",
-          "jsonName": "enhanceWithOfflineDatabase",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "SkipLockedFiles",
-          "jsonName": "skipLockedFiles",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "SkipIgnoredFiles",
-          "jsonName": "skipIgnoredFiles",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
-    }
-  },
-  {
-    "name": "HandleGetScanSummaries",
-    "trimmedName": "GetScanSummaries",
-    "comments": [
-      "HandleGetScanSummaries",
-      "",
-      "\t@summary returns the latest scan summaries.",
-      "\t@route /api/v1/library/scan-summaries [GET]",
-      "\t@returns []summary.ScanSummaryItem",
-      ""
-    ],
-    "filepath": "internal/handlers/scan_summary.go",
-    "filename": "scan_summary.go",
-    "api": {
-      "summary": "returns the latest scan summaries.",
-      "descriptions": [],
-      "endpoint": "/api/v1/library/scan-summaries",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]summary.ScanSummaryItem",
-      "returnGoType": "summary.ScanSummaryItem",
-      "returnTypescriptType": "Array\u003cSummary_ScanSummaryItem\u003e"
     }
   },
   {
@@ -12853,6 +12678,181 @@
       "returns": "parked/report/contracts.IssueReport",
       "returnGoType": "parked/report/contracts.IssueReport",
       "returnTypescriptType": "Report_IssueReport"
+    }
+  },
+  {
+    "name": "HandleAnimeEntryManualMatch",
+    "trimmedName": "AnimeEntryManualMatch",
+    "comments": [
+      "HandleAnimeEntryManualMatch",
+      "",
+      "\t@summary matches un-matched local files in the given directory to the given media.",
+      "\t@desc It is used by the \"Resolve unmatched media\" feature to manually match local files to a specific media entry.",
+      "\t@desc Matching involves the use of scanner.FileHydrator. It will also lock the files.",
+      "\t@desc The response is not used in the frontend. The client should just refetch the entire library collection.",
+      "\t@route /api/v1/library/anime-entry/manual-match [POST]",
+      "\t@returns []localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/parked/scanner/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "matches un-matched local files in the given directory to the given media.",
+      "descriptions": [
+        "It is used by the \"Resolve unmatched media\" feature to manually match local files to a specific media entry.",
+        "Matching involves the use of scanner.FileHydrator. It will also lock the files.",
+        "The response is not used in the frontend. The client should just refetch the entire library collection."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/manual-match",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Paths",
+          "jsonName": "paths",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
+    }
+  },
+  {
+    "name": "HandleTestDump",
+    "trimmedName": "TestDump",
+    "comments": [
+      "HandleTestDump",
+      "",
+      "\t@summary this is a dummy handler for testing purposes.",
+      "\t@route /api/v1/test-dump [POST]",
+      ""
+    ],
+    "filepath": "internal/parked/scanner/webapi/manual_dump.go",
+    "filename": "manual_dump.go",
+    "api": {
+      "summary": "this is a dummy handler for testing purposes.",
+      "descriptions": [],
+      "endpoint": "/api/v1/test-dump",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleScanLocalFiles",
+    "trimmedName": "ScanLocalFiles",
+    "comments": [
+      "HandleScanLocalFiles",
+      "",
+      "\t@summary scans the user's library.",
+      "\t@desc This will scan the user's library.",
+      "\t@desc The response is ignored, the client should re-fetch the library after this.",
+      "\t@route /api/v1/library/scan [POST]",
+      "\t@returns []localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/parked/scanner/webapi/scan.go",
+    "filename": "scan.go",
+    "api": {
+      "summary": "scans the user's library.",
+      "descriptions": [
+        "This will scan the user's library.",
+        "The response is ignored, the client should re-fetch the library after this."
+      ],
+      "endpoint": "/api/v1/library/scan",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Enhanced",
+          "jsonName": "enhanced",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EnhanceWithOfflineDatabase",
+          "jsonName": "enhanceWithOfflineDatabase",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "SkipLockedFiles",
+          "jsonName": "skipLockedFiles",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "SkipIgnoredFiles",
+          "jsonName": "skipIgnoredFiles",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
+    }
+  },
+  {
+    "name": "HandleGetScanSummaries",
+    "trimmedName": "GetScanSummaries",
+    "comments": [
+      "HandleGetScanSummaries",
+      "",
+      "\t@summary returns the latest scan summaries.",
+      "\t@route /api/v1/library/scan-summaries [GET]",
+      "\t@returns []summary.ScanSummaryItem",
+      ""
+    ],
+    "filepath": "internal/parked/scanner/webapi/scan_summary.go",
+    "filename": "scan_summary.go",
+    "api": {
+      "summary": "returns the latest scan summaries.",
+      "descriptions": [],
+      "endpoint": "/api/v1/library/scan-summaries",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]parked/scanner/contracts/summary.ScanSummaryItem",
+      "returnGoType": "parked/scanner/contracts/summary.ScanSummaryItem",
+      "returnTypescriptType": "Array\u003cSummary_ScanSummaryItem\u003e"
     }
   },
   {

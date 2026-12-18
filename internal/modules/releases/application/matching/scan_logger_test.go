@@ -68,11 +68,10 @@ func TestScanLogger(t *testing.T) {
 			// +---------------------+
 
 			matcher := &Matcher{
-				LocalFiles:        lfs,
-				MediaContainer:    mc,
-				Logger:            util.NewLogger(),
-				ScanLogger:        scanLogger,
-				ScanSummaryLogger: nil,
+				LocalFiles:     lfs,
+				MediaContainer: mc,
+				Logger:         util.NewLogger(),
+				ScanLogger:     scanLogger,
 			}
 
 			err = matcher.MatchLocalFilesWithMedia()
@@ -93,7 +92,6 @@ func TestScanLogger(t *testing.T) {
 				AnilistRateLimiter:  wrapper.AnilistRateLimiter,
 				Logger:              logger,
 				ScanLogger:          scanLogger,
-				ScanSummaryLogger:   nil,
 				ForceMediaId:        0,
 			}
 

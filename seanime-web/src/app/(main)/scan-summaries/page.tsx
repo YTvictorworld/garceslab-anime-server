@@ -1,3 +1,4 @@
+import { COMING_SOON, ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { Anime_LocalFile, Summary_ScanSummaryFile, Summary_ScanSummaryLog } from "@/api/generated/types"
 import { useGetScanSummaries } from "@/api/hooks/scan_summary.hooks"
 import { CustomLibraryBanner } from "@/app/(main)/_features/anime-library/_containers/custom-library-banner"
@@ -116,6 +117,10 @@ export default function Page() {
                             <p className="text-[--muted]">
                                 View the logs of your latest scans
                             </p>
+                            {/* Garceslab Anime: the local library scanner is parked (S-16b) */}
+                            <ComingSoon label="Scan summaries">
+                                <p data-parked-scanner className="text-[--muted]">Scan summaries: {COMING_SOON.toLowerCase()}</p>
+                            </ComingSoon>
                         </div>
                     </div>
                 </div>

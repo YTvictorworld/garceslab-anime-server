@@ -1,7 +1,6 @@
 package matching
 
 import (
-	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/releases/localfile"
@@ -169,7 +168,6 @@ func TestFileHydrator_HydrateMetadata(t *testing.T) {
 
 func TestFileHydrator_applyHydrationRule(t *testing.T) {
 	logger := util.NewLogger()
-	scanSummaryLogger := summary.NewScanSummaryLogger()
 
 	tests := []struct {
 		name           string
@@ -691,9 +689,8 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 			}
 
 			fh := &FileHydrator{
-				Logger:            logger,
-				ScanSummaryLogger: scanSummaryLogger,
-				Config:            config,
+				Logger: logger,
+				Config: config,
 			}
 
 			// Precompile the rules
@@ -713,13 +710,11 @@ func TestFileHydrator_applyHydrationRule(t *testing.T) {
 
 func TestFileHydrator_evaluateCalcExpressions(t *testing.T) {
 	logger := util.NewLogger()
-	scanSummaryLogger := summary.NewScanSummaryLogger()
 
 	fh := &FileHydrator{
-		Logger:            logger,
-		ScanSummaryLogger: scanSummaryLogger,
-		Config:            &Config{},
-		hydrationRules:    make(map[string]*compiledHydrationRule),
+		Logger:         logger,
+		Config:         &Config{},
+		hydrationRules: make(map[string]*compiledHydrationRule),
 	}
 
 	tests := []struct {
@@ -789,7 +784,6 @@ func TestFileHydrator_evaluateCalcExpressions(t *testing.T) {
 
 func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 	logger := util.NewLogger()
-	scanSummaryLogger := summary.NewScanSummaryLogger()
 
 	tests := []struct {
 		name           string
@@ -974,10 +968,9 @@ func TestFileHydrator_applyHydrationRule_WithCalcExpressions(t *testing.T) {
 			}
 
 			fh := &FileHydrator{
-				Logger:            logger,
-				ScanSummaryLogger: scanSummaryLogger,
-				Config:            config,
-				hydrationRules:    make(map[string]*compiledHydrationRule),
+				Logger:         logger,
+				Config:         config,
+				hydrationRules: make(map[string]*compiledHydrationRule),
 			}
 
 			fh.precompileRules()

@@ -1,3 +1,4 @@
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { SettingsCard } from "@/app/(main)/settings/_components/settings-card"
 import { SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
 import { DataSettings } from "@/app/(main)/settings/_containers/data-settings"
@@ -43,6 +44,10 @@ export function AnimeLibrarySettings(props: LibrarySettingsProps) {
                 />
             </SettingsCard>
 
+            {/* Garceslab Anime: the local library scanner is parked (S-16b). These settings still
+                load and save; the controls are disabled. */}
+            <ComingSoon label="Library scanning" className="w-full block">
+            <fieldset disabled data-parked-scanner className="w-full opacity-60">
             <SettingsCard title="Scanning">
 
                 <Field.Switch
@@ -60,6 +65,8 @@ export function AnimeLibrarySettings(props: LibrarySettingsProps) {
                     label="Refresh library on startup"
                 />
             </SettingsCard>
+            </fieldset>
+            </ComingSoon>
 
             {/*<SettingsCard title="Advanced">*/}
 

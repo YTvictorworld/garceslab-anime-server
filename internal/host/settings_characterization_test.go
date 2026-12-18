@@ -50,10 +50,10 @@ type settingsProbeFacts struct {
 	LibraryNil         bool   `json:"libraryNil"`
 	LibraryDir         string `json:"libraryDir"`
 	AutoPlayNext       bool   `json:"autoPlayNext"`
-	// The modules InitOrRefreshModules builds again (replaced) or keeps. (The media player
-	// module and the playback manager were checked here too until the desktop media players were
-	// parked: internal/parked/mediaplayers.)
-	AutoScannerReplaced bool `json:"autoScannerReplaced"`
+	// (Which modules InitOrRefreshModules builds again was checked here too: the media player
+	// module and the playback manager until the desktop media players were parked,
+	// internal/parked/mediaplayers, and the auto scanner until the local library scanner was,
+	// internal/parked/scanner.)
 }
 
 // cachedAppSettings is the value the app's settings cache holds now. The legacy bridge
@@ -89,7 +89,6 @@ func runSettingsProbe() {
 	app, flags, _ := startApp(nil)
 
 	var saved *models.Settings
-	prevAutoScanner := app.AutoScanner
 	report := func(phase string) {
 		cached := cachedAppSettings(app)
 		f := settingsProbeFacts{
@@ -97,7 +96,6 @@ func runSettingsProbe() {
 			CachedIsAppSettings: cached != nil && cached == app.Settings,
 			CachedIsSaved:       saved != nil && cached == saved,
 			AppSettingsIsSaved:  saved != nil && app.Settings == saved,
-			AutoScannerReplaced: app.AutoScanner != prevAutoScanner,
 			LibraryDir:          app.LibraryDir,
 		}
 		if cached != nil {
@@ -109,7 +107,6 @@ func runSettingsProbe() {
 		}
 		line, _ := json.Marshal(f)
 		fmt.Println(settingsProbePrefix + string(line))
-		prevAutoScanner = app.AutoScanner
 	}
 
 	report("startup")

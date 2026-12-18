@@ -7,7 +7,8 @@ export function useGetScanSummaries() {
         endpoint: API_ENDPOINTS.SCAN_SUMMARY.GetScanSummaries.endpoint,
         method: API_ENDPOINTS.SCAN_SUMMARY.GetScanSummaries.methods[0],
         queryKey: [API_ENDPOINTS.SCAN_SUMMARY.GetScanSummaries.key],
-        enabled: true,
+        // Garceslab Anime: the local library scanner is parked (S-16b); its route answers 501.
+        enabled: false,
     })
 }
 

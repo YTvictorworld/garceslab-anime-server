@@ -18,9 +18,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
-	"seanime/internal/library/autoscanner"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
@@ -69,9 +67,6 @@ type (
 		TorrentRepository      *torrent.Repository
 		DebridClientRepository *debrid_client.Repository
 
-		// File system monitoring
-		Watcher *scanner.Watcher
-
 		// API clients and providers
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
 		AnilistPlatformRef  *util.Ref[platform.Platform]
@@ -87,7 +82,6 @@ type (
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
-		AutoScanner         *autoscanner.AutoScanner
 		episodeAvailability EpisodeAvailability
 
 		// Real-time communication
@@ -432,7 +426,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce
 		FillerManager:                nil, // Initialized in App.initModulesOnce
 		episodeAvailability:          nil, // Initialized in App.initModulesOnce
-		AutoScanner:                  nil, // Initialized in App.initModulesOnce
 		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
 		TorrentstreamRepository:      nil, // Initialized in App.initModulesOnce
 		ContinuityManager:            nil, // Initialized in App.initModulesOnce
@@ -531,7 +524,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		ContinuityManager:       app.ContinuityManager,
-		AutoScanner:             app.AutoScanner,
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,

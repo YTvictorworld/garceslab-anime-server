@@ -21,6 +21,12 @@ func TestDatabaseCleanupManager(t *testing.T) {
 		t.Fatalf("Failed to create test database: %v", err)
 	}
 
+	// scan_summaries belongs to the parked scanner (internal/parked/scanner/models); the test
+	// creates it with a row type of its own.
+	if err := database.Gorm().AutoMigrate(&scanSummaryRow{}); err != nil {
+		t.Fatal(err)
+	}
+
 	t.Log("Populating database with test data...")
 	populateCleanupTestData(t, database)
 
@@ -46,7 +52,7 @@ func TestDatabaseCleanupManager(t *testing.T) {
 	t.Log("Launching many write operations...")
 	time.Sleep(100 * time.Millisecond)
 	for i := 0; i < 1000; i++ {
-		go database.Gorm().Create(&models.ScanSummary{Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(5000)))})
+		go database.Gorm().Create(&scanSummaryRow{Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(5000)))})
 	}
 
 	time.Sleep(20 * time.Second)
@@ -64,7 +70,7 @@ func TestDatabaseCleanupManager(t *testing.T) {
 
 func populateCleanupTestData(t *testing.T, database *Database) {
 	for i := 0; i < 10000; i++ {
-		scanSummary := &models.ScanSummary{
+		scanSummary := &scanSummaryRow{
 			Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(50000))),
 		}
 		err := database.Gorm().Create(scanSummary).Error
@@ -98,7 +104,7 @@ func populateCleanupTestData(t *testing.T, database *Database) {
 func checkTableCounts(t *testing.T, database *Database, phase string) {
 	var scanCount, localCount, torrentCount int64
 
-	err := database.Gorm().Model(&models.ScanSummary{}).Count(&scanCount).Error
+	err := database.Gorm().Model(&scanSummaryRow{}).Count(&scanCount).Error
 	if err != nil {
 		t.Errorf("Failed to count scan summaries: %v", err)
 	}
@@ -127,7 +133,7 @@ func checkTableCounts(t *testing.T, database *Database, phase string) {
 			t.Errorf("Expected torrent stream history to be trimmed to ≤50, got %d", torrentCount)
 		}
 
-		//var minScanSummary models.ScanSummary
+		//var minScanSummary scanSummaryRow
 		//if err := database.Gorm().Order("id asc").First(&minScanSummary).Error; err != nil {
 		//	t.Errorf("Failed to get min scan summary: %v", err)
 		//} else if minScanSummary.ID != 996 {
@@ -157,3 +163,11 @@ func generateCleanupTestData(length int) string {
 	}
 	return string(data)
 }
+
+// scanSummaryRow is a row of scan_summaries (the parked scanner's table, refactor step S-16b).
+type scanSummaryRow struct {
+	models.BaseModel
+	Value []byte `gorm:"column:value"`
+}
+
+func (scanSummaryRow) TableName() string { return "scan_summaries" }
