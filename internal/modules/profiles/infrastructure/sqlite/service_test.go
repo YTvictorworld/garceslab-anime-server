@@ -365,3 +365,36 @@ func TestSoftDeleteRestorePurge(t *testing.T) {
 	require.NotNil(t, deleteEntry.ActorProfileID)
 	assert.Equal(t, b.ID, *deleteEntry.ActorProfileID)
 }
+
+// A profile color is "#rgb" or "#rrggbb" (any case), checked with the regexp New compiles once;
+// an empty color is no color.
+func TestProfileColors(t *testing.T) {
+	s, _ := newTestService(t)
+	require.NotNil(t, s.colorRe)
+	re := s.colorRe
+	for _, c := range []string{"#abc", "#ABC", "#a1B2c3", " #ff8800 "} {
+		got, err := s.normalizeColor(strp(c))
+		require.NoError(t, err, c)
+		require.Equal(t, strings.TrimSpace(c), *got)
+	}
+	for _, c := range []string{"red", "#ab", "#abcd", "#abcdeg", "ff8800", "#ff88001", "#ff8800\n#fff"} {
+		_, err := s.normalizeColor(strp(c))
+		require.ErrorIs(t, err, ErrInvalidColor, "%q", c)
+	}
+	got, err := s.normalizeColor(strp("  "))
+	require.NoError(t, err)
+	require.Nil(t, got)
+	got, err = s.normalizeColor(nil)
+	require.NoError(t, err)
+	require.Nil(t, got)
+
+	ctx := context.Background()
+	p, err := s.Create(ctx, CreateInput{Name: "Ana", AvatarID: "gl-lorelei-01", Color: strp("#0af")})
+	require.NoError(t, err)
+	_, err = s.Update(ctx, p.ID, UpdateInput{Color: strp("#0afx")})
+	require.ErrorIs(t, err, ErrInvalidColor)
+	p, err = s.Update(ctx, p.ID, UpdateInput{Color: strp("#00AAFF")})
+	require.NoError(t, err)
+	require.Equal(t, "#00AAFF", *p.Color)
+	require.Same(t, re, s.colorRe, "compiled once")
+}

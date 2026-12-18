@@ -61,6 +61,9 @@ type Service struct {
 	stopOnce  sync.Once
 
 	lane *application.PlaybackLane
+
+	// colorRe matches a profile color, "#rgb" or "#rrggbb" (compiled once, in New).
+	colorRe *regexp.Regexp
 }
 
 var _ profiles.Service = (*Service)(nil)
@@ -94,6 +97,7 @@ func New(db *sqlitex.DB, opts Options) (*Service, error) {
 		lastTouch: map[string]time.Time{},
 		stopPurge: make(chan struct{}),
 		lane:      application.NewPlaybackLaneAt(now),
+		colorRe:   regexp.MustCompile(colorPattern),
 	}
 
 	secret, err := s.loadOrCreateSecret()
@@ -216,10 +220,8 @@ func (s *Service) fill(p *Profile) *Profile {
 	return p
 }
 
-// colorRe matches "#rgb" and "#rrggbb".
-func colorRe() *regexp.Regexp {
-	return regexp.MustCompile(`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`)
-}
+// colorPattern is a profile color: "#rgb" or "#rrggbb" (Service.colorRe).
+const colorPattern = `^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`
 
 func validScoreFormat(v string) bool {
 	switch v {
@@ -251,7 +253,7 @@ func normalizeName(name string) (string, error) {
 	return name, nil
 }
 
-func normalizeColor(c *string) (*string, error) {
+func (s *Service) normalizeColor(c *string) (*string, error) {
 	if c == nil {
 		return nil, nil
 	}
@@ -259,7 +261,7 @@ func normalizeColor(c *string) (*string, error) {
 	if v == "" {
 		return nil, nil
 	}
-	if !colorRe().MatchString(v) {
+	if !s.colorRe.MatchString(v) {
 		return nil, ErrInvalidColor
 	}
 	return &v, nil
@@ -286,7 +288,7 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*Profile, error) 
 	if !s.avatars.Exists(in.AvatarID) {
 		return nil, ErrInvalidAvatar
 	}
-	color, err := normalizeColor(in.Color)
+	color, err := s.normalizeColor(in.Color)
 	if err != nil {
 		return nil, err
 	}
@@ -367,7 +369,7 @@ func (s *Service) Update(ctx context.Context, id int64, in UpdateInput) (*Profil
 		updates["avatar_id"] = *in.AvatarID
 	}
 	if in.Color != nil {
-		c, err := normalizeColor(in.Color)
+		c, err := s.normalizeColor(in.Color)
 		if err != nil {
 			return nil, err
 		}

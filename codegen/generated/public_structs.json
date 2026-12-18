@@ -68287,6 +68287,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "colorRe",
+        "jsonName": "colorRe",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
