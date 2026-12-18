@@ -2061,16 +2061,6 @@ export const API_ENDPOINTS = {
         },
     },
     PROFILES_DATA: {
-        GetMyProfileSettings: {
-            key: "PROFILES-DATA-get-my-profile-settings",
-            methods: ["GET"],
-            endpoint: "/api/v1/profiles/me/settings",
-        },
-        PatchMyProfileSettings: {
-            key: "PROFILES-DATA-patch-my-profile-settings",
-            methods: ["PATCH"],
-            endpoint: "/api/v1/profiles/me/settings",
-        },
         GetMyCustomLists: {
             key: "PROFILES-DATA-get-my-custom-lists",
             methods: ["GET"],
@@ -2100,6 +2090,16 @@ export const API_ENDPOINTS = {
             key: "PROFILES-DATA-get-my-activity",
             methods: ["GET"],
             endpoint: "/api/v1/profiles/me/activity",
+        },
+        GetMyProfileSettings: {
+            key: "PROFILES-DATA-get-my-profile-settings",
+            methods: ["GET"],
+            endpoint: "/api/v1/profiles/me/settings",
+        },
+        PatchMyProfileSettings: {
+            key: "PROFILES-DATA-patch-my-profile-settings",
+            methods: ["PATCH"],
+            endpoint: "/api/v1/profiles/me/settings",
         },
         /**
          *  @description

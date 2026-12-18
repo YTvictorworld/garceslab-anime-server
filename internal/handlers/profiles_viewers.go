@@ -1,7 +1,9 @@
 package handlers
 
-// Garceslab Anime phase 2: viewer sessions (internal/profiles/sessions,
-// docs/features/phase2-direct-play.md). Up to SEANIME_MAX_VIEWERS (3) devices play a
+// Garceslab Anime phase 2: viewer sessions (internal/modules/profiles/application/sessions,
+// docs/features/phase2-direct-play.md). The "Now watching" routes are the profiles module's
+// (internal/modules/profiles/webapi/profiles_viewers.go, refactor step S-12); the playback glue
+// below stays here until the playback module (S-15). Up to SEANIME_MAX_VIEWERS (3) devices play a
 // debrid link directly at the same time, each in its own session; the relayed
 // playbacks (web browser, torrent streams, library files, transcoding) keep the
 // single playback lane of phase 1, which takes one of the slots too.
@@ -9,73 +11,11 @@ package handlers
 import (
 	"errors"
 	"net/http"
-	"seanime/internal/profiles"
-	"seanime/internal/profiles/sessions"
-	"strings"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
 
 	"github.com/labstack/echo/v4"
 )
-
-// registerProfileViewerRoutes adds the "Now watching" routes (Settings → Profiles).
-func (h *Handler) registerProfileViewerRoutes(v1 *echo.Group) {
-	v1.GET("/profiles/viewers", h.HandleGetViewerSessions)
-	v1.POST("/profiles/viewers/:sessionId/stop", h.HandleStopViewerSession)
-}
-
-// ViewerSessionsResponse is the "Now watching" list.
-type ViewerSessionsResponse struct {
-	Max      int                      `json:"max"`
-	Sessions []sessions.ViewerSession `json:"sessions"`
-	// Relayed is the profile playing through the server (single lane), if any.
-	Relayed *ViewerRelayedPlayback `json:"relayed,omitempty"`
-}
-
-// ViewerRelayedPlayback is the playback that holds the relayed lane.
-type ViewerRelayedPlayback struct {
-	ProfileID   int64  `json:"profileId"`
-	ProfileName string `json:"profileName"`
-}
-
-// HandleGetViewerSessions
-//
-//	@summary returns who is watching right now (viewer sessions and the relayed playback).
-//	@route /api/v1/profiles/viewers [GET]
-//	@returns handlers.ViewerSessionsResponse
-func (h *Handler) HandleGetViewerSessions(c echo.Context) error {
-	viewers := h.App.ViewerSessions()
-	if viewers == nil {
-		return h.profilesUnavailable(c)
-	}
-	ret := ViewerSessionsResponse{Max: viewers.Max(), Sessions: viewers.List()}
-	if rt := h.App.ProfilesRuntime; rt != nil {
-		if p, busy := rt.Lane.ActiveOwner(); busy {
-			r := &ViewerRelayedPlayback{ProfileName: "Guest"}
-			if p != nil {
-				r.ProfileID, r.ProfileName = p.ID, p.Name
-			}
-			ret.Relayed = r
-		}
-	}
-	return h.RespondWithData(c, ret)
-}
-
-// HandleStopViewerSession
-//
-//	@summary ends a viewer session and frees its slot.
-//	@desc The device is told its session ended; a debrid link still being resolved for it is cancelled.
-//	@route /api/v1/profiles/viewers/{sessionId}/stop [POST]
-//	@param sessionId - string - true - "The session ID"
-//	@returns bool
-func (h *Handler) HandleStopViewerSession(c echo.Context) error {
-	viewers := h.App.ViewerSessions()
-	if viewers == nil {
-		return h.profilesUnavailable(c)
-	}
-	if _, err := viewers.ReleaseByID(strings.TrimSpace(c.Param("sessionId")), sessions.ReasonAdmin); err != nil {
-		return h.RespondWithStatusError(c, http.StatusNotFound, err)
-	}
-	return h.RespondWithData(c, true)
-}
 
 // acquireDirectSession takes a viewing slot for a direct debrid stream of the
 // requesting client. Without profiles (or viewer sessions) it does nothing.
@@ -90,7 +30,7 @@ func (h *Handler) acquireDirectSession(c echo.Context, clientID string, mediaID,
 		Episode:  episode,
 		Device:   sessions.DeviceLabel(requestPlatform(c), c.Request().Header.Get("User-Agent")),
 	}
-	if p := profiles.FromEcho(c); p != nil {
+	if p := profiles.FromContext(c.Request().Context()); p != nil {
 		req.ProfileID, req.ProfileName = p.ID, p.Name
 	}
 	_, err := viewers.Acquire(req)
@@ -105,7 +45,7 @@ func (h *Handler) acquireRelayedLane(c echo.Context, clientID string) error {
 	if rt == nil {
 		return nil
 	}
-	if err := rt.Lane.AcquireFor(profiles.FromEcho(c), clientID); err != nil {
+	if err := rt.Lane.AcquireFor(profiles.FromContext(c.Request().Context()), clientID); err != nil {
 		return err
 	}
 	if rt.Viewers != nil && clientID != "" {

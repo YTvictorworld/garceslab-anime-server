@@ -6,7 +6,7 @@ package core
 import (
 	"context"
 	"fmt"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"strings"
 )
 

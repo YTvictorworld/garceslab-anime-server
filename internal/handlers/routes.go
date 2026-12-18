@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"seanime/internal/core"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	util "seanime/internal/util/proxies"
 	"strings"
 	"time"
@@ -21,15 +21,32 @@ type Handler struct {
 	App *core.App
 }
 
-func InitRoutes(app *core.App, e *echo.Echo) {
-	InitRoutesWithModules(app, e, nil)
+// ModuleRoutes are what internal/host adds to the legacy routes (refactor steps S-06, S-12).
+type ModuleRoutes struct {
+	// V1 adds the modules' routes (internal/modules/<m>) to the /api/v1 group, with the same
+	// middleware (server password, profiles, features) as the legacy routes.
+	V1 func(v1 *echo.Group)
+	// Root adds the modules' routes outside /api (the profile avatar images).
+	Root func(e *echo.Echo)
+	// Profiles is the profiles module's middleware: it resolves the profile of each request on
+	// /events and, right after the server password check, on every /api/v1 route. nil: the
+	// server has no profiles (mobile/).
+	Profiles echo.MiddlewareFunc
 }
 
-func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *echo.Group)) {
-	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, mountModules(v1). internal/host
-	// passes the routes of the modules (internal/modules/<m>), which get the same /api/v1 group
-	// with the same middleware (server password, profiles, features) as the routes below.
+func InitRoutes(app *core.App, e *echo.Echo) {
+	InitRoutesWithModules(app, e, ModuleRoutes{})
+}
+
+func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
+	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
+	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
+	// middleware (server password, profiles, features) as the routes below.
 	h := &Handler{App: app}
+	profilesMiddleware := mods.Profiles
+	if profilesMiddleware == nil {
+		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
+	}
 
 	e.Use(h.trustedLocalRequestMiddleware)
 
@@ -126,7 +143,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 
 	e.Use(headMethodMiddleware)
 
-	e.GET("/events", h.webSocketEventHandler, h.profilesMiddleware()) // profiles-hook: ?profile= on the websocket
+	e.GET("/events", h.webSocketEventHandler, profilesMiddleware) // profiles-hook: ?profile= on the websocket
 
 	v1 := e.Group("/api").Group("/v1")
 
@@ -134,7 +151,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	// Auth middleware
 	//
 	v1.Use(h.OptionalAuthMiddleware)
-	v1.Use(h.profilesMiddleware()) // profiles-hook: resolve the request's profile after the server password check
+	v1.Use(profilesMiddleware) // profiles-hook: resolve the request's profile after the server password check
 	v1.Use(h.FeaturesMiddleware)
 
 	imageProxy := &util.ImageProxy{}
@@ -147,7 +164,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 
 	v1.GET("/status", h.HandleGetStatus)
 
-	h.registerProfileRoutes(e, v1) // profiles-hook
+	// Garceslab Anime: the profile routes are the profiles module's (internal/modules/profiles).
 	// Garceslab Anime: the TV app updates are the tvupdates module's routes (internal/modules/tvupdates).
 	v1.GET("/status/home-items", h.HandleGetHomeItems)
 	v1.POST("/status/home-items", h.HandleUpdateHomeItems)
@@ -535,8 +552,11 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mountModules func(v1 *ec
 	v1CustomSource.POST("/provider/list/anime", h.HandleCustomSourceListAnime)
 	v1CustomSource.POST("/provider/list/manga", h.HandleCustomSourceListManga)
 
-	if mountModules != nil {
-		mountModules(v1)
+	if mods.V1 != nil {
+		mods.V1(v1)
+	}
+	if mods.Root != nil {
+		mods.Root(e)
 	}
 }
 

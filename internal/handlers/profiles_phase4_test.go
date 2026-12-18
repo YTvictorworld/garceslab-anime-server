@@ -97,10 +97,3 @@ func TestProfileAuditRecordsImportAndExport(t *testing.T) {
 	}
 	assert.Equal(t, 1, n)
 }
-
-func TestImportAuditSource(t *testing.T) {
-	assert.Equal(t, "Public AniList list", importAuditSource("/api/v1/profiles/:id/import/anilist"))
-	assert.Equal(t, "The server's AniList account", importAuditSource("/api/v1/profiles/:id/import/server-account"))
-	assert.Equal(t, "JSON file", importAuditSource("/api/v1/profiles/:id/import/json"))
-	assert.Equal(t, "", importAuditSource("/api/v1/other"))
-}

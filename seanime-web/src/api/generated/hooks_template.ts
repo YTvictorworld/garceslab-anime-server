@@ -2560,26 +2560,6 @@
 // profiles_data
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// export function useGetMyProfileSettings() {
-//     return useServerQuery<ProfileSettingsResponse>({
-//         endpoint: API_ENDPOINTS.PROFILES_DATA.GetMyProfileSettings.endpoint,
-//         method: API_ENDPOINTS.PROFILES_DATA.GetMyProfileSettings.methods[0],
-//         queryKey: [API_ENDPOINTS.PROFILES_DATA.GetMyProfileSettings.key],
-//         enabled: true,
-//     })
-// }
-
-// export function usePatchMyProfileSettings() {
-//     return useServerMutation<ProfileSettingsResponse>({
-//         endpoint: API_ENDPOINTS.PROFILES_DATA.PatchMyProfileSettings.endpoint,
-//         method: API_ENDPOINTS.PROFILES_DATA.PatchMyProfileSettings.methods[0],
-//         mutationKey: [API_ENDPOINTS.PROFILES_DATA.PatchMyProfileSettings.key],
-//         onSuccess: async () => {
-//
-//         },
-//     })
-// }
-
 // export function useGetMyCustomLists() {
 //     return useServerQuery<Array<ProfileCustomList>>({
 //         endpoint: API_ENDPOINTS.PROFILES_DATA.GetMyCustomLists.endpoint,
@@ -2639,6 +2619,26 @@
 //         method: API_ENDPOINTS.PROFILES_DATA.GetMyActivity.methods[0],
 //         queryKey: [API_ENDPOINTS.PROFILES_DATA.GetMyActivity.key],
 //         enabled: true,
+//     })
+// }
+
+// export function useGetMyProfileSettings() {
+//     return useServerQuery<ProfileSettingsResponse>({
+//         endpoint: API_ENDPOINTS.PROFILES_DATA.GetMyProfileSettings.endpoint,
+//         method: API_ENDPOINTS.PROFILES_DATA.GetMyProfileSettings.methods[0],
+//         queryKey: [API_ENDPOINTS.PROFILES_DATA.GetMyProfileSettings.key],
+//         enabled: true,
+//     })
+// }
+
+// export function usePatchMyProfileSettings() {
+//     return useServerMutation<ProfileSettingsResponse>({
+//         endpoint: API_ENDPOINTS.PROFILES_DATA.PatchMyProfileSettings.endpoint,
+//         method: API_ENDPOINTS.PROFILES_DATA.PatchMyProfileSettings.methods[0],
+//         mutationKey: [API_ENDPOINTS.PROFILES_DATA.PatchMyProfileSettings.key],
+//         onSuccess: async () => {
+//
+//         },
 //     })
 // }
 

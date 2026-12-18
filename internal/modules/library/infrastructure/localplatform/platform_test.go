@@ -6,11 +6,12 @@ import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
+	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/modules/library/infrastructure/localplatform"
-	"seanime/internal/profiles"
-	"seanime/internal/profiles/avatars"
+	"seanime/internal/modules/profiles/application/avatars"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/store"
@@ -26,7 +27,7 @@ import (
 )
 
 type env struct {
-	svc  *profiles.Service
+	svc  *profilessqlite.Service
 	db   *gorm.DB
 	meta *metadata.Service
 	fake *profilestest.FakeAnilist
@@ -38,7 +39,7 @@ func newEnv(t *testing.T) *env {
 	st, err := store.Open("")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
-	svc, err := profiles.New(st, profiles.Options{})
+	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
 	logger := zerolog.Nop()
@@ -52,7 +53,7 @@ func newEnv(t *testing.T) *env {
 
 func (e *env) profile(t *testing.T, name string) *profiles.Profile {
 	t.Helper()
-	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.Catalog()[0].ID})
+	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.MustLoad().All()[0].ID})
 	require.NoError(t, err)
 	return p
 }

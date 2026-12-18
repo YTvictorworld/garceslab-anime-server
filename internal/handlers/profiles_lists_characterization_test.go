@@ -16,7 +16,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/profilestest"
 	"sort"
 	"strings"

@@ -166,13 +166,12 @@ func TestPhase3TokenImportEndpoint(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, code, res)
 
 	var seen []string
-	profileImportSourcesForTest = func() libimporter.AnilistSources {
+	env.importSources = func() libimporter.AnilistSources {
 		return libimporter.AnilistSources{NewAccount: func(token string) (libimporter.AccountFetcher, error) {
 			seen = append(seen, token)
 			return p3FakeAccount{}, nil
 		}}
 	}
-	t.Cleanup(func() { profileImportSourcesForTest = nil })
 
 	code, res = env.call("POST", path, "tv", tokA, map[string]any{"token": p3FakeToken, "mode": "replace"})
 	require.Equal(t, 200, code, res)
@@ -194,10 +193,10 @@ func TestPhase3TokenImportEndpoint(t *testing.T) {
 
 	// The token isn't anywhere in profiles.db.
 	var tables []string
-	require.NoError(t, env.svc.DB().Raw("SELECT name FROM sqlite_master WHERE type = 'table'").Scan(&tables).Error)
+	require.NoError(t, env.app.ProfilesParts.DB.Gorm().Raw("SELECT name FROM sqlite_master WHERE type = 'table'").Scan(&tables).Error)
 	for _, table := range tables {
 		var rows []map[string]any
-		require.NoError(t, env.svc.DB().Raw("SELECT * FROM "+table).Scan(&rows).Error)
+		require.NoError(t, env.app.ProfilesParts.DB.Gorm().Raw("SELECT * FROM "+table).Scan(&rows).Error)
 		for _, r := range rows {
 			assert.False(t, strings.Contains(fmt.Sprint(r), p3FakeToken), "token stored in %s", table)
 		}

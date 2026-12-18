@@ -99,6 +99,14 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/library/infrastructure/localplatform", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/library/infrastructure/importer", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/library/infrastructure/router", TSPrefix: ""},
+	// The library's list routes (S-12) keep the names they had in internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/library/webapi", TSPrefix: ""},
+	// The profiles (S-12). internal/profiles, its sub-packages and the profile handlers of
+	// internal/handlers had no prefix: the packages with API types keep none.
+	{ImportPath: modulesImportPath + "/profiles", TSPrefix: "Profiles_"},
+	{ImportPath: modulesImportPath + "/profiles/contracts", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/profiles/application", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/profiles/webapi", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},
@@ -213,9 +221,18 @@ func newFileScope(filePath string, file *ast.File) (*fileScope, error) {
 		return nil, fmt.Errorf("%s: %w", filePath, err)
 	}
 	scope := &fileScope{key: packageKey(importPath, pkgName)}
+	importNames := map[string]bool{}
 	for _, imp := range file.Imports {
 		impPath, err := strconv.Unquote(imp.Path.Value)
-		if err != nil || !isModuleImportPath(impPath) {
+		if err != nil {
+			continue
+		}
+		if imp.Name != nil {
+			importNames[imp.Name.Name] = true
+		} else {
+			importNames[path.Base(impPath)] = true
+		}
+		if !isModuleImportPath(impPath) {
 			continue
 		}
 		name := path.Base(impPath) // the layout's package names match their folder names
@@ -232,6 +249,17 @@ func newFileScope(filePath string, file *ast.File) (*fileScope, error) {
 			scope.moduleImports = make(map[string]string)
 		}
 		scope.moduleImports[name] = packageKey(impPath, path.Base(impPath))
+	}
+	// A module file may name its own package's types with the package name ("webapi.X" in a
+	// handler's @returns, refactor step S-12), unless an import already uses that name (e.g. a
+	// parked feature's models package that embeds the legacy models.BaseModel).
+	if isModuleImportPath(importPath) {
+		if !importNames[pkgName] {
+			if scope.moduleImports == nil {
+				scope.moduleImports = make(map[string]string)
+			}
+			scope.moduleImports[pkgName] = scope.key
+		}
 	}
 	return scope, nil
 }

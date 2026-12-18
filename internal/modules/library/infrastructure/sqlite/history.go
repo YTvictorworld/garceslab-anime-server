@@ -9,7 +9,7 @@ import (
 	"fmt"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/library/contracts/history"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"time"
 
 	"gorm.io/gorm"
@@ -141,7 +141,7 @@ func (s *HistoryStore) Set(ctx context.Context, item *continuity.WatchHistoryIte
 			return err
 		}
 		return tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "profile_id"}, {Name: "media_id"}, {Name: "episode_number"}},
+			Columns: []clause.Column{{Name: "profile_id"}, {Name: "media_id"}, {Name: "episode_number"}},
 			// An episode stays completed once it was: watching it again from the start doesn't
 			// mark it unwatched (#221).
 			DoUpdates: append(clause.AssignmentColumns([]string{"position_sec", "duration", "updated_at"}),

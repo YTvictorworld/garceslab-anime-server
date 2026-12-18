@@ -3,8 +3,9 @@ package importer_test
 import (
 	"context"
 	"seanime/internal/modules/library/infrastructure/localplatform"
-	"seanime/internal/profiles"
-	"seanime/internal/profiles/avatars"
+	"seanime/internal/modules/profiles/application/avatars"
+	profiles "seanime/internal/modules/profiles/contracts"
+	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/store"
@@ -15,7 +16,7 @@ import (
 )
 
 type env struct {
-	svc  *profiles.Service
+	svc  *profilessqlite.Service
 	db   *gorm.DB
 	meta *metadata.Service
 	fake *profilestest.FakeAnilist
@@ -26,7 +27,7 @@ func newEnv(t *testing.T) *env {
 	st, err := store.Open("")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
-	svc, err := profiles.New(st, profiles.Options{})
+	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
 	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
@@ -36,7 +37,7 @@ func newEnv(t *testing.T) *env {
 
 func (e *env) profile(t *testing.T, name string) (*profiles.Profile, *localplatform.Platform, context.Context) {
 	t.Helper()
-	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.Catalog()[0].ID})
+	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.MustLoad().All()[0].ID})
 	require.NoError(t, err)
 	return p, localplatform.New(localplatform.Options{ProfileID: p.ID, DB: e.db, Meta: e.meta}), profiles.WithProfile(context.Background(), p)
 }

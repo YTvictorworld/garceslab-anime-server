@@ -15,9 +15,10 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/metadata"
 	sharedsettings "seanime/internal/shared/settings"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strconv"
@@ -116,9 +117,12 @@ type ConfigOptions struct {
 	// refactor step S-17c) with the app's file cache, logger and database. nil: the app has no
 	// continuity manager (mobile/).
 	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+	// OpenProfiles opens profiles.db and builds the profiles module on it (refactor step S-12;
+	// internal/host passes it). nil: the app has no profiles (mobile/).
+	OpenProfiles OpenProfilesFunc
 	// NewProfileHistory builds the library module's per-profile watch history store on
 	// profiles.db (refactor step S-17c). nil: continuity keeps its file cache history (mobile/).
-	NewProfileHistory func(svc *profiles.Service) continuity.HistoryStore
+	NewProfileHistory func(db *sqlitex.DB) continuity.HistoryStore
 	// NewProfileLists builds the library module's per-profile lists (refactor step S-17d): the
 	// platform behind the app's AniList platform, the custom lists, favourites, activity log and
 	// list imports. nil: the app has no profiles runtime, as in offline mode (mobile/).
@@ -128,10 +132,10 @@ type ConfigOptions struct {
 	NewPlaylists func(database *db.Database) anime.PlaylistStore
 }
 
-// NewProfileListsFunc builds the per-profile lists on the profiles service, the shared anonymous
-// metadata, the anonymous AniList client without the cache layer and the AniList transport (for
-// token imports). library.NewProfileLists is one.
-type NewProfileListsFunc func(svc *profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists
+// NewProfileListsFunc builds the per-profile lists on profiles.db, the profiles service (the
+// active profiles), the shared anonymous metadata, the anonymous AniList client without the cache
+// layer and the AniList transport (for token imports). library.NewProfileLists is one.
+type NewProfileListsFunc func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means
 // the database creates its own (mobile/, tests).

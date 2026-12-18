@@ -13,7 +13,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/library/infrastructure/localplatform"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/metadata"
 	"sort"
 	"sync"

@@ -9,6 +9,7 @@
 package library
 
 import (
+	"context"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/database/db"
 	anime "seanime/internal/library/entries"
@@ -22,32 +23,57 @@ import (
 	"seanime/internal/modules/library/infrastructure/playlists"
 	"seanime/internal/modules/library/infrastructure/router"
 	"seanime/internal/modules/library/infrastructure/sqlite"
-	"seanime/internal/profiles"
+	"seanime/internal/modules/library/webapi"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/metadata"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/util/filecache"
+
+	"github.com/labstack/echo/v4"
 
 	"github.com/rs/zerolog"
 )
 
 // Deps is what the module needs from internal/host.
-type Deps struct{}
+type Deps struct {
+	// Lists returns the per-profile lists core.NewApp built with NewProfileLists (nil: the server
+	// has no profiles runtime; the list routes answer 503).
+	Lists func() lists.Lists
+	// RefreshCollection refreshes the anime collection of the profile in ctx after a list change
+	// (legacy core.App until the collection moves, S-15/S-19).
+	RefreshCollection func(ctx context.Context)
+}
 
-// Module is the library module. It has no routes and no background work yet: the library
-// endpoints are still legacy code (internal/handlers).
+// Module is the library module. Its routes are the current profile's lists (refactor step S-12);
+// the rest of the library endpoints are still legacy code (internal/handlers).
 type Module struct {
-	deps Deps
+	deps    Deps
+	handler *webapi.Handler
 }
 
 // New builds the module from its Deps.
 func New(deps Deps) *Module {
-	return &Module{deps: deps}
+	return &Module{deps: deps, handler: webapi.NewHandler(deps.Lists, deps.RefreshCollection)}
 }
 
+// Name is the module's folder name.
+func (m *Module) Name() string { return "library" }
+
+// Routes adds the current profile's list routes (/api/v1/profiles/me/lists, favourites, entries,
+// recently-watched, activity).
+func (m *Module) Routes(v1 *echo.Group) { m.handler.Routes(v1) }
+
+// Start does nothing: the module has no background work of its own yet.
+func (m *Module) Start(context.Context) error { return nil }
+
+// Stop does nothing.
+func (m *Module) Stop(context.Context) error { return nil }
+
 // NewProfileHistory builds the per-profile watch history store on profiles.db (watch_history and
-// episode_progress). core.NewApp calls it (internal/host passes this function) when it builds the
-// profiles runtime, which plugs it into continuity.
-func NewProfileHistory(svc *profiles.Service) continuity.HistoryStore {
-	return sqlite.NewHistoryStore(svc.DB())
+// episode_progress), opened by internal/host. core.NewApp calls it (internal/host passes this
+// function) when it builds the profiles runtime, which plugs it into continuity.
+func NewProfileHistory(db *sqlitex.DB) continuity.HistoryStore {
+	return sqlite.NewHistoryStore(db.Gorm())
 }
 
 // NewContinuity builds the watch history manager ("continue watching" and the resume position).
@@ -69,14 +95,15 @@ func NewProgress(platform func() platform.Platform) library.Progress {
 }
 
 // NewProfileLists builds the per-profile lists (list entries, custom lists, favourites, the
-// activity log and the list imports, on profiles.db) behind the lists contract. core.NewApp calls
-// it (internal/host passes this function) when it builds the profiles runtime: the lists are the
-// platform installed behind the app's AniList platform. direct is the anonymous AniList client
-// without the cache layer (public list imports) and transport sends a token import's requests.
-func NewProfileLists(svc *profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
+// activity log and the list imports, on profiles.db, opened by internal/host) behind the lists
+// contract. core.NewApp calls it (internal/host passes this function) when it builds the profiles
+// runtime: the lists are the platform installed behind the app's AniList platform. svc gives the
+// active profiles, direct is the anonymous AniList client without the cache layer (public list
+// imports) and transport sends a token import's requests.
+func NewProfileLists(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
 	return router.New(router.Options{
 		Meta:             meta,
-		DB:               svc.DB(),
+		DB:               db.Gorm(),
 		Logger:           logger,
 		ActiveProfileIDs: svc.ActiveProfileIDs,
 		Direct:           direct,

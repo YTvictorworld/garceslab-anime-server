@@ -5,6 +5,8 @@ import (
 	catalogmodule "seanime/internal/modules/catalog"
 	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/platform"
+	lists "seanime/internal/modules/library/contracts/lists"
+	profilesmodule "seanime/internal/modules/profiles"
 	tvupdates "seanime/internal/modules/tvupdates/contracts"
 	"seanime/internal/shared/eventbus"
 
@@ -55,4 +57,16 @@ type Deps struct {
 	// TVPlayback says who may be watching (the viewer sessions and the playback lane, legacy.go
 	// reads them from core.App); the TV updates module refuses an install meanwhile.
 	TVPlayback tvupdates.Playback
+	// Profiles is the profiles module, built by core.NewApp through openProfiles (nil: none);
+	// ProfilesPorts are what its endpoints need from the legacy code (legacy.go).
+	Profiles      *profilesmodule.Module
+	ProfilesPorts profilesmodule.Ports
+	// ProfilesRuntimeReady reports whether core.App has the profiles runtime (the per-profile
+	// lists); the profiles middleware tags websockets only then, as before.
+	ProfilesRuntimeReady func() bool
+	// ProfileLists returns the per-profile lists (the library module's, built by core.NewApp; nil:
+	// none) and RefreshCollection refreshes the collection of the profile in ctx: the library
+	// module's list routes use them.
+	ProfileLists      func() lists.Lists
+	RefreshCollection func(ctx context.Context)
 }

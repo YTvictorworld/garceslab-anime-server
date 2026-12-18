@@ -1,17 +1,26 @@
 package host
 
 import (
+	"context"
+	"fmt"
+	"os"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/events"
+	"seanime/internal/handlers"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/debrid"
 	debridcontracts "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/library"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	lists "seanime/internal/modules/library/contracts/lists"
+	"seanime/internal/modules/profiles"
+	"seanime/internal/profiles/store"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/util/filecache"
 
 	"github.com/rs/zerolog"
@@ -46,6 +55,83 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 		ActivePlatform: app.AnilistPlatformRef.Get,
 		CatalogCache:   catalogCacheOf(app),
 		TVPlayback:     app.TVUpdatesPlayback(),
+		Profiles:       profilesModuleOf(app),
+		ProfilesPorts:  profilesPorts(app),
+		ProfileLists:   func() lists.Lists { return profileListsOf(app) },
+		// The collection is refreshed by legacy code (core.App) until it moves (S-15/S-19).
+		RefreshCollection:    func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
+		ProfilesRuntimeReady: func() bool { return app.ProfilesRuntime != nil },
+	}
+}
+
+// openProfiles opens profiles.db and builds the profiles module on it (refactor step S-12): the
+// file opens through internal/shared/sqlitex with profiles.db's options, its schema is applied
+// (internal/profiles/store, one migration list for the whole file until S-20), and the module and
+// core.NewApp share the handle, as the library module does. core.NewApp calls it
+// (ConfigOptions.OpenProfiles) with its data dir, websocket event manager and logger.
+func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*core.ProfilesParts, error) {
+	path, err := store.Path(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	db, err := sqlitex.Open(path, store.ConnOptions())
+	if err != nil {
+		return nil, fmt.Errorf("profiles store: %w", err)
+	}
+	if err := store.Migrate(db); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	m, err := profiles.New(profiles.Deps{Logger: logger, DB: db, Events: ws, Config: profiles.ConfigFrom(os.Getenv)})
+	if err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return &core.ProfilesParts{
+		Service:   m.Service(),
+		DB:        db,
+		Lane:      m.Lane(),
+		Tags:      m.Tags(),
+		Viewers:   m.Viewers(),
+		Settings:  m.Settings(),
+		ProfileWS: m.ProfileWS,
+		LaneWS:    m.LaneWS(),
+		Module:    m,
+		Close:     db.Close,
+	}, nil
+}
+
+// profilesModuleOf returns the profiles module core.NewApp built through openProfiles (nil: none).
+func profilesModuleOf(app *core.App) *profiles.Module {
+	if app.ProfilesParts == nil {
+		return nil
+	}
+	m, _ := app.ProfilesParts.Module.(*profiles.Module)
+	return m
+}
+
+// profileListsOf returns the per-profile lists of core.App's profiles runtime (nil: none).
+func profileListsOf(app *core.App) lists.Lists {
+	if app.ProfilesRuntime == nil {
+		return nil
+	}
+	return app.ProfilesRuntime.Router
+}
+
+// profilesPorts is what the profile endpoints need from the legacy code: the per-profile lists,
+// the collection refresh, the server's AniList account (one-time import), the global settings and
+// the client identity the legacy middleware resolves.
+func profilesPorts(app *core.App) profiles.Ports {
+	return profiles.Ports{
+		Lists:             func() lists.Lists { return profileListsOf(app) },
+		RefreshCollection: func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
+		ServerAccountCollection: func(ctx context.Context) (*anilist.AnimeCollection, string, error) {
+			return app.ServerAccountAnimeCollection(ctx)
+		},
+		GlobalSettings: func() (*models.Settings, error) { return app.Database.GetSettings() },
+		ClientID:       handlers.RequestClientID,
+		ClientPlatform: handlers.RequestClientPlatform,
+		TrustedHTTPS:   handlers.RequestUsesTrustedHTTPS,
 	}
 }
 
