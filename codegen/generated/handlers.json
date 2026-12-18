@@ -843,8 +843,8 @@
           "descriptions": []
         }
       ],
-      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
-      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returns": "anilist.AnimeCollection",
+      "returnGoType": "anilist.AnimeCollection",
       "returnTypescriptType": "AL_AnimeCollection"
     }
   },
@@ -4947,638 +4947,6 @@
           "goType": "int",
           "usedStructType": "",
           "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleMpvCoreInSightGetCharacterDetails",
-    "trimmedName": "MpvCoreInSightGetCharacterDetails",
-    "comments": [
-      "HandleMpvCoreInSightGetCharacterDetails",
-      "",
-      "\t@summary returns the character details for MpvCore InSight.",
-      "\t@param malId - int - true - \"The MAL character ID\"",
-      "\t@returns mpvcore.InSightCharacterDetails",
-      "\t@route /api/v1/mpvcore/insight/character/{malId} [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/mpvcore.go",
-    "filename": "mpvcore.go",
-    "api": {
-      "summary": "returns the character details for MpvCore InSight.",
-      "descriptions": [],
-      "endpoint": "/api/v1/mpvcore/insight/character/{malId}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "malId",
-          "jsonName": "malId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The MAL character ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "mpvcore.InSightCharacterDetails",
-      "returnGoType": "mpvcore.InSightCharacterDetails",
-      "returnTypescriptType": "MpvCore_InSightCharacterDetails"
-    }
-  },
-  {
-    "name": "HandleNakamaWebSocket",
-    "trimmedName": "NakamaWebSocket",
-    "comments": [
-      "HandleNakamaWebSocket handles WebSocket connections for Nakama peers",
-      "",
-      "\t@summary handles WebSocket connections for Nakama peers.",
-      "\t@desc This endpoint handles WebSocket connections from Nakama peers when this instance is acting as a host.",
-      "\t@route /api/v1/nakama/ws [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "handles WebSocket connections for Nakama peers.",
-      "descriptions": [
-        "This endpoint handles WebSocket connections from Nakama peers when this instance is acting as a host."
-      ],
-      "endpoint": "/api/v1/nakama/ws",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleSendNakamaMessage",
-    "trimmedName": "SendNakamaMessage",
-    "comments": [
-      "HandleSendNakamaMessage",
-      "",
-      "\t@summary sends a custom message through Nakama.",
-      "\t@desc This allows sending custom messages to connected peers or the host.",
-      "\t@route /api/v1/nakama/message [POST]",
-      "\t@returns nakama.MessageResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "sends a custom message through Nakama.",
-      "descriptions": [
-        "This allows sending custom messages to connected peers or the host."
-      ],
-      "endpoint": "/api/v1/nakama/message",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MessageType",
-          "jsonName": "messageType",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Payload",
-          "jsonName": "payload",
-          "goType": "",
-          "usedStructType": "",
-          "typescriptType": "any",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "PeerID",
-          "jsonName": "peerId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "nakama.MessageResponse",
-      "returnGoType": "nakama.MessageResponse",
-      "returnTypescriptType": "Nakama_MessageResponse"
-    }
-  },
-  {
-    "name": "HandleGetNakamaAnimeLibrary",
-    "trimmedName": "GetNakamaAnimeLibrary",
-    "comments": [
-      "HandleGetNakamaAnimeLibrary",
-      "",
-      "\t@summary shares the local anime collection with Nakama clients.",
-      "\t@desc This creates a new LibraryCollection struct and returns it.",
-      "\t@desc This is used to share the local anime collection with Nakama clients.",
-      "\t@route /api/v1/nakama/host/anime/library [GET]",
-      "\t@returns nakama.NakamaAnimeLibrary",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "shares the local anime collection with Nakama clients.",
-      "descriptions": [
-        "This creates a new LibraryCollection struct and returns it.",
-        "This is used to share the local anime collection with Nakama clients."
-      ],
-      "endpoint": "/api/v1/nakama/host/anime/library",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "nakama.NakamaAnimeLibrary",
-      "returnGoType": "nakama.NakamaAnimeLibrary",
-      "returnTypescriptType": "Nakama_NakamaAnimeLibrary"
-    }
-  },
-  {
-    "name": "HandleGetNakamaAnimeLibraryShared",
-    "trimmedName": "GetNakamaAnimeLibraryShared",
-    "comments": [
-      "HandleGetNakamaAnimeLibraryShared",
-      "",
-      "\t@summary returns true if the library is being shared.",
-      "\t@desc This is used by Nakama peers to check if the library is being shared.",
-      "\t@route /api/v1/nakama/host/anime/library/shared [GET]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "returns true if the library is being shared.",
-      "descriptions": [
-        "This is used by Nakama peers to check if the library is being shared."
-      ],
-      "endpoint": "/api/v1/nakama/host/anime/library/shared",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetNakamaAnimeLibraryFiles",
-    "trimmedName": "GetNakamaAnimeLibraryFiles",
-    "comments": [
-      "HandleGetNakamaAnimeLibraryFiles",
-      "",
-      "\t@summary return the local files for the given AniList anime media id.",
-      "\t@desc This is used by the anime media entry pages to get all the data about the anime.",
-      "\t@route /api/v1/nakama/host/anime/library/files/{id} [POST]",
-      "\t@param id - int - true - \"AniList anime media ID\"",
-      "\t@returns nakama.NakamaLocalFiles",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "return the local files for the given AniList anime media id.",
-      "descriptions": [
-        "This is used by the anime media entry pages to get all the data about the anime."
-      ],
-      "endpoint": "/api/v1/nakama/host/anime/library/files/{id}",
-      "methods": [
-        "POST"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "AniList anime media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "nakama.NakamaLocalFiles",
-      "returnGoType": "nakama.NakamaLocalFiles",
-      "returnTypescriptType": "Nakama_NakamaLocalFiles"
-    }
-  },
-  {
-    "name": "HandleGetNakamaAnimeAllLibraryFiles",
-    "trimmedName": "GetNakamaAnimeAllLibraryFiles",
-    "comments": [
-      "HandleGetNakamaAnimeAllLibraryFiles",
-      "",
-      "\t@summary return all the local files for the host.",
-      "\t@desc This is used to share the local anime collection with Nakama clients.",
-      "\t@route /api/v1/nakama/host/anime/library/files [POST]",
-      "\t@returns nakama.NakamaLocalFiles",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "return all the local files for the host.",
-      "descriptions": [
-        "This is used to share the local anime collection with Nakama clients."
-      ],
-      "endpoint": "/api/v1/nakama/host/anime/library/files",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "nakama.NakamaLocalFiles",
-      "returnGoType": "nakama.NakamaLocalFiles",
-      "returnTypescriptType": "Nakama_NakamaLocalFiles"
-    }
-  },
-  {
-    "name": "HandleNakamaPlayVideo",
-    "trimmedName": "NakamaPlayVideo",
-    "comments": [
-      "HandleNakamaPlayVideo",
-      "",
-      "\t@summary plays the media from the host.",
-      "\t@route /api/v1/nakama/play [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "plays the media from the host.",
-      "descriptions": [],
-      "endpoint": "/api/v1/nakama/play",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AniDBEpisode",
-          "jsonName": "anidbEpisode",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ForcePlaybackMethod",
-          "jsonName": "forcePlaybackMethod",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaReconnectToHost",
-    "trimmedName": "NakamaReconnectToHost",
-    "comments": [
-      "HandleNakamaReconnectToHost",
-      "",
-      "\t@summary reconnects to the Nakama host.",
-      "\t@desc This attempts to reconnect to the configured Nakama host if the connection was lost.",
-      "\t@route /api/v1/nakama/reconnect [POST]",
-      "\t@returns nakama.MessageResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "reconnects to the Nakama host.",
-      "descriptions": [
-        "This attempts to reconnect to the configured Nakama host if the connection was lost."
-      ],
-      "endpoint": "/api/v1/nakama/reconnect",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "nakama.MessageResponse",
-      "returnGoType": "nakama.MessageResponse",
-      "returnTypescriptType": "Nakama_MessageResponse"
-    }
-  },
-  {
-    "name": "HandleNakamaRemoveStaleConnections",
-    "trimmedName": "NakamaRemoveStaleConnections",
-    "comments": [
-      "HandleNakamaRemoveStaleConnections",
-      "",
-      "\t@summary removes stale peer connections.",
-      "\t@desc This removes peer connections that haven't responded to ping messages for a while.",
-      "\t@route /api/v1/nakama/cleanup [POST]",
-      "\t@returns nakama.MessageResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "removes stale peer connections.",
-      "descriptions": [
-        "This removes peer connections that haven't responded to ping messages for a while."
-      ],
-      "endpoint": "/api/v1/nakama/cleanup",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "nakama.MessageResponse",
-      "returnGoType": "nakama.MessageResponse",
-      "returnTypescriptType": "Nakama_MessageResponse"
-    }
-  },
-  {
-    "name": "HandleNakamaRoomsAvailable",
-    "trimmedName": "NakamaRoomsAvailable",
-    "comments": [
-      "HandleNakamaRoomsAvailable",
-      "",
-      "\t@summary returns true if the Rooms API is available.",
-      "\t@route /api/v1/nakama/room/available [GET]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "returns true if the Rooms API is available.",
-      "descriptions": [],
-      "endpoint": "/api/v1/nakama/room/available",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaCreateAndJoinRoom",
-    "trimmedName": "NakamaCreateAndJoinRoom",
-    "comments": [
-      "HandleNakamaCreateAndJoinRoom",
-      "",
-      "\t@summary creates a Seanime Room and connects to it as host.",
-      "\t@desc This creates a room on the Seanime Rooms relay server and connects as the host. Peers can then join using the returned URL.",
-      "\t@route /api/v1/nakama/room/create [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "creates a Seanime Room and connects to it as host.",
-      "descriptions": [
-        "This creates a room on the Seanime Rooms relay server and connects as the host. Peers can then join using the returned URL."
-      ],
-      "endpoint": "/api/v1/nakama/room/create",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaDisconnectFromRoom",
-    "trimmedName": "NakamaDisconnectFromRoom",
-    "comments": [
-      "HandleNakamaDisconnectFromRoom",
-      "",
-      "\t@summary disconnects the host from the current room.",
-      "\t@desc This closes the room connection and returns to direct mode.",
-      "\t@route /api/v1/nakama/room/disconnect [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "disconnects the host from the current room.",
-      "descriptions": [
-        "This closes the room connection and returns to direct mode."
-      ],
-      "endpoint": "/api/v1/nakama/room/disconnect",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaCreateWatchParty",
-    "trimmedName": "NakamaCreateWatchParty",
-    "comments": [
-      "HandleNakamaCreateWatchParty",
-      "",
-      "\t@summary creates a new watch party session.",
-      "\t@desc This creates a new watch party that peers can join to watch content together in sync.",
-      "\t@route /api/v1/nakama/watch-party/create [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "creates a new watch party session.",
-      "descriptions": [
-        "This creates a new watch party that peers can join to watch content together in sync."
-      ],
-      "endpoint": "/api/v1/nakama/watch-party/create",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Settings",
-          "jsonName": "settings",
-          "goType": "nakama.WatchPartySessionSettings",
-          "usedStructType": "nakama.WatchPartySessionSettings",
-          "typescriptType": "Nakama_WatchPartySessionSettings",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaJoinWatchParty",
-    "trimmedName": "NakamaJoinWatchParty",
-    "comments": [
-      "HandleNakamaJoinWatchParty",
-      "",
-      "\t@summary joins an existing watch party.",
-      "\t@desc This allows a peer to join an active watch party session.",
-      "\t@route /api/v1/nakama/watch-party/join [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "joins an existing watch party.",
-      "descriptions": [
-        "This allows a peer to join an active watch party session."
-      ],
-      "endpoint": "/api/v1/nakama/watch-party/join",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaLeaveWatchParty",
-    "trimmedName": "NakamaLeaveWatchParty",
-    "comments": [
-      "HandleNakamaLeaveWatchParty",
-      "",
-      "\t@summary leaves the current watch party.",
-      "\t@desc This removes the user from the active watch party session.",
-      "\t@route /api/v1/nakama/watch-party/leave [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "leaves the current watch party.",
-      "descriptions": [
-        "This removes the user from the active watch party session."
-      ],
-      "endpoint": "/api/v1/nakama/watch-party/leave",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleNakamaSendChatMessage",
-    "trimmedName": "NakamaSendChatMessage",
-    "comments": [
-      "HandleNakamaSendChatMessage",
-      "",
-      "\t@summary sends a chat message in a watch party.",
-      "\t@desc This sends a chat message to all participants in the active watch party session.",
-      "\t@route /api/v1/nakama/watch-party/chat [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/nakama.go",
-    "filename": "nakama.go",
-    "api": {
-      "summary": "sends a chat message in a watch party.",
-      "descriptions": [
-        "This sends a chat message to all participants in the active watch party session."
-      ],
-      "endpoint": "/api/v1/nakama/watch-party/chat",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Message",
-          "jsonName": "message",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
           "required": true,
           "descriptions": []
         }
@@ -11674,6 +11042,638 @@
       ],
       "params": [],
       "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleMpvCoreInSightGetCharacterDetails",
+    "trimmedName": "MpvCoreInSightGetCharacterDetails",
+    "comments": [
+      "HandleMpvCoreInSightGetCharacterDetails",
+      "",
+      "\t@summary returns the character details for MpvCore InSight.",
+      "\t@param malId - int - true - \"The MAL character ID\"",
+      "\t@returns contracts.InSightCharacterDetails",
+      "\t@route /api/v1/mpvcore/insight/character/{malId} [GET]",
+      ""
+    ],
+    "filepath": "internal/parked/mpvcore/webapi/mpvcore.go",
+    "filename": "mpvcore.go",
+    "api": {
+      "summary": "returns the character details for MpvCore InSight.",
+      "descriptions": [],
+      "endpoint": "/api/v1/mpvcore/insight/character/{malId}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "malId",
+          "jsonName": "malId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The MAL character ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "parked/mpvcore/contracts.InSightCharacterDetails",
+      "returnGoType": "parked/mpvcore/contracts.InSightCharacterDetails",
+      "returnTypescriptType": "MpvCore_InSightCharacterDetails"
+    }
+  },
+  {
+    "name": "HandleNakamaWebSocket",
+    "trimmedName": "NakamaWebSocket",
+    "comments": [
+      "HandleNakamaWebSocket handles WebSocket connections for Nakama peers",
+      "",
+      "\t@summary handles WebSocket connections for Nakama peers.",
+      "\t@desc This endpoint handles WebSocket connections from Nakama peers when this instance is acting as a host.",
+      "\t@route /api/v1/nakama/ws [GET]",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "handles WebSocket connections for Nakama peers.",
+      "descriptions": [
+        "This endpoint handles WebSocket connections from Nakama peers when this instance is acting as a host."
+      ],
+      "endpoint": "/api/v1/nakama/ws",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleSendNakamaMessage",
+    "trimmedName": "SendNakamaMessage",
+    "comments": [
+      "HandleSendNakamaMessage",
+      "",
+      "\t@summary sends a custom message through Nakama.",
+      "\t@desc This allows sending custom messages to connected peers or the host.",
+      "\t@route /api/v1/nakama/message [POST]",
+      "\t@returns contracts.MessageResponse",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "sends a custom message through Nakama.",
+      "descriptions": [
+        "This allows sending custom messages to connected peers or the host."
+      ],
+      "endpoint": "/api/v1/nakama/message",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MessageType",
+          "jsonName": "messageType",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Payload",
+          "jsonName": "payload",
+          "goType": "",
+          "usedStructType": "",
+          "typescriptType": "any",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "PeerID",
+          "jsonName": "peerId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "parked/nakama/contracts.MessageResponse",
+      "returnGoType": "parked/nakama/contracts.MessageResponse",
+      "returnTypescriptType": "Nakama_MessageResponse"
+    }
+  },
+  {
+    "name": "HandleGetNakamaAnimeLibrary",
+    "trimmedName": "GetNakamaAnimeLibrary",
+    "comments": [
+      "HandleGetNakamaAnimeLibrary",
+      "",
+      "\t@summary shares the local anime collection with Nakama clients.",
+      "\t@desc This creates a new LibraryCollection struct and returns it.",
+      "\t@desc This is used to share the local anime collection with Nakama clients.",
+      "\t@route /api/v1/nakama/host/anime/library [GET]",
+      "\t@returns contracts.NakamaAnimeLibrary",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "shares the local anime collection with Nakama clients.",
+      "descriptions": [
+        "This creates a new LibraryCollection struct and returns it.",
+        "This is used to share the local anime collection with Nakama clients."
+      ],
+      "endpoint": "/api/v1/nakama/host/anime/library",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "parked/nakama/contracts.NakamaAnimeLibrary",
+      "returnGoType": "parked/nakama/contracts.NakamaAnimeLibrary",
+      "returnTypescriptType": "Nakama_NakamaAnimeLibrary"
+    }
+  },
+  {
+    "name": "HandleGetNakamaAnimeLibraryShared",
+    "trimmedName": "GetNakamaAnimeLibraryShared",
+    "comments": [
+      "HandleGetNakamaAnimeLibraryShared",
+      "",
+      "\t@summary returns true if the library is being shared.",
+      "\t@desc This is used by Nakama peers to check if the library is being shared.",
+      "\t@route /api/v1/nakama/host/anime/library/shared [GET]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "returns true if the library is being shared.",
+      "descriptions": [
+        "This is used by Nakama peers to check if the library is being shared."
+      ],
+      "endpoint": "/api/v1/nakama/host/anime/library/shared",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetNakamaAnimeLibraryFiles",
+    "trimmedName": "GetNakamaAnimeLibraryFiles",
+    "comments": [
+      "HandleGetNakamaAnimeLibraryFiles",
+      "",
+      "\t@summary return the local files for the given AniList anime media id.",
+      "\t@desc This is used by the anime media entry pages to get all the data about the anime.",
+      "\t@route /api/v1/nakama/host/anime/library/files/{id} [POST]",
+      "\t@param id - int - true - \"AniList anime media ID\"",
+      "\t@returns contracts.NakamaLocalFiles",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "return the local files for the given AniList anime media id.",
+      "descriptions": [
+        "This is used by the anime media entry pages to get all the data about the anime."
+      ],
+      "endpoint": "/api/v1/nakama/host/anime/library/files/{id}",
+      "methods": [
+        "POST"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList anime media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "parked/nakama/contracts.NakamaLocalFiles",
+      "returnGoType": "parked/nakama/contracts.NakamaLocalFiles",
+      "returnTypescriptType": "Nakama_NakamaLocalFiles"
+    }
+  },
+  {
+    "name": "HandleGetNakamaAnimeAllLibraryFiles",
+    "trimmedName": "GetNakamaAnimeAllLibraryFiles",
+    "comments": [
+      "HandleGetNakamaAnimeAllLibraryFiles",
+      "",
+      "\t@summary return all the local files for the host.",
+      "\t@desc This is used to share the local anime collection with Nakama clients.",
+      "\t@route /api/v1/nakama/host/anime/library/files [POST]",
+      "\t@returns contracts.NakamaLocalFiles",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "return all the local files for the host.",
+      "descriptions": [
+        "This is used to share the local anime collection with Nakama clients."
+      ],
+      "endpoint": "/api/v1/nakama/host/anime/library/files",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "parked/nakama/contracts.NakamaLocalFiles",
+      "returnGoType": "parked/nakama/contracts.NakamaLocalFiles",
+      "returnTypescriptType": "Nakama_NakamaLocalFiles"
+    }
+  },
+  {
+    "name": "HandleNakamaPlayVideo",
+    "trimmedName": "NakamaPlayVideo",
+    "comments": [
+      "HandleNakamaPlayVideo",
+      "",
+      "\t@summary plays the media from the host.",
+      "\t@route /api/v1/nakama/play [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "plays the media from the host.",
+      "descriptions": [],
+      "endpoint": "/api/v1/nakama/play",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AniDBEpisode",
+          "jsonName": "anidbEpisode",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ForcePlaybackMethod",
+          "jsonName": "forcePlaybackMethod",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaReconnectToHost",
+    "trimmedName": "NakamaReconnectToHost",
+    "comments": [
+      "HandleNakamaReconnectToHost",
+      "",
+      "\t@summary reconnects to the Nakama host.",
+      "\t@desc This attempts to reconnect to the configured Nakama host if the connection was lost.",
+      "\t@route /api/v1/nakama/reconnect [POST]",
+      "\t@returns contracts.MessageResponse",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "reconnects to the Nakama host.",
+      "descriptions": [
+        "This attempts to reconnect to the configured Nakama host if the connection was lost."
+      ],
+      "endpoint": "/api/v1/nakama/reconnect",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "parked/nakama/contracts.MessageResponse",
+      "returnGoType": "parked/nakama/contracts.MessageResponse",
+      "returnTypescriptType": "Nakama_MessageResponse"
+    }
+  },
+  {
+    "name": "HandleNakamaRemoveStaleConnections",
+    "trimmedName": "NakamaRemoveStaleConnections",
+    "comments": [
+      "HandleNakamaRemoveStaleConnections",
+      "",
+      "\t@summary removes stale peer connections.",
+      "\t@desc This removes peer connections that haven't responded to ping messages for a while.",
+      "\t@route /api/v1/nakama/cleanup [POST]",
+      "\t@returns contracts.MessageResponse",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "removes stale peer connections.",
+      "descriptions": [
+        "This removes peer connections that haven't responded to ping messages for a while."
+      ],
+      "endpoint": "/api/v1/nakama/cleanup",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "parked/nakama/contracts.MessageResponse",
+      "returnGoType": "parked/nakama/contracts.MessageResponse",
+      "returnTypescriptType": "Nakama_MessageResponse"
+    }
+  },
+  {
+    "name": "HandleNakamaRoomsAvailable",
+    "trimmedName": "NakamaRoomsAvailable",
+    "comments": [
+      "HandleNakamaRoomsAvailable",
+      "",
+      "\t@summary returns true if the Rooms API is available.",
+      "\t@route /api/v1/nakama/room/available [GET]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "returns true if the Rooms API is available.",
+      "descriptions": [],
+      "endpoint": "/api/v1/nakama/room/available",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaCreateAndJoinRoom",
+    "trimmedName": "NakamaCreateAndJoinRoom",
+    "comments": [
+      "HandleNakamaCreateAndJoinRoom",
+      "",
+      "\t@summary creates a Seanime Room and connects to it as host.",
+      "\t@desc This creates a room on the Seanime Rooms relay server and connects as the host. Peers can then join using the returned URL.",
+      "\t@route /api/v1/nakama/room/create [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "creates a Seanime Room and connects to it as host.",
+      "descriptions": [
+        "This creates a room on the Seanime Rooms relay server and connects as the host. Peers can then join using the returned URL."
+      ],
+      "endpoint": "/api/v1/nakama/room/create",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaDisconnectFromRoom",
+    "trimmedName": "NakamaDisconnectFromRoom",
+    "comments": [
+      "HandleNakamaDisconnectFromRoom",
+      "",
+      "\t@summary disconnects the host from the current room.",
+      "\t@desc This closes the room connection and returns to direct mode.",
+      "\t@route /api/v1/nakama/room/disconnect [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "disconnects the host from the current room.",
+      "descriptions": [
+        "This closes the room connection and returns to direct mode."
+      ],
+      "endpoint": "/api/v1/nakama/room/disconnect",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaCreateWatchParty",
+    "trimmedName": "NakamaCreateWatchParty",
+    "comments": [
+      "HandleNakamaCreateWatchParty",
+      "",
+      "\t@summary creates a new watch party session.",
+      "\t@desc This creates a new watch party that peers can join to watch content together in sync.",
+      "\t@route /api/v1/nakama/watch-party/create [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "creates a new watch party session.",
+      "descriptions": [
+        "This creates a new watch party that peers can join to watch content together in sync."
+      ],
+      "endpoint": "/api/v1/nakama/watch-party/create",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Settings",
+          "jsonName": "settings",
+          "goType": "contracts.WatchPartySessionSettings",
+          "usedStructType": "parked/nakama/contracts.WatchPartySessionSettings",
+          "typescriptType": "Nakama_WatchPartySessionSettings",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaJoinWatchParty",
+    "trimmedName": "NakamaJoinWatchParty",
+    "comments": [
+      "HandleNakamaJoinWatchParty",
+      "",
+      "\t@summary joins an existing watch party.",
+      "\t@desc This allows a peer to join an active watch party session.",
+      "\t@route /api/v1/nakama/watch-party/join [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "joins an existing watch party.",
+      "descriptions": [
+        "This allows a peer to join an active watch party session."
+      ],
+      "endpoint": "/api/v1/nakama/watch-party/join",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaLeaveWatchParty",
+    "trimmedName": "NakamaLeaveWatchParty",
+    "comments": [
+      "HandleNakamaLeaveWatchParty",
+      "",
+      "\t@summary leaves the current watch party.",
+      "\t@desc This removes the user from the active watch party session.",
+      "\t@route /api/v1/nakama/watch-party/leave [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "leaves the current watch party.",
+      "descriptions": [
+        "This removes the user from the active watch party session."
+      ],
+      "endpoint": "/api/v1/nakama/watch-party/leave",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleNakamaSendChatMessage",
+    "trimmedName": "NakamaSendChatMessage",
+    "comments": [
+      "HandleNakamaSendChatMessage",
+      "",
+      "\t@summary sends a chat message in a watch party.",
+      "\t@desc This sends a chat message to all participants in the active watch party session.",
+      "\t@route /api/v1/nakama/watch-party/chat [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "api": {
+      "summary": "sends a chat message in a watch party.",
+      "descriptions": [
+        "This sends a chat message to all participants in the active watch party session."
+      ],
+      "endpoint": "/api/v1/nakama/watch-party/chat",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Message",
+          "jsonName": "message",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"

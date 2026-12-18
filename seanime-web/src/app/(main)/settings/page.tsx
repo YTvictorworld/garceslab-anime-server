@@ -295,10 +295,14 @@ export default function Page() {
                                             disabled
                                         ><LuBookOpen className="text-base mr-2 transition-transform duration-200" /> Manga</TabsTrigger>
                                     </ComingSoon>
-                                    <TabsTrigger
-                                        value="nakama"
-                                        className="group relative"
-                                    ><MdOutlineConnectWithoutContact className="text-base mr-2 transition-transform duration-200" /> Nakama</TabsTrigger>
+                                    {/* Garceslab Anime: Nakama is parked (S-16c) */}
+                                    <ComingSoon className="w-full">
+                                        <TabsTrigger
+                                            value="nakama"
+                                            className="group relative w-full"
+                                            disabled
+                                        ><MdOutlineConnectWithoutContact className="text-base mr-2 transition-transform duration-200" /> Nakama</TabsTrigger>
+                                    </ComingSoon>
                                     {/* Garceslab Anime: Discord rich presence is parked (S-16a) */}
                                     <ComingSoon className="w-full">
                                         <TabsTrigger

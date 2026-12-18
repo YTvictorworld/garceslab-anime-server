@@ -180,8 +180,8 @@ func TestParkedModulesStartAndStop(t *testing.T) {
 	for _, m := range parkedModules() {
 		names = append(names, m.Name())
 	}
-	if strings.Join(names, ",") != "discord,report,libraryexplorer,extensionplayground,offline,onlinestream,manga,torrentclients,autodownloader,mediaplayers,scanner" {
-		t.Fatalf("parked modules = %v, want [discord report libraryexplorer extensionplayground offline onlinestream manga torrentclients autodownloader mediaplayers scanner]", names)
+	if strings.Join(names, ",") != "discord,report,libraryexplorer,extensionplayground,offline,onlinestream,manga,torrentclients,autodownloader,mediaplayers,scanner,mpvcore,nakama" {
+		t.Fatalf("parked modules = %v, want [discord report libraryexplorer extensionplayground offline onlinestream manga torrentclients autodownloader mediaplayers scanner mpvcore nakama]", names)
 	}
 	mods := append(activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
 		ActivePlatform: noPlatform}), parkedModules()...)

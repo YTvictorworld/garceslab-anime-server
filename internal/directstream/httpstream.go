@@ -16,7 +16,7 @@ import (
 	"github.com/samber/mo"
 )
 
-// httpBaseStream holds shared state and logic for HTTP URL-based streams (debrid, URL, nakama).
+// httpBaseStream holds shared state and logic for HTTP URL-based streams (debrid, URL).
 type httpBaseStream struct {
 	BaseStream
 	streamUrl           string

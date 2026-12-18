@@ -319,13 +319,6 @@ func (m *Manager) startSubtitleStreamForTime(stream Stream, playbackInfo *player
 			return
 		}
 		s.startSubtitleStream(s, playbackCtx, reader, offset, request)
-	case *Nakama:
-		reader, err := s.newMetadataReader()
-		if err != nil {
-			m.Logger.Warn().Err(err).Int64("offset", offset).Msg("directstream: Failed to create subtitle reader after seek")
-			return
-		}
-		s.startSubtitleStream(s, playbackCtx, reader, offset, request)
 	}
 }
 

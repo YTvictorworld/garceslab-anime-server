@@ -16,7 +16,6 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/modules/catalog/contracts/metadata"
-	"seanime/internal/nakama"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
@@ -29,8 +28,6 @@ import (
 func TestCharacterizationLibraryAndAutoSelectRoutes(t *testing.T) {
 	env, _ := newM2EnvWithClock(t, steppingClock())
 	logger := zerolog.Nop()
-	env.app.NakamaManager = nakama.NewManager(&nakama.NewManagerOptions{Logger: &logger, WSEventManager: env.app.WSEventManager,
-		PlatformRef: env.app.AnilistPlatformRef, IsOfflineRef: util.NewRef(false)})
 	meta := testmocks.NewFakeMetadataProviderBuilder()
 	for _, id := range []int{profilestest.MediaAlpha, profilestest.MediaDelta} {
 		meta = meta.WithAnimeMetadata(id, &metadata.AnimeMetadata{Episodes: map[string]*metadata.EpisodeMetadata{

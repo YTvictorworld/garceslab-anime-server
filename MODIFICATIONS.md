@@ -53,6 +53,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Release choosing moves into its own module; the local library scanner is parked (#229)](modifications/architecture/2026-12-releases-module-and-parked-scanner-229.md)
 - [2026-12 · The settings are kept in a store passed in at startup instead of a global variable (#111)](modifications/architecture/2026-12-settings-store-111.md)
 - [2026-12 · The anime library package is split into the catalog model and the local file type (#172)](modifications/architecture/2026-12-split-anime-model-172.md)
+- [2026-12 · The debrid stream start is split into use cases; Nakama and the mpv core are parked (#235)](modifications/architecture/2026-12-split-stream-start-and-park-nakama-mpvcore-235.md)
 
 ### autoselect
 

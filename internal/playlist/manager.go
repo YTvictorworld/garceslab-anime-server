@@ -9,7 +9,6 @@ import (
 	anime "seanime/internal/library/entries"
 	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
-	"seanime/internal/nakama"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/parking"
@@ -82,6 +81,10 @@ const (
 // desktop media player: it is parked (internal/parked/mediaplayers).
 const desktopMediaPlayersFeature = "Desktop media players"
 
+// nakamaFeature is the name in the error of a playlist episode from a Nakama host's library:
+// Nakama is parked (internal/parked/nakama).
+const nakamaFeature = "Nakama"
+
 const (
 	SystemPlayer       = "system"
 	MpvCorePlayer      = "mpvcore"
@@ -118,7 +121,6 @@ type (
 		mediacoreCoordinator    *mediacore.Coordinator
 		torrentstreamRepository *torrentstream.Repository
 		debridClientRepository  *debrid_client.Repository
-		nakamaManager           *nakama.Manager
 
 		mu     sync.Mutex
 		logger *zerolog.Logger
@@ -141,7 +143,6 @@ type (
 		TorrentstreamRepository *torrentstream.Repository
 		DebridClientRepository  *debrid_client.Repository
 		MediacoreCoordinator    *mediacore.Coordinator
-		NakamaManager           *nakama.Manager
 		Logger                  *zerolog.Logger
 		PlatformRef             *util.Ref[platform.Platform]
 		WSEventManager          events.WSEventManagerInterface
@@ -157,7 +158,6 @@ func NewManager(opts *NewManagerOptions) *Manager {
 		torrentstreamRepository: opts.TorrentstreamRepository,
 		debridClientRepository:  opts.DebridClientRepository,
 		mediacoreCoordinator:    opts.MediacoreCoordinator,
-		nakamaManager:           opts.NakamaManager,
 		platformRef:             opts.PlatformRef,
 		playlists:               opts.Playlists,
 		wsEventManager:          opts.WSEventManager,
@@ -621,14 +621,12 @@ func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
 
 		return
 	}
-	// nakama and desktop media player or native player, play it from server
+	// An episode from a Nakama host's library: Nakama is parked (internal/parked/nakama, S-16c),
+	// so the playlist stops with the parked error.
 	if isNakama && (data.options.LocalFilePlaybackMethod == ClientPlaybackMethodDefault || data.options.LocalFilePlaybackMethod == ClientPlaybackMethodNativePlayer) {
-		m.logger.Debug().Msg("playlist: Nakama stream and desktop media player, playing from server")
-		err := m.nakamaManager.PlayHostAnimeLibraryFile(episode.Episode.LocalFile.Path, "", m.getClientId(), episode.Episode.BaseAnime, episode.Episode.AniDBEpisode, "")
-		if err != nil {
-			m.logger.Error().Err(err).Msg("playlist: Failed to start playing nakama stream")
-			m.StopPlaylist("Failed to start playing nakama stream")
-		}
+		err := parking.Error(nakamaFeature)
+		m.logger.Debug().Err(err).Msg("playlist: Cannot play an episode from a Nakama host")
+		m.StopPlaylist(err.Error(), true)
 
 		m.currentPlaybackMethod = ClientPlaybackMethodDefault
 

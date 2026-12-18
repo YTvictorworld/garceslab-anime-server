@@ -1529,7 +1529,7 @@ export type DeleteMediaMetadataParent_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/mpvcore.go
+ * - Filepath: internal/parked/mpvcore/webapi/mpvcore.go
  * - Filename: mpvcore.go
  * - Endpoint: /api/v1/mpvcore/insight/character/{malId}
  * @description
@@ -1547,7 +1547,7 @@ export type MpvCoreInSightGetCharacterDetails_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/nakama.go
+ * - Filepath: internal/parked/nakama/webapi/nakama.go
  * - Filename: nakama.go
  * - Endpoint: /api/v1/nakama/message
  * @description
@@ -1560,7 +1560,7 @@ export type SendNakamaMessage_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/nakama.go
+ * - Filepath: internal/parked/nakama/webapi/nakama.go
  * - Filename: nakama.go
  * - Endpoint: /api/v1/nakama/host/anime/library/files/{id}
  * @description
@@ -1574,7 +1574,7 @@ export type GetNakamaAnimeLibraryFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/nakama.go
+ * - Filepath: internal/parked/nakama/webapi/nakama.go
  * - Filename: nakama.go
  * - Endpoint: /api/v1/nakama/play
  * @description
@@ -1589,7 +1589,7 @@ export type NakamaPlayVideo_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/nakama.go
+ * - Filepath: internal/parked/nakama/webapi/nakama.go
  * - Filename: nakama.go
  * - Endpoint: /api/v1/nakama/watch-party/create
  * @description
@@ -1600,7 +1600,7 @@ export type NakamaCreateWatchParty_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/nakama.go
+ * - Filepath: internal/parked/nakama/webapi/nakama.go
  * - Filename: nakama.go
  * - Endpoint: /api/v1/nakama/watch-party/join
  * @description
@@ -1611,7 +1611,7 @@ export type NakamaJoinWatchParty_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/nakama.go
+ * - Filepath: internal/parked/nakama/webapi/nakama.go
  * - Filename: nakama.go
  * - Endpoint: /api/v1/nakama/watch-party/chat
  * @description

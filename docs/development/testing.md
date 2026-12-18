@@ -469,7 +469,8 @@ source manager didn't find an extension that was installed.
 - **Tests:** `TestManagerLookupsDuringReloadNeverMiss` (customsource) and
   `TestBankNotifiesOnlyCurrentSubscribers`, `TestBankUnsubscribeWithFullBuffersDoesNotPanic`,
   `TestBankNotifiesCustomSourceChangesAfterManyChanges` (extension) fail on the old code every
-  time; `go test -race -count=500 -run TestWatchPartyCustomSourceTranslation ./internal/nakama/`
+  time; `go test -race -count=500 -run TestWatchPartyCustomSourceTranslation ./internal/nakama/` (Nakama
+  is parked since S-16c (b); that test is under the tag `before-parking`)
   and `go test -cpu=1,2,4 -count=300 ./internal/torrents/torrent/` pass.
 
 ## SQLite "disk I/O error (5898)" under load (#162)

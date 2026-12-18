@@ -10,6 +10,8 @@ import (
 	"seanime/internal/parked/manga"
 	mangamodels "seanime/internal/parked/manga/models"
 	"seanime/internal/parked/mediaplayers"
+	"seanime/internal/parked/mpvcore"
+	"seanime/internal/parked/nakama"
 	"seanime/internal/parked/offline"
 	offlinemodels "seanime/internal/parked/offline/models"
 	"seanime/internal/parked/onlinestream"
@@ -38,6 +40,8 @@ func parkedModules() []Module {
 		autodownloader.New(),      // the auto-downloader (S-16a)
 		mediaplayers.New(),        // the desktop media players and manual tracking (S-16c)
 		scanner.New(),             // the local library scanner (S-16b)
+		mpvcore.New(),             // the desktop app's mpv core (S-16c)
+		nakama.New(),              // Nakama, watch together (S-16c)
 	}
 }
 

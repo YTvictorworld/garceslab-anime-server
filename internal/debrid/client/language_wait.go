@@ -17,6 +17,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"seanime/internal/events"
+	debrid "seanime/internal/modules/debrid/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"strings"
 	"sync"
 	"time"
@@ -161,9 +164,64 @@ func providerName(id string) string {
 	return "the debrid service"
 }
 
-// setTorrentItemId records the torrent being streamed after a fallback.
-func (sl *streamSlot) setTorrentItemId(id string) {
-	sl.mu.Lock()
-	sl.currentTorrentItemId = id
-	sl.mu.Unlock()
+// fallbackStart is what startFallback needs from the stream start: where its events go, its
+// slot, the service, the wait that gave up, the releases and the result so far.
+type fallbackStart struct {
+	ws           events.WSEventManagerInterface
+	slot         *streamSlot
+	provider     debrid.Provider
+	opts         *StartStreamOptions
+	wait         *languageWait
+	itemCh       chan debrid.TorrentItem
+	serviceName  string
+	waitLanguage string
+	fallback     *playbackTorrent
+
+	selected  *hibiketorrent.AnimeTorrent
+	fileId    string
+	filepath  string
+	streamUrl string
+	err       error
+}
+
+// startFallback runs when the release waited for (the profile's subtitle language) wasn't
+// ready in time or failed: it says why, adds the best instantly available release and asks
+// for its link. The waited-for release stays in the account. It returns the release, file and
+// link the stream goes on with (the ones given when the fallback can't be added).
+func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (selectedTorrent *hibiketorrent.AnimeTorrent, fileId, filepath, streamUrl string, err error) {
+	selectedTorrent, fileId, filepath, streamUrl, err = f.selected, f.fileId, f.filepath, f.streamUrl, f.err
+	fallback := f.fallback
+	reason, gaveUp := f.wait.gaveUp()
+	if !gaveUp {
+		reason = err.Error()
+	}
+	s.repository.logger.Info().Msgf("debridstream: %s did not prepare the %s release %q (%s); starting %q instead",
+		f.serviceName, f.waitLanguage, selectedTorrent.Name, reason, fallback.torrent.Name)
+	f.ws.SendEvent(events.DebridStreamState, StreamState{
+		Status:      StreamStatusDownloading,
+		TorrentName: fallback.torrent.Name,
+		Message:     fmt.Sprintf("%s release not ready, starting another release…", f.waitLanguage),
+	})
+	if f.opts.PlaybackType == PlaybackTypeNativePlayer {
+		s.repository.directStreamManager.UpdateOpenStep(f.opts.ClientId, fmt.Sprintf("%s not ready yet, playing another release", f.waitLanguage))
+	}
+	// The waited-for torrent stays in the account: the service keeps
+	// preparing it, so the next play can find it cached.
+	fallbackId, addErr := f.provider.AddTorrent(debrid.AddTorrentOptions{
+		MagnetLink:   fallback.torrent.MagnetLink,
+		InfoHash:     fallback.torrent.InfoHash,
+		SelectFileId: fallback.fileId,
+	})
+	if addErr != nil {
+		err = fmt.Errorf("could not add the fallback release: %w", addErr)
+	} else {
+		f.slot.setTorrentItemId(fallbackId)
+		selectedTorrent, fileId, filepath = fallback.torrent, fallback.fileId, fallback.filepath
+		streamUrl, err = f.provider.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{
+			ID:     fallbackId,
+			FileId: fileId,
+		}, f.itemCh)
+	}
+
+	return selectedTorrent, fileId, filepath, streamUrl, err
 }

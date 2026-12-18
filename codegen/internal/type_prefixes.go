@@ -137,6 +137,10 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: parkedImportPath + "/scanner/contracts/summary", TSPrefix: "Summary_"},
 	{ImportPath: parkedImportPath + "/scanner/models", TSPrefix: "Models_"},
 	{ImportPath: parkedImportPath + "/scanner/webapi", TSPrefix: ""}, // internal/handlers had no prefix
+	// The desktop app's mpv core and Nakama (S-16c (b)) keep the prefixes of internal/mpvcore and
+	// internal/nakama.
+	{ImportPath: parkedImportPath + "/mpvcore", TSPrefix: "MpvCore_"},
+	{ImportPath: parkedImportPath + "/nakama", TSPrefix: "Nakama_"},
 }
 
 // isModuleImportPath reports whether the package is inside internal/modules/<module> or

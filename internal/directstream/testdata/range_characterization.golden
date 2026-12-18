@@ -1,0 +1,195 @@
+## URL stream (debrid and URL streams)
+HEAD HEAD Range="" -> 200
+  Accept-Ranges: bytes
+  Content-Length: 262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  body: 0 bytes sha256=e3b0c44298fc1c14
+GET GET without Range Range="" -> 200
+  Accept-Ranges: bytes
+  Content-Length: 262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 262144 bytes sha256=31a1f9dea0169551
+GET open-ended from start Range="bytes=0-" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 262144
+  Content-Range: bytes 0-262143/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 262144 bytes sha256=31a1f9dea0169551
+GET bounded first KB Range="bytes=0-1023" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 1024
+  Content-Range: bytes 0-1023/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 1024 bytes sha256=2bce1ba628720664
+GET bounded middle Range="bytes=5000-9999" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 5000
+  Content-Range: bytes 5000-9999/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 5000 bytes sha256=eb01ba9f866ea208
+GET open-ended middle Range="bytes=1000-" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 261144
+  Content-Range: bytes 1000-262143/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 261144 bytes sha256=dea7ca08ded7c20f
+GET open-ended near end Range="bytes=200000-" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 62144
+  Content-Range: bytes 200000-262143/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 62144 bytes sha256=a405b79d4033e079
+GET suffix Range="bytes=-500" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 500
+  Content-Range: bytes 261644-262143/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 500 bytes sha256=2c428fb9aaa844f6
+GET last byte Range="bytes=262143-" -> 206
+  Accept-Ranges: bytes
+  Content-Length: 1
+  Content-Range: bytes 262143-262143/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  X-Cdn: yes
+  body: 1 bytes sha256=2e7d2c03a9507ae2
+GET past the end Range="bytes=999999-" -> 416
+  Content-Length: 33
+  Content-Range: bytes */262144
+  Content-Type: text/plain; charset=utf-8
+  Date: <volatile>
+  X-Content-Type-Options: nosniff
+  body: 33 bytes sha256=b5d780567c43a2b5
+GET malformed Range="bytes=abc" -> 416
+  Content-Length: 14
+  Content-Range: bytes */262144
+  Content-Type: text/plain; charset=utf-8
+  Date: <volatile>
+  X-Content-Type-Options: nosniff
+  body: 14 bytes sha256=f0a83f0316004a02
+GET thumbnail range Range="bytes=100-199" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 100
+  Content-Range: bytes 100-199/262144
+  Content-Type: video/x-matroska
+  Date: <volatile>
+  body: 100 bytes sha256=dc51c9546d5998ca
+
+## local file
+HEAD HEAD Range="" -> 200
+  Accept-Ranges: bytes
+  Content-Disposition: inline; filename="<path>"
+  Content-Length: 262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 0 bytes sha256=e3b0c44298fc1c14
+GET GET without Range Range="" -> 200
+  Accept-Ranges: bytes
+  Content-Length: 262144
+  Content-Type: <system MIME type of .mkv>
+  Date: <volatile>
+  Last-Modified: <volatile>
+  body: 262144 bytes sha256=31a1f9dea0169551
+GET open-ended from start Range="bytes=0-" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 262144
+  Content-Range: bytes 0-262143/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 262144 bytes sha256=31a1f9dea0169551
+GET bounded first KB Range="bytes=0-1023" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 1024
+  Content-Range: bytes 0-1023/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 1024 bytes sha256=2bce1ba628720664
+GET bounded middle Range="bytes=5000-9999" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 5000
+  Content-Range: bytes 5000-9999/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 5000 bytes sha256=eb01ba9f866ea208
+GET open-ended middle Range="bytes=1000-" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 261144
+  Content-Range: bytes 1000-262143/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 261144 bytes sha256=dea7ca08ded7c20f
+GET open-ended near end Range="bytes=200000-" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 62144
+  Content-Range: bytes 200000-262143/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 62144 bytes sha256=a405b79d4033e079
+GET suffix Range="bytes=-500" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 500
+  Content-Range: bytes 261644-262143/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 500 bytes sha256=2c428fb9aaa844f6
+GET last byte Range="bytes=262143-" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 1
+  Content-Range: bytes 262143-262143/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 1 bytes sha256=2e7d2c03a9507ae2
+GET past the end Range="bytes=999999-" -> 416
+  Content-Length: 33
+  Content-Range: bytes */262144
+  Content-Type: text/plain; charset=utf-8
+  Date: <volatile>
+  X-Content-Type-Options: nosniff
+  body: 33 bytes sha256=b5d780567c43a2b5
+GET malformed Range="bytes=abc" -> 416
+  Content-Length: 14
+  Content-Range: bytes */262144
+  Content-Type: text/plain; charset=utf-8
+  Date: <volatile>
+  X-Content-Type-Options: nosniff
+  body: 14 bytes sha256=f0a83f0316004a02
+GET thumbnail range Range="bytes=100-199" -> 206
+  Accept-Ranges: bytes
+  Cache-Control: no-store
+  Connection: keep-alive
+  Content-Length: 100
+  Content-Range: bytes 100-199/262144
+  Content-Type: video/webm
+  Date: <volatile>
+  body: 100 bytes sha256=dc51c9546d5998ca

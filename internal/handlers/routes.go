@@ -434,7 +434,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 	v1.GET("/videocore/insight/character/:malId", h.HandleVideoCoreInSightGetCharacterDetails)
 	v1.POST("/videocore/screenshot", h.HandleVideoCoreSaveScreenshot)
-	v1.GET("/mpvcore/insight/character/:malId", h.HandleMpvCoreInSightGetCharacterDetails)
 
 	//
 	// Torrent stream
@@ -513,36 +512,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// Issue reports are parked: internal/parked/report mounts their routes (501).
 
-	//
-	// Nakama
-	//
-
-	v1Nakama := v1.Group("/nakama")
-	v1Nakama.GET("/ws", h.HandleNakamaWebSocket)
-	v1Nakama.POST("/message", h.HandleSendNakamaMessage)
-	v1Nakama.POST("/reconnect", h.HandleNakamaReconnectToHost)
-	v1Nakama.POST("/cleanup", h.HandleNakamaRemoveStaleConnections)
-	v1Nakama.GET("/room/available", h.HandleNakamaRoomsAvailable)
-	v1Nakama.POST("/room/create", h.HandleNakamaCreateAndJoinRoom)
-	v1Nakama.POST("/room/disconnect", h.HandleNakamaDisconnectFromRoom)
-	v1Nakama.GET("/host/anime/library", h.HandleGetNakamaAnimeLibrary)
-	v1Nakama.GET("/host/anime/library/shared", h.HandleGetNakamaAnimeLibraryShared)
-	v1Nakama.GET("/host/anime/library/files/:id", h.HandleGetNakamaAnimeLibraryFiles)
-	v1Nakama.GET("/host/anime/library/files", h.HandleGetNakamaAnimeAllLibraryFiles)
-	v1Nakama.POST("/play", h.HandleNakamaPlayVideo)
-	v1Nakama.GET("/host/torrentstream/stream", h.HandleNakamaHostTorrentstreamServeStream)
-	v1Nakama.HEAD("/host/torrentstream/stream", h.HandleNakamaHostTorrentstreamServeStream)
-	v1Nakama.GET("/host/anime/library/stream", h.HandleNakamaHostAnimeLibraryServeStream)
-	v1Nakama.HEAD("/host/anime/library/stream", h.HandleNakamaHostAnimeLibraryServeStream)
-	v1Nakama.GET("/host/debridstream/stream", h.HandleNakamaHostDebridstreamServeStream)
-	v1Nakama.HEAD("/host/debridstream/stream", h.HandleNakamaHostDebridstreamServeStream)
-	v1Nakama.GET("/host/debridstream/url", h.HandleNakamaHostGetDebridstreamURL)
-	v1Nakama.GET("/stream", h.HandleNakamaProxyStream)
-	v1Nakama.HEAD("/stream", h.HandleNakamaProxyStream)
-	v1Nakama.POST("/watch-party/create", h.HandleNakamaCreateWatchParty)
-	v1Nakama.POST("/watch-party/join", h.HandleNakamaJoinWatchParty)
-	v1Nakama.POST("/watch-party/leave", h.HandleNakamaLeaveWatchParty)
-	v1Nakama.POST("/watch-party/chat", h.HandleNakamaSendChatMessage)
+	// Nakama is parked (internal/parked/nakama, refactor step S-16c): internal/host mounts its
+	// routes, which answer 501 feature_parked.
 
 	//
 	// Custom Source

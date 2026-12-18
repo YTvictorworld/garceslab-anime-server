@@ -542,11 +542,6 @@ func (m *Manager) listenToPlayerEvents() {
 						if err == nil {
 							s.StartSubtitleStream(s, playbackCtx, reader, 0)
 						}
-					case *Nakama:
-						reader, err := s.newMetadataReader()
-						if err == nil {
-							s.StartSubtitleStream(s, playbackCtx, reader, 0)
-						}
 					}
 				}
 			case *player.SeekedEvent:

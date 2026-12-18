@@ -1,0 +1,113 @@
+GET /api/v1/playlist/episodes/1001 -> Internal Server Error
+{
+  "error": "record not found"
+}
+
+POST /api/v1/anilist/list-entry -> OK
+{
+  "data": true
+}
+
+GET /api/v1/playlist/episodes/1001 -> OK
+{
+  "data": [
+    {
+      "episode": {
+        "_isNakamaEpisode": false,
+        "absoluteEpisodeNumber": 2,
+        "aniDBEpisode": "2",
+        "baseAnime": {
+          "countryOfOrigin": "JP",
+          "coverImage": {
+            "color": "#336699"
+          },
+          "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+          "duration": 24,
+          "endDate": {
+            "day": 28,
+            "month": 6,
+            "year": 2019
+          },
+          "episodes": 12,
+          "format": "TV",
+          "genres": [
+            "Action",
+            "Comedy"
+          ],
+          "id": 1001,
+          "idMal": 51001,
+          "isAdult": false,
+          "meanScore": 70,
+          "season": "SPRING",
+          "seasonYear": 2019,
+          "siteUrl": "https://anilist.co/anime/1001",
+          "startDate": {
+            "day": 5,
+            "month": 4,
+            "year": 2019
+          },
+          "status": "FINISHED",
+          "synonyms": [
+            "Fixture Alpha (synthetic)"
+          ],
+          "title": {
+            "english": "Fixture Alpha",
+            "romaji": "Fixture Alpha",
+            "userPreferred": "Fixture Alpha"
+          },
+          "type": "ANIME"
+        },
+        "displayTitle": "Episode 2",
+        "episodeMetadata": {},
+        "episodeNumber": 2,
+        "episodeTitle": "Second",
+        "fileMetadata": {
+          "aniDBEpisode": "2",
+          "episode": 2,
+          "type": "main"
+        },
+        "isDownloaded": true,
+        "isInvalid": false,
+        "localFile": {
+          "ignored": false,
+          "locked": false,
+          "mediaId": 1001,
+          "metadata": {
+            "aniDBEpisode": "2",
+            "episode": 2,
+            "type": "main"
+          },
+          "name": "Alpha - 02.mkv",
+          "parsedFolderInfo": [
+            {
+              "original": "Alpha",
+              "title": "Alpha"
+            }
+          ],
+          "parsedInfo": {
+            "episode": "02",
+            "original": "Alpha - 02.mkv",
+            "title": "Alpha"
+          },
+          "path": "/anime/Alpha/Alpha - 02.mkv"
+        },
+        "progressNumber": 2,
+        "type": "main"
+      },
+      "isCompleted": false,
+      "isNakama": false,
+      "watchType": "localfile"
+    }
+  ]
+}
+
+GET /api/v1/playlist/episodes/424242 -> Internal Server Error
+{
+  "message": "Internal Server Error"
+}
+
+GET /api/v1/playlist/episodes/abc -> Internal Server Error
+{
+  "error": "strconv.Atoi: parsing \"abc\": invalid syntax"
+}
+

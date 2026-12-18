@@ -120,7 +120,7 @@ type observed struct {
 	info   DirectStreamInfo
 }
 
-func newSessionTestRepo(t *testing.T, provider debrid.Provider) (*Repository, *recordingWS, func() []observed) {
+func newSessionTestRepo(t testing.TB, provider debrid.Provider) (*Repository, *recordingWS, func() []observed) {
 	t.Helper()
 	logger := util.NewLogger()
 	ws := &recordingWS{MockWSEventManager: events.NewMockWSEventManager(logger)}

@@ -1,0 +1,52 @@
+# video-loaded
+event *videocore.VideoLoadedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"","state":{"clientId":"player-client","playerType":"native","playbackInfo":{"id":"playback-1","playbackType":"debrid","streamUrl":"","mkvMetadata":null,"localFile":null,"onlinestreamParams":null,"subtitleTracks":null,"libassFonts":null,"videoSources":null,"selectedVideoSource":null,"playlistExternalEpisodeNumbers":null,"disableRestoreFromContinuity":null,"initialState":null,"media":null,"episode":{"type":"","displayTitle":"","episodeTitle":"","episodeNumber":0,"absoluteEpisodeNumber":0,"progressNumber":0,"localFile":null,"isDownloaded":false,"episodeMetadata":null,"fileMetadata":null,"isInvalid":false,"_isNakamaEpisode":false},"streamType":""}}}
+# video-loaded-metadata
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":0,"duration":1420,"paused":false}
+event *videocore.VideoLoadedMetadataEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":0,"duration":1420,"paused":false}
+# video-can-play
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":0,"duration":1420,"paused":false}
+event *videocore.VideoCanPlayEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":0,"duration":1420,"paused":false}
+# video-status
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":12,"duration":1420,"paused":false}
+# video-subtitle-track
+event *videocore.VideoSubtitleTrackEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","trackNumber":3,"kind":"event"}
+# video-audio-track
+event *videocore.VideoAudioTrackEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","trackNumber":2,"isHLS":false}
+# video-paused
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":300,"duration":1420,"paused":true}
+event *videocore.VideoPausedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":300,"duration":1420}
+# video-resumed
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":300,"duration":1420,"paused":false}
+event *videocore.VideoResumedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":300,"duration":1420}
+# video-seeked
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":900,"duration":1420,"paused":false}
+event *videocore.VideoSeekedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":900,"duration":1420,"paused":false}
+# video-fullscreen
+event *videocore.VideoFullscreenEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","fullscreen":true}
+# video-error
+event *videocore.VideoErrorEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","error":"decode error"}
+# server pause
+sent to=player-client videocore {"type":"pause","payload":null}
+# server resume
+sent to=player-client videocore {"type":"resume","payload":null}
+# server seek
+sent to=player-client videocore {"type":"seek","payload":10}
+# server seek-to
+sent to=player-client videocore {"type":"seek-to","payload":600}
+# server subtitle track
+sent to=player-client videocore {"type":"set-subtitle-track","payload":4}
+# server audio track
+sent to=player-client videocore {"type":"set-audio-track","payload":1}
+# server message
+sent to=player-client videocore {"type":"show-message","payload":{"message":"hello","duration":2000}}
+# video-completed
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":1300,"duration":1420,"paused":false}
+event *videocore.VideoCompletedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":1300,"duration":1420}
+# video-ended
+event *videocore.VideoStatusEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","currentTime":1420,"duration":1420,"paused":true}
+event *videocore.VideoEndedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client","autoNext":true}
+# video-paused from another client
+# video-terminated
+event *videocore.VideoTerminatedEvent {"playerType":"native","playbackType":"debrid","playbackId":"playback-1","clientId":"player-client"}
+# after terminate: playback state kept=false
+# server pause without a playback

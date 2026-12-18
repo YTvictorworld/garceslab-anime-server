@@ -11,7 +11,6 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/modules/library/infrastructure/playlists"
-	"seanime/internal/mpvcore"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
@@ -190,6 +189,29 @@ func TestPlaylistManagerDesktopMediaPlayerIsParked(t *testing.T) {
 	require.False(t, sent, "the episode isn't sent to the client to play")
 }
 
+func TestPlaylistManagerNakamaEpisodeIsParked(t *testing.T) {
+	// an episode from a Nakama host's library (a playlist saved before Nakama was parked) used to be
+	// streamed from the host; Nakama is parked, so the playlist stops with the parked error instead.
+	h := newPlaylistTestWrapper(t)
+	h.manager.clientId = "web"
+	episode := newStreamPlaylistEpisode(262, 1, "1")
+	episode.Episode.LocalFile = &localfile.LocalFile{Path: "/host/episode 1.mkv", Name: "episode 1.mkv"}
+	episode.IsNakama = true
+	episode.WatchType = anime.WatchTypeNakama
+	h.manager.currentPlaylistData = mo.Some(&playlistData{
+		playlist: newPlaylistFixture("queue", episode),
+		options:  newClientPlaylistOptions("web"),
+	})
+
+	require.NotPanics(t, func() { h.manager.PlayEpisode("next", false) })
+
+	toast := h.wsEventManager.lastDirectedEvent(t, events.ErrorToast)
+	require.Equal(t, "Nakama: this feature is parked in Garceslab Anime", toast.payload)
+	require.False(t, h.hasPlaylist())
+	_, sent := h.wsEventManager.tryLastPlaylistServerEvent(ServerEventPlayEpisode)
+	require.False(t, sent, "the episode isn't sent to the client to play")
+}
+
 func TestPlaylistManagerMarkCurrentAsCompletedPersistsAndUpdatesProgress(t *testing.T) {
 	// completing an episode should update both the stored playlist and the AniList progress bridge.
 	h := newPlaylistTestWrapper(t)
@@ -323,19 +345,13 @@ func TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode(t *testing.T) {
 		return h.manager.playerType.Load() == MpvCorePlayer && h.manager.state.Load() == StateStarted
 	}, time.Second, 10*time.Millisecond)
 
-	h.sendMpvCoreClientEvent("web", mpvcore.ClientEventCompleted, map[string]any{
-		"id":          "playback-1",
-		"clientId":    "web",
-		"currentTime": 1200.0,
-		"duration":    1200.0,
-		"paused":      true,
-	})
+	h.backend.send(&player.CompletedEvent{BaseEvent: h.backend.base("web"), CurrentTime: 1200, Duration: 1200})
 
 	require.Eventually(t, func() bool {
 		return h.manager.state.Load() == StateCompleted && episodeOne.IsCompleted
 	}, time.Second, 10*time.Millisecond)
 
-	h.sendMpvCoreClientEvent("web", mpvcore.ClientEventEnded, map[string]any{"autoNext": false})
+	h.backend.send(&player.EndedEvent{BaseEvent: h.backend.base("web"), AutoNext: false})
 
 	require.Eventually(t, func() bool {
 		return h.currentEpisode() != nil && h.currentEpisode().Episode.AniDBEpisode == "2"
@@ -367,11 +383,7 @@ func TestPlaylistManagerNativeTerminationStopsPlaylist(t *testing.T) {
 		return h.manager.playerType.Load() == MpvCorePlayer && h.manager.state.Load() == StateStarted
 	}, time.Second, 10*time.Millisecond)
 
-	h.sendMpvCoreClientEvent("web", mpvcore.ClientEventTerminated, map[string]any{
-		"id":           "playback-1",
-		"clientId":     "web",
-		"playbackType": mpvcore.PlaybackTypeTorrent,
-	})
+	h.backend.send(&player.TerminatedEvent{BaseEvent: h.backend.base("web")})
 
 	require.Eventually(t, func() bool {
 		return !h.hasPlaylist() && h.currentEpisode() == nil
@@ -400,7 +412,7 @@ type playlistTestWrapper struct {
 	database       *db.Database
 	wsEventManager *recordingPlaylistWSEventManager
 	platform       *testmocks.FakePlatform
-	mpvCore        *mpvcore.MpvCore
+	backend        *testBackend
 	manager        *Manager
 }
 
@@ -493,19 +505,7 @@ func newPlaylistTestWrapperWithStore(t *testing.T, withStore bool) *playlistTest
 		Database:   database,
 	})
 	continuityManager.SetSettings(&continuity.Settings{WatchContinuityEnabled: false})
-	mpvCore := mpvcore.New(mpvcore.NewMpvCoreOptions{
-		WsEventManager:      wsEventManager,
-		Logger:              logger,
-		MetadataProviderRef: util.NewRef(provider),
-		ContinuityManager:   continuityManager,
-		PlatformRef:         util.NewRef(platformInterface),
-		IsOfflineRef:        util.NewRef(false),
-	})
-	mpvCore.SetSettings(&models.Settings{
-		Library:     &models.LibrarySettings{AutoUpdateProgress: false},
-		MediaPlayer: &models.MediaPlayerSettings{},
-	})
-	t.Cleanup(mpvCore.Shutdown)
+	backend := &testBackend{events: make(chan player.Event, 100)}
 	mediacoreCoordinator := mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
 		Logger:              logger,
 		MetadataProviderRef: util.NewRef(provider),
@@ -513,7 +513,7 @@ func newPlaylistTestWrapperWithStore(t *testing.T, withStore bool) *playlistTest
 		PlatformRef:         util.NewRef(platformInterface),
 		IsOfflineRef:        util.NewRef(false),
 		Backends: map[player.Target]mediacore.Backend{
-			player.TargetMpvCore: mpvcore.NewAdapter(mpvCore),
+			player.TargetMpvCore: backend,
 		},
 	})
 	t.Cleanup(func() { _ = mediacoreCoordinator.Close() })
@@ -538,7 +538,7 @@ func newPlaylistTestWrapperWithStore(t *testing.T, withStore bool) *playlistTest
 		database:       database,
 		wsEventManager: wsEventManager,
 		platform:       platformImpl,
-		mpvCore:        mpvCore,
+		backend:        backend,
 		manager:        manager,
 	}
 }
@@ -566,38 +566,46 @@ func (h *playlistTestWrapper) sendPlaylistClientEvent(t *testing.T, clientID str
 	})
 }
 
-func (h *playlistTestWrapper) sendMpvCoreClientEvent(clientID string, eventType mpvcore.ClientEventType, payload interface{}) {
-	h.wsEventManager.MockSendClientEvent(&events.WebsocketClientEvent{
-		ClientID: clientID,
-		Type:     events.MpvCoreEventType,
-		Payload: map[string]interface{}{
-			"clientId": clientID,
-			"type":     eventType,
-			"payload":  payload,
-		},
-	})
+// testBackend is a mediacore backend driven by the test: it stands for the native player (the
+// tests used the desktop app's mpv core, parked in S-16c) and sends the player events the
+// playlist listens to, for playback "playback-1".
+type testBackend struct {
+	events chan player.Event
 }
+
+func (b *testBackend) Target() player.Target                           { return player.TargetMpvCore }
+func (b *testBackend) OpenAndAwait(string, string)                     {}
+func (b *testBackend) AbortOpen(string, string)                        {}
+func (b *testBackend) Watch(string, *player.PlaybackInfo)              {}
+func (b *testBackend) Error(string, error)                             {}
+func (b *testBackend) Execute(player.SessionKey, player.Command) error { return nil }
+func (b *testBackend) Terminate(player.SessionKey)                     {}
+func (b *testBackend) Events() <-chan player.Event                     { return b.events }
+func (b *testBackend) Close() error                                    { return nil }
+func (b *testBackend) PullStatus() (player.PlaybackStatus, bool) {
+	return player.PlaybackStatus{}, false
+}
+func (b *testBackend) GetPlaylist() (*player.PlaylistState, bool) { return nil, false }
+func (b *testBackend) GetSkipData() (*player.SkipData, bool)      { return nil, false }
+
+func (b *testBackend) base(clientID string) player.BaseEvent {
+	return player.BaseEvent{Session: player.SessionKey{Target: player.TargetMpvCore, ClientID: clientID, PlaybackID: "playback-1"}}
+}
+
+func (b *testBackend) send(ev player.Event) { b.events <- ev }
 
 func (h *playlistTestWrapper) sendNativeLoadedSequence(t *testing.T, clientID string, episode *anime.PlaylistEpisode) {
 	t.Helper()
 
-	h.manager.mediacoreCoordinator.Watch(player.TargetMpvCore, clientID, &player.PlaybackInfo{
+	info := &player.PlaybackInfo{
 		ID:           "playback-1",
 		PlaybackType: player.PlaybackTypeTorrent,
 		Media:        episode.Episode.BaseAnime,
 		Episode:      episode.Episode,
-	})
-	h.sendMpvCoreClientEvent(clientID, mpvcore.ClientEventPlaybackLoaded, map[string]interface{}{
-		"id":       "playback-1",
-		"clientId": clientID,
-	})
-	h.sendMpvCoreClientEvent(clientID, mpvcore.ClientEventLoadedMetadata, map[string]interface{}{
-		"id":          "playback-1",
-		"clientId":    clientID,
-		"currentTime": 0.0,
-		"duration":    1200.0,
-		"paused":      false,
-	})
+	}
+	h.manager.mediacoreCoordinator.Watch(player.TargetMpvCore, clientID, info)
+	h.backend.send(&player.PlaybackLoadedEvent{BaseEvent: h.backend.base(clientID), State: player.PlaybackState{ClientID: clientID, PlaybackInfo: info}})
+	h.backend.send(&player.LoadedMetadataEvent{BaseEvent: h.backend.base(clientID), CurrentTime: 0, Duration: 1200})
 }
 
 func (h *playlistTestWrapper) waitForClientSubscriber(t *testing.T, id string) {
