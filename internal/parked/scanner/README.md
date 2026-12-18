@@ -77,9 +77,9 @@ wasn't used.
 
 Future work: [#144](https://github.com/YTvictorworld/garceslab-anime-server/issues/144) (all parked features: [#145](https://github.com/YTvictorworld/garceslab-anime-server/issues/145)).
 
-1. Decide who owns the local files: the `library` module (the entries already belong to it) or
-   a scanner module next to it; give `local_files` its owner's `infrastructure/` and update
-   `internal/archtest/table_owners.txt` (it names `parked/scanner` today).
+1. The local files belong to the `library` module (`internal/archtest/table_owners.txt` names it
+   as the owner of `local_files`, since the library and the TV kept using them): move the table
+   to its `infrastructure/` and let the scan write them through the library's contract.
 2. Make the scan a module implementing `contracts.Scanner`: folder walking and the file watcher
    in its `infrastructure/` (tests on a temporary folder), the media fetching through the
    catalog module's contracts, the settings read through the settings store passed in.
