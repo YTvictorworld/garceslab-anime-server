@@ -17,6 +17,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -66,7 +67,11 @@ func characterizationPayload() []byte {
 	return payload
 }
 
-func recordRangeResponses(t *testing.T, out *strings.Builder, serverURL string) {
+// recordRangeResponses requests every case and writes the answers. systemTypes says to write the
+// Content-Type that Go takes from the system's MIME table for .mkv (it differs between Linux
+// distributions: video/matroska or video/x-matroska) as a marker, so the golden file doesn't
+// depend on the machine.
+func recordRangeResponses(t *testing.T, out *strings.Builder, serverURL string, systemTypes bool) {
 	t.Helper()
 	// Generous timeout: the answers are what is locked here, not the time (issue #199).
 	client := &http.Client{Timeout: 30 * time.Second}
@@ -96,6 +101,9 @@ func recordRangeResponses(t *testing.T, out *strings.Builder, serverURL string) 
 			v := strings.Join(resp.Header.Values(k), ", ")
 			if volatileHeaders[k] {
 				v = "<volatile>"
+			}
+			if systemTypes && k == "Content-Type" && v == mime.TypeByExtension(".mkv") && v != "" {
+				v = "<system MIME type of .mkv>"
 			}
 			fmt.Fprintf(out, "  %s: %s\n", k, v)
 		}
@@ -131,7 +139,7 @@ func TestCharacterizationDirectStreamRanges(t *testing.T) {
 	require.Equal(t, "video/x-matroska", stream.LoadContentType())
 	server := httptest.NewServer(stream.GetStreamHandler())
 	out.WriteString("## URL stream (debrid and URL streams)\n")
-	recordRangeResponses(t, &out, server.URL)
+	recordRangeResponses(t, &out, server.URL, false)
 	server.Close()
 	require.NoError(t, stream.Close())
 
@@ -156,7 +164,7 @@ func TestCharacterizationDirectStreamRanges(t *testing.T) {
 	}
 	server = httptest.NewServer(lf.GetStreamHandler())
 	out.WriteString("\n## local file\n")
-	recordRangeResponses(t, &out, server.URL)
+	recordRangeResponses(t, &out, server.URL, true)
 	server.Close()
 
 	got := strings.ReplaceAll(out.String(), path, "<path>")
