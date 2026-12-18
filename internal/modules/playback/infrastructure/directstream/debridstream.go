@@ -9,6 +9,7 @@ import (
 	mkvparser "seanime/internal/modules/playback/infrastructure/matroska"
 	"seanime/internal/player"
 	"seanime/internal/util/result"
+	"sync"
 )
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -22,6 +23,19 @@ type DebridStream struct {
 	httpBaseStream
 	torrent       *hibiketorrent.AnimeTorrent
 	streamReadyCh chan struct{} // Closed by the initiator when the stream URL is resolved
+
+	// onFailed is the start's late-failure notifier (PlayDebridStreamOptions.OnFailed, #257),
+	// called at most once.
+	onFailed     func()
+	onFailedOnce sync.Once
+}
+
+// notifyStartFailed tells the start that this stream failed before it could play (#257).
+func (s *DebridStream) notifyStartFailed() {
+	if s.onFailed == nil {
+		return
+	}
+	s.onFailedOnce.Do(s.onFailed)
 }
 
 func (s *DebridStream) Type() player.PlaybackType {
@@ -75,6 +89,7 @@ func (m *Manager) PlayDebridStream(ctx context.Context, filepath string, opts Pl
 			},
 		},
 		streamReadyCh: make(chan struct{}),
+		onFailed:      opts.OnFailed,
 	}
 
 	go func() {

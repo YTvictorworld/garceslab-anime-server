@@ -579,6 +579,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				UserAgent:    opts.UserAgent,
 				ClientId:     opts.ClientId,
 				AutoSelect:   false,
+				OnFailed:     failedLate, // #257: the player's own late failures free the slot too
 			})
 			if err != nil {
 				s.repository.logger.Error().Err(err).Msg("directstream: Failed to prepare new stream")

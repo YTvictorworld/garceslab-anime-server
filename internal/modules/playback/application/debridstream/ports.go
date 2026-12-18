@@ -28,4 +28,9 @@ type PlayDebridStreamOptions struct {
 	UserAgent    string
 	ClientId     string
 	AutoSelect   bool
+	// OnFailed is the start's late-failure notifier (playback.StartFailedHook, #257): the player
+	// calls it when it can't load the stream after PlayDebridStream returned (the file's content
+	// type or playback info can't be read), and only while this stream is still the one it plays.
+	// Server-side only: never serialized, never shown to plugins.
+	OnFailed func() `json:"-"`
 }

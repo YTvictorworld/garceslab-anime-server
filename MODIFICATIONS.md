@@ -148,6 +148,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### profiles
 
+- [2026-12 · A failed start in the built-in player frees its viewing slot (#257)](modifications/profiles/2026-12-built-in-player-failure-frees-slot-257.md)
 - [2026-12 · A failed direct start no longer ends a newer start on the same TV (#256)](modifications/profiles/2026-12-failed-direct-start-keeps-newer-start-256.md)
 - [2026-12 · A failed start through the server frees its viewing slot (#250)](modifications/profiles/2026-12-failed-relayed-start-frees-lane-250.md)
 - [2026-12 · A plugin can stop an episode progress update with an error from its hook (#192)](modifications/profiles/2026-12-progress-hook-errors-192.md)

@@ -124,7 +124,10 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   the player can't open it), so another device can start. It frees only what that start took:
   a failed retry while the lane was already held (by the same device or profile) keeps it, and
   a late failure never frees a lane a newer start took since (each acquisition is numbered).
-  Nothing is freed while something plays through the server.
+  Nothing is freed while something plays through the server. This includes the built-in player
+  (`nativeplayer`) failing to read the file after the link came (it can't load the file's content
+  type or playback info, #257): the player tells the start that handed it the stream, only while
+  that stream is still the one it plays, and the lane is freed at once instead of after 90 s.
 - Direct sessions are never cancelled by a relayed start and vice versa (except on the
   same device, which can only watch one thing).
 
