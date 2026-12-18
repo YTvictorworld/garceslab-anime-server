@@ -82,7 +82,10 @@ func (h *Handler) respondMyProfileSettings(c echo.Context, p *profiles.Profile) 
 	if err != nil {
 		return httpx.Error(c, err)
 	}
-	global, _ := h.ports.GlobalSettings()
+	var global *models.Settings
+	if h.ports.GlobalSettings != nil {
+		global, _ = h.ports.GlobalSettings()
+	}
 	enabled, action := st.MarkWatching()
 	return httpx.Data(c, &ProfileSettingsResponse{
 		Profile:             st,
