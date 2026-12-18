@@ -95,11 +95,34 @@ AniList platform, and `ProfileList`, one profile's list, with the types the list
 with; TypeScript names without prefix, as before), and `infrastructure/{localplatform,router,
 importer,playlists}`. `core.NewApp` builds them with `library.NewProfileLists` and
 `library.NewPlaylists`, which host passes; the handlers and `core` use only the contract. The
-profile export keeps its file format, the profile's settings, theme and auto-select in
-`internal/profiles/importer` (it belongs to `profiles`, S-12) and asks the library for its part
+profile export keeps its file format, the profile's settings, theme and auto-select in the
+profiles module (`application/importer`, S-12) and asks the library for its part
 (`ExportLibrary`). The playlist store's interface is `PlaylistStore` in `internal/library/entries`,
 next to `Playlist`, because a contract can't carry a type that holds local files yet (S-14). See
 `internal/modules/library/README.md`.
+
+**The profiles (S-12).** The local profiles are the `profiles` module
+(`internal/modules/profiles`, see its [README](../../internal/modules/profiles/README.md)):
+`contracts/` (imported as `profiles`: the `Profile` and its answers, the error codes the clients
+match on, the request's profile in a `context.Context`, the playback attribution rule and the
+`Service`, `PlaybackLane` and `ConnectionTags` interfaces; `contracts/sessions` and
+`contracts/settings` for the viewer sessions and the per-profile settings), `application/` (the
+relayed playback lane, the viewer sessions registry, the profile export format, the avatar
+catalog), `infrastructure/` (the profile service, the settings store, the websocket tags) and
+`webapi/` (the request middleware and the profile endpoints). `internal/host` opens profiles.db
+through `internal/shared/sqlitex` (it only opens SQLite files: `_pragma=` options, WAL, the pool),
+applies its schema (`internal/profiles/store`, one migration list for the whole file until S-20)
+and passes the handle to the module and to the library (constructor injection, as with the
+catalog's cache). `core.NewApp` gets the module's parts through `ConfigOptions.OpenProfiles` and
+keeps the player glue (lane, viewer sessions, debrid, plugins) until `playback` (S-15). host
+passes the module's middleware to the legacy route setup (`handlers.ModuleRoutes`). The list
+endpoints (custom lists, favourites, entries, recently watched, activity) are the library's
+`webapi/`; `internal/handlers/profiles_data.go` was split between both modules under the same
+file name, so the web's endpoint group doesn't change. Two things stay where they are until their
+owners move: the metadata snapshots (`media_snapshots`, `internal/profiles/metadata`, the
+catalog's) and the per-profile auto-select (`profile_autoselect`, in the settings store, the
+releases'; [table_owners.txt](../../internal/archtest/table_owners.txt) names `profiles` its
+owner meanwhile).
 
 **The title index and the TV updates (S-09, #227)** are small flat modules:
 `internal/modules/titleindex` (`GET /api/v1/search/suggest`) and `internal/modules/tvupdates`
@@ -303,7 +326,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)); S-09 is #227 (with S-17d, [the library](#target-layout)) |
-| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)) |
+| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)) |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)) |
 | Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |

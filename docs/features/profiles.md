@@ -28,7 +28,7 @@ keeps its own data on your server. No profile needs an AniList account.
 
 ## Avatars
 
-Avatars come from a catalog bundled with the server (`internal/profiles/avatars`), generated
+Avatars come from a catalog bundled with the server (`internal/modules/profiles/application/avatars`), generated
 with DiceBear from styles under **CC0 1.0** and **CC BY 4.0** (Adventurer by Lisa Wischofsky).
 Each entry in `catalog.json` carries its licence and source, the pickers show the credits the
 CC BY styles need, and CI (`.github/scripts/check-avatars.go`) rejects avatars without a
@@ -112,7 +112,11 @@ imported into or exported which profile, and who changed a PIN, with the time
 
 ## Where it lives in the code
 
-`internal/profiles/` (store, service, PINs, tokens, middleware, sessions, importer, local
-platform, avatars) and `internal/handlers/profiles*.go`. Every place where profiles touch
-Seanime code is listed in [internal/profiles/HOOKS.md](../../internal/profiles/HOOKS.md). Tests sit
-next to each package (`go test ./internal/profiles/...`).
+The profiles module, `internal/modules/profiles/` (see its
+[README](../../internal/modules/profiles/README.md)): the service, PINs and tokens, the
+middleware, the per-profile settings, the playback lane, the viewer sessions, the profile export,
+the avatars and the profile endpoints. The per-profile lists are the library module's
+(`internal/modules/library/`); profiles.db's schema is `internal/profiles/store`. Every place
+where profiles touch Seanime code is listed in
+[internal/modules/profiles/HOOKS.md](../../internal/modules/profiles/HOOKS.md). Tests sit next
+to each package (`go test ./internal/modules/profiles/... ./internal/handlers/`).

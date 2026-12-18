@@ -38,6 +38,8 @@ func startApp(embeddedLogo []byte) (*core.App, core.SeanimeFlags, *updater.SelfU
 		ModuleModels: debrid.Models(),
 		// The debrid client builds its providers with the debrid module (S-13).
 		DebridProviders: newDebridProviders,
+		// profiles.db and the profiles module (S-12).
+		OpenProfiles: openProfiles,
 		// The watch history manager is the library module's (S-17c).
 		NewContinuity:     newContinuity,
 		NewProfileHistory: library.NewProfileHistory,
@@ -86,7 +88,7 @@ appLoop:
 			mods := newModuleSet(app)
 
 			// Initialize the routes, then the modules' routes under the same /api/v1 group
-			handlers.InitRoutesWithModules(app, echoApp, mods.routes)
+			handlers.InitRoutesWithModules(app, echoApp, mods.routeSetup())
 
 			// Start the modules before the server answers
 			mods.startOrExit()

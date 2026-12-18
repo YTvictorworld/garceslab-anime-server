@@ -363,34 +363,6 @@ export type Anime_UpcomingEpisodes = {
 export type Anime_WatchType = "localfile" | "debrid" | "torrent" | "nakama" | "online"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Avatars
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/avatars/avatars.go
- * - Filename: avatars.go
- * - Package: avatars
- * @description
- *  Avatar is one entry of catalog.json.
- */
-export type Avatar = {
-    id: string
-    file: string
-    category: string
-    label: string
-    license: string
-    licenseUrl: string
-    creator: string
-    source: string
-    origin: string
-    attribution?: string
-    /**
-     * Filled at load time: URLPrefix + File
-     */
-    url: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Core
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -834,20 +806,6 @@ export type MemoryStatsResponse = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
- * - Filename: profiles_data.go
- * - Package: handlers
- * @description
- *  ProfileSettingsResponse is the current profile's settings.
- */
-export type ProfileSettingsResponse = {
-    profile?: ProfileSettings
-    effective?: Models_Settings
-    markWatchingOnStart: boolean
-    completedAction: string
-}
-
-/**
  * - Filepath: internal/handlers/docs.go
  * - Filename: docs.go
  * - Package: handlers
@@ -945,71 +903,6 @@ export type Status = {
     showChangelogTour: string
     profiles?: ProfilesStatus
     currentProfile?: Profile
-}
-
-/**
- * - Filepath: internal/handlers/profiles_viewers.go
- * - Filename: profiles_viewers.go
- * - Package: handlers
- * @description
- *  ViewerRelayedPlayback is the playback that holds the relayed lane.
- */
-export type ViewerRelayedPlayback = {
-    profileId: number
-    profileName: string
-}
-
-/**
- * - Filepath: internal/handlers/profiles_viewers.go
- * - Filename: profiles_viewers.go
- * - Package: handlers
- * @description
- *  ViewerSessionsResponse is the "Now watching" list.
- */
-export type ViewerSessionsResponse = {
-    max: number
-    sessions?: Array<ViewerSession>
-    relayed?: ViewerRelayedPlayback
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Importer
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/importer/importer.go
- * - Filename: importer.go
- * - Package: importer
- * @description
- *  ProfileExport is the profile export JSON (plan §3.5).
- */
-export type ProfileExport = {
-    format: string
-    version: number
-    exportedAt: number
-    profile: ProfileExportInfo
-    settings?: ProfileSettings
-    theme?: Record<string, any>
-    autoselect?: Record<string, any>
-    entries?: Array<ProfileImportEntry>
-    customLists?: Array<ProfileExportCustomList>
-    favourites?: Array<ProfileExportFavourite>
-    watchHistory?: Array<WatchHistoryRow>
-    episodeProgress?: Array<EpisodeProgressRow>
-    activity?: Array<ProfileExportActivity>
-}
-
-/**
- * - Filepath: internal/profiles/importer/importer.go
- * - Filename: importer.go
- * - Package: importer
- */
-export type ProfileExportInfo = {
-    name: string
-    avatarId: string
-    color?: string
-    scoreFormat: string
-    titleLanguage: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4346,6 +4239,348 @@ export type ProfileRecentlyWatched = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Profiles/Application/Avatars
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/profiles/application/avatars/avatars.go
+ * - Filename: avatars.go
+ * - Package: modules/profiles/application/avatars
+ * @description
+ *  Avatar is one entry of catalog.json.
+ */
+export type Avatar = {
+    id: string
+    file: string
+    category: string
+    label: string
+    license: string
+    licenseUrl: string
+    creator: string
+    source: string
+    origin: string
+    attribution?: string
+    /**
+     * Filled at load time: URLPrefix + File
+     */
+    url: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Profiles/Application/Importer
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/profiles/application/importer/importer.go
+ * - Filename: importer.go
+ * - Package: modules/profiles/application/importer
+ * @description
+ *  ProfileExport is the profile export JSON (plan §3.5).
+ */
+export type ProfileExport = {
+    format: string
+    version: number
+    exportedAt: number
+    profile: ProfileExportInfo
+    settings?: ProfileSettings
+    theme?: Record<string, any>
+    autoselect?: Record<string, any>
+    entries?: Array<ProfileImportEntry>
+    customLists?: Array<ProfileExportCustomList>
+    favourites?: Array<ProfileExportFavourite>
+    watchHistory?: Array<WatchHistoryRow>
+    episodeProgress?: Array<EpisodeProgressRow>
+    activity?: Array<ProfileExportActivity>
+}
+
+/**
+ * - Filepath: internal/modules/profiles/application/importer/importer.go
+ * - Filename: importer.go
+ * - Package: modules/profiles/application/importer
+ */
+export type ProfileExportInfo = {
+    name: string
+    avatarId: string
+    color?: string
+    scoreFormat: string
+    titleLanguage: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Profiles/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/profile.go
+ * - Filename: profile.go
+ * - Package: modules/profiles/contracts
+ * @description
+ *  Profile is a local profile. The PIN hash never leaves the server. (The table row is its own
+ *  type in the module's infrastructure.)
+ */
+export type Profile = {
+    id: number
+    name: string
+    avatarId: string
+    color?: string
+    sortOrder: number
+    scoreFormat: string
+    titleLanguage: string
+    deletedAt?: number
+    createdAt: number
+    updatedAt: number
+    lastUsedAt?: number
+    hasPin: boolean
+    avatarUrl: string
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/profile.go
+ * - Filename: profile.go
+ * - Package: modules/profiles/contracts
+ * @description
+ *  ProfileAuditEntry is an entry of the profile audit log.
+ */
+export type ProfileAuditEntry = {
+    id: number
+    actorProfileId?: number
+    targetProfileId: number
+    targetName: string
+    action: string
+    detail?: string
+    createdAt: number
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/inputs.go
+ * - Filename: inputs.go
+ * - Package: modules/profiles/contracts
+ * @description
+ *  ProfileSession is the result of selecting a profile.
+ */
+export type ProfileSession = {
+    profileToken: string
+    /**
+     * unix seconds
+     */
+    expiresAt: number
+    profile?: Profile
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/profile.go
+ * - Filename: profile.go
+ * - Package: modules/profiles/contracts
+ * @description
+ *  ProfilesStatus is what /api/v1/status exposes about profiles.
+ */
+export type ProfilesStatus = {
+    enabled: boolean
+    needsSetup: boolean
+    maxLanes: number
+    enforced: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Profiles/Contracts/Sessions
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/sessions/sessions.go
+ * - Filename: sessions.go
+ * - Package: modules/profiles/contracts/sessions
+ * @description
+ *  ViewerSession is a snapshot of one viewer session.
+ */
+export type ViewerSession = {
+    id: string
+    profileId: number
+    profileName: string
+    device: string
+    mediaId: number
+    episodeNumber: number
+    mediaTitle: string
+    state: ViewerState
+    startedAt?: string
+    lastSeen?: string
+    tracking?: ViewerTracking
+    disconnected: boolean
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/sessions/sessions.go
+ * - Filename: sessions.go
+ * - Package: modules/profiles/contracts/sessions
+ * @description
+ *  ViewerState is the state of a session.
+ */
+export type ViewerState = "preparing" | "ready" | "playing"
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/sessions/sessions.go
+ * - Filename: sessions.go
+ * - Package: modules/profiles/contracts/sessions
+ * @description
+ *  ViewerTracking is the per-session manual progress tracking (upstream's
+ *  playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers).
+ */
+export type ViewerTracking = {
+    mediaId: number
+    episodeNumber: number
+    mediaTitle: string
+    totalEpisodes: number
+    currentProgress: number
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Profiles/Contracts/Settings
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/player.go
+ * - Filename: player.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  PlayerPrefs is profile_settings.value.player.
+ */
+export type PlayerPrefs = {
+    tv?: TVPlayerPrefs
+    web?: WebPlayerPrefs
+    updatedAt?: number
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/settings.go
+ * - Filename: settings.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  Anilist overrides (display preferences; AniList itself is anonymous).
+ */
+export type ProfileAnilistOverrides = {
+    hideAudienceScore?: boolean
+    enableAdultContent?: boolean
+    blurAdultContent?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/settings.go
+ * - Filename: settings.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  Library overrides (nil = use the global value).
+ */
+export type ProfileLibraryOverrides = {
+    autoUpdateProgress?: boolean
+    autoPlayNextEpisode?: boolean
+    enableWatchContinuity?: boolean
+    defaultPlaybackSource?: string
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/settings.go
+ * - Filename: settings.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  ProfileSettings is the JSON stored in profile_settings.value.
+ */
+export type ProfileSettings = {
+    library?: ProfileLibraryOverrides
+    anilist?: ProfileAnilistOverrides
+    markWatchingOnStart?: boolean
+    completedAction?: string
+    player?: Record<string, any>
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/player.go
+ * - Filename: player.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  TVPlayerPrefs are the TV app's player preferences that follow the profile.
+ *  Every field is optional: nil = the app's default (or its local value).
+ *  SkipFillerEpisodes: "next episode" jumps over filler and recap episodes
+ *  when the anime's episode tags are known (Garceslab Anime).
+ *  TimeZone: the IANA time zone the TV shows airing times and Schedule days in
+ *  ("America/Santo_Domingo"); "" = automatic, the TV's own zone (Garceslab Anime).
+ */
+export type TVPlayerPrefs = {
+    preferredAudioLanguages?: string
+    preferredSubtitleLanguages?: string
+    ignoredSubtitleLabels?: string
+    showSubtitles?: boolean
+    subtitleFontSize?: number
+    assRendering?: boolean
+    autoPlay?: boolean
+    autoNextEpisode?: boolean
+    skipFillerEpisodes?: boolean
+    autoSkipOpEd?: boolean
+    skipDurationSec?: number
+    buttonSeekSec?: number
+    doubleTapSeekSec?: number
+    speed?: number
+    longPressFastForwardSpeed?: number
+    timeZone?: string
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/player.go
+ * - Filename: player.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  WebPlayerPrefs are the web player's preferences: the video core settings
+ *  (languages, subtitle and caption styles, video enhancement) and the media
+ *  core preferences (autoplay, auto next, auto skip, volume, speed). They are
+ *  stored as the web app writes them (JSON objects, size-capped).
+ */
+export type WebPlayerPrefs = {
+    videoCore?: Record<string, any>
+    mediaCore?: Record<string, any>
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Profiles/Webapi
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/profiles/webapi/profiles_data.go
+ * - Filename: profiles_data.go
+ * - Package: modules/profiles/webapi
+ * @description
+ *  ProfileSettingsResponse is the current profile's settings.
+ */
+export type ProfileSettingsResponse = {
+    profile?: ProfileSettings
+    effective?: Models_Settings
+    markWatchingOnStart: boolean
+    completedAction: string
+}
+
+/**
+ * - Filepath: internal/modules/profiles/webapi/profiles_viewers.go
+ * - Filename: profiles_viewers.go
+ * - Package: modules/profiles/webapi
+ * @description
+ *  ViewerRelayedPlayback is the playback that holds the relayed lane.
+ */
+export type ViewerRelayedPlayback = {
+    profileId: number
+    profileName: string
+}
+
+/**
+ * - Filepath: internal/modules/profiles/webapi/profiles_viewers.go
+ * - Filename: profiles_viewers.go
+ * - Package: modules/profiles/webapi
+ * @description
+ *  ViewerSessionsResponse is the "Now watching" list.
+ */
+export type ViewerSessionsResponse = {
+    max: number
+    sessions?: Array<ViewerSession>
+    relayed?: ViewerRelayedPlayback
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Releases/Contracts
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -5912,236 +6147,6 @@ export type PluginUI_WebviewWindowOptions = {
     defaultY?: number
     frameless?: boolean
     defaultPosition?: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Profiles
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/model.go
- * - Filename: model.go
- * - Package: profiles
- * @description
- *  Profile is a row of the profiles table. The PIN hash never leaves the server.
- */
-export type Profile = {
-    id: number
-    name: string
-    avatarId: string
-    color?: string
-    sortOrder: number
-    scoreFormat: string
-    titleLanguage: string
-    deletedAt?: number
-    createdAt: number
-    updatedAt: number
-    lastUsedAt?: number
-    hasPin: boolean
-    avatarUrl: string
-}
-
-/**
- * - Filepath: internal/profiles/model.go
- * - Filename: model.go
- * - Package: profiles
- * @description
- *  ProfileAuditEntry is a row of profile_audit.
- */
-export type ProfileAuditEntry = {
-    id: number
-    actorProfileId?: number
-    targetProfileId: number
-    targetName: string
-    action: string
-    detail?: string
-    createdAt: number
-}
-
-/**
- * - Filepath: internal/profiles/service.go
- * - Filename: service.go
- * - Package: profiles
- * @description
- *  ProfileSession is the result of selecting a profile.
- */
-export type ProfileSession = {
-    profileToken: string
-    /**
-     * unix seconds
-     */
-    expiresAt: number
-    profile?: Profile
-}
-
-/**
- * - Filepath: internal/profiles/model.go
- * - Filename: model.go
- * - Package: profiles
- * @description
- *  ProfilesStatus is what /api/v1/status exposes about profiles.
- */
-export type ProfilesStatus = {
-    enabled: boolean
-    needsSetup: boolean
-    maxLanes: number
-    enforced: boolean
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Sessions
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/sessions/sessions.go
- * - Filename: sessions.go
- * - Package: sessions
- * @description
- *  ViewerSession is a snapshot of one viewer session.
- */
-export type ViewerSession = {
-    id: string
-    profileId: number
-    profileName: string
-    device: string
-    mediaId: number
-    episodeNumber: number
-    mediaTitle: string
-    state: ViewerState
-    startedAt?: string
-    lastSeen?: string
-    tracking?: ViewerTracking
-    disconnected: boolean
-}
-
-/**
- * - Filepath: internal/profiles/sessions/sessions.go
- * - Filename: sessions.go
- * - Package: sessions
- * @description
- *  ViewerState is the state of a session.
- */
-export type ViewerState = "preparing" | "ready" | "playing"
-
-/**
- * - Filepath: internal/profiles/sessions/sessions.go
- * - Filename: sessions.go
- * - Package: sessions
- * @description
- *  ViewerTracking is the per-session manual progress tracking (upstream's
- *  playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers).
- */
-export type ViewerTracking = {
-    mediaId: number
-    episodeNumber: number
-    mediaTitle: string
-    totalEpisodes: number
-    currentProgress: number
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Settings
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/profiles/settings/player.go
- * - Filename: player.go
- * - Package: settings
- * @description
- *  PlayerPrefs is profile_settings.value.player.
- */
-export type PlayerPrefs = {
-    tv?: TVPlayerPrefs
-    web?: WebPlayerPrefs
-    updatedAt?: number
-}
-
-/**
- * - Filepath: internal/profiles/settings/settings.go
- * - Filename: settings.go
- * - Package: settings
- * @description
- *  Anilist overrides (display preferences; AniList itself is anonymous).
- */
-export type ProfileAnilistOverrides = {
-    hideAudienceScore?: boolean
-    enableAdultContent?: boolean
-    blurAdultContent?: boolean
-}
-
-/**
- * - Filepath: internal/profiles/settings/settings.go
- * - Filename: settings.go
- * - Package: settings
- * @description
- *  Library overrides (nil = use the global value).
- */
-export type ProfileLibraryOverrides = {
-    autoUpdateProgress?: boolean
-    autoPlayNextEpisode?: boolean
-    enableWatchContinuity?: boolean
-    defaultPlaybackSource?: string
-}
-
-/**
- * - Filepath: internal/profiles/settings/settings.go
- * - Filename: settings.go
- * - Package: settings
- * @description
- *  ProfileSettings is the JSON stored in profile_settings.value.
- */
-export type ProfileSettings = {
-    library?: ProfileLibraryOverrides
-    anilist?: ProfileAnilistOverrides
-    markWatchingOnStart?: boolean
-    completedAction?: string
-    player?: Record<string, any>
-}
-
-/**
- * - Filepath: internal/profiles/settings/player.go
- * - Filename: player.go
- * - Package: settings
- * @description
- *  TVPlayerPrefs are the TV app's player preferences that follow the profile.
- *  Every field is optional: nil = the app's default (or its local value).
- *  SkipFillerEpisodes: "next episode" jumps over filler and recap episodes
- *  when the anime's episode tags are known (Garceslab Anime).
- *  TimeZone: the IANA time zone the TV shows airing times and Schedule days in
- *  ("America/Santo_Domingo"); "" = automatic, the TV's own zone (Garceslab Anime).
- */
-export type TVPlayerPrefs = {
-    preferredAudioLanguages?: string
-    preferredSubtitleLanguages?: string
-    ignoredSubtitleLabels?: string
-    showSubtitles?: boolean
-    subtitleFontSize?: number
-    assRendering?: boolean
-    autoPlay?: boolean
-    autoNextEpisode?: boolean
-    skipFillerEpisodes?: boolean
-    autoSkipOpEd?: boolean
-    skipDurationSec?: number
-    buttonSeekSec?: number
-    doubleTapSeekSec?: number
-    speed?: number
-    longPressFastForwardSpeed?: number
-    timeZone?: string
-}
-
-/**
- * - Filepath: internal/profiles/settings/player.go
- * - Filename: player.go
- * - Package: settings
- * @description
- *  WebPlayerPrefs are the web player's preferences: the video core settings
- *  (languages, subtitle and caption styles, video enhancement) and the media
- *  core preferences (autoplay, auto next, auto skip, volume, speed). They are
- *  stored as the web app writes them (JSON objects, size-capped).
- */
-export type WebPlayerPrefs = {
-    videoCore?: Record<string, any>
-    mediaCore?: Record<string, any>
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -333,7 +333,7 @@ func generateHandlersFromDir(dir string, handlersOut *[]*RouteHandler, routeFile
 
 			if len(methods) > 0 {
 				fileDir := filepath.Dir(filep)
-				if other, ok := routeFileDirs[filename]; ok && other != fileDir && !joinsGroupOnPurpose(other, fileDir) {
+				if other, ok := routeFileDirs[filename]; ok && other != fileDir && !joinsGroupOnPurpose(other, fileDir) && !splitGroupOnPurpose(filename, other, fileDir) {
 					return fmt.Errorf("codegen: route handler files %s/%s and %s/%s have the same name; the web groups endpoints by file name, so rename one (see docs/development/codegen.md)",
 						other, filename, fileDir, filename)
 				}
@@ -361,4 +361,39 @@ func joinsGroupOnPurpose(a, b string) bool {
 		}
 	}
 	return false
+}
+
+// splitGroupOnPurpose reports whether two route files named filename in folders a and b are the
+// two halves of a web group split between two modules on purpose: a legacy file that held the
+// routes of two modules keeps its name in both modules' webapi, so the web and the TV keep the
+// group (API_ENDPOINTS.<FILE NAME>) with every endpoint. Refactor step S-12 split
+// internal/handlers/profiles_data.go between the profiles module (the profile's settings, imports
+// and export) and the library module (its custom lists and activity); that pair is the only one
+// allowed, any other module (or a third copy) is still a name clash.
+func splitGroupOnPurpose(filename, a, b string) bool {
+	if filename != "profiles_data.go" {
+		return false
+	}
+	ma, okA := moduleOfWebapiDir(a)
+	mb, okB := moduleOfWebapiDir(b)
+	if !okA || !okB {
+		return false
+	}
+	return (ma == "library" && mb == "profiles") || (ma == "profiles" && mb == "library")
+}
+
+// moduleOfWebapiDir returns the module of a module's webapi folder (internal/modules/<m>/webapi,
+// relative or absolute); false for any other folder.
+func moduleOfWebapiDir(dir string) (string, bool) {
+	d := filepath.ToSlash(dir)
+	const prefix = "internal/modules/"
+	i := strings.Index(d, prefix)
+	if i < 0 || (i > 0 && d[i-1] != '/') {
+		return "", false
+	}
+	rest := strings.Split(d[i+len(prefix):], "/")
+	if len(rest) != 2 || rest[0] == "" || rest[1] != "webapi" {
+		return "", false
+	}
+	return rest[0], true
 }

@@ -4384,7 +4384,18 @@
         "goType": "profiles.Service",
         "typescriptType": "Service",
         "usedTypescriptType": "Service",
-        "usedStructName": "profiles.Service",
+        "usedStructName": "modules/profiles/contracts.Service",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfilesParts",
+        "jsonName": "ProfilesParts",
+        "goType": "ProfilesParts",
+        "typescriptType": "INTERNAL_ProfilesParts",
+        "usedTypescriptType": "INTERNAL_ProfilesParts",
+        "usedStructName": "core.ProfilesParts",
         "required": false,
         "public": true,
         "comments": []
@@ -5172,6 +5183,17 @@
         "comments": []
       },
       {
+        "name": "OpenProfiles",
+        "jsonName": "OpenProfiles",
+        "goType": "OpenProfilesFunc",
+        "typescriptType": "INTERNAL_OpenProfilesFunc",
+        "usedTypescriptType": "INTERNAL_OpenProfilesFunc",
+        "usedStructName": "core.OpenProfilesFunc",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "NewProfileHistory",
         "jsonName": "NewProfileHistory",
         "goType": "",
@@ -5556,7 +5578,7 @@
         "goType": "profiles.Service",
         "typescriptType": "Service",
         "usedTypescriptType": "Service",
-        "usedStructName": "profiles.Service",
+        "usedStructName": "modules/profiles/contracts.Service",
         "required": false,
         "public": true,
         "comments": []
@@ -5589,7 +5611,7 @@
         "goType": "profiles.PlaybackLane",
         "typescriptType": "PlaybackLane",
         "usedTypescriptType": "PlaybackLane",
-        "usedStructName": "profiles.PlaybackLane",
+        "usedStructName": "modules/profiles/contracts.PlaybackLane",
         "required": false,
         "public": true,
         "comments": []
@@ -5597,10 +5619,10 @@
       {
         "name": "Tags",
         "jsonName": "Tags",
-        "goType": "profilews.Tags",
-        "typescriptType": "Tags",
-        "usedTypescriptType": "Tags",
-        "usedStructName": "profilews.Tags",
+        "goType": "profiles.ConnectionTags",
+        "typescriptType": "ConnectionTags",
+        "usedTypescriptType": "ConnectionTags",
+        "usedStructName": "modules/profiles/contracts.ConnectionTags",
         "required": false,
         "public": true,
         "comments": []
@@ -5611,7 +5633,7 @@
         "goType": "sessions.Registry",
         "typescriptType": "Registry",
         "usedTypescriptType": "Registry",
-        "usedStructName": "sessions.Registry",
+        "usedStructName": "modules/profiles/contracts/sessions.Registry",
         "required": false,
         "public": true,
         "comments": []
@@ -5619,11 +5641,11 @@
       {
         "name": "Settings",
         "jsonName": "Settings",
-        "goType": "settings.Store",
-        "typescriptType": "Store",
-        "usedTypescriptType": "Store",
-        "usedStructName": "settings.Store",
-        "required": false,
+        "goType": "ProfileSettingsStore",
+        "typescriptType": "INTERNAL_ProfileSettingsStore",
+        "usedTypescriptType": "INTERNAL_ProfileSettingsStore",
+        "usedStructName": "core.ProfileSettingsStore",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -5670,11 +5692,20 @@
       {
         "name": "laneWS",
         "jsonName": "laneWS",
-        "goType": "profilews.ProfileWS",
-        "typescriptType": "ProfileWS",
-        "usedTypescriptType": "ProfileWS",
-        "usedStructName": "profilews.ProfileWS",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "profileWS",
+        "jsonName": "profileWS",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       },
@@ -5736,6 +5767,124 @@
       " platform behind AnilistPlatformRef, the playback lane (phase 1: one global",
       " playback, owned by the profile that started it), websocket tagging, the",
       " per-profile settings and watch history."
+    ]
+  },
+  {
+    "filepath": "../internal/core/profiles_ports.go",
+    "filename": "profiles_ports.go",
+    "name": "ProfilesParts",
+    "formattedName": "INTERNAL_ProfilesParts",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Service",
+        "jsonName": "Service",
+        "goType": "profiles.Service",
+        "typescriptType": "Service",
+        "usedTypescriptType": "Service",
+        "usedStructName": "modules/profiles/contracts.Service",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DB",
+        "jsonName": "DB",
+        "goType": "sqlitex.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "sqlitex.DB",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lane",
+        "jsonName": "Lane",
+        "goType": "profiles.PlaybackLane",
+        "typescriptType": "PlaybackLane",
+        "usedTypescriptType": "PlaybackLane",
+        "usedStructName": "modules/profiles/contracts.PlaybackLane",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tags",
+        "jsonName": "Tags",
+        "goType": "profiles.ConnectionTags",
+        "typescriptType": "ConnectionTags",
+        "usedTypescriptType": "ConnectionTags",
+        "usedStructName": "modules/profiles/contracts.ConnectionTags",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Viewers",
+        "jsonName": "Viewers",
+        "goType": "sessions.Registry",
+        "typescriptType": "Registry",
+        "usedTypescriptType": "Registry",
+        "usedStructName": "modules/profiles/contracts/sessions.Registry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "ProfileSettingsStore",
+        "typescriptType": "INTERNAL_ProfileSettingsStore",
+        "usedTypescriptType": "INTERNAL_ProfileSettingsStore",
+        "usedStructName": "core.ProfileSettingsStore",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileWS",
+        "jsonName": "ProfileWS",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LaneWS",
+        "jsonName": "LaneWS",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Module",
+        "jsonName": "Module",
+        "goType": "any",
+        "typescriptType": "INTERNAL_any",
+        "usedTypescriptType": "INTERNAL_any",
+        "usedStructName": "core.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Close",
+        "jsonName": "Close",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfilesParts are the profiles module's pieces the legacy code uses."
     ]
   },
   {
@@ -14306,131 +14455,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/handlers/profiles_data.go",
-    "filename": "profiles_data.go",
-    "name": "ProfileSettingsResponse",
-    "formattedName": "ProfileSettingsResponse",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Profile",
-        "jsonName": "profile",
-        "goType": "settings.ProfileSettings",
-        "typescriptType": "ProfileSettings",
-        "usedTypescriptType": "ProfileSettings",
-        "usedStructName": "settings.ProfileSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Effective",
-        "jsonName": "effective",
-        "goType": "models.Settings",
-        "typescriptType": "Models_Settings",
-        "usedTypescriptType": "Models_Settings",
-        "usedStructName": "models.Settings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MarkWatchingOnStart",
-        "jsonName": "markWatchingOnStart",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedAction",
-        "jsonName": "completedAction",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileSettingsResponse is the current profile's settings."
-    ]
-  },
-  {
-    "filepath": "../internal/handlers/profiles_viewers.go",
-    "filename": "profiles_viewers.go",
-    "name": "ViewerSessionsResponse",
-    "formattedName": "ViewerSessionsResponse",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Max",
-        "jsonName": "max",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Sessions",
-        "jsonName": "sessions",
-        "goType": "[]sessions.ViewerSession",
-        "typescriptType": "Array\u003cViewerSession\u003e",
-        "usedTypescriptType": "ViewerSession",
-        "usedStructName": "sessions.ViewerSession",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Relayed",
-        "jsonName": "relayed",
-        "goType": "ViewerRelayedPlayback",
-        "typescriptType": "ViewerRelayedPlayback",
-        "usedTypescriptType": "ViewerRelayedPlayback",
-        "usedStructName": "handlers.ViewerRelayedPlayback",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ViewerSessionsResponse is the \"Now watching\" list."
-    ]
-  },
-  {
-    "filepath": "../internal/handlers/profiles_viewers.go",
-    "filename": "profiles_viewers.go",
-    "name": "ViewerRelayedPlayback",
-    "formattedName": "ViewerRelayedPlayback",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "ProfileID",
-        "jsonName": "profileId",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileName",
-        "jsonName": "profileName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ViewerRelayedPlayback is the playback that holds the relayed lane."
-    ]
-  },
-  {
     "filepath": "../internal/handlers/response.go",
     "filename": "response.go",
     "name": "SeaResponse",
@@ -14483,6 +14507,47 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/handlers/routes.go",
+    "filename": "routes.go",
+    "name": "ModuleRoutes",
+    "formattedName": "ModuleRoutes",
+    "package": "handlers",
+    "fields": [
+      {
+        "name": "V1",
+        "jsonName": "V1",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Root",
+        "jsonName": "Root",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "echo.MiddlewareFunc",
+        "typescriptType": "MiddlewareFunc",
+        "usedTypescriptType": "MiddlewareFunc",
+        "usedStructName": "echo.MiddlewareFunc",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ModuleRoutes are what internal/host adds to the legacy routes (refactor steps S-06, S-12)."
+    ]
   },
   {
     "filepath": "../internal/handlers/status.go",
@@ -14726,7 +14791,7 @@
         "goType": "profiles.ProfilesStatus",
         "typescriptType": "ProfilesStatus",
         "usedTypescriptType": "ProfilesStatus",
-        "usedStructName": "profiles.ProfilesStatus",
+        "usedStructName": "modules/profiles/contracts.ProfilesStatus",
         "required": false,
         "public": true,
         "comments": []
@@ -14737,7 +14802,7 @@
         "goType": "profiles.Profile",
         "typescriptType": "Profile",
         "usedTypescriptType": "Profile",
-        "usedStructName": "profiles.Profile",
+        "usedStructName": "modules/profiles/contracts.Profile",
         "required": false,
         "public": true,
         "comments": []
@@ -16374,6 +16439,55 @@
         "usedTypescriptType": "TVUpdates_Playback",
         "usedStructName": "modules/tvupdates/contracts.Playback",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "profilesmodule.Module",
+        "typescriptType": "Profiles_Module",
+        "usedTypescriptType": "Profiles_Module",
+        "usedStructName": "modules/profiles.Module",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfilesPorts",
+        "jsonName": "ProfilesPorts",
+        "goType": "profilesmodule.Ports",
+        "typescriptType": "Profiles_Ports",
+        "usedTypescriptType": "Profiles_Ports",
+        "usedStructName": "modules/profiles.Ports",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfilesRuntimeReady",
+        "jsonName": "ProfilesRuntimeReady",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileLists",
+        "jsonName": "ProfileLists",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefreshCollection",
+        "jsonName": "RefreshCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       }
@@ -63160,7 +63274,26 @@
     "name": "Deps",
     "formattedName": "Library_Deps",
     "package": "modules/library",
-    "fields": [],
+    "fields": [
+      {
+        "name": "Lists",
+        "jsonName": "Lists",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefreshCollection",
+        "jsonName": "RefreshCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
     "comments": [
       " Deps is what the module needs from internal/host."
     ]
@@ -63182,11 +63315,3046 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/library/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
-      " Module is the library module. It has no routes and no background work yet: the library",
-      " endpoints are still legacy code (internal/handlers)."
+      " Module is the library module. Its routes are the current profile's lists (refactor step S-12);",
+      " the rest of the library endpoints are still legacy code (internal/handlers)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/library/webapi",
+    "fields": [
+      {
+        "name": "lists",
+        "jsonName": "lists",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "refresh",
+        "jsonName": "refresh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the per-profile list routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/avatars/avatars.go",
+    "filename": "avatars.go",
+    "name": "Avatar",
+    "formattedName": "Avatar",
+    "package": "modules/profiles/application/avatars",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "File",
+        "jsonName": "file",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Category",
+        "jsonName": "category",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "License",
+        "jsonName": "license",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LicenseURL",
+        "jsonName": "licenseUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Creator",
+        "jsonName": "creator",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "source",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Origin",
+        "jsonName": "origin",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Attribution",
+        "jsonName": "attribution",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Filled at load time: URLPrefix + File"
+        ]
+      }
+    ],
+    "comments": [
+      " Avatar is one entry of catalog.json."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/avatars/avatars.go",
+    "filename": "avatars.go",
+    "name": "Catalog",
+    "formattedName": "Catalog",
+    "package": "modules/profiles/application/avatars",
+    "fields": [
+      {
+        "name": "list",
+        "jsonName": "list",
+        "goType": "[]Avatar",
+        "typescriptType": "Array\u003cAvatar\u003e",
+        "usedTypescriptType": "Avatar",
+        "usedStructName": "modules/profiles/application/avatars.Avatar",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "byID",
+        "jsonName": "byID",
+        "goType": "map[string]Avatar",
+        "typescriptType": "Record\u003cstring, Avatar\u003e",
+        "usedTypescriptType": "Avatar",
+        "usedStructName": "modules/profiles/application/avatars.Avatar",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Catalog is the loaded avatar catalog. The profiles module loads it once (Load) and passes it",
+      " to the code that resolves or lists avatars."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/importer/importer.go",
+    "filename": "importer.go",
+    "name": "ProfileExportInfo",
+    "formattedName": "ProfileExportInfo",
+    "package": "modules/profiles/application/importer",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvatarID",
+        "jsonName": "avatarId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Color",
+        "jsonName": "color",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreFormat",
+        "jsonName": "scoreFormat",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TitleLanguage",
+        "jsonName": "titleLanguage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/importer/importer.go",
+    "filename": "importer.go",
+    "name": "ProfileExport",
+    "formattedName": "ProfileExport",
+    "package": "modules/profiles/application/importer",
+    "fields": [
+      {
+        "name": "Format",
+        "jsonName": "format",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExportedAt",
+        "jsonName": "exportedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profile",
+        "jsonName": "profile",
+        "goType": "ProfileExportInfo",
+        "typescriptType": "ProfileExportInfo",
+        "usedTypescriptType": "ProfileExportInfo",
+        "usedStructName": "modules/profiles/application/importer.ProfileExportInfo",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "settings",
+        "goType": "settings.ProfileSettings",
+        "typescriptType": "ProfileSettings",
+        "usedTypescriptType": "ProfileSettings",
+        "usedStructName": "modules/profiles/contracts/settings.ProfileSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Theme",
+        "jsonName": "theme",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Autoselect",
+        "jsonName": "autoselect",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Entries",
+        "jsonName": "entries",
+        "goType": "[]lists.ProfileImportEntry",
+        "typescriptType": "Array\u003cProfileImportEntry\u003e",
+        "usedTypescriptType": "ProfileImportEntry",
+        "usedStructName": "modules/library/contracts/lists.ProfileImportEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomLists",
+        "jsonName": "customLists",
+        "goType": "[]lists.ProfileExportCustomList",
+        "typescriptType": "Array\u003cProfileExportCustomList\u003e",
+        "usedTypescriptType": "ProfileExportCustomList",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportCustomList",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Favourites",
+        "jsonName": "favourites",
+        "goType": "[]lists.ProfileExportFavourite",
+        "typescriptType": "Array\u003cProfileExportFavourite\u003e",
+        "usedTypescriptType": "ProfileExportFavourite",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportFavourite",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WatchHistory",
+        "jsonName": "watchHistory",
+        "goType": "[]history.WatchHistoryRow",
+        "typescriptType": "Array\u003cWatchHistoryRow\u003e",
+        "usedTypescriptType": "WatchHistoryRow",
+        "usedStructName": "modules/library/contracts/history.WatchHistoryRow",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeProgress",
+        "jsonName": "episodeProgress",
+        "goType": "[]history.EpisodeProgressRow",
+        "typescriptType": "Array\u003cEpisodeProgressRow\u003e",
+        "usedTypescriptType": "EpisodeProgressRow",
+        "usedStructName": "modules/library/contracts/history.EpisodeProgressRow",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Activity",
+        "jsonName": "activity",
+        "goType": "[]lists.ProfileExportActivity",
+        "typescriptType": "Array\u003cProfileExportActivity\u003e",
+        "usedTypescriptType": "ProfileExportActivity",
+        "usedStructName": "modules/library/contracts/lists.ProfileExportActivity",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileExport is the profile export JSON (plan §3.5)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/lane.go",
+    "filename": "lane.go",
+    "name": "PlaybackLane",
+    "formattedName": "PlaybackLane",
+    "package": "modules/profiles/application",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "owner",
+        "jsonName": "owner",
+        "goType": "Profile",
+        "typescriptType": "Profile",
+        "usedTypescriptType": "Profile",
+        "usedStructName": "modules/profiles/application.Profile",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "acquiredAt",
+        "jsonName": "acquiredAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "active",
+        "jsonName": "active",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAcquire",
+        "jsonName": "onAcquire",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "capacity",
+        "jsonName": "capacity",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackLane is the single global playback lane of phase 1 (plan §5 Fase 1): one",
+      " playback at a time on the whole server. The profile that starts a playback owns",
+      " the lane, so the progress, continuity and \"mark as watching\" of the server-side",
+      " players (which run without a request context) go to that profile. Phase 2 turns",
+      " this into one lane per profile."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "modules/profiles/application/sessions",
+    "fields": [
+      {
+        "name": "Max",
+        "jsonName": "Max",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DisconnectGrace",
+        "jsonName": "DisconnectGrace",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IdleTimeout",
+        "jsonName": "IdleTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Events",
+        "jsonName": "Events",
+        "goType": "EventSender",
+        "typescriptType": "EventSender",
+        "usedTypescriptType": "EventSender",
+        "usedStructName": "modules/profiles/application/sessions.EventSender",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnRelease",
+        "jsonName": "OnRelease",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RelayedBusy",
+        "jsonName": "RelayedBusy",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configure a Registry. Zero values take the defaults."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/application/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "Registry",
+    "formattedName": "Registry",
+    "package": "modules/profiles/application/sessions",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "Options",
+        "usedTypescriptType": "Options",
+        "usedStructName": "modules/profiles/application/sessions.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "byClient",
+        "jsonName": "byClient",
+        "goType": "map[string]session",
+        "typescriptType": "Record\u003cstring, session\u003e",
+        "usedTypescriptType": "session",
+        "usedStructName": "modules/profiles/application/sessions.session",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Registry holds the viewer sessions."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/attribution.go",
+    "filename": "attribution.go",
+    "name": "PlaybackClaim",
+    "formattedName": "PlaybackClaim",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "MediaID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "Source",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackClaim is one playback in progress."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/attribution.go",
+    "filename": "attribution.go",
+    "name": "AttributionReason",
+    "formattedName": "AttributionReason",
+    "package": "modules/profiles/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"playback\"",
+        "\"no-playback\"",
+        "\"ambiguous\"",
+        "\"guest-playback\""
+      ]
+    },
+    "comments": [
+      " AttributionReason says how a call was attributed, or why it was not."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/attribution.go",
+    "filename": "attribution.go",
+    "name": "Attribution",
+    "formattedName": "Attribution",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "AttributionReason",
+        "typescriptType": "AttributionReason",
+        "usedTypescriptType": "AttributionReason",
+        "usedStructName": "modules/profiles/contracts.AttributionReason",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Candidates",
+        "jsonName": "Candidates",
+        "goType": "[]int64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Attribution is the result of AttributePlayback."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/inputs.go",
+    "filename": "inputs.go",
+    "name": "CreateInput",
+    "formattedName": "CreateInput",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvatarID",
+        "jsonName": "avatarId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Color",
+        "jsonName": "color",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Pin",
+        "jsonName": "pin",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " optional PIN set at creation"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/inputs.go",
+    "filename": "inputs.go",
+    "name": "UpdateInput",
+    "formattedName": "UpdateInput",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvatarID",
+        "jsonName": "avatarId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Color",
+        "jsonName": "color",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": [
+          " \"\" clears it"
+        ]
+      },
+      {
+        "name": "SortOrder",
+        "jsonName": "sortOrder",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreFormat",
+        "jsonName": "scoreFormat",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TitleLanguage",
+        "jsonName": "titleLanguage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/inputs.go",
+    "filename": "inputs.go",
+    "name": "PinLockedError",
+    "formattedName": "PinLockedError",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "Until",
+        "jsonName": "Until",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PinLockedError carries when the lock ends. errors.Is(err, ErrPinLocked) is true."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/inputs.go",
+    "filename": "inputs.go",
+    "name": "ProfileSession",
+    "formattedName": "ProfileSession",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "ProfileToken",
+        "jsonName": "profileToken",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExpiresAt",
+        "jsonName": "expiresAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " unix seconds"
+        ]
+      },
+      {
+        "name": "Profile",
+        "jsonName": "profile",
+        "goType": "Profile",
+        "typescriptType": "Profile",
+        "usedTypescriptType": "Profile",
+        "usedStructName": "modules/profiles/contracts.Profile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileSession is the result of selecting a profile."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/profile.go",
+    "filename": "profile.go",
+    "name": "Profile",
+    "formattedName": "Profile",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvatarID",
+        "jsonName": "avatarId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Color",
+        "jsonName": "color",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PinHash",
+        "jsonName": "",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PinFailed",
+        "jsonName": "",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PinLockedUntil",
+        "jsonName": "",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TokenVersion",
+        "jsonName": "",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SortOrder",
+        "jsonName": "sortOrder",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScoreFormat",
+        "jsonName": "scoreFormat",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TitleLanguage",
+        "jsonName": "titleLanguage",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DeletedAt",
+        "jsonName": "deletedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastUsedAt",
+        "jsonName": "lastUsedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HasPin",
+        "jsonName": "hasPin",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvatarURL",
+        "jsonName": "avatarUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Profile is a local profile. The PIN hash never leaves the server. (The table row is its own",
+      " type in the module's infrastructure.)"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/profile.go",
+    "filename": "profile.go",
+    "name": "ProfileAuditEntry",
+    "formattedName": "ProfileAuditEntry",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ActorProfileID",
+        "jsonName": "actorProfileId",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TargetProfileID",
+        "jsonName": "targetProfileId",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TargetName",
+        "jsonName": "targetName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Action",
+        "jsonName": "action",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Detail",
+        "jsonName": "detail",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileAuditEntry is an entry of the profile audit log."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/profile.go",
+    "filename": "profile.go",
+    "name": "ProfilesStatus",
+    "formattedName": "ProfilesStatus",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "Enabled",
+        "jsonName": "enabled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NeedsSetup",
+        "jsonName": "needsSetup",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxLanes",
+        "jsonName": "maxLanes",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Enforced",
+        "jsonName": "enforced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfilesStatus is what /api/v1/status exposes about profiles."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "FullError",
+    "formattedName": "FullError",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [
+      {
+        "name": "Max",
+        "jsonName": "Max",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Viewers",
+        "jsonName": "Viewers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": [
+          " profile names (or \"Guest\"), sorted"
+        ]
+      }
+    ],
+    "comments": [
+      " FullError is ErrLanesFull with who holds the slots."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "ViewerState",
+    "formattedName": "ViewerState",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"preparing\"",
+        "\"ready\"",
+        "\"playing\""
+      ]
+    },
+    "comments": [
+      " ViewerState is the state of a session."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "Reason",
+    "formattedName": "Reason",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"stopped\"",
+        "\"replaced\"",
+        "\"disconnected\"",
+        "\"idle\"",
+        "\"admin\"",
+        "\"failed\"",
+        "\"profile-gone\"",
+        "\"new-session\""
+      ]
+    },
+    "comments": [
+      " Reason a session ended."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "ViewerTracking",
+    "formattedName": "ViewerTracking",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaTitle",
+        "jsonName": "mediaTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalEpisodes",
+        "jsonName": "totalEpisodes",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentProgress",
+        "jsonName": "currentProgress",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ViewerTracking is the per-session manual progress tracking (upstream's",
+      " playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "ViewerSession",
+    "formattedName": "ViewerSession",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientID",
+        "jsonName": "",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileID",
+        "jsonName": "profileId",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileName",
+        "jsonName": "profileName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Device",
+        "jsonName": "device",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episode",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaTitle",
+        "jsonName": "mediaTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "state",
+        "goType": "ViewerState",
+        "typescriptType": "ViewerState",
+        "usedTypescriptType": "ViewerState",
+        "usedStructName": "modules/profiles/contracts/sessions.ViewerState",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartedAt",
+        "jsonName": "startedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastSeen",
+        "jsonName": "lastSeen",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tracking",
+        "jsonName": "tracking",
+        "goType": "ViewerTracking",
+        "typescriptType": "ViewerTracking",
+        "usedTypescriptType": "ViewerTracking",
+        "usedStructName": "modules/profiles/contracts/sessions.ViewerTracking",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Disconnected",
+        "jsonName": "disconnected",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ViewerSession is a snapshot of one viewer session."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "SessionEndedPayload",
+    "formattedName": "SessionEndedPayload",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [
+      {
+        "name": "SessionID",
+        "jsonName": "sessionId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "reason",
+        "goType": "Reason",
+        "typescriptType": "Reason",
+        "usedTypescriptType": "Reason",
+        "usedStructName": "modules/profiles/contracts/sessions.Reason",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episode",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SessionEndedPayload is the payload of EventSessionEnded."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/sessions/sessions.go",
+    "filename": "sessions.go",
+    "name": "AcquireRequest",
+    "formattedName": "AcquireRequest",
+    "package": "modules/profiles/contracts/sessions",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileID",
+        "jsonName": "ProfileID",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " 0: a client without profile"
+        ]
+      },
+      {
+        "name": "ProfileName",
+        "jsonName": "ProfileName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Device",
+        "jsonName": "Device",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "MediaID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Episode",
+        "jsonName": "Episode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaTitle",
+        "jsonName": "MediaTitle",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AcquireRequest asks for a slot."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/player.go",
+    "filename": "player.go",
+    "name": "TVPlayerPrefs",
+    "formattedName": "TVPlayerPrefs",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "PreferredAudioLanguages",
+        "jsonName": "preferredAudioLanguages",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PreferredSubtitleLanguages",
+        "jsonName": "preferredSubtitleLanguages",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IgnoredSubtitleLabels",
+        "jsonName": "ignoredSubtitleLabels",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ShowSubtitles",
+        "jsonName": "showSubtitles",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleFontSize",
+        "jsonName": "subtitleFontSize",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AssRendering",
+        "jsonName": "assRendering",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AutoPlay",
+        "jsonName": "autoPlay",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AutoNextEpisode",
+        "jsonName": "autoNextEpisode",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipFillerEpisodes",
+        "jsonName": "skipFillerEpisodes",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AutoSkipOpEd",
+        "jsonName": "autoSkipOpEd",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipDurationSec",
+        "jsonName": "skipDurationSec",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ButtonSeekSec",
+        "jsonName": "buttonSeekSec",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DoubleTapSeekSec",
+        "jsonName": "doubleTapSeekSec",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Speed",
+        "jsonName": "speed",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LongPressFastForwardSpeed",
+        "jsonName": "longPressFastForwardSpeed",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TimeZone",
+        "jsonName": "timeZone",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TVPlayerPrefs are the TV app's player preferences that follow the profile.",
+      " Every field is optional: nil = the app's default (or its local value).",
+      " SkipFillerEpisodes: \"next episode\" jumps over filler and recap episodes",
+      " when the anime's episode tags are known (Garceslab Anime).",
+      " TimeZone: the IANA time zone the TV shows airing times and Schedule days in",
+      " (\"America/Santo_Domingo\"); \"\" = automatic, the TV's own zone (Garceslab Anime)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/player.go",
+    "filename": "player.go",
+    "name": "WebPlayerPrefs",
+    "formattedName": "WebPlayerPrefs",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "VideoCore",
+        "jsonName": "videoCore",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaCore",
+        "jsonName": "mediaCore",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WebPlayerPrefs are the web player's preferences: the video core settings",
+      " (languages, subtitle and caption styles, video enhancement) and the media",
+      " core preferences (autoplay, auto next, auto skip, volume, speed). They are",
+      " stored as the web app writes them (JSON objects, size-capped)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/player.go",
+    "filename": "player.go",
+    "name": "PlayerPrefs",
+    "formattedName": "PlayerPrefs",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "TV",
+        "jsonName": "tv",
+        "goType": "TVPlayerPrefs",
+        "typescriptType": "TVPlayerPrefs",
+        "usedTypescriptType": "TVPlayerPrefs",
+        "usedStructName": "modules/profiles/contracts/settings.TVPlayerPrefs",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Web",
+        "jsonName": "web",
+        "goType": "WebPlayerPrefs",
+        "typescriptType": "WebPlayerPrefs",
+        "usedTypescriptType": "WebPlayerPrefs",
+        "usedStructName": "modules/profiles/contracts/settings.WebPlayerPrefs",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlayerPrefs is profile_settings.value.player."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/player.go",
+    "filename": "player.go",
+    "name": "PlayerPrefsPatch",
+    "formattedName": "PlayerPrefsPatch",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [],
+    "aliasOf": {
+      "goType": "map[string]json.RawMessage",
+      "typescriptType": "Record\u003cstring, RawMessage\u003e",
+      "declaredValues": null,
+      "usedStructName": "json.RawMessage"
+    },
+    "comments": null
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/settings.go",
+    "filename": "settings.go",
+    "name": "ProfileLibraryOverrides",
+    "formattedName": "ProfileLibraryOverrides",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "AutoUpdateProgress",
+        "jsonName": "autoUpdateProgress",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AutoPlayNextEpisode",
+        "jsonName": "autoPlayNextEpisode",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EnableWatchContinuity",
+        "jsonName": "enableWatchContinuity",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DefaultPlaybackSource",
+        "jsonName": "defaultPlaybackSource",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Library overrides (nil = use the global value)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/settings.go",
+    "filename": "settings.go",
+    "name": "ProfileAnilistOverrides",
+    "formattedName": "ProfileAnilistOverrides",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "HideAudienceScore",
+        "jsonName": "hideAudienceScore",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EnableAdultContent",
+        "jsonName": "enableAdultContent",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BlurAdultContent",
+        "jsonName": "blurAdultContent",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Anilist overrides (display preferences; AniList itself is anonymous)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/settings.go",
+    "filename": "settings.go",
+    "name": "ProfileSettings",
+    "formattedName": "ProfileSettings",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "Library",
+        "jsonName": "library",
+        "goType": "ProfileLibraryOverrides",
+        "typescriptType": "ProfileLibraryOverrides",
+        "usedTypescriptType": "ProfileLibraryOverrides",
+        "usedStructName": "modules/profiles/contracts/settings.ProfileLibraryOverrides",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Anilist",
+        "jsonName": "anilist",
+        "goType": "ProfileAnilistOverrides",
+        "typescriptType": "ProfileAnilistOverrides",
+        "usedTypescriptType": "ProfileAnilistOverrides",
+        "usedStructName": "modules/profiles/contracts/settings.ProfileAnilistOverrides",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MarkWatchingOnStart",
+        "jsonName": "markWatchingOnStart",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedAction",
+        "jsonName": "completedAction",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Player",
+        "jsonName": "player",
+        "goType": "json.RawMessage",
+        "typescriptType": "RawMessage",
+        "usedTypescriptType": "RawMessage",
+        "usedStructName": "json.RawMessage",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileSettings is the JSON stored in profile_settings.value."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/infrastructure/profilews/profilews.go",
+    "filename": "profilews.go",
+    "name": "Tags",
+    "formattedName": "Profiles_Tags",
+    "package": "modules/profiles/infrastructure/profilews",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "byID",
+        "jsonName": "byID",
+        "goType": "map[string]int64",
+        "typescriptType": "Record\u003cstring, number\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Tags maps websocket client ids to profiles."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/infrastructure/profilews/profilews.go",
+    "filename": "profilews.go",
+    "name": "ProfileWS",
+    "formattedName": "Profiles_ProfileWS",
+    "package": "modules/profiles/infrastructure/profilews",
+    "fields": [
+      {
+        "name": "base",
+        "jsonName": "base",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tags",
+        "jsonName": "tags",
+        "goType": "Tags",
+        "typescriptType": "Profiles_Tags",
+        "usedTypescriptType": "Profiles_Tags",
+        "usedStructName": "modules/profiles/infrastructure/profilews.Tags",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "profile",
+        "jsonName": "profile",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "BroadcastWithoutProfile",
+        "jsonName": "BroadcastWithoutProfile",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileWS implements events.WSEventManagerInterface for the components of one",
+      " profile (or of the playback lane): SendEvent goes only to that profile's",
+      " clients. Targeted events and client event subscriptions are passed through."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/infrastructure/settings/settings.go",
+    "filename": "settings.go",
+    "name": "Store",
+    "formattedName": "Profiles_Store",
+    "package": "modules/profiles/infrastructure/settings",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cache",
+        "jsonName": "cache",
+        "goType": "map[int64]ProfileSettings",
+        "typescriptType": "Record\u003cnumber, Profiles_ProfileSettings\u003e",
+        "usedTypescriptType": "Profiles_ProfileSettings",
+        "usedStructName": "modules/profiles/infrastructure/settings.ProfileSettings",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playerMu",
+        "jsonName": "playerMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/profiles/infrastructure/sqlite/service.go",
+    "filename": "service.go",
+    "name": "Options",
+    "formattedName": "Profiles_Options",
+    "package": "modules/profiles/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "Avatars",
+        "jsonName": "Avatars",
+        "goType": "avatars.Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "modules/profiles/application/avatars.Catalog",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Enforce",
+        "jsonName": "Enforce",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TokenTTL",
+        "jsonName": "TokenTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/profiles/infrastructure/sqlite/service.go",
+    "filename": "service.go",
+    "name": "Service",
+    "formattedName": "Profiles_Service",
+    "package": "modules/profiles/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "avatars",
+        "jsonName": "avatars",
+        "goType": "avatars.Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "modules/profiles/application/avatars.Catalog",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "signer",
+        "jsonName": "signer",
+        "goType": "tokenSigner",
+        "typescriptType": "Profiles_tokenSigner",
+        "usedTypescriptType": "Profiles_tokenSigner",
+        "usedStructName": "modules/profiles/infrastructure/sqlite.tokenSigner",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "enforce",
+        "jsonName": "enforce",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tokenTTL",
+        "jsonName": "tokenTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "touchMu",
+        "jsonName": "touchMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lastTouch",
+        "jsonName": "lastTouch",
+        "goType": "map[string]time.Time",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": [
+          " clientID -\u003e last profile_devices write"
+        ]
+      },
+      {
+        "name": "stopPurge",
+        "jsonName": "stopPurge",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopOnce",
+        "jsonName": "stopOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lane",
+        "jsonName": "lane",
+        "goType": "application.PlaybackLane",
+        "typescriptType": "PlaybackLane",
+        "usedTypescriptType": "PlaybackLane",
+        "usedStructName": "modules/profiles/application.PlaybackLane",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "colorRe",
+        "jsonName": "colorRe",
+        "goType": "regexp.Regexp",
+        "typescriptType": "Regexp",
+        "usedTypescriptType": "Regexp",
+        "usedStructName": "regexp.Regexp",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Service is the profile manager."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/module.go",
+    "filename": "module.go",
+    "name": "Config",
+    "formattedName": "Profiles_Config",
+    "package": "modules/profiles",
+    "fields": [
+      {
+        "name": "Enforce",
+        "jsonName": "Enforce",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxViewers",
+        "jsonName": "MaxViewers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ViewerIdleTimeout",
+        "jsonName": "ViewerIdleTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ViewerDisconnectGrace",
+        "jsonName": "ViewerDisconnectGrace",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config is the module's configuration, read from the environment by internal/host (ConfigFrom)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Profiles_Deps",
+    "package": "modules/profiles",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DB",
+        "jsonName": "DB",
+        "goType": "sqlitex.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "sqlitex.DB",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Events",
+        "jsonName": "Events",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Config",
+        "jsonName": "Config",
+        "goType": "Config",
+        "typescriptType": "Profiles_Config",
+        "usedTypescriptType": "Profiles_Config",
+        "usedStructName": "modules/profiles.Config",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs from internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Profiles_Module",
+    "package": "modules/profiles",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "service",
+        "jsonName": "service",
+        "goType": "sqlite.Service",
+        "typescriptType": "Profiles_Service",
+        "usedTypescriptType": "Profiles_Service",
+        "usedStructName": "modules/profiles/infrastructure/sqlite.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "settings.Store",
+        "typescriptType": "Profiles_Store",
+        "usedTypescriptType": "Profiles_Store",
+        "usedStructName": "modules/profiles/infrastructure/settings.Store",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "viewers",
+        "jsonName": "viewers",
+        "goType": "appsessions.Registry",
+        "typescriptType": "Registry",
+        "usedTypescriptType": "Registry",
+        "usedStructName": "modules/profiles/application/sessions.Registry",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tags",
+        "jsonName": "tags",
+        "goType": "profilews.Tags",
+        "typescriptType": "Profiles_Tags",
+        "usedTypescriptType": "Profiles_Tags",
+        "usedStructName": "modules/profiles/infrastructure/profilews.Tags",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "events",
+        "jsonName": "events",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "laneWS",
+        "jsonName": "laneWS",
+        "goType": "profilews.ProfileWS",
+        "typescriptType": "Profiles_ProfileWS",
+        "usedTypescriptType": "Profiles_ProfileWS",
+        "usedStructName": "modules/profiles/infrastructure/profilews.ProfileWS",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/profiles/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the profiles module."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/testenv/testenv.go",
+    "filename": "testenv.go",
+    "name": "Env",
+    "formattedName": "Profiles_Env",
+    "package": "modules/profiles/testenv",
+    "fields": [
+      {
+        "name": "Store",
+        "jsonName": "Store",
+        "goType": "store.Store",
+        "typescriptType": "Store",
+        "usedTypescriptType": "Store",
+        "usedStructName": "store.Store",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DB",
+        "jsonName": "DB",
+        "goType": "sqlitex.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "sqlitex.DB",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Service",
+        "jsonName": "Service",
+        "goType": "sqlite.Service",
+        "typescriptType": "Profiles_Service",
+        "usedTypescriptType": "Profiles_Service",
+        "usedStructName": "modules/profiles/infrastructure/sqlite.Service",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "settings.Store",
+        "typescriptType": "Profiles_Store",
+        "usedTypescriptType": "Profiles_Store",
+        "usedStructName": "modules/profiles/infrastructure/settings.Store",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Env is a test profiles.db with the profile service and the settings store on it."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Ports",
+    "formattedName": "Ports",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "Lists",
+        "jsonName": "Lists",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RefreshCollection",
+        "jsonName": "RefreshCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ServerAccountCollection",
+        "jsonName": "ServerAccountCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GlobalSettings",
+        "jsonName": "GlobalSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientPlatform",
+        "jsonName": "ClientPlatform",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TrustedHTTPS",
+        "jsonName": "TrustedHTTPS",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ImportSources",
+        "jsonName": "ImportSources",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Ports are what the profile endpoints need from the rest of the server. internal/host fills",
+      " them from the legacy core.App (they move with their owners: the collection and the server's",
+      " AniList account in S-15/S-19)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "Service",
+        "jsonName": "Service",
+        "goType": "profiles.Service",
+        "typescriptType": "Service",
+        "usedTypescriptType": "Service",
+        "usedStructName": "modules/profiles/contracts.Service",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lane",
+        "jsonName": "Lane",
+        "goType": "profiles.PlaybackLane",
+        "typescriptType": "PlaybackLane",
+        "usedTypescriptType": "PlaybackLane",
+        "usedStructName": "modules/profiles/contracts.PlaybackLane",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Viewers",
+        "jsonName": "Viewers",
+        "goType": "sessions.Registry",
+        "typescriptType": "Registry",
+        "usedTypescriptType": "Registry",
+        "usedStructName": "modules/profiles/contracts/sessions.Registry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tags",
+        "jsonName": "Tags",
+        "goType": "profiles.ConnectionTags",
+        "typescriptType": "ConnectionTags",
+        "usedTypescriptType": "ConnectionTags",
+        "usedStructName": "modules/profiles/contracts.ConnectionTags",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "SettingsStore",
+        "typescriptType": "SettingsStore",
+        "usedTypescriptType": "SettingsStore",
+        "usedStructName": "modules/profiles/webapi.SettingsStore",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Avatars",
+        "jsonName": "Avatars",
+        "goType": "avatars.Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "modules/profiles/application/avatars.Catalog",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Ports",
+        "jsonName": "Ports",
+        "goType": "Ports",
+        "typescriptType": "Ports",
+        "usedTypescriptType": "Ports",
+        "usedStructName": "modules/profiles/webapi.Ports",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are the profiles module's parts the endpoints use."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "svc",
+        "jsonName": "svc",
+        "goType": "profiles.Service",
+        "typescriptType": "Service",
+        "usedTypescriptType": "Service",
+        "usedStructName": "modules/profiles/contracts.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lane",
+        "jsonName": "lane",
+        "goType": "profiles.PlaybackLane",
+        "typescriptType": "PlaybackLane",
+        "usedTypescriptType": "PlaybackLane",
+        "usedStructName": "modules/profiles/contracts.PlaybackLane",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "viewers",
+        "jsonName": "viewers",
+        "goType": "sessions.Registry",
+        "typescriptType": "Registry",
+        "usedTypescriptType": "Registry",
+        "usedStructName": "modules/profiles/contracts/sessions.Registry",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tags",
+        "jsonName": "tags",
+        "goType": "profiles.ConnectionTags",
+        "typescriptType": "ConnectionTags",
+        "usedTypescriptType": "ConnectionTags",
+        "usedStructName": "modules/profiles/contracts.ConnectionTags",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "SettingsStore",
+        "typescriptType": "SettingsStore",
+        "usedTypescriptType": "SettingsStore",
+        "usedStructName": "modules/profiles/webapi.SettingsStore",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "avatars",
+        "jsonName": "avatars",
+        "goType": "avatars.Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "modules/profiles/application/avatars.Catalog",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ports",
+        "jsonName": "ports",
+        "goType": "Ports",
+        "typescriptType": "Ports",
+        "usedTypescriptType": "Ports",
+        "usedStructName": "modules/profiles/webapi.Ports",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the profile endpoints."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/middleware.go",
+    "filename": "middleware.go",
+    "name": "MiddlewareConfig",
+    "formattedName": "MiddlewareConfig",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Platform",
+        "jsonName": "Platform",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnProfile",
+        "jsonName": "OnProfile",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MiddlewareConfig wires the middleware to the server's client identity."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/profiles_data.go",
+    "filename": "profiles_data.go",
+    "name": "ProfileSettingsResponse",
+    "formattedName": "ProfileSettingsResponse",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "Profile",
+        "jsonName": "profile",
+        "goType": "settings.ProfileSettings",
+        "typescriptType": "ProfileSettings",
+        "usedTypescriptType": "ProfileSettings",
+        "usedStructName": "modules/profiles/contracts/settings.ProfileSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Effective",
+        "jsonName": "effective",
+        "goType": "models.Settings",
+        "typescriptType": "Models_Settings",
+        "usedTypescriptType": "Models_Settings",
+        "usedStructName": "models.Settings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MarkWatchingOnStart",
+        "jsonName": "markWatchingOnStart",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CompletedAction",
+        "jsonName": "completedAction",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileSettingsResponse is the current profile's settings."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/profiles_viewers.go",
+    "filename": "profiles_viewers.go",
+    "name": "ViewerSessionsResponse",
+    "formattedName": "ViewerSessionsResponse",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "Max",
+        "jsonName": "max",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Sessions",
+        "jsonName": "sessions",
+        "goType": "[]sessions.ViewerSession",
+        "typescriptType": "Array\u003cViewerSession\u003e",
+        "usedTypescriptType": "ViewerSession",
+        "usedStructName": "modules/profiles/contracts/sessions.ViewerSession",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Relayed",
+        "jsonName": "relayed",
+        "goType": "ViewerRelayedPlayback",
+        "typescriptType": "ViewerRelayedPlayback",
+        "usedTypescriptType": "ViewerRelayedPlayback",
+        "usedStructName": "modules/profiles/webapi.ViewerRelayedPlayback",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ViewerSessionsResponse is the \"Now watching\" list."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/profiles_viewers.go",
+    "filename": "profiles_viewers.go",
+    "name": "ViewerRelayedPlayback",
+    "formattedName": "ViewerRelayedPlayback",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "ProfileID",
+        "jsonName": "profileId",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileName",
+        "jsonName": "profileName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ViewerRelayedPlayback is the playback that holds the relayed lane."
     ]
   },
   {
@@ -88817,508 +91985,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/profiles/attribution.go",
-    "filename": "attribution.go",
-    "name": "PlaybackClaim",
-    "formattedName": "PlaybackClaim",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "ProfileID",
-        "jsonName": "ProfileID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "MediaID",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Source",
-        "jsonName": "Source",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PlaybackClaim is one playback in progress."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/attribution.go",
-    "filename": "attribution.go",
-    "name": "AttributionReason",
-    "formattedName": "AttributionReason",
-    "package": "profiles",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"playback\"",
-        "\"no-playback\"",
-        "\"ambiguous\"",
-        "\"guest-playback\""
-      ]
-    },
-    "comments": [
-      " AttributionReason says how a call was attributed, or why it was not."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/attribution.go",
-    "filename": "attribution.go",
-    "name": "Attribution",
-    "formattedName": "Attribution",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "ProfileID",
-        "jsonName": "ProfileID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reason",
-        "jsonName": "Reason",
-        "goType": "AttributionReason",
-        "typescriptType": "AttributionReason",
-        "usedTypescriptType": "AttributionReason",
-        "usedStructName": "profiles.AttributionReason",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Candidates",
-        "jsonName": "Candidates",
-        "goType": "[]int64",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Attribution is the result of AttributePlayback."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/avatars/avatars.go",
-    "filename": "avatars.go",
-    "name": "Avatar",
-    "formattedName": "Avatar",
-    "package": "avatars",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "File",
-        "jsonName": "file",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Category",
-        "jsonName": "category",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "License",
-        "jsonName": "license",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LicenseURL",
-        "jsonName": "licenseUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Creator",
-        "jsonName": "creator",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Source",
-        "jsonName": "source",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Origin",
-        "jsonName": "origin",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Attribution",
-        "jsonName": "attribution",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Filled at load time: URLPrefix + File"
-        ]
-      }
-    ],
-    "comments": [
-      " Avatar is one entry of catalog.json."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/importer/importer.go",
-    "filename": "importer.go",
-    "name": "ProfileExportInfo",
-    "formattedName": "ProfileExportInfo",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AvatarID",
-        "jsonName": "avatarId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Color",
-        "jsonName": "color",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreFormat",
-        "jsonName": "scoreFormat",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TitleLanguage",
-        "jsonName": "titleLanguage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/importer/importer.go",
-    "filename": "importer.go",
-    "name": "ProfileExport",
-    "formattedName": "ProfileExport",
-    "package": "importer",
-    "fields": [
-      {
-        "name": "Format",
-        "jsonName": "format",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExportedAt",
-        "jsonName": "exportedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Profile",
-        "jsonName": "profile",
-        "goType": "ProfileExportInfo",
-        "typescriptType": "ProfileExportInfo",
-        "usedTypescriptType": "ProfileExportInfo",
-        "usedStructName": "importer.ProfileExportInfo",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "settings.ProfileSettings",
-        "typescriptType": "ProfileSettings",
-        "usedTypescriptType": "ProfileSettings",
-        "usedStructName": "settings.ProfileSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Theme",
-        "jsonName": "theme",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Autoselect",
-        "jsonName": "autoselect",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Entries",
-        "jsonName": "entries",
-        "goType": "[]lists.ProfileImportEntry",
-        "typescriptType": "Array\u003cProfileImportEntry\u003e",
-        "usedTypescriptType": "ProfileImportEntry",
-        "usedStructName": "modules/library/contracts/lists.ProfileImportEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CustomLists",
-        "jsonName": "customLists",
-        "goType": "[]lists.ProfileExportCustomList",
-        "typescriptType": "Array\u003cProfileExportCustomList\u003e",
-        "usedTypescriptType": "ProfileExportCustomList",
-        "usedStructName": "modules/library/contracts/lists.ProfileExportCustomList",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Favourites",
-        "jsonName": "favourites",
-        "goType": "[]lists.ProfileExportFavourite",
-        "typescriptType": "Array\u003cProfileExportFavourite\u003e",
-        "usedTypescriptType": "ProfileExportFavourite",
-        "usedStructName": "modules/library/contracts/lists.ProfileExportFavourite",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WatchHistory",
-        "jsonName": "watchHistory",
-        "goType": "[]history.WatchHistoryRow",
-        "typescriptType": "Array\u003cWatchHistoryRow\u003e",
-        "usedTypescriptType": "WatchHistoryRow",
-        "usedStructName": "modules/library/contracts/history.WatchHistoryRow",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeProgress",
-        "jsonName": "episodeProgress",
-        "goType": "[]history.EpisodeProgressRow",
-        "typescriptType": "Array\u003cEpisodeProgressRow\u003e",
-        "usedTypescriptType": "EpisodeProgressRow",
-        "usedStructName": "modules/library/contracts/history.EpisodeProgressRow",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Activity",
-        "jsonName": "activity",
-        "goType": "[]lists.ProfileExportActivity",
-        "typescriptType": "Array\u003cProfileExportActivity\u003e",
-        "usedTypescriptType": "ProfileExportActivity",
-        "usedStructName": "modules/library/contracts/lists.ProfileExportActivity",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileExport is the profile export JSON (plan §3.5)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/lane.go",
-    "filename": "lane.go",
-    "name": "PlaybackLane",
-    "formattedName": "PlaybackLane",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "owner",
-        "jsonName": "owner",
-        "goType": "Profile",
-        "typescriptType": "Profile",
-        "usedTypescriptType": "Profile",
-        "usedStructName": "profiles.Profile",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "acquiredAt",
-        "jsonName": "acquiredAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "active",
-        "jsonName": "active",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAcquire",
-        "jsonName": "onAcquire",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "capacity",
-        "jsonName": "capacity",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PlaybackLane is the single global playback lane of phase 1 (plan §5 Fase 1): one",
-      " playback at a time on the whole server. The profile that starts a playback owns",
-      " the lane, so the progress, continuity and \"mark as watching\" of the server-side",
-      " players (which run without a request context) go to that profile. Phase 2 turns",
-      " this into one lane per profile."
-    ]
-  },
-  {
     "filepath": "../internal/profiles/metadata/bucket.go",
     "filename": "bucket.go",
     "name": "TokenBucket",
@@ -89588,351 +92254,6 @@
     ]
   },
   {
-    "filepath": "../internal/profiles/middleware.go",
-    "filename": "middleware.go",
-    "name": "MiddlewareConfig",
-    "formattedName": "MiddlewareConfig",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "ClientID",
-        "jsonName": "ClientID",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Platform",
-        "jsonName": "Platform",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reject",
-        "jsonName": "Reject",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RejectBusy",
-        "jsonName": "RejectBusy",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnProfile",
-        "jsonName": "OnProfile",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MiddlewareConfig wires the middleware to the server's client identity."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/model.go",
-    "filename": "model.go",
-    "name": "Profile",
-    "formattedName": "Profile",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AvatarID",
-        "jsonName": "avatarId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Color",
-        "jsonName": "color",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PinHash",
-        "jsonName": "",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PinFailed",
-        "jsonName": "",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PinLockedUntil",
-        "jsonName": "",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TokenVersion",
-        "jsonName": "",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SortOrder",
-        "jsonName": "sortOrder",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreFormat",
-        "jsonName": "scoreFormat",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TitleLanguage",
-        "jsonName": "titleLanguage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DeletedAt",
-        "jsonName": "deletedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastUsedAt",
-        "jsonName": "lastUsedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HasPin",
-        "jsonName": "hasPin",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AvatarURL",
-        "jsonName": "avatarUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Profile is a row of the profiles table. The PIN hash never leaves the server."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/model.go",
-    "filename": "model.go",
-    "name": "ProfileAuditEntry",
-    "formattedName": "ProfileAuditEntry",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ActorProfileID",
-        "jsonName": "actorProfileId",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TargetProfileID",
-        "jsonName": "targetProfileId",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TargetName",
-        "jsonName": "targetName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Action",
-        "jsonName": "action",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Detail",
-        "jsonName": "detail",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileAuditEntry is a row of profile_audit."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/model.go",
-    "filename": "model.go",
-    "name": "ProfilesStatus",
-    "formattedName": "ProfilesStatus",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "Enabled",
-        "jsonName": "enabled",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NeedsSetup",
-        "jsonName": "needsSetup",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxLanes",
-        "jsonName": "maxLanes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Enforced",
-        "jsonName": "enforced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfilesStatus is what /api/v1/status exposes about profiles."
-    ]
-  },
-  {
     "filepath": "../internal/profiles/profilestest/anilist.go",
     "filename": "anilist.go",
     "name": "FakeAnilist",
@@ -89997,1466 +92318,23 @@
     ]
   },
   {
-    "filepath": "../internal/profiles/profilews/profilews.go",
-    "filename": "profilews.go",
-    "name": "Tags",
-    "formattedName": "Tags",
-    "package": "profilews",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "byID",
-        "jsonName": "byID",
-        "goType": "map[string]int64",
-        "typescriptType": "Record\u003cstring, number\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Tags maps websocket client ids to profiles."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/profilews/profilews.go",
-    "filename": "profilews.go",
-    "name": "ProfileWS",
-    "formattedName": "ProfileWS",
-    "package": "profilews",
-    "fields": [
-      {
-        "name": "base",
-        "jsonName": "base",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "tags",
-        "jsonName": "tags",
-        "goType": "Tags",
-        "typescriptType": "Tags",
-        "usedTypescriptType": "Tags",
-        "usedStructName": "profilews.Tags",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "profile",
-        "jsonName": "profile",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "BroadcastWithoutProfile",
-        "jsonName": "BroadcastWithoutProfile",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileWS implements events.WSEventManagerInterface for the components of one",
-      " profile (or of the playback lane): SendEvent goes only to that profile's",
-      " clients. Targeted events and client event subscriptions are passed through."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/service.go",
-    "filename": "service.go",
-    "name": "Options",
-    "formattedName": "Options",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "DataDir",
-        "jsonName": "DataDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Enforce",
-        "jsonName": "Enforce",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TokenTTL",
-        "jsonName": "TokenTTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Now",
-        "jsonName": "Now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/service.go",
-    "filename": "service.go",
-    "name": "Service",
-    "formattedName": "Service",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "store",
-        "jsonName": "store",
-        "goType": "store.Store",
-        "typescriptType": "Store",
-        "usedTypescriptType": "Store",
-        "usedStructName": "store.Store",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "signer",
-        "jsonName": "signer",
-        "goType": "tokenSigner",
-        "typescriptType": "tokenSigner",
-        "usedTypescriptType": "tokenSigner",
-        "usedStructName": "profiles.tokenSigner",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "enforce",
-        "jsonName": "enforce",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "tokenTTL",
-        "jsonName": "tokenTTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "touchMu",
-        "jsonName": "touchMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastTouch",
-        "jsonName": "lastTouch",
-        "goType": "map[string]time.Time",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " clientID -\u003e last profile_devices write"
-        ]
-      },
-      {
-        "name": "stopPurge",
-        "jsonName": "stopPurge",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "stopOnce",
-        "jsonName": "stopOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lane",
-        "jsonName": "lane",
-        "goType": "PlaybackLane",
-        "typescriptType": "PlaybackLane",
-        "usedTypescriptType": "PlaybackLane",
-        "usedStructName": "profiles.PlaybackLane",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Service is the profile manager."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/service.go",
-    "filename": "service.go",
-    "name": "CreateInput",
-    "formattedName": "CreateInput",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AvatarID",
-        "jsonName": "avatarId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Color",
-        "jsonName": "color",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Pin",
-        "jsonName": "pin",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " optional PIN set at creation"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/service.go",
-    "filename": "service.go",
-    "name": "UpdateInput",
-    "formattedName": "UpdateInput",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AvatarID",
-        "jsonName": "avatarId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Color",
-        "jsonName": "color",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": [
-          " \"\" clears it"
-        ]
-      },
-      {
-        "name": "SortOrder",
-        "jsonName": "sortOrder",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScoreFormat",
-        "jsonName": "scoreFormat",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TitleLanguage",
-        "jsonName": "titleLanguage",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/profiles/service.go",
-    "filename": "service.go",
-    "name": "PinLockedError",
-    "formattedName": "PinLockedError",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "Until",
-        "jsonName": "Until",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PinLockedError carries when the lock ends. errors.Is(err, ErrPinLocked) is true."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/service.go",
-    "filename": "service.go",
-    "name": "ProfileSession",
-    "formattedName": "ProfileSession",
-    "package": "profiles",
-    "fields": [
-      {
-        "name": "ProfileToken",
-        "jsonName": "profileToken",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExpiresAt",
-        "jsonName": "expiresAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " unix seconds"
-        ]
-      },
-      {
-        "name": "Profile",
-        "jsonName": "profile",
-        "goType": "Profile",
-        "typescriptType": "Profile",
-        "usedTypescriptType": "Profile",
-        "usedStructName": "profiles.Profile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileSession is the result of selecting a profile."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "FullError",
-    "formattedName": "FullError",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "Max",
-        "jsonName": "Max",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Viewers",
-        "jsonName": "Viewers",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " profile names (or \"Guest\"), sorted"
-        ]
-      }
-    ],
-    "comments": [
-      " FullError is ErrLanesFull with who holds the slots."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "ViewerState",
-    "formattedName": "ViewerState",
-    "package": "sessions",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"preparing\"",
-        "\"ready\"",
-        "\"playing\""
-      ]
-    },
-    "comments": [
-      " ViewerState is the state of a session."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "Reason",
-    "formattedName": "Reason",
-    "package": "sessions",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"stopped\"",
-        "\"replaced\"",
-        "\"disconnected\"",
-        "\"idle\"",
-        "\"admin\"",
-        "\"failed\"",
-        "\"profile-gone\"",
-        "\"new-session\""
-      ]
-    },
-    "comments": [
-      " Reason a session ended."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "ViewerTracking",
-    "formattedName": "ViewerTracking",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "mediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalEpisodes",
-        "jsonName": "totalEpisodes",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentProgress",
-        "jsonName": "currentProgress",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ViewerTracking is the per-session manual progress tracking (upstream's",
-      " playbackmanager manual tracking was global; it is parked, internal/parked/mediaplayers)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "ViewerSession",
-    "formattedName": "ViewerSession",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientID",
-        "jsonName": "",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileID",
-        "jsonName": "profileId",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileName",
-        "jsonName": "profileName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Device",
-        "jsonName": "device",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episode",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "mediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "ViewerState",
-        "typescriptType": "ViewerState",
-        "usedTypescriptType": "ViewerState",
-        "usedStructName": "sessions.ViewerState",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartedAt",
-        "jsonName": "startedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastSeen",
-        "jsonName": "lastSeen",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Tracking",
-        "jsonName": "tracking",
-        "goType": "ViewerTracking",
-        "typescriptType": "ViewerTracking",
-        "usedTypescriptType": "ViewerTracking",
-        "usedStructName": "sessions.ViewerTracking",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Disconnected",
-        "jsonName": "disconnected",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ViewerSession is a snapshot of one viewer session."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "SessionEndedPayload",
-    "formattedName": "SessionEndedPayload",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "SessionID",
-        "jsonName": "sessionId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Reason",
-        "jsonName": "reason",
-        "goType": "Reason",
-        "typescriptType": "Reason",
-        "usedTypescriptType": "Reason",
-        "usedStructName": "sessions.Reason",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episode",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " SessionEndedPayload is the payload of EventSessionEnded."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "AcquireRequest",
-    "formattedName": "AcquireRequest",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "ClientID",
-        "jsonName": "ClientID",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileID",
-        "jsonName": "ProfileID",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " 0: a client without profile"
-        ]
-      },
-      {
-        "name": "ProfileName",
-        "jsonName": "ProfileName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Device",
-        "jsonName": "Device",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "MediaID",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Episode",
-        "jsonName": "Episode",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaTitle",
-        "jsonName": "MediaTitle",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " AcquireRequest asks for a slot."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "Options",
-    "formattedName": "Options",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "Max",
-        "jsonName": "Max",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisconnectGrace",
-        "jsonName": "DisconnectGrace",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IdleTimeout",
-        "jsonName": "IdleTimeout",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Events",
-        "jsonName": "Events",
-        "goType": "EventSender",
-        "typescriptType": "EventSender",
-        "usedTypescriptType": "EventSender",
-        "usedStructName": "sessions.EventSender",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnRelease",
-        "jsonName": "OnRelease",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RelayedBusy",
-        "jsonName": "RelayedBusy",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Now",
-        "jsonName": "Now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Options configure a Registry. Zero values take the defaults."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/sessions/sessions.go",
-    "filename": "sessions.go",
-    "name": "Registry",
-    "formattedName": "Registry",
-    "package": "sessions",
-    "fields": [
-      {
-        "name": "opts",
-        "jsonName": "opts",
-        "goType": "Options",
-        "typescriptType": "Options",
-        "usedTypescriptType": "Options",
-        "usedStructName": "sessions.Options",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "byClient",
-        "jsonName": "byClient",
-        "goType": "map[string]session",
-        "typescriptType": "Record\u003cstring, session\u003e",
-        "usedTypescriptType": "session",
-        "usedStructName": "sessions.session",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Registry holds the viewer sessions."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/player.go",
-    "filename": "player.go",
-    "name": "TVPlayerPrefs",
-    "formattedName": "TVPlayerPrefs",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "PreferredAudioLanguages",
-        "jsonName": "preferredAudioLanguages",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PreferredSubtitleLanguages",
-        "jsonName": "preferredSubtitleLanguages",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IgnoredSubtitleLabels",
-        "jsonName": "ignoredSubtitleLabels",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ShowSubtitles",
-        "jsonName": "showSubtitles",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SubtitleFontSize",
-        "jsonName": "subtitleFontSize",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AssRendering",
-        "jsonName": "assRendering",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoPlay",
-        "jsonName": "autoPlay",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoNextEpisode",
-        "jsonName": "autoNextEpisode",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SkipFillerEpisodes",
-        "jsonName": "skipFillerEpisodes",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoSkipOpEd",
-        "jsonName": "autoSkipOpEd",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SkipDurationSec",
-        "jsonName": "skipDurationSec",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ButtonSeekSec",
-        "jsonName": "buttonSeekSec",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DoubleTapSeekSec",
-        "jsonName": "doubleTapSeekSec",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Speed",
-        "jsonName": "speed",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LongPressFastForwardSpeed",
-        "jsonName": "longPressFastForwardSpeed",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TimeZone",
-        "jsonName": "timeZone",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " TVPlayerPrefs are the TV app's player preferences that follow the profile.",
-      " Every field is optional: nil = the app's default (or its local value).",
-      " SkipFillerEpisodes: \"next episode\" jumps over filler and recap episodes",
-      " when the anime's episode tags are known (Garceslab Anime).",
-      " TimeZone: the IANA time zone the TV shows airing times and Schedule days in",
-      " (\"America/Santo_Domingo\"); \"\" = automatic, the TV's own zone (Garceslab Anime)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/player.go",
-    "filename": "player.go",
-    "name": "WebPlayerPrefs",
-    "formattedName": "WebPlayerPrefs",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "VideoCore",
-        "jsonName": "videoCore",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaCore",
-        "jsonName": "mediaCore",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " WebPlayerPrefs are the web player's preferences: the video core settings",
-      " (languages, subtitle and caption styles, video enhancement) and the media",
-      " core preferences (autoplay, auto next, auto skip, volume, speed). They are",
-      " stored as the web app writes them (JSON objects, size-capped)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/player.go",
-    "filename": "player.go",
-    "name": "PlayerPrefs",
-    "formattedName": "PlayerPrefs",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "TV",
-        "jsonName": "tv",
-        "goType": "TVPlayerPrefs",
-        "typescriptType": "TVPlayerPrefs",
-        "usedTypescriptType": "TVPlayerPrefs",
-        "usedStructName": "settings.TVPlayerPrefs",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Web",
-        "jsonName": "web",
-        "goType": "WebPlayerPrefs",
-        "typescriptType": "WebPlayerPrefs",
-        "usedTypescriptType": "WebPlayerPrefs",
-        "usedStructName": "settings.WebPlayerPrefs",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UpdatedAt",
-        "jsonName": "updatedAt",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PlayerPrefs is profile_settings.value.player."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/player.go",
-    "filename": "player.go",
-    "name": "PlayerPrefsPatch",
-    "formattedName": "PlayerPrefsPatch",
-    "package": "settings",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[string]json.RawMessage",
-      "typescriptType": "Record\u003cstring, RawMessage\u003e",
-      "declaredValues": null,
-      "usedStructName": "json.RawMessage"
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/profiles/settings/settings.go",
-    "filename": "settings.go",
-    "name": "ProfileLibraryOverrides",
-    "formattedName": "ProfileLibraryOverrides",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "AutoUpdateProgress",
-        "jsonName": "autoUpdateProgress",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoPlayNextEpisode",
-        "jsonName": "autoPlayNextEpisode",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnableWatchContinuity",
-        "jsonName": "enableWatchContinuity",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DefaultPlaybackSource",
-        "jsonName": "defaultPlaybackSource",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Library overrides (nil = use the global value)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/settings.go",
-    "filename": "settings.go",
-    "name": "ProfileAnilistOverrides",
-    "formattedName": "ProfileAnilistOverrides",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "HideAudienceScore",
-        "jsonName": "hideAudienceScore",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EnableAdultContent",
-        "jsonName": "enableAdultContent",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BlurAdultContent",
-        "jsonName": "blurAdultContent",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Anilist overrides (display preferences; AniList itself is anonymous)."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/settings.go",
-    "filename": "settings.go",
-    "name": "ProfileSettings",
-    "formattedName": "ProfileSettings",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "Library",
-        "jsonName": "library",
-        "goType": "ProfileLibraryOverrides",
-        "typescriptType": "ProfileLibraryOverrides",
-        "usedTypescriptType": "ProfileLibraryOverrides",
-        "usedStructName": "settings.ProfileLibraryOverrides",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Anilist",
-        "jsonName": "anilist",
-        "goType": "ProfileAnilistOverrides",
-        "typescriptType": "ProfileAnilistOverrides",
-        "usedTypescriptType": "ProfileAnilistOverrides",
-        "usedStructName": "settings.ProfileAnilistOverrides",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MarkWatchingOnStart",
-        "jsonName": "markWatchingOnStart",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CompletedAction",
-        "jsonName": "completedAction",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Player",
-        "jsonName": "player",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ProfileSettings is the JSON stored in profile_settings.value."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/settings/settings.go",
-    "filename": "settings.go",
-    "name": "Store",
-    "formattedName": "Store",
-    "package": "settings",
-    "fields": [
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cache",
-        "jsonName": "cache",
-        "goType": "map[int64]ProfileSettings",
-        "typescriptType": "Record\u003cnumber, ProfileSettings\u003e",
-        "usedTypescriptType": "ProfileSettings",
-        "usedStructName": "settings.ProfileSettings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playerMu",
-        "jsonName": "playerMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/profiles/store/store.go",
     "filename": "store.go",
     "name": "Store",
     "formattedName": "Store",
     "package": "store",
     "fields": [
+      {
+        "name": "handle",
+        "jsonName": "handle",
+        "goType": "sqlitex.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "sqlitex.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
       {
         "name": "db",
         "jsonName": "db",
@@ -91478,7 +92356,9 @@
         "comments": []
       }
     ],
-    "comments": []
+    "comments": [
+      " Store is an open profiles.db with its schema applied."
+    ]
   },
   {
     "filepath": "../internal/releases/localfile/localfile.go",
@@ -92183,6 +93063,109 @@
     "comments": [
       " Store holds the current value of a group of settings of type T. The zero Store is empty and",
       " ready to use; it must not be copied after first use."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/sqlitex/sqlitex.go",
+    "filename": "sqlitex.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "sqlitex",
+    "fields": [
+      {
+        "name": "ForeignKeys",
+        "jsonName": "ForeignKeys",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BusyTimeout",
+        "jsonName": "BusyTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Synchronous",
+        "jsonName": "Synchronous",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxOpenConns",
+        "jsonName": "MaxOpenConns",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxIdleConns",
+        "jsonName": "MaxIdleConns",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConnMaxLifetime",
+        "jsonName": "ConnMaxLifetime",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options are the connection options of a file. Zero values leave SQLite's defaults, except the",
+      " journal mode, which is always WAL."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/sqlitex/sqlitex.go",
+    "filename": "sqlitex.go",
+    "name": "DB",
+    "formattedName": "DB",
+    "package": "sqlitex",
+    "fields": [
+      {
+        "name": "gorm",
+        "jsonName": "gorm",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DB is an open database file."
     ]
   },
   {

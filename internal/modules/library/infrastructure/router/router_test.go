@@ -9,12 +9,13 @@ import (
 	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/modules/library/infrastructure/router"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
-	"seanime/internal/profiles"
-	"seanime/internal/profiles/avatars"
+	"seanime/internal/modules/profiles/application/avatars"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/infrastructure/profilews"
+	"seanime/internal/modules/profiles/infrastructure/settings"
+	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/profilews"
-	"seanime/internal/profiles/settings"
 	"seanime/internal/profiles/store"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -27,7 +28,8 @@ import (
 )
 
 type env struct {
-	svc  *profiles.Service
+	svc  *profilessqlite.Service
+	st   *store.Store
 	db   *gorm.DB
 	r    *router.Router
 	fake *profilestest.FakeAnilist
@@ -38,17 +40,17 @@ func newEnv(t *testing.T) *env {
 	st, err := store.Open("")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
-	svc, err := profiles.New(st, profiles.Options{})
+	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t) // fails the test on any token or mutation
 	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
 	require.NoError(t, err)
-	return &env{svc: svc, db: st.DB(), r: router.New(router.Options{Meta: meta, DB: st.DB(), ActiveProfileIDs: svc.ActiveProfileIDs}), fake: fake}
+	return &env{svc: svc, st: st, db: st.DB(), r: router.New(router.Options{Meta: meta, DB: st.DB(), ActiveProfileIDs: svc.ActiveProfileIDs}), fake: fake}
 }
 
 func (e *env) ctxFor(t *testing.T, name string) (context.Context, *profiles.Profile) {
 	t.Helper()
-	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.Catalog()[0].ID})
+	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.MustLoad().All()[0].ID})
 	require.NoError(t, err)
 	return profiles.WithProfile(context.Background(), p), p
 }
@@ -194,7 +196,7 @@ func TestContinuityIsIsolated(t *testing.T) {
 	cacher, err := filecache.NewCacher(filepath.Join(t.TempDir(), "cache"))
 	require.NoError(t, err)
 	m := continuity.NewManager(&continuity.NewManagerOptions{FileCacher: cacher, Logger: util.NewLogger()})
-	sstore := settings.NewStore(e.db)
+	sstore := settings.NewStore(e.st.Handle())
 	m.SetHistoryStore(librarysqlite.NewHistoryStore(e.db), func() context.Context { return lane.Context(context.Background()) },
 		func(ctx context.Context) *continuity.Settings {
 			pid := profiles.IDFromContext(ctx)
@@ -240,7 +242,7 @@ func TestSettingsAreIsolated(t *testing.T) {
 	e := newEnv(t)
 	ctxA, a := e.ctxFor(t, "Ana")
 	_, b := e.ctxFor(t, "Bruno")
-	s := settings.NewStore(e.db)
+	s := settings.NewStore(e.st.Handle())
 
 	global := &models.Settings{Library: &models.LibrarySettings{AutoUpdateProgress: true, LibraryPath: "/anime"}, Anilist: &models.AnilistSettings{}}
 	// A saves a full body with its own values: they go to A, the global body keeps the old ones.

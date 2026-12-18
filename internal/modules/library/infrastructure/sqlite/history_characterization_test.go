@@ -4,8 +4,9 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/modules/library/application/continuity"
-	"seanime/internal/profiles"
-	"seanime/internal/profiles/avatars"
+	"seanime/internal/modules/profiles/application/avatars"
+	profiles "seanime/internal/modules/profiles/contracts"
+	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 	"seanime/internal/profiles/store"
 	"testing"
 	"time"
@@ -22,7 +23,7 @@ import (
 
 type historyEnv struct {
 	db    *gorm.DB
-	svc   *profiles.Service
+	svc   *profilessqlite.Service
 	store *HistoryStore
 	clock time.Time
 }
@@ -32,7 +33,7 @@ func newHistoryEnv(t *testing.T) *historyEnv {
 	st, err := store.Open("")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
-	svc, err := profiles.New(st, profiles.Options{})
+	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	e := &historyEnv{db: st.DB(), svc: svc, clock: time.Unix(1_700_000_000, 0)}
 	e.store = NewHistoryStore(st.DB())
@@ -42,7 +43,7 @@ func newHistoryEnv(t *testing.T) *historyEnv {
 
 func (e *historyEnv) profile(t *testing.T, name string) (context.Context, *profiles.Profile) {
 	t.Helper()
-	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.Catalog()[0].ID})
+	p, err := e.svc.Create(context.Background(), profiles.CreateInput{Name: name, AvatarID: avatars.MustLoad().All()[0].ID})
 	require.NoError(t, err)
 	return profiles.WithProfile(context.Background(), p), p
 }

@@ -14,7 +14,8 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
-	"seanime/internal/profiles/sessions"
+	appsessions "seanime/internal/modules/profiles/application/sessions"
+	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	"strings"
@@ -282,7 +283,7 @@ func TestThreeViewersDirectPlayThroughTheRoutes(t *testing.T) {
 func TestDirectSessionDisconnectGraceThroughTheWebsocketHooks(t *testing.T) {
 	env, ws, _ := newViewersEnv(t)
 	// A registry with no grace, so the disconnect frees the slot right away.
-	env.app.ProfilesRuntime.Viewers = sessions.New(sessions.Options{DisconnectGrace: -1, Events: ws})
+	env.app.ProfilesRuntime.Viewers = appsessions.New(appsessions.Options{DisconnectGrace: -1, Events: ws})
 	env.app.InstallProfilesRuntime()
 	_, token := env.session("Ana", "tv-ana")
 	code, _ := startDirect(env, "tv-ana", token, 1)

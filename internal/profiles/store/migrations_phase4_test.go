@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"path/filepath"
+	"seanime/internal/shared/sqlitex"
 	"testing"
 
 	"github.com/glebarez/sqlite"
@@ -16,7 +17,7 @@ import (
 // actor still becomes NULL when its profile is purged.
 func TestPhase4AuditMigrationUpgradesV1(t *testing.T) {
 	path := filepath.Join(t.TempDir(), FileName)
-	db, err := gorm.Open(sqlite.Open(path+"?"+dsnPragmas), &gorm.Config{})
+	db, err := gorm.Open(sqlite.Open(path+"?"+sqlitex.DSNPragmas(ConnOptions())), &gorm.Config{})
 	require.NoError(t, err)
 	sqlDB, _ := db.DB()
 	defer sqlDB.Close()

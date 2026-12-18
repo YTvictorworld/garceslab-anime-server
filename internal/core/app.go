@@ -27,13 +27,13 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
-	"seanime/internal/profiles"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/updater"
@@ -165,8 +165,10 @@ type (
 		// Hydrated by migrations.go when there's a version change
 		ShowTour string
 
-		// profiles-hook: local profiles manager (profiles.db)
-		Profiles *profiles.Service
+		// profiles-hook: local profiles manager (profiles.db; nil without profiles, mobile/)
+		Profiles profiles.Service
+		// profiles-hook: the profiles module's parts (internal/host builds them, S-12)
+		ProfilesParts *ProfilesParts
 		// profiles-hook: router platform, playback lane, per-profile settings/history (nil in offline mode)
 		ProfilesRuntime *ProfilesRuntime
 
@@ -278,9 +280,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	HandleNewDatabaseEntries(database, logger)
 
-	// profiles-hook: open profiles.db (fails startup if foreign keys are off)
-	profilesService := initProfiles(cfg, logger)
-
 	// Clean up old database entries using the cleanup manager to prevent concurrent access issues
 	database.RunDatabaseCleanup() // Remove old entries from all tables sequentially
 
@@ -318,6 +317,14 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Initialize WebSocket event manager for real-time communication
 	wsEventManager := events.NewWSEventManager(logger)
+
+	// profiles-hook: open profiles.db and build the profiles module (fails startup if foreign
+	// keys are off; internal/host's hook, refactor step S-12)
+	profilesParts := openProfiles(configOpts.OpenProfiles, cfg, wsEventManager, logger)
+	var profilesService profiles.Service
+	if profilesParts != nil {
+		profilesService = profilesParts.Service
+	}
 
 	// Exit if no WebSocket connections in desktop sidecar mode
 	if configOpts.Flags.IsDesktopSidecar {
@@ -373,8 +380,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
-	if profilesPlatformEnabled(cfg) && configOpts.NewProfileLists != nil {
-		profilesRuntime = newProfilesRuntime(profilesService, wsEventManager, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
+	if profilesPlatformEnabled(cfg) && profilesParts != nil && configOpts.NewProfileLists != nil {
+		profilesRuntime = newProfilesRuntime(profilesParts, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
 			configOpts.NewProfileHistory, configOpts.NewProfileLists)
 		activePlatformRef.Set(profilesRuntime.Router)
 		logger.Info().Msg("app: Using the local profiles platform")
@@ -454,10 +461,13 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ServerPasswordHash:              serverPasswordHash,
 		ClientIdentitySecret:            util.GenerateCryptoID(),
 		Profiles:                        profilesService, // profiles-hook
+		ProfilesParts:                   profilesParts,   // profiles-hook
 		ProfilesRuntime:                 profilesRuntime, // profiles-hook
 	}
 
-	app.AddCleanupFunction(func() { _ = profilesService.Close() }) // profiles-hook
+	if profilesParts != nil && profilesParts.Close != nil {
+		app.AddCleanupFunction(func() { _ = profilesParts.Close() }) // profiles-hook
+	}
 	// Garceslab Anime (#118): stop the background work of the AniList cache layers on stop and
 	// restart (self-update), so the old app doesn't keep syncing queued list updates next to
 	// the new one. Platforms switched later are closed by UpdatePlatform; Close is idempotent.

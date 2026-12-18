@@ -17,8 +17,8 @@ import (
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/plugin"
-	"seanime/internal/profiles"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
@@ -321,7 +321,7 @@ func TestPluginListWriteDuringRelayedPlaybackStillGoesToTheLaneOwner(t *testing.
 		vm := pluginVM(t, env)
 
 		// Phase 1 behaviour: the relayed lane owner.
-		require.NoError(t, env.app.ProfilesRuntime.Lane.Acquire(ana))
+		require.NoError(t, env.app.ProfilesRuntime.Lane.AcquireFor(ana, ""))
 		require.NoError(t, pluginMarkWatching(vm, 1, 2))
 		require.Equal(t, map[int]int{1: 2}, listOf(t, env, ana))
 

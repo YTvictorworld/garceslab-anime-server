@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/core"
+	"seanime/internal/handlers"
 	"seanime/internal/shared/eventbus"
 	"time"
 
@@ -21,6 +22,8 @@ type moduleSet struct {
 	bus     *eventbus.Bus
 	modules []Module
 	started []Module
+	// profiles is the profiles module's middleware (nil: no profiles).
+	profiles echo.MiddlewareFunc
 }
 
 // newModuleSet builds the event bus, the active modules (from core.App) and the parked features'
@@ -28,11 +31,21 @@ type moduleSet struct {
 // programming error and stops the server.
 func newModuleSet(app *core.App) *moduleSet {
 	bus := eventbus.New(*app.Logger)
-	set, err := buildModuleSet(*app.Logger, bus, append(activeModules(legacyDeps(app, bus)), parkedModules()...))
+	deps := legacyDeps(app, bus)
+	set, err := buildModuleSet(*app.Logger, bus, append(activeModules(deps), parkedModules()...))
 	if err != nil {
 		app.Logger.Fatal().Err(err).Msg("host: Invalid module list")
 	}
+	if deps.Profiles != nil {
+		set.profiles = deps.Profiles.Middleware(handlers.RequestClientID, handlers.RequestClientPlatform, deps.ProfilesRuntimeReady)
+	}
 	return set
+}
+
+// routeSetup is what the legacy route setup mounts besides its own routes: the modules' routes
+// and the profiles module's middleware.
+func (s *moduleSet) routeSetup() handlers.ModuleRoutes {
+	return handlers.ModuleRoutes{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
 }
 
 // buildModuleSet checks the list: every module has a name and no two share one.
@@ -58,6 +71,16 @@ func buildModuleSet(logger zerolog.Logger, bus *eventbus.Bus, modules []Module) 
 func (s *moduleSet) routes(v1 *echo.Group) {
 	for _, m := range s.modules {
 		m.Routes(v1)
+	}
+}
+
+// rootRoutes adds the routes some modules serve outside /api (the profile avatar images): those
+// modules have a RootRoutes method.
+func (s *moduleSet) rootRoutes(e *echo.Echo) {
+	for _, m := range s.modules {
+		if r, ok := m.(interface{ RootRoutes(e *echo.Echo) }); ok {
+			r.RootRoutes(e)
+		}
 	}
 }
 

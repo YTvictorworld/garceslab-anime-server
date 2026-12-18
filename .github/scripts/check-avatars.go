@@ -5,7 +5,7 @@
 // attribution and a creator that LICENSES.md credits, ids are unique and the file
 // exists. Every file in files/ must be in the catalog.
 //
-//	go run .github/scripts/check-avatars.go [internal/profiles/avatars]
+//	go run .github/scripts/check-avatars.go [internal/modules/profiles/application/avatars]
 package main
 
 import (
@@ -28,7 +28,7 @@ type avatar struct {
 }
 
 func main() {
-	dir := "internal/profiles/avatars"
+	dir := "internal/modules/profiles/application/avatars"
 	if len(os.Args) > 1 {
 		dir = os.Args[1]
 	}

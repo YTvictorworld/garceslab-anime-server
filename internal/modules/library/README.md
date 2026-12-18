@@ -12,18 +12,28 @@ the same tables and the same TypeScript names.
   constructors through `core.ConfigOptions` (`internal/host/run.go`):
   - `NewContinuity`: the watch history manager, on the app's file cache (the history of the
     server without profiles);
-  - `NewProfileHistory`: the per-profile history store on `profiles.db`, which the profiles
-    runtime plugs into the manager (`SetHistoryStore`, `internal/core/profiles.go`);
+  - `NewProfileHistory`: the per-profile history store on `profiles.db` (the handle
+    `internal/host` opened, S-12), which the profiles runtime plugs into the manager
+    (`SetHistoryStore`, `internal/core/profiles.go`);
   - `NewProgress`: the `Progress` contract on the playback's platform. Its only user, the desktop
     playback manager, is parked (`internal/parked/mediaplayers`, #143), so nothing wires it now;
     a player that writes progress through `library` uses it;
-  - `NewProfileLists`: the per-profile lists on profiles.db (`router.New`), the platform installed
-    behind the app's AniList platform (`ProfilesRuntime.Router` in `internal/core/profiles.go`);
+  - `NewProfileLists`: the per-profile lists on profiles.db (the handle `internal/host` opened,
+    and the profiles contract's `Service` for the active profiles; `router.New`), the platform
+    installed behind the app's AniList platform (`ProfilesRuntime.Router` in
+    `internal/core/profiles.go`);
   - `NewPlaylists`: the playlist queries on seanime.db, the `anime.PlaylistStore` the playlist
     handlers and the playlist manager use.
 
-  No routes and no background work yet: the continuity endpoints are still
-  `internal/handlers/continuity.go`.
+  `New` builds the module itself: since S-12 it serves the current profile's list routes
+  (`webapi/`); host gives it the lists `core.NewApp` built and the collection refresh. No
+  background work; the continuity endpoints are still `internal/handlers/continuity.go`.
+- `webapi/` (S-12): the current profile's list routes, moved from `internal/handlers` with their
+  file names (the web groups endpoints by file name): `profiles_library.go` (favourites, the
+  entry editor, custom list rename and order, recently watched) and `profiles_data.go` (the
+  custom lists and the activity; the rest of that web group, the profile's settings, imports and
+  export, is the profiles module's file of the same name). The answers are the same: 401
+  `PROFILE_REQUIRED` without a profile, 503 without per-profile lists.
 - `contracts/continuity` (package `continuity`, TypeScript prefix `Continuity_` as before): the
   history types (`WatchHistoryItem`, `Kind`, `Settings`, the options and responses), the
   `Manager` interface that legacy code holds (players, handlers, plugins) and the `HistoryStore`
@@ -67,13 +77,12 @@ the same tables and the same TypeScript names.
 
 | What | Where | Why it is not in the module yet |
 |---|---|---|
-| The profile export's file format (the profile, its settings, theme and auto-select around the library's part) | `internal/profiles/importer` | it belongs to `profiles` (§4.7 bis of the plan: the profile export asks the library for its part); it moves with S-12 |
 | The playlist store's interface (`PlaylistStore`) and the playlist models | `internal/library/entries`, `internal/database/models` | a contract can't carry `Playlist`, which holds library entries and local files (S-14); the models are API types (`Models_*`) |
 | The anime library entries (everything that holds a `LocalFile`) | `internal/library/entries` | legacy code and the parked onlinestream contracts import it, and it needs `LocalFile` (S-14) |
 | `silenced_media_entries` (seanime.db) | `internal/database/models`, `internal/database/db` | its model is an API type (`Models_*`) read by the handlers and the plugins |
 | The local files and their cache | `internal/database/db_bridge` | the scanner that wrote them is parked (S-16b, `internal/parked/scanner`); the library entries and the TV still read them, and `table_owners.txt` still names `parked/scanner` as the owner of `local_files` (to decide when the scanner comes back) |
 | The playback manager (desktop players, manual tracking of external players) | was `internal/library/playbackmanager` | parked with the desktop players right after this step (S-16c, #143): `internal/parked/mediaplayers` |
-| The continuity, list and playlist endpoints | `internal/handlers` | they move to `webapi/` later (the list endpoints with `profiles`, S-12) |
+| The continuity and playlist endpoints | `internal/handlers` | they move to `webapi/` later (the list endpoints moved in S-12) |
 
 **`mobile/`** calls `core.NewApp` without `internal/host`, so it passes none of the constructors:
 there the app has no continuity manager, no per-profile history store, no per-profile lists (so no
@@ -81,5 +90,7 @@ profiles runtime, as in offline mode) and no playlists: the playlist routes answ
 are not available in this build") and the playlist manager refuses a start with an error toast.
 It also calls `handlers.InitRoutes` without modules, so the routes that moved into modules in #227,
 `GET /api/v1/search/suggest` (`titleindex`) and `/api/v1/tv-updates/*` (`tvupdates`), answer 404
-there (before #227 the legacy handlers served them). `mobile/` can't import a module (archtest),
-and it is planned to be parked.
+there (before #227 the legacy handlers served them); since S-12 the profile and list routes
+(`/api/v1/profiles...`, `/api/v1/avatars`, `/profile-avatars/*`) answer 404 there too (see the
+profiles module's README). `mobile/` can't import a module (archtest), and it is planned to be
+parked.

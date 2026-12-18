@@ -1,0 +1,1459 @@
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": null,
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": true
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+GET /api/v1/profiles -> OK
+{
+  "data": []
+}
+
+GET /api/v1/avatars -> OK
+54 avatars, first: {"category":"characters","creator":"Lisa Wischofsky","file":"gl-lorelei-01.svg","id":"gl-lorelei-01","label":"Lorelei Aiko","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","origin":"https://www.figma.com/community/file/1198749693280469639","source":"https://github.com/dicebear/styles/blob/v10.6.0/src/lorelei.json","url":"/profile-avatars/gl-lorelei-01.svg"}
+
+GET /profile-avatars/gl-lorelei-01.svg -> OK
+Content-Type: image/svg+xml
+Cache-Control: public, max-age=86400
+Cross-Origin-Resource-Policy: cross-origin
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+body bytes: 5152
+
+GET /profile-avatars/nope.svg -> Not Found
+body bytes: 0
+
+GET /profile-avatars/..%2Fcatalog.json -> Not Found
+body bytes: 0
+
+HEAD /profile-avatars/gl-lorelei-01.svg -> OK
+Content-Type: image/svg+xml
+Cache-Control: public, max-age=86400
+Cross-Origin-Resource-Policy: cross-origin
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+body bytes: 10304
+
+HEAD /profile-avatars/nope.svg -> Not Found
+body bytes: 0
+
+HEAD /profile-avatars/..%2Fcatalog.json -> Not Found
+body bytes: 0
+
+POST /api/v1/profiles -> OK
+{
+  "data": {
+    "avatarId": "gl-lorelei-01",
+    "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+    "color": "#ff8800",
+    "createdAt": "\u003ctime\u003e",
+    "hasPin": false,
+    "id": 1,
+    "name": "Ana",
+    "scoreFormat": "POINT_10_DECIMAL",
+    "sortOrder": 0,
+    "titleLanguage": "ROMAJI",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+POST /api/v1/profiles -> OK
+{
+  "data": {
+    "avatarId": "gl-clay-02",
+    "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+    "createdAt": "\u003ctime\u003e",
+    "hasPin": true,
+    "id": 2,
+    "name": "Bob",
+    "scoreFormat": "POINT_10_DECIMAL",
+    "sortOrder": 1,
+    "titleLanguage": "ROMAJI",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+POST /api/v1/profiles -> Conflict
+{
+  "error": "PROFILE_NAME_TAKEN"
+}
+
+POST /api/v1/profiles -> Bad Request
+{
+  "error": "PROFILE_INVALID_NAME"
+}
+
+POST /api/v1/profiles -> Bad Request
+{
+  "error": "PROFILE_INVALID_NAME"
+}
+
+POST /api/v1/profiles -> Bad Request
+{
+  "error": "PROFILE_INVALID_AVATAR"
+}
+
+POST /api/v1/profiles -> Bad Request
+{
+  "error": "PROFILE_INVALID_COLOR"
+}
+
+POST /api/v1/profiles -> Bad Request
+{
+  "error": "PROFILE_INVALID_PIN"
+}
+
+POST /api/v1/profiles -> Bad Request
+{
+  "error": "code=400, message=json: cannot unmarshal string into Go value of type profiles.CreateInput, internal=json: cannot unmarshal string into Go value of type profiles.CreateInput"
+}
+
+POST /api/v1/profiles -> OK
+{
+  "data": {
+    "avatarId": "gl-planets-01",
+    "avatarUrl": "/profile-avatars/gl-planets-01.svg",
+    "createdAt": "\u003ctime\u003e",
+    "hasPin": false,
+    "id": 3,
+    "name": "Carl",
+    "scoreFormat": "POINT_10_DECIMAL",
+    "sortOrder": 2,
+    "titleLanguage": "ROMAJI",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/profiles -> OK
+{
+  "data": [
+    {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "color": "#ff8800",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 0,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-clay-02",
+      "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": true,
+      "id": 2,
+      "name": "Bob",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-planets-01",
+      "avatarUrl": "/profile-avatars/gl-planets-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 3,
+      "name": "Carl",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 2,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+PATCH /api/v1/profiles/1 -> OK
+{
+  "data": {
+    "avatarId": "gl-sprouts-01",
+    "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+    "createdAt": "\u003ctime\u003e",
+    "hasPin": false,
+    "id": 1,
+    "name": "Ana María",
+    "scoreFormat": "POINT_100",
+    "sortOrder": 5,
+    "titleLanguage": "ENGLISH",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+PATCH /api/v1/profiles/1 -> Conflict
+{
+  "error": "PROFILE_NAME_TAKEN"
+}
+
+PATCH /api/v1/profiles/1 -> Bad Request
+{
+  "error": "PROFILE_INVALID_FIELD"
+}
+
+PATCH /api/v1/profiles/1 -> Bad Request
+{
+  "error": "PROFILE_INVALID_FIELD"
+}
+
+PATCH /api/v1/profiles/1 -> Bad Request
+{
+  "error": "PROFILE_INVALID_AVATAR"
+}
+
+PATCH /api/v1/profiles/1 -> OK
+{
+  "data": {
+    "avatarId": "gl-sprouts-01",
+    "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+    "createdAt": "\u003ctime\u003e",
+    "hasPin": false,
+    "id": 1,
+    "name": "Ana María",
+    "scoreFormat": "POINT_100",
+    "sortOrder": 5,
+    "titleLanguage": "ENGLISH",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+PATCH /api/v1/profiles/999 -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+PATCH /api/v1/profiles/abc -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+POST /api/v1/profiles/1/select -> OK
+Set-Cookie: Seanime-Profile=<token>; Path=/; HttpOnly; SameSite=Lax
+{
+  "data": {
+    "expiresAt": "\u003ctime\u003e",
+    "profile": {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "profileToken": "\u003cvolatile\u003e"
+  }
+}
+
+POST /api/v1/profiles/1/select -> OK
+Set-Cookie: Seanime-Profile=<token>; Path=/; HttpOnly; SameSite=Lax
+{
+  "data": {
+    "expiresAt": "\u003ctime\u003e",
+    "profile": {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "profileToken": "\u003cvolatile\u003e"
+  }
+}
+
+POST /api/v1/profiles/2/select -> Forbidden
+{
+  "error": "PROFILE_PIN_REQUIRED"
+}
+
+POST /api/v1/profiles/2/select -> Forbidden
+{
+  "error": "PROFILE_WRONG_PIN"
+}
+
+POST /api/v1/profiles/2/select -> OK
+Set-Cookie: Seanime-Profile=<token>; Path=/; HttpOnly; SameSite=Lax
+{
+  "data": {
+    "expiresAt": "\u003ctime\u003e",
+    "profile": {
+      "avatarId": "gl-clay-02",
+      "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": true,
+      "id": 2,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Bob",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "profileToken": "\u003cvolatile\u003e"
+  }
+}
+
+POST /api/v1/profiles/999/select -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+GET /api/v1/status (cookie) -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": {
+      "avatarId": "gl-clay-02",
+      "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": true,
+      "id": 2,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Bob",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": null,
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": null,
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+PUT /api/v1/profiles/2/pin -> Bad Request
+{
+  "error": "PROFILE_INVALID_PIN"
+}
+
+PUT /api/v1/profiles/2/pin -> OK
+{
+  "data": true
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": null,
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+PUT /api/v1/profiles/2/pin -> OK
+{
+  "data": true
+}
+
+PUT /api/v1/profiles/3/pin -> OK
+{
+  "data": true
+}
+
+PUT /api/v1/profiles/3/pin -> OK
+{
+  "data": true
+}
+
+PUT /api/v1/profiles/999/pin -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+POST /api/v1/profiles/3/select -> Forbidden
+{
+  "error": "PROFILE_WRONG_PIN"
+}
+
+POST /api/v1/profiles/3/select -> Forbidden
+{
+  "error": "PROFILE_WRONG_PIN"
+}
+
+POST /api/v1/profiles/3/select -> Forbidden
+{
+  "error": "PROFILE_WRONG_PIN"
+}
+
+POST /api/v1/profiles/3/select -> Forbidden
+{
+  "error": "PROFILE_WRONG_PIN"
+}
+
+POST /api/v1/profiles/3/select -> Too Many Requests
+Retry-After: <seconds>
+{
+  "error": "PROFILE_PIN_LOCKED"
+}
+
+POST /api/v1/profiles/3/select -> Too Many Requests
+Retry-After: <seconds>
+{
+  "error": "PROFILE_PIN_LOCKED"
+}
+
+POST /api/v1/profiles/logout -> OK
+Set-Cookie: Seanime-Profile=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax
+{
+  "data": true
+}
+
+POST /api/v1/profiles/logout -> OK
+Set-Cookie: Seanime-Profile=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax
+{
+  "data": true
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+POST /api/v1/profiles/2/select -> OK
+Set-Cookie: Seanime-Profile=<token>; Path=/; HttpOnly; SameSite=Lax
+{
+  "data": {
+    "expiresAt": "\u003ctime\u003e",
+    "profile": {
+      "avatarId": "gl-clay-02",
+      "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 2,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Bob",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "profileToken": "\u003cvolatile\u003e"
+  }
+}
+
+DELETE /api/v1/profiles/2 -> OK
+Set-Cookie: Seanime-Profile=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax
+{
+  "data": true
+}
+
+DELETE /api/v1/profiles/2 -> OK
+{
+  "data": true
+}
+
+DELETE /api/v1/profiles/999 -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": null,
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": false,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": null,
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+POST /api/v1/profiles/2/select -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+PATCH /api/v1/profiles/2 -> Conflict
+{
+  "error": "PROFILE_DELETED"
+}
+
+PUT /api/v1/profiles/2/pin -> Conflict
+{
+  "error": "PROFILE_DELETED"
+}
+
+GET /api/v1/profiles -> OK
+{
+  "data": [
+    {
+      "avatarId": "gl-planets-01",
+      "avatarUrl": "/profile-avatars/gl-planets-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": true,
+      "id": 3,
+      "name": "Carl",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 2,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+GET /api/v1/profiles?deleted=true -> OK
+{
+  "data": [
+    {
+      "avatarId": "gl-clay-02",
+      "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+      "createdAt": "\u003ctime\u003e",
+      "deletedAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 2,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Bob",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-planets-01",
+      "avatarUrl": "/profile-avatars/gl-planets-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": true,
+      "id": 3,
+      "name": "Carl",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 2,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+POST /api/v1/profiles/1/restore -> Conflict
+{
+  "error": "PROFILE_NOT_DELETED"
+}
+
+POST /api/v1/profiles/2/restore -> OK
+{
+  "data": {
+    "avatarId": "gl-clay-02",
+    "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+    "createdAt": "\u003ctime\u003e",
+    "hasPin": false,
+    "id": 2,
+    "lastUsedAt": "\u003ctime\u003e",
+    "name": "Bob",
+    "scoreFormat": "POINT_10_DECIMAL",
+    "sortOrder": 1,
+    "titleLanguage": "ROMAJI",
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+POST /api/v1/profiles/999/restore -> Not Found
+{
+  "error": "PROFILE_NOT_FOUND"
+}
+
+GET /api/v1/profiles -> OK
+{
+  "data": [
+    {
+      "avatarId": "gl-clay-02",
+      "avatarUrl": "/profile-avatars/gl-clay-02.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 2,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Bob",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-planets-01",
+      "avatarUrl": "/profile-avatars/gl-planets-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": true,
+      "id": 3,
+      "name": "Carl",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 2,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-sprouts-01",
+      "avatarUrl": "/profile-avatars/gl-sprouts-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana María",
+      "scoreFormat": "POINT_100",
+      "sortOrder": 5,
+      "titleLanguage": "ENGLISH",
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+GET /api/v1/profiles/audit -> OK
+{
+  "data": [
+    {
+      "action": "restore",
+      "createdAt": "\u003ctime\u003e",
+      "id": 11,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "delete",
+      "actorProfileId": 2,
+      "createdAt": "\u003ctime\u003e",
+      "id": 10,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "pin_set",
+      "createdAt": "\u003ctime\u003e",
+      "id": 9,
+      "targetName": "Carl",
+      "targetProfileId": 3
+    },
+    {
+      "action": "pin_remove",
+      "createdAt": "\u003ctime\u003e",
+      "id": 8,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "pin_change",
+      "actorProfileId": 2,
+      "createdAt": "\u003ctime\u003e",
+      "id": 7,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "update",
+      "createdAt": "\u003ctime\u003e",
+      "detail": "avatar, colour, order, score format, title language",
+      "id": 6,
+      "targetName": "Ana",
+      "targetProfileId": 1
+    },
+    {
+      "action": "rename",
+      "createdAt": "\u003ctime\u003e",
+      "detail": "Ana → Ana María",
+      "id": 5,
+      "targetName": "Ana",
+      "targetProfileId": 1
+    },
+    {
+      "action": "create",
+      "createdAt": "\u003ctime\u003e",
+      "id": 4,
+      "targetName": "Carl",
+      "targetProfileId": 3
+    },
+    {
+      "action": "pin_set",
+      "createdAt": "\u003ctime\u003e",
+      "id": 3,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "create",
+      "createdAt": "\u003ctime\u003e",
+      "id": 2,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "create",
+      "createdAt": "\u003ctime\u003e",
+      "id": 1,
+      "targetName": "Ana",
+      "targetProfileId": 1
+    }
+  ]
+}
+
+GET /api/v1/profiles/audit?limit=3 -> OK
+{
+  "data": [
+    {
+      "action": "restore",
+      "createdAt": "\u003ctime\u003e",
+      "id": 11,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "delete",
+      "actorProfileId": 2,
+      "createdAt": "\u003ctime\u003e",
+      "id": 10,
+      "targetName": "Bob",
+      "targetProfileId": 2
+    },
+    {
+      "action": "pin_set",
+      "createdAt": "\u003ctime\u003e",
+      "id": 9,
+      "targetName": "Carl",
+      "targetProfileId": 3
+    }
+  ]
+}
+

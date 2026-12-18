@@ -67,7 +67,10 @@ profiles.db list_entries library
 profiles.db media_snapshots catalog
 profiles.db profile_audit profiles
 profiles.db profile_audit_p4 profiles
-profiles.db profile_autoselect releases
+# profile_autoselect belongs to releases (PLAN §4.7 bis) but stays in the profiles module's
+# settings store until releases is a module (owner's decision of 2026-12-17, refactor step S-12):
+# profiles is its owner until then.
+profiles.db profile_autoselect profiles
 profiles.db profile_devices profiles
 profiles.db profile_settings profiles
 profiles.db profile_theme profiles

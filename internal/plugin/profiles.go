@@ -9,7 +9,7 @@ package plugin
 
 import (
 	"context"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 
 	"github.com/rs/zerolog"
 )

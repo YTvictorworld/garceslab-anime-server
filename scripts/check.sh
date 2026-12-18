@@ -4,7 +4,7 @@
 #
 # Usage:
 #   scripts/check.sh                       # the whole module (what CI runs)
-#   scripts/check.sh ./internal/profiles/... ./internal/handlers/   # vet + test only these
+#   scripts/check.sh ./internal/modules/profiles/... ./internal/handlers/   # vet + test only these
 #   CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also go test -race (CI does)
 #
 # Without a local Go toolchain, run it in the golang image (see CONTRIBUTING.md):

@@ -1,12 +1,20 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
-	"seanime/internal/profiles"
+	"seanime/internal/database/models"
+	"seanime/internal/events"
+	"seanime/internal/modules/library"
+	lists "seanime/internal/modules/library/contracts/lists"
+	profilesmodule "seanime/internal/modules/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
+	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/profiles/store"
 	"strconv"
 	"strings"
 	"testing"
@@ -21,8 +29,14 @@ type profilesTestEnv struct {
 	t     *testing.T
 	e     *echo.Echo
 	app   *core.App
-	svc   *profiles.Service
+	svc   *profilessqlite.Service
 	proof map[string]string
+	// mod is the profiles module, built as internal/host builds it (openTestProfiles).
+	mod *profilesmodule.Module
+	// importSources replaces the AniList readers of the AniList import (nil: the real ones).
+	importSources func() lists.AnilistSources
+	// extra are module routes a test mounts besides the profiles and library modules'.
+	extra []func(v1 *echo.Group)
 }
 
 // useFreshAuthFailureLimits starts the test with an empty failed-login rate limiter. The limiter
@@ -49,9 +63,8 @@ func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 	t.Setenv("TEST_ENV", "true")
 	database, err := db.NewDatabase("", "seanime", &logger)
 	require.NoError(t, err)
-	svc, err := profiles.Open(profiles.Options{DataDir: t.TempDir(), Logger: &logger})
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = svc.Close() })
+	ws := events.NewWSEventManager(&logger)
+	parts := openTestProfiles(t, t.TempDir(), ws, &logger)
 
 	app := &core.App{
 		Config:               &core.Config{},
@@ -59,20 +72,79 @@ func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 		Database:             database,
 		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
 		ClientIdentitySecret: "test-client-identity-secret",
-		Profiles:             svc,
+		Profiles:             parts.Service,
+		ProfilesParts:        parts,
+		WSEventManager:       ws,
 	}
-	e := echo.New()
-	e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutes(app, e)
-	return &profilesTestEnv{t: t, e: e, app: app, svc: svc, proof: map[string]string{}}
+	env := &profilesTestEnv{t: t, app: app, svc: parts.Service.(*profilessqlite.Service), mod: parts.Module.(*profilesmodule.Module), proof: map[string]string{}}
+	env.mount()
+	return env
 }
 
-// mountModules rebuilds the test server with a module's routes mounted under /api/v1, as
-// internal/host mounts them (InitRoutesWithModules: same group, same middleware).
-func (env *profilesTestEnv) mountModules(mount func(v1 *echo.Group)) {
+// openTestProfiles opens profiles.db in dir and builds the profiles module on it, with ws as
+// its websocket event manager, as internal/host's openProfiles does.
+func openTestProfiles(t *testing.T, dir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) *core.ProfilesParts {
+	t.Helper()
+	st, err := store.Open(dir)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = st.Close() })
+	m, err := profilesmodule.New(profilesmodule.Deps{Logger: logger, DB: st.Handle(), Events: ws})
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = m.Stop(context.Background()) })
+	return &core.ProfilesParts{
+		Service: m.Service(), DB: st.Handle(), Lane: m.Lane(), Tags: m.Tags(), Viewers: m.Viewers(),
+		Settings: m.Settings(), ProfileWS: m.ProfileWS, LaneWS: m.LaneWS(), Module: m, Close: st.Close,
+	}
+}
+
+// mount rebuilds the test server as internal/host builds it: the legacy routes, the profiles
+// module's middleware, its routes and the library module's, plus the test's extra module routes
+// (InitRoutesWithModules: same /api/v1 group, same middleware).
+func (env *profilesTestEnv) mount() {
+	app := env.app
+	profileLists := func() lists.Lists {
+		if app.ProfilesRuntime == nil {
+			return nil
+		}
+		return app.ProfilesRuntime.Router
+	}
+	refresh := func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) }
+	lib := library.New(library.Deps{Lists: profileLists, RefreshCollection: refresh})
+	env.mod.SetPorts(profilesmodule.Ports{
+		Lists:                   profileLists,
+		RefreshCollection:       refresh,
+		ServerAccountCollection: app.ServerAccountAnimeCollection,
+		GlobalSettings:          func() (*models.Settings, error) { return app.Database.GetSettings() },
+		ClientID:                RequestClientID,
+		ClientPlatform:          RequestClientPlatform,
+		TrustedHTTPS:            RequestUsesTrustedHTTPS,
+		ImportSources: func() (lists.AnilistSources, bool) {
+			if env.importSources == nil {
+				return lists.AnilistSources{}, false
+			}
+			return env.importSources(), true
+		},
+	})
 	env.e = echo.New()
 	env.e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutesWithModules(env.app, env.e, mount)
+	InitRoutesWithModules(app, env.e, ModuleRoutes{
+		V1: func(v1 *echo.Group) {
+			lib.Routes(v1)
+			env.mod.Routes(v1)
+			for _, mount := range env.extra {
+				mount(v1)
+			}
+		},
+		Root:     env.mod.RootRoutes,
+		Profiles: env.mod.Middleware(RequestClientID, RequestClientPlatform, func() bool { return app.ProfilesRuntime != nil }),
+	})
+}
+
+// mountModules rebuilds the test server with a module's routes mounted under /api/v1 too, as
+// internal/host mounts them.
+func (env *profilesTestEnv) mountModules(mount func(v1 *echo.Group)) {
+	env.extra = append(env.extra, mount)
+	env.mount()
 }
 
 // call sends a request as a signed client (clientID != "") with an optional profile token.
@@ -301,7 +373,7 @@ func TestProfilesServerPasswordStaysFirst(t *testing.T) {
 	// Rebuild routes so the auth middleware sees the password.
 	env.e = echo.New()
 	env.e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutes(env.app, env.e)
+	env.mount()
 
 	code, _ := env.call("GET", "/api/v1/profiles", "c1", "", nil)
 	assert.Equal(t, http.StatusUnauthorized, code)

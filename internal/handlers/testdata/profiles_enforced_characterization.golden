@@ -1,0 +1,2566 @@
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": null,
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": true,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": false,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": true,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "name": "User"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+GET /api/v1/profiles -> OK
+{
+  "data": [
+    {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 0,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 2,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Bruno",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 1,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    }
+  ]
+}
+
+GET /api/v1/profiles/audit -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/settings -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/theme -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/profiles/me/settings -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/profiles/me/player-prefs -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/profiles/viewers -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/anilist/collection -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/anilist/collection -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/anilist/collection -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+PATCH /api/v1/profiles/1 -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 0,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": true,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": false,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": true,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "avatar": {
+          "large": "/profile-avatars/gl-lorelei-01.svg",
+          "medium": "/profile-avatars/gl-lorelei-01.svg"
+        },
+        "name": "Ana"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+GET /api/v1/profiles/me/settings -> OK
+{
+  "data": {
+    "completedAction": "REPEATING",
+    "effective": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": false,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": true,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "markWatchingOnStart": true,
+    "profile": {}
+  }
+}
+
+PATCH /api/v1/profiles/me/settings -> OK
+{
+  "data": {
+    "completedAction": "CURRENT",
+    "effective": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": true
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": false,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": false,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "markWatchingOnStart": false,
+    "profile": {
+      "anilist": {
+        "hideAudienceScore": true
+      },
+      "completedAction": "CURRENT",
+      "library": {
+        "autoUpdateProgress": false,
+        "enableWatchContinuity": false
+      },
+      "markWatchingOnStart": false
+    }
+  }
+}
+
+PATCH /api/v1/profiles/me/settings -> Bad Request
+{
+  "error": "PROFILE_INVALID_SETTING: completedAction must be REPEATING or CURRENT"
+}
+
+PATCH /api/v1/profiles/me/settings -> Bad Request
+{
+  "error": "PROFILE_INVALID_SETTING: unknown field \"unknown\""
+}
+
+PATCH /api/v1/profiles/me/settings -> OK
+{
+  "data": {
+    "completedAction": "CURRENT",
+    "effective": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": false,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": false,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "markWatchingOnStart": false,
+    "profile": {
+      "completedAction": "CURRENT",
+      "library": {
+        "autoUpdateProgress": false,
+        "enableWatchContinuity": false
+      },
+      "markWatchingOnStart": false
+    }
+  }
+}
+
+GET /api/v1/profiles/me/settings -> OK
+{
+  "data": {
+    "completedAction": "REPEATING",
+    "effective": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": false,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": true,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "markWatchingOnStart": true,
+    "profile": {}
+  }
+}
+
+PATCH /api/v1/settings/path -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 0,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": true,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": true,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": false,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": false,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 0,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "avatar": {
+          "large": "/profile-avatars/gl-lorelei-01.svg",
+          "medium": "/profile-avatars/gl-lorelei-01.svg"
+        },
+        "name": "Ana"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+
+PATCH /api/v1/settings/path -> Bad Request
+{
+  "error": "PROFILE_INVALID_SETTING: library.autoPlayNextEpisode must be a boolean"
+}
+
+GET /api/v1/profiles/me/settings -> OK
+{
+  "data": {
+    "completedAction": "CURRENT",
+    "effective": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": true,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": false,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "markWatchingOnStart": false,
+    "profile": {
+      "anilist": {},
+      "completedAction": "CURRENT",
+      "library": {
+        "autoPlayNextEpisode": true,
+        "autoUpdateProgress": false,
+        "enableWatchContinuity": false
+      },
+      "markWatchingOnStart": false
+    }
+  }
+}
+
+GET /api/v1/settings -> OK
+{
+  "data": {
+    "anilist": {
+      "blurAdultContent": false,
+      "disableCacheLayer": false,
+      "enableAdultContent": false,
+      "hideAudienceScore": false
+    },
+    "autoDownloader": {
+      "downloadAutomatically": false,
+      "enableEnhancedQueries": false,
+      "enableSeasonCheck": false,
+      "enabled": false,
+      "interval": 0,
+      "provider": "",
+      "useDebrid": false
+    },
+    "createdAt": "\u003ctime\u003e",
+    "discord": {
+      "enableAnimeRichPresence": false,
+      "enableMangaRichPresence": false,
+      "enableRichPresence": false,
+      "richPresenceHideSeanimeRepositoryButton": false,
+      "richPresenceShowAniListMediaButton": false,
+      "richPresenceShowAniListProfileButton": false,
+      "richPresenceUseMediaTitleStatus": true
+    },
+    "id": 1,
+    "library": {
+      "autoPlayNextEpisode": true,
+      "autoSaveCurrentMediaOffline": false,
+      "autoScan": false,
+      "autoSelectTorrentProvider": "",
+      "autoSyncOfflineLocalData": false,
+      "autoSyncToLocalAccount": false,
+      "autoUpdateProgress": false,
+      "defaultPlaybackSource": "",
+      "disableAnimeCardTrailers": false,
+      "disableUpdateCheck": false,
+      "dohProvider": "",
+      "enableExtensionSecureMode": false,
+      "enableManga": false,
+      "enableOnlinestream": false,
+      "enableWatchContinuity": false,
+      "includeOnlineStreamingInLibrary": false,
+      "libraryPath": "",
+      "libraryPaths": [],
+      "openTorrentClientOnStart": false,
+      "openWebURLOnStart": false,
+      "refreshLibraryOnStart": false,
+      "scannerConfig": "",
+      "scannerMatchingAlgorithm": "",
+      "scannerMatchingThreshold": 0,
+      "scannerUseLegacyMatching": false,
+      "showTorrentAvailability": false,
+      "torrentProvider": "",
+      "updateChannel": "",
+      "useFallbackMetadataProvider": false
+    },
+    "listSync": {
+      "automatic": false,
+      "origin": ""
+    },
+    "manga": {
+      "defaultMangaProvider": "",
+      "mangaAutoUpdateProgress": false,
+      "mangaLocalSourceDirectory": ""
+    },
+    "mediaPlayer": {
+      "defaultPlayer": "",
+      "host": "",
+      "iinaArgs": "",
+      "iinaPath": "",
+      "iinaSocket": "",
+      "mpcPath": "",
+      "mpcPort": 0,
+      "mpvArgs": "",
+      "mpvPath": "",
+      "mpvPrismEnabled": false,
+      "mpvPrismLogging": false,
+      "mpvSocket": "",
+      "screenshotDir": "",
+      "vcTranslate": false,
+      "vcTranslateApiKey": "",
+      "vcTranslateBaseUrl": "",
+      "vcTranslateModel": "",
+      "vcTranslateProvider": "",
+      "vcTranslateTargetLanguage": "",
+      "vlcPassword": "",
+      "vlcPath": "",
+      "vlcPort": 0,
+      "vlcUsername": ""
+    },
+    "nakama": {
+      "enabled": false,
+      "hostEnablePortForwarding": false,
+      "hostPassword": "",
+      "hostShareLocalAnimeLibrary": false,
+      "hostUnsharedAnimeIds": null,
+      "includeNakamaAnimeLibrary": false,
+      "isHost": false,
+      "remoteServerPassword": "",
+      "remoteServerURL": "",
+      "username": ""
+    },
+    "notifications": {
+      "disableAutoDownloaderNotifications": false,
+      "disableAutoScannerNotifications": false,
+      "disableNotifications": false
+    },
+    "torrent": {
+      "defaultTorrentClient": "",
+      "hideTorrentList": false,
+      "qbittorrentCategory": "",
+      "qbittorrentHost": "",
+      "qbittorrentPassword": "",
+      "qbittorrentPath": "",
+      "qbittorrentPort": 0,
+      "qbittorrentTags": "",
+      "qbittorrentUsername": "",
+      "seanimeDownloadLimit": 0,
+      "seanimeMaxActiveDownloads": 0,
+      "seanimeMaxConnections": 0,
+      "seanimePort": 0,
+      "seanimeUploadLimit": 0,
+      "showActiveTorrentCount": false,
+      "transmissionHost": "",
+      "transmissionPassword": "",
+      "transmissionPath": "",
+      "transmissionPort": 0,
+      "transmissionUsername": ""
+    },
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/settings -> OK
+{
+  "data": {
+    "anilist": {
+      "blurAdultContent": false,
+      "disableCacheLayer": false,
+      "enableAdultContent": false,
+      "hideAudienceScore": false
+    },
+    "autoDownloader": {
+      "downloadAutomatically": false,
+      "enableEnhancedQueries": false,
+      "enableSeasonCheck": false,
+      "enabled": false,
+      "interval": 0,
+      "provider": "",
+      "useDebrid": false
+    },
+    "createdAt": "\u003ctime\u003e",
+    "discord": {
+      "enableAnimeRichPresence": false,
+      "enableMangaRichPresence": false,
+      "enableRichPresence": false,
+      "richPresenceHideSeanimeRepositoryButton": false,
+      "richPresenceShowAniListMediaButton": false,
+      "richPresenceShowAniListProfileButton": false,
+      "richPresenceUseMediaTitleStatus": true
+    },
+    "id": 1,
+    "library": {
+      "autoPlayNextEpisode": false,
+      "autoSaveCurrentMediaOffline": false,
+      "autoScan": false,
+      "autoSelectTorrentProvider": "",
+      "autoSyncOfflineLocalData": false,
+      "autoSyncToLocalAccount": false,
+      "autoUpdateProgress": true,
+      "defaultPlaybackSource": "",
+      "disableAnimeCardTrailers": false,
+      "disableUpdateCheck": false,
+      "dohProvider": "",
+      "enableExtensionSecureMode": false,
+      "enableManga": false,
+      "enableOnlinestream": false,
+      "enableWatchContinuity": false,
+      "includeOnlineStreamingInLibrary": false,
+      "libraryPath": "",
+      "libraryPaths": [],
+      "openTorrentClientOnStart": false,
+      "openWebURLOnStart": false,
+      "refreshLibraryOnStart": false,
+      "scannerConfig": "",
+      "scannerMatchingAlgorithm": "",
+      "scannerMatchingThreshold": 0,
+      "scannerUseLegacyMatching": false,
+      "showTorrentAvailability": false,
+      "torrentProvider": "",
+      "updateChannel": "",
+      "useFallbackMetadataProvider": false
+    },
+    "listSync": {
+      "automatic": false,
+      "origin": ""
+    },
+    "manga": {
+      "defaultMangaProvider": "",
+      "mangaAutoUpdateProgress": false,
+      "mangaLocalSourceDirectory": ""
+    },
+    "mediaPlayer": {
+      "defaultPlayer": "",
+      "host": "",
+      "iinaArgs": "",
+      "iinaPath": "",
+      "iinaSocket": "",
+      "mpcPath": "",
+      "mpcPort": 0,
+      "mpvArgs": "",
+      "mpvPath": "",
+      "mpvPrismEnabled": false,
+      "mpvPrismLogging": false,
+      "mpvSocket": "",
+      "screenshotDir": "",
+      "vcTranslate": false,
+      "vcTranslateApiKey": "",
+      "vcTranslateBaseUrl": "",
+      "vcTranslateModel": "",
+      "vcTranslateProvider": "",
+      "vcTranslateTargetLanguage": "",
+      "vlcPassword": "",
+      "vlcPath": "",
+      "vlcPort": 0,
+      "vlcUsername": ""
+    },
+    "nakama": {
+      "enabled": false,
+      "hostEnablePortForwarding": false,
+      "hostPassword": "",
+      "hostShareLocalAnimeLibrary": false,
+      "hostUnsharedAnimeIds": null,
+      "includeNakamaAnimeLibrary": false,
+      "isHost": false,
+      "remoteServerPassword": "",
+      "remoteServerURL": "",
+      "username": ""
+    },
+    "notifications": {
+      "disableAutoDownloaderNotifications": false,
+      "disableAutoScannerNotifications": false,
+      "disableNotifications": false
+    },
+    "torrent": {
+      "defaultTorrentClient": "",
+      "hideTorrentList": false,
+      "qbittorrentCategory": "",
+      "qbittorrentHost": "",
+      "qbittorrentPassword": "",
+      "qbittorrentPath": "",
+      "qbittorrentPort": 0,
+      "qbittorrentTags": "",
+      "qbittorrentUsername": "",
+      "seanimeDownloadLimit": 0,
+      "seanimeMaxActiveDownloads": 0,
+      "seanimeMaxConnections": 0,
+      "seanimePort": 0,
+      "seanimeUploadLimit": 0,
+      "showActiveTorrentCount": false,
+      "transmissionHost": "",
+      "transmissionPassword": "",
+      "transmissionPath": "",
+      "transmissionPort": 0,
+      "transmissionUsername": ""
+    },
+    "updatedAt": "\u003ctime\u003e"
+  }
+}
+
+GET /api/v1/profiles/me/player-prefs -> OK
+{
+  "data": {}
+}
+
+PATCH /api/v1/profiles/me/player-prefs -> OK
+{
+  "data": {
+    "tv": {
+      "preferredSubtitleLanguages": "spa,eng",
+      "speed": 1.25,
+      "subtitleFontSize": 120
+    },
+    "updatedAt": "\u003ctime\u003e",
+    "web": {
+      "videoCore": {
+        "volume": 0.5
+      }
+    }
+  }
+}
+
+PATCH /api/v1/profiles/me/player-prefs -> OK
+{
+  "data": {
+    "tv": {
+      "autoPlay": false,
+      "preferredSubtitleLanguages": "spa,eng",
+      "speed": 1.25,
+      "subtitleFontSize": 120
+    },
+    "updatedAt": "\u003ctime\u003e",
+    "web": {
+      "videoCore": {
+        "volume": 0.5
+      }
+    }
+  }
+}
+
+PATCH /api/v1/profiles/me/player-prefs -> Bad Request
+{
+  "error": "PROFILE_INVALID_SETTING: player.tv: json: cannot unmarshal string into Go struct field TVPlayerPrefs.subtitleFontSize of type int"
+}
+
+PATCH /api/v1/profiles/me/player-prefs -> Bad Request
+{
+  "error": "PROFILE_INVALID_SETTING: player.tv: json: unknown field \"subtitleSize\""
+}
+
+PATCH /api/v1/profiles/me/player-prefs -> Bad Request
+{
+  "error": "PROFILE_INVALID_SETTING: unknown player section \"nope\""
+}
+
+GET /api/v1/profiles/me/player-prefs -> OK
+{
+  "data": {
+    "tv": {
+      "autoPlay": false,
+      "preferredSubtitleLanguages": "spa,eng",
+      "speed": 1.25,
+      "subtitleFontSize": 120
+    },
+    "updatedAt": "\u003ctime\u003e",
+    "web": {
+      "videoCore": {
+        "volume": 0.5
+      }
+    }
+  }
+}
+
+GET /api/v1/profiles/me/player-prefs -> OK
+{
+  "data": {}
+}
+
+GET /api/v1/theme -> OK
+{
+  "data": {
+    "accentColor": "",
+    "animeEntryScreenLayout": "",
+    "animeLibraryCollectionDefaultSorting": "",
+    "backgroundColor": "",
+    "continueWatchingDefaultSorting": "",
+    "createdAt": "\u003ctime\u003e",
+    "customCSS": "",
+    "disableCarouselAutoScroll": false,
+    "disableLibraryScreenGenreSelector": false,
+    "disableSidebarTransparency": false,
+    "enableBlurringEffects": false,
+    "enableColorSettings": false,
+    "enableMediaCardBlurredBackground": false,
+    "enableMediaPageBlurredBackground": false,
+    "expandSidebarOnHover": false,
+    "hideAnimeSpoilerDescriptions": false,
+    "hideAnimeSpoilerSkipNextEpisode": false,
+    "hideAnimeSpoilerThumbnails": false,
+    "hideAnimeSpoilerTitles": false,
+    "hideAnimeSpoilers": false,
+    "hideDownloadedEpisodeCardFilename": false,
+    "hideEpisodeCardDescription": false,
+    "hideTopNavbar": false,
+    "homeItems": null,
+    "id": 0,
+    "libraryScreenBannerType": "",
+    "libraryScreenCustomBackgroundBlur": "",
+    "libraryScreenCustomBackgroundImage": "",
+    "libraryScreenCustomBackgroundOpacity": 0,
+    "libraryScreenCustomBannerImage": "",
+    "libraryScreenCustomBannerOpacity": 0,
+    "libraryScreenCustomBannerPosition": "",
+    "mangaLibraryCollectionDefaultSorting": "",
+    "mediaPageBannerInfoBoxSize": "",
+    "mediaPageBannerSize": "",
+    "mediaPageBannerType": "",
+    "mobileCustomCSS": "",
+    "showAnimeUnwatchedCount": false,
+    "showEpisodeCardAnimeInfo": false,
+    "showMangaUnreadCount": false,
+    "sidebarBackgroundColor": "",
+    "smallerEpisodeCarouselSize": false,
+    "unpinnedMenuItems": null,
+    "updatedAt": "\u003ctime\u003e",
+    "useLegacyEpisodeCard": false
+  }
+}
+
+PATCH /api/v1/theme -> OK
+{
+  "data": {
+    "accentColor": "",
+    "animeEntryScreenLayout": "stacked",
+    "animeLibraryCollectionDefaultSorting": "",
+    "backgroundColor": "",
+    "continueWatchingDefaultSorting": "",
+    "createdAt": "\u003ctime\u003e",
+    "customCSS": "",
+    "disableCarouselAutoScroll": false,
+    "disableLibraryScreenGenreSelector": false,
+    "disableSidebarTransparency": false,
+    "enableBlurringEffects": false,
+    "enableColorSettings": true,
+    "enableMediaCardBlurredBackground": false,
+    "enableMediaPageBlurredBackground": false,
+    "expandSidebarOnHover": false,
+    "hideAnimeSpoilerDescriptions": false,
+    "hideAnimeSpoilerSkipNextEpisode": false,
+    "hideAnimeSpoilerThumbnails": false,
+    "hideAnimeSpoilerTitles": false,
+    "hideAnimeSpoilers": false,
+    "hideDownloadedEpisodeCardFilename": false,
+    "hideEpisodeCardDescription": false,
+    "hideTopNavbar": false,
+    "homeItems": null,
+    "id": 1,
+    "libraryScreenBannerType": "",
+    "libraryScreenCustomBackgroundBlur": "",
+    "libraryScreenCustomBackgroundImage": "",
+    "libraryScreenCustomBackgroundOpacity": 0,
+    "libraryScreenCustomBannerImage": "",
+    "libraryScreenCustomBannerOpacity": 0,
+    "libraryScreenCustomBannerPosition": "",
+    "mangaLibraryCollectionDefaultSorting": "",
+    "mediaPageBannerInfoBoxSize": "",
+    "mediaPageBannerSize": "",
+    "mediaPageBannerType": "",
+    "mobileCustomCSS": "",
+    "showAnimeUnwatchedCount": false,
+    "showEpisodeCardAnimeInfo": false,
+    "showMangaUnreadCount": false,
+    "sidebarBackgroundColor": "",
+    "smallerEpisodeCarouselSize": false,
+    "unpinnedMenuItems": null,
+    "updatedAt": "\u003ctime\u003e",
+    "useLegacyEpisodeCard": false
+  }
+}
+
+GET /api/v1/theme -> OK
+{
+  "data": {
+    "accentColor": "",
+    "animeEntryScreenLayout": "stacked",
+    "animeLibraryCollectionDefaultSorting": "",
+    "backgroundColor": "",
+    "continueWatchingDefaultSorting": "",
+    "createdAt": "\u003ctime\u003e",
+    "customCSS": "",
+    "disableCarouselAutoScroll": false,
+    "disableLibraryScreenGenreSelector": false,
+    "disableSidebarTransparency": false,
+    "enableBlurringEffects": false,
+    "enableColorSettings": true,
+    "enableMediaCardBlurredBackground": false,
+    "enableMediaPageBlurredBackground": false,
+    "expandSidebarOnHover": false,
+    "hideAnimeSpoilerDescriptions": false,
+    "hideAnimeSpoilerSkipNextEpisode": false,
+    "hideAnimeSpoilerThumbnails": false,
+    "hideAnimeSpoilerTitles": false,
+    "hideAnimeSpoilers": false,
+    "hideDownloadedEpisodeCardFilename": false,
+    "hideEpisodeCardDescription": false,
+    "hideTopNavbar": false,
+    "homeItems": null,
+    "id": 1,
+    "libraryScreenBannerType": "",
+    "libraryScreenCustomBackgroundBlur": "",
+    "libraryScreenCustomBackgroundImage": "",
+    "libraryScreenCustomBackgroundOpacity": 0,
+    "libraryScreenCustomBannerImage": "",
+    "libraryScreenCustomBannerOpacity": 0,
+    "libraryScreenCustomBannerPosition": "",
+    "mangaLibraryCollectionDefaultSorting": "",
+    "mediaPageBannerInfoBoxSize": "",
+    "mediaPageBannerSize": "",
+    "mediaPageBannerType": "",
+    "mobileCustomCSS": "",
+    "showAnimeUnwatchedCount": false,
+    "showEpisodeCardAnimeInfo": false,
+    "showMangaUnreadCount": false,
+    "sidebarBackgroundColor": "",
+    "smallerEpisodeCarouselSize": false,
+    "unpinnedMenuItems": null,
+    "updatedAt": "\u003ctime\u003e",
+    "useLegacyEpisodeCard": false
+  }
+}
+
+GET /api/v1/theme -> OK
+{
+  "data": {
+    "accentColor": "",
+    "animeEntryScreenLayout": "",
+    "animeLibraryCollectionDefaultSorting": "",
+    "backgroundColor": "",
+    "continueWatchingDefaultSorting": "",
+    "createdAt": "\u003ctime\u003e",
+    "customCSS": "",
+    "disableCarouselAutoScroll": false,
+    "disableLibraryScreenGenreSelector": false,
+    "disableSidebarTransparency": false,
+    "enableBlurringEffects": false,
+    "enableColorSettings": false,
+    "enableMediaCardBlurredBackground": false,
+    "enableMediaPageBlurredBackground": false,
+    "expandSidebarOnHover": false,
+    "hideAnimeSpoilerDescriptions": false,
+    "hideAnimeSpoilerSkipNextEpisode": false,
+    "hideAnimeSpoilerThumbnails": false,
+    "hideAnimeSpoilerTitles": false,
+    "hideAnimeSpoilers": false,
+    "hideDownloadedEpisodeCardFilename": false,
+    "hideEpisodeCardDescription": false,
+    "hideTopNavbar": false,
+    "homeItems": null,
+    "id": 0,
+    "libraryScreenBannerType": "",
+    "libraryScreenCustomBackgroundBlur": "",
+    "libraryScreenCustomBackgroundImage": "",
+    "libraryScreenCustomBackgroundOpacity": 0,
+    "libraryScreenCustomBannerImage": "",
+    "libraryScreenCustomBannerOpacity": 0,
+    "libraryScreenCustomBannerPosition": "",
+    "mangaLibraryCollectionDefaultSorting": "",
+    "mediaPageBannerInfoBoxSize": "",
+    "mediaPageBannerSize": "",
+    "mediaPageBannerType": "",
+    "mobileCustomCSS": "",
+    "showAnimeUnwatchedCount": false,
+    "showEpisodeCardAnimeInfo": false,
+    "showMangaUnreadCount": false,
+    "sidebarBackgroundColor": "",
+    "smallerEpisodeCarouselSize": false,
+    "unpinnedMenuItems": null,
+    "updatedAt": "\u003ctime\u003e",
+    "useLegacyEpisodeCard": false
+  }
+}
+
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 0,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": null,
+    "preferredSources": null,
+    "providers": null,
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": null
+  }
+}
+
+POST /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 1,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": [
+      "spa"
+    ],
+    "preferredSources": null,
+    "providers": [
+      "nyaa"
+    ],
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": [
+      "1080p"
+    ]
+  }
+}
+
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 1,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": [
+      "spa"
+    ],
+    "preferredSources": null,
+    "providers": [
+      "nyaa"
+    ],
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": [
+      "1080p"
+    ]
+  }
+}
+
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 0,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": null,
+    "preferredSources": null,
+    "providers": null,
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": null
+  }
+}
+
+GET /api/v1/profiles/1/export -> OK
+{
+  "data": {
+    "activity": [],
+    "autoselect": {
+      "batchPreference": "",
+      "bestReleasePreference": "",
+      "dbId": 0,
+      "excludeTerms": null,
+      "multipleAudioPreference": "",
+      "multipleSubsPreference": "",
+      "preferredCodecs": null,
+      "preferredLanguages": [
+        "spa"
+      ],
+      "preferredSources": null,
+      "providers": [
+        "nyaa"
+      ],
+      "releaseGroups": null,
+      "requireCodec": false,
+      "requireLanguage": false,
+      "requireSource": false,
+      "resolutions": [
+        "1080p"
+      ]
+    },
+    "customLists": [],
+    "entries": [],
+    "episodeProgress": [],
+    "exportedAt": "\u003ctime\u003e",
+    "favourites": [],
+    "format": "garceslab-anime-profile",
+    "profile": {
+      "avatarId": "gl-lorelei-01",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "titleLanguage": "ROMAJI"
+    },
+    "settings": {
+      "anilist": {},
+      "completedAction": "CURRENT",
+      "library": {
+        "autoPlayNextEpisode": true,
+        "autoUpdateProgress": false,
+        "enableWatchContinuity": false
+      },
+      "markWatchingOnStart": false,
+      "player": {
+        "tv": {
+          "autoPlay": false,
+          "preferredSubtitleLanguages": "spa,eng",
+          "speed": 1.25,
+          "subtitleFontSize": 120
+        },
+        "updatedAt": "\u003ctime\u003e",
+        "web": {
+          "videoCore": {
+            "volume": 0.5
+          }
+        }
+      }
+    },
+    "theme": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "stacked",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": true,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 1,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "version": 1,
+    "watchHistory": []
+  }
+}
+
+DELETE /api/v1/auto-select/profile -> OK
+{
+  "data": true
+}
+
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 0,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": null,
+    "preferredSources": null,
+    "providers": null,
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": null
+  }
+}
+
+GET /api/v1/status -> OK
+{
+  "data": {
+    "anilistClientId": "",
+    "clientDevice": "desktop",
+    "clientPlatform": "-",
+    "clientUserAgent": "",
+    "currentProfile": {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 0,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "dataDir": "",
+    "debridSettings": null,
+    "disabledFeatures": null,
+    "featureFlags": {
+      "builtinTorrentClient": false,
+      "dummyDebrid": false
+    },
+    "garceslabVersion": "1.1.0",
+    "isDesktopSidecar": false,
+    "isOffline": false,
+    "mediastreamSettings": null,
+    "os": "linux",
+    "profiles": {
+      "enabled": true,
+      "enforced": true,
+      "maxLanes": 3,
+      "needsSetup": false
+    },
+    "serverHasPassword": false,
+    "serverReady": false,
+    "settings": {
+      "anilist": {
+        "blurAdultContent": false,
+        "disableCacheLayer": false,
+        "enableAdultContent": false,
+        "hideAudienceScore": false
+      },
+      "autoDownloader": {
+        "downloadAutomatically": false,
+        "enableEnhancedQueries": false,
+        "enableSeasonCheck": false,
+        "enabled": false,
+        "interval": 0,
+        "provider": "",
+        "useDebrid": false
+      },
+      "createdAt": "\u003ctime\u003e",
+      "discord": {
+        "enableAnimeRichPresence": false,
+        "enableMangaRichPresence": false,
+        "enableRichPresence": false,
+        "richPresenceHideSeanimeRepositoryButton": false,
+        "richPresenceShowAniListMediaButton": false,
+        "richPresenceShowAniListProfileButton": false,
+        "richPresenceUseMediaTitleStatus": true
+      },
+      "id": 1,
+      "library": {
+        "autoPlayNextEpisode": true,
+        "autoSaveCurrentMediaOffline": false,
+        "autoScan": false,
+        "autoSelectTorrentProvider": "",
+        "autoSyncOfflineLocalData": false,
+        "autoSyncToLocalAccount": false,
+        "autoUpdateProgress": false,
+        "defaultPlaybackSource": "",
+        "disableAnimeCardTrailers": false,
+        "disableUpdateCheck": false,
+        "dohProvider": "",
+        "enableExtensionSecureMode": false,
+        "enableManga": false,
+        "enableOnlinestream": false,
+        "enableWatchContinuity": false,
+        "includeOnlineStreamingInLibrary": false,
+        "libraryPath": "",
+        "libraryPaths": null,
+        "openTorrentClientOnStart": false,
+        "openWebURLOnStart": false,
+        "refreshLibraryOnStart": false,
+        "scannerConfig": "",
+        "scannerMatchingAlgorithm": "",
+        "scannerMatchingThreshold": 0,
+        "scannerUseLegacyMatching": false,
+        "showTorrentAvailability": false,
+        "torrentProvider": "",
+        "updateChannel": "",
+        "useFallbackMetadataProvider": false
+      },
+      "listSync": {
+        "automatic": false,
+        "origin": ""
+      },
+      "manga": {
+        "defaultMangaProvider": "",
+        "mangaAutoUpdateProgress": false,
+        "mangaLocalSourceDirectory": ""
+      },
+      "mediaPlayer": {
+        "defaultPlayer": "",
+        "host": "",
+        "iinaArgs": "",
+        "iinaPath": "",
+        "iinaSocket": "",
+        "mpcPath": "",
+        "mpcPort": 0,
+        "mpvArgs": "",
+        "mpvPath": "",
+        "mpvPrismEnabled": false,
+        "mpvPrismLogging": false,
+        "mpvSocket": "",
+        "screenshotDir": "",
+        "vcTranslate": false,
+        "vcTranslateApiKey": "",
+        "vcTranslateBaseUrl": "",
+        "vcTranslateModel": "",
+        "vcTranslateProvider": "",
+        "vcTranslateTargetLanguage": "",
+        "vlcPassword": "",
+        "vlcPath": "",
+        "vlcPort": 0,
+        "vlcUsername": ""
+      },
+      "nakama": {
+        "enabled": false,
+        "hostEnablePortForwarding": false,
+        "hostPassword": "",
+        "hostShareLocalAnimeLibrary": false,
+        "hostUnsharedAnimeIds": null,
+        "includeNakamaAnimeLibrary": false,
+        "isHost": false,
+        "remoteServerPassword": "",
+        "remoteServerURL": "",
+        "username": ""
+      },
+      "notifications": {
+        "disableAutoDownloaderNotifications": false,
+        "disableAutoScannerNotifications": false,
+        "disableNotifications": false
+      },
+      "torrent": {
+        "defaultTorrentClient": "",
+        "hideTorrentList": false,
+        "qbittorrentCategory": "",
+        "qbittorrentHost": "",
+        "qbittorrentPassword": "",
+        "qbittorrentPath": "",
+        "qbittorrentPort": 0,
+        "qbittorrentTags": "",
+        "qbittorrentUsername": "",
+        "seanimeDownloadLimit": 0,
+        "seanimeMaxActiveDownloads": 0,
+        "seanimeMaxConnections": 0,
+        "seanimePort": 0,
+        "seanimeUploadLimit": 0,
+        "showActiveTorrentCount": false,
+        "transmissionHost": "",
+        "transmissionPassword": "",
+        "transmissionPath": "",
+        "transmissionPort": 0,
+        "transmissionUsername": ""
+      },
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "showChangelogTour": "",
+    "themeSettings": {
+      "accentColor": "",
+      "animeEntryScreenLayout": "stacked",
+      "animeLibraryCollectionDefaultSorting": "",
+      "backgroundColor": "",
+      "continueWatchingDefaultSorting": "",
+      "createdAt": "\u003ctime\u003e",
+      "customCSS": "",
+      "disableCarouselAutoScroll": false,
+      "disableLibraryScreenGenreSelector": false,
+      "disableSidebarTransparency": false,
+      "enableBlurringEffects": false,
+      "enableColorSettings": true,
+      "enableMediaCardBlurredBackground": false,
+      "enableMediaPageBlurredBackground": false,
+      "expandSidebarOnHover": false,
+      "hideAnimeSpoilerDescriptions": false,
+      "hideAnimeSpoilerSkipNextEpisode": false,
+      "hideAnimeSpoilerThumbnails": false,
+      "hideAnimeSpoilerTitles": false,
+      "hideAnimeSpoilers": false,
+      "hideDownloadedEpisodeCardFilename": false,
+      "hideEpisodeCardDescription": false,
+      "hideTopNavbar": false,
+      "homeItems": null,
+      "id": 1,
+      "libraryScreenBannerType": "",
+      "libraryScreenCustomBackgroundBlur": "",
+      "libraryScreenCustomBackgroundImage": "",
+      "libraryScreenCustomBackgroundOpacity": 0,
+      "libraryScreenCustomBannerImage": "",
+      "libraryScreenCustomBannerOpacity": 0,
+      "libraryScreenCustomBannerPosition": "",
+      "mangaLibraryCollectionDefaultSorting": "",
+      "mediaPageBannerInfoBoxSize": "",
+      "mediaPageBannerSize": "",
+      "mediaPageBannerType": "",
+      "mobileCustomCSS": "",
+      "showAnimeUnwatchedCount": false,
+      "showEpisodeCardAnimeInfo": false,
+      "showMangaUnreadCount": false,
+      "sidebarBackgroundColor": "",
+      "smallerEpisodeCarouselSize": false,
+      "unpinnedMenuItems": null,
+      "updatedAt": "\u003ctime\u003e",
+      "useLegacyEpisodeCard": false
+    },
+    "torrentstreamSettings": null,
+    "updating": false,
+    "user": {
+      "isSimulated": true,
+      "token": "SIMULATED",
+      "viewer": {
+        "avatar": {
+          "large": "/profile-avatars/gl-lorelei-01.svg",
+          "medium": "/profile-avatars/gl-lorelei-01.svg"
+        },
+        "name": "Ana"
+      }
+    },
+    "version": "",
+    "versionName": "Saisei"
+  }
+}
+

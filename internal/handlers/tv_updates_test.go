@@ -11,10 +11,13 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/events"
+	profilesmodule "seanime/internal/modules/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
+	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 	"seanime/internal/modules/tvupdates"
 	tvwebapi "seanime/internal/modules/tvupdates/webapi"
-	"seanime/internal/profiles"
-	"seanime/internal/profiles/sessions"
 	"strings"
 	"sync"
 	"testing"
@@ -292,18 +295,19 @@ func newTVUpdatesLoggedEnv(t *testing.T, logs *bytes.Buffer) *profilesTestEnv {
 	t.Setenv("TEST_ENV", "true")
 	database, err := db.NewDatabase("", "seanime", &logger)
 	require.NoError(t, err)
-	svc, err := profiles.Open(profiles.Options{DataDir: t.TempDir(), Logger: &logger})
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = svc.Close() })
+	ws := events.NewWSEventManager(&logger)
+	parts := openTestProfiles(t, t.TempDir(), ws, &logger)
 	app := &core.App{
 		Config:               &core.Config{},
 		Logger:               &logger,
 		Database:             database,
 		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
 		ClientIdentitySecret: "test-client-identity-secret",
-		Profiles:             svc,
+		Profiles:             parts.Service,
+		ProfilesParts:        parts,
+		WSEventManager:       ws,
 	}
-	env := &profilesTestEnv{t: t, app: app, svc: svc, proof: map[string]string{}}
+	env := &profilesTestEnv{t: t, app: app, svc: parts.Service.(*profilessqlite.Service), mod: parts.Module.(*profilesmodule.Module), proof: map[string]string{}}
 	env.useTVUpdates(tvupdates.NewService(tvupdates.Options{DataDir: t.TempDir(), Logger: &logger, Getenv: func(string) string { return "" }}))
 	return env
 }

@@ -200,8 +200,8 @@ styles licensed CC0 1.0 (Lorelei, Notionists, Critters, Thumbs, Open Peeps by Pa
 Pixel Art, Voxel Bot, Clay, Sprouts, Planets) and CC BY 4.0 (**Adventurer** by Lisa Wischofsky,
 [source](https://www.figma.com/community/file/1184595184137881796),
 [licence](https://creativecommons.org/licenses/by/4.0/)). Every image's licence and source is in
-[`internal/profiles/avatars/catalog.json`](internal/profiles/avatars/catalog.json) and
-[`LICENSES.md`](internal/profiles/avatars/LICENSES.md); CI rejects avatars without one.
+[`internal/modules/profiles/application/avatars/catalog.json`](internal/modules/profiles/application/avatars/catalog.json) and
+[`LICENSES.md`](internal/modules/profiles/application/avatars/LICENSES.md); CI rejects avatars without one.
 
 Episode tags (CANON / FILLER / RECAP on episode cards) use [MyAnimeList](https://myanimelist.net)
 episode data, read through the Jikan-compatible APIs [Tenrai](https://tenrai.org),
