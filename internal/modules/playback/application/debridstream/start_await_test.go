@@ -182,3 +182,61 @@ func TestAwaitedStartAnswersOnEveryWayOut(t *testing.T) {
 		}
 	})
 }
+
+// The pause after adding the release ends as soon as the start is cancelled or replaced: the
+// start stops then, as it did after the pause.
+func TestPauseAfterAddingEndsWhenTheStartIsCancelled(t *testing.T) {
+	setTestTune(t, func(tu *tunables) { tu.addSettle = time.Hour })
+	var out strings.Builder
+	s := newFlowScenario(t, &out, "cancelled during the pause after adding", nil)
+	added := make(chan struct{})
+	s.repo.provider = mo.Some[debrid.Provider](&addHookProvider{flowProvider: s.flow, onAdd: func() { close(added) }})
+	rec := &runRecorder{}
+	s.repo.streamManager.onStartRun = rec.add
+
+	done := make(chan error, 1)
+	go func() { done <- s.repo.StartStream(context.Background(), directOpts("ps1")) }()
+	<-added
+	s.repo.CancelDirectStream(tvClient, nil)
+
+	select {
+	case err := <-done:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the start kept pausing after it was cancelled")
+	}
+	run := rec.last()
+	assert.Equal(t, []domain.StartState{sAdding, sCancel}, statesOf(run))
+	assert.NotContains(t, s.provider.allCalls(), "GetTorrentStreamUrl id=item-ps1 file=1")
+}
+
+// The wait between a plugin's file checks ends as soon as the start is cancelled: the start stops
+// then, as it did after the wait.
+func TestWaitBetweenFileChecksEndsWhenTheStartIsCancelled(t *testing.T) {
+	a := startAwaited(t, "cancelled between two checks", "sess-5", directOpts("rw1"), nil, func(*flowScenario) {
+		hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
+			ev := e.(*DebridSkipStreamCheckEvent)
+			ev.StreamURL = "https://cdn.invalid/archive.zip"
+			ev.Retries, ev.RetryDelay = 1, 3600 // an hour before the second check
+			ev.PreventDefault()
+			return e.Next()
+		})
+	})
+	a.s.settle("item-rw1")
+	close(a.s.provider.gate("item-rw1"))
+	// The second "Checking stream file..." is sent right before the wait.
+	waitFor(t, "the wait before the second check", func() bool {
+		n := 0
+		for _, m := range streamMessages(a.s.ws) {
+			if m == "Checking stream file..." {
+				n++
+			}
+		}
+		return n >= 2
+	})
+	a.s.repo.CancelDirectStream(tvClient, nil)
+
+	require.NoError(t, a.answer(t), "a cancelled start isn't a failure")
+	assert.Equal(t, []domain.StartState{sAdding, sDown, sLink, sCancel}, statesOf(a.rec.last()))
+	assert.Empty(t, a.failedTo(tvClient))
+}

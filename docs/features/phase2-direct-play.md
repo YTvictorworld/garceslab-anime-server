@@ -109,6 +109,8 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   was cancelled or replaced it answers OK, as a start cancelled earlier does. Before, a failed
   or cancelled file check, or a plugin that changed the playback type, left the request waiting
   forever.
+- The start's short waits (the pause after adding the release, the wait between a plugin's
+  file checks) end as soon as the start is cancelled or replaced, instead of running out first.
 
 ## Events routing
 

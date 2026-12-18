@@ -269,7 +269,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		return fmt.Errorf("debridstream: Failed to add torrent: %w", err)
 	}
 
-	time.Sleep(policy.AddSettle)
+	// The pause ends early if the start is cancelled or replaced meanwhile: begin then says so.
+	settle := time.NewTimer(policy.AddSettle)
+	select {
+	case <-settle.C:
+	case <-slot.done():
+		settle.Stop()
+	}
 
 	// Save the current torrent item id
 	ctx, cancelCtx := context.WithCancel(context.Background())
@@ -508,7 +514,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 							Message:     "Checking stream file...",
 						})
 						retries++
-						time.Sleep(time.Duration(skipCheckEvent.RetryDelay) * time.Second)
+						// A cancel ends the wait; the loop then stops as cancelled.
+						retryWait := time.NewTimer(time.Duration(skipCheckEvent.RetryDelay) * time.Second)
+						select {
+						case <-retryWait.C:
+						case <-ctx.Done():
+							retryWait.Stop()
+						}
 						continue
 					}
 					break streamUrlCheckLoop
