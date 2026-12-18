@@ -378,6 +378,7 @@ internal/parked/<feature>/
   | ![Library explorer button before](../images/parked-library-explorer-before.png) | ![Library explorer button disabled, "Library Explorer: coming soon"](../images/parked-library-explorer-after.png) |
   | ![Library scan button before](../images/parked-scanner-home-before.webp) | ![Scan buttons disabled, "Scan Anime Library: coming soon"](../images/parked-scanner-home-after.webp) |
   | ![Scanning settings before](../images/parked-scanner-settings-before.webp) | ![Scanning settings disabled, "Library scanning: coming soon"](../images/parked-scanner-settings-after.webp) |
+  | ![Nakama settings tab before](../images/parked-nakama-settings-before.webp) | ![Nakama settings tab disabled, "Coming soon"](../images/parked-nakama-settings-after.webp) |
 
 - **The tables** of a parked feature stay in `seanime.db`: `internal/host` passes the models of
   `parked/<x>/models` to the database (`db.Options.ExtraModels`), which migrates them with its own.
