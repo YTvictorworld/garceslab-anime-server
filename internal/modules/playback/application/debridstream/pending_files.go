@@ -16,6 +16,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/playback/domain"
 	"time"
 )
 
@@ -30,17 +31,18 @@ func pendingFilesMessage(provider string) string {
 	return fmt.Sprintf("Waiting for %s to find the release's files…", provider)
 }
 
-// waitForAddedFiles reads the file list of the account's torrent id until it has files, ctx
-// ends or the tunables' pendingFilesLimit passes. Transient read errors are retried.
-func (t tunables) waitForAddedFiles(ctx context.Context, provider debrid.Provider, id string) (*debrid.TorrentInfo, error) {
+// waitForAddedFiles reads the file list of the account's torrent id every policy.FilesPoll until
+// it has files, ctx ends or policy.FilesLimit passes. Transient read errors are retried
+// (policy.FilesReadFailures in a row end the wait).
+func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, provider debrid.Provider, id string) (*debrid.TorrentInfo, error) {
 	lister, ok := provider.(debrid.AddedTorrentFileLister)
 	if !ok {
 		return nil, fmt.Errorf("the debrid service can't list the files of an added torrent")
 	}
 	parent := ctx
-	ctx, cancel := context.WithTimeout(ctx, t.filesLimit())
+	ctx, cancel := context.WithTimeout(ctx, policy.FilesLimit)
 	defer cancel()
-	tick := time.NewTicker(t.filesPoll())
+	tick := time.NewTicker(policy.FilesPoll)
 	defer tick.Stop()
 	var lastErr error
 	failures := 0
@@ -52,7 +54,7 @@ func (t tunables) waitForAddedFiles(ctx context.Context, provider debrid.Provide
 		case err != nil:
 			lastErr = err
 			failures++
-			if failures >= 5 {
+			if failures >= policy.FilesReadFailures {
 				return nil, fmt.Errorf("could not read the release's files: %w", err)
 			}
 		default:
@@ -62,9 +64,9 @@ func (t tunables) waitForAddedFiles(ctx context.Context, provider debrid.Provide
 		case <-ctx.Done():
 			if parent.Err() == nil { // our limit, not the stream's end
 				if lastErr != nil {
-					return nil, fmt.Errorf("the release's files were not found within %s: %w", t.filesLimit(), lastErr)
+					return nil, fmt.Errorf("the release's files were not found within %s: %w", policy.FilesLimit, lastErr)
 				}
-				return nil, fmt.Errorf("the release's files were not found within %s (no one sharing it?)", t.filesLimit())
+				return nil, fmt.Errorf("the release's files were not found within %s (no one sharing it?)", policy.FilesLimit)
 			}
 			return nil, parent.Err()
 		case <-tick.C:
@@ -74,9 +76,9 @@ func (t tunables) waitForAddedFiles(ctx context.Context, provider debrid.Provide
 
 // resolvePendingFile waits for the file list of the added torrent id and chooses the episode's
 // file in it, as for a release whose list was known before adding it.
-func (r *Repository) resolvePendingFile(ctx context.Context, provider debrid.Provider, id string, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, fileIndex *int) (fileId, filepath string, err error) {
+func (r *Repository) resolvePendingFile(ctx context.Context, policy domain.StartPolicy, provider debrid.Provider, id string, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, fileIndex *int) (fileId, filepath string, err error) {
 	start := time.Now()
-	info, err := r.tune.waitForAddedFiles(ctx, provider, id)
+	info, err := waitForAddedFiles(ctx, policy, provider, id)
 	if err != nil {
 		return "", "", err
 	}

@@ -2,6 +2,7 @@ package debridstream
 
 import (
 	"os"
+	"seanime/internal/modules/playback/domain"
 	"seanime/internal/util"
 	"time"
 )
@@ -29,11 +30,24 @@ type tunables struct {
 	rename func(oldpath, newpath string) error
 }
 
-const (
-	defaultDownloadAttempts  = 3
-	defaultPendingFilesPoll  = 2 * time.Second
-	defaultPendingFilesLimit = 10 * time.Minute
-)
+const defaultDownloadAttempts = 3
+
+// startPolicy is the start's waits (domain.StartPolicy): the defaults, the language wait limit of
+// LanguageWaitEnvVar, and the tunables tests set.
+func (t tunables) startPolicy() domain.StartPolicy {
+	p := domain.DefaultStartPolicy()
+	p.LanguageWaitLimit = languageWaitLimit()
+	if t.languageStall > 0 {
+		p.LanguageStall = t.languageStall
+	}
+	if t.pendingFilesPoll > 0 {
+		p.FilesPoll = t.pendingFilesPoll
+	}
+	if t.pendingFilesLimit > 0 {
+		p.FilesLimit = t.pendingFilesLimit
+	}
+	return p
+}
 
 func (t tunables) attempts() int {
 	if t.downloadAttempts > 0 {
@@ -54,27 +68,6 @@ func (t tunables) mobile() bool {
 		return t.isMobile()
 	}
 	return util.IsMobile()
-}
-
-func (t tunables) stall() time.Duration {
-	if t.languageStall > 0 {
-		return t.languageStall
-	}
-	return defaultLanguageStall
-}
-
-func (t tunables) filesPoll() time.Duration {
-	if t.pendingFilesPoll > 0 {
-		return t.pendingFilesPoll
-	}
-	return defaultPendingFilesPoll
-}
-
-func (t tunables) filesLimit() time.Duration {
-	if t.pendingFilesLimit > 0 {
-		return t.pendingFilesLimit
-	}
-	return defaultPendingFilesLimit
 }
 
 func (t tunables) renamePath(oldpath, newpath string) error {

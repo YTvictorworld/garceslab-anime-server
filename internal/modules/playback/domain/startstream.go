@@ -1,6 +1,6 @@
 // Package domain holds the playback module's rules that need neither the network, the database
-// nor a clock: starting a stream as a state machine (startstream.go). Refactor step S-15 (e),
-// plan §4.6 bis.
+// nor a clock: starting a stream as a state machine (startstream.go) and the waits it may take
+// (startpolicy.go). Refactor step S-15 (e), plan §4.6 bis.
 package domain
 
 import (

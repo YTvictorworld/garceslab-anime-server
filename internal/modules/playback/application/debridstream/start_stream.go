@@ -48,6 +48,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	if err != nil {
 		return fmt.Errorf("debridstream: Failed to start stream: %w", err)
 	}
+	// The start's waits (domain/startpolicy.go).
+	policy := s.repository.tune.startPolicy()
 
 	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces), named
 	// after the viewer session a direct start took (#256).
@@ -243,7 +245,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		return fmt.Errorf("debridstream: Failed to add torrent: %w", err)
 	}
 
-	time.Sleep(150 * time.Millisecond)
+	time.Sleep(policy.AddSettle)
 
 	// Save the current torrent item id
 	ctx, cancelCtx := context.WithCancel(context.Background())
@@ -286,7 +288,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		var wait *languageWait
 		linkCtx := ctx
 		if fallback != nil {
-			wait = newLanguageWait(ctx, languageWaitLimit(), s.repository.tune.stall())
+			wait = newLanguageWait(ctx, policy.LanguageWaitLimit, policy.LanguageStall)
 			defer wait.stop()
 			linkCtx = wait.ctx
 		}
@@ -350,7 +352,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     msg,
 			})
-			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, provider, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
+			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, provider, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
 			if wait != nil {
 				wait.pauseStall(false)
 			}
