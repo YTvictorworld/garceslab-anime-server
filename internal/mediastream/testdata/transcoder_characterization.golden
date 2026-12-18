@@ -1,0 +1,199 @@
+== before the settings are loaded
+initialized=false transcoder=false
+RequestTranscodeStream -> <nil> err=module not initialized
+RequestDirectPlay -> <nil> err=module not initialized
+RequestPreloadTranscodeStream err=module not initialized
+RequestPreloadDirectPlay err=module not initialized
+GET transcode/master.m3u8? -> err=module not initialized status=200 body:
+
+== transcoding off
+initialized=true transcoder=false
+RequestTranscodeStream -> <nil> err=real-time transcoder not initialized, check your settings
+GET transcode/master.m3u8? -> err=transcoder not initialized status=200 body:
+
+RequestDirectPlay -> {"filePath":"<video>","hash":"<hash>","streamType":"direct","streamUrl":"/api/v1/mediastream/direct?hash=<hash>","mediaInfo":{"sha":"<hash>","path":"<video>","extension":"mkv","mimeCodec":null,"size":0,"duration":9.5,"container":"matroska","video":{"codec":"h264","mimeCodec":"avc1.640028","language":null,"quality":"","width":1920,"height":1080,"bitrate":6000000,"pixFmt":"yuv420p","colorSpace":"","colorTransfer":"","colorPrimaries":""},"videos":null,"audios":[{"index":0,"title":null,"language":"jpn","codec":"aac","mimeCodec":null,"isDefault":true,"isForced":false,"channels":2},{"index":1,"title":"English","language":"eng","codec":"ac3","mimeCodec":null,"isDefault":false,"isForced":false,"channels":6}],"subtitles":null,"fonts":null,"chapters":null}} err=<nil>
+== transcoding on (cpu)
+initialized=true transcoder=true
+stream dir created=true
+RequestTranscodeStream -> {"filePath":"<video>","hash":"<hash>","streamType":"transcode","streamUrl":"/api/v1/mediastream/transcode/master.m3u8","mediaInfo":{"sha":"<hash>","path":"<video>","extension":"mkv","mimeCodec":null,"size":0,"duration":9.5,"container":"matroska","video":{"codec":"h264","mimeCodec":"avc1.640028","language":null,"quality":"","width":1920,"height":1080,"bitrate":6000000,"pixFmt":"yuv420p","colorSpace":"","colorTransfer":"","colorPrimaries":""},"videos":null,"audios":[{"index":0,"title":null,"language":"jpn","codec":"aac","mimeCodec":null,"isDefault":true,"isForced":false,"channels":2},{"index":1,"title":"English","language":"eng","codec":"ac3","mimeCodec":null,"isDefault":false,"isForced":false,"channels":6}],"subtitles":null,"fonts":null,"chapters":null}} err=<nil>
+RequestPreloadTranscodeStream err=<nil>
+GET transcode/master.m3u8? -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=6000000,BANDWIDTH=6000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=6000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="jpn",DEFAULT=YES,CHANNELS="2",URI="./audio/0/index.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="eng",NAME="English",CHANNELS="6",URI="./audio/1/index.m3u8"
+
+GET transcode/master.m3u8?token=abc -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=6000000,BANDWIDTH=6000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8?token=abc
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8?token=abc
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8?token=abc
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8?token=abc
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8?token=abc
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=6000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8?token=abc
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="jpn",DEFAULT=YES,CHANNELS="2",URI="./audio/0/index.m3u8?token=abc"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="eng",NAME="English",CHANNELS="6",URI="./audio/1/index.m3u8?token=abc"
+
+GET transcode/1080p/index.m3u8? -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts
+#EXTINF:2.002000
+segment-1.ts
+#EXTINF:2.002000
+segment-2.ts
+#EXTINF:2.002000
+segment-3.ts
+#EXTINF:1.492000
+segment-4.ts
+#EXT-X-ENDLIST
+GET transcode/720p/index.m3u8?token=abc -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts?token=abc
+#EXTINF:2.002000
+segment-1.ts?token=abc
+#EXTINF:2.002000
+segment-2.ts?token=abc
+#EXTINF:2.002000
+segment-3.ts?token=abc
+#EXTINF:1.492000
+segment-4.ts?token=abc
+#EXT-X-ENDLIST
+GET transcode/original/index.m3u8? -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts
+#EXTINF:2.002000
+segment-1.ts
+#EXTINF:2.002000
+segment-2.ts
+#EXTINF:2.002000
+segment-3.ts
+#EXTINF:1.492000
+segment-4.ts
+#EXT-X-ENDLIST
+GET transcode/audio/0/index.m3u8? -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts
+#EXTINF:2.002000
+segment-1.ts
+#EXTINF:2.002000
+segment-2.ts
+#EXTINF:2.002000
+segment-3.ts
+#EXTINF:1.492000
+segment-4.ts
+#EXT-X-ENDLIST
+GET transcode/audio/1/index.m3u8?token=abc -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts?token=abc
+#EXTINF:2.002000
+segment-1.ts?token=abc
+#EXTINF:2.002000
+segment-2.ts?token=abc
+#EXTINF:2.002000
+segment-3.ts?token=abc
+#EXTINF:1.492000
+segment-4.ts?token=abc
+#EXT-X-ENDLIST
+GET transcode/999p/index.m3u8? -> err=cassette: invalid quality string status=200 body:
+
+GET transcode/a/b/index.m3u8? -> err=invalid index.m3u8 path status=200 body:
+
+GET transcode/audio/x/index.m3u8? -> err=strconv.ParseInt: parsing "x": invalid syntax status=200 body:
+
+GET transcode/audio/0/1/index.m3u8? -> err=invalid index.m3u8 path status=200 body:
+
+GET transcode/1080p/segment-x.ts? -> err=cassette: could not parse segment name status=200 body:
+
+GET transcode/720p/a/segment-1.ts? -> err=invalid segments-:chunk.ts path status=200 body:
+
+GET transcode/audio/x/segment-1.ts? -> err=strconv.ParseInt: parsing "x": invalid syntax status=200 body:
+
+GET transcode/audio/0/seg.ts? -> err=cassette: could not parse segment name status=200 body:
+
+GET transcode/nothing? -> err=invalid path status=200 body:
+
+GET transcode/? -> err=invalid path status=200 body:
+
+== direct play while transcoding is on
+RequestDirectPlay -> {"filePath":"<video>","hash":"<hash>","streamType":"direct","streamUrl":"/api/v1/mediastream/direct?hash=<hash>","mediaInfo":{"sha":"<hash>","path":"<video>","extension":"mkv","mimeCodec":null,"size":0,"duration":9.5,"container":"matroska","video":{"codec":"h264","mimeCodec":"avc1.640028","language":null,"quality":"","width":1920,"height":1080,"bitrate":6000000,"pixFmt":"yuv420p","colorSpace":"","colorTransfer":"","colorPrimaries":""},"videos":null,"audios":[{"index":0,"title":null,"language":"jpn","codec":"aac","mimeCodec":null,"isDefault":true,"isForced":false,"channels":2},{"index":1,"title":"English","language":"eng","codec":"ac3","mimeCodec":null,"isDefault":false,"isForced":false,"channels":6}],"subtitles":null,"fonts":null,"chapters":null}} err=<nil>
+GET transcode/master.m3u8? -> err=<nil> status=200 body:
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=6000000,BANDWIDTH=6000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=6000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="jpn",DEFAULT=YES,CHANNELS="2",URI="./audio/0/index.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="eng",NAME="English",CHANNELS="6",URI="./audio/1/index.m3u8"
+
+== shutdown
+initialized=true transcoder=true
+GET transcode/master.m3u8? -> err=no file has been loaded status=200 body:
+
+RequestTranscodeStream again -> {"filePath":"<video>","hash":"<hash>","streamType":"transcode","streamUrl":"/api/v1/mediastream/transcode/master.m3u8","mediaInfo":{"sha":"<hash>","path":"<video>","extension":"mkv","mimeCodec":null,"size":0,"duration":9.5,"container":"matroska","video":{"codec":"h264","mimeCodec":"avc1.640028","language":null,"quality":"","width":1920,"height":1080,"bitrate":6000000,"pixFmt":"yuv420p","colorSpace":"","colorTransfer":"","colorPrimaries":""},"videos":null,"audios":[{"index":0,"title":null,"language":"jpn","codec":"aac","mimeCodec":null,"isDefault":true,"isForced":false,"channels":2},{"index":1,"title":"English","language":"eng","codec":"ac3","mimeCodec":null,"isDefault":false,"isForced":false,"channels":6}],"subtitles":null,"fonts":null,"chapters":null}} err=<nil>
+== clearing the transcode directory
+entries after clear=0
+== websocket events
+mediastream-shutdown-stream "Module not initialized"
+mediastream-shutdown-stream "Transcoder not initialized"
+mediastream-shutdown-stream null
+mediastream-shutdown-stream null

@@ -49,6 +49,10 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 	} {
 		assert.True(t, mounted["POST "+path], path)
 	}
+	// The debrid stream and direct stream routes (S-15 (d) moves them into the module).
+	for _, route := range playbackModuleRoutes() {
+		assert.True(t, mounted[route], route)
+	}
 
 	// A start reaches the module's handler, behind the same middleware as the legacy routes (a
 	// body it can't read stops it before any AniList call).
@@ -85,4 +89,18 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 	assert.False(t, ok, "the requesting client's session ended")
 	_, ok = viewers.Get(otherID)
 	assert.True(t, ok, "another client's session is untouched")
+}
+
+// playbackModuleRoutes are the debrid stream and direct stream routes ("METHOD path") the server
+// mounts, wherever they live (legacy handlers before S-15 (d), the playback module after).
+func playbackModuleRoutes() []string {
+	return []string{
+		"POST /api/v1/debrid/stream/start",
+		"POST /api/v1/debrid/stream/cancel",
+		"POST /api/v1/directstream/play/localfile",
+		"GET /api/v1/directstream/stream",
+		"HEAD /api/v1/directstream/stream",
+		"GET /api/v1/directstream/att/*",
+		"POST /api/v1/directstream/subs/convert-subs",
+	}
 }

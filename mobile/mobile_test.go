@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -64,4 +65,44 @@ func TestMobileRoutesIncludeThePlaybackModulesRoutes(t *testing.T) {
 		assert.Equal(t, http.StatusNotImplemented, rec.Code, path)
 		assert.Contains(t, rec.Body.String(), "feature_parked", path)
 	}
+}
+
+// The debrid stream and direct stream routes (start, cancel, the local file, the stream bytes,
+// the attachments, the subtitle conversion) are mounted on the mobile server too. Refactor step
+// S-15 (d) moves them from the legacy handlers into the playback module; mobile must keep them.
+func TestMobileRoutesIncludeTheStreamRoutes(t *testing.T) {
+	t.Setenv("TEST_ENV", "true")
+	dataDir := t.TempDir()
+	t.Setenv("SEANIME_DATA_DIR", dataDir)
+	t.Setenv("SEANIME_WORKING_DIR", dataDir)
+
+	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	t.Cleanup(app.Cleanup)
+	e := core.NewEchoApp(app, &WebFS)
+	initRoutes(app, e)
+
+	mounted := map[string]bool{}
+	for _, r := range e.Routes() {
+		mounted[r.Method+" "+r.Path] = true
+	}
+	for _, route := range []string{
+		"POST /api/v1/debrid/stream/start",
+		"POST /api/v1/debrid/stream/cancel",
+		"POST /api/v1/directstream/play/localfile",
+		"GET /api/v1/directstream/stream",
+		"HEAD /api/v1/directstream/stream",
+		"GET /api/v1/directstream/att/*",
+		"POST /api/v1/directstream/subs/convert-subs",
+	} {
+		assert.True(t, mounted[route], route)
+	}
+
+	// The parked desktop player answer comes from the stream start's handler, not a 404.
+	req := httptest.NewRequest(http.MethodPost, "http://127.0.0.1:43211/api/v1/debrid/stream/start", strings.NewReader(`{"playbackType":"default"}`))
+	req.RemoteAddr = "127.0.0.1:50000"
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+	assert.Equal(t, http.StatusNotImplemented, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), "feature_parked")
 }
