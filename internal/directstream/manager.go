@@ -125,7 +125,8 @@ const (
 	PlaybackTargetVideoCore PlaybackTarget = "videocore"
 	// PlaybackTargetMpvCore is the mpv player embedded in the desktop app ("MpvPrism"). Nothing
 	// chooses it any more (the desktop media players are parked, internal/parked/mediaplayers);
-	// the mpv core itself goes with refactor step S-15.
+	// the mpv core itself is parked (internal/parked/mpvcore) and no backend serves this target. It
+	// goes when directstream moves into the playback module (S-15 (c)).
 	PlaybackTargetMpvCore PlaybackTarget = "mpvcore"
 )
 
