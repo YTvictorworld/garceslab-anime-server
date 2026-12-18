@@ -21,7 +21,7 @@ type piece struct {
 // It works by being fed the stream from the HTTP response body. It will simultaneously write to disk and to the HTTP writer.
 type FileStream struct {
 	length    int64
-	file      *os.File
+	file      cacheFile
 	closed    bool
 	mu        sync.Mutex
 	pieces    map[int64]*piece
@@ -30,6 +30,15 @@ type FileStream struct {
 	ctx       context.Context
 	cancel    context.CancelFunc
 	logger    *zerolog.Logger
+}
+
+// cacheFile is the temporary disk file behind a FileStream: an *os.File (tests use a slower one).
+type cacheFile interface {
+	io.ReaderAt
+	io.WriterAt
+	Sync() error
+	Close() error
+	Name() string
 }
 
 type FileStreamReader interface {
@@ -236,7 +245,7 @@ func (fs *FileStream) Length() int64 {
 // fileStreamReader implements FileStreamReader interface
 type fileStreamReader struct {
 	fs     *FileStream
-	file   *os.File
+	file   cacheFile
 	offset int64
 	closed bool
 	mu     sync.Mutex
