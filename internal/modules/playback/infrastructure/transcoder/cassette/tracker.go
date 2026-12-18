@@ -231,12 +231,14 @@ func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
 	if s == nil {
 		return false
 	}
+	// Drop the pipeline under the lock, stop it after (Pipeline.Kill waits for ffmpeg to exit).
 	s.audiosMu.Lock()
-	if p, ok := s.audios[audio]; ok {
-		p.Kill()
-		delete(s.audios, audio)
-	}
+	p, ok := s.audios[audio]
+	delete(s.audios, audio)
 	s.audiosMu.Unlock()
+	if ok {
+		p.Kill()
+	}
 	return true
 }
 
@@ -252,12 +254,14 @@ func (t *ClientTracker) killQualityIfDead(path string, q Quality) bool {
 	if s == nil {
 		return false
 	}
+	// Drop the pipeline under the lock, stop it after (Pipeline.Kill waits for ffmpeg to exit).
 	s.videosMu.Lock()
-	if p, ok := s.videos[q]; ok {
-		p.Kill()
-		delete(s.videos, q)
-	}
+	p, ok := s.videos[q]
+	delete(s.videos, q)
 	s.videosMu.Unlock()
+	if ok {
+		p.Kill()
+	}
 	return true
 }
 

@@ -344,19 +344,27 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 
 // lifecycle
 
-// Kill stops all running encode pipelines
+// Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
+// (its context is cancelled for good), so the next request for the file (a client that came back
+// to it) must get a new one; a dropped pipeline's segments on disk are reclaimed by the new one.
+// The pipelines are stopped after the locks are released: Pipeline.Kill waits for ffmpeg to exit.
 func (s *Session) Kill() {
 	s.videosMu.Lock()
-	for _, p := range s.videos {
-		p.Kill()
-	}
+	videos := s.videos
+	s.videos = make(map[Quality]*Pipeline)
 	s.videosMu.Unlock()
 
 	s.audiosMu.Lock()
-	for _, p := range s.audios {
+	audios := s.audios
+	s.audios = make(map[int32]*Pipeline)
+	s.audiosMu.Unlock()
+
+	for _, p := range videos {
 		p.Kill()
 	}
-	s.audiosMu.Unlock()
+	for _, p := range audios {
+		p.Kill()
+	}
 }
 
 // Destroy stops everything and removes output directory

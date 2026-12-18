@@ -1,7 +1,7 @@
 # The transcoder gives up on a stuck ffprobe, and going back to a file works again (#249, #251)
 
 Date: 2026-12
-Files: `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/cassette/cassette.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/transcode.go`, `internal/modules/playback/infrastructure/transcoder/cassette/ffprobe_failure_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/destroy_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe_test.go`, `docs/development/testing.md`
+Files: `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/cassette/cassette.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/tracker.go`, `internal/modules/playback/infrastructure/transcoder/transcode.go`, `internal/modules/playback/infrastructure/transcoder/cassette/ffprobe_failure_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/file_switch_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/destroy_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe_test.go`, `docs/development/testing.md`
 
 ## 2026-12 (a stuck or failing ffprobe, #251)
 
@@ -20,3 +20,14 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go
   is returned, nothing is saved, the index is forgotten, and the session answers the error and is
   dropped, so the next request starts over. See `docs/development/testing.md`; tests in
   `cassette/ffprobe_failure_test.go`.
+
+## 2026-12 (going back to a file, #249)
+
+- **Going back to a file you switched away from plays it again** (`cassette/session.go`,
+  `cassette/tracker.go`): when a client switched to another file, Seanime's transcoder stopped the
+  first file's encoders but kept them in its session for four hours. Coming back to that file
+  reused the stopped encoders, and every segment not encoded yet failed until the session was
+  destroyed. Stopping a session now also drops its encoders, so the next request starts new ones
+  (they reuse the segments already on disk), and the encoders are stopped after the session's
+  locks are released (stopping one waits for ffmpeg to exit). Test
+  `TestGoingBackToAFileServesItsSegmentsAgain` (`cassette/file_switch_test.go`).

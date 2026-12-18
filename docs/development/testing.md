@@ -602,7 +602,7 @@ run a missing ffmpeg/ffprobe or small shell scripts in their place, never the re
 ## A stuck ffprobe and going back to a file in the transcoder (#251, #249)
 
 Tests in `internal/modules/playback/infrastructure/transcoder/cassette`
-(`ffprobe_failure_test.go`). Shell scripts stand in for ffprobe and ffmpeg; the steps are ordered with a named pipe (`mkfifo`) that the fake ffprobe reads, files it
+(`ffprobe_failure_test.go`, `file_switch_test.go`). Shell scripts stand in for ffprobe and ffmpeg; the steps are ordered with a named pipe (`mkfifo`) that the fake ffprobe reads, files it
 writes and channels, never sleeps.
 
 - **Every external process needs a way to be stopped** (#251): the keyframe ffprobe had no
@@ -622,6 +622,16 @@ writes and channels, never sleeps.
   `TestFfprobeFailingAfterTheFirstKeyframesAnswersAnError` fail on the old code.
   `TestFailedSessionDoesNotForgetANewerOne` locks the `CompareAndDelete` in `getSession`: it fails
   if that line deletes the file's session unconditionally.
+- **Drop what you stop, if it can't be restarted** (#249): when a client switched from file A to
+  file B, the tracker stopped A's session, which cancelled its pipelines' contexts for good but
+  left them in the session. Back on A (before the session's 4-hour destruction), the requests got
+  those pipelines, and every segment not encoded yet failed with "governor denied slot: context
+  canceled". `Session.Kill` now drops the pipelines (the next request creates new ones, which
+  reclaim the segments on disk), and it and the tracker's idle reapers stop them after releasing
+  `videosMu`/`audiosMu` (`Pipeline.Kill` waits for ffmpeg to exit).
+  `TestGoingBackToAFileServesItsSegmentsAgain` switches A → B → A with a fake ffmpeg that writes
+  and lists two segments and then waits like the real one; it fails on the old code with that
+  error, for video and audio.
 
 ## Race detector in CI
 
