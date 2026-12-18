@@ -36,9 +36,10 @@ playlists, torrent streaming and the desktop media players.
   `{"error": "Nakama: this feature is parked in Garceslab Anime", "code": "feature_parked"}`
   (a HEAD answer has no body).
 - **Settings still work:** `models.Settings.Nakama` (`NakamaSettings`) loads and saves as before;
-  nothing reads it. The server auth middleware still lets a request with the host password reach
-  `/api/v1/nakama/host/*` and `/nakama/ws` (they answer `501`), and the profiles middleware still
-  treats those paths as public.
+  nothing reads it. The server auth middleware no longer has a Nakama host-password branch and the
+  profiles middleware no longer treats the Nakama paths as public: a Nakama request needs the server
+  password like any other (the old branch reset the failed-login counter, see the test
+  `TestParkedNakamaPathsDontBypassTheFailedLoginLimit`). Bring both back with Nakama.
 - **Types that mention Nakama stay**, never filled: `Anime_NakamaEntryLibraryData` and
   `nakamaLibraryData` of library entries, `_isNakamaEpisode`, `isNakamaEntry`, the playlist watch
   type `nakama`, `player.PlaybackTypeNakama`, the `nakama` WebSocket client event type. The TV app
