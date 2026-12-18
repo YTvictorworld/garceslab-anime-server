@@ -176,9 +176,11 @@ per-device manual tracking is `application/manualtracking` with its routes in
 code uses the players through the **player port** `internal/player/ports.go`, next to the player
 types: they hold local files and library entries, which no module contract can carry yet, so the
 port moves into the module's contracts with them. The desktop mpv core target is gone (the mpv
-core is parked). Still to do: the viewer-session logic of the debrid start and of
-`core/profiles.go`, `internal/playlist` and `internal/mediastream` (S-15 (d)), and the start as a
-state machine (S-15 (e)).
+core is parked). S-15 (d) moved the rest in: the viewer sessions' side of the debrid start
+(`application/viewersessions`, routes in `webapi/debrid.go`), the playlist manager
+(`application/playlist`), the transcoder (`infrastructure/transcoder`, was `internal/mediastream`,
+behind the `Transcoder` player port, its settings cache in a `settings.Store`) and the direct
+stream routes (`webapi/directstream.go`). Still to do: the start as a state machine (S-15 (e)).
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
@@ -329,8 +331,9 @@ race between a save and the readers).
   (`core.SettingsStores.Debrid`, `DummyDebrid`). Their caching rules didn't change. This fixed
   the data race #201, together with the first setup, which changed the cached debrid settings in
   place before saving them (it saves a changed copy now).
-- **Still to do** (not part of S-07): the other caches next to it (`CurrMediastreamSettings`,
-  `CurrTorrentstreamSettings`) are still package variables; legacy code still changes the
+- **Still to do** (not part of S-07): the transcoding settings cache moved to a store in S-15 (d)
+  (`core.SettingsStores.Mediastream`); the torrent streaming one (`CurrTorrentstreamSettings`)
+  is still a package variable; legacy code still changes the
   settings value it got in place before saving (#205)
   (the store can't prevent that race: the rule is to build a new value and save it); and each
   module will read only its own section through a small interface when it moves (PLAN §4.7 bis).
