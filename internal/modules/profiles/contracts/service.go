@@ -49,6 +49,10 @@ type PlaybackLane interface {
 	// ErrPlaybackBusy when another profile holds it, LANES_FULL when the viewer sessions of
 	// others take every slot.
 	AcquireFor(p *Profile, clientID string) error
+	// AcquireForStart is AcquireFor for a start that can still fail: release frees the lane
+	// again, only if this call took it while it was free and nobody took it since (true when it
+	// did).
+	AcquireForStart(p *Profile, clientID string) (release func() bool, err error)
 	// ActiveOwner reports whether a relayed playback holds the lane right now, and its owner.
 	ActiveOwner() (*Profile, bool)
 	// Owner returns the profile that owns the lane (nil if none); OwnerID its id (0).

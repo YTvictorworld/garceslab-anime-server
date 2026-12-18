@@ -82,3 +82,53 @@ func TestLaneCapacityAndActiveOwner(t *testing.T) {
 	_, busy = l.ActiveOwner()
 	assert.True(t, busy)
 }
+
+// #250: AcquireForStart's release frees the lane only if that call took a free lane, nobody took
+// it since and nothing plays through the server.
+func TestLaneAcquireForStartRelease(t *testing.T) {
+	now := time.Date(2026, 12, 18, 20, 0, 0, 0, time.UTC)
+	l := &PlaybackLane{now: func() time.Time { return now }}
+	active := false
+	l.SetActiveFunc(func() bool { return active })
+	a, b := &Profile{ID: 1}, &Profile{ID: 2}
+
+	release, err := l.AcquireForStart(a, "tv-a")
+	require.NoError(t, err)
+	assert.True(t, release(), "took a free lane: frees it")
+	_, busy := l.ActiveOwner()
+	assert.False(t, busy)
+	assert.Zero(t, l.OwnerID())
+	assert.False(t, release(), "already freed")
+	require.NoError(t, l.Acquire(b), "another profile can take it now")
+
+	// Held before (a retry of the same profile): the failed retry keeps it.
+	now = now.Add(2 * laneGrace)
+	first, err := l.AcquireForStart(a, "tv-a")
+	require.NoError(t, err)
+	retry, err := l.AcquireForStart(a, "tv-a")
+	require.NoError(t, err)
+	assert.False(t, retry(), "the lane was already held")
+	assert.False(t, first(), "a newer acquisition renewed it")
+	_, busy = l.ActiveOwner()
+	assert.True(t, busy)
+
+	// Taken since by another playback (the middleware's AcquireFor).
+	now = now.Add(2 * laneGrace)
+	release, err = l.AcquireForStart(a, "tv-a")
+	require.NoError(t, err)
+	require.NoError(t, l.AcquireFor(a, "phone-a"))
+	assert.False(t, release())
+
+	// Something plays through the server: not freed.
+	now = now.Add(2 * laneGrace)
+	release, err = l.AcquireForStart(a, "tv-a")
+	require.NoError(t, err)
+	active = true
+	assert.False(t, release())
+	assert.Equal(t, int64(1), l.OwnerID())
+
+	// A refused start gets no release.
+	release, err = l.AcquireForStart(b, "tv-b")
+	assert.ErrorIs(t, err, ErrPlaybackBusy)
+	assert.Nil(t, release)
+}
