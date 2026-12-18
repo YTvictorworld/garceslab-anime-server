@@ -28,7 +28,6 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
-	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
@@ -153,8 +152,8 @@ type (
 		// Plugin system
 		HookManager hook.Manager
 
-		// Features
-		PlaylistManager *playlist.Manager
+		// Features (the playlist manager is the playback module's since refactor step S-15 (d):
+		// core starts it through PlaybackParts.StartPlaylists)
 		LibraryExplorer *library_explorer.LibraryExplorer
 
 		// Show this version's tour on the frontend

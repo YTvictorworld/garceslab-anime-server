@@ -128,6 +128,8 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/playback/infrastructure/nativeplayer", TSPrefix: "NativePlayer_"},
 	{ImportPath: modulesImportPath + "/playback/infrastructure/videocore", TSPrefix: "VideoCore_"},
 	{ImportPath: modulesImportPath + "/playback/infrastructure/mediacore", TSPrefix: ""},
+	// S-15 (d): the playlist manager (internal/playlist had no prefix).
+	{ImportPath: modulesImportPath + "/playback/application/playlist", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

@@ -14,6 +14,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -21,6 +22,7 @@ import (
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/playlist"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/infrastructure/directstream"
@@ -33,6 +35,7 @@ import (
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
 	"seanime/internal/torrents/torrent"
+	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 
 	"github.com/labstack/echo/v4"
@@ -83,6 +86,10 @@ type Module struct {
 	debridClient  *debridstream.Repository
 	sessions      *viewersessions.Service
 	handler       *webapi.Handler
+	// playlists plays a playlist's episodes one after the other (nil until StartPlaylists).
+	playlists *playlist.Manager
+	// deps are kept for what is built after New (the playlist manager).
+	deps Deps
 }
 
 // Ports are what the module's routes need from legacy code (core.App and the request
@@ -189,6 +196,7 @@ func New(deps Deps) *Module {
 		Releases:            deps.Releases,
 	})
 	return &Module{
+		deps:          deps,
 		videoCore:     vc,
 		coordinator:   coordinator,
 		directStreams: directStreams,
@@ -204,6 +212,26 @@ func New(deps Deps) *Module {
 		}),
 	}
 }
+
+// StartPlaylists builds the playlist manager, which listens to the clients' playlist events on its
+// own. core calls it once the torrent streams exist (they are still legacy and built after the
+// module); playlists are the library module's playlist queries (nil: none, as on mobile/).
+func (m *Module) StartPlaylists(torrentstreams *torrentstream.Repository, playlists anime.PlaylistStore) {
+	m.playlists = playlist.NewManager(&playlist.NewManagerOptions{
+		TorrentstreamRepository: torrentstreams,
+		DebridClientRepository:  m.debridClient,
+		DirectStreamManager:     m.directStreams,
+		PlatformRef:             m.deps.PlatformRef, // profiles-hook
+		WSEventManager:          m.deps.WSEventManager,
+		MediacoreCoordinator:    m.coordinator,
+		Playlists:               playlists,
+		Logger:                  m.deps.Logger,
+	})
+}
+
+// PlaylistsStarted reports whether StartPlaylists built the playlist manager (the host's wiring
+// test checks it).
+func (m *Module) PlaylistsStarted() bool { return m.playlists != nil }
 
 // InstallViewerSessions connects the viewer sessions to the relayed playback lane and to the
 // debrid streams (core calls it each time it installs the profiles runtime).

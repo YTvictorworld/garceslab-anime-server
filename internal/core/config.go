@@ -28,6 +28,7 @@ import (
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
 	"seanime/internal/torrents/torrent"
+	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strconv"
@@ -189,12 +190,22 @@ type PlaybackParts struct {
 	InitializeDebridProvider func(settings *models.DebridSettings) error
 	DebridSettings           func() *models.DebridSettings
 	Close                    func() error
+	// StartPlaylists builds the playlist manager (application/playlist) once the torrent streams
+	// exist (refactor step S-15 (d)); it works on its own, on the clients' playlist events.
+	StartPlaylists func(deps PlaylistDeps)
 	// InstallViewerSessions connects the viewer sessions to the relayed playback lane and to the
 	// debrid streams (InstallProfilesRuntime calls it; refactor step S-15 (d)).
 	InstallViewerSessions func()
 	// Module is the playback module (*playback.Module), which internal/host adds to its modules
 	// once core.App exists (its routes need core.App).
 	Module any
+}
+
+// PlaylistDeps are what the playlist manager needs that core builds after the playback module:
+// the torrent streams and the playlist queries (the library module's, nil on mobile/).
+type PlaylistDeps struct {
+	TorrentstreamRepository *torrentstream.Repository
+	Playlists               anime.PlaylistStore
 }
 
 // ReleasesDeps are what core gives the releases module: the torrent search, the metadata

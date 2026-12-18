@@ -4317,17 +4317,6 @@
         "comments": []
       },
       {
-        "name": "PlaylistManager",
-        "jsonName": "PlaylistManager",
-        "goType": "playlist.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "playlist.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "LibraryExplorer",
         "jsonName": "LibraryExplorer",
         "goType": "library_explorer.LibraryExplorer",
@@ -5495,6 +5484,15 @@
         "comments": []
       },
       {
+        "name": "StartPlaylists",
+        "jsonName": "StartPlaylists",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "InstallViewerSessions",
         "jsonName": "InstallViewerSessions",
         "goType": "",
@@ -5520,6 +5518,41 @@
       " module's contract, the players through the player port (internal/player), setting the debrid",
       " provider from the debrid settings (a legacy model, so not part of the contract) and stopping",
       " the media core on shutdown."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PlaylistDeps",
+    "formattedName": "INTERNAL_PlaylistDeps",
+    "package": "core",
+    "fields": [
+      {
+        "name": "TorrentstreamRepository",
+        "jsonName": "TorrentstreamRepository",
+        "goType": "torrentstream.Repository",
+        "typescriptType": "Torrentstream_Repository",
+        "usedTypescriptType": "Torrentstream_Repository",
+        "usedStructName": "torrentstream.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Playlists",
+        "jsonName": "Playlists",
+        "goType": "anime.PlaylistStore",
+        "typescriptType": "Anime_PlaylistStore",
+        "usedTypescriptType": "Anime_PlaylistStore",
+        "usedStructName": "anime.PlaylistStore",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaylistDeps are what the playlist manager needs that core builds after the playback module:",
+      " the torrent streams and the playlist queries (the library module's, nil on mobile/)."
     ]
   },
   {
@@ -59983,6 +60016,482 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "PlaylistClientEventType",
+    "formattedName": "PlaylistClientEventType",
+    "package": "modules/playback/application/playlist",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"current-playlist\"",
+        "\"start-playlist\"",
+        "\"stop-playlist\"",
+        "\"play-episode\"",
+        "\"reopen-episode\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "ClientEvent",
+    "formattedName": "ClientEvent",
+    "package": "modules/playback/application/playlist",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "PlaylistClientEventType",
+        "typescriptType": "PlaylistClientEventType",
+        "usedTypescriptType": "PlaylistClientEventType",
+        "usedStructName": "modules/playback/application/playlist.PlaylistClientEventType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "payload",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "ClientPlaybackMethod",
+    "formattedName": "ClientPlaybackMethod",
+    "package": "modules/playback/application/playlist",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"default\"",
+        "\"transcode\"",
+        "\"externalPlayerLink\"",
+        "\"nativePlayer\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "PlaylistServerEventType",
+    "formattedName": "PlaylistServerEventType",
+    "package": "modules/playback/application/playlist",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"current-playlist\"",
+        "\"play-episode\"",
+        "\"playing-episode\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "ServerEvent",
+    "formattedName": "ServerEvent",
+    "package": "modules/playback/application/playlist",
+    "fields": [
+      {
+        "name": "Type",
+        "jsonName": "type",
+        "goType": "PlaylistServerEventType",
+        "typescriptType": "PlaylistServerEventType",
+        "usedTypescriptType": "PlaylistServerEventType",
+        "usedStructName": "modules/playback/application/playlist.PlaylistServerEventType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "payload",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "State",
+    "formattedName": "State",
+    "package": "modules/playback/application/playlist",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"idle\"",
+        "\"started\"",
+        "\"completed\"",
+        "\"errored\"",
+        "\"stopped\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "Manager",
+    "formattedName": "Manager",
+    "package": "modules/playback/application/playlist",
+    "fields": [
+      {
+        "name": "stateMu",
+        "jsonName": "stateMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "clientId",
+        "jsonName": "clientId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "currentPlaylistData",
+        "jsonName": "currentPlaylistData",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "currentEpisode",
+        "jsonName": "currentEpisode",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "currentPlaybackMethod",
+        "jsonName": "currentPlaybackMethod",
+        "goType": "ClientPlaybackMethod",
+        "typescriptType": "ClientPlaybackMethod",
+        "usedTypescriptType": "ClientPlaybackMethod",
+        "usedStructName": "modules/playback/application/playlist.ClientPlaybackMethod",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playlists",
+        "jsonName": "playlists",
+        "goType": "anime.PlaylistStore",
+        "typescriptType": "Anime_PlaylistStore",
+        "usedTypescriptType": "Anime_PlaylistStore",
+        "usedStructName": "anime.PlaylistStore",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "platformRef",
+        "jsonName": "platformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "directstreamManager",
+        "jsonName": "directstreamManager",
+        "goType": "player.DirectStreams",
+        "typescriptType": "Player_DirectStreams",
+        "usedTypescriptType": "Player_DirectStreams",
+        "usedStructName": "player.DirectStreams",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediacoreCoordinator",
+        "jsonName": "mediacoreCoordinator",
+        "goType": "player.Coordinator",
+        "typescriptType": "Player_Coordinator",
+        "usedTypescriptType": "Player_Coordinator",
+        "usedStructName": "player.Coordinator",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "torrentstreamRepository",
+        "jsonName": "torrentstreamRepository",
+        "goType": "torrentstream.Repository",
+        "typescriptType": "Torrentstream_Repository",
+        "usedTypescriptType": "Torrentstream_Repository",
+        "usedStructName": "torrentstream.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "debridClientRepository",
+        "jsonName": "debridClientRepository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "isStartingPlaylist",
+        "jsonName": "isStartingPlaylist",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "isLoadingNextEpisode",
+        "jsonName": "isLoadingNextEpisode",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "currentPlaybackCtx",
+        "jsonName": "currentPlaybackCtx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "currentPlaybackCancel",
+        "jsonName": "currentPlaybackCancel",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "state",
+        "jsonName": "state",
+        "goType": "atomic.Value",
+        "typescriptType": "Value",
+        "usedTypescriptType": "Value",
+        "usedStructName": "atomic.Value",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playerType",
+        "jsonName": "playerType",
+        "goType": "atomic.Value",
+        "typescriptType": "Value",
+        "usedTypescriptType": "Value",
+        "usedStructName": "atomic.Value",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playlist/manager.go",
+    "filename": "manager.go",
+    "name": "NewManagerOptions",
+    "formattedName": "NewManagerOptions",
+    "package": "modules/playback/application/playlist",
+    "fields": [
+      {
+        "name": "DirectStreamManager",
+        "jsonName": "DirectStreamManager",
+        "goType": "player.DirectStreams",
+        "typescriptType": "Player_DirectStreams",
+        "usedTypescriptType": "Player_DirectStreams",
+        "usedStructName": "player.DirectStreams",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentstreamRepository",
+        "jsonName": "TorrentstreamRepository",
+        "goType": "torrentstream.Repository",
+        "typescriptType": "Torrentstream_Repository",
+        "usedTypescriptType": "Torrentstream_Repository",
+        "usedStructName": "torrentstream.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridClientRepository",
+        "jsonName": "DebridClientRepository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediacoreCoordinator",
+        "jsonName": "MediacoreCoordinator",
+        "goType": "player.Coordinator",
+        "typescriptType": "Player_Coordinator",
+        "usedTypescriptType": "Player_Coordinator",
+        "usedStructName": "player.Coordinator",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlatformRef",
+        "jsonName": "PlatformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Playlists",
+        "jsonName": "Playlists",
+        "goType": "anime.PlaylistStore",
+        "typescriptType": "Anime_PlaylistStore",
+        "usedTypescriptType": "Anime_PlaylistStore",
+        "usedStructName": "anime.PlaylistStore",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
     "filepath": "../internal/modules/playback/application/viewersessions/viewersessions.go",
     "filename": "viewersessions.go",
     "name": "Ports",
@@ -67146,6 +67655,28 @@
         "usedTypescriptType": "Playback_Handler",
         "usedStructName": "modules/playback/webapi.Handler",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playlists",
+        "jsonName": "playlists",
+        "goType": "playlist.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "modules/playback/application/playlist.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "deps",
+        "jsonName": "deps",
+        "goType": "Deps",
+        "typescriptType": "Playback_Deps",
+        "usedTypescriptType": "Playback_Deps",
+        "usedStructName": "modules/playback.Deps",
+        "required": true,
         "public": false,
         "comments": []
       }
@@ -84875,482 +85406,6 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "PlaylistClientEventType",
-    "formattedName": "PlaylistClientEventType",
-    "package": "playlist",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"current-playlist\"",
-        "\"start-playlist\"",
-        "\"stop-playlist\"",
-        "\"play-episode\"",
-        "\"reopen-episode\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "ClientEvent",
-    "formattedName": "ClientEvent",
-    "package": "playlist",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "PlaylistClientEventType",
-        "typescriptType": "PlaylistClientEventType",
-        "usedTypescriptType": "PlaylistClientEventType",
-        "usedStructName": "playlist.PlaylistClientEventType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "ClientPlaybackMethod",
-    "formattedName": "ClientPlaybackMethod",
-    "package": "playlist",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"\"",
-        "\"default\"",
-        "\"transcode\"",
-        "\"externalPlayerLink\"",
-        "\"nativePlayer\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "PlaylistServerEventType",
-    "formattedName": "PlaylistServerEventType",
-    "package": "playlist",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"current-playlist\"",
-        "\"play-episode\"",
-        "\"playing-episode\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "ServerEvent",
-    "formattedName": "ServerEvent",
-    "package": "playlist",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "PlaylistServerEventType",
-        "typescriptType": "PlaylistServerEventType",
-        "usedTypescriptType": "PlaylistServerEventType",
-        "usedStructName": "playlist.PlaylistServerEventType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "State",
-    "formattedName": "State",
-    "package": "playlist",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"idle\"",
-        "\"started\"",
-        "\"completed\"",
-        "\"errored\"",
-        "\"stopped\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "Manager",
-    "formattedName": "Manager",
-    "package": "playlist",
-    "fields": [
-      {
-        "name": "stateMu",
-        "jsonName": "stateMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "clientId",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentPlaylistData",
-        "jsonName": "currentPlaylistData",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentEpisode",
-        "jsonName": "currentEpisode",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentPlaybackMethod",
-        "jsonName": "currentPlaybackMethod",
-        "goType": "ClientPlaybackMethod",
-        "typescriptType": "ClientPlaybackMethod",
-        "usedTypescriptType": "ClientPlaybackMethod",
-        "usedStructName": "playlist.ClientPlaybackMethod",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playlists",
-        "jsonName": "playlists",
-        "goType": "anime.PlaylistStore",
-        "typescriptType": "Anime_PlaylistStore",
-        "usedTypescriptType": "Anime_PlaylistStore",
-        "usedStructName": "anime.PlaylistStore",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "directstreamManager",
-        "jsonName": "directstreamManager",
-        "goType": "player.DirectStreams",
-        "typescriptType": "Player_DirectStreams",
-        "usedTypescriptType": "Player_DirectStreams",
-        "usedStructName": "player.DirectStreams",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediacoreCoordinator",
-        "jsonName": "mediacoreCoordinator",
-        "goType": "player.Coordinator",
-        "typescriptType": "Player_Coordinator",
-        "usedTypescriptType": "Player_Coordinator",
-        "usedStructName": "player.Coordinator",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "torrentstreamRepository",
-        "jsonName": "torrentstreamRepository",
-        "goType": "torrentstream.Repository",
-        "typescriptType": "Torrentstream_Repository",
-        "usedTypescriptType": "Torrentstream_Repository",
-        "usedStructName": "torrentstream.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "debridClientRepository",
-        "jsonName": "debridClientRepository",
-        "goType": "playback.DebridClient",
-        "typescriptType": "DebridClient_DebridClient",
-        "usedTypescriptType": "DebridClient_DebridClient",
-        "usedStructName": "modules/playback/contracts.DebridClient",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isStartingPlaylist",
-        "jsonName": "isStartingPlaylist",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isLoadingNextEpisode",
-        "jsonName": "isLoadingNextEpisode",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentPlaybackCtx",
-        "jsonName": "currentPlaybackCtx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentPlaybackCancel",
-        "jsonName": "currentPlaybackCancel",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "state",
-        "jsonName": "state",
-        "goType": "atomic.Value",
-        "typescriptType": "Value",
-        "usedTypescriptType": "Value",
-        "usedStructName": "atomic.Value",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playerType",
-        "jsonName": "playerType",
-        "goType": "atomic.Value",
-        "typescriptType": "Value",
-        "usedTypescriptType": "Value",
-        "usedStructName": "atomic.Value",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ctx",
-        "jsonName": "ctx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/playlist/manager.go",
-    "filename": "manager.go",
-    "name": "NewManagerOptions",
-    "formattedName": "NewManagerOptions",
-    "package": "playlist",
-    "fields": [
-      {
-        "name": "DirectStreamManager",
-        "jsonName": "DirectStreamManager",
-        "goType": "player.DirectStreams",
-        "typescriptType": "Player_DirectStreams",
-        "usedTypescriptType": "Player_DirectStreams",
-        "usedStructName": "player.DirectStreams",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentstreamRepository",
-        "jsonName": "TorrentstreamRepository",
-        "goType": "torrentstream.Repository",
-        "typescriptType": "Torrentstream_Repository",
-        "usedTypescriptType": "Torrentstream_Repository",
-        "usedStructName": "torrentstream.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DebridClientRepository",
-        "jsonName": "DebridClientRepository",
-        "goType": "playback.DebridClient",
-        "typescriptType": "DebridClient_DebridClient",
-        "usedTypescriptType": "DebridClient_DebridClient",
-        "usedStructName": "modules/playback/contracts.DebridClient",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediacoreCoordinator",
-        "jsonName": "MediacoreCoordinator",
-        "goType": "player.Coordinator",
-        "typescriptType": "Player_Coordinator",
-        "usedTypescriptType": "Player_Coordinator",
-        "usedStructName": "player.Coordinator",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Playlists",
-        "jsonName": "Playlists",
-        "goType": "anime.PlaylistStore",
-        "typescriptType": "Anime_PlaylistStore",
-        "usedTypescriptType": "Anime_PlaylistStore",
-        "usedStructName": "anime.PlaylistStore",
-        "required": false,
         "public": true,
         "comments": []
       }

@@ -226,7 +226,10 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		DebridSettings:           m.DebridSettings,
 		Close:                    m.Close,
 		InstallViewerSessions:    m.InstallViewerSessions,
-		Module:                   m,
+		StartPlaylists: func(deps core.PlaylistDeps) {
+			m.StartPlaylists(deps.TorrentstreamRepository, deps.Playlists)
+		},
+		Module: m,
 	}
 }
 

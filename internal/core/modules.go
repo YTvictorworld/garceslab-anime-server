@@ -16,7 +16,6 @@ import (
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/notifier"
 	"seanime/internal/player"
-	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/torrents/torrent"
@@ -180,16 +179,15 @@ func (a *App) initModulesOnce() {
 	// |      Playlist       |
 	// +---------------------+
 
-	a.PlaylistManager = playlist.NewManager(&playlist.NewManagerOptions{
-		TorrentstreamRepository: a.TorrentstreamRepository,
-		DebridClientRepository:  a.DebridClientRepository,
-		DirectStreamManager:     a.DirectStreamManager,
-		PlatformRef:             a.playbackPlatformRef(), // profiles-hook
-		WSEventManager:          a.WSEventManager,
-		MediacoreCoordinator:    a.MediacoreCoordinator,
-		Playlists:               a.Playlists,
-		Logger:                  a.Logger,
-	})
+	// The playback module's playlist manager (refactor step S-15 (d)): it plays a playlist's
+	// episodes one after the other, with the module's players and debrid client, the playback
+	// platform (profiles-hook) and the torrent streams built above.
+	if a.playbackParts != nil && a.playbackParts.StartPlaylists != nil {
+		a.playbackParts.StartPlaylists(PlaylistDeps{
+			TorrentstreamRepository: a.TorrentstreamRepository,
+			Playlists:               a.Playlists,
+		})
+	}
 
 	// +---------------------+
 	// |   Anime Library     |

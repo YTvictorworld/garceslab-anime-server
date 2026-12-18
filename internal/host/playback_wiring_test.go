@@ -29,6 +29,7 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 	app := core.NewApp(appConfigOptions(core.SeanimeFlags{DataDir: dataDir}, nil), nil)
 	t.Cleanup(app.Cleanup)
 	require.NotNil(t, app.PlaybackParts(), "core.NewApp built the playback module")
+	require.True(t, playbackModuleOf(app).PlaylistsStarted(), "core started the module's playlist manager (S-15 (d))")
 
 	set := newModuleSet(app)
 	t.Cleanup(func() { _ = set.stop() })
