@@ -103,7 +103,7 @@ HEAD HEAD Range="" -> 200
 GET GET without Range Range="" -> 200
   Accept-Ranges: bytes
   Content-Length: 262144
-  Content-Type: video/matroska
+  Content-Type: <system MIME type of .mkv>
   Date: <volatile>
   Last-Modified: <volatile>
   body: 262144 bytes sha256=31a1f9dea0169551
