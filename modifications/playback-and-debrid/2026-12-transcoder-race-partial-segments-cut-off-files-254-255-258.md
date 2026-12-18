@@ -27,9 +27,10 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go
 - **A cut-off file's keyframes are not saved as complete** (`cassette/keyframe.go`,
   `cassette/session.go`): on a cut-off file ffprobe prints the keyframes it could read, reports
   "File ended prematurely" and exits 0, so Seanime's transcoder marked the partial index complete
-  and saved it (the episode ended early for good). A read that reported an error and stops more
-  than 30 s before the file's duration is now a failure: nothing is saved and the next request
-  reads the file again.
+  and saved it (the episode ended early for good, even once the download had finished). A read
+  that reported an error and stops more than 30 s before the file's duration is still served to
+  the session (the file plays as far as it goes, as before), but it is neither saved nor kept in
+  the cache, so the next extraction (a new session, a transcoder restart) reads the file again.
 - **The duration ffprobe of the one-keyframe fallback can be stopped** (`cassette/keyframe.go`,
   `videofile/info.go`): it ran without the transcoder's context, so a restart didn't stop a hung
   one. `FfprobeGetInfoContext` takes a context; the fallback uses the extraction's.

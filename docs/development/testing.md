@@ -662,9 +662,11 @@ and channels, never sleeps.
   waits for the reclaim (`Pipeline.reclaimed`).
 - **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
   keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
-  `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that (then a full read); it fails on the
-  old code (the partial index was saved). An error on stderr counts as a failure only when the
-  last keyframe is also more than 30 s before the file's duration:
+  `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that (then a full read): the session
+  still serves the keyframes read (the file plays as far as it goes), nothing is saved, the index
+  leaves the cache and a later extraction runs ffprobe again; it fails on the old code (the
+  partial index was saved and stayed cached). A read counts as cut short only when ffprobe
+  reported an error and the last keyframe is also more than 30 s before the file's duration:
   `TestFfprobeErrorOnAFileReadToTheEndIsAccepted` locks that a harmless error on a file read to
   the end is still indexed.
 - **Every process, not only the first** (#258): `TestDestroyKillsAStuckDurationFfprobe` hangs the

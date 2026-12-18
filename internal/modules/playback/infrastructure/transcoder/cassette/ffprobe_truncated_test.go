@@ -19,9 +19,10 @@ import (
 // for files with at most one keyframe, and the log of an extraction stopped by Destroy.
 
 // Regression test (#258): on a cut-off file (an unfinished download) ffprobe prints the keyframes
-// it could read, says "File ended prematurely" on stderr and exits 0. The partial index was
-// marked done and saved to keyframes.json, so the playlist ended early for good. The request must
-// get the error, nothing is saved, and the next request reads the file again.
+// it could read, says "File ended prematurely" on stderr and exits 0. The partial index was saved
+// to keyframes.json and kept as complete, so the episode ended early for good, even once the
+// download had finished. The session still plays the file as far as it goes, but the index is
+// neither saved nor kept in the cache: a later extraction runs ffprobe again.
 func TestCutOffFileIsNotSavedAsFullyIndexed(t *testing.T) {
 	// The test file lasts 1440.5 s; the first read stops at 4 s, the second reads it all.
 	keyframes := make([]float64, 721)
@@ -32,20 +33,33 @@ func TestCutOffFileIsNotSavedAsFullyIndexed(t *testing.T) {
 		`printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n'; echo '[matroska,webm @ 0x5581] File ended prematurely' >&2; exit 0`,
 		keyframes...)
 	c := newTestCassette(t, "/nonexistent/ffmpeg", ffprobe)
+	info := charMediaInfos()[0].info
 
-	err := answerWithin(t, func() error { return getMaster(context.Background(), c) })
-	require.ErrorContains(t, err, "failed to read the keyframes")
-	require.ErrorContains(t, err, "File ended prematurely")
+	// The file plays as far as it goes: the session serves the keyframes read, as complete.
+	require.NoError(t, answerWithin(t, func() error { return getMaster(context.Background(), c) }))
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+	require.Eventually(t, func() bool {
+		_, cached := c.keyframes.entries.Load("episodehash")
+		return !cached
+	}, 5*time.Second, time.Millisecond, "the index of a cut-off file stayed cached")
+	length, done := s.Keyframes.Length()
+	require.True(t, done)
+	require.Equal(t, []float64{0, 2, 4}, s.Keyframes.Slice(0, length))
+	playlist, err := c.GetVideoIndex(context.Background(), testMediaPath, "episodehash", info, P480, "client", "token")
+	require.NoError(t, err)
+	require.Contains(t, playlist, "#EXT-X-ENDLIST")
 	require.NoFileExists(t, filepath.Join(c.settings.StreamDir, "episodehash", "keyframes.json"),
 		"the index of a cut-off file was saved as complete")
 
-	require.NoError(t, answerWithin(t, func() error { return getMaster(context.Background(), c) }))
+	// A later extraction (a new session of the file) runs ffprobe again and gets the whole file.
+	logger := zerolog.Nop()
+	ki, err := c.keyframes.getOrExtractKeyframes(testMediaPath, "episodehash", float64(info.Duration), &c.settings, &logger)
+	require.NoError(t, err)
 	waitKeyframesSaved(t, c, "episodehash")
-	s := c.getSessionByPath(testMediaPath)
-	require.NotNil(t, s)
-	length, done := s.Keyframes.Length()
+	length, done = ki.Length()
 	require.True(t, done)
-	require.Equal(t, keyframes, s.Keyframes.Slice(0, length))
+	require.Equal(t, keyframes, ki.Slice(0, length))
 }
 
 // A file read to the end is still indexed when ffprobe also reported a harmless error on the way
