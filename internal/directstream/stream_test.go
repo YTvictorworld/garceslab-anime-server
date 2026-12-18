@@ -10,7 +10,6 @@ import (
 	"seanime/internal/mediacore"
 	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/mpvcore"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/player"
 	"seanime/internal/util"
@@ -94,16 +93,12 @@ func TestDirectStreamAlwaysOpensTheVideoCore(t *testing.T) {
 		Logger:         logger,
 		VideoCore:      videoCore,
 	})
-	mpvCore := mpvcore.New(mpvcore.NewMpvCoreOptions{WsEventManager: ws, Logger: logger})
-
 	vcAdapter := videocore.NewAdapter(videoCore, nativePlayer)
-	mcAdapter := mpvcore.NewAdapter(mpvCore)
 	coordinator := mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
 		Logger:       logger,
 		IsOfflineRef: util.NewRef(false),
 		Backends: map[player.Target]mediacore.Backend{
 			player.TargetVideoCore: vcAdapter,
-			player.TargetMpvCore:   mcAdapter,
 		},
 	})
 
@@ -115,14 +110,13 @@ func TestDirectStreamAlwaysOpensTheVideoCore(t *testing.T) {
 		MediacoreCoordinator: coordinator,
 	})
 	t.Cleanup(videoCore.Shutdown)
-	t.Cleanup(mpvCore.Shutdown)
 	t.Cleanup(func() {
 		_ = coordinator.Close()
 	})
 
-	// BeginOpen always opens the video core (the web and TV player), even with the mpv core
-	// mounted: the "MpvPrism" setting no longer sends direct streams to mpv (desktop media
-	// players are parked, issue #143).
+	// BeginOpen always opens the video core (the web and TV player): the "MpvPrism" setting no
+	// longer sends direct streams to mpv (desktop media players are parked, issue #143, and the
+	// mpv core with them, internal/parked/mpvcore).
 	require.Equal(t, PlaybackTargetVideoCore, manager.GetPlaybackTarget())
 	require.True(t, manager.BeginOpen("client", "video-core", nil))
 	require.Equal(t, string(events.NativePlayerEventType), ws.Events()[len(ws.Events())-1].Type)
@@ -132,10 +126,6 @@ func TestDirectStreamAlwaysOpensTheVideoCore(t *testing.T) {
 	require.True(t, manager.BeginOpenWithTarget("client", "unknown-target", nil, ""))
 	require.Equal(t, string(events.NativePlayerEventType), ws.Events()[len(ws.Events())-1].Type)
 	require.True(t, manager.CloseOpen("client"))
-
-	// The mpv core stays reachable only when asked for explicitly (it goes with step S-15).
-	require.True(t, manager.BeginOpenWithTarget("client", "mpv-core", nil, PlaybackTargetMpvCore))
-	require.Equal(t, string(events.MpvCoreEventType), ws.Events()[len(ws.Events())-1].Type)
 }
 
 func (s *testStream) Type() player.PlaybackType {
@@ -266,20 +256,47 @@ func (s *eventStream) GetSubtitleEventCache() *result.Map[string, *mkvparser.Sub
 func (s *eventStream) OnSubtitleFileUploaded(string, string) {}
 func (s *eventStream) GetBaseStream() *BaseStream            { return nil }
 
-func newDirectstreamMpvTestManager(t *testing.T) (*Manager, *events.MockWSEventManager, *mediacore.Coordinator) {
+// testBackend is a mediacore backend driven by the test: it stands for a second player (the
+// lifecycle tests used the desktop app's mpv core, parked in S-16c) so the manager's handling of
+// player events can be tested without a real player.
+type testBackend struct {
+	target player.Target
+	events chan player.Event
+}
+
+func newTestBackend(target player.Target) *testBackend {
+	return &testBackend{target: target, events: make(chan player.Event, 100)}
+}
+
+func (b *testBackend) Target() player.Target                           { return b.target }
+func (b *testBackend) OpenAndAwait(string, string)                     {}
+func (b *testBackend) AbortOpen(string, string)                        {}
+func (b *testBackend) Watch(string, *player.PlaybackInfo)              {}
+func (b *testBackend) Error(string, error)                             {}
+func (b *testBackend) Execute(player.SessionKey, player.Command) error { return nil }
+func (b *testBackend) Terminate(player.SessionKey)                     {}
+func (b *testBackend) Events() <-chan player.Event                     { return b.events }
+func (b *testBackend) Close() error                                    { return nil }
+func (b *testBackend) PullStatus() (player.PlaybackStatus, bool) {
+	return player.PlaybackStatus{}, false
+}
+func (b *testBackend) GetPlaylist() (*player.PlaylistState, bool) { return nil, false }
+func (b *testBackend) GetSkipData() (*player.SkipData, bool)      { return nil, false }
+
+func (b *testBackend) session(clientID, playbackID string) player.SessionKey {
+	return player.SessionKey{Target: b.target, ClientID: clientID, PlaybackID: playbackID}
+}
+
+func newDirectstreamMpvTestManager(t *testing.T) (*Manager, *testBackend, *mediacore.Coordinator) {
 	t.Helper()
 	logger := util.NewLogger()
 	ws := events.NewMockWSEventManager(logger)
-	mpvCore := mpvcore.New(mpvcore.NewMpvCoreOptions{
-		WsEventManager: ws,
-		Logger:         logger,
-	})
-	mcAdapter := mpvcore.NewAdapter(mpvCore)
+	backend := newTestBackend(player.TargetMpvCore)
 	coordinator := mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
 		Logger:       logger,
 		IsOfflineRef: util.NewRef(false),
 		Backends: map[player.Target]mediacore.Backend{
-			player.TargetMpvCore: mcAdapter,
+			player.TargetMpvCore: backend,
 		},
 	})
 	manager := NewManager(NewManagerOptions{
@@ -289,46 +306,26 @@ func newDirectstreamMpvTestManager(t *testing.T) (*Manager, *events.MockWSEventM
 	})
 	t.Cleanup(func() {
 		_ = coordinator.Close()
-		mpvCore.Shutdown()
 	})
-	return manager, ws, coordinator
+	return manager, backend, coordinator
 }
 
-func activateMpvPlayback(t *testing.T, ws *events.MockWSEventManager, core *mediacore.Coordinator, clientID, playbackID string) {
+func activateMpvPlayback(t *testing.T, backend *testBackend, core *mediacore.Coordinator, clientID, playbackID string) {
 	t.Helper()
-	core.Watch(player.TargetMpvCore, clientID, &player.PlaybackInfo{ID: playbackID, PlaybackType: player.PlaybackTypeTorrent})
-	ws.MockSendClientEvent(&events.WebsocketClientEvent{
-		ClientID: clientID,
-		Type:     events.MpvCoreEventType,
-		Payload: map[string]interface{}{
-			"clientId": clientID,
-			"type":     mpvcore.ClientEventPlaybackLoaded,
-			"payload": map[string]interface{}{
-				"id":       playbackID,
-				"clientId": clientID,
-			},
-		},
-	})
+	info := &player.PlaybackInfo{ID: playbackID, PlaybackType: player.PlaybackTypeTorrent}
+	core.Watch(player.TargetMpvCore, clientID, info)
+	backend.events <- &player.PlaybackLoadedEvent{
+		BaseEvent: player.BaseEvent{Session: backend.session(clientID, playbackID)},
+		State:     player.PlaybackState{ClientID: clientID, PlaybackInfo: info},
+	}
 	require.Eventually(t, func() bool {
 		state, ok := core.GetActivePlaybackState()
 		return ok && state.PlaybackInfo.ID == playbackID
 	}, time.Second, 10*time.Millisecond)
 }
 
-func sendMpvTerminated(ws *events.MockWSEventManager, clientID, playbackID string) {
-	ws.MockSendClientEvent(&events.WebsocketClientEvent{
-		ClientID: clientID,
-		Type:     events.MpvCoreEventType,
-		Payload: map[string]interface{}{
-			"clientId": clientID,
-			"type":     mpvcore.ClientEventTerminated,
-			"payload": map[string]interface{}{
-				"id":           playbackID,
-				"clientId":     clientID,
-				"playbackType": mpvcore.PlaybackTypeTorrent,
-			},
-		},
-	})
+func sendMpvTerminated(backend *testBackend, clientID, playbackID string) {
+	backend.events <- &player.TerminatedEvent{BaseEvent: player.BaseEvent{Session: backend.session(clientID, playbackID)}}
 }
 
 func (r *trackingReadSeekCloser) Read(_ []byte) (int, error) {
@@ -416,7 +413,7 @@ func TestStartSubtitleStreamPClosesReaderWhenParserMissing(t *testing.T) {
 }
 
 func TestListenToPlayerEventsTerminatesWithoutWaitingForPlaybackInfo(t *testing.T) {
-	manager, ws, core := newDirectstreamMpvTestManager(t)
+	manager, backend, core := newDirectstreamMpvTestManager(t)
 
 	stream := &blockingStream{
 		clientID:       "player-client",
@@ -433,7 +430,7 @@ func TestListenToPlayerEventsTerminatesWithoutWaitingForPlaybackInfo(t *testing.
 		close(stream.loadPlaybackCh)
 	})
 
-	sendMpvTerminated(ws, "player-client", "blocked")
+	sendMpvTerminated(backend, "player-client", "blocked")
 
 	select {
 	case <-stream.terminatedCh:
@@ -475,7 +472,7 @@ func TestStream_beginOpenTerminatesPreviousStream(t *testing.T) {
 
 // the old player's terminate event can arrive after the new stream starts opening
 func TestStream_beginOpenIgnoresReplacedPlaybackTermination(t *testing.T) {
-	manager, ws, core := newDirectstreamMpvTestManager(t)
+	manager, backend, core := newDirectstreamMpvTestManager(t)
 
 	previousStream := &eventStream{
 		clientID:     "player-client",
@@ -486,7 +483,7 @@ func TestStream_beginOpenIgnoresReplacedPlaybackTermination(t *testing.T) {
 	manager.currentPlaybackId = "previous-playback-id"
 	manager.currentPlaybackClient = "player-client"
 
-	activateMpvPlayback(t, ws, core, "player-client", "previous-playback-id")
+	activateMpvPlayback(t, backend, core, "player-client", "previous-playback-id")
 
 	require.True(t, manager.BeginOpenWithTarget("player-client", "opening", nil, PlaybackTargetMpvCore))
 	nextStream := &blockingStream{
@@ -507,7 +504,7 @@ func TestStream_beginOpenIgnoresReplacedPlaybackTermination(t *testing.T) {
 		t.Fatal("expected new stream to start loading")
 	}
 
-	sendMpvTerminated(ws, "player-client", "previous-playback-id")
+	sendMpvTerminated(backend, "player-client", "previous-playback-id")
 
 	select {
 	case <-nextStream.terminatedCh:
@@ -558,7 +555,7 @@ func TestStream_closeOpenReturnsWhileLoadPlaybackInfoIsBlocked(t *testing.T) {
 }
 
 func TestStream_listenToPlayerEventsIgnoresStalePlaybackTermination(t *testing.T) {
-	manager, ws, core := newDirectstreamMpvTestManager(t)
+	manager, backend, core := newDirectstreamMpvTestManager(t)
 
 	stream := &eventStream{
 		clientID:     "player-client",
@@ -569,8 +566,8 @@ func TestStream_listenToPlayerEventsIgnoresStalePlaybackTermination(t *testing.T
 	manager.currentPlaybackId = "current-playback-id"
 	manager.currentPlaybackClient = "player-client"
 
-	activateMpvPlayback(t, ws, core, "player-client", "current-playback-id")
-	sendMpvTerminated(ws, "player-client", "stale-playback-id")
+	activateMpvPlayback(t, backend, core, "player-client", "current-playback-id")
+	sendMpvTerminated(backend, "player-client", "stale-playback-id")
 
 	select {
 	case <-stream.terminatedCh:
@@ -578,7 +575,7 @@ func TestStream_listenToPlayerEventsIgnoresStalePlaybackTermination(t *testing.T
 	case <-time.After(250 * time.Millisecond):
 	}
 
-	sendMpvTerminated(ws, "player-client", "current-playback-id")
+	sendMpvTerminated(backend, "player-client", "current-playback-id")
 
 	select {
 	case <-stream.terminatedCh:

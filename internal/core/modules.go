@@ -17,8 +17,6 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	releases "seanime/internal/modules/releases/contracts"
-	"seanime/internal/mpvcore"
-	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/notifier"
 	"seanime/internal/player"
@@ -112,21 +110,8 @@ func (a *App) initModulesOnce() {
 		IsOfflineRef: a.IsOfflineRef(),
 	})
 
-	// +---------------------+
-	// |       MpvCore       |
-	// +---------------------+
-
-	a.MpvCore = mpvcore.New(mpvcore.NewMpvCoreOptions{
-		WsEventManager:      a.playbackWS(), // profiles-hook
-		Logger:              a.Logger,
-		ContinuityManager:   a.ContinuityManager,
-		MetadataProviderRef: a.MetadataProviderRef,
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-		RefreshAnimeCollectionFunc: func() {
-			_, _ = a.RefreshAnimeCollection()
-		},
-		IsOfflineRef: a.IsOfflineRef(),
-	})
+	// The desktop app's mpv core ("MpvPrism") is parked (internal/parked/mpvcore, S-16c): direct
+	// streams always open in the video core.
 
 	// +---------------------+
 	// |    Native Player    |
@@ -143,7 +128,6 @@ func (a *App) initModulesOnce() {
 	// +-----------------------+
 
 	vcAdapter := videocore.NewAdapter(a.VideoCore, a.NativePlayer)
-	mcAdapter := mpvcore.NewAdapter(a.MpvCore)
 
 	a.MediacoreCoordinator = mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
 		Logger:              a.Logger,
@@ -156,7 +140,6 @@ func (a *App) initModulesOnce() {
 		IsOfflineRef: a.IsOfflineRef(),
 		Backends: map[player.Target]mediacore.Backend{
 			player.TargetVideoCore: vcAdapter,
-			player.TargetMpvCore:   mcAdapter,
 		},
 	})
 
@@ -251,22 +234,7 @@ func (a *App) initModulesOnce() {
 	// The automatic library rescan (auto scanner) is parked with the local library scanner
 	// (internal/parked/scanner, S-16b).
 
-	// +---------------------+
-	// |       Nakama        |
-	// +---------------------+
-
-	a.NakamaManager = nakama.NewManager(&nakama.NewManagerOptions{
-		Logger:                  a.Logger,
-		WSEventManager:          a.WSEventManager,
-		TorrentstreamRepository: a.TorrentstreamRepository,
-		DebridClientRepository:  a.DebridClientRepository,
-		PlatformRef:             a.playbackPlatformRef(), // profiles-hook
-		ServerHost:              a.Config.Server.Host,
-		ServerPort:              a.Config.Server.Port,
-		MediacoreCoordinator:    a.MediacoreCoordinator,
-		DirectStreamManager:     a.DirectStreamManager,
-		IsOfflineRef:            a.IsOfflineRef(),
-	})
+	// Nakama (watch together) is parked (internal/parked/nakama, S-16c).
 
 	// +---------------------+
 	// |      Playlist       |
@@ -278,7 +246,6 @@ func (a *App) initModulesOnce() {
 		DirectStreamManager:     a.DirectStreamManager,
 		PlatformRef:             a.playbackPlatformRef(), // profiles-hook
 		WSEventManager:          a.WSEventManager,
-		NakamaManager:           a.NakamaManager,
 		MediacoreCoordinator:    a.MediacoreCoordinator,
 		Playlists:               a.Playlists,
 		Logger:                  a.Logger,
@@ -391,9 +358,6 @@ func (a *App) InitOrRefreshModules() {
 	if a.VideoCore != nil {
 		a.VideoCore.SetSettings(settings)
 	}
-	if a.MpvCore != nil {
-		a.MpvCore.SetSettings(settings)
-	}
 	if a.MediacoreCoordinator != nil {
 		a.MediacoreCoordinator.SetSettings(settings)
 	}
@@ -422,13 +386,7 @@ func (a *App) InitOrRefreshModules() {
 		})
 	}
 
-	// +---------------------+
-	// |       Nakama        |
-	// +---------------------+
-
-	if settings.Nakama != nil {
-		a.NakamaManager.SetSettings(settings.Nakama)
-	}
+	// Nakama is parked (S-16c): its settings (settings.Nakama) still load and save, and do nothing.
 
 	a.Logger.Info().Msg("app: Refreshed modules")
 

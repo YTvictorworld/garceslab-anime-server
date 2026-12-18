@@ -2,14 +2,12 @@ package handlers
 
 import (
 	"net/http"
-	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/releases/localfile"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
-	"github.com/samber/lo"
 )
 
 // playlistsUnavailable answers when the app was built without the playlist queries (mobile/
@@ -159,16 +157,7 @@ func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	// Get the host anime library files
-	nakamaLfs, _, hydratedFromNakama := h.App.NakamaManager.GetHostAnimeLibraryFiles(c.Request().Context(), mId)
-	if hydratedFromNakama && len(nakamaLfs) > 0 {
-		lfs = nakamaLfs
-		// Filter out custom source local files
-		// TODO: Handle custom source local files (IDs to be converted to local use and back)
-		lfs = lo.Filter(lfs, func(item *localfile.LocalFile, _ int) bool {
-			return !customsource.IsExtensionId(item.MediaId)
-		})
-	}
+	// Nakama is parked (internal/parked/nakama, S-16c): the files are always this server's own.
 
 	lfw := localfile.NewLocalFileWrapper(lfs)
 
@@ -191,9 +180,6 @@ func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
 		}
 
 		watchType := anime.WatchTypeLocalFile
-		if hydratedFromNakama {
-			watchType = anime.WatchTypeNakama
-		}
 
 		for _, ep := range entry.Episodes {
 			if !ep.IsMain() || currentProgress >= ep.ProgressNumber {

@@ -29,15 +29,17 @@ func newHTTPStreamTestManager() *Manager {
 	}
 }
 
-func newTestNakamaStream(manager *Manager, streamURL string, token string) *Nakama {
-	return &Nakama{
+// newTestHeaderStream is a URL stream whose requests carry a header (Nakama, now parked, used
+// this to pass its password; the HTTP stream keeps the mechanism).
+func newTestHeaderStream(manager *Manager, streamURL string, token string) *UrlStream {
+	return &UrlStream{
 		httpBaseStream: httpBaseStream{
 			streamUrl: streamURL,
 			requestHeaders: http.Header{
-				"X-Seanime-Nakama-Token": []string{token},
+				"X-Test-Token": []string{token},
 			},
 			headResponseHeaders: http.Header{
-				"X-Seanime-Nakama-Token": []string{token},
+				"X-Test-Token": []string{token},
 			},
 			BaseStream: BaseStream{
 				manager:               manager,
@@ -49,10 +51,10 @@ func newTestNakamaStream(manager *Manager, streamURL string, token string) *Naka
 	}
 }
 
-func TestNakamaLoadContentTypeUsesSharedRequestHeaders(t *testing.T) {
-	const token = "nakama-secret"
+func TestHTTPStreamLoadContentTypeUsesSharedRequestHeaders(t *testing.T) {
+	const token = "test-secret"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		require.Equal(t, token, r.Header.Get("X-Seanime-Nakama-Token"))
+		require.Equal(t, token, r.Header.Get("X-Test-Token"))
 		require.Equal(t, http.MethodHead, r.Method)
 
 		w.Header().Set("Content-Type", "video/mp4")
@@ -62,16 +64,16 @@ func TestNakamaLoadContentTypeUsesSharedRequestHeaders(t *testing.T) {
 	defer server.Close()
 
 	manager := newHTTPStreamTestManager()
-	stream := newTestNakamaStream(manager, server.URL+"/video.mp4", token)
+	stream := newTestHeaderStream(manager, server.URL+"/video.mp4", token)
 
 	require.Equal(t, "video/mp4", stream.LoadContentType())
 	require.Equal(t, int64(6), stream.contentLength)
 }
 
-func TestNakamaGetStreamHandlerPreservesHeadResponseToken(t *testing.T) {
-	const token = "nakama-secret"
+func TestHTTPStreamGetStreamHandlerPreservesHeadResponseToken(t *testing.T) {
+	const token = "test-secret"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		require.Equal(t, token, r.Header.Get("X-Seanime-Nakama-Token"))
+		require.Equal(t, token, r.Header.Get("X-Test-Token"))
 		require.Equal(t, http.MethodHead, r.Method)
 
 		w.Header().Set("Content-Type", "video/mp4")
@@ -81,7 +83,7 @@ func TestNakamaGetStreamHandlerPreservesHeadResponseToken(t *testing.T) {
 	defer server.Close()
 
 	manager := newHTTPStreamTestManager()
-	stream := newTestNakamaStream(manager, server.URL+"/video.mp4", token)
+	stream := newTestHeaderStream(manager, server.URL+"/video.mp4", token)
 	stream.playbackInfo = &player.PlaybackInfo{MkvMetadataParser: mo.None[*mkvparser.MetadataParser]()}
 
 	require.Equal(t, "video/mp4", stream.LoadContentType())
@@ -92,16 +94,16 @@ func TestNakamaGetStreamHandlerPreservesHeadResponseToken(t *testing.T) {
 	stream.GetStreamHandler().ServeHTTP(rec, req)
 
 	require.Equal(t, http.StatusOK, rec.Code)
-	require.Equal(t, token, rec.Header().Get("X-Seanime-Nakama-Token"))
+	require.Equal(t, token, rec.Header().Get("X-Test-Token"))
 	require.Equal(t, "video/mp4", rec.Header().Get("Content-Type"))
 	require.Equal(t, "6", rec.Header().Get("Content-Length"))
 }
 
-func TestNakamaGetStreamHandlerProxiesWithSharedRequestHeaders(t *testing.T) {
-	const token = "nakama-secret"
+func TestHTTPStreamGetStreamHandlerProxiesWithSharedRequestHeaders(t *testing.T) {
+	const token = "test-secret"
 	payload := []byte("abcdef")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		require.Equal(t, token, r.Header.Get("X-Seanime-Nakama-Token"))
+		require.Equal(t, token, r.Header.Get("X-Test-Token"))
 
 		switch r.Method {
 		case http.MethodHead:
@@ -122,7 +124,7 @@ func TestNakamaGetStreamHandlerProxiesWithSharedRequestHeaders(t *testing.T) {
 	defer server.Close()
 
 	manager := newHTTPStreamTestManager()
-	stream := newTestNakamaStream(manager, server.URL+"/video.mp4", token)
+	stream := newTestHeaderStream(manager, server.URL+"/video.mp4", token)
 	stream.playbackInfo = &player.PlaybackInfo{MkvMetadataParser: mo.None[*mkvparser.MetadataParser]()}
 
 	require.Equal(t, "video/mp4", stream.LoadContentType())
@@ -138,13 +140,13 @@ func TestNakamaGetStreamHandlerProxiesWithSharedRequestHeaders(t *testing.T) {
 	require.Equal(t, "video/mp4", rec.Header().Get("Content-Type"))
 }
 
-func TestNakamaMetadataReaderCarriesHeadersAcrossRangeRequests(t *testing.T) {
-	const token = "nakama-secret"
+func TestHTTPStreamMetadataReaderCarriesHeadersAcrossRangeRequests(t *testing.T) {
+	const token = "test-secret"
 	payload := []byte("abcdef")
 	requestCount := atomic.Int64{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestCount.Add(1)
-		require.Equal(t, token, r.Header.Get("X-Seanime-Nakama-Token"))
+		require.Equal(t, token, r.Header.Get("X-Test-Token"))
 
 		if r.Method == http.MethodHead {
 			w.Header().Set("Content-Length", strconv.Itoa(len(payload)))
@@ -172,7 +174,7 @@ func TestNakamaMetadataReaderCarriesHeadersAcrossRangeRequests(t *testing.T) {
 	defer server.Close()
 
 	manager := newHTTPStreamTestManager()
-	stream := newTestNakamaStream(manager, server.URL+"/video.mkv", token)
+	stream := newTestHeaderStream(manager, server.URL+"/video.mkv", token)
 
 	reader, err := stream.newMetadataReader()
 	require.NoError(t, err)
@@ -193,12 +195,12 @@ func TestNakamaMetadataReaderCarriesHeadersAcrossRangeRequests(t *testing.T) {
 	require.Equal(t, "cde", string(second))
 }
 
-func TestNakamaMetadataReaderStartsAtRequestedRange(t *testing.T) {
-	const token = "nakama-secret"
+func TestHTTPStreamMetadataReaderStartsAtRequestedRange(t *testing.T) {
+	const token = "test-secret"
 	payload := []byte("abcdefgh")
 	ranges := make(chan string, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		require.Equal(t, token, r.Header.Get("X-Seanime-Nakama-Token"))
+		require.Equal(t, token, r.Header.Get("X-Test-Token"))
 		ranges <- r.Header.Get("Range")
 		w.Header().Set("Content-Range", "bytes 4-7/8")
 		w.WriteHeader(http.StatusPartialContent)
@@ -207,7 +209,7 @@ func TestNakamaMetadataReaderStartsAtRequestedRange(t *testing.T) {
 	defer server.Close()
 
 	manager := newHTTPStreamTestManager()
-	stream := newTestNakamaStream(manager, server.URL+"/video.mkv", token)
+	stream := newTestHeaderStream(manager, server.URL+"/video.mkv", token)
 	reader, err := stream.newMetadataReader()
 	require.NoError(t, err)
 	defer reader.Close()

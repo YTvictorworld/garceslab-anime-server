@@ -29,8 +29,6 @@ import (
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
-	"seanime/internal/mpvcore"
-	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
@@ -100,7 +98,6 @@ type (
 		NativePlayer         *nativeplayer.NativePlayer
 		VideoCore            *videocore.VideoCore
 		MediacoreCoordinator *mediacore.Coordinator
-		MpvCore              *mpvcore.MpvCore
 
 		// Manga services
 
@@ -159,7 +156,6 @@ type (
 		// Features
 		PlaylistManager *playlist.Manager
 		LibraryExplorer *library_explorer.LibraryExplorer
-		NakamaManager   *nakama.Manager
 
 		// Show this version's tour on the frontend
 		// Hydrated by migrations.go when there's a version change
@@ -440,9 +436,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		DirectStreamManager:          nil, // Initialized in App.initModulesOnce
 		NativePlayer:                 nil, // Initialized in App.initModulesOnce
 		VideoCore:                    nil, // Initialized in App.initModulesOnce
-		MpvCore:                      nil, // Initialized in App.initModulesOnce
 		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
-		NakamaManager:                nil, // Initialized in App.initModulesOnce
 		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
 		previousVersion:              previousVersion,
 		FeatureFlags:                 NewFeatureFlags(cfg, logger),
@@ -572,9 +566,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Initialize debrid settings (for debrid services)
 	app.InitOrRefreshDebridSettings()
-
-	// Register Nakama manager cleanup
-	app.AddCleanupFunction(app.NakamaManager.Cleanup)
 
 	// Run one-time initialization actions
 	app.performActionsOnce()

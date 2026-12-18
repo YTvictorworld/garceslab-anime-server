@@ -24,7 +24,6 @@ import { TORRENT_CLIENT, TORRENT_PROVIDER } from "@/lib/server/settings"
 import { WSEvents } from "@/lib/server/ws-events"
 import { useThemeSettings } from "@/lib/theme/theme-hooks"
 import { __isDesktop__, __isElectronDesktop__ } from "@/types/constants"
-import { useAtom } from "jotai"
 import React from "react"
 import { BiChevronRight, BiExtension } from "react-icons/bi"
 import { FiSearch } from "react-icons/fi"
@@ -37,7 +36,6 @@ import { MdOutlineConnectWithoutContact } from "react-icons/md"
 import { RiListCheck3 } from "react-icons/ri"
 import { SiBittorrent, SiQbittorrent, SiTransmission } from "react-icons/si"
 import { TbReportSearch } from "react-icons/tb"
-import { nakamaModalOpenAtom, useNakamaStatus } from "../nakama/nakama-manager"
 import { PluginSidebarTray } from "../plugin/tray/plugin-sidebar-tray"
 
 function getAnilistGifAvatarCandidate(avatar?: { large?: string, medium?: string }) {
@@ -497,10 +495,6 @@ function SidebarFooter({ isCollapsed }: { isCollapsed: boolean }) {
     // Sync
     const { syncIsActive } = useSyncIsActive()
 
-    // Nakama
-    const [nakamaModalOpen, setNakamaModalOpen] = useAtom(nakamaModalOpenAtom)
-    const nakamaStatus = useNakamaStatus()
-
     // Garceslab Anime: no AniList account; switch profile instead of signing out.
     const switchProfile = useSwitchProfile()
     const currentProfile = useCurrentProfile()
@@ -523,25 +517,16 @@ function SidebarFooter({ isCollapsed }: { isCollapsed: boolean }) {
                     //         setSeaCommandOpen(true)
                     //     }
                     // },
+                    // Garceslab Anime: Nakama is parked (S-16c); the entry still shows when it was
+                    // enabled in the settings, disabled.
                     ...serverStatus?.settings?.nakama?.enabled ? [{
                         iconType: MdOutlineConnectWithoutContact,
                         iconClass: "size-6",
-                        name: "Nakama",
-                        isCurrent: nakamaModalOpen,
-                        onClick: () => {
-                            ctx.setOpen(false)
-                            setNakamaModalOpen(true)
-                        },
-                        addon: <>
-                            {nakamaStatus?.isHost && !!nakamaStatus?.connectedPeers?.length && <Badge
-                                className="absolute right-0 top-0" size="sm"
-                                intent="info"
-                            >{nakamaStatus?.connectedPeers?.length}</Badge>}
-
-                            {nakamaStatus?.isConnectedToHost && <div
-                                className="absolute right-2 top-2 animate-pulse size-2 bg-green-500 rounded-full"
-                            ></div>}
-                        </>,
+                        name: `Nakama (${COMING_SOON.toLowerCase()})`,
+                        href: null,
+                        className: "opacity-50 cursor-not-allowed",
+                        onClick: (e: React.MouseEvent) => e.preventDefault(),
+                        isCurrent: false,
                     }] : [],
                     {
                         iconType: BiExtension,

@@ -4056,17 +4056,6 @@
         "comments": []
       },
       {
-        "name": "MpvCore",
-        "jsonName": "MpvCore",
-        "goType": "mpvcore.MpvCore",
-        "typescriptType": "MpvCore_MpvCore",
-        "usedTypescriptType": "MpvCore_MpvCore",
-        "usedStructName": "mpvcore.MpvCore",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "ServerLocalAccountCollection",
         "jsonName": "ServerLocalAccountCollection",
         "goType": "",
@@ -4354,17 +4343,6 @@
         "typescriptType": "LibraryExplorer_LibraryExplorer",
         "usedTypescriptType": "LibraryExplorer_LibraryExplorer",
         "usedStructName": "library_explorer.LibraryExplorer",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NakamaManager",
-        "jsonName": "NakamaManager",
-        "goType": "nakama.Manager",
-        "typescriptType": "Nakama_Manager",
-        "usedTypescriptType": "Nakama_Manager",
-        "usedStructName": "nakama.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -10866,111 +10844,6 @@
         "\"mpvcore\""
       ]
     },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/directstream/nakama.go",
-    "filename": "nakama.go",
-    "name": "Nakama",
-    "formattedName": "Directstream_Nakama",
-    "package": "directstream",
-    "fields": [
-      {
-        "name": "torrent",
-        "jsonName": "torrent",
-        "goType": "hibiketorrent.AnimeTorrent",
-        "typescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedTypescriptType": "HibikeTorrent_AnimeTorrent",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "streamReadyCh",
-        "jsonName": "streamReadyCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Closed by the initiator when the stream is ready"
-        ]
-      }
-    ],
-    "comments": [
-      " Nakama is a stream that is a torrent."
-    ],
-    "embeddedStructNames": [
-      "directstream.httpBaseStream"
-    ]
-  },
-  {
-    "filepath": "../internal/directstream/nakama.go",
-    "filename": "nakama.go",
-    "name": "PlayNakamaStreamOptions",
-    "formattedName": "Directstream_PlayNakamaStreamOptions",
-    "package": "directstream",
-    "fields": [
-      {
-        "name": "StreamUrl",
-        "jsonName": "StreamUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaId",
-        "jsonName": "MediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnidbEpisode",
-        "jsonName": "AnidbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Animap episode"
-        ]
-      },
-      {
-        "name": "Media",
-        "jsonName": "Media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NakamaHostPassword",
-        "jsonName": "NakamaHostPassword",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientId",
-        "jsonName": "ClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
     "comments": []
   },
   {
@@ -70651,4452 +70524,6 @@
     ]
   },
   {
-    "filepath": "../internal/mpvcore/adapter.go",
-    "filename": "adapter.go",
-    "name": "Adapter",
-    "formattedName": "MpvCore_Adapter",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "mc",
-        "jsonName": "mc",
-        "goType": "MpvCore",
-        "typescriptType": "MpvCore_MpvCore",
-        "usedTypescriptType": "MpvCore_MpvCore",
-        "usedStructName": "mpvcore.MpvCore",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "sub",
-        "jsonName": "sub",
-        "goType": "Subscriber",
-        "typescriptType": "MpvCore_Subscriber",
-        "usedTypescriptType": "MpvCore_Subscriber",
-        "usedStructName": "mpvcore.Subscriber",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "eventsCh",
-        "jsonName": "eventsCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSight",
-    "formattedName": "MpvCore_InSight",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "core",
-        "jsonName": "core",
-        "goType": "MpvCore",
-        "typescriptType": "MpvCore_MpvCore",
-        "usedTypescriptType": "MpvCore_MpvCore",
-        "usedStructName": "mpvcore.MpvCore",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "data",
-        "jsonName": "data",
-        "goType": "InSightData",
-        "typescriptType": "MpvCore_InSightData",
-        "usedTypescriptType": "MpvCore_InSightData",
-        "usedStructName": "mpvcore.InSightData",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "rateLimiter",
-        "jsonName": "rateLimiter",
-        "goType": "limiter.Limiter",
-        "typescriptType": "Limiter",
-        "usedTypescriptType": "Limiter",
-        "usedStructName": "limiter.Limiter",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "characterDetailsCache",
-        "jsonName": "characterDetailsCache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSightData",
-    "formattedName": "MpvCore_InSightData",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Characters",
-        "jsonName": "characters",
-        "goType": "[]InSightCharacter",
-        "typescriptType": "Array\u003cMpvCore_InSightCharacter\u003e",
-        "usedTypescriptType": "MpvCore_InSightCharacter",
-        "usedStructName": "mpvcore.InSightCharacter",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Suggestions",
-        "jsonName": "suggestions",
-        "goType": "[]InSightSegment",
-        "typescriptType": "Array\u003cMpvCore_InSightSegment\u003e",
-        "usedTypescriptType": "MpvCore_InSightSegment",
-        "usedStructName": "mpvcore.InSightSegment",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSightSegment",
-    "formattedName": "MpvCore_InSightSegment",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CharacterID",
-        "jsonName": "characterId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StartTime",
-        "jsonName": "startTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EndTime",
-        "jsonName": "endTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSightCharacter",
-    "formattedName": "MpvCore_InSightCharacter",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "MalID",
-        "jsonName": "mal_id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Images",
-        "jsonName": "images",
-        "goType": "MpvCore_InSightCharacter_Images",
-        "inlineStructType": "struct{\nJpg __STRUCT__ `json:\"jpg\"`\nWebp __STRUCT__ `json:\"webp\"`}",
-        "typescriptType": "MpvCore_InSightCharacter_Images",
-        "usedTypescriptType": "{ jpg: { image_url: string; }; webp: { image_url: string; small_image_url: string; }; }",
-        "usedStructName": "mpvcore.InSightCharacter_Images",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Role",
-        "jsonName": "role",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Favorites",
-        "jsonName": "favorites",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSightCharacter_Images",
-    "formattedName": "MpvCore_InSightCharacter_Images",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Jpg",
-        "jsonName": "jpg",
-        "goType": "__STRUCT__",
-        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`}",
-        "typescriptType": "{ image_url: string; }",
-        "usedTypescriptType": "{ image_url: string; }",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Webp",
-        "jsonName": "webp",
-        "goType": "__STRUCT__",
-        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`\nSmallImageURL string `json:\"small_image_url\"`}",
-        "typescriptType": "{ image_url: string; small_image_url: string; }",
-        "usedTypescriptType": "{ image_url: string; small_image_url: string; }",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSightCharacterDetails",
-    "formattedName": "MpvCore_InSightCharacterDetails",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "MalID",
-        "jsonName": "mal_id",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Images",
-        "jsonName": "images",
-        "goType": "MpvCore_InSightCharacterDetails_Images",
-        "inlineStructType": "struct{\nJpg __STRUCT__ `json:\"jpg\"`\nWebp __STRUCT__ `json:\"webp\"`}",
-        "typescriptType": "MpvCore_InSightCharacterDetails_Images",
-        "usedTypescriptType": "{ jpg: { image_url: string; }; webp: { image_url: string; small_image_url: string; }; }",
-        "usedStructName": "mpvcore.InSightCharacterDetails_Images",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NameKanji",
-        "jsonName": "name_kanji",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Nicknames",
-        "jsonName": "nicknames",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Favorites",
-        "jsonName": "favorites",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "About",
-        "jsonName": "about",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/insight.go",
-    "filename": "insight.go",
-    "name": "InSightCharacterDetails_Images",
-    "formattedName": "MpvCore_InSightCharacterDetails_Images",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Jpg",
-        "jsonName": "jpg",
-        "goType": "__STRUCT__",
-        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`}",
-        "typescriptType": "{ image_url: string; }",
-        "usedTypescriptType": "{ image_url: string; }",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Webp",
-        "jsonName": "webp",
-        "goType": "__STRUCT__",
-        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`\nSmallImageURL string `json:\"small_image_url\"`}",
-        "typescriptType": "{ image_url: string; small_image_url: string; }",
-        "usedTypescriptType": "{ image_url: string; small_image_url: string; }",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/mpvcore.go",
-    "filename": "mpvcore.go",
-    "name": "MpvCore",
-    "formattedName": "MpvCore_MpvCore",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "clientPlayerEventSubscriber",
-        "jsonName": "clientPlayerEventSubscriber",
-        "goType": "events.ClientEventSubscriber",
-        "typescriptType": "Events_ClientEventSubscriber",
-        "usedTypescriptType": "Events_ClientEventSubscriber",
-        "usedStructName": "events.ClientEventSubscriber",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "continuityManager",
-        "jsonName": "continuityManager",
-        "goType": "continuity.Manager",
-        "typescriptType": "Continuity_Manager",
-        "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "modules/library/contracts/continuity.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metadataProviderRef",
-        "jsonName": "metadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "refreshAnimeCollectionFunc",
-        "jsonName": "refreshAnimeCollectionFunc",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isOfflineRef",
-        "jsonName": "isOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "pendingMu",
-        "jsonName": "pendingMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "pendingState",
-        "jsonName": "pendingState",
-        "goType": "PlaybackState",
-        "typescriptType": "MpvCore_PlaybackState",
-        "usedTypescriptType": "MpvCore_PlaybackState",
-        "usedStructName": "mpvcore.PlaybackState",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "stateMu",
-        "jsonName": "stateMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "state",
-        "jsonName": "state",
-        "goType": "PlaybackState",
-        "typescriptType": "MpvCore_PlaybackState",
-        "usedTypescriptType": "MpvCore_PlaybackState",
-        "usedStructName": "mpvcore.PlaybackState",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "statusMu",
-        "jsonName": "statusMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "status",
-        "jsonName": "status",
-        "goType": "PlaybackStatus",
-        "typescriptType": "MpvCore_PlaybackStatus",
-        "usedTypescriptType": "MpvCore_PlaybackStatus",
-        "usedStructName": "mpvcore.PlaybackStatus",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "eventBus",
-        "jsonName": "eventBus",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "stopCh",
-        "jsonName": "stopCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "startOnce",
-        "jsonName": "startOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settingsMu",
-        "jsonName": "settingsMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "models.Settings",
-        "typescriptType": "Models_Settings",
-        "usedTypescriptType": "Models_Settings",
-        "usedStructName": "models.Settings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "inSight",
-        "jsonName": "inSight",
-        "goType": "InSight",
-        "typescriptType": "MpvCore_InSight",
-        "usedTypescriptType": "MpvCore_InSight",
-        "usedStructName": "mpvcore.InSight",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/mpvcore.go",
-    "filename": "mpvcore.go",
-    "name": "Subscriber",
-    "formattedName": "MpvCore_Subscriber",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "id",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "eventCh",
-        "jsonName": "eventCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closed",
-        "jsonName": "closed",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/mpvcore.go",
-    "filename": "mpvcore.go",
-    "name": "NewMpvCoreOptions",
-    "formattedName": "MpvCore_NewMpvCoreOptions",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "WsEventManager",
-        "jsonName": "WsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ContinuityManager",
-        "jsonName": "ContinuityManager",
-        "goType": "continuity.Manager",
-        "typescriptType": "Continuity_Manager",
-        "usedTypescriptType": "Continuity_Manager",
-        "usedStructName": "modules/library/contracts/continuity.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefreshAnimeCollectionFunc",
-        "jsonName": "RefreshAnimeCollectionFunc",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOfflineRef",
-        "jsonName": "IsOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "StreamType",
-    "formattedName": "MpvCore_StreamType",
-    "package": "mpvcore",
-    "fields": [],
-    "aliasOf": {
-      "goType": "PlaybackType",
-      "typescriptType": "MpvCore_PlaybackType",
-      "usedTypescriptType": "MpvCore_PlaybackType",
-      "declaredValues": [],
-      "usedStructName": "mpvcore.PlaybackType"
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "ClientEventType",
-    "formattedName": "MpvCore_ClientEventType",
-    "package": "mpvcore",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"playback-loaded\"",
-        "\"loaded-metadata\"",
-        "\"can-play\"",
-        "\"paused\"",
-        "\"resumed\"",
-        "\"status\"",
-        "\"seeked\"",
-        "\"completed\"",
-        "\"ended\"",
-        "\"player-error\"",
-        "\"terminated\"",
-        "\"fullscreen-changed\"",
-        "\"pip-changed\"",
-        "\"audio-track-changed\"",
-        "\"subtitle-track-changed\"",
-        "\"playlist-state\"",
-        "\"skip-data\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "ServerEvent",
-    "formattedName": "MpvCore_ServerEvent",
-    "package": "mpvcore",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"open-and-await\"",
-        "\"abort-open\"",
-        "\"watch\"",
-        "\"stream-error\"",
-        "\"pause\"",
-        "\"resume\"",
-        "\"seek\"",
-        "\"seek-to\"",
-        "\"terminate\"",
-        "\"set-fullscreen\"",
-        "\"set-pip\"",
-        "\"set-audio-track\"",
-        "\"set-subtitle-track\"",
-        "\"add-subtitle-track\"",
-        "\"show-message\"",
-        "\"get-status\"",
-        "\"get-playlist\"",
-        "\"get-skip-data\"",
-        "\"set-skip-data\"",
-        "\"play-playlist-episode\"",
-        "\"in-sight-data\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "ClientEvent",
-    "formattedName": "MpvCore_ClientEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "ClientID",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "ClientEventType",
-        "typescriptType": "MpvCore_ClientEventType",
-        "usedTypescriptType": "MpvCore_ClientEventType",
-        "usedStructName": "mpvcore.ClientEventType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "json.RawMessage",
-        "typescriptType": "RawMessage",
-        "usedTypescriptType": "RawMessage",
-        "usedStructName": "json.RawMessage",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "BaseVideoEvent",
-    "formattedName": "MpvCore_BaseVideoEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "PlaybackType",
-        "jsonName": "playbackType",
-        "goType": "PlaybackType",
-        "typescriptType": "MpvCore_PlaybackType",
-        "usedTypescriptType": "MpvCore_PlaybackType",
-        "usedStructName": "mpvcore.PlaybackType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackID",
-        "jsonName": "playbackId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientID",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "PlaybackLoadedEvent",
-    "formattedName": "MpvCore_PlaybackLoadedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "PlaybackState",
-        "typescriptType": "MpvCore_PlaybackState",
-        "usedTypescriptType": "MpvCore_PlaybackState",
-        "usedStructName": "mpvcore.PlaybackState",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "LoadedMetadataEvent",
-    "formattedName": "MpvCore_LoadedMetadataEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "CanPlayEvent",
-    "formattedName": "MpvCore_CanPlayEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "PausedEvent",
-    "formattedName": "MpvCore_PausedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "ResumedEvent",
-    "formattedName": "MpvCore_ResumedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "StatusEvent",
-    "formattedName": "MpvCore_StatusEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "SeekedEvent",
-    "formattedName": "MpvCore_SeekedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "CompletedEvent",
-    "formattedName": "MpvCore_CompletedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "EndedEvent",
-    "formattedName": "MpvCore_EndedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "AutoNext",
-        "jsonName": "autoNext",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "ErrorEvent",
-    "formattedName": "MpvCore_ErrorEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Error",
-        "jsonName": "error",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "TerminatedEvent",
-    "formattedName": "MpvCore_TerminatedEvent",
-    "package": "mpvcore",
-    "fields": [],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "FullscreenChangedEvent",
-    "formattedName": "MpvCore_FullscreenChangedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Fullscreen",
-        "jsonName": "fullscreen",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "PipChangedEvent",
-    "formattedName": "MpvCore_PipChangedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Pip",
-        "jsonName": "pip",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "AudioTrackChangedEvent",
-    "formattedName": "MpvCore_AudioTrackChangedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "TrackID",
-        "jsonName": "trackId",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "SubtitleTrackChangedEvent",
-    "formattedName": "MpvCore_SubtitleTrackChangedEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "TrackID",
-        "jsonName": "trackId",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "PlaylistStateEvent",
-    "formattedName": "MpvCore_PlaylistStateEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "Playlist",
-        "jsonName": "playlist",
-        "goType": "PlaylistState",
-        "typescriptType": "MpvCore_PlaylistState",
-        "usedTypescriptType": "MpvCore_PlaylistState",
-        "usedStructName": "mpvcore.PlaylistState",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/mpvcore/types.go",
-    "filename": "types.go",
-    "name": "SkipDataEvent",
-    "formattedName": "MpvCore_SkipDataEvent",
-    "package": "mpvcore",
-    "fields": [
-      {
-        "name": "SkipData",
-        "jsonName": "skipData",
-        "goType": "SkipData",
-        "typescriptType": "MpvCore_SkipData",
-        "usedTypescriptType": "MpvCore_SkipData",
-        "usedStructName": "mpvcore.SkipData",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "mpvcore.BaseVideoEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "ConnectionMode",
-    "formattedName": "Nakama_ConnectionMode",
-    "package": "nakama",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"direct\"",
-        "\"rooms\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "Manager",
-    "formattedName": "Nakama_Manager",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "serverHost",
-        "jsonName": "serverHost",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "serverPort",
-        "jsonName": "serverPort",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "models.NakamaSettings",
-        "typescriptType": "Models_NakamaSettings",
-        "usedTypescriptType": "Models_NakamaSettings",
-        "usedStructName": "models.NakamaSettings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "platformRef",
-        "jsonName": "platformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "torrentstreamRepository",
-        "jsonName": "torrentstreamRepository",
-        "goType": "torrentstream.Repository",
-        "typescriptType": "Torrentstream_Repository",
-        "usedTypescriptType": "Torrentstream_Repository",
-        "usedStructName": "torrentstream.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "debridClientRepository",
-        "jsonName": "debridClientRepository",
-        "goType": "debrid_client.Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "directstreamManager",
-        "jsonName": "directstreamManager",
-        "goType": "directstream.Manager",
-        "typescriptType": "Directstream_Manager",
-        "usedTypescriptType": "Directstream_Manager",
-        "usedStructName": "directstream.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "peerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediacoreCoordinator",
-        "jsonName": "mediacoreCoordinator",
-        "goType": "mediacore.Coordinator",
-        "typescriptType": "Coordinator",
-        "usedTypescriptType": "Coordinator",
-        "usedStructName": "mediacore.Coordinator",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "genericPlayer",
-        "jsonName": "genericPlayer",
-        "goType": "WatchPartyGenericPlayer",
-        "typescriptType": "Nakama_WatchPartyGenericPlayer",
-        "usedTypescriptType": "Nakama_WatchPartyGenericPlayer",
-        "usedStructName": "nakama.WatchPartyGenericPlayer",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "peerConnections",
-        "jsonName": "peerConnections",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hostConnection",
-        "jsonName": "hostConnection",
-        "goType": "HostConnection",
-        "typescriptType": "Nakama_HostConnection",
-        "usedTypescriptType": "Nakama_HostConnection",
-        "usedStructName": "nakama.HostConnection",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hostConnectionCtx",
-        "jsonName": "hostConnectionCtx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hostConnectionCancel",
-        "jsonName": "hostConnectionCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hostMu",
-        "jsonName": "hostMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "reconnecting",
-        "jsonName": "reconnecting",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Flag to prevent multiple concurrent reconnection attempts"
-        ]
-      },
-      {
-        "name": "currentRoom",
-        "jsonName": "currentRoom",
-        "goType": "Room",
-        "typescriptType": "Nakama_Room",
-        "usedTypescriptType": "Nakama_Room",
-        "usedStructName": "nakama.Room",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "connectionMode",
-        "jsonName": "connectionMode",
-        "goType": "ConnectionMode",
-        "typescriptType": "Nakama_ConnectionMode",
-        "usedTypescriptType": "Nakama_ConnectionMode",
-        "usedStructName": "nakama.ConnectionMode",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "roomMu",
-        "jsonName": "roomMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ctx",
-        "jsonName": "ctx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "messageHandlers",
-        "jsonName": "messageHandlers",
-        "goType": "map[MessageType]",
-        "typescriptType": "Record\u003cMessageType, any\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "handlerMu",
-        "jsonName": "handlerMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cleanups",
-        "jsonName": "cleanups",
-        "goType": "[]",
-        "typescriptType": "Array\u003cany\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "reqClient",
-        "jsonName": "reqClient",
-        "goType": "req.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "req.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "watchPartyManager",
-        "jsonName": "watchPartyManager",
-        "goType": "WatchPartyManager",
-        "typescriptType": "Nakama_WatchPartyManager",
-        "usedTypescriptType": "Nakama_WatchPartyManager",
-        "usedStructName": "nakama.WatchPartyManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "previousPath",
-        "jsonName": "previousPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " latest file streamed by the peer - real path on the host"
-        ]
-      },
-      {
-        "name": "clientId",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "useDenshiPlayer",
-        "jsonName": "useDenshiPlayer",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Whether this client uses Denshi player"
-        ]
-      },
-      {
-        "name": "clientMu",
-        "jsonName": "clientMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for client settings"
-        ]
-      },
-      {
-        "name": "isOfflineRef",
-        "jsonName": "isOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "NewManagerOptions",
-    "formattedName": "Nakama_NewManagerOptions",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentstreamRepository",
-        "jsonName": "TorrentstreamRepository",
-        "goType": "torrentstream.Repository",
-        "typescriptType": "Torrentstream_Repository",
-        "usedTypescriptType": "Torrentstream_Repository",
-        "usedStructName": "torrentstream.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DebridClientRepository",
-        "jsonName": "DebridClientRepository",
-        "goType": "debrid_client.Repository",
-        "typescriptType": "DebridClient_Repository",
-        "usedTypescriptType": "DebridClient_Repository",
-        "usedStructName": "debrid_client.Repository",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlatformRef",
-        "jsonName": "PlatformRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ServerHost",
-        "jsonName": "ServerHost",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ServerPort",
-        "jsonName": "ServerPort",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediacoreCoordinator",
-        "jsonName": "MediacoreCoordinator",
-        "goType": "mediacore.Coordinator",
-        "typescriptType": "Coordinator",
-        "usedTypescriptType": "Coordinator",
-        "usedStructName": "mediacore.Coordinator",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DirectStreamManager",
-        "jsonName": "DirectStreamManager",
-        "goType": "directstream.Manager",
-        "typescriptType": "Directstream_Manager",
-        "usedTypescriptType": "Directstream_Manager",
-        "usedStructName": "directstream.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOfflineRef",
-        "jsonName": "IsOfflineRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "ConnectionType",
-    "formattedName": "Nakama_ConnectionType",
-    "package": "nakama",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"host\"",
-        "\"peer\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "MessageType",
-    "formattedName": "Nakama_MessageType",
-    "package": "nakama",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"auth\"",
-        "\"auth_reply\"",
-        "\"ping\"",
-        "\"pong\"",
-        "\"error\"",
-        "\"custom\""
-      ]
-    },
-    "comments": [
-      " MessageType represents the type of message being sent"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "Message",
-    "formattedName": "Nakama_Message",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "MessageType",
-        "typescriptType": "Nakama_MessageType",
-        "usedTypescriptType": "Nakama_MessageType",
-        "usedStructName": "nakama.MessageType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RequestID",
-        "jsonName": "requestId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Timestamp",
-        "jsonName": "timestamp",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Message represents a message sent between Nakama instances"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "PeerConnection",
-    "formattedName": "Nakama_PeerConnection",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "ID",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Internal connection ID (websocket)"
-        ]
-      },
-      {
-        "name": "PeerId",
-        "jsonName": "PeerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " UUID generated by the peer (primary identifier)"
-        ]
-      },
-      {
-        "name": "Username",
-        "jsonName": "Username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Display name (kept for UI purposes)"
-        ]
-      },
-      {
-        "name": "Conn",
-        "jsonName": "Conn",
-        "goType": "websocket.Conn",
-        "typescriptType": "Conn",
-        "usedTypescriptType": "Conn",
-        "usedStructName": "websocket.Conn",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ConnectionType",
-        "jsonName": "ConnectionType",
-        "goType": "ConnectionType",
-        "typescriptType": "Nakama_ConnectionType",
-        "usedTypescriptType": "Nakama_ConnectionType",
-        "usedStructName": "nakama.ConnectionType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Authenticated",
-        "jsonName": "Authenticated",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastPing",
-        "jsonName": "LastPing",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PeerConnection represents a connection from a peer to this host"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "HostConnection",
-    "formattedName": "Nakama_HostConnection",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "URL",
-        "jsonName": "URL",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PeerId",
-        "jsonName": "PeerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " UUID generated by this peer instance"
-        ]
-      },
-      {
-        "name": "Username",
-        "jsonName": "Username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Conn",
-        "jsonName": "Conn",
-        "goType": "websocket.Conn",
-        "typescriptType": "Conn",
-        "usedTypescriptType": "Conn",
-        "usedStructName": "websocket.Conn",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Authenticated",
-        "jsonName": "Authenticated",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastPing",
-        "jsonName": "LastPing",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ConnectionMode",
-        "jsonName": "ConnectionMode",
-        "goType": "ConnectionMode",
-        "typescriptType": "Nakama_ConnectionMode",
-        "usedTypescriptType": "Nakama_ConnectionMode",
-        "usedStructName": "nakama.ConnectionMode",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "reconnectTimer",
-        "jsonName": "reconnectTimer",
-        "goType": "time.Timer",
-        "typescriptType": "Timer",
-        "usedTypescriptType": "Timer",
-        "usedStructName": "time.Timer",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " HostConnection represents this instance's connection to a host"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "NakamaEvent",
-    "formattedName": "Nakama_NakamaEvent",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " NakamaEvent represents events sent to the client"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "AuthPayload",
-    "formattedName": "Nakama_AuthPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Password",
-        "jsonName": "password",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " UUID generated by the peer"
-        ]
-      }
-    ],
-    "comments": [
-      " AuthPayload represents authentication data"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "AuthReplyPayload",
-    "formattedName": "Nakama_AuthReplyPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Success",
-        "jsonName": "success",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Echo back the peer's UUID"
-        ]
-      }
-    ],
-    "comments": [
-      " AuthReplyPayload represents authentication response"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "ErrorPayload",
-    "formattedName": "Nakama_ErrorPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Code",
-        "jsonName": "code",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ErrorPayload represents error messages"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "HostConnectionStatus",
-    "formattedName": "Nakama_HostConnectionStatus",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Connected",
-        "jsonName": "connected",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Authenticated",
-        "jsonName": "authenticated",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "URL",
-        "jsonName": "url",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastPing",
-        "jsonName": "lastPing",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ConnectionMode",
-        "jsonName": "connectionMode",
-        "goType": "ConnectionMode",
-        "typescriptType": "Nakama_ConnectionMode",
-        "usedTypescriptType": "Nakama_ConnectionMode",
-        "usedStructName": "nakama.ConnectionMode",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " HostConnectionStatus represents the status of the host connection"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "NakamaStatus",
-    "formattedName": "Nakama_NakamaStatus",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "IsHost",
-        "jsonName": "isHost",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ConnectedPeers",
-        "jsonName": "connectedPeers",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsConnectedToHost",
-        "jsonName": "isConnectedToHost",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HostConnectionStatus",
-        "jsonName": "hostConnectionStatus",
-        "goType": "HostConnectionStatus",
-        "typescriptType": "Nakama_HostConnectionStatus",
-        "usedTypescriptType": "Nakama_HostConnectionStatus",
-        "usedStructName": "nakama.HostConnectionStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentWatchPartySession",
-        "jsonName": "currentWatchPartySession",
-        "goType": "WatchPartySession",
-        "typescriptType": "Nakama_WatchPartySession",
-        "usedTypescriptType": "Nakama_WatchPartySession",
-        "usedStructName": "nakama.WatchPartySession",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ConnectionMode",
-        "jsonName": "connectionMode",
-        "goType": "ConnectionMode",
-        "typescriptType": "Nakama_ConnectionMode",
-        "usedTypescriptType": "Nakama_ConnectionMode",
-        "usedStructName": "nakama.ConnectionMode",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentRoom",
-        "jsonName": "currentRoom",
-        "goType": "Room",
-        "typescriptType": "Nakama_Room",
-        "usedTypescriptType": "Nakama_Room",
-        "usedStructName": "nakama.Room",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Current room if in rooms mode"
-        ]
-      }
-    ],
-    "comments": [
-      " NakamaStatus represents the overall status of Nakama connections"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "MessageResponse",
-    "formattedName": "Nakama_MessageResponse",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Success",
-        "jsonName": "success",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MessageResponse represents a response to message sending requests"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "ClientEvent",
-    "formattedName": "Nakama_ClientEvent",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Type",
-        "jsonName": "type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/nakama.go",
-    "filename": "nakama.go",
-    "name": "NakamaStatusRequestedPayload",
-    "formattedName": "Nakama_NakamaStatusRequestedPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "ClientId",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UseDenshiPlayer",
-        "jsonName": "useDenshiPlayer",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/room.go",
-    "filename": "room.go",
-    "name": "Room",
-    "formattedName": "Nakama_Room",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "roomId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HostWsUrl",
-        "jsonName": "hostWsUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PeerJoinUrl",
-        "jsonName": "peerJoinUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExpiresAt",
-        "jsonName": "expiresAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Password",
-        "jsonName": "",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Not returned by API, kept for reconnection"
-        ]
-      }
-    ],
-    "comments": [
-      " Room represents a Seanime Rooms relay room"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/room.go",
-    "filename": "room.go",
-    "name": "CreateRoomRequest",
-    "formattedName": "Nakama_CreateRoomRequest",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Password",
-        "jsonName": "password",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/room.go",
-    "filename": "room.go",
-    "name": "CreateRoomResponse",
-    "formattedName": "Nakama_CreateRoomResponse",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "RoomID",
-        "jsonName": "roomId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HostWsUrl",
-        "jsonName": "hostWsUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PeerJoinUrl",
-        "jsonName": "peerJoinUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExpiresAt",
-        "jsonName": "expiresAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/share.go",
-    "filename": "share.go",
-    "name": "HydrateHostAnimeLibraryOptions",
-    "formattedName": "Nakama_HydrateHostAnimeLibraryOptions",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "AnimeCollection",
-        "jsonName": "AnimeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LibraryCollection",
-        "jsonName": "LibraryCollection",
-        "goType": "anime.LibraryCollection",
-        "typescriptType": "Anime_LibraryCollection",
-        "usedTypescriptType": "Anime_LibraryCollection",
-        "usedStructName": "anime.LibraryCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MetadataProviderRef",
-        "jsonName": "MetadataProviderRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/share.go",
-    "filename": "share.go",
-    "name": "NakamaAnimeLibrary",
-    "formattedName": "Nakama_NakamaAnimeLibrary",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "LocalFiles",
-        "jsonName": "localFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnimeCollection",
-        "jsonName": "animeCollection",
-        "goType": "anilist.AnimeCollection",
-        "typescriptType": "AL_AnimeCollection",
-        "usedTypescriptType": "AL_AnimeCollection",
-        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/share.go",
-    "filename": "share.go",
-    "name": "NakamaCustomSourceMap",
-    "formattedName": "Nakama_NakamaCustomSourceMap",
-    "package": "nakama",
-    "fields": [],
-    "aliasOf": {
-      "goType": "map[int]string",
-      "typescriptType": "Record\u003cnumber, string\u003e",
-      "declaredValues": null
-    },
-    "comments": null
-  },
-  {
-    "filepath": "../internal/nakama/share.go",
-    "filename": "share.go",
-    "name": "NakamaLocalFiles",
-    "formattedName": "Nakama_NakamaLocalFiles",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "LocalFiles",
-        "jsonName": "localFiles",
-        "goType": "[]localfile.LocalFile",
-        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
-        "usedTypescriptType": "Anime_LocalFile",
-        "usedStructName": "localfile.LocalFile",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CustomSourceMap",
-        "jsonName": "customSourceMap",
-        "goType": "NakamaCustomSourceMap",
-        "typescriptType": "Nakama_NakamaCustomSourceMap",
-        "usedTypescriptType": "Nakama_NakamaCustomSourceMap",
-        "usedStructName": "nakama.NakamaCustomSourceMap",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyManager",
-    "formattedName": "Nakama_WatchPartyManager",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "clientId",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " used for native player"
-        ]
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "manager",
-        "jsonName": "manager",
-        "goType": "Manager",
-        "typescriptType": "Nakama_Manager",
-        "usedTypescriptType": "Nakama_Manager",
-        "usedStructName": "nakama.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackController",
-        "jsonName": "playbackController",
-        "goType": "watchPartyPlaybackController",
-        "typescriptType": "Nakama_watchPartyPlaybackController",
-        "usedTypescriptType": "Nakama_watchPartyPlaybackController",
-        "usedStructName": "nakama.watchPartyPlaybackController",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentSession",
-        "jsonName": "currentSession",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Current watch party session"
-        ]
-      },
-      {
-        "name": "sessionCtx",
-        "jsonName": "sessionCtx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Context for the current watch party session"
-        ]
-      },
-      {
-        "name": "sessionCtxCancel",
-        "jsonName": "sessionCtxCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for the current watch party session"
-        ]
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for the watch party manager"
-        ]
-      },
-      {
-        "name": "lastSeekTime",
-        "jsonName": "lastSeekTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Time of last seek operation"
-        ]
-      },
-      {
-        "name": "seekCooldown",
-        "jsonName": "seekCooldown",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Minimum time between seeks"
-        ]
-      },
-      {
-        "name": "catchUpCancel",
-        "jsonName": "catchUpCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for catch-up operations"
-        ]
-      },
-      {
-        "name": "catchUpMu",
-        "jsonName": "catchUpMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for catch-up operations"
-        ]
-      },
-      {
-        "name": "pendingSeekTime",
-        "jsonName": "pendingSeekTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " When a seek was initiated"
-        ]
-      },
-      {
-        "name": "pendingSeekPosition",
-        "jsonName": "pendingSeekPosition",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Position we're seeking to"
-        ]
-      },
-      {
-        "name": "seekMu",
-        "jsonName": "seekMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for seek state"
-        ]
-      },
-      {
-        "name": "bufferWaitStart",
-        "jsonName": "bufferWaitStart",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " When we started waiting for peers to buffer"
-        ]
-      },
-      {
-        "name": "isWaitingForBuffers",
-        "jsonName": "isWaitingForBuffers",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Whether we're currently waiting for peers to be ready"
-        ]
-      },
-      {
-        "name": "bufferMu",
-        "jsonName": "bufferMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for buffer state changes"
-        ]
-      },
-      {
-        "name": "statusReportTicker",
-        "jsonName": "statusReportTicker",
-        "goType": "time.Ticker",
-        "typescriptType": "Ticker",
-        "usedTypescriptType": "Ticker",
-        "usedStructName": "time.Ticker",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Ticker for peer status reporting"
-        ]
-      },
-      {
-        "name": "statusReportCancel",
-        "jsonName": "statusReportCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for status reporting"
-        ]
-      },
-      {
-        "name": "waitForPeersCancel",
-        "jsonName": "waitForPeersCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Cancel function for waitForPeersReady goroutine"
-        ]
-      },
-      {
-        "name": "bufferDetectionMu",
-        "jsonName": "bufferDetectionMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for buffering detection state"
-        ]
-      },
-      {
-        "name": "lastPosition",
-        "jsonName": "lastPosition",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Last known player position"
-        ]
-      },
-      {
-        "name": "lastPositionTime",
-        "jsonName": "lastPositionTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " When we last updated the position"
-        ]
-      },
-      {
-        "name": "stallCount",
-        "jsonName": "stallCount",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Number of consecutive stalls detected"
-        ]
-      },
-      {
-        "name": "lastPlayState",
-        "jsonName": "lastPlayState",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Last known play/pause state to detect rapid changes"
-        ]
-      },
-      {
-        "name": "lastPlayStateTime",
-        "jsonName": "lastPlayStateTime",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " When we last changed play state"
-        ]
-      },
-      {
-        "name": "sequenceMu",
-        "jsonName": "sequenceMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Mutex for sequence number operations"
-        ]
-      },
-      {
-        "name": "sendSequence",
-        "jsonName": "sendSequence",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Current sequence number for outgoing messages"
-        ]
-      },
-      {
-        "name": "lastRxSequence",
-        "jsonName": "lastRxSequence",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": [
-          " Latest received sequence number"
-        ]
-      },
-      {
-        "name": "peerPlaybackListener",
-        "jsonName": "peerPlaybackListener",
-        "goType": "WatchPartyPlaybackSubscriber",
-        "typescriptType": "Nakama_WatchPartyPlaybackSubscriber",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackSubscriber",
-        "usedStructName": "nakama.WatchPartyPlaybackSubscriber",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Listener for player status changes (can be nil)"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartySession",
-    "formattedName": "Nakama_WatchPartySession",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Participants",
-        "jsonName": "participants",
-        "goType": "map[string]WatchPartySessionParticipant",
-        "typescriptType": "Record\u003cstring, Nakama_WatchPartySessionParticipant\u003e",
-        "usedTypescriptType": "Nakama_WatchPartySessionParticipant",
-        "usedStructName": "nakama.WatchPartySessionParticipant",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "WatchPartySessionSettings",
-        "typescriptType": "Nakama_WatchPartySessionSettings",
-        "usedTypescriptType": "Nakama_WatchPartySessionSettings",
-        "usedStructName": "nakama.WatchPartySessionSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentMediaInfo",
-        "jsonName": "currentMediaInfo",
-        "goType": "WatchPartySessionMediaInfo",
-        "typescriptType": "Nakama_WatchPartySessionMediaInfo",
-        "usedTypescriptType": "Nakama_WatchPartySessionMediaInfo",
-        "usedStructName": "nakama.WatchPartySessionMediaInfo",
-        "required": false,
-        "public": true,
-        "comments": [
-          " can be nil if not set"
-        ]
-      },
-      {
-        "name": "IsRelayMode",
-        "jsonName": "isRelayMode",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsRoom",
-        "jsonName": "isRoom",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartySessionParticipant",
-    "formattedName": "Nakama_WatchPartySessionParticipant",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " PeerID (UUID) for unique identification"
-        ]
-      },
-      {
-        "name": "Username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Display name"
-        ]
-      },
-      {
-        "name": "IsHost",
-        "jsonName": "isHost",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CanControl",
-        "jsonName": "canControl",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsReady",
-        "jsonName": "isReady",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastSeen",
-        "jsonName": "lastSeen",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Latency",
-        "jsonName": "latency",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in milliseconds"
-        ]
-      },
-      {
-        "name": "UseDenshiPlayer",
-        "jsonName": "useDenshiPlayer",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Whether this participant uses Denshi player"
-        ]
-      },
-      {
-        "name": "IsBuffering",
-        "jsonName": "isBuffering",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BufferHealth",
-        "jsonName": "bufferHealth",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " 0.0 to 1.0, how much buffer is available"
-        ]
-      },
-      {
-        "name": "PlaybackStatus",
-        "jsonName": "playbackStatus",
-        "goType": "WatchPartyPlaybackStatus",
-        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedStructName": "nakama.WatchPartyPlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Current playback status"
-        ]
-      },
-      {
-        "name": "IsRelayOrigin",
-        "jsonName": "isRelayOrigin",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Whether this peer is the origin for relay mode"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyStreamType",
-    "formattedName": "Nakama_WatchPartyStreamType",
-    "package": "nakama",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"file\"",
-        "\"torrent\"",
-        "\"debrid\"",
-        "\"onlinestream\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartySessionMediaInfo",
-    "formattedName": "Nakama_WatchPartySessionMediaInfo",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AniDBEpisode",
-        "jsonName": "aniDbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StreamType",
-        "jsonName": "streamType",
-        "goType": "WatchPartyStreamType",
-        "typescriptType": "Nakama_WatchPartyStreamType",
-        "usedTypescriptType": "Nakama_WatchPartyStreamType",
-        "usedStructName": "nakama.WatchPartyStreamType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFilePath",
-        "jsonName": "localFilePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Path to local file if StreamType is file"
-        ]
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnlinestreamParams",
-        "jsonName": "onlinestreamParams",
-        "goType": "player.OnlinestreamParams",
-        "typescriptType": "Player_OnlinestreamParams",
-        "usedTypescriptType": "Player_OnlinestreamParams",
-        "usedStructName": "player.OnlinestreamParams",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentStreamParams",
-        "jsonName": "torrentStreamParams",
-        "goType": "torrentstream.StartStreamOptions",
-        "typescriptType": "Torrentstream_StartStreamOptions",
-        "usedTypescriptType": "Torrentstream_StartStreamOptions",
-        "usedStructName": "torrentstream.StartStreamOptions",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartySessionSettings",
-    "formattedName": "Nakama_WatchPartySessionSettings",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "SyncThreshold",
-        "jsonName": "syncThreshold",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Seconds of desync before forcing sync"
-        ]
-      },
-      {
-        "name": "MaxBufferWaitTime",
-        "jsonName": "maxBufferWaitTime",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Max time to wait for buffering peers (seconds)"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyCreatedPayload",
-    "formattedName": "Nakama_WatchPartyCreatedPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Session",
-        "jsonName": "session",
-        "goType": "WatchPartySession",
-        "typescriptType": "Nakama_WatchPartySession",
-        "usedTypescriptType": "Nakama_WatchPartySession",
-        "usedStructName": "nakama.WatchPartySession",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyJoinPayload",
-    "formattedName": "Nakama_WatchPartyJoinPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyLeavePayload",
-    "formattedName": "Nakama_WatchPartyLeavePayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyPlaybackStatus",
-    "formattedName": "Nakama_WatchPartyPlaybackStatus",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentTime",
-        "jsonName": "currentTime",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in seconds"
-        ]
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " in seconds"
-        ]
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyPlaybackState",
-    "formattedName": "Nakama_WatchPartyPlaybackState",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AniDBEpisode",
-        "jsonName": "aniDbEpisode",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StreamType",
-        "jsonName": "streamType",
-        "goType": "WatchPartyStreamType",
-        "typescriptType": "Nakama_WatchPartyStreamType",
-        "usedTypescriptType": "Nakama_WatchPartyStreamType",
-        "usedStructName": "nakama.WatchPartyStreamType",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyPlaybackStatusPayload",
-    "formattedName": "Nakama_WatchPartyPlaybackStatusPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PlaybackStatus",
-        "jsonName": "playbackStatus",
-        "goType": "WatchPartyPlaybackStatus",
-        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedStructName": "nakama.WatchPartyPlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Timestamp",
-        "jsonName": "timestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Unix nano timestamp"
-        ]
-      },
-      {
-        "name": "SequenceNumber",
-        "jsonName": "sequenceNumber",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EpisodeNumber",
-        "jsonName": "episodeNumber",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " For episode changes"
-        ]
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyStateChangedPayload",
-    "formattedName": "Nakama_WatchPartyStateChangedPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Session",
-        "jsonName": "session",
-        "goType": "WatchPartySession",
-        "typescriptType": "Nakama_WatchPartySession",
-        "usedTypescriptType": "Nakama_WatchPartySession",
-        "usedStructName": "nakama.WatchPartySession",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyPeerStatusPayload",
-    "formattedName": "Nakama_WatchPartyPeerStatusPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PlaybackStatus",
-        "jsonName": "playbackStatus",
-        "goType": "WatchPartyPlaybackStatus",
-        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedStructName": "nakama.WatchPartyPlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsBuffering",
-        "jsonName": "isBuffering",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BufferHealth",
-        "jsonName": "bufferHealth",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " 0.0 to 1.0"
-        ]
-      },
-      {
-        "name": "UseDenshiPlayer",
-        "jsonName": "useDenshiPlayer",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Timestamp",
-        "jsonName": "timestamp",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyBufferUpdatePayload",
-    "formattedName": "Nakama_WatchPartyBufferUpdatePayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsBuffering",
-        "jsonName": "isBuffering",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BufferHealth",
-        "jsonName": "bufferHealth",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Timestamp",
-        "jsonName": "timestamp",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyEnableRelayModePayload",
-    "formattedName": "Nakama_WatchPartyEnableRelayModePayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " PeerID of the peer to promote to origin"
-        ]
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyRelayModeOriginStreamStartedPayload",
-    "formattedName": "Nakama_WatchPartyRelayModeOriginStreamStartedPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StreamType",
-        "jsonName": "streamType",
-        "goType": "WatchPartyStreamType",
-        "typescriptType": "Nakama_WatchPartyStreamType",
-        "usedTypescriptType": "Nakama_WatchPartyStreamType",
-        "usedStructName": "nakama.WatchPartyStreamType",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LocalFilePath",
-        "jsonName": "localFilePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Media",
-        "jsonName": "media",
-        "goType": "anilist.BaseAnime",
-        "typescriptType": "AL_BaseAnime",
-        "usedTypescriptType": "AL_BaseAnime",
-        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentStreamParams",
-        "jsonName": "torrentStreamParams",
-        "goType": "torrentstream.StartStreamOptions",
-        "typescriptType": "Torrentstream_StartStreamOptions",
-        "usedTypescriptType": "Torrentstream_StartStreamOptions",
-        "usedStructName": "torrentstream.StartStreamOptions",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DebridStreamParams",
-        "jsonName": "debridStreamParams",
-        "goType": "debrid_client.StartStreamOptions",
-        "typescriptType": "DebridClient_StartStreamOptions",
-        "usedTypescriptType": "DebridClient_StartStreamOptions",
-        "usedStructName": "debrid_client.StartStreamOptions",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnlinestreamParams",
-        "jsonName": "onlinestreamParams",
-        "goType": "player.OnlinestreamParams",
-        "typescriptType": "Player_OnlinestreamParams",
-        "usedTypescriptType": "Player_OnlinestreamParams",
-        "usedStructName": "player.OnlinestreamParams",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "WatchPartyPlaybackStatus",
-        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedStructName": "nakama.WatchPartyPlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "WatchPartyPlaybackState",
-        "typescriptType": "Nakama_WatchPartyPlaybackState",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackState",
-        "usedStructName": "nakama.WatchPartyPlaybackState",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyRelayModeOriginPlaybackStatusPayload",
-    "formattedName": "Nakama_WatchPartyRelayModeOriginPlaybackStatusPayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "status",
-        "goType": "WatchPartyPlaybackStatus",
-        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedStructName": "nakama.WatchPartyPlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "state",
-        "goType": "WatchPartyPlaybackState",
-        "typescriptType": "Nakama_WatchPartyPlaybackState",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackState",
-        "usedStructName": "nakama.WatchPartyPlaybackState",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Timestamp",
-        "jsonName": "timestamp",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party.go",
-    "filename": "watch_party.go",
-    "name": "WatchPartyChatMessagePayload",
-    "formattedName": "Nakama_WatchPartyChatMessagePayload",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "PeerId",
-        "jsonName": "peerId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Username",
-        "jsonName": "username",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Timestamp",
-        "jsonName": "timestamp",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MessageId",
-        "jsonName": "messageId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Unique id"
-        ]
-      }
-    ],
-    "comments": [
-      " Events"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_host.go",
-    "filename": "watch_party_host.go",
-    "name": "CreateWatchOptions",
-    "formattedName": "Nakama_CreateWatchOptions",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "WatchPartySessionSettings",
-        "typescriptType": "Nakama_WatchPartySessionSettings",
-        "usedTypescriptType": "Nakama_WatchPartySessionSettings",
-        "usedStructName": "nakama.WatchPartySessionSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyGenericPlayerType",
-    "formattedName": "Nakama_WatchPartyGenericPlayerType",
-    "package": "nakama",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"videocore\"",
-        "\"mpvcore\""
-      ]
-    },
-    "comments": [
-      " WatchPartyGenericPlayerType is the type of player that the WatchPartyGenericPlayer is actively using."
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyGenericPlayer",
-    "formattedName": "Nakama_WatchPartyGenericPlayer",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "manager",
-        "jsonName": "manager",
-        "goType": "Manager",
-        "typescriptType": "Nakama_Manager",
-        "usedTypescriptType": "Nakama_Manager",
-        "usedStructName": "nakama.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "current",
-        "jsonName": "current",
-        "goType": "atomic.String",
-        "typescriptType": "String",
-        "usedTypescriptType": "String",
-        "usedStructName": "atomic.String",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "defaultPlayer",
-        "jsonName": "defaultPlayer",
-        "goType": "atomic.String",
-        "typescriptType": "String",
-        "usedTypescriptType": "String",
-        "usedStructName": "atomic.String",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " WatchPartyGenericPlayer is a player-agnostic interface for controlling the mediacore.Coordinator",
-      " (the video core or the mpv core). It also controlled the desktop media player (the playback",
-      " manager), which is parked (internal/parked/mediaplayers)."
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyPlaybackSubscriber",
-    "formattedName": "Nakama_WatchPartyPlaybackSubscriber",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "id",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "EventCh",
-        "jsonName": "EventCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediacoreSubscriber",
-        "jsonName": "mediacoreSubscriber",
-        "goType": "mediacore.Subscriber",
-        "typescriptType": "Subscriber",
-        "usedTypescriptType": "Subscriber",
-        "usedStructName": "mediacore.Subscriber",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyPlayerBaseEvent",
-    "formattedName": "Nakama_WatchPartyPlayerBaseEvent",
-    "package": "nakama",
-    "fields": [],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyPlayerVideoStarted",
-    "formattedName": "Nakama_WatchPartyPlayerVideoStarted",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "StreamType",
-        "jsonName": "StreamType",
-        "goType": "WatchPartyStreamType",
-        "typescriptType": "Nakama_WatchPartyStreamType",
-        "usedTypescriptType": "Nakama_WatchPartyStreamType",
-        "usedStructName": "nakama.WatchPartyStreamType",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "nakama.WatchPartyPlayerBaseEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyPlayerVideoStatus",
-    "formattedName": "Nakama_WatchPartyPlayerVideoStatus",
-    "package": "nakama",
-    "fields": [
-      {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "WatchPartyPlaybackStatus",
-        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
-        "usedStructName": "nakama.WatchPartyPlaybackStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "State",
-        "jsonName": "State",
-        "goType": "WatchPartyPlaybackState",
-        "typescriptType": "Nakama_WatchPartyPlaybackState",
-        "usedTypescriptType": "Nakama_WatchPartyPlaybackState",
-        "usedStructName": "nakama.WatchPartyPlaybackState",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "Filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "Filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "nakama.WatchPartyPlayerBaseEvent"
-    ]
-  },
-  {
-    "filepath": "../internal/nakama/watch_party_player.go",
-    "filename": "watch_party_player.go",
-    "name": "WatchPartyPlayerVideoEnded",
-    "formattedName": "Nakama_WatchPartyPlayerVideoEnded",
-    "package": "nakama",
-    "fields": [],
-    "comments": [],
-    "embeddedStructNames": [
-      "nakama.WatchPartyPlayerBaseEvent"
-    ]
-  },
-  {
     "filepath": "../internal/nativeplayer/events.go",
     "filename": "events.go",
     "name": "ServerEvent",
@@ -79756,6 +75183,1186 @@
     "name": "Handler",
     "formattedName": "Handler",
     "package": "parked/mediaplayers/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked routes."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ClientEventType",
+    "formattedName": "MpvCore_ClientEventType",
+    "package": "parked/mpvcore/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"playback-loaded\"",
+        "\"loaded-metadata\"",
+        "\"can-play\"",
+        "\"paused\"",
+        "\"resumed\"",
+        "\"status\"",
+        "\"seeked\"",
+        "\"completed\"",
+        "\"ended\"",
+        "\"player-error\"",
+        "\"terminated\"",
+        "\"fullscreen-changed\"",
+        "\"pip-changed\"",
+        "\"audio-track-changed\"",
+        "\"subtitle-track-changed\"",
+        "\"playlist-state\"",
+        "\"skip-data\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ServerEvent",
+    "formattedName": "MpvCore_ServerEvent",
+    "package": "parked/mpvcore/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"open-and-await\"",
+        "\"abort-open\"",
+        "\"watch\"",
+        "\"stream-error\"",
+        "\"pause\"",
+        "\"resume\"",
+        "\"seek\"",
+        "\"seek-to\"",
+        "\"terminate\"",
+        "\"set-fullscreen\"",
+        "\"set-pip\"",
+        "\"set-audio-track\"",
+        "\"set-subtitle-track\"",
+        "\"add-subtitle-track\"",
+        "\"show-message\"",
+        "\"get-status\"",
+        "\"get-playlist\"",
+        "\"get-skip-data\"",
+        "\"set-skip-data\"",
+        "\"play-playlist-episode\"",
+        "\"in-sight-data\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "InSightData",
+    "formattedName": "MpvCore_InSightData",
+    "package": "parked/mpvcore/contracts",
+    "fields": [
+      {
+        "name": "Characters",
+        "jsonName": "characters",
+        "goType": "[]InSightCharacter",
+        "typescriptType": "Array\u003cMpvCore_InSightCharacter\u003e",
+        "usedTypescriptType": "MpvCore_InSightCharacter",
+        "usedStructName": "parked/mpvcore/contracts.InSightCharacter",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Suggestions",
+        "jsonName": "suggestions",
+        "goType": "[]InSightSegment",
+        "typescriptType": "Array\u003cMpvCore_InSightSegment\u003e",
+        "usedTypescriptType": "MpvCore_InSightSegment",
+        "usedStructName": "parked/mpvcore/contracts.InSightSegment",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "InSightSegment",
+    "formattedName": "MpvCore_InSightSegment",
+    "package": "parked/mpvcore/contracts",
+    "fields": [
+      {
+        "name": "CharacterID",
+        "jsonName": "characterId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartTime",
+        "jsonName": "startTime",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EndTime",
+        "jsonName": "endTime",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "InSightCharacter",
+    "formattedName": "MpvCore_InSightCharacter",
+    "package": "parked/mpvcore/contracts",
+    "fields": [
+      {
+        "name": "MalID",
+        "jsonName": "mal_id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Images",
+        "jsonName": "images",
+        "goType": "MpvCore_InSightCharacter_Images",
+        "inlineStructType": "struct{\nJpg __STRUCT__ `json:\"jpg\"`\nWebp __STRUCT__ `json:\"webp\"`}",
+        "typescriptType": "MpvCore_InSightCharacter_Images",
+        "usedTypescriptType": "{ jpg: { image_url: string; }; webp: { image_url: string; small_image_url: string; }; }",
+        "usedStructName": "parked/mpvcore/contracts.InSightCharacter_Images",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Role",
+        "jsonName": "role",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Favorites",
+        "jsonName": "favorites",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "InSightCharacter_Images",
+    "formattedName": "MpvCore_InSightCharacter_Images",
+    "package": "parked/mpvcore/contracts",
+    "fields": [
+      {
+        "name": "Jpg",
+        "jsonName": "jpg",
+        "goType": "__STRUCT__",
+        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`}",
+        "typescriptType": "{ image_url: string; }",
+        "usedTypescriptType": "{ image_url: string; }",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Webp",
+        "jsonName": "webp",
+        "goType": "__STRUCT__",
+        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`\nSmallImageURL string `json:\"small_image_url\"`}",
+        "typescriptType": "{ image_url: string; small_image_url: string; }",
+        "usedTypescriptType": "{ image_url: string; small_image_url: string; }",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "InSightCharacterDetails",
+    "formattedName": "MpvCore_InSightCharacterDetails",
+    "package": "parked/mpvcore/contracts",
+    "fields": [
+      {
+        "name": "MalID",
+        "jsonName": "mal_id",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Images",
+        "jsonName": "images",
+        "goType": "MpvCore_InSightCharacterDetails_Images",
+        "inlineStructType": "struct{\nJpg __STRUCT__ `json:\"jpg\"`\nWebp __STRUCT__ `json:\"webp\"`}",
+        "typescriptType": "MpvCore_InSightCharacterDetails_Images",
+        "usedTypescriptType": "{ jpg: { image_url: string; }; webp: { image_url: string; small_image_url: string; }; }",
+        "usedStructName": "parked/mpvcore/contracts.InSightCharacterDetails_Images",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NameKanji",
+        "jsonName": "name_kanji",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Nicknames",
+        "jsonName": "nicknames",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Favorites",
+        "jsonName": "favorites",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "About",
+        "jsonName": "about",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "InSightCharacterDetails_Images",
+    "formattedName": "MpvCore_InSightCharacterDetails_Images",
+    "package": "parked/mpvcore/contracts",
+    "fields": [
+      {
+        "name": "Jpg",
+        "jsonName": "jpg",
+        "goType": "__STRUCT__",
+        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`}",
+        "typescriptType": "{ image_url: string; }",
+        "usedTypescriptType": "{ image_url: string; }",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Webp",
+        "jsonName": "webp",
+        "goType": "__STRUCT__",
+        "inlineStructType": "struct{\nImageURL string `json:\"image_url\"`\nSmallImageURL string `json:\"small_image_url\"`}",
+        "typescriptType": "{ image_url: string; small_image_url: string; }",
+        "usedTypescriptType": "{ image_url: string; small_image_url: string; }",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "MpvCore_Module",
+    "package": "parked/mpvcore",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "MpvCore_Handler",
+        "usedTypescriptType": "MpvCore_Handler",
+        "usedStructName": "parked/mpvcore/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked mpv core (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/mpvcore/webapi/mpvcore.go",
+    "filename": "mpvcore.go",
+    "name": "Handler",
+    "formattedName": "MpvCore_Handler",
+    "package": "parked/mpvcore/webapi",
+    "fields": [],
+    "comments": [
+      " Handler serves the parked route."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "ConnectionMode",
+    "formattedName": "Nakama_ConnectionMode",
+    "package": "parked/nakama/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"direct\"",
+        "\"rooms\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "HostConnectionStatus",
+    "formattedName": "Nakama_HostConnectionStatus",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "Connected",
+        "jsonName": "connected",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Authenticated",
+        "jsonName": "authenticated",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "URL",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastPing",
+        "jsonName": "lastPing",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PeerId",
+        "jsonName": "peerId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Username",
+        "jsonName": "username",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConnectionMode",
+        "jsonName": "connectionMode",
+        "goType": "ConnectionMode",
+        "typescriptType": "Nakama_ConnectionMode",
+        "usedTypescriptType": "Nakama_ConnectionMode",
+        "usedStructName": "parked/nakama/contracts.ConnectionMode",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HostConnectionStatus represents the status of the host connection"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "NakamaStatus",
+    "formattedName": "Nakama_NakamaStatus",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "IsHost",
+        "jsonName": "isHost",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConnectedPeers",
+        "jsonName": "connectedPeers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsConnectedToHost",
+        "jsonName": "isConnectedToHost",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HostConnectionStatus",
+        "jsonName": "hostConnectionStatus",
+        "goType": "HostConnectionStatus",
+        "typescriptType": "Nakama_HostConnectionStatus",
+        "usedTypescriptType": "Nakama_HostConnectionStatus",
+        "usedStructName": "parked/nakama/contracts.HostConnectionStatus",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentWatchPartySession",
+        "jsonName": "currentWatchPartySession",
+        "goType": "WatchPartySession",
+        "typescriptType": "Nakama_WatchPartySession",
+        "usedTypescriptType": "Nakama_WatchPartySession",
+        "usedStructName": "parked/nakama/contracts.WatchPartySession",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConnectionMode",
+        "jsonName": "connectionMode",
+        "goType": "ConnectionMode",
+        "typescriptType": "Nakama_ConnectionMode",
+        "usedTypescriptType": "Nakama_ConnectionMode",
+        "usedStructName": "parked/nakama/contracts.ConnectionMode",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentRoom",
+        "jsonName": "currentRoom",
+        "goType": "Room",
+        "typescriptType": "Nakama_Room",
+        "usedTypescriptType": "Nakama_Room",
+        "usedStructName": "parked/nakama/contracts.Room",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Current room if in rooms mode"
+        ]
+      }
+    ],
+    "comments": [
+      " NakamaStatus represents the overall status of Nakama connections"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "MessageResponse",
+    "formattedName": "Nakama_MessageResponse",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "Success",
+        "jsonName": "success",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MessageResponse represents a response to message sending requests"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "Room",
+    "formattedName": "Nakama_Room",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "roomId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HostWsUrl",
+        "jsonName": "hostWsUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PeerJoinUrl",
+        "jsonName": "peerJoinUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExpiresAt",
+        "jsonName": "expiresAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Password",
+        "jsonName": "",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Not returned by API, kept for reconnection"
+        ]
+      }
+    ],
+    "comments": [
+      " Room represents a Seanime Rooms relay room"
+    ]
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "WatchPartySession",
+    "formattedName": "Nakama_WatchPartySession",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Participants",
+        "jsonName": "participants",
+        "goType": "map[string]WatchPartySessionParticipant",
+        "typescriptType": "Record\u003cstring, Nakama_WatchPartySessionParticipant\u003e",
+        "usedTypescriptType": "Nakama_WatchPartySessionParticipant",
+        "usedStructName": "parked/nakama/contracts.WatchPartySessionParticipant",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "settings",
+        "goType": "WatchPartySessionSettings",
+        "typescriptType": "Nakama_WatchPartySessionSettings",
+        "usedTypescriptType": "Nakama_WatchPartySessionSettings",
+        "usedStructName": "parked/nakama/contracts.WatchPartySessionSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentMediaInfo",
+        "jsonName": "currentMediaInfo",
+        "goType": "WatchPartySessionMediaInfo",
+        "typescriptType": "Nakama_WatchPartySessionMediaInfo",
+        "usedTypescriptType": "Nakama_WatchPartySessionMediaInfo",
+        "usedStructName": "parked/nakama/contracts.WatchPartySessionMediaInfo",
+        "required": false,
+        "public": true,
+        "comments": [
+          " can be nil if not set"
+        ]
+      },
+      {
+        "name": "IsRelayMode",
+        "jsonName": "isRelayMode",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsRoom",
+        "jsonName": "isRoom",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "WatchPartySessionParticipant",
+    "formattedName": "Nakama_WatchPartySessionParticipant",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " PeerID (UUID) for unique identification"
+        ]
+      },
+      {
+        "name": "Username",
+        "jsonName": "username",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Display name"
+        ]
+      },
+      {
+        "name": "IsHost",
+        "jsonName": "isHost",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CanControl",
+        "jsonName": "canControl",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsReady",
+        "jsonName": "isReady",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastSeen",
+        "jsonName": "lastSeen",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Latency",
+        "jsonName": "latency",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in milliseconds"
+        ]
+      },
+      {
+        "name": "UseDenshiPlayer",
+        "jsonName": "useDenshiPlayer",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Whether this participant uses Denshi player"
+        ]
+      },
+      {
+        "name": "IsBuffering",
+        "jsonName": "isBuffering",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BufferHealth",
+        "jsonName": "bufferHealth",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " 0.0 to 1.0, how much buffer is available"
+        ]
+      },
+      {
+        "name": "PlaybackStatus",
+        "jsonName": "playbackStatus",
+        "goType": "WatchPartyPlaybackStatus",
+        "typescriptType": "Nakama_WatchPartyPlaybackStatus",
+        "usedTypescriptType": "Nakama_WatchPartyPlaybackStatus",
+        "usedStructName": "parked/nakama/contracts.WatchPartyPlaybackStatus",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Current playback status"
+        ]
+      },
+      {
+        "name": "IsRelayOrigin",
+        "jsonName": "isRelayOrigin",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Whether this peer is the origin for relay mode"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "WatchPartyStreamType",
+    "formattedName": "Nakama_WatchPartyStreamType",
+    "package": "parked/nakama/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"file\"",
+        "\"torrent\"",
+        "\"debrid\"",
+        "\"onlinestream\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "WatchPartySessionMediaInfo",
+    "formattedName": "Nakama_WatchPartySessionMediaInfo",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AniDBEpisode",
+        "jsonName": "aniDbEpisode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StreamType",
+        "jsonName": "streamType",
+        "goType": "WatchPartyStreamType",
+        "typescriptType": "Nakama_WatchPartyStreamType",
+        "usedTypescriptType": "Nakama_WatchPartyStreamType",
+        "usedStructName": "parked/nakama/contracts.WatchPartyStreamType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFilePath",
+        "jsonName": "localFilePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Path to local file if StreamType is file"
+        ]
+      },
+      {
+        "name": "Media",
+        "jsonName": "media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnlinestreamParams",
+        "jsonName": "onlinestreamParams",
+        "goType": "player.OnlinestreamParams",
+        "typescriptType": "Player_OnlinestreamParams",
+        "usedTypescriptType": "Player_OnlinestreamParams",
+        "usedStructName": "player.OnlinestreamParams",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentStreamParams",
+        "jsonName": "torrentStreamParams",
+        "goType": "torrentstream.StartStreamOptions",
+        "typescriptType": "Torrentstream_StartStreamOptions",
+        "usedTypescriptType": "Torrentstream_StartStreamOptions",
+        "usedStructName": "torrentstream.StartStreamOptions",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "WatchPartySessionSettings",
+    "formattedName": "Nakama_WatchPartySessionSettings",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "SyncThreshold",
+        "jsonName": "syncThreshold",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Seconds of desync before forcing sync"
+        ]
+      },
+      {
+        "name": "MaxBufferWaitTime",
+        "jsonName": "maxBufferWaitTime",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Max time to wait for buffering peers (seconds)"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "WatchPartyPlaybackStatus",
+    "formattedName": "Nakama_WatchPartyPlaybackStatus",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "Paused",
+        "jsonName": "paused",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentTime",
+        "jsonName": "currentTime",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in seconds"
+        ]
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " in seconds"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "NakamaAnimeLibrary",
+    "formattedName": "Nakama_NakamaAnimeLibrary",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "LocalFiles",
+        "jsonName": "localFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeCollection",
+        "jsonName": "animeCollection",
+        "goType": "anilist.AnimeCollection",
+        "typescriptType": "AL_AnimeCollection",
+        "usedTypescriptType": "AL_AnimeCollection",
+        "usedStructName": "modules/catalog/contracts/anilist.AnimeCollection",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "NakamaCustomSourceMap",
+    "formattedName": "Nakama_NakamaCustomSourceMap",
+    "package": "parked/nakama/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "map[int]string",
+      "typescriptType": "Record\u003cnumber, string\u003e",
+      "declaredValues": null
+    },
+    "comments": null
+  },
+  {
+    "filepath": "../internal/parked/nakama/contracts/contracts.go",
+    "filename": "contracts.go",
+    "name": "NakamaLocalFiles",
+    "formattedName": "Nakama_NakamaLocalFiles",
+    "package": "parked/nakama/contracts",
+    "fields": [
+      {
+        "name": "LocalFiles",
+        "jsonName": "localFiles",
+        "goType": "[]localfile.LocalFile",
+        "typescriptType": "Array\u003cAnime_LocalFile\u003e",
+        "usedTypescriptType": "Anime_LocalFile",
+        "usedStructName": "localfile.LocalFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomSourceMap",
+        "jsonName": "customSourceMap",
+        "goType": "NakamaCustomSourceMap",
+        "typescriptType": "Nakama_NakamaCustomSourceMap",
+        "usedTypescriptType": "Nakama_NakamaCustomSourceMap",
+        "usedStructName": "parked/nakama/contracts.NakamaCustomSourceMap",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/parked/nakama/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Nakama_Module",
+    "package": "parked/nakama",
+    "fields": [
+      {
+        "name": "api",
+        "jsonName": "api",
+        "goType": "webapi.Handler",
+        "typescriptType": "Nakama_Handler",
+        "usedTypescriptType": "Nakama_Handler",
+        "usedStructName": "parked/nakama/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the parked Nakama (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/parked/nakama/webapi/nakama.go",
+    "filename": "nakama.go",
+    "name": "Handler",
+    "formattedName": "Nakama_Handler",
+    "package": "parked/nakama/webapi",
     "fields": [],
     "comments": [
       " Handler serves the parked routes."
@@ -84754,17 +81361,6 @@
         "comments": []
       },
       {
-        "name": "nakamaManager",
-        "jsonName": "nakamaManager",
-        "goType": "nakama.Manager",
-        "typescriptType": "Nakama_Manager",
-        "usedTypescriptType": "Nakama_Manager",
-        "usedStructName": "nakama.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "mu",
         "jsonName": "mu",
         "goType": "sync.Mutex",
@@ -84922,17 +81518,6 @@
         "typescriptType": "Coordinator",
         "usedTypescriptType": "Coordinator",
         "usedStructName": "mediacore.Coordinator",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NakamaManager",
-        "jsonName": "NakamaManager",
-        "goType": "nakama.Manager",
-        "typescriptType": "Nakama_Manager",
-        "usedTypescriptType": "Nakama_Manager",
-        "usedStructName": "nakama.Manager",
         "required": false,
         "public": true,
         "comments": []

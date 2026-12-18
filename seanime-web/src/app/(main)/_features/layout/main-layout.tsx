@@ -37,8 +37,6 @@ import { __isElectronDesktop__ } from "@/types/constants"
 import React from "react"
 import { useServerStatus } from "../../_hooks/use-server-status"
 import { useInvalidateQueriesListener } from "../../_listeners/invalidate-queries.listeners"
-import { NakamaManager } from "../nakama/nakama-manager"
-import { NakamaWatchPartyChat, NakamaWatchPartyChatProvider } from "../nakama/nakama-watch-party-chat"
 import { RateLimitLoader } from "../rate-limit-loader"
 import { TopIndefiniteLoader } from "../top-indefinite-loader"
 
@@ -77,9 +75,8 @@ export const MainLayout = ({ children }: { children: React.ReactNode }) => {
                     )}
                 </React.Suspense>
             )}
-            <NakamaManager />
-            <NakamaWatchPartyChatProvider />
-            <NakamaWatchPartyChat />
+            {/* Garceslab Anime: Nakama is parked (S-16c), so its manager and watch party chat aren't
+                mounted: they would call the parked /api/v1/nakama routes. */}
             <TopIndefiniteLoader />
             <RateLimitLoader />
             {/* Garceslab Anime: no upstream announcement feed (constants.AnnouncementURL). */}

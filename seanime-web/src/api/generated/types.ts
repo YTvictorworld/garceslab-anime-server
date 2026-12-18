@@ -4697,353 +4697,6 @@ export type TVUpdates_StatusResponse = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Mpvcore
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/mpvcore/types.go
- * - Filename: types.go
- * - Package: mpvcore
- */
-export type MpvCore_ClientEventType = "playback-loaded" |
-    "loaded-metadata" |
-    "can-play" |
-    "paused" |
-    "resumed" |
-    "status" |
-    "seeked" |
-    "completed" |
-    "ended" |
-    "player-error" |
-    "terminated" |
-    "fullscreen-changed" |
-    "pip-changed" |
-    "audio-track-changed" |
-    "subtitle-track-changed" |
-    "playlist-state" |
-    "skip-data"
-
-/**
- * - Filepath: internal/mpvcore/insight.go
- * - Filename: insight.go
- * - Package: mpvcore
- */
-export type MpvCore_InSightCharacter = {
-    mal_id: number
-    url: string
-    images: MpvCore_InSightCharacter_Images
-    name: string
-    role: string
-    favorites: number
-}
-
-/**
- * - Filepath: internal/mpvcore/insight.go
- * - Filename: insight.go
- * - Package: mpvcore
- */
-export type MpvCore_InSightCharacterDetails = {
-    mal_id: number
-    url: string
-    images: MpvCore_InSightCharacterDetails_Images
-    name: string
-    name_kanji: string
-    nicknames?: Array<string>
-    favorites: number
-    about: string
-}
-
-/**
- * - Filepath: internal/mpvcore/insight.go
- * - Filename: insight.go
- * - Package: mpvcore
- */
-export type MpvCore_InSightCharacterDetails_Images = {
-    jpg: { image_url: string; }
-    webp: { image_url: string; small_image_url: string; }
-}
-
-/**
- * - Filepath: internal/mpvcore/insight.go
- * - Filename: insight.go
- * - Package: mpvcore
- */
-export type MpvCore_InSightCharacter_Images = {
-    jpg: { image_url: string; }
-    webp: { image_url: string; small_image_url: string; }
-}
-
-/**
- * - Filepath: internal/mpvcore/insight.go
- * - Filename: insight.go
- * - Package: mpvcore
- */
-export type MpvCore_InSightData = {
-    characters?: Array<MpvCore_InSightCharacter>
-    suggestions?: Array<MpvCore_InSightSegment>
-}
-
-/**
- * - Filepath: internal/mpvcore/insight.go
- * - Filename: insight.go
- * - Package: mpvcore
- */
-export type MpvCore_InSightSegment = {
-    characterId: number
-    startTime: number
-    endTime: number
-}
-
-/**
- * - Filepath: internal/mpvcore/types.go
- * - Filename: types.go
- * - Package: mpvcore
- */
-export type MpvCore_ServerEvent = "open-and-await" |
-    "abort-open" |
-    "watch" |
-    "stream-error" |
-    "pause" |
-    "resume" |
-    "seek" |
-    "seek-to" |
-    "terminate" |
-    "set-fullscreen" |
-    "set-pip" |
-    "set-audio-track" |
-    "set-subtitle-track" |
-    "add-subtitle-track" |
-    "show-message" |
-    "get-status" |
-    "get-playlist" |
-    "get-skip-data" |
-    "set-skip-data" |
-    "play-playlist-episode" |
-    "in-sight-data"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Nakama
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/nakama/nakama.go
- * - Filename: nakama.go
- * - Package: nakama
- */
-export type Nakama_ConnectionMode = "direct" | "rooms"
-
-/**
- * - Filepath: internal/nakama/nakama.go
- * - Filename: nakama.go
- * - Package: nakama
- * @description
- *  HostConnectionStatus represents the status of the host connection
- */
-export type Nakama_HostConnectionStatus = {
-    connected: boolean
-    authenticated: boolean
-    url: string
-    lastPing?: string
-    peerId: string
-    username: string
-    connectionMode: Nakama_ConnectionMode
-}
-
-/**
- * - Filepath: internal/nakama/nakama.go
- * - Filename: nakama.go
- * - Package: nakama
- * @description
- *  MessageResponse represents a response to message sending requests
- */
-export type Nakama_MessageResponse = {
-    success: boolean
-    message: string
-}
-
-/**
- * - Filepath: internal/nakama/share.go
- * - Filename: share.go
- * - Package: nakama
- */
-export type Nakama_NakamaAnimeLibrary = {
-    localFiles?: Array<Anime_LocalFile>
-    animeCollection?: AL_AnimeCollection
-}
-
-/**
- * - Filepath: internal/nakama/share.go
- * - Filename: share.go
- * - Package: nakama
- */
-export type Nakama_NakamaCustomSourceMap = Record<number, string>
-
-/**
- * - Filepath: internal/nakama/share.go
- * - Filename: share.go
- * - Package: nakama
- */
-export type Nakama_NakamaLocalFiles = {
-    localFiles?: Array<Anime_LocalFile>
-    customSourceMap: Nakama_NakamaCustomSourceMap
-}
-
-/**
- * - Filepath: internal/nakama/nakama.go
- * - Filename: nakama.go
- * - Package: nakama
- * @description
- *  NakamaStatus represents the overall status of Nakama connections
- */
-export type Nakama_NakamaStatus = {
-    isHost: boolean
-    connectedPeers?: Array<string>
-    isConnectedToHost: boolean
-    hostConnectionStatus?: Nakama_HostConnectionStatus
-    currentWatchPartySession?: Nakama_WatchPartySession
-    connectionMode: Nakama_ConnectionMode
-    /**
-     * Current room if in rooms mode
-     */
-    currentRoom?: Nakama_Room
-}
-
-/**
- * - Filepath: internal/nakama/room.go
- * - Filename: room.go
- * - Package: nakama
- * @description
- *  Room represents a Seanime Rooms relay room
- */
-export type Nakama_Room = {
-    roomId: string
-    hostWsUrl: string
-    peerJoinUrl: string
-    createdAt?: string
-    expiresAt?: string
-}
-
-/**
- * - Filepath: internal/nakama/watch_party.go
- * - Filename: watch_party.go
- * - Package: nakama
- * @description
- *  Events
- */
-export type Nakama_WatchPartyPlaybackStatus = {
-    paused: boolean
-    /**
-     * in seconds
-     */
-    currentTime: number
-    /**
-     * in seconds
-     */
-    duration: number
-}
-
-/**
- * - Filepath: internal/nakama/watch_party.go
- * - Filename: watch_party.go
- * - Package: nakama
- */
-export type Nakama_WatchPartySession = {
-    id: string
-    participants?: Record<string, Nakama_WatchPartySessionParticipant>
-    settings?: Nakama_WatchPartySessionSettings
-    createdAt?: string
-    /**
-     * can be nil if not set
-     */
-    currentMediaInfo?: Nakama_WatchPartySessionMediaInfo
-    isRelayMode: boolean
-    isRoom: boolean
-}
-
-/**
- * - Filepath: internal/nakama/watch_party.go
- * - Filename: watch_party.go
- * - Package: nakama
- */
-export type Nakama_WatchPartySessionMediaInfo = {
-    mediaId: number
-    episodeNumber: number
-    aniDbEpisode: string
-    streamType: Nakama_WatchPartyStreamType
-    /**
-     * Path to local file if StreamType is file
-     */
-    localFilePath: string
-    media?: AL_BaseAnime
-    onlinestreamParams?: Player_OnlinestreamParams
-    torrentStreamParams?: Torrentstream_StartStreamOptions
-}
-
-/**
- * - Filepath: internal/nakama/watch_party.go
- * - Filename: watch_party.go
- * - Package: nakama
- */
-export type Nakama_WatchPartySessionParticipant = {
-    /**
-     * PeerID (UUID) for unique identification
-     */
-    id: string
-    /**
-     * Display name
-     */
-    username: string
-    isHost: boolean
-    canControl: boolean
-    isReady: boolean
-    lastSeen?: string
-    /**
-     * in milliseconds
-     */
-    latency: number
-    /**
-     * Whether this participant uses Denshi player
-     */
-    useDenshiPlayer: boolean
-    isBuffering: boolean
-    /**
-     * 0.0 to 1.0, how much buffer is available
-     */
-    bufferHealth: number
-    /**
-     * Current playback status
-     */
-    playbackStatus?: Nakama_WatchPartyPlaybackStatus
-    /**
-     * Whether this peer is the origin for relay mode
-     */
-    isRelayOrigin: boolean
-}
-
-/**
- * - Filepath: internal/nakama/watch_party.go
- * - Filename: watch_party.go
- * - Package: nakama
- */
-export type Nakama_WatchPartySessionSettings = {
-    /**
-     * Seconds of desync before forcing sync
-     */
-    syncThreshold: number
-    /**
-     * Max time to wait for buffering peers (seconds)
-     */
-    maxBufferWaitTime: number
-}
-
-/**
- * - Filepath: internal/nakama/watch_party.go
- * - Filename: watch_party.go
- * - Package: nakama
- */
-export type Nakama_WatchPartyStreamType = "file" | "torrent" | "debrid" | "onlinestream"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Nativeplayer
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -5521,6 +5174,351 @@ export type Models_ChapterDownloadQueueItem = {
     createdAt?: string
     updatedAt?: string
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Mpvcore/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_ClientEventType = "playback-loaded" |
+    "loaded-metadata" |
+    "can-play" |
+    "paused" |
+    "resumed" |
+    "status" |
+    "seeked" |
+    "completed" |
+    "ended" |
+    "player-error" |
+    "terminated" |
+    "fullscreen-changed" |
+    "pip-changed" |
+    "audio-track-changed" |
+    "subtitle-track-changed" |
+    "playlist-state" |
+    "skip-data"
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_InSightCharacter = {
+    mal_id: number
+    url: string
+    images: MpvCore_InSightCharacter_Images
+    name: string
+    role: string
+    favorites: number
+}
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_InSightCharacterDetails = {
+    mal_id: number
+    url: string
+    images: MpvCore_InSightCharacterDetails_Images
+    name: string
+    name_kanji: string
+    nicknames?: Array<string>
+    favorites: number
+    about: string
+}
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_InSightCharacterDetails_Images = {
+    jpg: { image_url: string; }
+    webp: { image_url: string; small_image_url: string; }
+}
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_InSightCharacter_Images = {
+    jpg: { image_url: string; }
+    webp: { image_url: string; small_image_url: string; }
+}
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_InSightData = {
+    characters?: Array<MpvCore_InSightCharacter>
+    suggestions?: Array<MpvCore_InSightSegment>
+}
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_InSightSegment = {
+    characterId: number
+    startTime: number
+    endTime: number
+}
+
+/**
+ * - Filepath: internal/parked/mpvcore/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/mpvcore/contracts
+ */
+export type MpvCore_ServerEvent = "open-and-await" |
+    "abort-open" |
+    "watch" |
+    "stream-error" |
+    "pause" |
+    "resume" |
+    "seek" |
+    "seek-to" |
+    "terminate" |
+    "set-fullscreen" |
+    "set-pip" |
+    "set-audio-track" |
+    "set-subtitle-track" |
+    "add-subtitle-track" |
+    "show-message" |
+    "get-status" |
+    "get-playlist" |
+    "get-skip-data" |
+    "set-skip-data" |
+    "play-playlist-episode" |
+    "in-sight-data"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Parked/Nakama/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_ConnectionMode = "direct" | "rooms"
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ * @description
+ *  HostConnectionStatus represents the status of the host connection
+ */
+export type Nakama_HostConnectionStatus = {
+    connected: boolean
+    authenticated: boolean
+    url: string
+    lastPing?: string
+    peerId: string
+    username: string
+    connectionMode: Nakama_ConnectionMode
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ * @description
+ *  MessageResponse represents a response to message sending requests
+ */
+export type Nakama_MessageResponse = {
+    success: boolean
+    message: string
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_NakamaAnimeLibrary = {
+    localFiles?: Array<Anime_LocalFile>
+    animeCollection?: AL_AnimeCollection
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_NakamaCustomSourceMap = Record<number, string>
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_NakamaLocalFiles = {
+    localFiles?: Array<Anime_LocalFile>
+    customSourceMap: Nakama_NakamaCustomSourceMap
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ * @description
+ *  NakamaStatus represents the overall status of Nakama connections
+ */
+export type Nakama_NakamaStatus = {
+    isHost: boolean
+    connectedPeers?: Array<string>
+    isConnectedToHost: boolean
+    hostConnectionStatus?: Nakama_HostConnectionStatus
+    currentWatchPartySession?: Nakama_WatchPartySession
+    connectionMode: Nakama_ConnectionMode
+    /**
+     * Current room if in rooms mode
+     */
+    currentRoom?: Nakama_Room
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ * @description
+ *  Room represents a Seanime Rooms relay room
+ */
+export type Nakama_Room = {
+    roomId: string
+    hostWsUrl: string
+    peerJoinUrl: string
+    createdAt?: string
+    expiresAt?: string
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_WatchPartyPlaybackStatus = {
+    paused: boolean
+    /**
+     * in seconds
+     */
+    currentTime: number
+    /**
+     * in seconds
+     */
+    duration: number
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_WatchPartySession = {
+    id: string
+    participants?: Record<string, Nakama_WatchPartySessionParticipant>
+    settings?: Nakama_WatchPartySessionSettings
+    createdAt?: string
+    /**
+     * can be nil if not set
+     */
+    currentMediaInfo?: Nakama_WatchPartySessionMediaInfo
+    isRelayMode: boolean
+    isRoom: boolean
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_WatchPartySessionMediaInfo = {
+    mediaId: number
+    episodeNumber: number
+    aniDbEpisode: string
+    streamType: Nakama_WatchPartyStreamType
+    /**
+     * Path to local file if StreamType is file
+     */
+    localFilePath: string
+    media?: AL_BaseAnime
+    onlinestreamParams?: Player_OnlinestreamParams
+    torrentStreamParams?: Torrentstream_StartStreamOptions
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_WatchPartySessionParticipant = {
+    /**
+     * PeerID (UUID) for unique identification
+     */
+    id: string
+    /**
+     * Display name
+     */
+    username: string
+    isHost: boolean
+    canControl: boolean
+    isReady: boolean
+    lastSeen?: string
+    /**
+     * in milliseconds
+     */
+    latency: number
+    /**
+     * Whether this participant uses Denshi player
+     */
+    useDenshiPlayer: boolean
+    isBuffering: boolean
+    /**
+     * 0.0 to 1.0, how much buffer is available
+     */
+    bufferHealth: number
+    /**
+     * Current playback status
+     */
+    playbackStatus?: Nakama_WatchPartyPlaybackStatus
+    /**
+     * Whether this peer is the origin for relay mode
+     */
+    isRelayOrigin: boolean
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_WatchPartySessionSettings = {
+    /**
+     * Seconds of desync before forcing sync
+     */
+    syncThreshold: number
+    /**
+     * Max time to wait for buffering peers (seconds)
+     */
+    maxBufferWaitTime: number
+}
+
+/**
+ * - Filepath: internal/parked/nakama/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: parked/nakama/contracts
+ */
+export type Nakama_WatchPartyStreamType = "file" | "torrent" | "debrid" | "onlinestream"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Parked/Offline/Contracts
