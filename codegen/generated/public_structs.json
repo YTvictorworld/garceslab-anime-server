@@ -62124,6 +62124,15 @@
         "comments": []
       },
       {
+        "name": "destroyed",
+        "jsonName": "destroyed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "clientChan",
         "jsonName": "clientChan",
         "goType": "",
@@ -63041,6 +63050,15 @@
         "usedTypescriptType": "Pipeline",
         "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "destroyed",
+        "jsonName": "destroyed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": false,
         "comments": []
       },

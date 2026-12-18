@@ -587,6 +587,17 @@ run a missing ffmpeg/ffprobe or small shell scripts in their place, never the re
   reads the settings itself, under `initMu`. `TestTranscoderRestartUsesTheSettingsSavedWhileItWaited`
   orders the steps with a hook and channels (`beforeTranscoderRestart`, no sleeps) and fails on
   the old code.
+- **A destroyed object must refuse new work** (#247): each request keeps the transcoder it
+  started with, and a settings save or a stream shutdown can destroy it meanwhile. Nothing marked
+  it destroyed, so the request could create a new session in it, or a new encoding pipeline in a
+  destroyed session, and start an ffmpeg nobody would stop (the transcoder's tracker is stopped).
+  Now `Destroy` sets a flag under the lock that guards creating sessions (and pipelines), and they
+  return `ErrDestroyed`: the request answers an error and the player's next request uses the
+  current transcoder. `TestDestroyedTranscoderStartsNoSession` and
+  `TestDestroyedSessionStartsNoEncoder` (`cassette/destroy_test.go`, a fake ffmpeg that leaves a
+  file behind) fail on the old code. The keyframe extraction writes `keyframes.json` after it has
+  released the requests: a test that removes its folder waits for that file first
+  (`waitKeyframesSaved`).
 
 ## Race detector in CI
 
