@@ -533,15 +533,15 @@ Each rejected file logs one INFO line:
 `internal/modules/releases/application/trackprobe` (MKV header reader; `codec.go` kinds, `cache.go` versions,
 `stats.go` report, run from `main.go` through `host.RunCommand`), `internal/modules/releases/application/autoselect/track_select.go`
 (the choice), `internal/modules/releases/application/autoselect/debrid_file_fallback.go` and `season_guard.go` (finding the episode file), `internal/modules/debrid/infrastructure/torbox/cached_link.go` (links to cached files),
-`internal/debrid/client/track_probe.go` (wiring), `internal/modules/releases/application/autoselect/language_hints.go`
+`internal/modules/playback/application/debridstream/track_probe.go` (wiring), `internal/modules/releases/application/autoselect/language_hints.go`
 (name hints, ranking), `internal/modules/releases/application/autoselect/source_guess.go` (source guess),
 `internal/modules/releases/application/autoselect/identity.go` (the same-work check), `identity_franchise.go`
 (franchise years from AniList's relations),
-`internal/debrid/client/language_wait.go` (wait limit and fallback).
+`internal/modules/playback/application/debridstream/language_wait.go` (wait limit and fallback).
 Tests:
 
 ```sh
-go test ./internal/modules/releases/application/trackprobe/ ./internal/modules/releases/application/autoselect/ ./internal/modules/debrid/infrastructure/torbox/ ./internal/debrid/client/
+go test ./internal/modules/releases/application/trackprobe/ ./internal/modules/releases/application/autoselect/ ./internal/modules/debrid/infrastructure/torbox/ ./internal/modules/playback/application/debridstream/
 ```
 
 `language_hints_test.go` covers the name hints (positives and negatives), the ranking, an

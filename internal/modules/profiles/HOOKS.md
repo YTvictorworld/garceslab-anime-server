@@ -97,21 +97,21 @@ No schema change: favourites, custom lists and activity use the v1 tables.
 ## Phase 2: viewer sessions (up to three people watching)
 
 New files: `internal/profiles/sessions/**`, `internal/handlers/profiles_viewers.go`,
-`internal/handlers/profiles_viewers_test.go`, `internal/debrid/client/stream_sessions_test.go`,
+`internal/handlers/profiles_viewers_test.go`, `internal/modules/playback/application/debridstream/stream_sessions_test.go`,
 `internal/e2e/phase2/**`, `scripts/e2e-phase2.sh`. Design: `docs/features/phase2-direct-play.md`.
 
 | File | Hook |
 |---|---|
-| `internal/debrid/client/stream.go` | `StreamManager` holds a relayed `streamSlot` and one direct slot per client (`takeSlot`, `cancelClientStream`, `eventsFor` = `SendEventTo(client)` for direct streams); `notifyDirect` → `DirectStreamObserver` (resolving/ready/failed); `StreamPlaybackType.IsDirect`; the external player link is sent with `noLog` |
-| `internal/debrid/client/repository.go` | `GetStreamURLFor`, `CancelStreamFor`, `CancelDirectStream`, `DirectStreamClientIds`, `SetDirectStreamObserver`, `SetProviderForTesting`; `GetPreviousStreamOptions` locks; auto-select status via `OnStatusCtx` (to the stream's client) |
-| `internal/debrid/client/finder.go` | `db_bridge.FindAutoSelectProfileCtx(ctx, …)` (requesting profile) |
+| `internal/modules/playback/application/debridstream/stream.go` | `StreamManager` holds a relayed `streamSlot` and one direct slot per client (`takeSlot`, `cancelClientStream`, `eventsFor` = `SendEventTo(client)` for direct streams); `notifyDirect` → `DirectStreamObserver` (resolving/ready/failed); `StreamPlaybackType.IsDirect`; the external player link is sent with `noLog` |
+| `internal/modules/playback/application/debridstream/repository.go` | `GetStreamURLFor`, `CancelStreamFor`, `CancelDirectStream`, `DirectStreamClientIds`, `SetDirectStreamObserver`, `SetProviderForTesting`; `GetPreviousStreamOptions` locks; auto-select status via `OnStatusCtx` (to the stream's client) |
+| `internal/modules/playback/application/debridstream/finder.go` | `db_bridge.FindAutoSelectProfileCtx(ctx, …)` (requesting profile) |
 | `internal/modules/releases/application/autoselect/autoselect.go` | `OnStatusCtx`, `WithStatusClient`/`StatusClient`; `updateStatus` takes ctx |
 | `internal/database/db_bridge/autoselect_profile.go` | `ProfileAutoSelectCtxHook`, `FindAutoSelectProfileCtx` |
 | `internal/profiles/lane.go` | `AcquireFor(p, clientID)` checks the viewing-slot capacity (`SetCapacityFunc`); `ActiveOwner`; debrid start and manual tracking start left `playbackStartRoutes` |
 | `internal/profiles/middleware.go` | `acquireLaneIfPlayback` passes the client id |
 | `internal/core/profiles.go` | `ProfilesRuntime.Viewers`; `installViewerSessions` (relayed lane counts as a viewer, capacity check, ended session cancels its debrid resolve, debrid observer, sweep loop); `markProfileWatchingOnStart` (shared by the media core and direct sessions); `ProfileAutoSelectCtxHook`; `ViewerSessions()`, `OnDirectSessionPlaying` |
 | `internal/handlers/debrid.go` | Start: direct type → viewer session, relayed → lane (`respondPlaybackSlotError`, slot freed on error); cancel: `CancelStreamFor(client)` + session release |
-| `internal/handlers/playback_manager.go` | Manual tracking start/cancel and sync-current-progress go through the client's session (`startSessionManualTracking`, …); cancel accepts `{mediaId, episodeNumber}` |
+| `internal/modules/playback/webapi/playback_manager.go`, `application/manualtracking/manualtracking.go` | Manual tracking start/cancel and sync-current-progress go through the client's session (`Tracking.Start`, `Cancel`, `Sync`; moved from `internal/handlers` in S-15 (c)); cancel accepts `{mediaId, episodeNumber}` |
 | `internal/handlers/websocket.go` | `viewerWebsocketConnected` / `viewerWebsocketDisconnected` (disconnect grace) |
 | `internal/handlers/profiles.go` | `registerProfileViewerRoutes(v1)`; `OnProfile` touches the session (idle timeout); delete → `Viewers.ForgetProfile` |
 | `seanime-web/.../requests.ts`, `profiles.hooks.ts`, `profiles-settings.tsx` | LANES_FULL with names; `useGetViewerSessions`, `useStopViewerSession`; "Now watching" card |
@@ -120,9 +120,9 @@ New files: `internal/profiles/sessions/**`, `internal/handlers/profiles_viewers.
 
 | File | Hook |
 |---|---|
-| `internal/debrid/client/track_probe.go` (own file) | `TrackPreferenceCtxHook`: the requesting profile's TV player languages (subtitles, audio, ignored labels) |
-| `internal/core/profiles.go` | Sets `debrid_client.TrackPreferenceCtxHook` from `Settings.PlayerPrefs(ctx, profile).TV` |
-| `internal/debrid/client/finder.go`, `stream.go` | `findBestTorrent` passes `autoselect.WithTrackProbe(...)` (preference of the profile in ctx) and an `onProgress` that only reaches the requesting client |
+| `internal/modules/playback/application/debridstream/track_probe.go` (own file) | `SetTrackPreference` (the `Streams` contract; the package variable `TrackPreferenceCtxHook` until S-15 (b)): the requesting profile's TV player languages (subtitles, audio, ignored labels) |
+| `internal/core/profiles.go` | Builds the track preference from `Settings.PlayerPrefs(ctx, profile).TV` and gives it to the debrid client (`SetTrackPreference`) in `InstallProfilesRuntime` |
+| `internal/modules/playback/application/debridstream/finder.go`, `stream.go` | `findBestTorrent` passes `autoselect.WithTrackProbe(...)` (preference of the profile in ctx) and an `onProgress` that only reaches the requesting client |
 
 ## Runtime switches
 

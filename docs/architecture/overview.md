@@ -156,12 +156,29 @@ client's provider switch, which became the module's `ProviderFactory` contract; 
 passes a constructor for it to `core.NewApp` (`ConfigOptions.DebridProviders`), and the module's
 models (`ConfigOptions.ModuleModels`). `mobile/` passes neither (no debrid provider there). The
 other debrid tables (`debrid_settings`, `dummy_debrid_settings`, `debrid_torrent_items`) stay in
-`internal/database` while legacy code reads them, and the stream start (`internal/debrid/client`)
-moves to `playback` in S-15. See `internal/modules/debrid/README.md`. S-15 (a) split the stream
-start into use cases without moving it: `start_stream.go` (choose the release and file, add it,
-wait for the link, hand it over), `cancel_stream.go`, `slots.go` (one slot for the relayed stream
-and one per client for direct streams) and `language_wait.go` (the fallback when the release in
-the profile's subtitle language isn't ready in time); `stream.go` keeps the types.
+`internal/database` while legacy code reads them, and the stream start moved to `playback` in
+S-15. See `internal/modules/debrid/README.md`. S-15 (a) split the stream start into use cases
+without moving it: `start_stream.go` (choose the release and file, add it, wait for the link,
+hand it over), `cancel_stream.go`, `slots.go` (one slot for the relayed stream and one per client
+for direct streams) and `language_wait.go` (the fallback when the release in the profile's
+subtitle language isn't ready in time); `stream.go` keeps the types.
+
+**The playback module (S-15 (b) and (c)).** The stream start and the players moved to
+`internal/modules/playback` without changing (see its
+[README](../../internal/modules/playback/README.md)): the debrid client is
+`application/debridstream` behind the `Streams`/`DebridClient` contract (`contracts/`, TypeScript
+names `DebridClient_…` as before); the direct stream manager, the video core, the media core, the
+native player and the Matroska parser are `infrastructure/{directstream,videocore,mediacore,
+nativeplayer,matroska}`; the Matroska types are `contracts/matroska` (`MKVParser_…`); the
+per-device manual tracking is `application/manualtracking` with its routes in
+`webapi/playback_manager.go`. `core.NewApp` gets the module's parts through
+`ConfigOptions.NewPlayback`, and host adds the module (its routes) once `core.App` exists. Legacy
+code uses the players through the **player port** `internal/player/ports.go`, next to the player
+types: they hold local files and library entries, which no module contract can carry yet, so the
+port moves into the module's contracts with them. The desktop mpv core target is gone (the mpv
+core is parked). Still to do: the viewer-session logic of the debrid start and of
+`core/profiles.go`, `internal/playlist` and `internal/mediastream` (S-15 (d)), and the start as a
+state machine (S-15 (e)).
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
@@ -330,7 +347,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)); S-09 is #227 (with S-17d, [the library](#target-layout)) |
-| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)); S-15 (a), splitting the debrid stream start into use cases, is #235 (PR 3, with S-16c (b)) |
+| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)); S-15 (a), splitting the debrid stream start into use cases, is #235 (PR 3, with S-16c (b)); S-15 (b) and (c), the stream start and the players into the [playback module](#target-layout), are #240 |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)) |
 | Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |

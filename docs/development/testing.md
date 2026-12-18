@@ -1,5 +1,5 @@
 # Go tests
-<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup and settings, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162) -->
+<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162) -->
 
 How the Go test suite runs, which tests are skipped, and how to keep new tests deterministic.
 Running the checks themselves is described in
@@ -280,9 +280,9 @@ the code and still pass unchanged. Every adapter talks to a fake API on
   Premiumize call their API, Real-Debrid and TorBox only keep the key), the torrent list and
   its mapping, the status tables, and Premiumize's transfer → info hash memory and its
   `HashStore`;
-- `internal/debrid/client/video_files_test.go`: `filterVideoFiles` (was
+- `internal/modules/playback/application/debridstream/video_files_test.go`: `filterVideoFiles` (was
   `debrid.FilterVideoFiles`);
-- `internal/debrid/client/providers_test.go`: which adapter `InitializeProvider` builds for
+- `internal/modules/playback/application/debridstream/providers_test.go`: which adapter `InitializeProvider` builds for
   each name (only TorBox and Real-Debrid, whose authentication makes no request);
   `internal/modules/debrid/module_test.go` checks the module's factory for every name;
 - `internal/modules/debrid/infrastructure/sqlite/transfer_hashes_test.go`: the transfer hash
@@ -361,6 +361,24 @@ In CI the coverage went from 0 % to 98.4 % (`profiles/history`), 0 % to 61.2 %
 (`database/db_bridge`), 81.8 % to 93.2 % (`continuity`), 62.4 % to 67.0 %
 (`library/playbackmanager`), 82.6 % to 86.6 % (`profiles/localplatform`) and 36.3 % to 41.1 %
 (`database/db`); `library/entries` stays at 92.3 %.
+
+## Characterization tests of playback (#235, #240)
+
+Before step S-15 moved playback into its module (`internal/modules/playback`), golden files
+locked what it does, recorded on `main`; they pass unchanged after the moves. Regenerate one only
+on purpose, with `-update-golden` on its package:
+
+- the debrid stream start as a state machine (`application/debridstream/stream_characterization_test.go`),
+  direct-stream byte serving with Range requests (`infrastructure/directstream/range_characterization_test.go`),
+  the video core's event sequence (`infrastructure/videocore/videocore_characterization_test.go`),
+  the Matroska parser on the fixture files (`infrastructure/matroska/fixtures_characterization_test.go`)
+  and the playlist episodes route (`internal/handlers/playlist_episodes_characterization_test.go`), #235;
+- the viewer sessions through the routes: the debrid start and cancel, the per-device manual
+  tracking and sync-current-progress, "Now watching" and the session events each device hears
+  (`internal/handlers/playback_sessions_characterization_test.go`); the mediastream routes without
+  ffmpeg (`internal/handlers/mediastream_characterization_test.go`, which empties the database's
+  mediastream settings cache, a package variable, before and after); every native player event
+  (`infrastructure/nativeplayer/nativeplayer_characterization_test.go`), #240.
 
 ## The AniList cache and the collection it returns (#181)
 
@@ -504,7 +522,7 @@ logged `disk I/O error (5898)` (`SQLITE_IOERR_DELETE_NOENT`); `internal/playlist
 ## Seeking in a direct stream under load (#199)
 
 With the disk busy, `TestUrlStreamGetStreamHandlerServesFullAndOpenEndedRanges`
-(`internal/directstream`) sometimes waited more than 5 s for the headers of an open-ended Range
+(`internal/modules/playback/infrastructure/directstream`) sometimes waited more than 5 s for the headers of an open-ended Range
 request (`bytes=200000-`): on a TV, a seek that stalls.
 
 - **Cause:** every direct-stream request opens a reader on the stream's file cache
