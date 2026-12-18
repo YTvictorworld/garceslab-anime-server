@@ -1,0 +1,181 @@
+package debrid_client
+
+// The stream slots (refactor step S-15 (a) split them out of stream.go): Garceslab Anime
+// (phase 2) keeps one slot for the relayed stream and one per client for direct streams, so
+// several TVs resolve and watch at once; a slot's events go only to its client.
+
+import (
+	"context"
+	"seanime/internal/events"
+	"sync"
+)
+
+// streamSlot is the state of one stream (upstream's former StreamManager fields).
+type streamSlot struct {
+	mu                    sync.Mutex // guards the fields below the ids
+	clientId              string
+	isDirect              bool
+	mediaId               int
+	episodeNumber         int
+	mediaTitle            string
+	currentTorrentItemId  string
+	downloadCtxCancelFunc context.CancelFunc
+	currentStreamUrl      string
+
+	stopped bool
+}
+
+// takeSlot gives the new stream its slot and stops the streams it replaces: a
+// direct stream replaces its client's previous stream (direct or relayed); a
+// relayed stream replaces the relayed stream (any client) and its client's
+// direct stream. Other clients' direct streams are left alone.
+func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
+	slot := &streamSlot{
+		clientId:      opts.ClientId,
+		isDirect:      opts.PlaybackType.IsDirect() && opts.ClientId != "",
+		mediaId:       opts.MediaId,
+		episodeNumber: opts.EpisodeNumber,
+	}
+	var replaced []*streamSlot
+	s.mu.Lock()
+	if prev, ok := s.direct[opts.ClientId]; ok && opts.ClientId != "" {
+		replaced = append(replaced, prev)
+		delete(s.direct, opts.ClientId)
+	}
+	if slot.isDirect {
+		if s.relayed != nil && s.relayed.clientId == opts.ClientId {
+			replaced = append(replaced, s.relayed)
+			s.relayed = nil
+		}
+		s.direct[opts.ClientId] = slot
+	} else {
+		if s.relayed != nil {
+			replaced = append(replaced, s.relayed)
+		}
+		s.relayed = slot
+	}
+	s.mu.Unlock()
+	for _, prev := range replaced {
+		prev.stop()
+	}
+	return slot
+}
+
+// eventsFor returns where a slot's status events go: only its client for a
+// direct stream, the repository's event manager (broadcast) for a relayed one.
+func (s *StreamManager) eventsFor(slot *streamSlot) events.WSEventManagerInterface {
+	if slot != nil && slot.isDirect {
+		return &clientEvents{WSEventManagerInterface: s.repository.wsEventManager, clientId: slot.clientId}
+	}
+	return s.repository.wsEventManager
+}
+
+// clientEvents turns SendEvent into SendEventTo(clientId).
+type clientEvents struct {
+	events.WSEventManagerInterface
+	clientId string
+}
+
+func (c *clientEvents) SendEvent(t string, payload interface{}) {
+	c.WSEventManagerInterface.SendEventTo(c.clientId, t, payload)
+}
+
+// notifyDirect tells the observer (the viewer sessions registry) how a direct stream went.
+func (s *StreamManager) notifyDirect(slot *streamSlot, ev DirectStreamEvent) {
+	if slot == nil || !slot.isDirect || slot.isStopped() {
+		return
+	}
+	if f := s.repository.directStreamObserver; f != nil {
+		slot.mu.Lock()
+		info := DirectStreamInfo{MediaId: slot.mediaId, EpisodeNumber: slot.episodeNumber, MediaTitle: slot.mediaTitle}
+		slot.mu.Unlock()
+		f(slot.clientId, info, ev)
+	}
+}
+
+// streamURL returns the stream URL of the client's direct stream, else of the relayed stream.
+func (s *StreamManager) streamURL(clientId string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if slot, ok := s.direct[clientId]; ok && clientId != "" {
+		return slot.streamURL()
+	}
+	if s.relayed != nil {
+		return s.relayed.streamURL()
+	}
+	return ""
+}
+
+// directClientIds returns the clients with a direct stream.
+func (s *StreamManager) directClientIds() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ret := make([]string, 0, len(s.direct))
+	for id := range s.direct {
+		ret = append(ret, id)
+	}
+	return ret
+}
+
+// begin records the torrent being streamed and the cancel func of its download
+// loop. It reports false when the slot was stopped meanwhile.
+func (sl *streamSlot) begin(torrentItemId string, cancel context.CancelFunc) bool {
+	sl.mu.Lock()
+	defer sl.mu.Unlock()
+	if sl.stopped {
+		return false
+	}
+	sl.currentTorrentItemId = torrentItemId
+	sl.downloadCtxCancelFunc = cancel
+	return true
+}
+
+func (sl *streamSlot) cancelDownload() {
+	sl.mu.Lock()
+	cancel := sl.downloadCtxCancelFunc
+	sl.downloadCtxCancelFunc = nil
+	sl.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+}
+
+func (sl *streamSlot) setStreamURL(u string) {
+	sl.mu.Lock()
+	sl.currentStreamUrl = u
+	sl.mu.Unlock()
+}
+
+func (sl *streamSlot) streamURL() string {
+	sl.mu.Lock()
+	defer sl.mu.Unlock()
+	return sl.currentStreamUrl
+}
+
+func (sl *streamSlot) isStopped() bool {
+	sl.mu.Lock()
+	defer sl.mu.Unlock()
+	return sl.stopped
+}
+
+// stop cancels the slot's goroutines and returns its torrent item id.
+func (sl *streamSlot) stop() string {
+	sl.mu.Lock()
+	sl.stopped = true
+	cancel := sl.downloadCtxCancelFunc
+	sl.downloadCtxCancelFunc = nil
+	sl.currentStreamUrl = ""
+	id := sl.currentTorrentItemId
+	sl.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	return id
+}
+
+// setTorrentItemId records the torrent being streamed after a fallback.
+func (sl *streamSlot) setTorrentItemId(id string) {
+	sl.mu.Lock()
+	sl.currentTorrentItemId = id
+	sl.mu.Unlock()
+}
