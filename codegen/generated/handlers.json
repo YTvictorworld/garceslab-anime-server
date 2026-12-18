@@ -2118,110 +2118,6 @@
     }
   },
   {
-    "name": "HandleDirectstreamPlayLocalFile",
-    "trimmedName": "DirectstreamPlayLocalFile",
-    "comments": [
-      "HandleDirectstreamPlayLocalFile",
-      "",
-      "\t@summary request local file stream.",
-      "\t@desc This requests a local file stream and returns the media container to start the playback.",
-      "\t@returns mediastream.MediaContainer",
-      "\t@route /api/v1/directstream/play/localfile [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/directstream.go",
-    "filename": "directstream.go",
-    "api": {
-      "summary": "request local file stream.",
-      "descriptions": [
-        "This requests a local file stream and returns the media container to start the playback."
-      ],
-      "endpoint": "/api/v1/directstream/play/localfile",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "mediastream.MediaContainer",
-      "returnGoType": "mediastream.MediaContainer",
-      "returnTypescriptType": "Mediastream_MediaContainer"
-    }
-  },
-  {
-    "name": "HandleDirectstreamConvertSubs",
-    "trimmedName": "DirectstreamConvertSubs",
-    "comments": [
-      "HandleDirectstreamConvertSubs",
-      "",
-      "\t@summary converts subtitles from one format to another.",
-      "\t@returns string",
-      "\t@route /api/v1/directstream/subs/convert-subs [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/directstream.go",
-    "filename": "directstream.go",
-    "api": {
-      "summary": "converts subtitles from one format to another.",
-      "descriptions": [],
-      "endpoint": "/api/v1/directstream/subs/convert-subs",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Url",
-          "jsonName": "url",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Content",
-          "jsonName": "content",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "To",
-          "jsonName": "to",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "string",
-      "returnGoType": "string",
-      "returnTypescriptType": "string"
-    }
-  },
-  {
     "name": "HandleGetDocs",
     "trimmedName": "GetDocs",
     "comments": [
@@ -7522,6 +7418,110 @@
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDirectstreamPlayLocalFile",
+    "trimmedName": "DirectstreamPlayLocalFile",
+    "comments": [
+      "HandleDirectstreamPlayLocalFile",
+      "",
+      "\t@summary request local file stream.",
+      "\t@desc This requests a local file stream and returns the media container to start the playback.",
+      "\t@returns mediastream.MediaContainer",
+      "\t@route /api/v1/directstream/play/localfile [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/directstream.go",
+    "filename": "directstream.go",
+    "api": {
+      "summary": "request local file stream.",
+      "descriptions": [
+        "This requests a local file stream and returns the media container to start the playback."
+      ],
+      "endpoint": "/api/v1/directstream/play/localfile",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "mediastream.MediaContainer",
+      "returnGoType": "mediastream.MediaContainer",
+      "returnTypescriptType": "Mediastream_MediaContainer"
+    }
+  },
+  {
+    "name": "HandleDirectstreamConvertSubs",
+    "trimmedName": "DirectstreamConvertSubs",
+    "comments": [
+      "HandleDirectstreamConvertSubs",
+      "",
+      "\t@summary converts subtitles from one format to another.",
+      "\t@returns string",
+      "\t@route /api/v1/directstream/subs/convert-subs [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/directstream.go",
+    "filename": "directstream.go",
+    "api": {
+      "summary": "converts subtitles from one format to another.",
+      "descriptions": [],
+      "endpoint": "/api/v1/directstream/subs/convert-subs",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Url",
+          "jsonName": "url",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Content",
+          "jsonName": "content",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "To",
+          "jsonName": "to",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
     }
   },
   {

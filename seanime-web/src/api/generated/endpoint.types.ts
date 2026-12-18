@@ -660,7 +660,7 @@ export type DirectorySelector_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/directstream.go
+ * - Filepath: internal/modules/playback/webapi/directstream.go
  * - Filename: directstream.go
  * - Endpoint: /api/v1/directstream/play/localfile
  * @description
@@ -672,7 +672,7 @@ export type DirectstreamPlayLocalFile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/directstream.go
+ * - Filepath: internal/modules/playback/webapi/directstream.go
  * - Filename: directstream.go
  * - Endpoint: /api/v1/directstream/subs/convert-subs
  * @description

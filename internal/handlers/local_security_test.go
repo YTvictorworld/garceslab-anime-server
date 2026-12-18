@@ -11,6 +11,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
+	playbackwebapi "seanime/internal/modules/playback/webapi"
 )
 
 func TestRequestHasTrustedLocalOrigin(t *testing.T) {
@@ -1042,7 +1043,13 @@ func TestMediaConsumptionHandlersDoNotUseStrictLocalOnlyBoundary(t *testing.T) {
 		rec := httptest.NewRecorder()
 		c := e.NewContext(req, rec)
 
-		err := h.HandleDirectstreamPlayLocalFile(c)
+		// The route is the playback module's since S-15 (d), with the same checks (host's ports).
+		directstream := playbackwebapi.NewHandler(nil, nil, playbackwebapi.Ports{
+			ClientID:                  RequestClientID,
+			MediaConsumptionGuard:     MediaConsumptionGuard(h.App),
+			StrictFilesystemPathGuard: StrictFilesystemPathGuard(h.App),
+		})
+		err := directstream.HandleDirectstreamPlayLocalFile(c)
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 	})

@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
@@ -21,7 +22,9 @@ import (
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/player"
 	"seanime/internal/profiles/store"
+	"seanime/internal/releases/localfile"
 	"strconv"
 	"strings"
 	"testing"
@@ -180,7 +183,20 @@ func (env *profilesTestEnv) mount() {
 		Platform:          func() platform.Platform { return app.AnilistPlatformRef.Get() },
 		RefreshCollection: refresh,
 		OnPlaying:         app.OnDirectSessionPlaying,
-	}), env.sessions(), playbackwebapi.Ports{ClientID: RequestClientID, ClientPlatform: RequestClientPlatform})
+	}), env.sessions(), playbackwebapi.Ports{
+		ClientID:       RequestClientID,
+		ClientPlatform: RequestClientPlatform,
+		// The direct stream routes (S-15 (d)), on the app's players and checks, as host passes them.
+		DirectStreams:             func() player.DirectStreams { return app.DirectStreamManager },
+		VideoCore:                 func() player.VideoCore { return app.VideoCore },
+		MediaConsumptionGuard:     MediaConsumptionGuard(app),
+		MediaConsumptionDenied:    MediaConsumptionDenied(app),
+		StrictFilesystemPathGuard: StrictFilesystemPathGuard(app),
+		LocalFiles: func() ([]*localfile.LocalFile, error) {
+			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
+			return lfs, err
+		},
+	})
 	InitRoutesWithModules(app, env.e, ModuleRoutes{
 		V1: func(v1 *echo.Group) {
 			lib.Routes(v1)

@@ -10,6 +10,7 @@ package playback
 
 import (
 	"context"
+	"net/http"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
@@ -35,6 +36,7 @@ import (
 	"seanime/internal/modules/profiles/contracts/sessions"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
@@ -79,8 +81,9 @@ type Deps struct {
 	Lane    func() profiles.PlaybackLane
 }
 
-// Module is the playback module. Its routes are the per-device manual tracking and the debrid
-// stream start and cancel (the other playback routes are still in internal/handlers); it has no
+// Module is the playback module. Its routes are the per-device manual tracking, the debrid stream
+// start and cancel and the direct stream routes (the transcoder's routes are still in
+// internal/handlers); it has no
 // background work of its own: the players work on request (the viewer sessions' checks are the
 // profiles module's registry's).
 type Module struct {
@@ -114,6 +117,14 @@ type Ports struct {
 	// ClientID and ClientPlatform read what the client identity middleware resolved.
 	ClientID       func(c echo.Context) string
 	ClientPlatform func(c echo.Context) string
+	// The legacy access checks of the direct stream routes (S-15 (d)): may the request consume
+	// media (MediaConsumptionGuard answers 403, MediaConsumptionDenied only returns the error),
+	// and may it use this filesystem path in strict mode.
+	MediaConsumptionGuard     func(c echo.Context) error
+	MediaConsumptionDenied    func(r *http.Request) error
+	StrictFilesystemPathGuard func(c echo.Context, path string) error
+	// LocalFiles returns the library's local files.
+	LocalFiles func() ([]*localfile.LocalFile, error)
 }
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
@@ -125,14 +136,23 @@ func (m *Module) SetPorts(ports Ports) {
 		RefreshCollection: ports.RefreshCollection,
 		OnPlaying:         ports.OnPlaying,
 	})
-	m.handler = webapi.NewHandler(tracking, m.sessions, webapi.Ports{ClientID: ports.ClientID, ClientPlatform: ports.ClientPlatform})
+	m.handler = webapi.NewHandler(tracking, m.sessions, webapi.Ports{
+		ClientID:                  ports.ClientID,
+		ClientPlatform:            ports.ClientPlatform,
+		DirectStreams:             func() player.DirectStreams { return m.directStreams },
+		VideoCore:                 func() player.VideoCore { return m.videoCore },
+		MediaConsumptionGuard:     ports.MediaConsumptionGuard,
+		MediaConsumptionDenied:    ports.MediaConsumptionDenied,
+		StrictFilesystemPathGuard: ports.StrictFilesystemPathGuard,
+		LocalFiles:                ports.LocalFiles,
+	})
 }
 
 // Name is the module's folder name.
 func (m *Module) Name() string { return "playback" }
 
-// Routes adds the per-device manual tracking routes and the debrid stream routes (nothing before
-// SetPorts).
+// Routes adds the per-device manual tracking routes, the debrid stream routes and the direct
+// stream routes (nothing before SetPorts).
 func (m *Module) Routes(v1 *echo.Group) {
 	if m.handler != nil {
 		m.handler.Routes(v1)

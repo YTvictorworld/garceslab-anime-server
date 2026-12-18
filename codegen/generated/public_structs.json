@@ -63428,8 +63428,19 @@
         "required": true,
         "public": false,
         "comments": [
-          " The current media being played."
+          " The current media being played (guarded by mu)."
         ]
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
       },
       {
         "name": "repository",
@@ -63571,6 +63582,28 @@
       {
         "name": "reqMu",
         "jsonName": "reqMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stateMu",
+        "jsonName": "stateMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "initMu",
+        "jsonName": "initMu",
         "goType": "sync.Mutex",
         "typescriptType": "Mutex",
         "usedTypescriptType": "Mutex",
@@ -66846,8 +66879,9 @@
       }
     ],
     "comments": [
-      " Module is the playback module. Its routes are the per-device manual tracking and the debrid",
-      " stream start and cancel (the other playback routes are still in internal/handlers); it has no",
+      " Module is the playback module. Its routes are the per-device manual tracking, the debrid stream",
+      " start and cancel and the direct stream routes (the transcoder's routes are still in",
+      " internal/handlers); it has no",
       " background work of its own: the players work on request (the viewer sessions' checks are the",
       " profiles module's registry's)."
     ]
@@ -66921,6 +66955,42 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "MediaConsumptionGuard",
+        "jsonName": "MediaConsumptionGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaConsumptionDenied",
+        "jsonName": "MediaConsumptionDenied",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StrictFilesystemPathGuard",
+        "jsonName": "StrictFilesystemPathGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFiles",
+        "jsonName": "LocalFiles",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -66953,10 +67023,64 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "DirectStreams",
+        "jsonName": "DirectStreams",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoCore",
+        "jsonName": "VideoCore",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaConsumptionGuard",
+        "jsonName": "MediaConsumptionGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaConsumptionDenied",
+        "jsonName": "MediaConsumptionDenied",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StrictFilesystemPathGuard",
+        "jsonName": "StrictFilesystemPathGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LocalFiles",
+        "jsonName": "LocalFiles",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
-      " Ports are what the handlers need from the legacy request middleware."
+      " Ports are what the handlers need from the legacy request middleware and from the players."
     ]
   },
   {

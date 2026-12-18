@@ -6,6 +6,7 @@ import (
 	"os"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/handlers"
@@ -21,6 +22,7 @@ import (
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
 	"seanime/internal/profiles/store"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
@@ -249,7 +251,8 @@ func playbackModuleOf(app *core.App) *playback.Module {
 
 // playbackPorts is what the playback module's routes need from the legacy code: the viewer
 // sessions, the requesting profile's collection, the AniList platform, the client identity the
-// legacy middleware resolves and marking an entry as watching.
+// legacy middleware resolves, marking an entry as watching, and the direct stream routes' access
+// checks and local files.
 func playbackPorts(app *core.App) playback.Ports {
 	return playback.Ports{
 		Viewers: app.ViewerSessions,
@@ -262,5 +265,13 @@ func playbackPorts(app *core.App) playback.Ports {
 		OnPlaying:         app.OnDirectSessionPlaying,
 		ClientID:          handlers.RequestClientID,
 		ClientPlatform:    handlers.RequestClientPlatform,
+		// The direct stream routes' access checks and the library's local files (S-15 (d)).
+		MediaConsumptionGuard:     handlers.MediaConsumptionGuard(app),
+		MediaConsumptionDenied:    handlers.MediaConsumptionDenied(app),
+		StrictFilesystemPathGuard: handlers.StrictFilesystemPathGuard(app),
+		LocalFiles: func() ([]*localfile.LocalFile, error) {
+			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
+			return lfs, err
+		},
 	}
 }

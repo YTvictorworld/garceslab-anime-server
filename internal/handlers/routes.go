@@ -421,11 +421,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 	// Direct Stream
 	//
-	v1.POST("/directstream/play/localfile", h.HandleDirectstreamPlayLocalFile)
-	v1.GET("/directstream/stream", echo.WrapHandler(h.HandleDirectstreamGetStream()))
-	v1.HEAD("/directstream/stream", echo.WrapHandler(h.HandleDirectstreamGetStream()))
-	v1.GET("/directstream/att/*", h.HandleDirectstreamGetAttachments)
-	v1.POST("/directstream/subs/convert-subs", h.HandleDirectstreamConvertSubs)
+	// The direct stream routes are the playback module's (S-15 (d)), mounted by host.
 
 	//
 	// VideoCore
