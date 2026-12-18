@@ -1,3 +1,4 @@
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { Anime_UnmatchedGroup } from "@/api/generated/types"
 import { useAnimeEntryManualMatch, useFetchAnimeEntrySuggestions } from "@/api/hooks/anime_entries.hooks"
 import { useOpenInExplorer } from "@/api/hooks/explorer.hooks"
@@ -232,11 +233,14 @@ export function UnmatchedFileManager(props: UnmatchedFileManagerProps) {
                                 useGrouping: false,
                             }}
                         />
-                        <Button
-                            intent="white"
-                            onClick={handleMatchSelected}
-                            disabled={isUpdating}
-                        >Match selection</Button>
+                        {/* Garceslab Anime: matching local files is parked with the scanner (S-16b) */}
+                        <ComingSoon label="Match selection">
+                            <Button
+                                intent="white"
+                                onClick={handleMatchSelected}
+                                disabled
+                            >Match selection</Button>
+                        </ComingSoon>
                     </div>
 
                     {/*<div className="flex flex-1">*/}

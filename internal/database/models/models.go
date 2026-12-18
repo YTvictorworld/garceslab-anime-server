@@ -37,10 +37,8 @@ type LocalFiles struct {
 	Value []byte `gorm:"column:value" json:"value"`
 }
 
-type ShelvedLocalFiles struct {
-	BaseModel
-	Value []byte `gorm:"column:value" json:"value"`
-}
+// ShelvedLocalFiles (shelved_local_files) is the parked local library scanner's: it is in
+// internal/parked/scanner/models (refactor step S-16b).
 
 // +---------------------+
 // |       Settings      |
@@ -273,10 +271,8 @@ type Mal struct {
 // |    Scan Summary     |
 // +---------------------+
 
-type ScanSummary struct {
-	BaseModel
-	Value []byte `gorm:"column:value" json:"value"`
-}
+// ScanSummary (scan_summaries) is the parked local library scanner's: it is in
+// internal/parked/scanner/models (refactor step S-16b).
 
 // +---------------------+
 // |     Auto Select     |

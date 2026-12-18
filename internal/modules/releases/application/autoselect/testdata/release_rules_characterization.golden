@@ -1,0 +1,354 @@
+preference: {Subtitles:[es en] Dub:[es] IgnoredLabels:[signs songs]} empty=false
+
+[B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  hints=[] multiSub=false
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: another work (year 1992 in the name, the film is from 2016)
+  hintScore=0 "" hinted=false
+Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+  hints=[es] multiSub=false
+  source=[en es pt fr de] "NF release" label="" liveAction=false
+  pack=1,0,false suspicious=""
+  series: unknown ()
+  movie: unknown ()
+  hintScore=2 "es" hinted=true
+Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  hints=[] multiSub=false
+  source=[] "" label="" liveAction=false
+  pack=1,5,true suspicious="a pack of 5 episodes, the anime has 112"
+  series: suspicious (a pack of 5 episodes, the anime has 112)
+  movie: unknown ()
+  hintScore=0 "" hinted=false
+[BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  hints=[] multiSub=true
+  source=[] "" label="provider animetosho" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider animetosho)
+  movie: same work (from provider animetosho)
+  hintScore=0 "" hinted=false
+Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+  hints=[] multiSub=false
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=0 "" hinted=false
+[kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+  hints=[es] multiSub=false
+  source=[] "" label="provider nekobt" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nekobt)
+  movie: same work (from provider nekobt)
+  hintScore=2 "es" hinted=true
+[Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+  hints=[] multiSub=true
+  source=[en es pt fr de] "CR release" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=0 "" hinted=false
+Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  hints=[] multiSub=false
+  source=[] "" label="" liveAction=true
+  pack=0,0,false suspicious=""
+  series: another work (the name says live action)
+  movie: another work (the name says live action)
+  hintScore=0 "" hinted=false
+[SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  hints=[] multiSub=false
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=0 "" hinted=false
+[ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  hints=[es en] multiSub=false
+  source=[en es pt fr de] "DSNP release" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=2 "es" hinted=true
+Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  hints=[] multiSub=false
+  source=[] "" label="" liveAction=false
+  pack=0,0,false suspicious=""
+  series: unknown ()
+  movie: unknown ()
+  hintScore=0 "" hinted=false
+Yu Yu Hakusho - 01 VOSE 1080p
+  hints=[es] multiSub=false
+  source=[] "" label="" liveAction=false
+  pack=0,0,false suspicious=""
+  series: unknown ()
+  movie: unknown ()
+  hintScore=2 "es" hinted=true
+[Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+  hints=[en] multiSub=false
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=1,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=1 "en" hinted=true
+Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+  hints=[es] multiSub=false
+  source=[en es pt fr de] "NF release" label="" liveAction=false
+  pack=1,0,false suspicious=""
+  series: another work (year 2023 in the name, the anime ran 1992-1995)
+  movie: another work (year 2023 in the name, the film is from 2016)
+  hintScore=2 "es" hinted=true
+[Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  hints=[] multiSub=true
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=0 "" hinted=false
+Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  hints=[fr] multiSub=false
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=0,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: same work (from provider nyaa)
+  hintScore=0 "" hinted=false
+Yu Yu Hakusho ep01 Legendado PT-BR 720p
+  hints=[] multiSub=false
+  source=[] "" label="" liveAction=false
+  pack=0,0,false suspicious=""
+  series: unknown ()
+  movie: unknown ()
+  hintScore=0 "" hinted=false
+[EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+  hints=[] multiSub=false
+  source=[] "" label="provider nyaa" liveAction=false
+  pack=1,0,false suspicious=""
+  series: same work (from provider nyaa)
+  movie: another work (year 1992 in the name, the film is from 2016)
+  hintScore=0 "" hinted=false
+
+ranking, no profile:
+   1. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   2. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   3. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+   4. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   5. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   6. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   7. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+   8. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+   9. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  10. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  11. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  12. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  13. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+  14. Yu Yu Hakusho - 01 VOSE 1080p
+  15. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  16. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  17. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+  18. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+ranking with every third release cached, no profile:
+   1. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   2. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   3. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+   4. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+   5. Yu Yu Hakusho - 01 VOSE 1080p
+   6. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+   7. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   8. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+   9. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+  10. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+  11. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  12. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  13. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  14. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  15. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+  16. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  17. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  18. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+
+ranking, 1080p:
+   1. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   2. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   3. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   4. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   5. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   6. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+   7. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+   8. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+   9. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  10. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  11. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  12. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+  13. Yu Yu Hakusho - 01 VOSE 1080p
+  14. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  15. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  16. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  17. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+  18. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+ranking with every third release cached, 1080p:
+   1. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   2. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   3. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+   4. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+   5. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+   6. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   7. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   8. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   9. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  10. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  11. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  12. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  13. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+  14. Yu Yu Hakusho - 01 VOSE 1080p
+  15. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  16. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  17. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+  18. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+
+ranking, 1080p, prefer dual audio, avoid HEVC:
+   1. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   2. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+   3. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+   4. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   5. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   6. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   7. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+   8. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+   9. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  10. Yu Yu Hakusho - 01 VOSE 1080p
+  11. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  12. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  13. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+  14. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  15. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  16. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  17. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+  18. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+ranking with every third release cached, 1080p, prefer dual audio, avoid HEVC:
+   1. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+   2. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   3. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+   4. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   5. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+   6. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   7. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   8. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+   9. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  10. Yu Yu Hakusho - 01 VOSE 1080p
+  11. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  12. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+  13. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  14. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  15. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+  16. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  17. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  18. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+
+ranking, preferred groups and languages:
+   1. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   2. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+   3. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+   4. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   5. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   6. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   7. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   8. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+   9. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  10. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  11. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  12. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  13. Yu Yu Hakusho - 01 VOSE 1080p
+  14. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  15. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  16. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  17. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+  18. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+ranking with every third release cached, preferred groups and languages:
+   1. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+   2. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   3. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+   4. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   5. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   6. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   7. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+   8. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+   9. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  10. Yu Yu Hakusho - 01 VOSE 1080p
+  11. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  12. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  13. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+  14. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+  15. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  16. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  17. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  18. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+
+ranking, excluded terms, min seeders:
+   1. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   2. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   3. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+   4. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   5. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   6. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   7. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+   8. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+   9. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  10. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  11. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  12. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  13. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+  14. Yu Yu Hakusho - 01 VOSE 1080p
+ranking with every third release cached, excluded terms, min seeders:
+   1. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   2. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   3. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+   4. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+   5. Yu Yu Hakusho - 01 VOSE 1080p
+   6. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   7. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+   8. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   9. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+  10. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  11. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  12. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+  13. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  14. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+
+ranking, 1080p with Spanish subtitle hints:
+   1. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   2. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   3. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+   4. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+   5. Yu Yu Hakusho - 01 VOSE 1080p
+   6. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+   7. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+   8. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   9. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  10. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  11. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+  12. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  13. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  14. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+  15. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  16. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  17. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]
+  18. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+ranking with every third release cached, 1080p with Spanish subtitle hints:
+   1. Yu Yu Hakusho 2023 S01E01 1080p NF WEB-DL es-419
+   2. Yu Yu Hakusho - 01 VOSE 1080p
+   3. [Erai-raws] Yu Yu Hakusho - 01 [1080p CR WEB-DL AVC AAC][MultiSub]
+   4. Yu Yu Hakusho S01e01-05 [MIRCrew] ITA JAP 1080p
+   5. Yu Yu Hakusho 1992 Live Action JDrama 01 1080p
+   6. Yu.Yu.Hakusho.S01e01.Ita.Eng.Spa.Jap.1080p.NF.WEB-DL.DDP5.1.H264-Me7alh
+   7. [ToonsHub] Yu Yu Hakusho E01 1080p DSNP WEB-DL AAC2.0 H.264 (Spanish, ESub)
+   8. [kotopi] Yu Yu Hakusho - 01 (WEB 1080p) (sub. español)
+   9. [Judas] Yu Yu Hakusho (Season 1) [BD 1080p][HEVC x265 10bit][Eng-Subs] (Batch)
+  10. [EMBER] Yu Yu Hakusho (1992) (Season 1) [1080p] [Dual Audio HEVC WEBRip] (Yuu Yuu Hakusho)
+  11. [B0NES] Yu Yu Hakusho (1992) - 001 (1080p BD x265 Dual-Audio)
+  12. [Anime Time] Yu Yu Hakusho - 001 [1080p][HEVC][Dual Audio][Multi Sub]
+  13. [BlackRabbit] Yu Yu Hakusho - 01 [BD 1080p] [Multi-Subs]
+  14. Yu Yu Hakusho - 01 [Latino] [Castellano Dub] 1080p
+  15. Yu Yu Hakusho - 01 [VOSTFR] [1080p]
+  16. [SubsPlease] Yu Yu Hakusho - 01 (720p) [ABCDEF12].mkv
+  17. Yu Yu Hakusho ep01 Legendado PT-BR 720p
+  18. Yu Yu Hakusho - 01 (DVD 480p) [Kitsune]

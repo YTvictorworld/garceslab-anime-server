@@ -1,3 +1,4 @@
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { __scanner_modalIsOpen } from "@/app/(main)/_features/anime-library/_containers/scanner-modal"
 
@@ -131,15 +132,19 @@ export function LibraryWatcher(props: LibraryWatcherProps) {
                             </CardDescription>
                         </CardHeader>
                         <CardFooter>
-                            <Button
-                                intent="primary-outline"
-                                leftIcon={<FiSearch />}
-                                size="sm"
-                                onClick={() => setScannerModalOpen(true)}
-                                className="rounded-full"
-                            >
-                                Scan your library
-                            </Button>
+                            {/* Garceslab Anime: the local library scanner is parked (S-16b) */}
+                            <ComingSoon label="Scan your library">
+                                <Button
+                                    intent="primary-outline"
+                                    leftIcon={<FiSearch />}
+                                    size="sm"
+                                    disabled
+                                    onClick={() => setScannerModalOpen(true)}
+                                    className="rounded-full"
+                                >
+                                    Scan your library
+                                </Button>
+                            </ComingSoon>
                         </CardFooter>
                         <CloseButton className="absolute top-2 right-2" onClick={handleCancel} />
                     </Card>

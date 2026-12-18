@@ -1137,6 +1137,117 @@ declare namespace $app {
 
 
     /**
+     * @package modules/releases/application/matching
+     */
+
+    /**
+     * @event ScanMatchingStartedEvent
+     * @file internal/modules/releases/application/matching/hook_events.go
+     * @description
+     * ScanMatchingStartedEvent is triggered when the matching process begins.
+     * Prevent default to skip the default matching, in which case modified local files will be used.
+     */
+    function onScanMatchingStarted(cb: (event: ScanMatchingStartedEvent) => void): void;
+
+    interface ScanMatchingStartedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        localFiles?: Array<Anime_LocalFile>;
+        normalizedMedia?: Array<Anime_NormalizedMedia>;
+        algorithm: string;
+        threshold: number;
+    }
+
+    /**
+     * @event ScanLocalFileMatchedEvent
+     * @file internal/modules/releases/application/matching/hook_events.go
+     * @description
+     * ScanLocalFileMatchedEvent is triggered when a local file is matched with media and before the match is analyzed.
+     * Prevent default to skip the default analysis and override the match.
+     */
+    function onScanLocalFileMatched(cb: (event: ScanLocalFileMatchedEvent) => void): void;
+
+    interface ScanLocalFileMatchedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        match?: Anime_NormalizedMedia;
+        found: boolean;
+        localFile?: Anime_LocalFile;
+        score: number;
+    }
+
+    /**
+     * @event ScanMatchingCompletedEvent
+     * @file internal/modules/releases/application/matching/hook_events.go
+     * @description
+     * ScanMatchingCompletedEvent is triggered when the matching process completes.
+     */
+    function onScanMatchingCompleted(cb: (event: ScanMatchingCompletedEvent) => void): void;
+
+    interface ScanMatchingCompletedEvent {
+        next(): void;
+
+        localFiles?: Array<Anime_LocalFile>;
+    }
+
+    /**
+     * @event ScanHydrationStartedEvent
+     * @file internal/modules/releases/application/matching/hook_events.go
+     * @description
+     * ScanHydrationStartedEvent is triggered when the file hydration process begins.
+     * Prevent default to skip the rest of the hydration process, in which case the event's local files will be used.
+     */
+    function onScanHydrationStarted(cb: (event: ScanHydrationStartedEvent) => void): void;
+
+    interface ScanHydrationStartedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        localFiles?: Array<Anime_LocalFile>;
+        allMedia?: Array<Anime_NormalizedMedia>;
+    }
+
+    /**
+     * @event ScanLocalFileHydrationStartedEvent
+     * @file internal/modules/releases/application/matching/hook_events.go
+     * @description
+     * ScanLocalFileHydrationStartedEvent is triggered when a local file's metadata is about to be hydrated.
+     * Prevent default to skip the default hydration and override the hydration.
+     */
+    function onScanLocalFileHydrationStarted(cb: (event: ScanLocalFileHydrationStartedEvent) => void): void;
+
+    interface ScanLocalFileHydrationStartedEvent {
+        next(): void;
+
+        preventDefault(): void;
+
+        localFile?: Anime_LocalFile;
+        media?: Anime_NormalizedMedia;
+    }
+
+    /**
+     * @event ScanLocalFileHydratedEvent
+     * @file internal/modules/releases/application/matching/hook_events.go
+     * @description
+     * ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated
+     */
+    function onScanLocalFileHydrated(cb: (event: ScanLocalFileHydratedEvent) => void): void;
+
+    interface ScanLocalFileHydratedEvent {
+        next(): void;
+
+        localFile?: Anime_LocalFile;
+        mediaId: number;
+        episode: number;
+    }
+
+
+    /**
      * @package parked/autodownloader/contracts
      */
 
@@ -1713,12 +1824,12 @@ declare namespace $app {
 
 
     /**
-     * @package scanner
+     * @package parked/scanner/contracts
      */
 
     /**
      * @event ScanStartedEvent
-     * @file internal/library/scanner/hook_events.go
+     * @file internal/parked/scanner/contracts/hook_events.go
      * @description
      * ScanStartedEvent is triggered when the scanning process begins.
      * Prevent default to skip the rest of the scanning process and return the local files.
@@ -1740,7 +1851,7 @@ declare namespace $app {
 
     /**
      * @event ScanFilePathsRetrievedEvent
-     * @file internal/library/scanner/hook_events.go
+     * @file internal/parked/scanner/contracts/hook_events.go
      * @description
      * ScanFilePathsRetrievedEvent is triggered when the file paths to scan are retrieved.
      * The event includes file paths from all directories to scan.
@@ -1756,7 +1867,7 @@ declare namespace $app {
 
     /**
      * @event ScanLocalFilesParsedEvent
-     * @file internal/library/scanner/hook_events.go
+     * @file internal/parked/scanner/contracts/hook_events.go
      * @description
      * ScanLocalFilesParsedEvent is triggered right after the file paths are parsed into local file objects.
      * The event does not include local files that are skipped.
@@ -1771,7 +1882,7 @@ declare namespace $app {
 
     /**
      * @event ScanCompletedEvent
-     * @file internal/library/scanner/hook_events.go
+     * @file internal/parked/scanner/contracts/hook_events.go
      * @description
      * ScanCompletedEvent is triggered when the scanning process finishes.
      * The event includes all the local files (skipped and scanned) to be inserted as a new entry.
@@ -1791,7 +1902,7 @@ declare namespace $app {
 
     /**
      * @event ScanMediaFetcherStartedEvent
-     * @file internal/library/scanner/hook_events.go
+     * @file internal/parked/scanner/contracts/hook_events.go
      * @description
      * ScanMediaFetcherStartedEvent is triggered right before Seanime starts fetching media to be matched against the local files.
      */
@@ -1807,7 +1918,7 @@ declare namespace $app {
 
     /**
      * @event ScanMediaFetcherCompletedEvent
-     * @file internal/library/scanner/hook_events.go
+     * @file internal/parked/scanner/contracts/hook_events.go
      * @description
      * ScanMediaFetcherCompletedEvent is triggered when the media fetcher completes.
      * The event includes all the media fetched from AniList.
@@ -1820,112 +1931,6 @@ declare namespace $app {
 
         allMedia?: Array<Anime_NormalizedMedia>;
         unknownMediaIds?: Array<number>;
-    }
-
-    /**
-     * @event ScanMatchingStartedEvent
-     * @file internal/library/scanner/hook_events.go
-     * @description
-     * ScanMatchingStartedEvent is triggered when the matching process begins.
-     * Prevent default to skip the default matching, in which case modified local files will be used.
-     */
-    function onScanMatchingStarted(cb: (event: ScanMatchingStartedEvent) => void): void;
-
-    interface ScanMatchingStartedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        localFiles?: Array<Anime_LocalFile>;
-        normalizedMedia?: Array<Anime_NormalizedMedia>;
-        algorithm: string;
-        threshold: number;
-    }
-
-    /**
-     * @event ScanLocalFileMatchedEvent
-     * @file internal/library/scanner/hook_events.go
-     * @description
-     * ScanLocalFileMatchedEvent is triggered when a local file is matched with media and before the match is analyzed.
-     * Prevent default to skip the default analysis and override the match.
-     */
-    function onScanLocalFileMatched(cb: (event: ScanLocalFileMatchedEvent) => void): void;
-
-    interface ScanLocalFileMatchedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        match?: Anime_NormalizedMedia;
-        found: boolean;
-        localFile?: Anime_LocalFile;
-        score: number;
-    }
-
-    /**
-     * @event ScanMatchingCompletedEvent
-     * @file internal/library/scanner/hook_events.go
-     * @description
-     * ScanMatchingCompletedEvent is triggered when the matching process completes.
-     */
-    function onScanMatchingCompleted(cb: (event: ScanMatchingCompletedEvent) => void): void;
-
-    interface ScanMatchingCompletedEvent {
-        next(): void;
-
-        localFiles?: Array<Anime_LocalFile>;
-    }
-
-    /**
-     * @event ScanHydrationStartedEvent
-     * @file internal/library/scanner/hook_events.go
-     * @description
-     * ScanHydrationStartedEvent is triggered when the file hydration process begins.
-     * Prevent default to skip the rest of the hydration process, in which case the event's local files will be used.
-     */
-    function onScanHydrationStarted(cb: (event: ScanHydrationStartedEvent) => void): void;
-
-    interface ScanHydrationStartedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        localFiles?: Array<Anime_LocalFile>;
-        allMedia?: Array<Anime_NormalizedMedia>;
-    }
-
-    /**
-     * @event ScanLocalFileHydrationStartedEvent
-     * @file internal/library/scanner/hook_events.go
-     * @description
-     * ScanLocalFileHydrationStartedEvent is triggered when a local file's metadata is about to be hydrated.
-     * Prevent default to skip the default hydration and override the hydration.
-     */
-    function onScanLocalFileHydrationStarted(cb: (event: ScanLocalFileHydrationStartedEvent) => void): void;
-
-    interface ScanLocalFileHydrationStartedEvent {
-        next(): void;
-
-        preventDefault(): void;
-
-        localFile?: Anime_LocalFile;
-        media?: Anime_NormalizedMedia;
-    }
-
-    /**
-     * @event ScanLocalFileHydratedEvent
-     * @file internal/library/scanner/hook_events.go
-     * @description
-     * ScanLocalFileHydratedEvent is triggered when a local file's metadata is hydrated
-     */
-    function onScanLocalFileHydrated(cb: (event: ScanLocalFileHydratedEvent) => void): void;
-
-    interface ScanLocalFileHydratedEvent {
-        next(): void;
-
-        localFile?: Anime_LocalFile;
-        mediaId: number;
-        episode: number;
     }
 
 

@@ -1,3 +1,4 @@
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { __scanner_modalIsOpen } from "@/app/(main)/_features/anime-library/_containers/scanner-modal"
 import { __mainLibrary_paramsAtom, __mainLibrary_paramsInputAtom } from "@/app/(main)/_features/anime-library/_lib/handle-library-collection"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
@@ -45,15 +46,19 @@ export function EmptyLibraryView(props: EmptyLibraryViewProps) {
                     <div className="w-fit mx-auto space-y-4">
                         {!!serverStatus?.settings?.library?.libraryPath ? <>
                             <h2>Empty library</h2>
-                            <Button
-                                intent="primary-outline"
-                                leftIcon={<FiSearch />}
-                                size="xl"
-                                rounded
-                                onClick={() => setScannerModalOpen(true)}
-                            >
-                                Scan your library
-                            </Button>
+                            {/* Garceslab Anime: the local library scanner is parked (S-16b) */}
+                            <ComingSoon label="Scan your library">
+                                <Button
+                                    intent="primary-outline"
+                                    leftIcon={<FiSearch />}
+                                    size="xl"
+                                    rounded
+                                    disabled
+                                    onClick={() => setScannerModalOpen(true)}
+                                >
+                                    Scan your library
+                                </Button>
+                            </ComingSoon>
                         </> : (
                             <LuffyError
                                 title="Your library is empty"

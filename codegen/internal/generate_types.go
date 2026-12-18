@@ -18,8 +18,8 @@ const (
 
 // Structs that are not directly referenced by the API routes but are needed for the Typescript file.
 var additionalStructNames = []string{
-	"autoselect.StreamAutoSelectStatusPayload",
-	"autoselect.AutoSelectCandidate",
+	"modules/releases/contracts.StreamAutoSelectStatusPayload",
+	"modules/releases/contracts.AutoSelectCandidate",
 	"torrentstream.TorrentLoadingStatus",
 	"torrentstream.TorrentStatus",
 	"debrid_client.StreamState",

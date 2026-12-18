@@ -8,7 +8,7 @@ import { __unknownMedia_drawerIsOpen } from "@/app/(main)/_features/anime-librar
 import { __unmatchedFileManagerIsOpen } from "@/app/(main)/_features/anime-library/_containers/unmatched-file-manager"
 import { __home_currentView } from "@/app/(main)/_features/home/home-screen"
 import { HomeSettingsButton } from "@/app/(main)/_features/home/home-settings-button"
-import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
+import { COMING_SOON, ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { libraryExplorer_drawerOpenAtom } from "@/app/(main)/_features/library-explorer/library-explorer.atoms"
 import { useNakamaStatus } from "@/app/(main)/_features/nakama/nakama-manager"
 import { usePlaylistEditorManager } from "@/app/(main)/_features/playlists/lib/playlist-editor-manager"
@@ -145,21 +145,19 @@ export function HomeToolbar(props: HomeToolbarProps) {
                     </>
                 )}
                 {/*Shows up even when there's no local entries*/}
-                {!isNakamaLibrary && hasLibraryPath && <Tooltip
-                    trigger={<div>
-                        <Button
-                            data-home-toolbar-scan-button
-                            intent={hasEntries ? "white-subtle" : "primary"}
-                            leftIcon={hasEntries ? <LuFolderSync className="text-xl" /> : <LuFolderSearch className="text-xl" />}
-                            onClick={() => setScannerModalOpen(true)}
-                            hideTextOnSmallScreen
-                        >
-                            {hasEntries ? "Refresh" : "Scan"}
-                        </Button>
-                    </div>}
-                >
-                    {hasEntries ? "Refresh Anime Library" : "Scan Anime Library"}
-                </Tooltip>}
+                {/* Garceslab Anime: the local library scanner is parked (S-16b) */}
+                {!isNakamaLibrary && hasLibraryPath && <ComingSoon label={hasEntries ? "Refresh Anime Library" : "Scan Anime Library"}>
+                    <Button
+                        data-home-toolbar-scan-button
+                        intent={hasEntries ? "white-subtle" : "primary"}
+                        leftIcon={hasEntries ? <LuFolderSync className="text-xl" /> : <LuFolderSearch className="text-xl" />}
+                        disabled
+                        onClick={() => setScannerModalOpen(true)}
+                        hideTextOnSmallScreen
+                    >
+                        {hasEntries ? "Refresh" : "Scan"}
+                    </Button>
+                </ComingSoon>}
                 {(!isNakamaLibrary && unmatchedLocalFiles.length > 0) && <Button
                     data-home-toolbar-unmatched-button
                     intent="alert"
@@ -250,15 +248,15 @@ export function HomeToolbar(props: HomeToolbarProps) {
                             <span>Ignored files</span>
                         </DropdownMenuItem>
 
-                        <SeaLink href="/scan-summaries">
-                            <DropdownMenuItem
-                                data-home-toolbar-scan-summaries-button
-                                // className={cn({ "!text-[--muted]": !hasEntries })}
-                            >
-                                <TbReportSearch />
-                                <span>Scan summaries</span>
-                            </DropdownMenuItem>
-                        </SeaLink>
+                        {/* Garceslab Anime: the scan summaries are parked with the scanner (S-16b) */}
+                        <DropdownMenuItem
+                            data-home-toolbar-scan-summaries-button
+                            disabled
+                            className="!text-[--muted] cursor-not-allowed"
+                        >
+                            <TbReportSearch />
+                            <span>Scan summaries ({COMING_SOON.toLowerCase()})</span>
+                        </DropdownMenuItem>
 
                         {/*{!(isStreamingOnly || isNakamaLibrary) && <PlayRandomEpisodeButton />}*/}
 

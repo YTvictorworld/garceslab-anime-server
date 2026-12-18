@@ -85,26 +85,3 @@ func TestLibraryBridgeCharacterizationLocalFiles(t *testing.T) {
 	_, _, err = GetLocalFiles(database)
 	assert.Error(t, err, "a newest row that isn't valid JSON is an error")
 }
-
-// The shelved local files: none saved is (nil, nil); one row (id 1) is overwritten on each save.
-func TestLibraryBridgeCharacterizationShelvedLocalFiles(t *testing.T) {
-	database := newBridgeTestDatabase(t)
-
-	lfs, err := GetShelvedLocalFiles(database)
-	require.NoError(t, err)
-	assert.Nil(t, lfs)
-
-	files := localfile.NewTestLocalFiles(localfile.TestLocalFileGroup{LibraryPath: "/library",
-		FilePathTemplate: "/library/c/ep-%ep.mkv", MediaID: 3,
-		Episodes: []localfile.TestLocalFileEpisode{{Episode: 1, AniDBEpisode: "1", Type: localfile.LocalFileTypeMain},
-			{Episode: 2, AniDBEpisode: "2", Type: localfile.LocalFileTypeMain}}})
-	require.NoError(t, SaveShelvedLocalFiles(database, files))
-	require.NoError(t, SaveShelvedLocalFiles(database, files[:1]))
-
-	lfs, err = GetShelvedLocalFiles(database)
-	require.NoError(t, err)
-	assert.Len(t, lfs, 1)
-	var count int64
-	require.NoError(t, database.Gorm().Model(&models.ShelvedLocalFiles{}).Count(&count).Error)
-	assert.Equal(t, int64(1), count)
-}

@@ -1,0 +1,3071 @@
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 0,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": null,
+    "preferredSources": null,
+    "providers": null,
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": null
+  }
+}
+
+POST /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 1,
+    "excludeTerms": [
+      "CamRip"
+    ],
+    "minSeeders": 3,
+    "multipleAudioPreference": "prefer",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": [
+      "Spanish"
+    ],
+    "preferredSources": null,
+    "providers": [
+      "animetosho"
+    ],
+    "releaseGroups": [
+      "SubsPlease"
+    ],
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": [
+      "1080p",
+      "720p"
+    ],
+    "uncachedLanguage": "wait"
+  }
+}
+
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 1,
+    "excludeTerms": [
+      "CamRip"
+    ],
+    "minSeeders": 3,
+    "multipleAudioPreference": "prefer",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": [
+      "Spanish"
+    ],
+    "preferredSources": null,
+    "providers": [
+      "animetosho"
+    ],
+    "releaseGroups": [
+      "SubsPlease"
+    ],
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": [
+      "1080p",
+      "720p"
+    ],
+    "uncachedLanguage": "wait"
+  }
+}
+
+DELETE /api/v1/auto-select/profile -> OK
+{
+  "data": true
+}
+
+GET /api/v1/auto-select/profile -> OK
+{
+  "data": {
+    "batchPreference": "",
+    "bestReleasePreference": "",
+    "dbId": 0,
+    "excludeTerms": null,
+    "multipleAudioPreference": "",
+    "multipleSubsPreference": "",
+    "preferredCodecs": null,
+    "preferredLanguages": null,
+    "preferredSources": null,
+    "providers": null,
+    "releaseGroups": null,
+    "requireCodec": false,
+    "requireLanguage": false,
+    "requireSource": false,
+    "resolutions": null
+  }
+}
+
+POST /api/v1/anilist/list-entry -> OK
+{
+  "data": true
+}
+
+GET /api/v1/library/local-files -> OK
+{
+  "data": [
+    {
+      "ignored": false,
+      "locked": true,
+      "mediaId": 1001,
+      "metadata": {
+        "aniDBEpisode": "1",
+        "episode": 1,
+        "type": "main"
+      },
+      "name": "Alpha - 01.mkv",
+      "parsedFolderInfo": [
+        {
+          "original": "Alpha",
+          "title": "Alpha"
+        }
+      ],
+      "parsedInfo": {
+        "episode": "01",
+        "original": "Alpha - 01.mkv",
+        "title": "Alpha"
+      },
+      "path": "/anime/Alpha/Alpha - 01.mkv"
+    },
+    {
+      "ignored": false,
+      "locked": true,
+      "mediaId": 1001,
+      "metadata": {
+        "aniDBEpisode": "2",
+        "episode": 2,
+        "type": "main"
+      },
+      "name": "Alpha - 02.mkv",
+      "parsedFolderInfo": [
+        {
+          "original": "Alpha",
+          "title": "Alpha"
+        }
+      ],
+      "parsedInfo": {
+        "episode": "02",
+        "original": "Alpha - 02.mkv",
+        "title": "Alpha"
+      },
+      "path": "/anime/Alpha/Alpha - 02.mkv"
+    },
+    {
+      "ignored": false,
+      "locked": false,
+      "mediaId": 0,
+      "metadata": {
+        "aniDBEpisode": "",
+        "episode": 0,
+        "type": ""
+      },
+      "name": "Unknown - 01.mkv",
+      "parsedFolderInfo": [
+        {
+          "original": "Unknown",
+          "title": "Unknown"
+        }
+      ],
+      "parsedInfo": {
+        "episode": "01",
+        "original": "Unknown - 01.mkv",
+        "title": "Unknown"
+      },
+      "path": "/anime/Unknown/Unknown - 01.mkv"
+    },
+    {
+      "ignored": true,
+      "locked": false,
+      "mediaId": 0,
+      "metadata": {
+        "aniDBEpisode": "",
+        "episode": 0,
+        "type": ""
+      },
+      "name": "Ignored - 01.mkv",
+      "parsedFolderInfo": [
+        {
+          "original": "Ignored",
+          "title": "Ignored"
+        }
+      ],
+      "parsedInfo": {
+        "episode": "01",
+        "original": "Ignored - 01.mkv",
+        "title": "Ignored"
+      },
+      "path": "/anime/Ignored/Ignored - 01.mkv"
+    }
+  ]
+}
+
+GET /api/v1/library/collection -> OK
+{
+  "data": {
+    "continueWatchingList": [
+      {
+        "_isNakamaEpisode": false,
+        "absoluteEpisodeNumber": 2,
+        "aniDBEpisode": "2",
+        "baseAnime": {
+          "countryOfOrigin": "JP",
+          "coverImage": {
+            "color": "#336699"
+          },
+          "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+          "duration": 24,
+          "endDate": {
+            "day": 28,
+            "month": 6,
+            "year": 2019
+          },
+          "episodes": 12,
+          "format": "TV",
+          "genres": [
+            "Action",
+            "Comedy"
+          ],
+          "id": 1001,
+          "idMal": 51001,
+          "isAdult": false,
+          "meanScore": 70,
+          "season": "SPRING",
+          "seasonYear": 2019,
+          "siteUrl": "https://anilist.co/anime/1001",
+          "startDate": {
+            "day": 5,
+            "month": 4,
+            "year": 2019
+          },
+          "status": "FINISHED",
+          "synonyms": [
+            "Fixture Alpha (synthetic)"
+          ],
+          "title": {
+            "english": "Fixture Alpha",
+            "romaji": "Fixture Alpha",
+            "userPreferred": "Fixture Alpha"
+          },
+          "type": "ANIME"
+        },
+        "displayTitle": "Episode 2",
+        "episodeMetadata": {},
+        "episodeNumber": 2,
+        "episodeTitle": "Second",
+        "fileMetadata": {
+          "aniDBEpisode": "2",
+          "episode": 2,
+          "type": "main"
+        },
+        "isDownloaded": true,
+        "isInvalid": false,
+        "localFile": {
+          "ignored": false,
+          "locked": true,
+          "mediaId": 1001,
+          "metadata": {
+            "aniDBEpisode": "2",
+            "episode": 2,
+            "type": "main"
+          },
+          "name": "Alpha - 02.mkv",
+          "parsedFolderInfo": [
+            {
+              "original": "Alpha",
+              "title": "Alpha"
+            }
+          ],
+          "parsedInfo": {
+            "episode": "02",
+            "original": "Alpha - 02.mkv",
+            "title": "Alpha"
+          },
+          "path": "/anime/Alpha/Alpha - 02.mkv"
+        },
+        "progressNumber": 2,
+        "type": "main"
+      }
+    ],
+    "ignoredLocalFiles": [
+      {
+        "ignored": true,
+        "locked": false,
+        "mediaId": 0,
+        "metadata": {
+          "aniDBEpisode": "",
+          "episode": 0,
+          "type": ""
+        },
+        "name": "Ignored - 01.mkv",
+        "parsedFolderInfo": [
+          {
+            "original": "Ignored",
+            "title": "Ignored"
+          }
+        ],
+        "parsedInfo": {
+          "episode": "01",
+          "original": "Ignored - 01.mkv",
+          "title": "Ignored"
+        },
+        "path": "/anime/Ignored/Ignored - 01.mkv"
+      }
+    ],
+    "lists": [
+      {
+        "entries": [
+          {
+            "libraryData": {
+              "allFilesLocked": true,
+              "mainFileCount": 2,
+              "sharedPath": "/anime/Alpha",
+              "unwatchedCount": 1
+            },
+            "listData": {
+              "createdAt": "\u003ctime\u003e",
+              "progress": 1,
+              "status": "CURRENT",
+              "updatedAt": "\u003ctime\u003e"
+            },
+            "media": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "mediaId": 1001
+          }
+        ],
+        "status": "CURRENT",
+        "type": "CURRENT"
+      }
+    ],
+    "stats": {
+      "totalEntries": 1,
+      "totalFiles": 4,
+      "totalMovies": 0,
+      "totalShows": 1,
+      "totalSize": "0 B",
+      "totalSpecials": 0
+    },
+    "unknownGroups": [],
+    "unmatchedGroups": [
+      {
+        "dir": "/anime/Unknown",
+        "localFiles": [
+          {
+            "ignored": false,
+            "locked": false,
+            "mediaId": 0,
+            "metadata": {
+              "aniDBEpisode": "",
+              "episode": 0,
+              "type": ""
+            },
+            "name": "Unknown - 01.mkv",
+            "parsedFolderInfo": [
+              {
+                "original": "Unknown",
+                "title": "Unknown"
+              }
+            ],
+            "parsedInfo": {
+              "episode": "01",
+              "original": "Unknown - 01.mkv",
+              "title": "Unknown"
+            },
+            "path": "/anime/Unknown/Unknown - 01.mkv"
+          }
+        ],
+        "suggestions": []
+      }
+    ],
+    "unmatchedLocalFiles": [
+      {
+        "ignored": false,
+        "locked": false,
+        "mediaId": 0,
+        "metadata": {
+          "aniDBEpisode": "",
+          "episode": 0,
+          "type": ""
+        },
+        "name": "Unknown - 01.mkv",
+        "parsedFolderInfo": [
+          {
+            "original": "Unknown",
+            "title": "Unknown"
+          }
+        ],
+        "parsedInfo": {
+          "episode": "01",
+          "original": "Unknown - 01.mkv",
+          "title": "Unknown"
+        },
+        "path": "/anime/Unknown/Unknown - 01.mkv"
+      }
+    ]
+  }
+}
+
+GET /api/v1/library/anime-entry/1001 -> OK
+{
+  "data": {
+    "_isNakamaEntry": false,
+    "anidbId": 0,
+    "currentEpisodeCount": 12,
+    "downloadInfo": {
+      "absoluteOffset": 0,
+      "batchAll": false,
+      "canBatch": true,
+      "episodesToDownload": [
+        {
+          "aniDBEpisode": "3",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "3",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 3",
+            "episodeMetadata": {},
+            "episodeNumber": 3,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "3",
+              "episode": 3,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 3,
+            "type": "main"
+          },
+          "episodeNumber": 3
+        },
+        {
+          "aniDBEpisode": "4",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "4",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 4",
+            "episodeMetadata": {},
+            "episodeNumber": 4,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "4",
+              "episode": 4,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 4,
+            "type": "main"
+          },
+          "episodeNumber": 4
+        },
+        {
+          "aniDBEpisode": "5",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "5",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 5",
+            "episodeMetadata": {},
+            "episodeNumber": 5,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "5",
+              "episode": 5,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 5,
+            "type": "main"
+          },
+          "episodeNumber": 5
+        },
+        {
+          "aniDBEpisode": "6",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "6",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 6",
+            "episodeMetadata": {},
+            "episodeNumber": 6,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "6",
+              "episode": 6,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 6,
+            "type": "main"
+          },
+          "episodeNumber": 6
+        },
+        {
+          "aniDBEpisode": "7",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "7",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 7",
+            "episodeMetadata": {},
+            "episodeNumber": 7,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "7",
+              "episode": 7,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 7,
+            "type": "main"
+          },
+          "episodeNumber": 7
+        },
+        {
+          "aniDBEpisode": "8",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "8",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 8",
+            "episodeMetadata": {},
+            "episodeNumber": 8,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "8",
+              "episode": 8,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 8,
+            "type": "main"
+          },
+          "episodeNumber": 8
+        },
+        {
+          "aniDBEpisode": "9",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "9",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 9",
+            "episodeMetadata": {},
+            "episodeNumber": 9,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "9",
+              "episode": 9,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 9,
+            "type": "main"
+          },
+          "episodeNumber": 9
+        },
+        {
+          "aniDBEpisode": "10",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "10",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 10",
+            "episodeMetadata": {},
+            "episodeNumber": 10,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "10",
+              "episode": 10,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 10,
+            "type": "main"
+          },
+          "episodeNumber": 10
+        },
+        {
+          "aniDBEpisode": "11",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "11",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 11",
+            "episodeMetadata": {},
+            "episodeNumber": 11,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "11",
+              "episode": 11,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 11,
+            "type": "main"
+          },
+          "episodeNumber": 11
+        },
+        {
+          "aniDBEpisode": "12",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "12",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 24,
+              "endDate": {
+                "day": 28,
+                "month": 6,
+                "year": 2019
+              },
+              "episodes": 12,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Comedy"
+              ],
+              "id": 1001,
+              "idMal": 51001,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "SPRING",
+              "seasonYear": 2019,
+              "siteUrl": "https://anilist.co/anime/1001",
+              "startDate": {
+                "day": 5,
+                "month": 4,
+                "year": 2019
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Alpha (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Alpha",
+                "romaji": "Fixture Alpha",
+                "userPreferred": "Fixture Alpha"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 12",
+            "episodeMetadata": {},
+            "episodeNumber": 12,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "12",
+              "episode": 12,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 12,
+            "type": "main"
+          },
+          "episodeNumber": 12
+        }
+      ],
+      "hasInaccurateSchedule": false,
+      "rewatch": false
+    },
+    "episodes": [
+      {
+        "_isNakamaEpisode": false,
+        "absoluteEpisodeNumber": 1,
+        "aniDBEpisode": "1",
+        "baseAnime": {
+          "countryOfOrigin": "JP",
+          "coverImage": {
+            "color": "#336699"
+          },
+          "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+          "duration": 24,
+          "endDate": {
+            "day": 28,
+            "month": 6,
+            "year": 2019
+          },
+          "episodes": 12,
+          "format": "TV",
+          "genres": [
+            "Action",
+            "Comedy"
+          ],
+          "id": 1001,
+          "idMal": 51001,
+          "isAdult": false,
+          "meanScore": 70,
+          "season": "SPRING",
+          "seasonYear": 2019,
+          "siteUrl": "https://anilist.co/anime/1001",
+          "startDate": {
+            "day": 5,
+            "month": 4,
+            "year": 2019
+          },
+          "status": "FINISHED",
+          "synonyms": [
+            "Fixture Alpha (synthetic)"
+          ],
+          "title": {
+            "english": "Fixture Alpha",
+            "romaji": "Fixture Alpha",
+            "userPreferred": "Fixture Alpha"
+          },
+          "type": "ANIME"
+        },
+        "displayTitle": "Episode 1",
+        "episodeMetadata": {},
+        "episodeNumber": 1,
+        "episodeTitle": "First",
+        "fileMetadata": {
+          "aniDBEpisode": "1",
+          "episode": 1,
+          "type": "main"
+        },
+        "isDownloaded": true,
+        "isInvalid": false,
+        "localFile": {
+          "ignored": false,
+          "locked": true,
+          "mediaId": 1001,
+          "metadata": {
+            "aniDBEpisode": "1",
+            "episode": 1,
+            "type": "main"
+          },
+          "name": "Alpha - 01.mkv",
+          "parsedFolderInfo": [
+            {
+              "original": "Alpha",
+              "title": "Alpha"
+            }
+          ],
+          "parsedInfo": {
+            "episode": "01",
+            "original": "Alpha - 01.mkv",
+            "title": "Alpha"
+          },
+          "path": "/anime/Alpha/Alpha - 01.mkv"
+        },
+        "progressNumber": 1,
+        "type": "main"
+      },
+      {
+        "_isNakamaEpisode": false,
+        "absoluteEpisodeNumber": 2,
+        "aniDBEpisode": "2",
+        "baseAnime": {
+          "countryOfOrigin": "JP",
+          "coverImage": {
+            "color": "#336699"
+          },
+          "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+          "duration": 24,
+          "endDate": {
+            "day": 28,
+            "month": 6,
+            "year": 2019
+          },
+          "episodes": 12,
+          "format": "TV",
+          "genres": [
+            "Action",
+            "Comedy"
+          ],
+          "id": 1001,
+          "idMal": 51001,
+          "isAdult": false,
+          "meanScore": 70,
+          "season": "SPRING",
+          "seasonYear": 2019,
+          "siteUrl": "https://anilist.co/anime/1001",
+          "startDate": {
+            "day": 5,
+            "month": 4,
+            "year": 2019
+          },
+          "status": "FINISHED",
+          "synonyms": [
+            "Fixture Alpha (synthetic)"
+          ],
+          "title": {
+            "english": "Fixture Alpha",
+            "romaji": "Fixture Alpha",
+            "userPreferred": "Fixture Alpha"
+          },
+          "type": "ANIME"
+        },
+        "displayTitle": "Episode 2",
+        "episodeMetadata": {},
+        "episodeNumber": 2,
+        "episodeTitle": "Second",
+        "fileMetadata": {
+          "aniDBEpisode": "2",
+          "episode": 2,
+          "type": "main"
+        },
+        "isDownloaded": true,
+        "isInvalid": false,
+        "localFile": {
+          "ignored": false,
+          "locked": true,
+          "mediaId": 1001,
+          "metadata": {
+            "aniDBEpisode": "2",
+            "episode": 2,
+            "type": "main"
+          },
+          "name": "Alpha - 02.mkv",
+          "parsedFolderInfo": [
+            {
+              "original": "Alpha",
+              "title": "Alpha"
+            }
+          ],
+          "parsedInfo": {
+            "episode": "02",
+            "original": "Alpha - 02.mkv",
+            "title": "Alpha"
+          },
+          "path": "/anime/Alpha/Alpha - 02.mkv"
+        },
+        "progressNumber": 2,
+        "type": "main"
+      }
+    ],
+    "libraryData": {
+      "allFilesLocked": true,
+      "mainFileCount": 2,
+      "sharedPath": "/anime/Alpha",
+      "unwatchedCount": 1
+    },
+    "listData": {
+      "createdAt": "\u003ctime\u003e",
+      "progress": 1,
+      "status": "CURRENT",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "localFiles": [
+      {
+        "ignored": false,
+        "locked": true,
+        "mediaId": 1001,
+        "metadata": {
+          "aniDBEpisode": "1",
+          "episode": 1,
+          "type": "main"
+        },
+        "name": "Alpha - 01.mkv",
+        "parsedFolderInfo": [
+          {
+            "original": "Alpha",
+            "title": "Alpha"
+          }
+        ],
+        "parsedInfo": {
+          "episode": "01",
+          "original": "Alpha - 01.mkv",
+          "title": "Alpha"
+        },
+        "path": "/anime/Alpha/Alpha - 01.mkv"
+      },
+      {
+        "ignored": false,
+        "locked": true,
+        "mediaId": 1001,
+        "metadata": {
+          "aniDBEpisode": "2",
+          "episode": 2,
+          "type": "main"
+        },
+        "name": "Alpha - 02.mkv",
+        "parsedFolderInfo": [
+          {
+            "original": "Alpha",
+            "title": "Alpha"
+          }
+        ],
+        "parsedInfo": {
+          "episode": "02",
+          "original": "Alpha - 02.mkv",
+          "title": "Alpha"
+        },
+        "path": "/anime/Alpha/Alpha - 02.mkv"
+      }
+    ],
+    "media": {
+      "countryOfOrigin": "JP",
+      "coverImage": {
+        "color": "#336699"
+      },
+      "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+      "duration": 24,
+      "endDate": {
+        "day": 28,
+        "month": 6,
+        "year": 2019
+      },
+      "episodes": 12,
+      "format": "TV",
+      "genres": [
+        "Action",
+        "Comedy"
+      ],
+      "id": 1001,
+      "idMal": 51001,
+      "isAdult": false,
+      "meanScore": 70,
+      "season": "SPRING",
+      "seasonYear": 2019,
+      "siteUrl": "https://anilist.co/anime/1001",
+      "startDate": {
+        "day": 5,
+        "month": 4,
+        "year": 2019
+      },
+      "status": "FINISHED",
+      "synonyms": [
+        "Fixture Alpha (synthetic)"
+      ],
+      "title": {
+        "english": "Fixture Alpha",
+        "romaji": "Fixture Alpha",
+        "userPreferred": "Fixture Alpha"
+      },
+      "type": "ANIME"
+    },
+    "mediaId": 1001,
+    "nextEpisode": {
+      "_isNakamaEpisode": false,
+      "absoluteEpisodeNumber": 2,
+      "aniDBEpisode": "2",
+      "baseAnime": {
+        "countryOfOrigin": "JP",
+        "coverImage": {
+          "color": "#336699"
+        },
+        "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+        "duration": 24,
+        "endDate": {
+          "day": 28,
+          "month": 6,
+          "year": 2019
+        },
+        "episodes": 12,
+        "format": "TV",
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "id": 1001,
+        "idMal": 51001,
+        "isAdult": false,
+        "meanScore": 70,
+        "season": "SPRING",
+        "seasonYear": 2019,
+        "siteUrl": "https://anilist.co/anime/1001",
+        "startDate": {
+          "day": 5,
+          "month": 4,
+          "year": 2019
+        },
+        "status": "FINISHED",
+        "synonyms": [
+          "Fixture Alpha (synthetic)"
+        ],
+        "title": {
+          "english": "Fixture Alpha",
+          "romaji": "Fixture Alpha",
+          "userPreferred": "Fixture Alpha"
+        },
+        "type": "ANIME"
+      },
+      "displayTitle": "Episode 2",
+      "episodeMetadata": {},
+      "episodeNumber": 2,
+      "episodeTitle": "Second",
+      "fileMetadata": {
+        "aniDBEpisode": "2",
+        "episode": 2,
+        "type": "main"
+      },
+      "isDownloaded": true,
+      "isInvalid": false,
+      "localFile": {
+        "ignored": false,
+        "locked": true,
+        "mediaId": 1001,
+        "metadata": {
+          "aniDBEpisode": "2",
+          "episode": 2,
+          "type": "main"
+        },
+        "name": "Alpha - 02.mkv",
+        "parsedFolderInfo": [
+          {
+            "original": "Alpha",
+            "title": "Alpha"
+          }
+        ],
+        "parsedInfo": {
+          "episode": "02",
+          "original": "Alpha - 02.mkv",
+          "title": "Alpha"
+        },
+        "path": "/anime/Alpha/Alpha - 02.mkv"
+      },
+      "progressNumber": 2,
+      "type": "main"
+    }
+  }
+}
+
+GET /api/v1/library/anime-entry/1004 -> OK
+{
+  "data": {
+    "_isNakamaEntry": false,
+    "anidbId": 0,
+    "currentEpisodeCount": 24,
+    "downloadInfo": {
+      "absoluteOffset": 0,
+      "batchAll": true,
+      "canBatch": true,
+      "episodesToDownload": [
+        {
+          "aniDBEpisode": "1",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 1,
+            "aniDBEpisode": "1",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 1",
+            "episodeMetadata": {},
+            "episodeNumber": 1,
+            "episodeTitle": "First",
+            "fileMetadata": {
+              "aniDBEpisode": "1",
+              "episode": 1,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 1,
+            "type": "main"
+          },
+          "episodeNumber": 1
+        },
+        {
+          "aniDBEpisode": "2",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 2,
+            "aniDBEpisode": "2",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 2",
+            "episodeMetadata": {},
+            "episodeNumber": 2,
+            "episodeTitle": "Second",
+            "fileMetadata": {
+              "aniDBEpisode": "2",
+              "episode": 2,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 2,
+            "type": "main"
+          },
+          "episodeNumber": 2
+        },
+        {
+          "aniDBEpisode": "3",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "3",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 3",
+            "episodeMetadata": {},
+            "episodeNumber": 3,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "3",
+              "episode": 3,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 3,
+            "type": "main"
+          },
+          "episodeNumber": 3
+        },
+        {
+          "aniDBEpisode": "4",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "4",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 4",
+            "episodeMetadata": {},
+            "episodeNumber": 4,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "4",
+              "episode": 4,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 4,
+            "type": "main"
+          },
+          "episodeNumber": 4
+        },
+        {
+          "aniDBEpisode": "5",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "5",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 5",
+            "episodeMetadata": {},
+            "episodeNumber": 5,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "5",
+              "episode": 5,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 5,
+            "type": "main"
+          },
+          "episodeNumber": 5
+        },
+        {
+          "aniDBEpisode": "6",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "6",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 6",
+            "episodeMetadata": {},
+            "episodeNumber": 6,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "6",
+              "episode": 6,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 6,
+            "type": "main"
+          },
+          "episodeNumber": 6
+        },
+        {
+          "aniDBEpisode": "7",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "7",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 7",
+            "episodeMetadata": {},
+            "episodeNumber": 7,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "7",
+              "episode": 7,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 7,
+            "type": "main"
+          },
+          "episodeNumber": 7
+        },
+        {
+          "aniDBEpisode": "8",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "8",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 8",
+            "episodeMetadata": {},
+            "episodeNumber": 8,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "8",
+              "episode": 8,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 8,
+            "type": "main"
+          },
+          "episodeNumber": 8
+        },
+        {
+          "aniDBEpisode": "9",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "9",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 9",
+            "episodeMetadata": {},
+            "episodeNumber": 9,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "9",
+              "episode": 9,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 9,
+            "type": "main"
+          },
+          "episodeNumber": 9
+        },
+        {
+          "aniDBEpisode": "10",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "10",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 10",
+            "episodeMetadata": {},
+            "episodeNumber": 10,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "10",
+              "episode": 10,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 10,
+            "type": "main"
+          },
+          "episodeNumber": 10
+        },
+        {
+          "aniDBEpisode": "11",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "11",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 11",
+            "episodeMetadata": {},
+            "episodeNumber": 11,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "11",
+              "episode": 11,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 11,
+            "type": "main"
+          },
+          "episodeNumber": 11
+        },
+        {
+          "aniDBEpisode": "12",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "12",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 12",
+            "episodeMetadata": {},
+            "episodeNumber": 12,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "12",
+              "episode": 12,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 12,
+            "type": "main"
+          },
+          "episodeNumber": 12
+        },
+        {
+          "aniDBEpisode": "13",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "13",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 13",
+            "episodeMetadata": {},
+            "episodeNumber": 13,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "13",
+              "episode": 13,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 13,
+            "type": "main"
+          },
+          "episodeNumber": 13
+        },
+        {
+          "aniDBEpisode": "14",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "14",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 14",
+            "episodeMetadata": {},
+            "episodeNumber": 14,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "14",
+              "episode": 14,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 14,
+            "type": "main"
+          },
+          "episodeNumber": 14
+        },
+        {
+          "aniDBEpisode": "15",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "15",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 15",
+            "episodeMetadata": {},
+            "episodeNumber": 15,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "15",
+              "episode": 15,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 15,
+            "type": "main"
+          },
+          "episodeNumber": 15
+        },
+        {
+          "aniDBEpisode": "16",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "16",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 16",
+            "episodeMetadata": {},
+            "episodeNumber": 16,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "16",
+              "episode": 16,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 16,
+            "type": "main"
+          },
+          "episodeNumber": 16
+        },
+        {
+          "aniDBEpisode": "17",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "17",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 17",
+            "episodeMetadata": {},
+            "episodeNumber": 17,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "17",
+              "episode": 17,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 17,
+            "type": "main"
+          },
+          "episodeNumber": 17
+        },
+        {
+          "aniDBEpisode": "18",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "18",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 18",
+            "episodeMetadata": {},
+            "episodeNumber": 18,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "18",
+              "episode": 18,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 18,
+            "type": "main"
+          },
+          "episodeNumber": 18
+        },
+        {
+          "aniDBEpisode": "19",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "19",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 19",
+            "episodeMetadata": {},
+            "episodeNumber": 19,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "19",
+              "episode": 19,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 19,
+            "type": "main"
+          },
+          "episodeNumber": 19
+        },
+        {
+          "aniDBEpisode": "20",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "20",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 20",
+            "episodeMetadata": {},
+            "episodeNumber": 20,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "20",
+              "episode": 20,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 20,
+            "type": "main"
+          },
+          "episodeNumber": 20
+        },
+        {
+          "aniDBEpisode": "21",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "21",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 21",
+            "episodeMetadata": {},
+            "episodeNumber": 21,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "21",
+              "episode": 21,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 21,
+            "type": "main"
+          },
+          "episodeNumber": 21
+        },
+        {
+          "aniDBEpisode": "22",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "22",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 22",
+            "episodeMetadata": {},
+            "episodeNumber": 22,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "22",
+              "episode": 22,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 22,
+            "type": "main"
+          },
+          "episodeNumber": 22
+        },
+        {
+          "aniDBEpisode": "23",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "23",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 23",
+            "episodeMetadata": {},
+            "episodeNumber": 23,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "23",
+              "episode": 23,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 23,
+            "type": "main"
+          },
+          "episodeNumber": 23
+        },
+        {
+          "aniDBEpisode": "24",
+          "episode": {
+            "_isNakamaEpisode": false,
+            "absoluteEpisodeNumber": 0,
+            "aniDBEpisode": "24",
+            "baseAnime": {
+              "countryOfOrigin": "JP",
+              "coverImage": {
+                "color": "#336699"
+              },
+              "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+              "duration": 23,
+              "endDate": {
+                "day": 26,
+                "month": 6,
+                "year": 2015
+              },
+              "episodes": 24,
+              "format": "TV",
+              "genres": [
+                "Action",
+                "Sci-Fi"
+              ],
+              "id": 1004,
+              "idMal": 51004,
+              "isAdult": false,
+              "meanScore": 70,
+              "season": "WINTER",
+              "seasonYear": 2015,
+              "siteUrl": "https://anilist.co/anime/1004",
+              "startDate": {
+                "day": 9,
+                "month": 1,
+                "year": 2015
+              },
+              "status": "FINISHED",
+              "synonyms": [
+                "Fixture Delta (synthetic)"
+              ],
+              "title": {
+                "english": "Fixture Delta",
+                "romaji": "Fixture Delta",
+                "userPreferred": "Fixture Delta"
+              },
+              "type": "ANIME"
+            },
+            "displayTitle": "Episode 24",
+            "episodeMetadata": {},
+            "episodeNumber": 24,
+            "episodeTitle": "",
+            "fileMetadata": {
+              "aniDBEpisode": "24",
+              "episode": 24,
+              "type": "main"
+            },
+            "isDownloaded": false,
+            "isInvalid": false,
+            "localFile": null,
+            "progressNumber": 24,
+            "type": "main"
+          },
+          "episodeNumber": 24
+        }
+      ],
+      "hasInaccurateSchedule": false,
+      "rewatch": false
+    },
+    "episodes": null,
+    "libraryData": null,
+    "listData": null,
+    "localFiles": [],
+    "media": {
+      "countryOfOrigin": "JP",
+      "coverImage": {
+        "color": "#336699"
+      },
+      "description": "Synthetic fixture media for Garceslab Anime tests. Not a real title.",
+      "duration": 23,
+      "endDate": {
+        "day": 26,
+        "month": 6,
+        "year": 2015
+      },
+      "episodes": 24,
+      "format": "TV",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "id": 1004,
+      "idMal": 51004,
+      "isAdult": false,
+      "meanScore": 70,
+      "season": "WINTER",
+      "seasonYear": 2015,
+      "siteUrl": "https://anilist.co/anime/1004",
+      "startDate": {
+        "day": 9,
+        "month": 1,
+        "year": 2015
+      },
+      "status": "FINISHED",
+      "synonyms": [
+        "Fixture Delta (synthetic)"
+      ],
+      "title": {
+        "english": "Fixture Delta",
+        "romaji": "Fixture Delta",
+        "userPreferred": "Fixture Delta"
+      },
+      "type": "ANIME"
+    },
+    "mediaId": 1004,
+    "nextEpisode": null
+  }
+}
+

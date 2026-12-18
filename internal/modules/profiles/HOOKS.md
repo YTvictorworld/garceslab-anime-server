@@ -105,7 +105,7 @@ New files: `internal/profiles/sessions/**`, `internal/handlers/profiles_viewers.
 | `internal/debrid/client/stream.go` | `StreamManager` holds a relayed `streamSlot` and one direct slot per client (`takeSlot`, `cancelClientStream`, `eventsFor` = `SendEventTo(client)` for direct streams); `notifyDirect` → `DirectStreamObserver` (resolving/ready/failed); `StreamPlaybackType.IsDirect`; the external player link is sent with `noLog` |
 | `internal/debrid/client/repository.go` | `GetStreamURLFor`, `CancelStreamFor`, `CancelDirectStream`, `DirectStreamClientIds`, `SetDirectStreamObserver`, `SetProviderForTesting`; `GetPreviousStreamOptions` locks; auto-select status via `OnStatusCtx` (to the stream's client) |
 | `internal/debrid/client/finder.go` | `db_bridge.FindAutoSelectProfileCtx(ctx, …)` (requesting profile) |
-| `internal/torrents/autoselect/autoselect.go` | `OnStatusCtx`, `WithStatusClient`/`StatusClient`; `updateStatus` takes ctx |
+| `internal/modules/releases/application/autoselect/autoselect.go` | `OnStatusCtx`, `WithStatusClient`/`StatusClient`; `updateStatus` takes ctx |
 | `internal/database/db_bridge/autoselect_profile.go` | `ProfileAutoSelectCtxHook`, `FindAutoSelectProfileCtx` |
 | `internal/profiles/lane.go` | `AcquireFor(p, clientID)` checks the viewing-slot capacity (`SetCapacityFunc`); `ActiveOwner`; debrid start and manual tracking start left `playbackStartRoutes` |
 | `internal/profiles/middleware.go` | `acquireLaneIfPlayback` passes the client id |

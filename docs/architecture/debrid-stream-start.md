@@ -169,12 +169,12 @@ configured where AIOStreams runs, not in this server.
 ## Code and tests
 
 `internal/modules/debrid/infrastructure/torbox/file_list.go` (cache, fallback, file matching),
-`internal/torrents/analyzer/analyzer.go` (no relation tree with a forced media),
-`internal/torrents/autoselect/timings.go` and `internal/debrid/client/start_timings.go` (the
+`internal/modules/releases/application/analyzer/analyzer.go` (no relation tree with a forced media),
+`internal/modules/releases/application/autoselect/timings.go` and `internal/debrid/client/start_timings.go` (the
 log line).
 
 ```sh
-go test ./internal/modules/debrid/infrastructure/torbox/ ./internal/torrents/analyzer/ ./internal/torrents/autoselect/ ./internal/debrid/client/
+go test ./internal/modules/debrid/infrastructure/torbox/ ./internal/modules/releases/application/analyzer/ ./internal/modules/releases/application/autoselect/ ./internal/debrid/client/
 ```
 
 - `torbox/file_list_test.go` (fake TorBox API): a cached torrent's files come from one batched

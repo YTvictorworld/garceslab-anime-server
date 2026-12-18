@@ -17,6 +17,8 @@ import (
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/profiles"
+	"seanime/internal/modules/releases"
+	releasescontracts "seanime/internal/modules/releases/contracts"
 	"seanime/internal/profiles/store"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
@@ -157,6 +159,29 @@ func catalogCacheOf(app *core.App) *catalog.Cache {
 // record the watch history, which are still legacy code.
 func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager {
 	return library.NewContinuity(fileCacher, logger, database)
+}
+
+// newReleases builds the releases module's services (refactor step S-14). core.NewApp calls it
+// with its torrent search, metadata provider and an AniList platform (the playback one for the
+// debrid client and torrent streaming, the app's one for the availability search), which are
+// still legacy code.
+func newReleases(deps core.ReleasesDeps) releasescontracts.Releases {
+	return releases.New(releases.Deps{
+		Logger:              deps.Logger,
+		TorrentRepository:   deps.TorrentRepository,
+		MetadataProviderRef: deps.MetadataProviderRef,
+		PlatformRef:         deps.PlatformRef,
+	})
+}
+
+// newEpisodeAvailability builds the releases module's episode availability monitor (S-14);
+// core.NewApp gives it the search and the provider and stops it on shutdown.
+func newEpisodeAvailability(
+	search func(ctx context.Context, providerID string, media *anilist.BaseAnime, episodeNumber int) (bool, error),
+	providerID func() (string, bool),
+	onUpdated func(),
+) core.EpisodeAvailability {
+	return releases.NewEpisodeAvailability(search, providerID, onUpdated)
 }
 
 // newDebridProviders builds the debrid module's provider factory (refactor step S-13). core.NewApp

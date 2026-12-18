@@ -1,0 +1,112 @@
+== single episodes with extras (forced=true)
+  [0] Long Franchise/[Group] Long Franchise - 01 (1080p).mkv media=1 episode=1 anidb="1" type="main" main=true
+  [1] Long Franchise/[Group] Long Franchise - 02 (1080p).mkv media=1 episode=2 anidb="2" type="main" main=true
+  [2] Long Franchise/[Group] Long Franchise - 03 (1080p).mkv media=1 episode=3 anidb="3" type="main" main=true
+  [4] Long Franchise/[Group] Long Franchise - 04v2 (1080p).mkv media=1 episode=4 anidb="4" type="main" main=true
+  [5] Long Franchise/Extras/[Group] Long Franchise - NCOP1 (1080p).mkv media=1 episode=1 anidb="1" type="main" main=true
+  [6] Long Franchise/Extras/[Group] Long Franchise - NCED (1080p).mkv media=1 episode=0 anidb="" type="nc" main=false
+  [7] Long Franchise/Specials/[Group] Long Franchise - S01 (1080p).mkv media=1 episode=1 anidb="S1" type="special" main=false
+  [8] Long Franchise/[Group] Long Franchise - 12 END (1080p).mkv media=1 episode=12 anidb="12" type="main" main=true
+  anidb 1 -> [0]
+  anidb 2 -> [1]
+  anidb 3 -> [2]
+  anidb 4 -> [4]
+  anidb 12 -> [8]
+  anidb S1 -> [7]
+  main=[0 1 2 4 5 8] unselected=[3 6 7] corresponding=[0 1 2 4 5 6 7 8] other=[]
+
+== season folder with SxxEyy (forced=true)
+  [0] Long Franchise/Season 1/Long.Franchise.S01E01.1080p.WEB-DL.mkv media=1 episode=1 anidb="1" type="main" main=true
+  [1] Long Franchise/Season 1/Long.Franchise.S01E02.1080p.WEB-DL.mkv media=1 episode=2 anidb="2" type="main" main=true
+  [2] Long Franchise/Season 1/Long.Franchise.S01E10.1080p.WEB-DL.mkv media=1 episode=10 anidb="10" type="main" main=true
+  anidb 1 -> [0]
+  anidb 2 -> [1]
+  anidb 10 -> [2]
+  main=[0 1 2] unselected=[] corresponding=[0 1 2] other=[]
+
+== episode words and odd names (forced=true)
+  [0] Long Franchise Episode 5 [1080p].mp4 media=1 episode=5 anidb="5" type="main" main=true
+  [1] Long Franchise - Ep06 - The Title.mkv media=1 episode=6 anidb="6" type="main" main=true
+  [2] Long Franchise E07.mkv media=1 episode=7 anidb="7" type="main" main=true
+  [3] Long Franchise 08.avi media=1 episode=8 anidb="8" type="main" main=true
+  [4] Long Franchise - 09 [BD][x265].mkv media=1 episode=9 anidb="9" type="main" main=true
+  [5] Long Franchise - Movie.mkv media=1 episode=1 anidb="S1" type="special" main=false
+  [6] Long Franchise - OVA.mkv media=1 episode=1 anidb="S1" type="special" main=false
+  anidb 5 -> [0]
+  anidb 6 -> [1]
+  anidb 7 -> [2]
+  anidb 8 -> [3]
+  anidb 9 -> [4]
+  anidb S1 -> [5]
+  main=[0 1 2 3 4] unselected=[5 6] corresponding=[0 1 2 3 4 5 6] other=[]
+
+== absolute numbers past the season (forced=true)
+  [0] Long Franchise - 11.mkv media=1 episode=11 anidb="11" type="main" main=true
+  [1] Long Franchise - 13.mkv media=0 episode=0 anidb="" type="main" main=true
+  [2] Long Franchise - 24.mkv media=0 episode=0 anidb="" type="main" main=true
+  anidb 11 -> [0]
+  main=[0] unselected=[1 2] corresponding=[0] other=[1 2]
+
+== only non-video files (forced=true)
+  [0] Long Franchise - 01.ass media=1 episode=1 anidb="1" type="main" main=true
+  [1] Long Franchise - 02.ass media=1 episode=2 anidb="2" type="main" main=true
+  anidb 1 -> [0]
+  anidb 2 -> [1]
+  main=[0 1] unselected=[] corresponding=[0 1] other=[]
+
+== single episodes with extras (forced=false)
+  [0] Long Franchise/[Group] Long Franchise - 01 (1080p).mkv media=1 episode=1 anidb="1" type="main" main=true
+  [1] Long Franchise/[Group] Long Franchise - 02 (1080p).mkv media=1 episode=2 anidb="2" type="main" main=true
+  [2] Long Franchise/[Group] Long Franchise - 03 (1080p).mkv media=1 episode=3 anidb="3" type="main" main=true
+  [4] Long Franchise/[Group] Long Franchise - 04v2 (1080p).mkv media=1 episode=4 anidb="4" type="main" main=true
+  [5] Long Franchise/Extras/[Group] Long Franchise - NCOP1 (1080p).mkv media=1 episode=1 anidb="1" type="main" main=true
+  [6] Long Franchise/Extras/[Group] Long Franchise - NCED (1080p).mkv media=1 episode=0 anidb="" type="nc" main=false
+  [7] Long Franchise/Specials/[Group] Long Franchise - S01 (1080p).mkv media=1 episode=1 anidb="S1" type="special" main=false
+  [8] Long Franchise/[Group] Long Franchise - 12 END (1080p).mkv media=1 episode=12 anidb="12" type="main" main=true
+  anidb 1 -> [0]
+  anidb 2 -> [1]
+  anidb 3 -> [2]
+  anidb 4 -> [4]
+  anidb 12 -> [8]
+  anidb S1 -> [7]
+  main=[0 1 2 4 5 8] unselected=[3 6 7] corresponding=[0 1 2 4 5 6 7 8] other=[]
+
+== season folder with SxxEyy (forced=false)
+  [0] Long Franchise/Season 1/Long.Franchise.S01E01.1080p.WEB-DL.mkv media=1 episode=1 anidb="1" type="main" main=true
+  [1] Long Franchise/Season 1/Long.Franchise.S01E02.1080p.WEB-DL.mkv media=1 episode=2 anidb="2" type="main" main=true
+  [2] Long Franchise/Season 1/Long.Franchise.S01E10.1080p.WEB-DL.mkv media=1 episode=10 anidb="10" type="main" main=true
+  anidb 1 -> [0]
+  anidb 2 -> [1]
+  anidb 10 -> [2]
+  main=[0 1 2] unselected=[] corresponding=[0 1 2] other=[]
+
+== episode words and odd names (forced=false)
+  [0] Long Franchise Episode 5 [1080p].mp4 media=1 episode=5 anidb="5" type="main" main=true
+  [1] Long Franchise - Ep06 - The Title.mkv media=1 episode=6 anidb="6" type="main" main=true
+  [2] Long Franchise E07.mkv media=1 episode=7 anidb="7" type="main" main=true
+  [3] Long Franchise 08.avi media=1 episode=8 anidb="8" type="main" main=true
+  [4] Long Franchise - 09 [BD][x265].mkv media=1 episode=9 anidb="9" type="main" main=true
+  [5] Long Franchise - Movie.mkv media=1 episode=1 anidb="S1" type="special" main=false
+  [6] Long Franchise - OVA.mkv media=1 episode=1 anidb="S1" type="special" main=false
+  anidb 5 -> [0]
+  anidb 6 -> [1]
+  anidb 7 -> [2]
+  anidb 8 -> [3]
+  anidb 9 -> [4]
+  anidb S1 -> [5]
+  main=[0 1 2 3 4] unselected=[5 6] corresponding=[0 1 2 3 4 5 6] other=[]
+
+== absolute numbers past the season (forced=false)
+  [0] Long Franchise - 11.mkv media=1 episode=11 anidb="11" type="main" main=true
+  [1] Long Franchise - 13.mkv media=0 episode=0 anidb="" type="main" main=true
+  [2] Long Franchise - 24.mkv media=0 episode=0 anidb="" type="main" main=true
+  anidb 11 -> [0]
+  main=[0] unselected=[1 2] corresponding=[0] other=[1 2]
+
+== only non-video files (forced=false)
+  [0] Long Franchise - 01.ass media=1 episode=1 anidb="1" type="main" main=true
+  [1] Long Franchise - 02.ass media=1 episode=2 anidb="2" type="main" main=true
+  anidb 1 -> [0]
+  anidb 2 -> [1]
+  main=[0 1] unselected=[] corresponding=[0 1] other=[]
+

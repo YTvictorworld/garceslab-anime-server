@@ -107,6 +107,13 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/profiles/contracts", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/profiles/application", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/profiles/webapi", TSPrefix: ""},
+	// The releases module (S-14). The auto-select, track probe, analyzer and availability packages
+	// (internal/torrents/*) had no prefix and keep none; the matching moved from the local scanner
+	// keeps Scanner_ (its hook events).
+	{ImportPath: modulesImportPath + "/releases", TSPrefix: "Releases_"},
+	{ImportPath: modulesImportPath + "/releases/contracts", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/releases/application", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/releases/application/matching", TSPrefix: "Scanner_"},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},
@@ -124,6 +131,12 @@ var moduleTypePrefixes = []typePrefixRule{
 	// desktop playback manager's hook events keep PlaybackManager_.
 	{ImportPath: parkedImportPath + "/mediaplayers", TSPrefix: ""},
 	{ImportPath: parkedImportPath + "/mediaplayers/contracts/playbackmanager", TSPrefix: "PlaybackManager_"},
+	// The local library scanner (S-16b): internal/library/scanner had Scanner_, its scan
+	// summaries Summary_ (internal/library/summary) and its tables Models_.
+	{ImportPath: parkedImportPath + "/scanner", TSPrefix: "Scanner_"},
+	{ImportPath: parkedImportPath + "/scanner/contracts/summary", TSPrefix: "Summary_"},
+	{ImportPath: parkedImportPath + "/scanner/models", TSPrefix: "Models_"},
+	{ImportPath: parkedImportPath + "/scanner/webapi", TSPrefix: ""}, // internal/handlers had no prefix
 }
 
 // isModuleImportPath reports whether the package is inside internal/modules/<module> or

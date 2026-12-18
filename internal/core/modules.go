@@ -1,7 +1,6 @@
 package core
 
 import (
-	"context"
 	"errors"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
@@ -12,14 +11,12 @@ import (
 	debrid_client "seanime/internal/debrid/client"
 	"seanime/internal/directstream"
 	"seanime/internal/events"
-	"seanime/internal/library/autoscanner"
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
-	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/modules/catalog/contracts/anime"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -28,8 +25,6 @@ import (
 	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/releases/localfile"
-	"seanime/internal/torrents/autoselect"
-	torrent_availability "seanime/internal/torrents/availability"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/user"
@@ -92,38 +87,12 @@ func (a *App) initModulesOnce() {
 		ExtensionBankRef:    a.ExtensionBankRef,
 	})
 
-	availabilitySearch := autoselect.New(&autoselect.NewAutoSelectOptions{
-		Logger:            a.Logger,
-		TorrentRepository: a.TorrentRepository,
-		MetadataProvider:  a.MetadataProviderRef,
-		Platform:          a.AnilistPlatformRef,
-	})
-	episodeAvailability := torrent_availability.NewMonitor(
-		func(ctx context.Context, providerID string, media *anilist.BaseAnime, episodeNumber int) (bool, error) {
-			torrents, err := availabilitySearch.SearchFresh(ctx, media, episodeNumber, &anime.AutoSelectProfile{
-				Providers: []string{providerID},
-			})
-			if errors.Is(err, autoselect.ErrNoTorrentsFound) {
-				return false, nil
-			}
-			return len(torrents) > 0, err
-		},
-		func() (string, bool) {
-			provider, found := a.TorrentRepository.GetSelectedAnimeProviderExtension()
-			if !found {
-				return "", false
-			}
-			return provider.GetID(), true
-		},
-		func() {
-			a.WSEventManager.SendEvent(events.InvalidateQueries, []string{
-				events.GetLibraryCollectionEndpoint,
-				events.GetMissingEpisodesEndpoint,
-			})
-		},
-	)
-	a.episodeAvailability = episodeAvailability
-	a.AddCleanupFunction(episodeAvailability.Stop)
+	// The releases module (S-14): the playback modules' auto-selects and file analysis use the
+	// playback platform (profiles-hook); the availability search uses the app's platform.
+	a.playbackReleases = a.buildReleases(a.playbackPlatformRef()) // profiles-hook
+	if availabilityReleases := a.buildReleases(a.AnilistPlatformRef); availabilityReleases != nil && a.newEpisodeAvailability != nil {
+		a.startEpisodeAvailability(availabilityReleases.NewAutoSelect(releases.AutoSelectOptions{Logger: a.Logger}))
+	}
 
 	// The manga reader and its downloader are parked (internal/parked/manga).
 
@@ -253,6 +222,7 @@ func (a *App) initModulesOnce() {
 		Database:             a.Database,
 		DirectStreamManager:  a.DirectStreamManager,
 		MediacoreCoordinator: a.MediacoreCoordinator,
+		Releases:             a.playbackReleases, // the releases module (S-14)
 	})
 
 	// +---------------------+
@@ -269,6 +239,7 @@ func (a *App) initModulesOnce() {
 		DirectStreamManager: a.DirectStreamManager,
 		Providers:           a.debridProviders(),
 		TrackProbeCacheDir:  filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
+		Releases:            a.playbackReleases,                                     // the releases module (S-14)
 	})
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
@@ -277,27 +248,8 @@ func (a *App) initModulesOnce() {
 		DirectStreamManager:  a.DirectStreamManager,
 	})
 
-	// +---------------------+
-	// |    Auto Scanner     |
-	// +---------------------+
-
-	a.AutoScanner = autoscanner.New(&autoscanner.NewAutoScannerOptions{
-		Database:            a.Database,
-		PlatformRef:         a.AnilistPlatformRef,
-		Logger:              a.Logger,
-		WSEventManager:      a.WSEventManager,
-		Enabled:             false, // Will be set in InitOrRefreshModules
-		MetadataProviderRef: a.MetadataProviderRef,
-		LogsDir:             a.Config.Logs.Dir,
-		OnRefreshCollection: func() {
-			go func() {
-				_, _ = a.RefreshAnimeCollection()
-			}()
-		},
-	})
-
-	// This is run in a goroutine
-	a.AutoScanner.Start()
+	// The automatic library rescan (auto scanner) is parked with the local library scanner
+	// (internal/parked/scanner, S-16b).
 
 	// +---------------------+
 	// |       Nakama        |
@@ -372,11 +324,6 @@ func (a *App) InitOrRefreshModules() {
 
 	a.Logger.Debug().Msgf("app: Refreshing modules")
 
-	// Stop watching if already watching
-	if a.Watcher != nil {
-		a.Watcher.StopWatching()
-	}
-
 	// Get settings from database
 	settings, err := a.Database.GetSettings()
 	if err != nil || settings == nil {
@@ -419,11 +366,6 @@ func (a *App) InitOrRefreshModules() {
 			}
 		}
 
-		// Refresh auto scanner settings (thread safe)
-		if a.AutoScanner != nil {
-			go a.AutoScanner.SetSettings(*settings.Library)
-		}
-
 		// Update the torrent manager settings (thread safe)
 		go a.TorrentRepository.SetSettings(&torrent.RepositorySettings{
 			DefaultAnimeProvider: settings.Library.TorrentProvider,
@@ -464,9 +406,10 @@ func (a *App) InitOrRefreshModules() {
 	// |   Library Watcher   |
 	// +---------------------+
 
-	// Initialize library watcher
+	// The library watcher (it told the auto scanner about new files) is parked with the local
+	// library scanner (S-16b); the library size it computed is still updated.
 	if settings.Library != nil && len(settings.Library.LibraryPath) > 0 {
-		go a.initLibraryWatcher(settings.Library.GetLibraryPaths())
+		go a.UpdateLibrarySize(false)
 	}
 
 	// +---------------------+
@@ -719,13 +662,7 @@ func (a *App) performActionsOnce() {
 			}
 		}
 
-		if a.Settings.GetLibrary().RefreshLibraryOnStart {
-			go func() {
-				a.Logger.Debug().Msg("app: Refreshing library")
-				a.AutoScanner.RunNow()
-				a.Logger.Info().Msg("app: Refreshed library")
-			}()
-		}
+		// "Refresh library on start" scanned the library: the scanner is parked (S-16b).
 
 	}()
 

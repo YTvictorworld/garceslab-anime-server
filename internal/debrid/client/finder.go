@@ -9,8 +9,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anime"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	torrentanalyzer "seanime/internal/torrents/analyzer"
-	"seanime/internal/torrents/autoselect"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/util"
 	"strconv"
 
@@ -22,7 +21,7 @@ type (
 		torrent  *hibiketorrent.AnimeTorrent
 		fileId   string
 		filepath string
-		timings  autoselect.StepTimings // Garceslab Anime: auto-select step durations (#43)
+		timings  releases.StepTimings // Garceslab Anime: auto-select step durations (#43)
 		// Garceslab Anime (#54): set when torrent isn't cached and was picked for
 		// the profile's subtitle language; started instead when the debrid service
 		// can't prepare torrent in time.
@@ -56,9 +55,9 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 	}
 
 	// Prioritize cached torrents
-	postSearchSort := func(torrents []*hibiketorrent.AnimeTorrent) []*autoselect.TorrentWithCacheStatus {
+	postSearchSort := func(torrents []*hibiketorrent.AnimeTorrent) []*releases.TorrentWithCacheStatus {
 		if len(torrents) == 0 {
-			return []*autoselect.TorrentWithCacheStatus{}
+			return []*releases.TorrentWithCacheStatus{}
 		}
 
 		// Check cached status
@@ -71,10 +70,10 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 
 		instantAvail := provider.GetInstantAvailability(hashes)
 
-		result := make([]*autoselect.TorrentWithCacheStatus, 0, len(torrents))
+		result := make([]*releases.TorrentWithCacheStatus, 0, len(torrents))
 		for _, t := range torrents {
 			_, isCached := instantAvail[t.InfoHash]
-			result = append(result, &autoselect.TorrentWithCacheStatus{
+			result = append(result, &releases.TorrentWithCacheStatus{
 				Torrent:  t,
 				IsCached: isCached,
 			})
@@ -83,16 +82,19 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 		return result
 	}
 
+	if r.autoSelect == nil {
+		return nil, errReleasesUnavailable
+	}
 	result, err := r.autoSelect.FindBestTorrent(
 		ctx,
 		media,
 		episodeNumber,
 		profile,
-		autoselect.SelectionModeDebrid,
+		releases.SelectionModeDebrid,
 		postSearchSort,
 		nil,
 		provider,
-		autoselect.WithTrackProbe(r.trackProbeOptions(ctx, provider, profile, onProgress)), // Garceslab Anime
+		releases.WithTrackProbe(r.trackProbeOptions(ctx, provider, profile, onProgress)), // Garceslab Anime
 	)
 	if err != nil {
 		r.logger.Error().Err(err).Msg("debridstream: Auto-select failed")
@@ -130,7 +132,7 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 }
 
 // analysisPath is the analyzed file's path of an auto-select result, or "".
-func analysisPath(res *autoselect.Result) string {
+func analysisPath(res *releases.Result) string {
 	if res == nil || res.AnalysisFile == nil {
 		return ""
 	}
@@ -208,18 +210,16 @@ func (r *Repository) chooseManualFile(info *debrid.TorrentInfo, t *hibiketorrent
 			return nil, fmt.Errorf("no files found in the torrent")
 		}
 
-		// Create a new Torrent Analyzer
-		analyzer := torrentanalyzer.NewAnalyzer(&torrentanalyzer.NewAnalyzerOptions{
-			Logger:              r.logger,
-			Filepaths:           filepaths,
-			Media:               media,
-			PlatformRef:         r.platformRef,
-			MetadataProviderRef: r.metadataProviderRef,
-			ForceMatch:          true,
+		if r.releases == nil {
+			return nil, errReleasesUnavailable
+		}
+		// Analyze torrent files (the releases module's torrent analysis)
+		analysis, err := r.releases.TorrentAnalyzer().AnalyzeTorrentFiles(releases.AnalyzeOptions{
+			Logger:     r.logger,
+			Filepaths:  filepaths,
+			Media:      media,
+			ForceMatch: true,
 		})
-
-		// Analyze torrent files
-		analysis, err := analyzer.AnalyzeTorrentFiles()
 		if err != nil {
 			r.logger.Warn().Err(err).Msg("debridstream: Error analyzing torrent files")
 			return nil, err
@@ -232,7 +232,7 @@ func (r *Repository) chooseManualFile(info *debrid.TorrentInfo, t *hibiketorrent
 			return nil, fmt.Errorf("could not find episode %d in torrent", episodeNumber)
 		}
 
-		r.logger.Debug().Msgf("debridstream: Found corresponding file for episode %s: %s", strconv.Itoa(episodeNumber), analysisFile.GetLocalFile().Name)
+		r.logger.Debug().Msgf("debridstream: Found corresponding file for episode %s: %s", strconv.Itoa(episodeNumber), analysisFile.GetName())
 
 		fileIndex = analysisFile.GetIndex()
 	}

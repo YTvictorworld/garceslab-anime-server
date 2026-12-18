@@ -240,18 +240,6 @@ export type FetchAnimeEntrySuggestions_Variables = {
 /**
  * - Filepath: internal/handlers/anime_entries.go
  * - Filename: anime_entries.go
- * - Endpoint: /api/v1/library/anime-entry/manual-match
- * @description
- * Route matches un-matched local files in the given directory to the given media.
- */
-export type AnimeEntryManualMatch_Variables = {
-    paths: Array<string>
-    mediaId: number
-}
-
-/**
- * - Filepath: internal/handlers/anime_entries.go
- * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/silence/{id}
  * @description
  * Route returns the silence status of a media entry.
@@ -298,6 +286,18 @@ export type UpdateAnimeEntryProgress_Variables = {
 export type UpdateAnimeEntryRepeat_Variables = {
     mediaId: number
     repeat: number
+}
+
+/**
+ * - Filepath: internal/parked/scanner/webapi/anime_entries.go
+ * - Filename: anime_entries.go
+ * - Endpoint: /api/v1/library/anime-entry/manual-match
+ * @description
+ * Route matches un-matched local files in the given directory to the given media.
+ */
+export type AnimeEntryManualMatch_Variables = {
+    paths: Array<string>
+    mediaId: number
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2153,7 +2153,7 @@ export type SaveIssueReport_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/scan.go
+ * - Filepath: internal/parked/scanner/webapi/scan.go
  * - Filename: scan.go
  * - Endpoint: /api/v1/library/scan
  * @description

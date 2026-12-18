@@ -10,13 +10,12 @@ import (
 	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/extension_repo/prompt"
-	"seanime/internal/library/autoscanner"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
-	"seanime/internal/torrents/autoselect"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
@@ -40,7 +39,6 @@ type AppContextModules struct {
 	TorrentRepository               *torrent.Repository
 	DebridClientRepository          *debrid_client.Repository
 	ContinuityManager               continuity.Manager
-	AutoScanner                     *autoscanner.AutoScanner
 	FileCacher                      *filecache.Cacher
 	MediastreamRepository           *mediastream.Repository
 	TorrentstreamRepository         *torrentstream.Repository
@@ -48,7 +46,7 @@ type AppContextModules struct {
 	VideoCore                       *videocore.VideoCore
 	MediacoreCoordinator            *mediacore.Coordinator
 	DirectStreamManager             *directstream.Manager
-	AutoSelect                      *autoselect.AutoSelect
+	AutoSelect                      releases.AutoSelect
 	OnRefreshAnilistAnimeCollection func()
 	OnRefreshAnilistMangaCollection func()
 	PromptManager                   *prompt.Manager
@@ -211,7 +209,6 @@ type AppContextImpl struct {
 	torrentstreamRepository         mo.Option[*torrentstream.Repository]
 	mediastreamRepository           mo.Option[*mediastream.Repository]
 	continuityManager               mo.Option[continuity.Manager]
-	autoScanner                     mo.Option[*autoscanner.AutoScanner]
 	fileCacher                      mo.Option[*filecache.Cacher]
 	onRefreshAnilistAnimeCollection mo.Option[func()]
 	onRefreshAnilistMangaCollection mo.Option[func()]
@@ -219,7 +216,7 @@ type AppContextImpl struct {
 	mediacoreCoordinator            mo.Option[*mediacore.Coordinator]
 	directStreamManager             mo.Option[*directstream.Manager]
 	isOfflineRef                    *util.Ref[bool]
-	autoSelect                      mo.Option[*autoselect.AutoSelect]
+	autoSelect                      mo.Option[releases.AutoSelect]
 	promptManager                   mo.Option[*prompt.Manager]
 	auth                            AuthActions
 	anilist                         AnilistActions
@@ -240,7 +237,6 @@ func NewAppContext() AppContext {
 		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
 		mediastreamRepository:           mo.None[*mediastream.Repository](),
 		continuityManager:               mo.None[continuity.Manager](),
-		autoScanner:                     mo.None[*autoscanner.AutoScanner](),
 		fileCacher:                      mo.None[*filecache.Cacher](),
 		onRefreshAnilistAnimeCollection: mo.None[func()](),
 		onRefreshAnilistMangaCollection: mo.None[func()](),
@@ -248,7 +244,7 @@ func NewAppContext() AppContext {
 		mediacoreCoordinator:            mo.None[*mediacore.Coordinator](),
 		directStreamManager:             mo.None[*directstream.Manager](),
 		isOfflineRef:                    util.NewRef(false),
-		autoSelect:                      mo.None[*autoselect.AutoSelect](),
+		autoSelect:                      mo.None[releases.AutoSelect](),
 		promptManager:                   mo.None[*prompt.Manager](),
 	}
 
@@ -346,15 +342,13 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.TorrentstreamRepository != nil {
 		a.torrentstreamRepository = mo.Some(modules.TorrentstreamRepository)
-		a.autoSelect = mo.Some(modules.TorrentstreamRepository.GetAutoSelect())
+		if autoSelect := modules.TorrentstreamRepository.GetAutoSelect(); autoSelect != nil { // nil without the releases module (mobile/)
+			a.autoSelect = mo.Some(autoSelect)
+		}
 	}
 
 	if modules.MediastreamRepository != nil {
 		a.mediastreamRepository = mo.Some(modules.MediastreamRepository)
-	}
-
-	if modules.AutoScanner != nil {
-		a.autoScanner = mo.Some(modules.AutoScanner)
 	}
 
 	if modules.FileCacher != nil {

@@ -1,3 +1,4 @@
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { AL_ListRecentAnime_Page_AiringSchedules, Anime_ScheduleItem, Models_HomeItem } from "@/api/generated/types"
 import { useAnilistListAnime, useAnilistListRecentAiringAnime } from "@/api/hooks/anilist.hooks"
 import { useGetLibraryCollection } from "@/api/hooks/anime_collection.hooks"
@@ -183,15 +184,19 @@ export function HomeScreen() {
                     <h2>Your home screen is empty</h2>
 
                     {!!serverStatus?.settings?.library?.libraryPath && <>
-                        <Button
-                            intent="primary-subtle"
-                            leftIcon={<FiSearch />}
-                            size="xl"
-                            rounded
-                            onClick={() => setScannerModalOpen(true)}
-                        >
-                            Scan your anime library
-                        </Button>
+                        {/* Garceslab Anime: the local library scanner is parked (S-16b) */}
+                        <ComingSoon label="Scan your anime library">
+                            <Button
+                                intent="primary-subtle"
+                                leftIcon={<FiSearch />}
+                                size="xl"
+                                rounded
+                                disabled
+                                onClick={() => setScannerModalOpen(true)}
+                            >
+                                Scan your anime library
+                            </Button>
+                        </ComingSoon>
                     </>}
 
                     {!serverStatus?.settings?.library?.libraryPath && noMediaInCollection && <>

@@ -1,15 +1,14 @@
 package debrid_client
 
 // Garceslab Anime: subtitle-aware auto-select for debrid streams (see
-// internal/torrents/autoselect/track_select.go for the selection rule).
+// internal/modules/releases/application/autoselect/track_select.go for the selection rule).
 
 import (
 	"context"
 	"os"
 	"seanime/internal/modules/catalog/contracts/anime"
 	debrid "seanime/internal/modules/debrid/contracts"
-	"seanime/internal/torrents/autoselect"
-	"seanime/internal/torrents/trackprobe"
+	releases "seanime/internal/modules/releases/contracts"
 	"strconv"
 	"strings"
 )
@@ -28,11 +27,11 @@ var TrackPreferenceCtxHook func(ctx context.Context) (subtitles, audio, ignored 
 func probeTopN() int {
 	v := strings.TrimSpace(os.Getenv(ProbeTopEnvVar))
 	if v == "" {
-		return autoselect.DefaultProbeTopN
+		return releases.DefaultProbeTopN
 	}
 	n, err := strconv.Atoi(v)
 	if err != nil || n < 0 {
-		return autoselect.DefaultProbeTopN
+		return releases.DefaultProbeTopN
 	}
 	if n > 10 {
 		n = 10
@@ -43,25 +42,25 @@ func probeTopN() int {
 // trackPreference is the requesting profile's preference: its TV player
 // settings, else the auto-select profile's preferred languages (as subtitle
 // languages, Japanese left out).
-func trackPreference(ctx context.Context, profile *anime.AutoSelectProfile) autoselect.TrackPreference {
+func (r *Repository) trackPreference(ctx context.Context, profile *anime.AutoSelectProfile) releases.TrackPreference {
 	if TrackPreferenceCtxHook != nil {
 		if subs, audio, ignored, ok := TrackPreferenceCtxHook(ctx); ok {
-			p := autoselect.NewTrackPreference(subs, audio, ignored)
+			p := r.releases.NewTrackPreference(subs, audio, ignored)
 			if !p.IsEmpty() {
 				return p
 			}
 		}
 	}
 	if profile == nil {
-		return autoselect.TrackPreference{}
+		return releases.TrackPreference{}
 	}
 	var subs []string
-	for _, l := range trackprobe.ParseList(strings.Join(profile.PreferredLanguages, ",")) {
+	for _, l := range r.releases.ParseLanguages(strings.Join(profile.PreferredLanguages, ",")) {
 		if l != "ja" {
 			subs = append(subs, l)
 		}
 	}
-	return autoselect.TrackPreference{
+	return releases.TrackPreference{
 		Subtitles:     subs,
 		IgnoredLabels: []string{"signs", "songs"},
 	}
@@ -70,7 +69,7 @@ func trackPreference(ctx context.Context, profile *anime.AutoSelectProfile) auto
 // trackProbeOptions returns the subtitle-aware options for this provider, or
 // nil when it's off or the provider can't hand out links to cached files.
 // Without a language preference only the "same work?" check uses them.
-func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Provider, profile *anime.AutoSelectProfile, onProgress func(string)) *autoselect.TrackProbeOptions {
+func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Provider, profile *anime.AutoSelectProfile, onProgress func(string)) *releases.TrackProbeOptions {
 	topN := probeTopN()
 	if topN == 0 {
 		return nil
@@ -79,13 +78,13 @@ func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Prov
 	if !ok {
 		return nil
 	}
-	pref := trackPreference(ctx, profile)
+	pref := r.trackPreference(ctx, profile)
 	if pref.IsEmpty() {
 		// Garceslab Anime: no language to look for, but the "same work?" check still reads the
 		// pick's length (autoselect/identity.go), so the options are returned anyway.
 		r.logger.Debug().Msg("debridstream: No subtitle or dub language preference, not checking subtitle tracks")
 	}
-	return &autoselect.TrackProbeOptions{
+	return &releases.TrackProbeOptions{
 		Preference: pref,
 		Linker:     linker,
 		ProviderID: provider.GetSettings().ID,

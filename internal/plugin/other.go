@@ -23,11 +23,14 @@ func (a *AppContextImpl) BindMediastreamToContextObj(vm *goja.Runtime, obj *goja
 
 }
 
-// torrentClientsFeature and autoDownloaderFeature are the names in the errors of the
-// $torrentClient and $autoDownloader functions.
+// torrentClientsFeature, autoDownloaderFeature and scannerFeature are the names in the errors of
+// the $torrentClient, $autoDownloader, ctx.scanner and ctx.autoScanner functions.
 const (
 	torrentClientsFeature = "Torrent clients"
 	autoDownloaderFeature = "Auto-downloader"
+	// scannerFeature is the name in the errors of ctx.scanner and ctx.autoScanner (the local
+	// library scanner, parked in S-16b; same name as its routes' answer).
+	scannerFeature = "Local library scanner"
 )
 
 // parkedFunctions sets each name on a new object to a function that throws
@@ -122,56 +125,11 @@ func (a *AppContextImpl) BindAutoDownloaderToContextObj(vm *goja.Runtime, obj *g
 		"run", "runCheck", "getSimulationResults", "clearSimulationResults", "getSettings", "isEnabled", "runNow"))
 }
 
-// BindAutoScannerToContextObj binds 'autoScanner' to the UI context object
+// BindAutoScannerToContextObj binds 'autoScanner' to the UI context object. The automatic
+// rescan is parked with the local library scanner (S-16b): each function throws the parked error.
 func (a *AppContextImpl) BindAutoScannerToContextObj(vm *goja.Runtime, obj *goja.Object, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler) {
-
-	autoScannerObj := vm.NewObject()
-	_ = autoScannerObj.Set("notify", func() goja.Value {
-		autoScanner, ok := a.autoScanner.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "autoScanner not set")
-		}
-		autoScanner.Notify()
-		return goja.Undefined()
-	})
-	_ = autoScannerObj.Set("runNow", func() goja.Value {
-		autoScanner, ok := a.autoScanner.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "autoScanner not set")
-		}
-		autoScanner.RunNow()
-		return goja.Undefined()
-	})
-	_ = autoScannerObj.Set("isEnabled", func() goja.Value {
-		autoScanner, ok := a.autoScanner.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "autoScanner not set")
-		}
-		return vm.ToValue(autoScanner.IsEnabled())
-	})
-	_ = autoScannerObj.Set("isWaiting", func() goja.Value {
-		autoScanner, ok := a.autoScanner.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "autoScanner not set")
-		}
-		return vm.ToValue(autoScanner.IsWaiting())
-	})
-	_ = autoScannerObj.Set("isScanning", func() goja.Value {
-		autoScanner, ok := a.autoScanner.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "autoScanner not set")
-		}
-		return vm.ToValue(autoScanner.IsScanning())
-	})
-	_ = autoScannerObj.Set("getWaitTimeMs", func() goja.Value {
-		autoScanner, ok := a.autoScanner.Get()
-		if !ok {
-			goja_bindings.PanicThrowErrorString(vm, "autoScanner not set")
-		}
-		return vm.ToValue(autoScanner.GetWaitTime().Milliseconds())
-	})
-	_ = obj.Set("autoScanner", autoScannerObj)
-
+	_ = obj.Set("autoScanner", parkedFunctions(vm, scannerFeature,
+		"notify", "runNow", "isEnabled", "isWaiting", "isScanning", "getWaitTimeMs"))
 }
 
 // BindFileCacherToContextObj binds 'fileCacher' to the UI context object

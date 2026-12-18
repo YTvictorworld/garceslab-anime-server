@@ -72,7 +72,7 @@ them through a contract:
 - `internal/catalog/anilistapi`: the AniList client (`NewAnilistClient`, `Transport`, request
   providers, rate limiting, raw queries), the list helpers (`ListAnimeM`, `ListMissedSequels`, …),
   the relation tree (`FetchMediaTree`), the result caches and `GetStats`. Nine legacy packages
-  call it (`core`, `handlers`, `plugin`, the scanner, `profiles/importer`, `torrents/analyzer`,
+  call it (`core`, `handlers`, `plugin`, the releases module's matching and file analysis (were the scanner and `torrents/analyzer`), `profiles/importer`,
   `torrentstream`, `debrid/client`, `catalog/anime`, `library/entries`). The methods that needed legacy packages are
   functions there: `FetchMediaTree(baseAnime, …)` and `FetchCompleteAnimeMediaTree(m, …)`
   (were `BaseAnime.FetchMediaTree` and `CompleteAnime.FetchMediaTree`), `AddMediaToPlanning(client, …)`
@@ -121,7 +121,7 @@ them through a contract:
 
 The auto-select and auto-downloader profile types are a contract since phase 4:
 `contracts/anime` (package `anime`, TypeScript prefix `Anime_` as before; row in
-`codegen/internal/type_prefixes.go`). `torrents/autoselect`, `debrid/client`, `torrentstream`,
+`codegen/internal/type_prefixes.go`). The releases module (`application/autoselect`, was `torrents/autoselect`), `debrid/client`, `torrentstream`,
 the settings and the database bridge import them from there.
 
 The episode model is **not** in the catalog: `Episode` holds the episode's `LocalFile`

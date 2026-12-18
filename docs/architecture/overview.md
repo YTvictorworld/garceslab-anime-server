@@ -50,14 +50,14 @@ it needs `LocalFile` (all three keep `package anime` and the `Anime_` TypeScript
 - `internal/library/entries`: everything that holds or needs a `LocalFile`, which is the
   `Episode` itself (`Episode.LocalFile`, `FileMetadata`, `Type`), so also the entries, download
   info, episode collections, the library collection, missing and upcoming episodes and the
-  playlists. It belongs to `library` (owner's decision); it stays here until S-14 turns `LocalFile` into a `releases` type (see `internal/modules/library/README.md`).
+  playlists. It belongs to `library` (owner's decision); it stays here until `LocalFile` becomes a `releases` type (planned in S-14, not done there: see `internal/modules/releases/README.md` and `internal/modules/library/README.md`).
 
 No catalog package imports `LocalFile` any more. The torrent and debrid code reaches the profile
 types through the contract; only the torrent availability monitor and the torrent search still
 import `internal/library/entries`, because they work on `Episode`, which carries a `LocalFile` in
 its fields and in its TypeScript type. These folders sit outside `internal/modules` on purpose:
-they import legacy packages (`hook`, `util`…), which `archtest` forbids inside a module; S-14
-turns `LocalFile` into a `releases` type.
+they import legacy packages (`hook`, `util`…), which `archtest` forbids in a module's contracts;
+turning `LocalFile` into a `releases` type is left for after S-14.
 
 The AniList types already moved (S-17b, phase 2): the generated GraphQL types, the
 `AnilistClient` interface and their helpers are `internal/modules/catalog/contracts/anilist`, and
@@ -131,6 +131,21 @@ their file names, so the web's endpoint groups don't change). `internal/host` bu
 (`modules.go`) and reads their environment variables (`module_config.go`); the TV updates get
 the viewer sessions and the playback lane through a `Playback` port that host passes
 (`core.App.TVUpdatesPlayback`).
+
+**The releases module (S-14).** Choosing a release for an episode moved to
+`internal/modules/releases` without changing: the auto-select (`application/autoselect`, with
+the "same work?" check, the subtitle-aware step, the name hints and the source guess of #71), the
+track probe (`application/trackprobe`), the torrent analysis (`application/analyzer`), the
+episode availability monitor (`application/availability`) and the local scanner's "this file is
+episode N" logic (`application/matching`: matcher, file hydrator, media container and tree
+analysis). The contract `contracts/` (package `releases`) has the `Releases`, `AutoSelect` and
+`TorrentAnalyzer` interfaces and the types legacy code shares with them (TypeScript names without
+prefix, as before). `core.NewApp` builds the services with `ConfigOptions.NewReleases` and
+`NewEpisodeAvailability`, which host passes; core, the debrid client, torrent streaming and
+plugins use only the contract, and `seanime trackprobe-stats` goes through `host.RunCommand`.
+Reading the providers' `AnimeTorrent` stays in the extensions' contracts, the title
+normalization that extensions use as `$scannerUtils` is `internal/util/titlenorm`, and
+`LocalFile` stays in `internal/releases/localfile`. See `internal/modules/releases/README.md`.
 
 The debrid services moved in S-13 (`internal/modules/debrid`): the `Provider` contract and its
 types are `contracts/` (package `debrid`, TypeScript names `Debrid_…` as before), the TorBox,
@@ -311,7 +326,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)); S-09 is #227 (with S-17d, [the library](#target-layout)) |
-| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states || S-12 is #230 ([the profiles](#target-layout)) |
+| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)) |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)) |
 | Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |
@@ -357,6 +372,8 @@ internal/parked/<feature>/
   |---|---|
   | ![Discord settings tab before](../images/parked-settings-discord-before.png) | ![Discord settings tab disabled, "Coming soon"](../images/parked-settings-discord-after.png) |
   | ![Library explorer button before](../images/parked-library-explorer-before.png) | ![Library explorer button disabled, "Library Explorer: coming soon"](../images/parked-library-explorer-after.png) |
+  | ![Library scan button before](../images/parked-scanner-home-before.webp) | ![Scan buttons disabled, "Scan Anime Library: coming soon"](../images/parked-scanner-home-after.webp) |
+  | ![Scanning settings before](../images/parked-scanner-settings-before.webp) | ![Scanning settings disabled, "Library scanning: coming soon"](../images/parked-scanner-settings-after.webp) |
 
 - **The tables** of a parked feature stay in `seanime.db`: `internal/host` passes the models of
   `parked/<x>/models` to the database (`db.Options.ExtraModels`), which migrates them with its own.
@@ -385,13 +402,13 @@ a few are grouped).
 | 1 | Discord Rich Presence | `discordrpc` | **Parked** (#123): `internal/parked/discord`. Modules that need it will get an empty `Presence` port. |
 | 2 | Error reports | `report` | **Parked** (#124): `internal/parked/report`. The log viewer's anonymizer stays, in `internal/util/anonymize`. |
 | 3 | Updater (already switched off) | `updater` | Parked. |
-| 4 | Library explorer | `library_explorer` | **Parked** (#125): `internal/parked/libraryexplorer`. Renaming local files in bulk ("super update", `internal/library_explorer/superupdate.go`) stays and goes with row 10. |
+| 4 | Library explorer | `library_explorer` | **Parked** (#125): `internal/parked/libraryexplorer`. Renaming local files in bulk ("super update", `internal/library_explorer/superupdate.go`) stays: it doesn't use the scanner, so row 10 kept it. |
 | 5 | Extension playground | `extension_playground` | **Parked** (#152): `internal/parked/extensionplayground`. Its route stays in the web's `EXTENSIONS` group. |
 | 6 | Online streaming | `onlinestream` | **Parked** (#159): `internal/parked/onlinestream`. The two routes the TV's Online tab calls by itself answer an empty result instead of 501. |
 | 7 | Offline mode | `local`, `platforms/offline_platform`, `platforms/simulated_platform` | **Parked** (#155): `internal/parked/offline`, its database `local.db` in `internal/parked/offline/models`. `offline = true` is ignored; the profile importer still reads the "no account" collection. |
 | 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | **Parked** (#159): `internal/parked/torrentclients` and `internal/parked/autodownloader`. |
 | 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
-| 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | Parked **after S-14**: choosing the file inside a debrid release uses pieces of the scanner, which move to `releases` first. |
+| 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | **Parked** (S-16b, after S-14 moved its matching to `releases`): `internal/parked/scanner` (scan, scan summaries, manual match, test dump, the automatic rescan and file watcher; its tables `scan_summaries` and `shelved_local_files` in `internal/parked/scanner/models`). The scanned files (`local_files`) stay readable and editable: the library, the anime entries and the TV app use them. |
 | 11 | Nakama (watch together) | `nakama` | Parked last, on the server and in the TV app: it is entangled with `playlist` and `torrentstream`. |
 | 12 | Desktop media players | `mediaplayers`, `mpvcore` | **Parked** (#225): `internal/parked/mediaplayers`, with the desktop playback manager (`library/playbackmanager`) and its global manual tracking (owner's decision). Direct streams always open in the video core. The manual tracking routes stay for the TV's direct play (per-device tracking in viewer sessions). `mpvcore` waits for S-15. |
 | — | Manga | `manga` | **Reader parked** (#159): `internal/parked/manga` (chapters, pages, sources, server downloads). The manga lists and entries (AniList data used by My Lists, Discover and the entry page) stay in `internal/manga`. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |

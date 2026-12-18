@@ -30,7 +30,9 @@ seanime.db debrid_settings debrid
 seanime.db debrid_torrent_items debrid
 seanime.db debrid_transfer_hashes debrid
 seanime.db dummy_debrid_settings debrid
-seanime.db local_files parked/scanner
+# local_files: the scanner that wrote it is parked (S-16b), but the library (its collection, the
+# anime entries, the local file routes) and the TV app still read and edit it.
+seanime.db local_files library
 seanime.db local_torrents parked/torrentclients
 seanime.db mals catalog
 seanime.db manga_mappings parked/manga

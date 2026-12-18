@@ -2,22 +2,16 @@ package handlers
 
 import (
 	"errors"
-	"fmt"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
-	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/scanner"
-	"seanime/internal/library/summary"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
-	"seanime/internal/util/limiter"
 	"seanime/internal/util/result"
-	"slices"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -328,135 +322,8 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 
 //----------------------------------------------------------------------------------------------------------------------
 
-// HandleAnimeEntryManualMatch
-//
-//	@summary matches un-matched local files in the given directory to the given media.
-//	@desc It is used by the "Resolve unmatched media" feature to manually match local files to a specific media entry.
-//	@desc Matching involves the use of scanner.FileHydrator. It will also lock the files.
-//	@desc The response is not used in the frontend. The client should just refetch the entire library collection.
-//	@route /api/v1/library/anime-entry/manual-match [POST]
-//	@returns []localfile.LocalFile
-func (h *Handler) HandleAnimeEntryManualMatch(c echo.Context) error {
-
-	type body struct {
-		Paths   []string `json:"paths"`
-		MediaId int      `json:"mediaId"`
-	}
-
-	b := new(body)
-	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	animeCollectionWithRelations, err := h.App.AnilistPlatformRef.Get().GetAnimeCollectionWithRelations(c.Request().Context())
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	// Retrieve local files
-	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	compPaths := make(map[string]struct{})
-	for _, p := range b.Paths {
-		compPaths[util.NormalizePath(p)] = struct{}{}
-	}
-
-	selectedLfs := lo.Filter(lfs, func(item *localfile.LocalFile, _ int) bool {
-		_, found := compPaths[item.GetNormalizedPath()]
-		return found && item.MediaId == 0
-	})
-
-	// Add the media id to the selected local files
-	// Also, lock the files
-	selectedLfs = lop.Map(selectedLfs, func(item *localfile.LocalFile, _ int) *localfile.LocalFile {
-		item.MediaId = b.MediaId
-		item.Locked = true
-		item.Ignored = false
-		return item
-	})
-
-	// Get the media
-	media, err := h.App.AnilistPlatformRef.Get().GetAnime(c.Request().Context(), b.MediaId)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	// Create a slice of normalized media
-	normalizedMedia := []*cataloganime.NormalizedMedia{
-		cataloganime.NewNormalizedMedia(media),
-	}
-
-	scanLogger, err := scanner.NewScanLogger(h.App.Config.Logs.Dir)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	// Create scan summary logger
-	scanSummaryLogger := summary.NewScanSummaryLogger()
-
-	fh := scanner.FileHydrator{
-		LocalFiles:          selectedLfs,
-		CompleteAnimeCache:  anilistapi.NewCompleteAnimeCache(),
-		PlatformRef:         h.App.AnilistPlatformRef,
-		MetadataProviderRef: h.App.MetadataProviderRef,
-		AnilistRateLimiter:  limiter.NewAnilistLimiter(),
-		Logger:              h.App.Logger,
-		ScanLogger:          scanLogger,
-		ScanSummaryLogger:   scanSummaryLogger,
-		AllMedia:            normalizedMedia,
-		ForceMediaId:        media.GetID(),
-	}
-
-	fh.HydrateMetadata()
-
-	// Hydrate the summary logger before merging files
-	fh.ScanSummaryLogger.HydrateData(selectedLfs, normalizedMedia, animeCollectionWithRelations)
-
-	// Save the scan summary
-	go func() {
-		err = db_bridge.InsertScanSummary(h.App.Database, scanSummaryLogger.GenerateSummary())
-	}()
-
-	// Remove select local files from the database slice, we will add them (hydrated) later
-	selectedPaths := lop.Map(selectedLfs, func(item *localfile.LocalFile, _ int) string { return item.GetNormalizedPath() })
-	lfs = lo.Filter(lfs, func(item *localfile.LocalFile, _ int) bool {
-		if slices.Contains(selectedPaths, item.GetNormalizedPath()) {
-			return false
-		}
-		return true
-	})
-
-	// Event
-	event := new(anime.AnimeEntryManualMatchBeforeSaveEvent)
-	event.MediaId = b.MediaId
-	event.Paths = b.Paths
-	event.MatchedLocalFiles = selectedLfs
-	err = hook.GlobalHookManager.OnAnimeEntryManualMatchBeforeSave().Trigger(event)
-	if err != nil {
-		return h.RespondWithError(c, fmt.Errorf("OnAnimeEntryManualMatchBeforeSave: %w", err))
-	}
-
-	// Default prevented, do not save the local files
-	if event.DefaultPrevented {
-		return h.RespondWithData(c, lfs)
-	}
-
-	// Add the hydrated local files to the slice
-	lfs = append(lfs, event.MatchedLocalFiles...)
-
-	// Update the local files
-	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database, lfsId, lfs)
-	if err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	anime.ClearMissingEpisodesCache()
-
-	return h.RespondWithData(c, retLfs)
-}
+// The manual match of unmatched local files (POST /library/anime-entry/manual-match) is parked
+// with the local library scanner: internal/parked/scanner mounts its route (501).
 
 //----------------------------------------------------------------------------------------------------------------------
 

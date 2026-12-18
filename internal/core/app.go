@@ -18,9 +18,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
-	"seanime/internal/library/autoscanner"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/library/scanner"
 	"seanime/internal/library_explorer"
 	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
@@ -30,6 +28,7 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	profiles "seanime/internal/modules/profiles/contracts"
+	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/mpvcore"
 	"seanime/internal/nakama"
 	"seanime/internal/nativeplayer"
@@ -50,8 +49,12 @@ import (
 )
 
 type (
-	episodeAvailability interface {
+	// EpisodeAvailability is the releases module's episode availability monitor (S-14): it adds
+	// the "available / waiting / checking" status to recent episodes and checks them in the
+	// background until Stop.
+	EpisodeAvailability interface {
 		WithEpisodes([]*anime.Episode) []*anime.Episode
+		Stop()
 	}
 
 	App struct {
@@ -63,9 +66,6 @@ type (
 		// Torrent and debrid services
 		TorrentRepository      *torrent.Repository
 		DebridClientRepository *debrid_client.Repository
-
-		// File system monitoring
-		Watcher *scanner.Watcher
 
 		// API clients and providers
 		AnilistClientRef    *util.Ref[anilist.AnilistClient]
@@ -82,8 +82,7 @@ type (
 
 		// Library
 		FillerManager       *fillermanager.FillerManager
-		AutoScanner         *autoscanner.AutoScanner
-		episodeAvailability episodeAvailability
+		episodeAvailability EpisodeAvailability
 
 		// Real-time communication
 		WSEventManager *events.WSEventManager
@@ -182,6 +181,13 @@ type (
 		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 		// newContinuity builds the watch history manager (ConfigOptions.NewContinuity; nil: none).
 		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+		// newReleases and newEpisodeAvailability build the releases module's services
+		// (ConfigOptions.NewReleases and NewEpisodeAvailability; nil: none).
+		newReleases func(deps ReleasesDeps) releases.Releases
+		// playbackReleases are the releases services of the debrid client and torrent
+		// streaming, on the playback platform (nil: none, mobile/).
+		playbackReleases       releases.Releases
+		newEpisodeAvailability NewEpisodeAvailabilityFunc
 	}
 )
 
@@ -194,6 +200,9 @@ func newPlaylists(build func(database *db.Database) anime.PlaylistStore, databas
 }
 
 func (a *App) WithEpisodeAvailability(episodes []*anime.Episode) []*anime.Episode {
+	if a.episodeAvailability == nil { // no monitor (mobile/): no status
+		return episodes
+	}
 	return a.episodeAvailability.WithEpisodes(episodes)
 }
 
@@ -400,6 +409,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ServerLocalAccountCollection: serverLocalAccountCollection,
 		newDebridProviders:           configOpts.DebridProviders,
 		newContinuity:                configOpts.NewContinuity,
+		newReleases:                  configOpts.NewReleases,
+		newEpisodeAvailability:       configOpts.NewEpisodeAvailability,
 		Playlists:                    newPlaylists(configOpts.NewPlaylists, database),
 		Config:                       cfg,
 		Flags:                        configOpts.Flags,
@@ -422,7 +433,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce
 		FillerManager:                nil, // Initialized in App.initModulesOnce
 		episodeAvailability:          nil, // Initialized in App.initModulesOnce
-		AutoScanner:                  nil, // Initialized in App.initModulesOnce
 		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
 		TorrentstreamRepository:      nil, // Initialized in App.initModulesOnce
 		ContinuityManager:            nil, // Initialized in App.initModulesOnce
@@ -524,7 +534,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		ContinuityManager:       app.ContinuityManager,
-		AutoScanner:             app.AutoScanner,
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,
 		DebridClientRepository:  app.DebridClientRepository,

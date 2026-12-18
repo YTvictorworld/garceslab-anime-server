@@ -1,0 +1,90 @@
+"" -> "" code3="" name="",false
+"und" -> "" code3="" name="",false
+"spa" -> "es" code3="spa" name="Spanish",true
+"es-419" -> "es" code3="spa" name="Spanish",true
+"es_MX" -> "es" code3="spa" name="Spanish",true
+"Español" -> "es" code3="spa" name="Spanish",true
+"castellano" -> "es" code3="spa" name="Spanish",true
+"LATINO" -> "es" code3="spa" name="Spanish",true
+"eng" -> "en" code3="eng" name="English",true
+"en-US" -> "en" code3="eng" name="English",true
+"jpn" -> "ja" code3="jpn" name="Japanese",true
+"ja" -> "ja" code3="jpn" name="Japanese",true
+"japanese" -> "ja" code3="jpn" name="Japanese",true
+"pt-BR" -> "pt" code3="por" name="Portuguese",true
+"brazilian" -> "pt" code3="por" name="Portuguese",true
+"fre" -> "fr" code3="fre" name="French",true
+"ger" -> "de" code3="ger" name="German",true
+"ita" -> "it" code3="ita" name="Italian",true
+"chi" -> "zh" code3="chi" name="Chinese",true
+"zh-Hant" -> "zh" code3="chi" name="Chinese",true
+"kor" -> "ko" code3="kor" name="Korean",true
+"rus" -> "ru" code3="rus" name="Russian",true
+"ara" -> "ar" code3="ara" name="Arabic",true
+"pol" -> "pl" code3="pol" name="Polish",true
+"tur" -> "tr" code3="tur" name="Turkish",true
+"ind" -> "id" code3="ind" name="Indonesian",true
+"tha" -> "th" code3="tha" name="Thai",true
+"vie" -> "vi" code3="vie" name="Vietnamese",true
+"hin" -> "hi" code3="hin" name="Hindi",true
+"dut" -> "nl" code3="dut" name="Dutch",true
+"may" -> "ms" code3="may" name="Malay",true
+"ukr" -> "uk" code3="ukr" name="Ukrainian",true
+"heb" -> "heb" code3="heb" name="heb",false
+"klingon" -> "klingon" code3="klingon" name="klingon",false
+"mul" -> "" code3="" name="",false
+"zxx" -> "" code3="" name="",false
+ParseList("spa, es, spanish") = [es]
+ParseList("eng,jpn, en") = [en ja]
+ParseList(" , und, latino, pt-br") = [es pt]
+ParseList("es-419,es-ES,ita") = [es it]
+LanguagesInName("Spanish (Latin America)") = [es]
+LanguagesInName("Español [Castellano]") = [es]
+LanguagesInName("English Signs & Songs") = [en]
+LanguagesInName("Bahasa Indonesia") = [id]
+LanguagesInName("Latin American Spanish") = [es]
+LanguagesInName("Full Subs") = []
+LanguagesInName("Português (Brasil)") = [pt]
+LanguagesInName("Deutsch") = [de]
+LanguagesInName("it de lat") = []
+TrackLanguages("eng", "", "") = [en]
+TrackLanguages("eng", "es-419", "Latino") = [es]
+TrackLanguages("spa", "", "English Subs") = [es en]
+TrackLanguages("", "", "Spanish (Latin America)") = [es]
+TrackLanguages("und", "pt-BR", "") = [pt]
+codec "S_TEXT/ASS": kind="text" label="ass" directPlay=true
+  TrackLanguage="es"
+codec "S_ASS": kind="text" label="ass" directPlay=true
+  TrackLanguage="es"
+codec "S_TEXT/SSA": kind="text" label="ssa" directPlay=true
+  TrackLanguage="es"
+codec "S_TEXT/UTF8": kind="text" label="srt" directPlay=true
+  TrackLanguage="es"
+codec "S_TEXT/WEBVTT": kind="text" label="webvtt" directPlay=true
+  TrackLanguage="es"
+codec "D_WEBVTT/SUBTITLES": kind="text" label="webvtt" directPlay=true
+  TrackLanguage="es"
+codec "S_HDMV/PGS": kind="image" label="pgs" directPlay=false
+  TrackLanguage="en"
+codec "S_VOBSUB": kind="image" label="vobsub" directPlay=false
+  TrackLanguage="en"
+codec "S_DVBSUB": kind="image" label="dvbsub" directPlay=false
+  TrackLanguage="ja"
+codec "S_HDMV/TEXTST": kind="text" label="textst" directPlay=false
+  TrackLanguage="ja"
+codec "S_TEXT/USF": kind="text" label="usf" directPlay=false
+  TrackLanguage="ja"
+codec "S_IMAGE/BMP": kind="image" label="bmp" directPlay=false
+  TrackLanguage="pt"
+codec "A_AAC": kind="unknown" label="aac" directPlay=false
+  TrackLanguage="pt"
+codec "A_OPUS": kind="unknown" label="opus" directPlay=false
+  TrackLanguage="fr"
+codec "": kind="unknown" label="unknown" directPlay=false
+  TrackLanguage="de"
+codec "S_UNKNOWN": kind="unknown" label="s_unknown" directPlay=false
+  TrackLanguage="it"
+CodecSummary = "es:ass, es:ass, es:ssa, es:srt, es:webvtt, es:webvtt, en:pgs, en:vobsub, ja:dvbsub, ja:textst, ja:usf, pt:bmp, pt:aac, fr:opus, de:unknown, it:s_unknown"
+LanguageSummary = "es, en, ja, pt, fr, de, it"
+CodecSummary(nil) = "none" LanguageSummary(nil) = "none"
+Key = "torbox|abcdef|Show/Show - 01.mkv"

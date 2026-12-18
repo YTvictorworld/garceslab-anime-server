@@ -1,0 +1,25 @@
+first read:
+  [0] media=100 episode=1 status="checking"
+  [1] media=100 episode=2 status="checking"
+  [2] media=100 episode=3 status="checking"
+  [3] media=100 episode=4 status=""
+  [4] media=200 episode=5 status=""
+  [5] media=300 episode=1 status=""
+  [6] nil
+after the checks:
+  [0] media=100 episode=1 status="available"
+  [1] media=100 episode=2 status="waiting"
+  [2] media=100 episode=3 status="unknown"
+  [3] media=100 episode=4 status=""
+  [4] media=200 episode=5 status=""
+  [5] media=300 episode=1 status=""
+  [6] nil
+inputs unchanged:
+  [0] media=100 episode=1 status=""
+  [1] media=100 episode=2 status=""
+  [2] media=100 episode=3 status=""
+  [3] media=100 episode=4 status=""
+  [4] media=200 episode=5 status=""
+  [5] media=300 episode=1 status=""
+  [6] nil
+searches: 3

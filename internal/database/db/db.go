@@ -153,11 +153,9 @@ func migrateTables(db *gorm.DB, extraModels ...any) error {
 	}
 	err := db.AutoMigrate(
 		&models.LocalFiles{},
-		&models.ShelvedLocalFiles{},
 		&models.Settings{},
 		&models.Account{},
 		&models.Mal{},
-		&models.ScanSummary{},
 		&models.AutoSelectProfile{},
 		&models.SilencedMediaEntry{},
 		&models.Theme{},

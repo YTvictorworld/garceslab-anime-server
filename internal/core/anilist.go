@@ -294,8 +294,6 @@ func (a *App) RefreshAnimeCollection() (*anilist.AnimeCollection, error) {
 	// Save the collection to DirectStreamManager
 	a.DirectStreamManager.SetAnimeCollection(ret)
 
-	a.AutoScanner.SetAnimeCollection(ret)
-
 	a.WSEventManager.SendEvent(events.RefreshedAnilistAnimeCollection, nil)
 
 	return ret, nil

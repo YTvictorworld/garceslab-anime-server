@@ -241,18 +241,6 @@ export const API_ENDPOINTS = {
         },
         /**
          *  @description
-         *  Route matches un-matched local files in the given directory to the given media.
-         *  It is used by the "Resolve unmatched media" feature to manually match local files to a specific media entry.
-         *  Matching involves the use of scanner.FileHydrator. It will also lock the files.
-         *  The response is not used in the frontend. The client should just refetch the entire library collection.
-         */
-        AnimeEntryManualMatch: {
-            key: "ANIME-ENTRIES-anime-entry-manual-match",
-            methods: ["POST"],
-            endpoint: "/api/v1/library/anime-entry/manual-match",
-        },
-        /**
-         *  @description
          *  Route returns a list of episodes missing from the user's library collection
          *  It detects missing episodes by comparing the user's AniList collection 'next airing' data with the local files.
          *  This route can be called multiple times, as it does not bypass the cache.
@@ -310,6 +298,18 @@ export const API_ENDPOINTS = {
             key: "ANIME-ENTRIES-update-anime-entry-repeat",
             methods: ["POST"],
             endpoint: "/api/v1/library/anime-entry/update-repeat",
+        },
+        /**
+         *  @description
+         *  Route matches un-matched local files in the given directory to the given media.
+         *  It is used by the "Resolve unmatched media" feature to manually match local files to a specific media entry.
+         *  Matching involves the use of scanner.FileHydrator. It will also lock the files.
+         *  The response is not used in the frontend. The client should just refetch the entire library collection.
+         */
+        AnimeEntryManualMatch: {
+            key: "ANIME-ENTRIES-anime-entry-manual-match",
+            methods: ["POST"],
+            endpoint: "/api/v1/library/anime-entry/manual-match",
         },
     },
     ANIME_EPISODE_TAGS: {

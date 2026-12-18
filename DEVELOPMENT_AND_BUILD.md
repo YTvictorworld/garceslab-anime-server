@@ -213,7 +213,7 @@ Notes:
 
 - It validates that `test/config.toml` exists, `flags.enable_anilist_tests=true`, and `provider.anilist_jwt` is set.
 - It defaults to refreshing `./internal/catalog/anilistapi` and `./internal/testutil/anilistfixture` and sets `SEANIME_TEST_RECORD_ANILIST_FIXTURES=true` for the test process.
-- Pass packages to widen the refresh scope, for example `go run ./codegen/record_anilist_fixtures ./internal/catalog/anilistapi ./internal/library/scanner`.
+- Pass packages to widen the refresh scope, for example `go run ./codegen/record_anilist_fixtures ./internal/catalog/anilistapi ./internal/modules/releases/application/matching`.
 - Pass `-run` to target specific live refresh tests, for example `go run ./codegen/record_anilist_fixtures -run 'TestGetAnimeByIdLive|TestBaseAnime_FetchMediaTree_BaseAnimeLive'`.
 
 #### Testing with Third-Party Apps

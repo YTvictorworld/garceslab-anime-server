@@ -1,3 +1,4 @@
+import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useScanLocalFiles } from "@/api/hooks/scan.hooks"
 import { __anilist_userAnimeMediaAtom } from "@/app/(main)/_atoms/anilist.atoms"
 
@@ -177,16 +178,19 @@ export function ScannerModal() {
 
                     </AppLayoutStack>
                 </div>
-                <Button
-                    onClick={handleScan}
-                    intent="primary"
-                    leftIcon={<FiSearch />}
-                    loading={isScanning}
-                    className="w-full"
-                    disabled={!serverStatus?.settings?.library?.libraryPath}
-                >
-                    Scan
-                </Button>
+                {/* Garceslab Anime: the local library scanner is parked (S-16b) */}
+                <ComingSoon label="Scan" className="w-full">
+                    <Button
+                        onClick={handleScan}
+                        intent="primary"
+                        leftIcon={<FiSearch />}
+                        loading={isScanning}
+                        className="w-full"
+                        disabled
+                    >
+                        Scan
+                    </Button>
+                </ComingSoon>
             </Modal>
         </>
     )

@@ -73,7 +73,7 @@ is a real bug even when the test passes most of the time: it is the usual reason
 "flaky". Run the package you change with it before you open a pull request:
 
 ```sh
-go test -race -count=20 ./internal/library/scanner/
+go test -race -count=20 ./internal/modules/releases/application/matching/
 ```
 
 Races fixed so far, and the pattern to avoid:
@@ -150,7 +150,7 @@ each with a regression test next to its package that fails under `-race` without
 
 | Race | Fix | Test |
 |---|---|---|
-| Auto scanner: `Start` and a scan read the settings that `SetSettings` replaces | read through the lock | `internal/library/autoscanner/settings_race_test.go` |
+| Auto scanner: `Start` and a scan read the settings that `SetSettings` replaces | read through the lock | `internal/library/autoscanner/settings_race_test.go`; the auto scanner is parked with the local library scanner since S-16b, the test is in the history of `main` before that step |
 | Auto-downloader: its loop and a run read the settings that `SetSettings` replaces | read through the lock (`currentSettings`); `SetSettings` and `Run` send on the loop's channels after releasing the lock, so the loop can't block on it | `internal/library/autodownloader/settings_race_test.go`; the auto-downloader is parked since S-16a (#159), the test is under the git tag `before-parking` |
 | Discord presence: `SetSettings` wrote into the shared settings value it was given | works on its own copy (build the new value apart, never change a shared one in place) | `internal/discordrpc/presence/settings_test.go`; Discord presence is parked since S-16a (#123), the test is under the git tag `before-parking` |
 | Torrent streaming: the media player listener read the subscriber field that the next call replaces | the listener gets its subscriber as an argument | `internal/torrentstream/playback_test.go` |
