@@ -94814,11 +94814,11 @@
       {
         "name": "file",
         "jsonName": "file",
-        "goType": "os.File",
-        "typescriptType": "File",
-        "usedTypescriptType": "File",
-        "usedStructName": "os.File",
-        "required": false,
+        "goType": "cacheFile",
+        "typescriptType": "cacheFile",
+        "usedTypescriptType": "cacheFile",
+        "usedStructName": "httputil.cacheFile",
+        "required": true,
         "public": false,
         "comments": []
       },
