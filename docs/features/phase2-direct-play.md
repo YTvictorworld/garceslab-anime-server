@@ -85,7 +85,14 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   same episode twice and the older start fails after the newer one succeeded, the newer one
   keeps its session and its stream. A start that a newer one of the same device replaced while
   it was still preparing (waiting for the magnet link, say) stops without taking the newer
-  start's stream (`STREAM_START_SUPERSEDED`); the check runs under the streams' lock.
+  start's stream (`STREAM_START_SUPERSEDED`); the check runs under the streams' lock. If the
+  device's session ended for another reason while the start was preparing (idle, disconnected
+  past the grace, stopped from Settings, the profile started watching on another device, the
+  profile was deleted), the start stops the same way but says so
+  (`STREAM_START_SESSION_ENDED: this device's viewing session ended before the start finished`,
+  #263); both are answered like any other failed start (500). Only a start that took its stream
+  records its options as the previous stream options a plugin reads back, so a superseded start
+  arriving late can't overwrite the newer start's (#263).
 - Status events of a direct stream go to its client (`SendEventTo`); a relayed stream
   still broadcasts, as upstream.
 - An observer hears *resolving* (with the title), *ready* and *failed* (never the link);

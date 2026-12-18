@@ -104,6 +104,36 @@ func TestFfprobeFailingMidFileIsRetriedNotSavedAsComplete(t *testing.T) {
 	require.Equal(t, []float64{0, 2, 4, 6, 8}, s.Keyframes.Slice(0, length))
 }
 
+// Regression test (#265): a failed extraction woke its waiters before it removed the failed index
+// from the cache, so a request asking again at once (a player's retry) could find it still cached
+// and get the same error instead of a new read. The extraction is held right after it woke the
+// waiters while the woken request asks again.
+func TestRetryRightAfterAFailedKeyframeReadReadsAgain(t *testing.T) {
+	ffprobe := countingFfprobe(t, `echo 'read error at 0 s' >&2; exit 1`, 0, 2, 4, 6, 8)
+	c := newTestCassette(t, "/nonexistent/ffmpeg", ffprobe)
+	held, resume := make(chan struct{}), make(chan struct{})
+	c.keyframes.afterFailure = func() {
+		close(held)
+		<-resume
+	}
+	defer func() {
+		select {
+		case <-resume:
+		default:
+			close(resume)
+		}
+	}()
+
+	err := answerWithin(t, func() error { return getMaster(context.Background(), c) })
+	require.ErrorContains(t, err, "read error at 0 s")
+	<-held // the waiters are awake, the extraction hasn't returned yet
+	c.keyframes.afterFailure = nil
+	require.NoError(t, answerWithin(t, func() error { return getMaster(context.Background(), c) }),
+		"the retry got the failed read's error from the cache")
+	close(resume)
+	waitKeyframesSaved(t, c, "episodehash")
+}
+
 // Regression test (#251): when ffprobe failed after the first keyframes (the requests were already
 // released), the incomplete index stayed cached as not done: the player got an open playlist that
 // never grew and its segments timed out with no clear error. Now the session answers the error and

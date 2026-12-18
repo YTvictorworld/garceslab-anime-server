@@ -94,7 +94,7 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 		// #256: the stream is named after this session, so its failure or the session's end
 		// touches only this start, never a newer one on the same device.
 		sessionID = id
-		ctx = playback.WithViewerSession(ctx, sessionID, s.stillCurrent(opts.ClientId, sessionID))
+		ctx = playback.WithViewerSession(ctx, sessionID, s.sessionState(opts.ClientId, sessionID))
 	} else {
 		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
 		if err != nil {
@@ -126,14 +126,17 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 	}
 
 	// A newer start of the device replaced this one while it waited (the magnet link is an
-	// extension call): stop without touching the newer start's session or stream (#256). The
-	// stream start checks it again, atomically, when it takes the device's stream.
-	if direct && !s.stillCurrent(opts.ClientId, sessionID)() {
-		return playback.ErrStartSuperseded
+	// extension call): stop without touching the newer start's session or stream (#256). If the
+	// session ended for another reason instead, say so (#263): there is nothing left to release.
+	// The stream start checks it again, atomically, when it takes the device's stream.
+	if direct {
+		if err := s.sessionState(opts.ClientId, sessionID)(); err != nil {
+			return err
+		}
 	}
 
 	if err := s.streams().StartStream(ctx, opts); err != nil {
-		if errors.Is(err, playback.ErrStartSuperseded) {
+		if errors.Is(err, playback.ErrStartSuperseded) || errors.Is(err, playback.ErrStartSessionEnded) {
 			return err
 		}
 		releaseOnError()
@@ -142,16 +145,25 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 	return nil
 }
 
-// stillCurrent returns a check that the client's viewer session is still sessionID (a newer start
-// of the same device replaces it). Without viewer sessions it always says yes.
-func (s *Service) stillCurrent(clientID, sessionID string) func() bool {
-	return func() bool {
+// sessionState returns a check that the client's viewer session is still sessionID: nil if it is,
+// ErrStartSuperseded if the device has another session (a newer start replaced it),
+// ErrStartSessionEnded if it has none (the session ended for another reason while the start
+// waited: idle, disconnected, stopped from Settings, the profile watching on another device or
+// deleted; #263). Without viewer sessions it always says nil.
+func (s *Service) sessionState(clientID, sessionID string) func() error {
+	return func() error {
 		viewers := s.viewers()
 		if viewers == nil || sessionID == "" {
-			return true
+			return nil
 		}
 		cur, ok := viewers.Get(clientID)
-		return ok && cur.ID == sessionID
+		switch {
+		case !ok:
+			return playback.ErrStartSessionEnded
+		case cur.ID != sessionID:
+			return playback.ErrStartSuperseded
+		}
+		return nil
 	}
 }
 

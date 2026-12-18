@@ -3,11 +3,14 @@ package handlers
 import (
 	"context"
 	"errors"
+	"net/http"
 	"seanime/internal/events"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
+	"seanime/internal/shared/httpx"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -70,4 +73,56 @@ func TestSupersededDirectStartLeavesTheNewerStartAlone(t *testing.T) {
 	require.False(t, ws.has("tv-ana", events.ExternalPlayerOpenURL, "item-hashA"))
 	require.True(t, app.DebridClientRepository.CancelDirectStreamOf("tv-ana", b.ID, &playback.CancelStreamOptions{}),
 		"the device's stream is B's: ending B's session cancels it")
+}
+
+// #263: the device's session ends for another reason (here stopped from Settings → Profiles)
+// while start A waits on its magnet link. A must say its session ended, not that a newer start
+// replaced it, and take no stream.
+func TestDirectStartWhoseSessionEndedWhileWaitingSaysSo(t *testing.T) {
+	env, ws, provider := newViewersEnv(t)
+	ana, _ := env.session("Ana", "tv-ana")
+	ctx := profiles.WithProfile(context.Background(), ana)
+
+	magnetAsked := make(chan struct{}, 1)
+	magnetA := make(chan struct{})
+	app := env.app
+	svc := viewersessions.New(viewersessions.Ports{
+		Viewers: app.ViewerSessions,
+		Lane:    func() profiles.PlaybackLane { return app.ProfilesRuntime.Lane },
+		Streams: func() playback.Streams { return app.DebridClientRepository },
+		ResolveMagnet: func(t *hibiketorrent.AnimeTorrent) (string, error) {
+			magnetAsked <- struct{}{}
+			<-magnetA
+			return "magnet:?xt=urn:btih:" + t.InfoHash, nil
+		},
+		Logger: app.Logger,
+	})
+
+	doneA := make(chan error, 1)
+	go func() {
+		doneA <- svc.Start(ctx, &playback.StartStreamOptions{
+			ClientId: "tv-ana", MediaId: 1, EpisodeNumber: 1, AniDBEpisode: "1", FileId: "1",
+			PlaybackType: playback.PlaybackTypeExternalPlayer,
+			Torrent:      &hibiketorrent.AnimeTorrent{Name: "torrent-hashA", InfoHash: "hashA"},
+		}, "LG TV")
+	}()
+	<-magnetAsked // A is waiting for its magnet link
+
+	a, ok := app.ViewerSessions().Get("tv-ana")
+	require.True(t, ok, "A took a session")
+	_, err := app.ViewerSessions().ReleaseByID(a.ID, sessions.ReasonAdmin)
+	require.NoError(t, err)
+
+	close(magnetA)
+	errA := <-doneA
+	require.ErrorIs(t, errA, playback.ErrStartSessionEnded)
+	require.NotErrorIs(t, errA, playback.ErrStartSuperseded, "A was not replaced by a newer start")
+	require.Equal(t, http.StatusInternalServerError, httpx.StatusCodeForError(errA), "answered like a superseded start")
+	require.Contains(t, errA.Error(), "STREAM_START_SESSION_ENDED")
+
+	_, ok = app.ViewerSessions().Get("tv-ana")
+	require.False(t, ok, "no session came back")
+	require.Empty(t, app.DebridClientRepository.DirectStreamClientIds(), "A took no stream")
+	close(provider.gate("item-hashA"))
+	require.False(t, ws.has("tv-ana", events.ExternalPlayerOpenURL, "item-hashA"))
 }
