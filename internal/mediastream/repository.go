@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/mediacore"
 	"seanime/internal/mediastream/cassette"
 	"seanime/internal/mediastream/videofile"
 	"seanime/internal/player"
@@ -26,7 +25,7 @@ type (
 		mediaInfoExtractor   *videofile.MediaInfoExtractor
 		logger               *zerolog.Logger
 		wsEventManager       events.WSEventManagerInterface
-		mediacoreCoordinator *mediacore.Coordinator
+		mediacoreCoordinator player.Coordinator
 		fileCacher           *filecache.Cacher
 		reqMu                sync.Mutex
 		cacheDir             string // where attachments are stored
@@ -36,7 +35,7 @@ type (
 	NewRepositoryOptions struct {
 		Logger               *zerolog.Logger
 		WSEventManager       events.WSEventManagerInterface
-		MediacoreCoordinator *mediacore.Coordinator
+		MediacoreCoordinator player.Coordinator
 		FileCacher           *filecache.Cacher
 	}
 )

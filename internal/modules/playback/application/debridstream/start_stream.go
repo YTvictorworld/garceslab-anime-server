@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -556,7 +555,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			if !s.repository.directStreamManager.IsOpenActive(opts.ClientId) {
 				return
 			}
-			err := s.repository.directStreamManager.PlayDebridStream(ctx, filepath, directstream.PlayDebridStreamOptions{
+			err := s.repository.directStreamManager.PlayDebridStream(ctx, filepath, PlayDebridStreamOptions{
 				StreamUrl:    streamUrl,
 				MediaId:      media.ID,
 				AnidbEpisode: opts.AniDBEpisode,

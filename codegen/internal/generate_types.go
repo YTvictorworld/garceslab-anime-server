@@ -25,16 +25,16 @@ var additionalStructNames = []string{
 	"modules/playback/contracts.StreamState",
 	"extension_repo.TrayPluginExtensionItem",
 	"vendor_habari.Metadata",
-	"nativeplayer.PlaybackInfo",
-	"nativeplayer.ServerEvent",
-	"nativeplayer.ClientEvent",
-	"nativeplayer.SubtitleEventsPayload",
-	"mkvparser.SubtitleEvent",
+	"modules/playback/infrastructure/nativeplayer.PlaybackInfo",
+	"modules/playback/infrastructure/nativeplayer.ServerEvent",
+	"modules/playback/infrastructure/nativeplayer.ClientEvent",
+	"modules/playback/infrastructure/nativeplayer.SubtitleEventsPayload",
+	"modules/playback/contracts/matroska.SubtitleEvent",
 	"parked/nakama/contracts.NakamaStatus",
 	"core.FeatureKey",
-	"videocore.ClientEventType",
-	"videocore.ServerEvent",
-	"videocore.PlaybackState",
+	"modules/playback/infrastructure/videocore.ClientEventType",
+	"modules/playback/infrastructure/videocore.ServerEvent",
+	"modules/playback/infrastructure/videocore.PlaybackState",
 	"parked/mpvcore/contracts.ClientEventType",
 	"parked/mpvcore/contracts.ServerEvent",
 	"player.PlaybackInfo",
@@ -47,7 +47,10 @@ var additionalStructNames = []string{
 	"player.OnlinestreamParams",
 	"plugin_ui.WebviewSlot",
 	"plugin_ui.WebviewOptions",
-	"videocore.InSightData",
+	"modules/playback/infrastructure/videocore.InSightData",
+	// The InSight route's answer (S-15 (c)): the handler names it in @returns but can't import the
+	// module's infrastructure, so codegen can't find it through the file's imports.
+	"modules/playback/infrastructure/videocore.InSightCharacterDetails",
 }
 
 // GenerateTypescriptFile generates a Typescript file containing the types for the API routes parameters and responses based on the Docs struct.

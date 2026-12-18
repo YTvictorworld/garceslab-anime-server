@@ -119,6 +119,15 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/playback", TSPrefix: "Playback_"},
 	{ImportPath: modulesImportPath + "/playback/contracts", TSPrefix: "DebridClient_"},
 	{ImportPath: modulesImportPath + "/playback/application/debridstream", TSPrefix: "DebridClient_"},
+	// The players (S-15 (c)) keep the prefixes of internal/directstream, nativeplayer, videocore and
+	// mkvparser (internal/mediacore had none); the Matroska types, now the module's contract, keep
+	// MKVParser_.
+	{ImportPath: modulesImportPath + "/playback/contracts/matroska", TSPrefix: "MKVParser_"},
+	{ImportPath: modulesImportPath + "/playback/infrastructure/matroska", TSPrefix: "MKVParser_"},
+	{ImportPath: modulesImportPath + "/playback/infrastructure/directstream", TSPrefix: "Directstream_"},
+	{ImportPath: modulesImportPath + "/playback/infrastructure/nativeplayer", TSPrefix: "NativePlayer_"},
+	{ImportPath: modulesImportPath + "/playback/infrastructure/videocore", TSPrefix: "VideoCore_"},
+	{ImportPath: modulesImportPath + "/playback/infrastructure/mediacore", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

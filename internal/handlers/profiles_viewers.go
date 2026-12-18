@@ -91,92 +91,9 @@ func (h *Handler) viewerWebsocketDisconnected(clientID string) {
 	viewers.ClientDisconnected(clientID)
 }
 
-// Manual progress tracking (phase 2). Upstream keeps one global tracking, so a
-// second device's tracking cancelled the first one's. With profiles, a client
-// that tracks manually plays the media itself (a direct player), so its tracking
-// lives in its viewer session: starting it takes a slot if the client has none
-// (LANES_FULL when full), events go to that client only, and cancel/sync only
-// touch the requesting client's session.
+// The per-device manual progress tracking moved to the playback module (refactor step S-15 (c):
+// internal/modules/playback/application/manualtracking and webapi/playback_manager.go).
 
-// startSessionManualTracking reports handled=false without viewer sessions.
-func (h *Handler) startSessionManualTracking(c echo.Context, clientID string, mediaID, episode int) (bool, error) {
-	viewers := h.App.ViewerSessions()
-	if viewers == nil {
-		return false, nil
-	}
-	if clientID == "" {
-		return true, sessions.ErrNoClientID
-	}
-	ctx := c.Request().Context()
-	tracking := sessions.ViewerTracking{MediaID: mediaID, EpisodeNumber: episode}
-	if col, err := h.App.GetAnimeCollectionCtx(ctx, false); err == nil && col != nil {
-		if entry, found := col.GetListEntryFromAnimeId(mediaID); found && entry.GetMedia() != nil {
-			tracking.MediaTitle = entry.GetMedia().GetPreferredTitle()
-			tracking.TotalEpisodes = entry.GetMedia().GetTotalEpisodeCount()
-			if entry.GetProgress() != nil {
-				tracking.CurrentProgress = *entry.GetProgress()
-			}
-		}
-	}
-	if tracking.MediaTitle == "" {
-		media, err := h.App.AnilistPlatformRef.Get().GetAnime(ctx, mediaID)
-		if err != nil || media == nil {
-			return true, errors.New("media not found")
-		}
-		tracking.MediaTitle = media.GetPreferredTitle()
-		tracking.TotalEpisodes = media.GetTotalEpisodeCount()
-	}
-
-	if _, ok := viewers.Get(clientID); !ok {
-		if err := h.acquireDirectSession(c, clientID, mediaID, episode); err != nil {
-			return true, err
-		}
-	}
-	if _, ok := viewers.StartTracking(clientID, tracking); !ok {
-		return true, errors.New("the viewer session ended")
-	}
-	h.App.OnDirectSessionPlaying(ctx, mediaID, episode)
-	return true, nil
-}
-
-// cancelSessionManualTracking ends the requesting client's session. A cancel
-// without an episode only ends a session that is already playing: a session
-// still being prepared belongs to the next episode.
-func (h *Handler) cancelSessionManualTracking(c echo.Context, mediaID, episode int) bool {
-	viewers := h.App.ViewerSessions()
-	if viewers == nil {
-		return false
-	}
-	clientID := getRequestClientId(c, "")
-	sess, ok := viewers.Get(clientID)
-	if !ok {
-		return true
-	}
-	if mediaID <= 0 && sess.State != sessions.StatePlaying {
-		return true
-	}
-	viewers.Release(clientID, mediaID, episode, sessions.ReasonStopped)
-	return true
-}
-
-// syncSessionManualTracking saves the tracked episode as watched for the
-// requesting client's profile, then ends the tracking (like upstream).
-func (h *Handler) syncSessionManualTracking(c echo.Context) (int, bool, error) {
-	viewers := h.App.ViewerSessions()
-	if viewers == nil {
-		return 0, false, nil
-	}
-	clientID := getRequestClientId(c, "")
-	t, ok := viewers.Tracking(clientID)
-	if !ok {
-		return 0, false, nil // maybe a relayed playback: upstream
-	}
-	ctx := c.Request().Context()
-	total := t.TotalEpisodes
-	if err := h.App.AnilistPlatformRef.Get().UpdateEntryProgress(ctx, t.MediaID, t.EpisodeNumber, &total); err != nil {
-		return 0, true, err
-	}
-	_, _ = h.App.RefreshAnimeCollectionCtx(ctx)
-	viewers.Release(clientID, t.MediaID, t.EpisodeNumber, sessions.ReasonStopped)
-	return t.MediaID, true, nil
-}
+// desktopMediaPlayersFeature is the name in the answer of a stream start that asks for the parked
+// desktop media player (playbackType "default").
+const desktopMediaPlayersFeature = "Desktop media players"

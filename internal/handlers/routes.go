@@ -341,12 +341,10 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 
 	// The desktop playback manager is parked: internal/parked/mediaplayers mounts play, play-random,
-	// next-episode, autoplay-next-episode and the playlist routes (501). These three stay for the
-	// TV's direct play (per-device tracking, internal/modules/profiles/application/sessions); without a viewer session
-	// they answer 501 too (the old global manual tracking is parked).
-	v1.POST("/playback-manager/sync-current-progress", h.HandlePlaybackSyncCurrentProgress)
-	v1.POST("/playback-manager/manual-tracking/start", h.HandlePlaybackStartManualTracking)
-	v1.POST("/playback-manager/manual-tracking/cancel", h.HandlePlaybackCancelManualTracking)
+	// next-episode, autoplay-next-episode and the playlist routes (501). The TV's direct play keeps
+	// sync-current-progress and manual-tracking/{start,cancel} (per-device tracking): the playback
+	// module mounts them (internal/modules/playback/webapi, refactor step S-15 (c)); without a
+	// viewer session they answer 501 too (the old global manual tracking is parked).
 
 	//
 	// Playlists

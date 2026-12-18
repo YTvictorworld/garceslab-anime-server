@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/directstream"
-	"seanime/internal/mkvparser"
+	mkvparser "seanime/internal/modules/playback/contracts/matroska"
+	"seanime/internal/player"
 	"seanime/internal/security"
 	"seanime/internal/util"
 
@@ -44,7 +44,7 @@ func (h *Handler) HandleDirectstreamPlayLocalFile(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	return h.App.DirectStreamManager.PlayLocalFile(c.Request().Context(), directstream.PlayLocalFileOptions{
+	return h.App.DirectStreamManager.PlayLocalFile(c.Request().Context(), player.PlayLocalFileOptions{
 		ClientId:   b.ClientId,
 		Path:       b.Path,
 		LocalFiles: lfs,
@@ -107,7 +107,14 @@ func (h *Handler) HandleDirectstreamConvertSubs(c echo.Context) error {
 }
 
 func (h *Handler) HandleDirectstreamGetStream() http.Handler {
-	streamHandler := h.App.DirectStreamManager.ServeEchoStream()
+	// Without the playback module (mobile/, tests) there is no direct stream manager: answer as
+	// for no stream.
+	var streamHandler http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "no stream", http.StatusInternalServerError)
+	})
+	if h.App.DirectStreamManager != nil {
+		streamHandler = h.App.DirectStreamManager.ServeEchoStream()
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if h != nil && h.App != nil && h.App.Config != nil && !canConsumeMedia(r, h.App.Config.Server.Password, h.App.Config.Server.AccessAllowlist) {
 			http.Error(w, errPrivilegedExecutionDenied.Error(), http.StatusForbidden)

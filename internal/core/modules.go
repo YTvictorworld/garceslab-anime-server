@@ -8,15 +8,12 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/library_explorer"
-	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	releases "seanime/internal/modules/releases/contracts"
-	"seanime/internal/nativeplayer"
 	"seanime/internal/notifier"
 	"seanime/internal/player"
 	"seanime/internal/playlist"
@@ -26,7 +23,6 @@ import (
 	"seanime/internal/torrentstream"
 	"seanime/internal/user"
 	"seanime/internal/util"
-	"seanime/internal/videocore"
 
 	"github.com/cli/browser"
 	"github.com/rs/zerolog"
@@ -94,59 +90,45 @@ func (a *App) initModulesOnce() {
 	// The manga reader and its downloader are parked (internal/parked/manga).
 
 	// +---------------------+
-	// |      VideoCore      |
+	// |      Playback       |
 	// +---------------------+
 
-	a.VideoCore = videocore.New(videocore.NewVideoCoreOptions{
-		WsEventManager:      a.playbackWS(), // profiles-hook
-		Logger:              a.Logger,
-		ContinuityManager:   a.ContinuityManager,
-		MetadataProviderRef: a.MetadataProviderRef,
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-		RefreshAnimeCollectionFunc: func() {
-			_, _ = a.RefreshAnimeCollection()
-		},
-		IsOfflineRef: a.IsOfflineRef(),
-	})
-
-	// The desktop app's mpv core ("MpvPrism") is parked (internal/parked/mpvcore, S-16c): direct
-	// streams always open in the video core.
-
-	// +---------------------+
-	// |    Native Player    |
-	// +---------------------+
-
-	a.NativePlayer = nativeplayer.New(nativeplayer.NewNativePlayerOptions{
-		WsEventManager: a.playbackWS(), // profiles-hook
-		Logger:         a.Logger,
-		VideoCore:      a.VideoCore,
-	})
-
-	// +-----------------------+
-	// | Mediacore Coordinator |
-	// +-----------------------+
-
-	vcAdapter := videocore.NewAdapter(a.VideoCore, a.NativePlayer)
-
-	a.MediacoreCoordinator = mediacore.NewCoordinator(mediacore.NewCoordinatorOptions{
-		Logger:              a.Logger,
-		MetadataProviderRef: a.MetadataProviderRef,
-		ContinuityManager:   a.ContinuityManager,
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-		RefreshAnimeCollectionFunc: func() {
-			_, _ = a.RefreshAnimeCollection()
-		},
-		IsOfflineRef: a.IsOfflineRef(),
-		Backends: map[player.Target]mediacore.Backend{
-			player.TargetVideoCore: vcAdapter,
-		},
-	})
-
-	a.AddCleanupFunction(func() {
-		_ = a.MediacoreCoordinator.Close()
-	})
-
-	a.MediacoreCoordinator.SetupSharedEffects()
+	// The playback module (refactor step S-15), built by internal/host: the video core, the
+	// native player, the media core (the desktop app's mpv core is parked, S-16c: direct streams
+	// always open in the video core), the direct stream manager and the debrid stream start.
+	if a.newPlayback != nil {
+		a.playbackParts = a.newPlayback(PlaybackDeps{
+			Logger:               a.Logger,
+			WSEventManager:       a.WSEventManager,
+			PlayerWSEventManager: a.playbackWS(), // profiles-hook
+			Database:             a.Database,
+			TorrentRepository:    a.TorrentRepository,
+			ContinuityManager:    a.ContinuityManager,
+			MetadataProviderRef:  a.MetadataProviderRef,
+			PlatformRef:          a.playbackPlatformRef(), // profiles-hook
+			IsOfflineRef:         a.IsOfflineRef(),
+			RefreshAnimeCollection: func() {
+				_, _ = a.RefreshAnimeCollection()
+			},
+			HMACTokenFunc: func(endpoint string, symbol string) string {
+				qp, err := a.GetServerPasswordHMACAuth().GenerateQueryParam(endpoint, symbol)
+				if err != nil {
+					return ""
+				}
+				return qp
+			},
+			Providers:          a.debridProviders(),
+			TrackProbeCacheDir: filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
+			Releases:           a.playbackReleases,                                     // the releases module (S-14)
+		})
+		a.VideoCore = a.playbackParts.VideoCore
+		a.MediacoreCoordinator = a.playbackParts.Coordinator
+		a.DirectStreamManager = a.playbackParts.DirectStreams
+		a.DebridClientRepository = a.playbackParts.DebridClient
+		a.AddCleanupFunction(func() {
+			_ = a.playbackParts.Close()
+		})
+	}
 
 	// +---------------------+
 	// |    Media Stream     |
@@ -161,32 +143,6 @@ func (a *App) initModulesOnce() {
 
 	a.AddCleanupFunction(func() {
 		a.MediastreamRepository.OnCleanup()
-	})
-
-	// +---------------------+
-	// |   Direct Stream     |
-	// +---------------------+
-
-	a.DirectStreamManager = directstream.NewManager(directstream.NewManagerOptions{
-		Logger:              a.Logger,
-		WSEventManager:      a.playbackWS(), // profiles-hook
-		ContinuityManager:   a.ContinuityManager,
-		MetadataProviderRef: a.MetadataProviderRef,
-		PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-		RefreshAnimeCollectionFunc: func() {
-			_, _ = a.RefreshAnimeCollection()
-		},
-		IsOfflineRef:         a.IsOfflineRef(),
-		NativePlayer:         a.NativePlayer,
-		VideoCore:            a.VideoCore,
-		MediacoreCoordinator: a.MediacoreCoordinator,
-		HMACTokenFunc: func(endpoint string, symbol string) string {
-			qp, err := a.GetServerPasswordHMACAuth().GenerateQueryParam(endpoint, symbol)
-			if err != nil {
-				return ""
-			}
-			return qp
-		},
 	})
 
 	// +---------------------+
@@ -206,27 +162,6 @@ func (a *App) initModulesOnce() {
 		MediacoreCoordinator: a.MediacoreCoordinator,
 		Releases:             a.playbackReleases, // the releases module (S-14)
 	})
-
-	// +---------------------+
-	// | Debrid Client Repo  |
-	// +---------------------+
-
-	// The playback module (refactor step S-15), built by internal/host.
-	if a.newPlayback != nil {
-		a.playbackParts = a.newPlayback(PlaybackDeps{
-			Logger:              a.Logger,
-			WSEventManager:      a.WSEventManager,
-			Database:            a.Database,
-			MetadataProviderRef: a.MetadataProviderRef,
-			PlatformRef:         a.playbackPlatformRef(), // profiles-hook
-			TorrentRepository:   a.TorrentRepository,
-			DirectStreamManager: a.DirectStreamManager,
-			Providers:           a.debridProviders(),
-			TrackProbeCacheDir:  filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
-			Releases:            a.playbackReleases,                                     // the releases module (S-14)
-		})
-		a.DebridClientRepository = a.playbackParts.DebridClient
-	}
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		VideoCore:            a.VideoCore,
@@ -347,7 +282,7 @@ func (a *App) InitOrRefreshModules() {
 	if settings.MediaPlayer != nil {
 		// The desktop media players are parked (internal/parked/mediaplayers): their settings
 		// still load and save, and nothing reads the player parts.
-		a.DirectStreamManager.SetSettings(&directstream.Settings{
+		a.DirectStreamManager.SetSettings(&player.DirectStreamSettings{
 			AutoPlayNextEpisode: a.Settings.GetLibrary().AutoPlayNextEpisode,
 			AutoUpdateProgress:  a.Settings.GetLibrary().AutoUpdateProgress,
 		})
@@ -631,6 +566,9 @@ func (a *App) performActionsOnce() {
 	}()
 
 }
+
+// PlaybackParts returns the playback module's parts (nil without ConfigOptions.NewPlayback).
+func (a *App) PlaybackParts() *PlaybackParts { return a.playbackParts }
 
 // debridSettings returns how plugins read the debrid client's settings (nil without the playback
 // module, mobile/).

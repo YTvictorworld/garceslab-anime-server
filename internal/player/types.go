@@ -2,8 +2,8 @@ package player
 
 import (
 	anime "seanime/internal/library/entries"
-	"seanime/internal/mkvparser"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/playback/contracts/matroska"
 	"seanime/internal/releases/localfile"
 
 	"github.com/samber/mo"
@@ -11,9 +11,10 @@ import (
 
 type Target string
 
+// The desktop app's mpv core ("mpvcore") is parked (internal/parked/mpvcore): the video core is
+// the only target.
 const (
 	TargetVideoCore Target = "videocore"
-	TargetMpvCore   Target = "mpvcore"
 )
 
 type Renderer string
@@ -99,29 +100,29 @@ type LibassFont struct {
 }
 
 type PlaybackInfo struct {
-	ID                             string                               `json:"id"`
-	Target                         Target                               `json:"target"`
-	Renderer                       Renderer                             `json:"renderer"`
-	PlaybackType                   PlaybackType                         `json:"playbackType"`
-	PlaybackURI                    string                               `json:"playbackUri,omitempty"`
-	StreamURL                      string                               `json:"streamUrl"`
-	StreamPath                     string                               `json:"streamPath,omitempty"`
-	MimeType                       string                               `json:"mimeType,omitempty"`
-	ContentLength                  int64                                `json:"contentLength,omitempty"`
-	MkvMetadata                    *mkvparser.Metadata                  `json:"mkvMetadata,omitempty"`
-	SubtitleTracks                 []*SubtitleTrack                     `json:"subtitleTracks,omitempty"`
-	VideoSources                   []*VideoSource                       `json:"videoSources,omitempty"`
-	SelectedVideoSource            *int                                 `json:"selectedVideoSource,omitempty"`
-	PlaylistExternalEpisodeNumbers []int                                `json:"playlistExternalEpisodeNumbers,omitempty"`
-	DisableRestoreFromContinuity   *bool                                `json:"disableRestoreFromContinuity,omitempty"`
-	InitialState                   *InitialState                        `json:"initialState,omitempty"`
-	EntryListData                  *anime.EntryListData                 `json:"entryListData,omitempty"`
-	Media                          *anilist.BaseAnime                   `json:"media"`
-	Episode                        *anime.Episode                       `json:"episode"`
-	LocalFile                      *localfile.LocalFile                 `json:"localFile,omitempty"`
-	OnlinestreamParams             *OnlinestreamParams                  `json:"onlinestreamParams,omitempty"`
-	IsNakamaWatchParty             bool                                 `json:"isNakamaWatchParty,omitempty"`
-	MkvMetadataParser              mo.Option[*mkvparser.MetadataParser] `json:"-"`
+	ID                             string                     `json:"id"`
+	Target                         Target                     `json:"target"`
+	Renderer                       Renderer                   `json:"renderer"`
+	PlaybackType                   PlaybackType               `json:"playbackType"`
+	PlaybackURI                    string                     `json:"playbackUri,omitempty"`
+	StreamURL                      string                     `json:"streamUrl"`
+	StreamPath                     string                     `json:"streamPath,omitempty"`
+	MimeType                       string                     `json:"mimeType,omitempty"`
+	ContentLength                  int64                      `json:"contentLength,omitempty"`
+	MkvMetadata                    *matroska.Metadata         `json:"mkvMetadata,omitempty"`
+	SubtitleTracks                 []*SubtitleTrack           `json:"subtitleTracks,omitempty"`
+	VideoSources                   []*VideoSource             `json:"videoSources,omitempty"`
+	SelectedVideoSource            *int                       `json:"selectedVideoSource,omitempty"`
+	PlaylistExternalEpisodeNumbers []int                      `json:"playlistExternalEpisodeNumbers,omitempty"`
+	DisableRestoreFromContinuity   *bool                      `json:"disableRestoreFromContinuity,omitempty"`
+	InitialState                   *InitialState              `json:"initialState,omitempty"`
+	EntryListData                  *anime.EntryListData       `json:"entryListData,omitempty"`
+	Media                          *anilist.BaseAnime         `json:"media"`
+	Episode                        *anime.Episode             `json:"episode"`
+	LocalFile                      *localfile.LocalFile       `json:"localFile,omitempty"`
+	OnlinestreamParams             *OnlinestreamParams        `json:"onlinestreamParams,omitempty"`
+	IsNakamaWatchParty             bool                       `json:"isNakamaWatchParty,omitempty"`
+	MkvMetadataParser              mo.Option[matroska.Parser] `json:"-"`
 
 	// Compatibility fields
 	StreamType  string        `json:"streamType,omitempty"`

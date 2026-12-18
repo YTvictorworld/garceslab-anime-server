@@ -23,7 +23,7 @@ func (h *Handler) HandleVideoCoreInSightGetCharacterDetails(c echo.Context) erro
 		return h.RespondWithError(c, err)
 	}
 
-	ret, err := h.App.VideoCore.InSight().GetCharacterInfo(malId)
+	ret, err := h.App.VideoCore.InSightCharacterInfo(malId)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}

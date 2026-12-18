@@ -7,10 +7,10 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/modules/library/infrastructure/playlists"
+	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
@@ -342,7 +342,7 @@ func TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode(t *testing.T) {
 	h.sendNativeLoadedSequence(t, "web", episodeOne)
 
 	require.Eventually(t, func() bool {
-		return h.manager.playerType.Load() == MpvCorePlayer && h.manager.state.Load() == StateStarted
+		return h.manager.playerType.Load() == NativePlayer && h.manager.state.Load() == StateStarted
 	}, time.Second, 10*time.Millisecond)
 
 	h.backend.send(&player.CompletedEvent{BaseEvent: h.backend.base("web"), CurrentTime: 1200, Duration: 1200})
@@ -380,7 +380,7 @@ func TestPlaylistManagerNativeTerminationStopsPlaylist(t *testing.T) {
 
 	h.sendNativeLoadedSequence(t, "web", episodeOne)
 	require.Eventually(t, func() bool {
-		return h.manager.playerType.Load() == MpvCorePlayer && h.manager.state.Load() == StateStarted
+		return h.manager.playerType.Load() == NativePlayer && h.manager.state.Load() == StateStarted
 	}, time.Second, 10*time.Millisecond)
 
 	h.backend.send(&player.TerminatedEvent{BaseEvent: h.backend.base("web")})
@@ -513,7 +513,7 @@ func newPlaylistTestWrapperWithStore(t *testing.T, withStore bool) *playlistTest
 		PlatformRef:         util.NewRef(platformInterface),
 		IsOfflineRef:        util.NewRef(false),
 		Backends: map[player.Target]mediacore.Backend{
-			player.TargetMpvCore: backend,
+			player.TargetVideoCore: backend,
 		},
 	})
 	t.Cleanup(func() { _ = mediacoreCoordinator.Close() })
@@ -573,7 +573,7 @@ type testBackend struct {
 	events chan player.Event
 }
 
-func (b *testBackend) Target() player.Target                           { return player.TargetMpvCore }
+func (b *testBackend) Target() player.Target                           { return player.TargetVideoCore }
 func (b *testBackend) OpenAndAwait(string, string)                     {}
 func (b *testBackend) AbortOpen(string, string)                        {}
 func (b *testBackend) Watch(string, *player.PlaybackInfo)              {}
@@ -589,7 +589,7 @@ func (b *testBackend) GetPlaylist() (*player.PlaylistState, bool) { return nil, 
 func (b *testBackend) GetSkipData() (*player.SkipData, bool)      { return nil, false }
 
 func (b *testBackend) base(clientID string) player.BaseEvent {
-	return player.BaseEvent{Session: player.SessionKey{Target: player.TargetMpvCore, ClientID: clientID, PlaybackID: "playback-1"}}
+	return player.BaseEvent{Session: player.SessionKey{Target: player.TargetVideoCore, ClientID: clientID, PlaybackID: "playback-1"}}
 }
 
 func (b *testBackend) send(ev player.Event) { b.events <- ev }
@@ -603,7 +603,7 @@ func (h *playlistTestWrapper) sendNativeLoadedSequence(t *testing.T, clientID st
 		Media:        episode.Episode.BaseAnime,
 		Episode:      episode.Episode,
 	}
-	h.manager.mediacoreCoordinator.Watch(player.TargetMpvCore, clientID, info)
+	h.manager.mediacoreCoordinator.(*mediacore.Coordinator).Watch(player.TargetVideoCore, clientID, info)
 	h.backend.send(&player.PlaybackLoadedEvent{BaseEvent: h.backend.base(clientID), State: player.PlaybackState{ClientID: clientID, PlaybackInfo: info}})
 	h.backend.send(&player.LoadedMetadataEvent{BaseEvent: h.backend.base(clientID), CurrentTime: 0, Duration: 1200})
 }

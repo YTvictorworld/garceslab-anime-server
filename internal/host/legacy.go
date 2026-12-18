@@ -64,6 +64,8 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 		// The collection is refreshed by legacy code (core.App) until it moves (S-15/S-19).
 		RefreshCollection:    func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
 		ProfilesRuntimeReady: func() bool { return app.ProfilesRuntime != nil },
+		Playback:             playbackModuleOf(app),
+		PlaybackPorts:        playbackPorts(app),
 	}
 }
 
@@ -193,25 +195,62 @@ func newDebridProviders(logger *zerolog.Logger, database *db.Database, dummyEnab
 	return debrid.New(debrid.Deps{Logger: logger, Database: database, DummyEnabled: dummyEnabled}).Providers()
 }
 
-// newPlayback builds the playback module (refactor step S-15): the debrid stream start. core.NewApp
-// calls it (ConfigOptions.NewPlayback) with the legacy parts the start still uses, and keeps the
-// module's parts.
+// newPlayback builds the playback module (refactor step S-15): the players and the debrid stream
+// start. core.NewApp calls it (ConfigOptions.NewPlayback) with the legacy parts they still use, and
+// keeps the module's parts.
 func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 	m := playback.New(playback.Deps{
-		Logger:              deps.Logger,
-		WSEventManager:      deps.WSEventManager,
-		Database:            deps.Database,
-		TorrentRepository:   deps.TorrentRepository,
-		DirectStreamManager: deps.DirectStreamManager,
-		MetadataProviderRef: deps.MetadataProviderRef,
-		PlatformRef:         deps.PlatformRef,
-		Providers:           deps.Providers,
-		TrackProbeCacheDir:  deps.TrackProbeCacheDir,
-		Releases:            deps.Releases,
+		Logger:                 deps.Logger,
+		WSEventManager:         deps.WSEventManager,
+		PlayerWSEventManager:   deps.PlayerWSEventManager,
+		Database:               deps.Database,
+		TorrentRepository:      deps.TorrentRepository,
+		ContinuityManager:      deps.ContinuityManager,
+		MetadataProviderRef:    deps.MetadataProviderRef,
+		PlatformRef:            deps.PlatformRef,
+		IsOfflineRef:           deps.IsOfflineRef,
+		RefreshAnimeCollection: deps.RefreshAnimeCollection,
+		HMACTokenFunc:          deps.HMACTokenFunc,
+		Providers:              deps.Providers,
+		TrackProbeCacheDir:     deps.TrackProbeCacheDir,
+		Releases:               deps.Releases,
 	})
 	return &core.PlaybackParts{
 		DebridClient:             m.DebridClient(),
+		VideoCore:                m.VideoCore(),
+		Coordinator:              m.Coordinator(),
+		DirectStreams:            m.DirectStreams(),
 		InitializeDebridProvider: m.InitializeDebridProvider,
 		DebridSettings:           m.DebridSettings,
+		Close:                    m.Close,
+		Module:                   m,
+	}
+}
+
+// playbackModuleOf returns the playback module core.NewApp built through newPlayback (nil: none).
+func playbackModuleOf(app *core.App) *playback.Module {
+	parts := app.PlaybackParts()
+	if parts == nil {
+		return nil
+	}
+	m, _ := parts.Module.(*playback.Module)
+	return m
+}
+
+// playbackPorts is what the playback module's routes need from the legacy code: the viewer
+// sessions, the requesting profile's collection, the AniList platform, the client identity the
+// legacy middleware resolves and marking an entry as watching.
+func playbackPorts(app *core.App) playback.Ports {
+	return playback.Ports{
+		Viewers: app.ViewerSessions,
+		AnimeCollection: func(ctx context.Context) (*anilist.AnimeCollection, error) {
+			return app.GetAnimeCollectionCtx(ctx, false)
+		},
+		// Read on every call: the active platform changes with the AniList login.
+		Platform:          app.AnilistPlatformRef.Get,
+		RefreshCollection: func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
+		OnPlaying:         app.OnDirectSessionPlaying,
+		ClientID:          handlers.RequestClientID,
+		ClientPlatform:    handlers.RequestClientPlatform,
 	}
 }

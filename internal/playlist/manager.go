@@ -3,10 +3,8 @@ package playlist
 import (
 	"context"
 	"encoding/json"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
-	"seanime/internal/mediacore"
 	"seanime/internal/modules/catalog/contracts/platform"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/player"
@@ -117,8 +115,8 @@ type (
 		platformRef           *util.Ref[platform.Platform]
 		wsEventManager        events.WSEventManagerInterface
 
-		directstreamManager     *directstream.Manager
-		mediacoreCoordinator    *mediacore.Coordinator
+		directstreamManager     player.DirectStreams
+		mediacoreCoordinator    player.Coordinator
 		torrentstreamRepository *torrentstream.Repository
 		debridClientRepository  playback.DebridClient
 
@@ -139,10 +137,10 @@ type (
 	}
 
 	NewManagerOptions struct {
-		DirectStreamManager     *directstream.Manager
+		DirectStreamManager     player.DirectStreams
 		TorrentstreamRepository *torrentstream.Repository
 		DebridClientRepository  playback.DebridClient
-		MediacoreCoordinator    *mediacore.Coordinator
+		MediacoreCoordinator    player.Coordinator
 		Logger                  *zerolog.Logger
 		PlatformRef             *util.Ref[platform.Platform]
 		WSEventManager          events.WSEventManagerInterface
@@ -353,7 +351,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 
 	m.sendCurrentPlaylistToClient()
 
-	var mediacoreSubscriber *mediacore.Subscriber
+	var mediacoreSubscriber player.Subscriber
 	if m.mediacoreCoordinator != nil {
 		mediacoreSubscriber = m.mediacoreCoordinator.Subscribe("playlist-manager")
 	}
@@ -607,7 +605,7 @@ func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
 	} else if isLf && !isNakama && data.options.LocalFilePlaybackMethod == ClientPlaybackMethodNativePlayer {
 		// local file and native media player, play it from server
 		m.logger.Debug().Msg("playlist: Local file and native media player, playing from server")
-		err := m.directstreamManager.PlayLocalFile(context.Background(), directstream.PlayLocalFileOptions{
+		err := m.directstreamManager.PlayLocalFile(context.Background(), player.PlayLocalFileOptions{
 			ClientId:   "",
 			Path:       episode.Episode.LocalFile.Path,
 			LocalFiles: []*localfile.LocalFile{episode.Episode.LocalFile},

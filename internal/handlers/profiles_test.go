@@ -9,8 +9,12 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library"
 	lists "seanime/internal/modules/library/contracts/lists"
+	"seanime/internal/modules/playback/application/manualtracking"
+	playbackwebapi "seanime/internal/modules/playback/webapi"
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
@@ -127,10 +131,22 @@ func (env *profilesTestEnv) mount() {
 	})
 	env.e = echo.New()
 	env.e.JSONSerializer = &core.CustomJSONSerializer{}
+	// The playback module's routes (the per-device manual tracking, S-15 (c)), with the ports
+	// internal/host gives them (host/legacy.go playbackPorts).
+	playbackRoutes := playbackwebapi.NewHandler(manualtracking.New(manualtracking.Ports{
+		Viewers: app.ViewerSessions,
+		AnimeCollection: func(ctx context.Context) (*anilist.AnimeCollection, error) {
+			return app.GetAnimeCollectionCtx(ctx, false)
+		},
+		Platform:          func() platform.Platform { return app.AnilistPlatformRef.Get() },
+		RefreshCollection: refresh,
+		OnPlaying:         app.OnDirectSessionPlaying,
+	}), playbackwebapi.Ports{ClientID: RequestClientID, ClientPlatform: RequestClientPlatform})
 	InitRoutesWithModules(app, env.e, ModuleRoutes{
 		V1: func(v1 *echo.Group) {
 			lib.Routes(v1)
 			env.mod.Routes(v1)
+			playbackRoutes.Routes(v1)
 			for _, mount := range env.extra {
 				mount(v1)
 			}

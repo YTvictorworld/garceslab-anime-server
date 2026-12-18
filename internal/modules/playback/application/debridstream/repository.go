@@ -9,7 +9,6 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -38,7 +37,7 @@ type (
 		ctxMap                 *result.Map[string, context.CancelFunc]
 		downloadLoopCancelFunc context.CancelFunc
 		torrentRepository      *torrent.Repository
-		directStreamManager    *directstream.Manager
+		directStreamManager    DirectStreams
 		// providers builds the provider adapters (the debrid module, refactor step S-13).
 		providers debrid.ProviderFactory
 
@@ -70,7 +69,7 @@ type (
 		Database       *db.Database
 
 		TorrentRepository   *torrent.Repository
-		DirectStreamManager *directstream.Manager
+		DirectStreamManager DirectStreams
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		PlatformRef         *util.Ref[platform.Platform]
 		// Providers builds the provider the debrid settings name (the debrid module, passed

@@ -6,6 +6,7 @@ import (
 	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/platform"
 	lists "seanime/internal/modules/library/contracts/lists"
+	playbackmodule "seanime/internal/modules/playback"
 	profilesmodule "seanime/internal/modules/profiles"
 	tvupdates "seanime/internal/modules/tvupdates/contracts"
 	"seanime/internal/shared/eventbus"
@@ -69,4 +70,8 @@ type Deps struct {
 	// module's list routes use them.
 	ProfileLists      func() lists.Lists
 	RefreshCollection func(ctx context.Context)
+	// Playback is the playback module core.NewApp built (refactor step S-15; nil: none) and
+	// PlaybackPorts what its routes need from core.App.
+	Playback      *playbackmodule.Module
+	PlaybackPorts playbackmodule.Ports
 }

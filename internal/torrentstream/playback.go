@@ -1,7 +1,6 @@
 package torrentstream
 
 import (
-	"seanime/internal/mediacore"
 	"seanime/internal/player"
 )
 
@@ -30,7 +29,7 @@ func (r *Repository) listenToMediacoreEvents() {
 	r.logger.Trace().Msg("torrentstream: Subscribing to mediacore events")
 	subscriber := r.mediacoreCoordinator.Subscribe("torrentstream")
 
-	go func(sub *mediacore.Subscriber) {
+	go func(sub player.Subscriber) {
 		defer func() {
 			r.logger.Trace().Msg("torrentstream: Stopping mediacore listener")
 		}()

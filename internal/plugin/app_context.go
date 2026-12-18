@@ -6,22 +6,20 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
-	"seanime/internal/directstream"
 	"seanime/internal/events"
 	"seanime/internal/extension_repo/prompt"
-	"seanime/internal/mediacore"
 	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	playback "seanime/internal/modules/playback/contracts"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/player"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	gojautil "seanime/internal/util/goja"
-	"seanime/internal/videocore"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
@@ -45,9 +43,9 @@ type AppContextModules struct {
 	MediastreamRepository           *mediastream.Repository
 	TorrentstreamRepository         *torrentstream.Repository
 	FillerManager                   *fillermanager.FillerManager
-	VideoCore                       *videocore.VideoCore
-	MediacoreCoordinator            *mediacore.Coordinator
-	DirectStreamManager             *directstream.Manager
+	VideoCore                       player.VideoCore
+	MediacoreCoordinator            player.Coordinator
+	DirectStreamManager             player.DirectStreams
 	AutoSelect                      releases.AutoSelect
 	OnRefreshAnilistAnimeCollection func()
 	OnRefreshAnilistMangaCollection func()
@@ -89,9 +87,9 @@ type AppContext interface {
 	SetLogger(logger *zerolog.Logger)
 
 	Database() mo.Option[*db.Database]
-	VideoCore() mo.Option[*videocore.VideoCore]
-	MediacoreCoordinator() mo.Option[*mediacore.Coordinator]
-	DirectStreamManager() mo.Option[*directstream.Manager]
+	VideoCore() mo.Option[player.VideoCore]
+	MediacoreCoordinator() mo.Option[player.Coordinator]
+	DirectStreamManager() mo.Option[player.DirectStreams]
 	AnilistPlatformRef() mo.Option[*util.Ref[platform.Platform]]
 	MetadataProviderRef() mo.Option[*util.Ref[metadata_provider.Provider]]
 	WSEventManager() mo.Option[events.WSEventManagerInterface]
@@ -215,9 +213,9 @@ type AppContextImpl struct {
 	fileCacher                      mo.Option[*filecache.Cacher]
 	onRefreshAnilistAnimeCollection mo.Option[func()]
 	onRefreshAnilistMangaCollection mo.Option[func()]
-	videoCore                       mo.Option[*videocore.VideoCore]
-	mediacoreCoordinator            mo.Option[*mediacore.Coordinator]
-	directStreamManager             mo.Option[*directstream.Manager]
+	videoCore                       mo.Option[player.VideoCore]
+	mediacoreCoordinator            mo.Option[player.Coordinator]
+	directStreamManager             mo.Option[player.DirectStreams]
 	isOfflineRef                    *util.Ref[bool]
 	autoSelect                      mo.Option[releases.AutoSelect]
 	promptManager                   mo.Option[*prompt.Manager]
@@ -244,9 +242,9 @@ func NewAppContext() AppContext {
 		fileCacher:                      mo.None[*filecache.Cacher](),
 		onRefreshAnilistAnimeCollection: mo.None[func()](),
 		onRefreshAnilistMangaCollection: mo.None[func()](),
-		videoCore:                       mo.None[*videocore.VideoCore](),
-		mediacoreCoordinator:            mo.None[*mediacore.Coordinator](),
-		directStreamManager:             mo.None[*directstream.Manager](),
+		videoCore:                       mo.None[player.VideoCore](),
+		mediacoreCoordinator:            mo.None[player.Coordinator](),
+		directStreamManager:             mo.None[player.DirectStreams](),
 		isOfflineRef:                    util.NewRef(false),
 		autoSelect:                      mo.None[releases.AutoSelect](),
 		promptManager:                   mo.None[*prompt.Manager](),
@@ -267,15 +265,15 @@ func (a *AppContextImpl) Database() mo.Option[*db.Database] {
 	return a.database
 }
 
-func (a *AppContextImpl) VideoCore() mo.Option[*videocore.VideoCore] {
+func (a *AppContextImpl) VideoCore() mo.Option[player.VideoCore] {
 	return a.videoCore
 }
 
-func (a *AppContextImpl) MediacoreCoordinator() mo.Option[*mediacore.Coordinator] {
+func (a *AppContextImpl) MediacoreCoordinator() mo.Option[player.Coordinator] {
 	return a.mediacoreCoordinator
 }
 
-func (a *AppContextImpl) DirectStreamManager() mo.Option[*directstream.Manager] {
+func (a *AppContextImpl) DirectStreamManager() mo.Option[player.DirectStreams] {
 	return a.directStreamManager
 }
 

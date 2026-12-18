@@ -1719,7 +1719,7 @@ export type RemoveOnlinestreamMapping_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/playback_manager.go
+ * - Filepath: internal/modules/playback/webapi/playback_manager.go
  * - Filename: playback_manager.go
  * - Endpoint: /api/v1/playback-manager/manual-tracking/start
  * @description
@@ -1732,7 +1732,7 @@ export type PlaybackStartManualTracking_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playback_manager.go
+ * - Filepath: internal/modules/playback/webapi/playback_manager.go
  * - Filename: playback_manager.go
  * - Endpoint: /api/v1/playback-manager/manual-tracking/cancel
  * @description
