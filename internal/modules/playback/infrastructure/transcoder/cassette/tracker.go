@@ -235,9 +235,13 @@ func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
 	s.audiosMu.Lock()
 	p, ok := s.audios[audio]
 	delete(s.audios, audio)
+	if ok {
+		s.beginStop(1)
+	}
 	s.audiosMu.Unlock()
 	if ok {
 		p.Kill()
+		s.endStop(1)
 	}
 	return true
 }
@@ -258,9 +262,13 @@ func (t *ClientTracker) killQualityIfDead(path string, q Quality) bool {
 	s.videosMu.Lock()
 	p, ok := s.videos[q]
 	delete(s.videos, q)
+	if ok {
+		s.beginStop(1)
+	}
 	s.videosMu.Unlock()
 	if ok {
 		p.Kill()
+		s.endStop(1)
 	}
 	return true
 }

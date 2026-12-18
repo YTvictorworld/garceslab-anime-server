@@ -35,6 +35,14 @@ type Session struct {
 	// destroyed session creates no pipeline, so it starts no ffmpeg.
 	destroyed bool
 
+	// stopping counts the pipelines dropped from videos/audios whose ffmpeg is still being
+	// stopped; stopped is closed when it is back to 0. A new pipeline writes to the same segment
+	// files, so it reuses or encodes nothing until then (waitStops). stoppingMu is a leaf lock,
+	// taken under videosMu or audiosMu.
+	stoppingMu sync.Mutex
+	stopping   int
+	stopped    chan struct{}
+
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
@@ -344,6 +352,53 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 
 // lifecycle
 
+// beginStop records that n pipelines were dropped and are being stopped. Call it under videosMu
+// or audiosMu, in the same critical section that drops them, so a pipeline created after the drop
+// sees it.
+func (s *Session) beginStop(n int) {
+	if n == 0 {
+		return
+	}
+	s.stoppingMu.Lock()
+	defer s.stoppingMu.Unlock()
+	if s.stopping == 0 {
+		s.stopped = make(chan struct{})
+	}
+	s.stopping += n
+}
+
+// endStop records that n dropped pipelines have stopped (Pipeline.Kill returned).
+func (s *Session) endStop(n int) {
+	if n == 0 {
+		return
+	}
+	s.stoppingMu.Lock()
+	defer s.stoppingMu.Unlock()
+	s.stopping -= n
+	if s.stopping == 0 {
+		close(s.stopped)
+	}
+}
+
+// waitStops waits until no dropped pipeline of the session is being stopped any more: their
+// ffmpeg has exited and removed the segment files it didn't finish (#255). It holds no lock while
+// it waits; ctx is the waiting pipeline's (stopping it ends the wait).
+func (s *Session) waitStops(ctx context.Context) error {
+	s.stoppingMu.Lock()
+	if s.stopping == 0 {
+		s.stoppingMu.Unlock()
+		return nil
+	}
+	stopped := s.stopped
+	s.stoppingMu.Unlock()
+	select {
+	case <-stopped:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
 // Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
 // (its context is cancelled for good), so the next request for the file (a client that came back
 // to it) must get a new one; a dropped pipeline's segments on disk are reclaimed by the new one.
@@ -352,19 +407,23 @@ func (s *Session) Kill() {
 	s.videosMu.Lock()
 	videos := s.videos
 	s.videos = make(map[Quality]*Pipeline)
+	s.beginStop(len(videos))
 	s.videosMu.Unlock()
 
 	s.audiosMu.Lock()
 	audios := s.audios
 	s.audios = make(map[int32]*Pipeline)
+	s.beginStop(len(audios))
 	s.audiosMu.Unlock()
 
 	for _, p := range videos {
 		p.Kill()
 	}
+	s.endStop(len(videos))
 	for _, p := range audios {
 		p.Kill()
 	}
+	s.endStop(len(audios))
 }
 
 // Destroy stops everything and removes output directory

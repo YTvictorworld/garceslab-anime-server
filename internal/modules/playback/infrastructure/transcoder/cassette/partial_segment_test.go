@@ -1,0 +1,142 @@
+package cassette
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+)
+
+// Regression test (#255): ffmpeg writes a segment straight to its final name and lists it on
+// stdout once it is complete. When the pipeline was stopped (switching files, the idle cleaner)
+// while ffmpeg was in the middle of a segment, the half-written file stayed on disk, and the next
+// pipeline of the file took every segment file it found as ready: the player got a cut segment.
+// Only the segments ffmpeg finished may be reused.
+func TestHalfWrittenSegmentOfAKilledEncoderIsNotReused(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	partialWritten := filepath.Join(t.TempDir(), "partial-written")
+	// Like the real one: the first two segments of its range are complete and listed; the third
+	// is half-written (not listed) when it is killed.
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+for i in $start $((start+1)); do
+	f=$(printf "$out" "$i"); echo complete > "$f"; echo "${f##*/}"
+done
+echo partial > "$(printf "$out" $((start+2)))"
+: > '`+partialWritten+`'
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, ffprobe)
+	info := charMediaInfos()[0].info
+	segment := func(seg int32) string {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		path, err := c.GetVideoSegment(ctx, testMediaPath, "episodehash", info, P480, seg, "client")
+		require.NoError(t, err)
+		return path
+	}
+
+	require.NotEmpty(t, segment(0))
+	waitKeyframesSaved(t, c, "episodehash")
+	require.Eventually(t, func() bool {
+		_, err := os.Stat(partialWritten)
+		return err == nil
+	}, 5*time.Second, time.Millisecond, "ffmpeg never started its third segment")
+
+	// The pipeline is stopped while ffmpeg is in the middle of segment 2.
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+	s.Kill()
+
+	// The next pipeline of the file reuses the finished segments, not the half-written one.
+	_, err := s.GetVideoIndex(P480, "token")
+	require.NoError(t, err)
+	p := pipelineOf(s, false)
+	require.NotNil(t, p)
+	select {
+	case <-p.reclaimed:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the new pipeline never looked for reusable segments")
+	}
+	require.True(t, p.segments.IsReady(0), "a finished segment was not reused")
+	require.True(t, p.segments.IsReady(1), "a finished segment was not reused")
+	require.False(t, p.segments.IsReady(2), "the half-written segment was taken as ready")
+
+	// Asking for it encodes it again.
+	b, err := os.ReadFile(segment(2))
+	require.NoError(t, err)
+	require.Equal(t, "complete\n", string(b), "the player got a half-written segment")
+}
+
+// Same bug, while the old encoder is still being stopped (#255): a pipeline is dropped from its
+// session first and its ffmpeg stopped after. A request in between made a new pipeline, which
+// looked for reusable segments before the old ffmpeg's half-written one was removed. The new
+// pipeline waits until the dropped ones have stopped.
+func TestNewPipelineWaitsForTheStoppedEncoderBeforeReusingSegments(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	gate := makeFifo(t)
+	partialWritten := filepath.Join(t.TempDir(), "partial-written")
+	// The first ffmpeg leaves a child holding its stderr until the test opens the gate, so its
+	// stop (Wait) doesn't end before that; later ones only write and list two segments.
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+for i in $start $((start+1)); do
+	f=$(printf "$out" "$i"); echo complete > "$f"; echo "${f##*/}"
+done
+if [ ! -e '`+partialWritten+`' ]; then
+	echo partial > "$(printf "$out" $((start+2)))"
+	(read _ < '`+gate+`') &
+	: > '`+partialWritten+`'
+fi
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, ffprobe)
+	info := charMediaInfos()[0].info
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	_, err := c.GetVideoSegment(ctx, testMediaPath, "episodehash", info, P480, 0, "client")
+	require.NoError(t, err)
+	waitKeyframesSaved(t, c, "episodehash")
+	require.Eventually(t, func() bool {
+		_, err := os.Stat(partialWritten)
+		return err == nil
+	}, 5*time.Second, time.Millisecond, "ffmpeg never started its third segment")
+
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+	killed := make(chan struct{})
+	go func() { defer close(killed); s.Kill() }()
+	require.Eventually(t, func() bool { return pipelineOf(s, false) == nil }, 5*time.Second, time.Millisecond,
+		"the pipeline was never dropped")
+
+	// A request makes a new pipeline while the old ffmpeg is still being stopped.
+	_, err = s.GetVideoIndex(P480, "token")
+	require.NoError(t, err)
+	p := pipelineOf(s, false)
+	require.NotNil(t, p)
+
+	openGate(t, gate) // the old ffmpeg's stop ends now
+	<-killed
+	select {
+	case <-p.reclaimed:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the new pipeline never looked for reusable segments")
+	}
+	require.True(t, p.segments.IsReady(0), "a finished segment was not reused")
+	require.True(t, p.segments.IsReady(1), "a finished segment was not reused")
+	require.False(t, p.segments.IsReady(2), "the half-written segment was taken as ready")
+
+	path, err := s.GetVideoSegment(ctx, P480, 2)
+	require.NoError(t, err)
+	b, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, "complete\n", string(b), "the player got a half-written segment")
+}

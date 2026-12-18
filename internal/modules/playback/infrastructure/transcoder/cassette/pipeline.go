@@ -64,6 +64,10 @@ type Pipeline struct {
 	// same pipeline run at the same time.
 	killCh chan struct{}
 
+	// reclaimed is closed once the segments already on disk were looked for (or the pipeline
+	// was stopped first).
+	reclaimed chan struct{}
+
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
@@ -106,6 +110,7 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		velocity:   NewVelocityEstimator(30 * time.Second),
 		heads:      make([]head, 0, 4),
 		killCh:     make(chan struct{}),
+		reclaimed:  make(chan struct{}),
 		settings:   cfg.Settings,
 		governor:   cfg.Governor,
 		logger:     cfg.Logger,
@@ -121,7 +126,8 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		})
 	}
 
-	// Scan for existing segments on disk (segment reuse).
+	// Scan for existing segments on disk (segment reuse), once the session's dropped pipelines
+	// have stopped and removed their unfinished segments.
 	go p.reclaimExistingSegments()
 
 	return p
@@ -129,6 +135,11 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 
 // reclaimExistingSegments scans for matches on disk
 func (p *Pipeline) reclaimExistingSegments() {
+	defer close(p.reclaimed)
+	// A pipeline of this session dropped just before may still be writing a segment here.
+	if p.session.waitStops(p.ctx) != nil {
+		return
+	}
 	dir := filepath.Dir(p.outPathFmt(0))
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -354,6 +365,15 @@ func (p *Pipeline) prefetch(current int32) {
 // runHead launches an ffmpeg process from [start, end).
 // it acquires a slot from the governor.
 func (p *Pipeline) runHead(start int32) error {
+	// Wait until the segments already on disk were reclaimed, so the range below stops at them.
+	// The reclaim itself waits for the session's dropped pipelines to stop: they write to the
+	// same segment files until their ffmpeg has exited and removed what it didn't finish.
+	select {
+	case <-p.reclaimed:
+	case <-p.ctx.Done():
+		return fmt.Errorf("cassette: pipeline cancelled")
+	}
+
 	length, isDone := p.session.Keyframes.Length()
 	end := min(start+100, length)
 	// keep a 2-segment padding when keyframes are still arriving so we
@@ -517,7 +537,11 @@ func (p *Pipeline) runHead(start int32) error {
 	p.activeHeadsWg.Add(1)
 
 	// read segment list from stdout
-	go p.readSegments(encoderID, start, end, length, stdout, stdin)
+	readDone := make(chan struct{})
+	go func() {
+		defer close(readDone)
+		p.readSegments(encoderID, start, end, length, stdout, stdin)
+	}()
 
 	// cancel listener, propagates context cancellation to ffmpeg
 	go func(ctx context.Context) {
@@ -527,7 +551,7 @@ func (p *Pipeline) runHead(start int32) error {
 	}(headCtx)
 
 	// Goroutine: reap process and release governor slot.
-	go p.reapProcess(encoderID, cmd, &stderr, release, headCancel)
+	go p.reapProcess(encoderID, startSeg, end, cmd, readDone, &stderr, release, headCancel)
 
 	return nil
 }
@@ -577,15 +601,27 @@ func (p *Pipeline) readSegments(
 	}
 }
 
-// reapProcess waits for the ffmpeg process to exit, marks its head as deleted,
-// and releases the governor slot. If a hardware acceleration failure is
-// detected, it logs actionable guidance.
-func (p *Pipeline) reapProcess(encoderID int, cmd *exec.Cmd, stderr *strings.Builder, release func(), headCancel context.CancelFunc) {
+// reapProcess waits for the ffmpeg process to exit, removes the segment files
+// it did not finish, marks its head as deleted, and releases the governor slot.
+// If a hardware acceleration failure is detected, it logs actionable guidance.
+func (p *Pipeline) reapProcess(
+	encoderID int,
+	firstSeg, lastSeg int32,
+	cmd *exec.Cmd,
+	readDone <-chan struct{},
+	stderr *strings.Builder,
+	release func(),
+	headCancel context.CancelFunc,
+) {
 	defer p.activeHeadsWg.Done() // Signal that this head has completely exited
 	defer release()              // Always release the governor slot
 	defer headCancel()           // Cancel the head context to free the soft-close goroutine
 
 	err := cmd.Wait()
+	// Wait closed stdout, so the segment list reader returns; after it no segment of this head
+	// is marked ready any more.
+	<-readDone
+	p.removeUnfinishedSegments(encoderID, firstSeg, lastSeg)
 
 	// Check for hardware acceleration failures in stderr
 	if len(p.settings.HwAccel.DecodeFlags) > 0 && DetectHwAccelFailure(stderr.String()) {
@@ -612,6 +648,25 @@ func (p *Pipeline) reapProcess(encoderID int, cmd *exec.Cmd, stderr *strings.Bui
 	p.headsMu.Lock()
 	defer p.headsMu.Unlock()
 	p.heads[encoderID] = deletedHead()
+}
+
+// removeUnfinishedSegments deletes the files of segments [firstSeg, lastSeg] that this head
+// wrote but did not finish, once its ffmpeg has exited: the segment it was writing when it was
+// killed or told to quit (ffmpeg writes straight to the final name), the pre-segment, and the
+// segments another head finished first. A new pipeline of the file takes every segment file it
+// finds on disk as ready (reclaimExistingSegments), so a half-written one must not stay (#255).
+// Removing it after the exit also works on Windows, where an open file can't be deleted.
+func (p *Pipeline) removeUnfinishedSegments(encoderID int, firstSeg, lastSeg int32) {
+	outPath := p.outPathFmt(encoderID)
+	for seg := firstSeg; seg <= lastSeg; seg++ {
+		if seg < int32(p.segments.Len()) && p.segments.IsReady(seg) && p.segments.EncoderID(seg) == encoderID {
+			continue // finished by this head: it is served from this file
+		}
+		if err := os.Remove(fmt.Sprintf(outPath, seg)); err == nil {
+			p.logger.Trace().Int("eid", encoderID).Int32("segment", seg).Str("pipeline", p.label).
+				Msg("cassette: removed a segment ffmpeg did not finish")
+		}
+	}
 }
 
 // helpers
