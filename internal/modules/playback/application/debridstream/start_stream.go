@@ -20,8 +20,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/samber/mo"
 )
 
 // desktopMediaPlayersFeature is the name in the error of PlaybackTypeDefault: the desktop media
@@ -41,10 +39,6 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		}
 	}
 
-	s.mu.Lock()
-	s.repository.previousStreamOptions = mo.Some(opts)
-	s.mu.Unlock()
-
 	s.repository.logger.Info().
 		Str("clientId", opts.ClientId).
 		Any("playbackType", opts.PlaybackType).
@@ -58,7 +52,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces), named
 	// after the viewer session a direct start took (#256).
 	// A start that a newer one of the same device replaced while it was preparing stops here
-	// (ErrStartSuperseded), without taking the newer start's stream.
+	// (ErrStartSuperseded, or ErrStartSessionEnded if its session ended for another reason: #263),
+	// without taking the newer start's stream. Only a start that got its slot records its options
+	// as the previous ones (in takeSlotFor, #263).
 	slot, err := s.takeSlotFor(opts, playback.ViewerSessionID(ctx), playback.ViewerSessionCurrent(ctx))
 	if err != nil {
 		return err

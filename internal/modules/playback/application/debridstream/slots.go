@@ -7,8 +7,9 @@ package debridstream
 import (
 	"context"
 	"seanime/internal/events"
-	playback "seanime/internal/modules/playback/contracts"
 	"sync"
+
+	"github.com/samber/mo"
 )
 
 // streamSlot is the state of one stream (upstream's former StreamManager fields).
@@ -40,8 +41,13 @@ func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
 // the session's end cancels this stream only while it is still the client's (#256). current
 // (nil: no check) reports whether that session is still the client's; it is checked under the
 // lock, so a start that a newer one replaced while it was preparing fails with
-// ErrStartSuperseded and never takes the newer start's stream.
-func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string, current func() bool) (*streamSlot, error) {
+// ErrStartSuperseded (ErrStartSessionEnded if the session ended for another reason, #263) and
+// never takes the newer start's stream.
+//
+// The start's options become the previous stream options (GetPreviousStreamOptions) under the same
+// lock, only once it has its slot: a superseded start arriving late must not overwrite the
+// newer start's options (#263).
+func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string, current func() error) (*streamSlot, error) {
 	slot := &streamSlot{
 		clientId:      opts.ClientId,
 		isDirect:      opts.PlaybackType.IsDirect() && opts.ClientId != "",
@@ -55,10 +61,13 @@ func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string, 
 	s.mu.Lock()
 	// The registry never calls the streams while it holds its lock, so asking it here can't
 	// deadlock (lock order: streams, then registry).
-	if slot.isDirect && current != nil && !current() {
-		s.mu.Unlock()
-		return nil, playback.ErrStartSuperseded
+	if slot.isDirect && current != nil {
+		if err := current(); err != nil {
+			s.mu.Unlock()
+			return nil, err
+		}
 	}
+	s.repository.previousStreamOptions = mo.Some(opts)
 	if prev, ok := s.direct[opts.ClientId]; ok && opts.ClientId != "" {
 		replaced = append(replaced, prev)
 		delete(s.direct, opts.ClientId)

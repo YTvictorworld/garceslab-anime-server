@@ -442,10 +442,10 @@ func TestSupersededDirectStartDoesNotTakeTheStream(t *testing.T) {
 	provider := newGatedProvider()
 	repo, _, _ := newSessionTestRepo(t, provider)
 	sm := repo.streamManager
-	newer, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b", func() bool { return true })
+	newer, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b", func() error { return nil })
 	require.NoError(t, err)
 
-	replaced := func() bool { return false } // session-a is no longer tv-a's
+	replaced := func() error { return playback.ErrStartSuperseded } // session-a is no longer tv-a's
 	_, err = sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a", replaced)
 	require.ErrorIs(t, err, playback.ErrStartSuperseded)
 	require.False(t, newer.isStopped())
@@ -453,6 +453,43 @@ func TestSupersededDirectStartDoesNotTakeTheStream(t *testing.T) {
 	ctx := playback.WithViewerSession(context.Background(), "session-a", replaced)
 	require.ErrorIs(t, repo.StartStream(ctx, directStart("tv-a", 1, "hash1")), playback.ErrStartSuperseded)
 	require.False(t, newer.isStopped(), "the stream start didn't take it either")
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil))
+}
+
+// #263: a direct start whose viewer session ended for another reason (idle, stopped from
+// Settings...) while it was preparing stops with its own error, not "a newer start replaced this
+// one", and takes no stream.
+func TestDirectStartWhoseSessionEndedSaysSo(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, _ := newSessionTestRepo(t, provider)
+	ended := func() error { return playback.ErrStartSessionEnded }
+	ctx := playback.WithViewerSession(context.Background(), "session-a", ended)
+	err := repo.StartStream(ctx, directStart("tv-a", 1, "hash0"))
+	require.ErrorIs(t, err, playback.ErrStartSessionEnded)
+	require.NotErrorIs(t, err, playback.ErrStartSuperseded)
+	require.Empty(t, repo.DirectStreamClientIds(), "no stream taken")
+}
+
+// #263: the start wrote its options as the previous stream options before checking that it was
+// still current, so a superseded start arriving late overwrote the newer start's options (what a
+// plugin reads back to restart the stream). Only a start that gets its slot records them.
+func TestSupersededStartKeepsTheNewerStartsPreviousOptions(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, _ := newSessionTestRepo(t, provider)
+
+	newer := directStart("tv-a", 1, "hashB")
+	require.NoError(t, repo.StartStream(playback.WithViewerSession(context.Background(), "session-b", nil), newer))
+	got, ok := repo.GetPreviousStreamOptions()
+	require.True(t, ok)
+	require.Same(t, newer, got)
+
+	replaced := func() error { return playback.ErrStartSuperseded }
+	older := directStart("tv-a", 1, "hashA")
+	err := repo.StartStream(playback.WithViewerSession(context.Background(), "session-a", replaced), older)
+	require.ErrorIs(t, err, playback.ErrStartSuperseded)
+	got, ok = repo.GetPreviousStreamOptions()
+	require.True(t, ok)
+	require.Same(t, newer, got, "the superseded start overwrote the newer start's previous options")
 	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil))
 }
 
