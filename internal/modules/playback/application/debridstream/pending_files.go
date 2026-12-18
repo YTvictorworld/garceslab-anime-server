@@ -34,10 +34,9 @@ func pendingFilesMessage(provider string) string {
 // waitForAddedFiles reads the file list of the account's torrent id every policy.FilesPoll until
 // it has files, ctx ends or policy.FilesLimit passes. Transient read errors are retried
 // (policy.FilesReadFailures in a row end the wait).
-func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, provider debrid.Provider, id string) (*debrid.TorrentInfo, error) {
-	lister, ok := provider.(debrid.AddedTorrentFileLister)
-	if !ok {
-		return nil, fmt.Errorf("the debrid service can't list the files of an added torrent")
+func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata TorrentMetadata, id string) (*debrid.TorrentInfo, error) {
+	if metadata == nil {
+		return nil, errNoAddedFileLister
 	}
 	parent := ctx
 	ctx, cancel := context.WithTimeout(ctx, policy.FilesLimit)
@@ -47,10 +46,10 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, provider 
 	var lastErr error
 	failures := 0
 	for {
-		info, err := lister.AddedTorrentFiles(id)
+		files, err := metadata.AddedFiles(id)
 		switch {
-		case err == nil && info != nil && len(info.Files) > 0:
-			return info, nil
+		case err == nil && files.Ready:
+			return files.Info, nil
 		case err != nil:
 			lastErr = err
 			failures++
@@ -74,18 +73,15 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, provider 
 	}
 }
 
-// resolvePendingFile waits for the file list of the added torrent id and chooses the episode's
-// file in it, as for a release whose list was known before adding it.
-func (r *Repository) resolvePendingFile(ctx context.Context, policy domain.StartPolicy, provider debrid.Provider, id string, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, fileIndex *int) (fileId, filepath string, err error) {
+// resolvePendingFile waits for the file list of the added torrent id (TorrentMetadata) and
+// chooses the episode's file in it (FilePicker), as for a release whose list was known before
+// adding it.
+func (r *Repository) resolvePendingFile(ctx context.Context, policy domain.StartPolicy, ports startPorts, id string, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, fileIndex *int) (fileId, filepath string, err error) {
 	start := time.Now()
-	info, err := waitForAddedFiles(ctx, policy, provider, id)
+	info, err := waitForAddedFiles(ctx, policy, ports.metadata, id)
 	if err != nil {
 		return "", "", err
 	}
 	r.logger.Info().Msgf("debridstream: File list of %q read from the account after %s (%d files)", t.Name, time.Since(start).Round(time.Millisecond), len(info.Files))
-	pt, err := r.chooseManualFile(info, t, media, episodeNumber, fileIndex)
-	if err != nil {
-		return "", "", err
-	}
-	return pt.fileId, pt.filepath, nil
+	return ports.files.PickFile(info, t, media, episodeNumber, fileIndex)
 }

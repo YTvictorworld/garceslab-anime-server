@@ -48,8 +48,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	if err != nil {
 		return fmt.Errorf("debridstream: Failed to start stream: %w", err)
 	}
-	// The start's waits (domain/startpolicy.go).
+	// The start's waits (domain/startpolicy.go) and its ports on the provider (ports.go).
 	policy := s.repository.tune.startPolicy()
+	ports := s.repository.startPortsFor(provider)
 
 	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces), named
 	// after the viewer session a direct start took (#256).
@@ -352,16 +353,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     msg,
 			})
-			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, provider, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
+			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, ports, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
 			if wait != nil {
 				wait.pauseStall(false)
 			}
 		}
 		if err == nil {
-			streamUrl, err = provider.GetTorrentStreamUrl(linkCtx, debrid.StreamTorrentOptions{
-				ID:     torrentItemId,
-				FileId: fileId,
-			}, itemCh)
+			streamUrl, err = ports.links.StreamLink(linkCtx, torrentItemId, fileId, itemCh)
 		}
 		if wait != nil {
 			wait.stop()
@@ -370,7 +368,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				// Not ready in time (or the service failed): start the best
 				// instantly available release instead (language_wait.go).
 				selectedTorrent, fileId, filepath, streamUrl, err = s.startFallback(ctx, fallbackStart{
-					ws: ws, slot: slot, provider: provider, opts: opts, wait: wait, itemCh: itemCh,
+					ws: ws, slot: slot, provider: provider, links: ports.links, opts: opts, wait: wait, itemCh: itemCh,
 					serviceName: serviceName, waitLanguage: waitLanguage, fallback: fallback,
 					selected: selectedTorrent, fileId: fileId, filepath: filepath, streamUrl: streamUrl, err: err,
 				})

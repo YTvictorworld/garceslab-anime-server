@@ -160,6 +160,7 @@ type fallbackStart struct {
 	ws           events.WSEventManagerInterface
 	slot         *streamSlot
 	provider     debrid.Provider
+	links        StreamLinkProvider
 	opts         *StartStreamOptions
 	wait         *languageWait
 	itemCh       chan debrid.TorrentItem
@@ -207,10 +208,7 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	} else {
 		f.slot.setTorrentItemId(fallbackId)
 		selectedTorrent, fileId, filepath = fallback.torrent, fallback.fileId, fallback.filepath
-		streamUrl, err = f.provider.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{
-			ID:     fallbackId,
-			FileId: fileId,
-		}, f.itemCh)
+		streamUrl, err = f.links.StreamLink(ctx, fallbackId, fileId, f.itemCh)
 	}
 
 	return selectedTorrent, fileId, filepath, streamUrl, err
