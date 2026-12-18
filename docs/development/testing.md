@@ -622,6 +622,13 @@ writes and channels, never sleeps.
   `TestFfprobeFailingAfterTheFirstKeyframesAnswersAnError` fail on the old code.
   `TestFailedSessionDoesNotForgetANewerOne` locks the `CompareAndDelete` in `getSession`: it fails
   if that line deletes the file's session unconditionally.
+- **Forget a failure before you announce it** (#265): the failed index was removed from the cache
+  only after its waiters were woken with the error, so a request asking again at once got the
+  same error from the cache instead of a new read. The retry test above failed about once in a
+  hundred runs on one CPU (`taskset -c 0`, `-test.cpu 1,2`) and once in CI.
+  `TestRetryRightAfterAFailedKeyframeReadReadsAgain` holds the extraction right after it woke
+  its waiters (`keyframeCache.afterFailure`, a test seam) while the woken request asks again; it
+  fails every time on the old order. The index is now removed first.
 - **Drop what you stop, if it can't be restarted** (#249): when a client switched from file A to
   file B, the tracker stopped A's session, which cancelled its pipelines' contexts for good but
   left them in the session. Back on A (before the session's 4-hour destruction), the requests got

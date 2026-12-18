@@ -197,6 +197,9 @@ type keyframeCache struct {
 	ctx context.Context
 	// stallTimeout is keyframeStallTimeout (tests shorten it).
 	stallTimeout time.Duration
+	// afterFailure runs once a failed extraction has told its waiters (a seam for tests; nil in
+	// production).
+	afterFailure func()
 }
 
 func newKeyframeCache(ctx context.Context) *keyframeCache {
@@ -273,13 +276,17 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 			logger.Error().Err(err).Str("path", path).Msg("cassette: failed to read the keyframes")
 		}
 		err = fmt.Errorf("cassette: failed to read the keyframes: %w", err)
-		// Before the first keyframes: wake the waiters with the error. After them: the index is
-		// incomplete for good, mark it failed (its session answers this error). Either way forget
-		// it, so the next request tries again; it was not saved to keyframes.json.
+		// Forget it first, so the next request tries again (it was not saved to keyframes.json):
+		// a waiter woken below may ask again at once, and must not find the failed index still
+		// cached (#265). Then, before the first keyframes: wake the waiters with the error. After
+		// them: the index is incomplete for good, mark it failed (its session answers this error).
+		kc.entries.CompareAndDelete(hash, ki)
 		if !ki.release(err) {
 			ki.fail(err)
 		}
-		kc.entries.CompareAndDelete(hash, ki)
+		if kc.afterFailure != nil {
+			kc.afterFailure()
+		}
 	}()
 
 	return ki, ki.wait()
