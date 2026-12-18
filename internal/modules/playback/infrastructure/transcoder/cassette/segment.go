@@ -14,8 +14,10 @@ type SegmentTable struct {
 type segmentEntry struct {
 	// ch is closed when the segment is ready on disk.
 	ch chan struct{}
-	// encoderID is the head that produced the segment.
+	// encoderID is the head that produced the segment (-1: another pipeline's, reused).
 	encoderID int
+	// path is the file it is served from.
+	path string
 }
 
 // NewSegmentTable creates a table with initialLen segments
@@ -71,17 +73,27 @@ func (st *SegmentTable) isReadyLocked(seg int32) bool {
 	}
 }
 
-// MarkReady marks a segment as ready
-func (st *SegmentTable) MarkReady(seg int32, encoderID int) {
+// MarkReady marks a segment as ready, served from path. It reports whether this call marked it
+// (false: it was already ready).
+func (st *SegmentTable) MarkReady(seg int32, encoderID int, path string) bool {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	select {
 	case <-st.segments[seg].ch:
-		// Already closed — idempotent.
+		return false // Already closed — idempotent.
 	default:
 		st.segments[seg].encoderID = encoderID
+		st.segments[seg].path = path
 		close(st.segments[seg].ch)
+		return true
 	}
+}
+
+// Path returns the file a ready segment is served from.
+func (st *SegmentTable) Path(seg int32) string {
+	st.mu.RLock()
+	defer st.mu.RUnlock()
+	return st.segments[seg].path
 }
 
 // EncoderID returns the encoder that produced the given segment

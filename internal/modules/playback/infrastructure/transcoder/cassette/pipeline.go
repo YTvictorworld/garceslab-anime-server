@@ -59,9 +59,25 @@ type Pipeline struct {
 	heads         []head
 	activeHeadsWg sync.WaitGroup
 
-	// killCh is recreated each time a segment is requested. Closing it
-	// aborts any WaitFor in progress.
+	// killCh is closed when a head is killed, which aborts every WaitFor in progress; the next
+	// segment request makes a new one (killSignal). Guarded by headsMu: segment requests of the
+	// same pipeline run at the same time.
 	killCh chan struct{}
+
+	// reuseKey names the pipeline's quality or audio track in the session's record of finished
+	// segments (Session.completed), shared by every pipeline of that quality or track.
+	reuseKey string
+
+	// previousDone is closed once the pipeline of the same quality or audio track dropped before
+	// this one was made has stopped, or once Settings.previousStopLimit has passed since this one
+	// was made, whichever comes first (nil: there was none). It is one deadline for the whole
+	// pipeline, not one per request: a player that retries with short timeouts gets the quality
+	// back once it has passed. The wait only avoids running two encoders of the same quality at
+	// once: the pipelines' files never share a name, so it is not needed for safety.
+	previousDone chan struct{}
+	// stopped is closed when Kill has returned (every ffmpeg reaped, unfinished files removed).
+	stopped  chan struct{}
+	stopOnce sync.Once
 
 	settings *Settings
 	governor *Governor
@@ -80,14 +96,19 @@ type Pipeline struct {
 
 // PipelineConfig configures a new pipeline
 type PipelineConfig struct {
-	Kind       PipelineKind
-	Label      string
-	Session    *Session
-	Settings   *Settings
-	Governor   *Governor
-	Logger     *zerolog.Logger
-	BuildArgs  func(segmentTimes string) []string
+	Kind      PipelineKind
+	Label     string
+	Session   *Session
+	Settings  *Settings
+	Governor  *Governor
+	Logger    *zerolog.Logger
+	BuildArgs func(segmentTimes string) []string
+	// OutPathFmt must give names no other pipeline uses (the session puts a generation in them).
 	OutPathFmt func(encoderID int) string
+	// ReuseKey names the quality or audio track in the session's record of finished segments.
+	ReuseKey string
+	// Previous is the dropped pipeline of the same quality or audio track, if any.
+	Previous *Pipeline
 }
 
 // NewPipeline creates a pipeline and initializes its segment table
@@ -105,6 +126,8 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		velocity:   NewVelocityEstimator(30 * time.Second),
 		heads:      make([]head, 0, 4),
 		killCh:     make(chan struct{}),
+		reuseKey:   cfg.ReuseKey,
+		stopped:    make(chan struct{}),
 		settings:   cfg.Settings,
 		governor:   cfg.Governor,
 		logger:     cfg.Logger,
@@ -120,46 +143,64 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		})
 	}
 
-	// Scan for existing segments on disk (segment reuse).
-	go p.reclaimExistingSegments()
+	if prev := cfg.Previous; prev != nil {
+		p.previousDone = make(chan struct{})
+		go p.watchPrevious(prev, p.settings.previousStopWait())
+	}
+
+	// Reuse the segments earlier pipelines of this quality or track finished.
+	p.reuseFinishedSegments()
 
 	return p
 }
 
-// reclaimExistingSegments scans for matches on disk
-func (p *Pipeline) reclaimExistingSegments() {
-	dir := filepath.Dir(p.outPathFmt(0))
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return // Not an error — dir may not exist yet.
-	}
-
-	pattern := filepath.Base(p.outPathFmt(0))
-	reclaimed := 0
-
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		var seg int32
-		if _, err := fmt.Sscanf(entry.Name(), pattern, &seg); err != nil {
-			continue
-		}
-		if seg < 0 || seg >= int32(p.segments.Len()) {
-			continue
-		}
-		// File exists on disk — mark as ready with encoder ID 0.
-		if !p.segments.IsReady(seg) {
-			p.segments.MarkReady(seg, 0)
-			reclaimed++
+// reuseFinishedSegments marks ready the segments that earlier pipelines of this quality or
+// track finished (ffmpeg listed them as complete), served from their files. A file on disk is
+// not proof of that: a stopped ffmpeg leaves its last segment half-written (#255), and one whose
+// stop never ends may still write it. Only the record of finished segments is trusted.
+func (p *Pipeline) reuseFinishedSegments() {
+	length := int32(p.segments.Len())
+	reused := 0
+	for seg, path := range p.session.finishedSegments(p.reuseKey) {
+		if seg >= 0 && seg < length && p.segments.MarkReady(seg, -1, path) {
+			reused++
 		}
 	}
+	if reused > 0 {
+		p.logger.Debug().Int("count", reused).Str("pipeline", p.label).
+			Msg("cassette: reusing segments already encoded")
+	}
+}
 
-	if reclaimed > 0 {
-		p.logger.Debug().
-			Int("count", reclaimed).
-			Str("pipeline", p.label).
-			Msg("cassette: reclaimed existing segments from disk")
+// watchPrevious closes previousDone once prev has stopped or limit has passed (one deadline for
+// the pipeline, set when it was made), or when this pipeline is stopped first.
+func (p *Pipeline) watchPrevious(prev *Pipeline, limit time.Duration) {
+	defer close(p.previousDone)
+	timer := time.NewTimer(limit)
+	defer timer.Stop()
+	select {
+	case <-prev.stopped:
+	case <-timer.C:
+		p.logger.Warn().Str("pipeline", p.label).
+			Msg("cassette: a stopped ffmpeg didn't exit, encoding without waiting for it")
+	case <-p.ctx.Done():
+	}
+}
+
+// waitPrevious waits until previousDone (the dropped pipeline of this quality or track stopped,
+// or the pipeline's deadline passed), or until the request's ctx ends, whichever is first.
+func (p *Pipeline) waitPrevious(ctx context.Context) error {
+	if p.previousDone == nil {
+		return nil
+	}
+	select {
+	case <-p.previousDone:
+		if p.ctx.Err() != nil {
+			return fmt.Errorf("cassette: pipeline cancelled")
+		}
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("cassette: %s waiting for the previous encoder to stop: %w", p.label, context.Cause(ctx))
 	}
 }
 
@@ -175,9 +216,14 @@ func (p *Pipeline) GetIndex(token string) (string, error) {
 // GetSegment blocks until the requested segment is ready and returns the path
 // to the .ts file on disk
 func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
-	// Recreate the kill channel so that a previously-killed pipeline can
-	// service new requests
-	p.killCh = make(chan struct{})
+	// Take the kill channel (a new one if a kill closed the last one, so that a previously-killed
+	// pipeline can service new requests)
+	kill := p.killSignal()
+
+	// The request's wait (for the head to start and for the segment) is bounded: its client
+	// may disconnect, and a stuck ffmpeg must not keep the request forever.
+	waitCtx, waitCancel := context.WithTimeout(ctx, 30*time.Second)
+	defer waitCancel()
 
 	// Record for velocity tracking
 	p.velocity.Record(seg)
@@ -201,17 +247,15 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 
 	// todo: improve
 	if distance > 60 || !scheduled {
-		if err := p.runHead(seg); err != nil {
+		if err := p.runHead(waitCtx, seg); err != nil {
 			return "", err
 		}
 	}
 
 	// Wait for the segment, allowing the client's request ctx to
 	// abort the wait early if they disconnect
-	waitCtx, waitCancel := context.WithTimeout(ctx, 30*time.Second)
-	defer waitCancel()
 
-	if err := p.segments.WaitFor(waitCtx, seg, p.killCh); err != nil {
+	if err := p.segments.WaitFor(waitCtx, seg, kill); err != nil {
 		return "", fmt.Errorf("cassette: %s segment %d not ready: %w", p.label, seg, err)
 	}
 
@@ -219,14 +263,30 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 	return p.segmentPath(seg), nil
 }
 
-// segmentPath returns the path for a ready segment
-func (p *Pipeline) segmentPath(seg int32) string {
-	return fmt.Sprintf(filepath.ToSlash(p.outPathFmt(p.segments.EncoderID(seg))), seg)
+// killSignal returns the channel a head kill closes. Requests share it until a kill closes it;
+// the first request after that makes a new one. Replacing it on every request (as before #254)
+// raced with the requests reading it, and left the requests already waiting with a channel that
+// no kill would close.
+func (p *Pipeline) killSignal() <-chan struct{} {
+	p.headsMu.Lock()
+	defer p.headsMu.Unlock()
+	select {
+	case <-p.killCh:
+		p.killCh = make(chan struct{})
+	default:
+	}
+	return p.killCh
 }
 
-// Kill signals all ffmpeg heads to stop and closes the pipeline context, waiting
-// for all processes to fully exit to ensure no files are locked
-func (p *Pipeline) Kill() {
+// segmentPath returns the path for a ready segment
+func (p *Pipeline) segmentPath(seg int32) string {
+	return filepath.ToSlash(p.segments.Path(seg))
+}
+
+// Stop signals all ffmpeg heads to stop and closes the pipeline context, without waiting: it
+// returns the channel closed once every process has exited (reaped, unfinished files removed),
+// so a caller stopping several pipelines signals them all first and a stuck one delays no other.
+func (p *Pipeline) Stop() <-chan struct{} {
 	p.cancel() // Cancel the global pipeline context
 	p.headsMu.Lock()
 	for i := range p.heads {
@@ -234,14 +294,25 @@ func (p *Pipeline) Kill() {
 	}
 	p.headsMu.Unlock()
 
-	// block until all reaper goroutines have finished, ensuring no ffmpeg
-	// process is still lingering and locking files
-	p.activeHeadsWg.Wait()
+	p.stopOnce.Do(func() {
+		go func() {
+			// wait until all reaper goroutines have finished, ensuring no ffmpeg process is
+			// still lingering and locking files
+			p.activeHeadsWg.Wait()
+			close(p.stopped)
+		}()
+	})
+	return p.stopped
 }
 
-// killHeadLocked terminates an encoder head
+// Kill stops the pipeline and waits for all its processes to exit (Stop, then wait).
+func (p *Pipeline) Kill() {
+	<-p.Stop()
+}
+
+// killHeadLocked terminates an encoder head. headsMu must be held (it also guards killCh, so
+// the channel is closed once).
 func (p *Pipeline) killHeadLocked(id int) {
-	defer func() { recover() }() // Guard against double-close of killCh.
 	select {
 	case <-p.killCh:
 	default:
@@ -275,8 +346,8 @@ func (p *Pipeline) killDistantHeads(target int32) {
 		}
 	}
 	// devnote: don't recreate the pipeline context here because we only cancelled
-	// individual heads, not the whole pipeline. p.killCh will be recreated
-	// at the top of GetSegment
+	// individual heads, not the whole pipeline. The next GetSegment makes
+	// a new p.killCh (killSignal)
 }
 
 // encoder head management
@@ -330,14 +401,19 @@ func (p *Pipeline) prefetch(current int32) {
 		if d := p.minHeadDistance(i); d < 60+5*float64(i-current) {
 			continue
 		}
-		go func(s int32) { _ = p.runHead(s) }(i)
+		go func(s int32) { _ = p.runHead(p.ctx, s) }(i)
 		return // only one speculative head per request
 	}
 }
 
 // runHead launches an ffmpeg process from [start, end).
-// it acquires a slot from the governor.
-func (p *Pipeline) runHead(start int32) error {
+// it acquires a slot from the governor. ctx bounds the wait for the previous encoder of this
+// quality or track (the request's).
+func (p *Pipeline) runHead(ctx context.Context, start int32) error {
+	if err := p.waitPrevious(ctx); err != nil {
+		return err
+	}
+
 	length, isDone := p.session.Keyframes.Length()
 	end := min(start+100, length)
 	// keep a 2-segment padding when keyframes are still arriving so we
@@ -376,6 +452,18 @@ func (p *Pipeline) runHead(start int32) error {
 	encoderID := len(p.heads)
 	p.heads = append(p.heads, head{segment: start, end: end, cancel: headCancel})
 	p.headsMu.Unlock()
+	// Until its ffmpeg is registered, any way out frees the head's slot: a slot left as
+	// {segment, end, cmd: nil} looks like an encoder working on that range, so requests for those
+	// segments would never start one again (they would wait 30 s and fail).
+	registered := false
+	defer func() {
+		if !registered {
+			p.headsMu.Lock()
+			p.heads[encoderID] = deletedHead()
+			p.headsMu.Unlock()
+			headCancel()
+		}
+	}()
 
 	// build ffmpeg arguments
 	startSeg := start
@@ -487,21 +575,41 @@ func (p *Pipeline) runHead(start int32) error {
 	}
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
+	// A child of a killed ffmpeg that still holds its output must not keep Wait (and so Kill and
+	// the next pipeline of this quality or track) waiting.
+	cmd.WaitDelay = p.settings.waitDelay()
 
 	if err := cmd.Start(); err != nil {
 		release()
 		return err
 	}
 
+	// Register the process under headsMu, and only while the pipeline isn't stopped: Stop cancels
+	// the context, then takes headsMu to kill the heads, then waits on activeHeadsWg. A head
+	// registered first is killed and waited for; one that comes after sees the cancelled context
+	// and stops itself. Adding to the wait group after the wait started was a data race.
 	p.headsMu.Lock()
+	if p.ctx.Err() != nil || headCtx.Err() != nil { // stopped, or this head cancelled (a seek) meanwhile
+		p.heads[encoderID] = deletedHead() // free the slot now (the deferred cleanup does it too)
+		p.headsMu.Unlock()
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		p.removeUnfinishedSegments(encoderID, startSeg, end)
+		release()
+		return fmt.Errorf("cassette: pipeline cancelled")
+	}
+	registered = true
 	p.heads[encoderID].cmd = cmd
 	p.heads[encoderID].stdin = stdin
+	p.activeHeadsWg.Add(1)
 	p.headsMu.Unlock()
 
-	p.activeHeadsWg.Add(1)
-
 	// read segment list from stdout
-	go p.readSegments(encoderID, start, end, length, stdout, stdin)
+	readDone := make(chan struct{})
+	go func() {
+		defer close(readDone)
+		p.readSegments(headCtx, encoderID, start, end, length, stdout, stdin)
+	}()
 
 	// cancel listener, propagates context cancellation to ffmpeg
 	go func(ctx context.Context) {
@@ -511,7 +619,7 @@ func (p *Pipeline) runHead(start int32) error {
 	}(headCtx)
 
 	// Goroutine: reap process and release governor slot.
-	go p.reapProcess(encoderID, cmd, &stderr, release, headCancel)
+	go p.reapProcess(encoderID, startSeg, end, cmd, readDone, &stderr, release, headCancel)
 
 	return nil
 }
@@ -519,6 +627,7 @@ func (p *Pipeline) runHead(start int32) error {
 // readSegments processes the segment list from stdout.
 // As each segment is ready, it marks it as ready in the segments map.
 func (p *Pipeline) readSegments(
+	headCtx context.Context,
 	encoderID int,
 	start, end, length int32,
 	stdout io.ReadCloser,
@@ -535,6 +644,12 @@ func (p *Pipeline) readSegments(
 		if seg < start {
 			continue // pre-segment produced by -ss padding, discard
 		}
+		if headCtx.Err() != nil {
+			// The head was told to quit (a seek far away, the pipeline stopped): ffmpeg got "q"
+			// and closes the segment it is writing early, then lists it like a complete one.
+			// Nothing listed from now on can be trusted.
+			return
+		}
 
 		p.headsMu.Lock()
 		p.heads[encoderID].segment = seg
@@ -547,7 +662,14 @@ func (p *Pipeline) readSegments(
 			return
 		}
 
-		p.segments.MarkReady(seg, encoderID)
+		// ffmpeg lists a segment once it is complete: from now on any pipeline of this quality
+		// or track may serve it.
+		// (Only when this head marked it: a segment another head marked first is served from that
+		// head's file, and this one's is removed by the reaper.)
+		path := fmt.Sprintf(p.outPathFmt(encoderID), seg)
+		if p.segments.MarkReady(seg, encoderID, path) {
+			p.session.recordFinishedSegment(p.reuseKey, seg, path)
+		}
 
 		if seg == end-1 {
 			return // range complete, ffmpeg will finish naturally
@@ -561,15 +683,27 @@ func (p *Pipeline) readSegments(
 	}
 }
 
-// reapProcess waits for the ffmpeg process to exit, marks its head as deleted,
-// and releases the governor slot. If a hardware acceleration failure is
-// detected, it logs actionable guidance.
-func (p *Pipeline) reapProcess(encoderID int, cmd *exec.Cmd, stderr *strings.Builder, release func(), headCancel context.CancelFunc) {
+// reapProcess waits for the ffmpeg process to exit, removes the segment files
+// it did not finish, marks its head as deleted, and releases the governor slot.
+// If a hardware acceleration failure is detected, it logs actionable guidance.
+func (p *Pipeline) reapProcess(
+	encoderID int,
+	firstSeg, lastSeg int32,
+	cmd *exec.Cmd,
+	readDone <-chan struct{},
+	stderr *strings.Builder,
+	release func(),
+	headCancel context.CancelFunc,
+) {
 	defer p.activeHeadsWg.Done() // Signal that this head has completely exited
 	defer release()              // Always release the governor slot
 	defer headCancel()           // Cancel the head context to free the soft-close goroutine
 
 	err := cmd.Wait()
+	// Wait closed stdout, so the segment list reader returns; after it no segment of this head
+	// is marked ready any more.
+	<-readDone
+	p.removeUnfinishedSegments(encoderID, firstSeg, lastSeg)
 
 	// Check for hardware acceleration failures in stderr
 	if len(p.settings.HwAccel.DecodeFlags) > 0 && DetectHwAccelFailure(stderr.String()) {
@@ -596,6 +730,26 @@ func (p *Pipeline) reapProcess(encoderID int, cmd *exec.Cmd, stderr *strings.Bui
 	p.headsMu.Lock()
 	defer p.headsMu.Unlock()
 	p.heads[encoderID] = deletedHead()
+}
+
+// removeUnfinishedSegments deletes the files of segments [firstSeg, lastSeg] that this head
+// wrote but did not finish, once its ffmpeg has exited: the segment it was writing when it was
+// killed or told to quit (ffmpeg writes straight to the final name), the pre-segment, and the
+// segments another head finished first. They are never reused (only finished segments are, see
+// reuseFinishedSegments); this only frees the disk. The names are this head's own (its pipeline's
+// generation and its encoder number), so no other pipeline's file is touched, however late the
+// stop ends. Removing after the exit also works on Windows, where an open file can't be deleted.
+func (p *Pipeline) removeUnfinishedSegments(encoderID int, firstSeg, lastSeg int32) {
+	outPath := p.outPathFmt(encoderID)
+	for seg := firstSeg; seg <= lastSeg; seg++ {
+		if seg < int32(p.segments.Len()) && p.segments.IsReady(seg) && p.segments.EncoderID(seg) == encoderID {
+			continue // finished by this head: it is served from this file
+		}
+		if err := os.Remove(fmt.Sprintf(outPath, seg)); err == nil {
+			p.logger.Trace().Int("eid", encoderID).Int32("segment", seg).Str("pipeline", p.label).
+				Msg("cassette: removed a segment ffmpeg did not finish")
+		}
+	}
 }
 
 // helpers

@@ -633,6 +633,115 @@ writes and channels, never sleeps.
   and lists two segments and then waits like the real one; it fails on the old code with that
   error, for video and audio.
 
+## Concurrent segment requests, half-written segments and cut-off files in the transcoder (#254, #255, #258)
+
+Tests in `internal/modules/playback/infrastructure/transcoder/cassette`
+(`segment_race_test.go`, `partial_segment_test.go`, `ffprobe_truncated_test.go`). Shell scripts
+stand in for ffprobe and ffmpeg; the steps are ordered with a named pipe, files the scripts write
+and channels, never sleeps.
+
+- **A field every request writes needs a lock** (#254): each segment request replaced the
+  pipeline's kill channel without a lock while other requests of the same pipeline read it.
+  `TestSegmentRequestsAtTheSameTimeDoNotRace` sends eight requests to one pipeline at once; it
+  fails under `-race` on the old code. The channel is now guarded by `headsMu` (which
+  `killHeadLocked` already holds when it closes it) and only replaced once a kill closed it, so
+  every waiting request hears about a kill.
+- **A file on disk is not proof that the process finished it** (#255): ffmpeg writes each segment
+  straight to its final name, and a new pipeline took every segment file on disk as ready. The
+  fake ffmpeg lists two segments and leaves a third half-written, like a real one stopped
+  mid-segment. `TestHalfWrittenSegmentOfAKilledEncoderIsNotReused` stops the session and checks
+  that the new pipeline reuses the two finished segments, not the third, and encodes it again; it
+  fails on the old code (the player got the half-written file). Now the reaper removes the files
+  a head didn't finish once its ffmpeg has exited.
+- **Drop-then-stop leaves a window** (#255): a pipeline is dropped under the session's lock and
+  stopped after it. `TestNewPipelineDoesNotReuseAStoppingEncodersUnfinishedSegment` keeps the old
+  ffmpeg's stop open (a child of the fake holds its stderr until the test writes to a named pipe)
+  while a request creates a new pipeline; it fails if the new pipeline takes the old one's
+  half-written segment as ready.
+- **Two processes must never share a file** (#255, second review): encoder numbers restarted at
+  0 in every pipeline, so a pipeline made while an older one of the same quality was still
+  stopping wrote, reused and could have its files deleted under the same names. Each pipeline now
+  has a generation (a session-wide counter, never reused) and its session's random id in its file
+  names (`segment-<q>-s<id>-g<gen>-<eid>-N.ts`), and a new pipeline
+  reuses only the segments an ffmpeg listed as finished (`Session.finished`, recorded when the
+  segment list says so), never a file just because it is on disk. `TestOverlappingStopsNeverShareSegmentFiles`
+  (A stuck stopping, B made and dropped, then C) fails on the code before that (C served A's
+  half-written segment): C encodes it itself, and A's reaper, once it runs, deletes none of C's
+  files. The session id is there because sessions of the same file share its folder (third
+  review): `TestNewSessionOfTheSameFileSharesNoFileWithAStuckOldOne` drops a session whose 480p
+  stop is stuck (like a failed one, without removing the folder) and makes a new one; with only
+  the generation, the new session's first files had the old one's names and the old reaper
+  deleted them (the test fails that way). `TestGivingUpOnAStuckStopReusesNothingItLeft` shortens `Settings.previousStopLimit` (zero
+  means 5 s) so the new pipeline gives up waiting for the stuck one: it encodes on its own, the
+  stuck encoder's reaper later deletes none of its files, and the next pipeline (whose previous
+  one stopped cleanly) doesn't take the stuck encoder's half-written segment as ready; that last
+  step fails on the code before the generations.
+- **A wait for another process needs a limit and the request's context** (#255, review): a
+  stopped ffmpeg whose stop never ends (a hung disk, a child holding its stderr) made every new
+  pipeline of the session wait for it forever. `TestStuckEncoderStopBlocksOnlyItsOwnPipeline`
+  keeps such a stop open (and makes the ffmpeg `WaitDelay` an hour so it really never ends) and
+  checks that other qualities and audio tracks work at once and that a new request of the same
+  quality returns when its 200 ms context ends; it fails on the first version of the fix (the
+  720p request blocked behind the stuck 480p stop). Only the next pipeline of the same quality or
+  track waits (`Pipeline.previousDone`), with the request's context and at most `Settings.previousStopLimit`
+  (5 s): since the names are unique, the wait only avoids two encoders of one quality at once.
+  That limit is one deadline per pipeline, set when it is made, not a timer per request (third
+  review): with a timer per request, each request's own deadline came first, so a player retrying
+  with timeouts shorter than the limit never got the quality back, and audio (no prefetch) never
+  did. `TestShortRetriesRecoverAfterTheStuckEncoderLimit` retries video and audio with requests
+  shorter than the limit and expects one to succeed once it has passed; it fails on the code
+  before (for video and for audio).
+  ffmpeg runs with `cmd.WaitDelay` (5 s).
+- **"q" makes ffmpeg finish early, not cleanly** (#255, third review; it predates this PR): a
+  head told to quit (its context cancelled by a seek far away before it had a process, or by a
+  stop) gets "q", and ffmpeg then closes the segment it is writing early and lists it like a
+  complete one; it was served and recorded as finished. `TestSegmentCutShortByQuitIsNotTrusted`
+  uses a fake ffmpeg that lists a "cut" segment only after "q"; it fails on the code before.
+  `readSegments` now trusts nothing listed after the head's context was cancelled, and a head
+  cancelled before it registered kills its own ffmpeg.
+- **A head that never ran must free its slot** (#255, final review): a head cancelled by a seek
+  while its ffmpeg was starting (the branch above), or whose ffmpeg, folder or pipes could not be
+  made, kept its slot as `{segment, end, cmd: nil}`; `isScheduled` then took the range as being
+  encoded, and requests for it waited 30 s and failed. `TestHeadCancelledWhileStartingFreesItsSlot`
+  cancels the head at the exact moment through the log line runHead writes before starting
+  ffmpeg (a log writer that calls `killHeadLocked`), and `TestHeadWhoseFfmpegCantStartFreesItsSlot`
+  uses an ffmpeg path that can't start; both fail on the code before. Every way out of `runHead`
+  before the process is registered now frees the slot and cancels the head's context (a deferred
+  cleanup).
+- **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine
+  could add itself to the pipeline's wait group after a stop had begun waiting on it (a data race
+  that `-race` reported in the give-up test). `TestStopWhileAHeadStartsDoesNotRace` starts a head
+  and a stop at once, 30 times; it fails under `-race` before the fix. A head now registers
+  (`activeHeadsWg.Add`) under `headsMu` and only if the pipeline's context isn't cancelled;
+  otherwise it kills its own ffmpeg.
+- **Signal everything first, then wait** (#255, second review): `Session.Kill` stopped its
+  pipelines one after the other, waiting for each, so behind a stuck 480p stop the audio encoder
+  was never stopped (its ffmpeg kept running and its governor slot). `TestStuckVideoStopStillStopsTheAudio`
+  fails on the code before that. `Pipeline.Stop` signals and returns a channel; `Session.Kill`
+  signals every pipeline before waiting and doesn't block its caller; the tracker no longer waits
+  for a stop, and `Cassette.Destroy` destroys its sessions in parallel, each waiting at most
+  `sessionStopLimit` (10 s) before it removes the files.
+- **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
+  keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
+  `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that: the session still serves the
+  keyframes read (the file plays as far as it goes) and nothing is saved; it fails on the old code
+  (the partial index was saved). `TestCutOffFileIsReadAgainOnlyWhenItChanged` (review): the
+  partial index stays in memory, a new session of the unchanged file reuses it without running
+  ffprobe (a file mis-detected as cut off is not re-scanned every time, minutes on a network
+  drive), and once the file's size or modification time changed ffprobe runs again and the full
+  index is saved; it fails on the first version of the fix (ffprobe ran again every time). A read counts as cut short only when ffprobe
+  reported an error and the last keyframe is also more than 30 s before the file's duration:
+  `TestFfprobeErrorOnAFileReadToTheEndIsAccepted` locks that a harmless error on a file read to
+  the end is still indexed. `TestCutOffFileWithOneKeyframeGetsTwoSecondKeyframes` (review): a
+  cut-off file where ffprobe read a single keyframe still gets the 2 s keyframes made from the
+  file's duration, as on main (not one segment for the whole file), and they are not saved; it
+  fails on the first version of the fix.
+- **Every process, not only the first** (#258): `TestDestroyKillsAStuckDurationFfprobe` hangs the
+  second ffprobe (the duration call of the one-keyframe fallback) and destroys the transcoder; on
+  the old code the request waited for that call's own 40 s timeout (the test fails at 10 s).
+  `TestExtractionStoppedByDestroyIsNotLoggedAsAnError` reads the log: a stop by `Destroy` is
+  logged at debug level, not as an error.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**

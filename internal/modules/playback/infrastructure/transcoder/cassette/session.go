@@ -2,11 +2,15 @@ package cassette
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"sync"
+	"sync/atomic"
+	"time"
 
 	"github.com/rs/zerolog"
 )
@@ -35,6 +39,26 @@ type Session struct {
 	// destroyed session creates no pipeline, so it starts no ffmpeg.
 	destroyed bool
 
+	// droppedVideos and droppedAudios hold the last pipeline dropped for each quality or audio
+	// track (guarded by videosMu and audiosMu): the next pipeline of that quality or track writes
+	// to the same segment files, so it waits for that one to stop first (Pipeline.previous).
+	droppedVideos map[Quality]*Pipeline
+	droppedAudios map[int32]*Pipeline
+
+	// id (random, set once) and generation (numbers the session's pipelines) are part of the
+	// segment file names, so two pipelines (one still stopping, one new) never write, reuse or
+	// delete the same file: not in the same session, and not across sessions of the same file,
+	// which share the folder (a failed session dropped without removing it, a Destroy that gave
+	// up waiting, a new transcoder while an old ffmpeg is stuck).
+	id         string
+	generation atomic.Int64
+
+	// finished records, per quality or audio track (Pipeline.reuseKey), the segment files an
+	// ffmpeg listed as complete: the only ones a later pipeline may reuse. completedMu is a leaf
+	// lock (taken under videosMu or audiosMu when a pipeline is made).
+	completedMu sync.Mutex
+	finished    map[string]map[int32]string
+
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
@@ -50,21 +74,30 @@ func NewSession(
 	logger *zerolog.Logger,
 ) *Session {
 	s := &Session{
-		ready:    make(chan struct{}),
-		Path:     path,
-		Out:      filepath.Join(settings.StreamDir, hash),
-		videos:   make(map[Quality]*Pipeline),
-		audios:   make(map[int32]*Pipeline),
-		Info:     info,
-		Ladder:   BuildQualityLadder(info),
-		settings: settings,
-		governor: governor,
-		logger:   logger,
+		ready:  make(chan struct{}),
+		Path:   path,
+		Out:    filepath.Join(settings.StreamDir, hash),
+		id:     newSessionID(),
+		videos: make(map[Quality]*Pipeline),
+		audios: make(map[int32]*Pipeline),
+
+		droppedVideos: make(map[Quality]*Pipeline),
+		droppedAudios: make(map[int32]*Pipeline),
+		finished:      make(map[string]map[int32]string),
+		Info:          info,
+		Ladder:        BuildQualityLadder(info),
+		settings:      settings,
+		governor:      governor,
+		logger:        logger,
 	}
 
 	go func() {
 		defer close(s.ready)
-		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
+		duration := 0.0
+		if info != nil {
+			duration = float64(info.Duration)
+		}
+		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, duration, settings, logger)
 	}()
 
 	if len(s.Ladder) > 0 {
@@ -241,8 +274,9 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		return args
 	}
 
+	gen := s.generation.Add(1)
 	outFmt := func(eid int) string {
-		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-%d-%%d.ts", q, eid))
+		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-s%s-g%d-%d-%%d.ts", q, s.id, gen, eid))
 	}
 
 	label := fmt.Sprintf("video (%s)", q)
@@ -259,7 +293,10 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		Logger:     s.logger,
 		BuildArgs:  buildArgs,
 		OutPathFmt: outFmt,
+		ReuseKey:   "video " + string(q),
+		Previous:   s.droppedVideos[q],
 	})
+	delete(s.droppedVideos, q)
 	s.videos[q] = p
 	return p, nil
 }
@@ -324,8 +361,9 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		return args
 	}
 
+	gen := s.generation.Add(1)
 	outFmt := func(eid int) string {
-		return filepath.Join(s.Out, fmt.Sprintf("segment-a%d-%d-%%d.ts", idx, eid))
+		return filepath.Join(s.Out, fmt.Sprintf("segment-a%d-s%s-g%d-%d-%%d.ts", idx, s.id, gen, eid))
 	}
 
 	p := NewPipeline(PipelineConfig{
@@ -337,50 +375,114 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		Logger:     s.logger,
 		BuildArgs:  buildArgs,
 		OutPathFmt: outFmt,
+		ReuseKey:   fmt.Sprintf("audio %d", idx),
+		Previous:   s.droppedAudios[idx],
 	})
+	delete(s.droppedAudios, idx)
 	s.audios[idx] = p
 	return p, nil
 }
 
+// newSessionID returns a random id for a session's segment file names (unique across sessions
+// and transcoders, which a counter in one of them wouldn't be).
+func newSessionID() string {
+	b := make([]byte, 6)
+	if _, err := rand.Read(b); err != nil {
+		return fmt.Sprintf("%x", time.Now().UnixNano())
+	}
+	return hex.EncodeToString(b)
+}
+
 // lifecycle
 
-// Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
-// (its context is cancelled for good), so the next request for the file (a client that came back
-// to it) must get a new one; a dropped pipeline's segments on disk are reclaimed by the new one.
-// The pipelines are stopped after the locks are released: Pipeline.Kill waits for ffmpeg to exit.
-func (s *Session) Kill() {
+// recordFinishedSegment records that an ffmpeg of the quality or track key listed seg as complete
+// in path: later pipelines of that quality or track may serve it.
+func (s *Session) recordFinishedSegment(key string, seg int32, path string) {
+	s.completedMu.Lock()
+	defer s.completedMu.Unlock()
+	if s.finished[key] == nil {
+		s.finished[key] = make(map[int32]string)
+	}
+	s.finished[key][seg] = path
+}
+
+// finishedSegments returns a copy of the finished segments of the quality or track key.
+func (s *Session) finishedSegments(key string) map[int32]string {
+	s.completedMu.Lock()
+	defer s.completedMu.Unlock()
+	out := make(map[int32]string, len(s.finished[key]))
+	for seg, path := range s.finished[key] {
+		out[seg] = path
+	}
+	return out
+}
+
+// sessionStopLimit bounds how long Destroy waits for a session's ffmpeg processes to exit
+// before it removes the output anyway (one stuck on a hung disk never exits).
+const sessionStopLimit = 10 * time.Second
+
+// Kill stops all running encode pipelines and drops them, without waiting: every pipeline is
+// told to stop first (after the locks are released), and the returned channel is closed once all
+// have stopped, so one stuck ffmpeg doesn't keep the others running. A killed pipeline can't
+// encode again (its context is cancelled for good), so the next request for the file (a client
+// that came back to it) must get a new one; it reuses the segments the dropped one finished.
+func (s *Session) Kill() <-chan struct{} {
 	s.videosMu.Lock()
 	videos := s.videos
 	s.videos = make(map[Quality]*Pipeline)
+	for q, p := range videos {
+		s.droppedVideos[q] = p
+	}
 	s.videosMu.Unlock()
 
 	s.audiosMu.Lock()
 	audios := s.audios
 	s.audios = make(map[int32]*Pipeline)
+	for idx, p := range audios {
+		s.droppedAudios[idx] = p
+	}
 	s.audiosMu.Unlock()
 
+	stops := make([]<-chan struct{}, 0, len(videos)+len(audios))
 	for _, p := range videos {
-		p.Kill()
+		stops = append(stops, p.Stop())
 	}
 	for _, p := range audios {
-		p.Kill()
+		stops = append(stops, p.Stop())
 	}
+	all := make(chan struct{})
+	go func() {
+		defer close(all)
+		for _, stopped := range stops {
+			<-stopped
+		}
+	}()
+	return all
 }
 
-// Destroy stops everything and removes output directory
+// Destroy stops everything and removes the output directory, once the pipelines have stopped or
+// after sessionStopLimit (a stuck ffmpeg must not keep its session's cleanup waiting forever).
 func (s *Session) Destroy() {
 	s.logger.Debug().Str("path", s.Path).Msg("cassette: destroying session")
-	s.shutdown()
+	stopped := s.shutdown()
+	limit := time.NewTimer(sessionStopLimit)
+	defer limit.Stop()
+	select {
+	case <-stopped:
+	case <-limit.C:
+		s.logger.Warn().Str("path", s.Path).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
+	}
 	_ = os.RemoveAll(s.Out)
 }
 
 // shutdown marks the session destroyed (it creates no pipeline any more) and stops its
-// pipelines, but keeps its output: a newer session of the same file may already use it.
-func (s *Session) shutdown() {
+// pipelines, but keeps its output: a newer session of the same file may already use it. It
+// doesn't wait: the channel is closed once the pipelines have stopped.
+func (s *Session) shutdown() <-chan struct{} {
 	s.videosMu.Lock()
 	s.audiosMu.Lock()
 	s.destroyed = true
 	s.audiosMu.Unlock()
 	s.videosMu.Unlock()
-	s.Kill()
+	return s.Kill()
 }

@@ -199,7 +199,7 @@ func (t *ClientTracker) killSessionIfDead(path string) bool {
 	if s == nil {
 		return false
 	}
-	s.Kill()
+	s.Kill() // doesn't wait for ffmpeg to exit: a stuck one must not stall the tracker
 
 	// Schedule full destruction after a cooldown
 	go func() {
@@ -217,7 +217,8 @@ func (t *ClientTracker) maybeDestroySession(path string) {
 	if time.Since(t.lastUsage[path]) < 4*time.Hour {
 		return
 	}
-	t.cassette.destroySession(path)
+	// Destroying waits (boundedly) for the session's ffmpeg to exit: not on the tracker's loop.
+	go t.cassette.destroySession(path)
 }
 
 func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
@@ -235,9 +236,12 @@ func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
 	s.audiosMu.Lock()
 	p, ok := s.audios[audio]
 	delete(s.audios, audio)
+	if ok {
+		s.droppedAudios[audio] = p
+	}
 	s.audiosMu.Unlock()
 	if ok {
-		p.Kill()
+		p.Stop() // doesn't wait for ffmpeg to exit: a stuck one must not stall the tracker
 	}
 	return true
 }
@@ -258,9 +262,12 @@ func (t *ClientTracker) killQualityIfDead(path string, q Quality) bool {
 	s.videosMu.Lock()
 	p, ok := s.videos[q]
 	delete(s.videos, q)
+	if ok {
+		s.droppedVideos[q] = p
+	}
 	s.videosMu.Unlock()
 	if ok {
-		p.Kill()
+		p.Stop() // doesn't wait for ffmpeg to exit: a stuck one must not stall the tracker
 	}
 	return true
 }

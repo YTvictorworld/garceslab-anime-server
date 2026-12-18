@@ -130,13 +130,21 @@ func (c *Cassette) Destroy() {
 	c.tracker.Stop()
 	c.logger.Debug().Msg("cassette: destroying all sessions")
 
+	// Destroy the sessions in parallel: each waits (boundedly) for its ffmpeg to exit, and a
+	// stuck one must not delay the others.
+	var destroying sync.WaitGroup
 	c.sessions.Range(func(key, value any) bool {
 		if s, ok := value.(*Session); ok {
-			s.Destroy()
+			destroying.Add(1)
+			go func() {
+				defer destroying.Done()
+				s.Destroy()
+			}()
 		}
 		c.sessions.Delete(key)
 		return true
 	})
+	destroying.Wait()
 
 	// clear keyframe cache
 	c.keyframes.clear()

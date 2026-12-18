@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
@@ -24,6 +25,17 @@ const keyframeStallTimeout = 2 * time.Minute
 // errFfprobeStalled is the cause given when ffprobe printed nothing for the stall timeout.
 var errFfprobeStalled = errors.New("ffprobe stopped answering (is the file on a drive that stopped responding?)")
 
+// keyframeEndTolerance is how far before the end of the file the last keyframe may be when ffprobe
+// reported an error: more is a read cut short (a cut-off file, a read error), not the last group
+// of pictures. It is generous, since an error alone (a damaged frame) doesn't make a read short.
+const keyframeEndTolerance = 30.0 // seconds
+
+// errReadCutShort is returned (wrapped) by extractKeyframes when ffprobe stopped well before the
+// end of the file without failing: the keyframes read are served and marked done, as before (the
+// file plays as far as it goes), but the index is never saved. It stays in the cache (memory
+// only) until the file changes (an unfinished download that went on): then it is read again.
+var errReadCutShort = errors.New("ffprobe stopped before the end of the file")
+
 // KeyframeIndex holds extracted keyframe timestamps
 type KeyframeIndex struct {
 	Sha       string    `json:"sha"`
@@ -39,6 +51,43 @@ type KeyframeIndex struct {
 	// incomplete for good, so its session must not serve an open playlist that never ends.
 	failed    error
 	listeners []func(keyframes []float64)
+
+	// readStamp is the file's size and modification time when the extraction started, and
+	// cutShort whether ffprobe stopped well before its end (both guarded by mu). A cut-short
+	// index is kept in memory only, and read again once the file changed (changedSinceCutShort).
+	readStamp fileStamp
+	cutShort  bool
+}
+
+// fileStamp is what tells whether a file changed: its size and modification time (ok is false
+// when it could not be read, which also counts as a state to compare).
+type fileStamp struct {
+	ok    bool
+	size  int64
+	mtime int64
+}
+
+func stampOf(path string) fileStamp {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return fileStamp{}
+	}
+	return fileStamp{ok: true, size: fi.Size(), mtime: fi.ModTime().UnixNano()}
+}
+
+func (ki *KeyframeIndex) setReadStamp(st fileStamp) {
+	ki.mu.Lock()
+	defer ki.mu.Unlock()
+	ki.readStamp = st
+}
+
+// changedSinceCutShort reports whether this is a cut-short index of a file that changed since it
+// was read (a download that went on): it must be read again. A complete index never is.
+func (ki *KeyframeIndex) changedSinceCutShort(path string) bool {
+	ki.mu.RLock()
+	cutShort, st := ki.cutShort, ki.readStamp
+	ki.mu.RUnlock()
+	return cutShort && stampOf(path) != st
 }
 
 // fail records that the extraction stopped after the first keyframes were released.
@@ -88,10 +137,13 @@ func (ki *KeyframeIndex) save(path string) {
 	_ = saveInfo(path, &file)
 }
 
-func (ki *KeyframeIndex) markDone() {
+// markDone marks the index complete, as far as the file could be read (cutShort: ffprobe stopped
+// well before the end), in one step so no request sees it done but not yet cut short.
+func (ki *KeyframeIndex) markDone(cutShort bool) {
 	ki.mu.Lock()
 	defer ki.mu.Unlock()
 	ki.IsDone = true
+	ki.cutShort = cutShort
 }
 
 // Get returns the keyframe timestamp
@@ -166,12 +218,17 @@ func (kc *keyframeCache) clear() {
 func (kc *keyframeCache) getOrExtractKeyframes(
 	path string,
 	hash string,
+	duration float64,
 	settings *Settings,
 	logger *zerolog.Logger,
 ) (*KeyframeIndex, error) {
 	if v, ok := kc.entries.Load(hash); ok {
 		ki := v.(*KeyframeIndex)
-		return ki, ki.wait()
+		if !ki.changedSinceCutShort(path) {
+			return ki, ki.wait()
+		}
+		// A cut-off file that changed since: read it again (no lock held while it is stat'ed).
+		kc.entries.CompareAndDelete(hash, ki)
 	}
 
 	kc.mu.Lock()
@@ -197,12 +254,24 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 		}
 
 		// Extract from the file
-		err := extractKeyframes(kc.ctx, kc.stallTimeout, settings.FFprobe, settings.FfprobePath, path, ki, hash, logger)
+		ki.setReadStamp(stampOf(path))
+		err := extractKeyframes(kc.ctx, kc.stallTimeout, settings.FFprobe, settings.FfprobePath, path, duration, ki, hash, logger)
 		if err == nil {
 			ki.save(diskPath)
 			return
 		}
-		logger.Error().Err(err).Str("path", path).Msg("cassette: failed to read the keyframes")
+		if errors.Is(err, errReadCutShort) {
+			// Served as it is (play as far as the file goes) and kept in memory, never saved: it
+			// is read again once the file changes.
+			logger.Warn().Err(err).Str("path", path).Msg("cassette: keyframes read only up to where the file ends, not saving them")
+			return
+		}
+		if errors.Is(err, ErrDestroyed) {
+			// Stopped on purpose (a settings save, a new stream, a shutdown): not a failure.
+			logger.Debug().Err(err).Str("path", path).Msg("cassette: keyframe extraction stopped with its transcoder")
+		} else {
+			logger.Error().Err(err).Str("path", path).Msg("cassette: failed to read the keyframes")
+		}
 		err = fmt.Errorf("cassette: failed to read the keyframes: %w", err)
 		// Before the first keyframes: wake the waiters with the error. After them: the index is
 		// incomplete for good, mark it failed (its session answers this error). Either way forget
@@ -218,13 +287,16 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 
 // extractKeyframes probes the file for keyframes. ffprobe is killed when ctx is cancelled
 // (Destroy) or when it prints nothing for stallTimeout, and its exit error is returned: a
-// truncated read is never marked done.
+// truncated read is never marked done. ffprobe exits 0 on a cut-off file: a read that reported
+// an error and stops well before duration (the file's, 0 if unknown) is marked done (the file
+// plays as far as it goes) and returns errReadCutShort, so it is not saved.
 func extractKeyframes(
 	ctx context.Context,
 	stallTimeout time.Duration,
 	probe *videofile.FFprobe,
 	ffprobePath string,
 	path string,
+	duration float64,
 	ki *KeyframeIndex,
 	hash string,
 	logger *zerolog.Logger,
@@ -262,6 +334,9 @@ func extractKeyframes(
 		return err
 	}
 	if err := cmd.Start(); err != nil {
+		if cause := context.Cause(ctx); cause != nil {
+			return fmt.Errorf("ffprobe was stopped: %w", cause) // Destroy ran before it started
+		}
 		return err
 	}
 	// A cancelled ffprobe is killed, but a read blocked on its output (a child that inherited it)
@@ -282,6 +357,7 @@ func extractKeyframes(
 	buf := make([]float64, 0, 1000)
 	batchSize := 100
 	flushed := int32(0)
+	lastKeyframe := -1.0
 
 	flush := func(final bool) {
 		if len(buf) == 0 && !final {
@@ -298,6 +374,7 @@ func extractKeyframes(
 		}
 	}
 
+	var cutShort error
 	stoppedEarly := false
 	for scanner.Scan() {
 		stall.Reset(stallTimeout)
@@ -322,6 +399,7 @@ func extractKeyframes(
 			return err
 		}
 		buf = append(buf, fpts)
+		lastKeyframe = fpts
 		if len(buf) >= batchSize {
 			flush(false)
 		}
@@ -343,26 +421,40 @@ func extractKeyframes(
 			}
 			return fmt.Errorf("reading ffprobe's output: %w", scanErr)
 		}
+		// On a cut-off file (or a read error) ffprobe prints the keyframes it could read, reports
+		// the error ("File ended prematurely") and still exits 0. Errors are all it prints
+		// (-loglevel error), but a damaged frame in a file read to the end is one too: only a
+		// read that also stops well before the end is cut short.
+		if msg := strings.TrimSpace(stderr.String()); msg != "" && lastKeyframe >= 0 && duration > 0 &&
+			lastKeyframe < duration-keyframeEndTolerance {
+			cutShort = fmt.Errorf("%w: it stopped reading at %.0f s of %.0f s: %s", errReadCutShort, lastKeyframe, duration, msg)
+		}
 	}
 
-	// Handle files with <=1 keyframe
+	// Handle files with <=1 keyframe, cut off or not (as before #258): one segment for the whole
+	// file would start slowly and carry a wrong duration. A cut-off one is still not saved.
 	if flushed == 0 && len(buf) < 2 {
-		dummy, err := makeDummyKeyframes(probe, ffprobePath, path, hash)
+		// The second ffprobe runs under the same context: Destroy kills it too.
+		dummy, err := makeDummyKeyframes(ctx, probe, ffprobePath, path, hash)
 		if err != nil {
+			if cause := context.Cause(ctx); cause != nil {
+				return fmt.Errorf("ffprobe was stopped: %w", cause)
+			}
 			return err
 		}
 		buf = dummy
 	}
 
 	flush(true)
-	ki.markDone()
-	return nil
+	ki.markDone(cutShort != nil)
+	return cutShort
 }
 
-// makeDummyKeyframes at 2s intervals
-func makeDummyKeyframes(probe *videofile.FFprobe, ffprobePath, path, hash string) ([]float64, error) {
+// makeDummyKeyframes at 2s intervals. ffprobe is killed when ctx is done (Destroy) or after its
+// own timeout.
+func makeDummyKeyframes(ctx context.Context, probe *videofile.FFprobe, ffprobePath, path, hash string) ([]float64, error) {
 	const interval = 2.0
-	info, err := probe.FfprobeGetInfo(ffprobePath, path, hash)
+	info, err := probe.FfprobeGetInfoContext(ctx, ffprobePath, path, hash)
 	if err != nil {
 		return nil, err
 	}
