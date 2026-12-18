@@ -13,7 +13,6 @@ import (
 	"seanime/internal/util"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -69,11 +68,13 @@ type Pipeline struct {
 	// segments (Session.completed), shared by every pipeline of that quality or track.
 	reuseKey string
 
-	// previous is the pipeline of the same quality or audio track dropped before this one was
-	// made, until it has stopped (or this one gave up waiting). The wait only avoids running two
-	// encoders of the same quality at once: the pipelines' files never share a name (each one
-	// has its own generation in the names), so it is not needed for safety.
-	previous atomic.Pointer[Pipeline]
+	// previousDone is closed once the pipeline of the same quality or audio track dropped before
+	// this one was made has stopped, or once Settings.previousStopLimit has passed since this one
+	// was made, whichever comes first (nil: there was none). It is one deadline for the whole
+	// pipeline, not one per request: a player that retries with short timeouts gets the quality
+	// back once it has passed. The wait only avoids running two encoders of the same quality at
+	// once: the pipelines' files never share a name, so it is not needed for safety.
+	previousDone chan struct{}
 	// stopped is closed when Kill has returned (every ffmpeg reaped, unfinished files removed).
 	stopped  chan struct{}
 	stopOnce sync.Once
@@ -142,8 +143,9 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		})
 	}
 
-	if cfg.Previous != nil {
-		p.previous.Store(cfg.Previous)
+	if prev := cfg.Previous; prev != nil {
+		p.previousDone = make(chan struct{})
+		go p.watchPrevious(prev, p.settings.previousStopWait())
 	}
 
 	// Reuse the segments earlier pipelines of this quality or track finished.
@@ -170,28 +172,36 @@ func (p *Pipeline) reuseFinishedSegments() {
 	}
 }
 
-// waitPrevious waits, at most Settings.previousStopLimit (30 s), for the dropped pipeline of this quality or
-// track to stop, so two encoders of the same quality don't run at once. It is only an
-// optimisation (their files never share a name), so on the limit it lets the new one start.
-func (p *Pipeline) waitPrevious(ctx context.Context) error {
-	prev := p.previous.Load()
-	if prev == nil {
-		return nil
-	}
-	limit := time.NewTimer(p.settings.previousStopWait())
-	defer limit.Stop()
+// watchPrevious closes previousDone once prev has stopped or limit has passed (one deadline for
+// the pipeline, set when it was made), or when this pipeline is stopped first.
+func (p *Pipeline) watchPrevious(prev *Pipeline, limit time.Duration) {
+	defer close(p.previousDone)
+	timer := time.NewTimer(limit)
+	defer timer.Stop()
 	select {
 	case <-prev.stopped:
-	case <-limit.C:
+	case <-timer.C:
 		p.logger.Warn().Str("pipeline", p.label).
 			Msg("cassette: a stopped ffmpeg didn't exit, encoding without waiting for it")
+	case <-p.ctx.Done():
+	}
+}
+
+// waitPrevious waits until previousDone (the dropped pipeline of this quality or track stopped,
+// or the pipeline's deadline passed), or until the request's ctx ends, whichever is first.
+func (p *Pipeline) waitPrevious(ctx context.Context) error {
+	if p.previousDone == nil {
+		return nil
+	}
+	select {
+	case <-p.previousDone:
+		if p.ctx.Err() != nil {
+			return fmt.Errorf("cassette: pipeline cancelled")
+		}
+		return nil
 	case <-ctx.Done():
 		return fmt.Errorf("cassette: %s waiting for the previous encoder to stop: %w", p.label, context.Cause(ctx))
-	case <-p.ctx.Done():
-		return fmt.Errorf("cassette: pipeline cancelled")
 	}
-	p.previous.CompareAndSwap(prev, nil) // waited (or gave up) once: don't keep it alive
-	return nil
 }
 
 // GetIndex generates an hls variant playlist for this pipeline's segments

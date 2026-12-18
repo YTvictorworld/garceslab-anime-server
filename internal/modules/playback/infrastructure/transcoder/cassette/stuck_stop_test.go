@@ -156,3 +156,79 @@ func TestStuckVideoStopStillStopsTheAudio(t *testing.T) {
 	waitStopped(t, audio, "the audio encoder was never stopped behind the stuck 480p stop")
 	require.Error(t, audio.ctx.Err())
 }
+
+// Third review of #255: the limit on the wait for a stuck previous encoder was a new timer in
+// every request, and each request's own deadline came first, so a player that retries with a
+// timeout shorter than the limit (hls.js does) never got the quality back while the old encoder
+// was stuck; audio, which never prefetches, never recovered. The limit is one deadline per
+// pipeline: once it has passed, a short request succeeds, for video and for audio.
+func TestShortRetriesRecoverAfterTheStuckEncoderLimit(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	gates := map[string]string{"video": makeFifo(t), "audio": makeFifo(t)}
+	markers := t.TempDir()
+	// The first 480p ffmpeg and the first audio 0 ffmpeg each leave a child holding their stderr
+	// until the gate opens; every ffmpeg writes and lists two segments and waits to be told to quit.
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+for i in $start $((start+1)); do
+	f=$(printf "$out" "$i"); echo complete > "$f"; echo "${f##*/}"
+done
+kind=""
+gate=""
+case "$out" in
+	*480p*) kind=video; gate='`+gates["video"]+`' ;;
+	*segment-a0-*) kind=audio; gate='`+gates["audio"]+`' ;;
+esac
+if [ -n "$kind" ] && [ ! -e '`+markers+`'/$kind ]; then
+	(read _ < "$gate") &
+	: > '`+markers+`'/$kind
+fi
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, ffprobe)
+	c.settings.ffmpegWaitDelay = time.Hour
+	t.Cleanup(func() {
+		openGate(t, gates["video"])
+		openGate(t, gates["audio"])
+	})
+	const limit = 500 * time.Millisecond
+	c.settings.previousStopLimit = limit
+	info := charMediaInfos()[0].info
+	_, err := c.GetVideoIndex(context.Background(), testMediaPath, "episodehash", info, P480, "client", "token")
+	require.NoError(t, err)
+	waitKeyframesSaved(t, c, "episodehash")
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err = s.GetVideoSegment(ctx, P480, 0)
+	require.NoError(t, err)
+	_, err = s.GetAudioSegment(ctx, 0, 0)
+	require.NoError(t, err)
+	for _, kind := range []string{"video", "audio"} {
+		require.Eventually(t, func() bool {
+			_, err := os.Stat(filepath.Join(markers, kind))
+			return err == nil
+		}, 5*time.Second, time.Millisecond, "the first %s ffmpeg never started", kind)
+	}
+	go s.Kill() // never ends while the gate is closed
+	require.Eventually(t, func() bool { return pipelineOf(s, false) == nil && pipelineOf(s, true) == nil },
+		5*time.Second, time.Millisecond)
+
+	for name, request := range map[string]func(ctx context.Context) error{
+		"video": func(ctx context.Context) error { _, err := s.GetVideoSegment(ctx, P480, 4); return err },
+		"audio": func(ctx context.Context) error { _, err := s.GetAudioSegment(ctx, 0, 4); return err },
+	} {
+		// The player retries with a timeout shorter than the limit.
+		recovered := false
+		for until := time.Now().Add(limit + 5*time.Second); !recovered && time.Now().Before(until); {
+			ctx, cancel := context.WithTimeout(context.Background(), limit*3/5)
+			recovered = request(ctx) == nil
+			cancel()
+		}
+		require.True(t, recovered, "%s never came back while the old encoder was stuck", name)
+	}
+}

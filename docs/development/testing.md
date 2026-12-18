@@ -667,7 +667,7 @@ and channels, never sleeps.
   (A stuck stopping, B made and dropped, then C) fails on the code before that (C served A's
   half-written segment): C encodes it itself, and A's reaper, once it runs, deletes none of C's
   files. `TestGivingUpOnAStuckStopReusesNothingItLeft` shortens `Settings.previousStopLimit` (zero
-  means 30 s) so the new pipeline gives up waiting for the stuck one: it encodes on its own, the
+  means 5 s) so the new pipeline gives up waiting for the stuck one: it encodes on its own, the
   stuck encoder's reaper later deletes none of its files, and the next pipeline (whose previous
   one stopped cleanly) doesn't take the stuck encoder's half-written segment as ready; that last
   step fails on the code before the generations.
@@ -678,8 +678,14 @@ and channels, never sleeps.
   checks that other qualities and audio tracks work at once and that a new request of the same
   quality returns when its 200 ms context ends; it fails on the first version of the fix (the
   720p request blocked behind the stuck 480p stop). Only the next pipeline of the same quality or
-  track waits (`Pipeline.previous`), with the request's context and at most `Settings.previousStopLimit`
-  (30 s): since the names are unique, the wait only avoids two encoders of one quality at once.
+  track waits (`Pipeline.previousDone`), with the request's context and at most `Settings.previousStopLimit`
+  (5 s): since the names are unique, the wait only avoids two encoders of one quality at once.
+  That limit is one deadline per pipeline, set when it is made, not a timer per request (third
+  review): with a timer per request, each request's own deadline came first, so a player retrying
+  with timeouts shorter than the limit never got the quality back, and audio (no prefetch) never
+  did. `TestShortRetriesRecoverAfterTheStuckEncoderLimit` retries video and audio with requests
+  shorter than the limit and expects one to succeed once it has passed; it fails on the code
+  before (for video and for audio).
   ffmpeg runs with `cmd.WaitDelay` (5 s).
 - **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine
   could add itself to the pipeline's wait group after a stop had begun waiting on it (a data race

@@ -11,7 +11,11 @@ const defaultFfmpegWaitDelay = 5 * time.Second
 
 // defaultPreviousStopLimit bounds how long a new pipeline waits for the dropped one of its quality
 // or track to stop before it starts encoding anyway (an ffmpeg stuck on a hung disk never exits).
-const defaultPreviousStopLimit = 30 * time.Second
+// The wait is only an optimisation (no two encoders of one quality at once; their files never
+// share a name), so it is short: a killed ffmpeg normally exits within milliseconds, reaping it
+// waits at most the 5 s ffmpeg wait delay for a child holding its output, and a player gives up
+// on a segment well before 30 s.
+const defaultPreviousStopLimit = 5 * time.Second
 
 // HwAccelProfile holds ffmpeg flags for a hardware backend
 type HwAccelProfile struct {
@@ -45,7 +49,8 @@ type Settings struct {
 
 	// ffmpegWaitDelay is defaultFfmpegWaitDelay when zero (tests make it longer).
 	ffmpegWaitDelay time.Duration
-	// previousStopLimit is defaultPreviousStopLimit when zero (tests make it shorter).
+	// previousStopLimit is defaultPreviousStopLimit when zero (tests change it). It is read when a
+	// pipeline is made.
 	previousStopLimit time.Duration
 }
 

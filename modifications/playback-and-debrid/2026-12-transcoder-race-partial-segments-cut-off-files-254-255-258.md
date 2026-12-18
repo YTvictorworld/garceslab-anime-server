@@ -25,7 +25,9 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go
   reused half-written nor delete a newer one's files; and once ffmpeg has exited, the files it
   didn't finish are removed to free the disk. A new encoder of the same quality or audio track
   waits for the stopped one to exit only to avoid two encoders at once: with the request's
-  limit, at most 30 s, and other qualities and tracks don't wait. Reaping a killed ffmpeg no
+  limit, at most 5 s from when the new encoder was made (one deadline shared by all requests, so a
+  player that retries with short timeouts gets the quality back), and other qualities and tracks
+  don't wait. Reaping a killed ffmpeg no
   longer waits for a child still holding its output (5 s at most). Stopping a session tells all
   its encoders to stop before waiting for any, and the idle cleaner and a transcoder restart no
   longer wait behind one stuck ffmpeg (a restart waits at most 10 s per session, all at once).

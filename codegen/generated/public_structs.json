@@ -62640,8 +62640,8 @@
         "comments": []
       },
       {
-        "name": "previous",
-        "jsonName": "previous",
+        "name": "previousDone",
+        "jsonName": "previousDone",
         "goType": "",
         "typescriptType": "any",
         "required": true,
