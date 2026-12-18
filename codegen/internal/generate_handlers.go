@@ -7,7 +7,6 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 )
@@ -369,20 +368,32 @@ func joinsGroupOnPurpose(a, b string) bool {
 // routes of two modules keeps its name in both modules' webapi, so the web and the TV keep the
 // group (API_ENDPOINTS.<FILE NAME>) with every endpoint. Refactor step S-12 split
 // internal/handlers/profiles_data.go between the profiles module (the profile's settings, imports
-// and export) and the library module (its custom lists and activity).
+// and export) and the library module (its custom lists and activity); that pair is the only one
+// allowed, any other module (or a third copy) is still a name clash.
 func splitGroupOnPurpose(filename, a, b string) bool {
 	if filename != "profiles_data.go" {
 		return false
 	}
-	return isModuleWebapiDir(a) && isModuleWebapiDir(b)
-}
-
-// isModuleWebapiDir reports whether dir is a module's webapi folder (internal/modules/<m>/webapi,
-// relative or absolute).
-func isModuleWebapiDir(dir string) bool {
-	d := filepath.ToSlash(dir)
-	if !strings.HasPrefix(d, "internal/modules/") && !strings.Contains(d, "/internal/modules/") {
+	ma, okA := moduleOfWebapiDir(a)
+	mb, okB := moduleOfWebapiDir(b)
+	if !okA || !okB {
 		return false
 	}
-	return path.Base(d) == "webapi" && strings.Count(d[strings.Index(d, "internal/modules/")+len("internal/modules/"):], "/") == 1
+	return (ma == "library" && mb == "profiles") || (ma == "profiles" && mb == "library")
+}
+
+// moduleOfWebapiDir returns the module of a module's webapi folder (internal/modules/<m>/webapi,
+// relative or absolute); false for any other folder.
+func moduleOfWebapiDir(dir string) (string, bool) {
+	d := filepath.ToSlash(dir)
+	const prefix = "internal/modules/"
+	i := strings.Index(d, prefix)
+	if i < 0 || (i > 0 && d[i-1] != '/') {
+		return "", false
+	}
+	rest := strings.Split(d[i+len(prefix):], "/")
+	if len(rest) != 2 || rest[0] == "" || rest[1] != "webapi" {
+		return "", false
+	}
+	return rest[0], true
 }

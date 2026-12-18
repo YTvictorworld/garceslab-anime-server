@@ -463,6 +463,31 @@ func TestGenerateHandlers_SplitProfilesDataGroup(t *testing.T) {
 	require.False(t, splitGroupOnPurpose("profiles.go", "internal/modules/library/webapi", "internal/modules/profiles/webapi"))
 }
 
+// Only the library + profiles pair may share profiles_data.go: any other module pair, the same
+// module twice, a legacy folder or a folder that only looks like a module's is a name clash.
+func TestSplitGroupOnPurposeIsOnlyTheLibraryAndProfilesPair(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{
+		{"internal/modules/library/webapi", "internal/modules/profiles/webapi", true},
+		{"/abs/internal/modules/profiles/webapi", "/abs/internal/modules/library/webapi", true},
+		{`C:\src\internal\modules\profiles\webapi`, "internal/modules/library/webapi", filepath.Separator == '\\'},
+		{"internal/modules/catalog/webapi", "internal/modules/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules/debrid/webapi", false},
+		{"internal/modules/profiles/webapi", "internal/modules/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/handlers", false},
+		{"internal/modules/library/webapi", "internal/parked/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules/profiles/webapi/x", false},
+		{"internal/modules/library/webapi", "internal/modules/profiles", false},
+		{"internal/modules/library/webapi", "/abs/notinternal/modules/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules//webapi", false},
+	} {
+		require.Equal(t, c.want, splitGroupOnPurpose("profiles_data.go", c.a, c.b), "%s + %s", c.a, c.b)
+		require.False(t, splitGroupOnPurpose("other.go", c.a, c.b), "other.go: %s + %s", c.a, c.b)
+	}
+}
+
 func TestCheckTypescriptNamesAreUnique(t *testing.T) {
 	require.NoError(t, checkTypescriptNamesAreUnique(map[string]*GoStruct{
 		"modules/a/domain.Job": {Package: "modules/a/domain", Name: "Job", FormattedName: "A_Job"},
