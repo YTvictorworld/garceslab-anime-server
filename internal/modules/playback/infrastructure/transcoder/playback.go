@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util/result"
+	"sync"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
@@ -13,7 +14,8 @@ import (
 type (
 	PlaybackManager struct {
 		logger                *zerolog.Logger
-		currentMediaContainer mo.Option[*MediaContainer] // The current media being played.
+		currentMediaContainer mo.Option[*MediaContainer] // The current media being played (guarded by mu).
+		mu                    sync.RWMutex
 		repository            *Repository
 		mediaContainers       *result.Map[string, *MediaContainer] // Temporary cache for the media containers.
 	}
@@ -31,10 +33,21 @@ func NewPlaybackManager(repository *Repository) *PlaybackManager {
 	}
 }
 
+// current returns the media container being played (requests read it while a new request or a
+// shutdown replaces it).
+func (p *PlaybackManager) current() (*MediaContainer, bool) {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.currentMediaContainer.Get()
+}
+
 func (p *PlaybackManager) KillPlayback() {
 	p.logger.Debug().Msg("mediastream: Killing playback")
-	if p.currentMediaContainer.IsPresent() {
-		p.currentMediaContainer = mo.None[*MediaContainer]()
+	p.mu.Lock()
+	removed := p.currentMediaContainer.IsPresent()
+	p.currentMediaContainer = mo.None[*MediaContainer]()
+	p.mu.Unlock()
+	if removed {
 		p.logger.Trace().Msg("mediastream: Removed current media container")
 	}
 }
@@ -53,7 +66,9 @@ func (p *PlaybackManager) RequestPlayback(filepath string, streamType StreamType
 	}
 
 	// Set the current media container.
+	p.mu.Lock()
 	p.currentMediaContainer = mo.Some(ret)
+	p.mu.Unlock()
 
 	p.logger.Info().Str("filepath", filepath).Msg("mediastream: Ready to play media")
 
@@ -111,7 +126,8 @@ func (p *PlaybackManager) newMediaContainer(filepath string, streamType StreamTy
 
 	p.logger.Debug().Msg("mediastream: Extracting media info")
 
-	ret.MediaInfo, err = p.repository.mediaInfoExtractor.GetInfo(p.repository.settings.MustGet().FfprobePath, filepath)
+	settings := p.repository.currentSettings().MustGet()
+	ret.MediaInfo, err = p.repository.mediaInfoExtractor.GetInfo(settings.FfprobePath, filepath)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +135,8 @@ func (p *PlaybackManager) newMediaContainer(filepath string, streamType StreamTy
 	p.logger.Debug().Msg("mediastream: Extracted media info, extracting attachments")
 
 	// Extract the attachments from the file.
-	err = videofile.ExtractAttachment(p.repository.settings.MustGet().FfmpegPath, filepath, hash, ret.MediaInfo, p.repository.cacheDir, p.logger)
+	cacheDir, _ := p.repository.dirs()
+	err = videofile.ExtractAttachment(settings.FfmpegPath, filepath, hash, ret.MediaInfo, cacheDir, p.logger)
 	if err != nil {
 		p.logger.Error().Err(err).Msg("mediastream: Failed to extract attachments")
 		return nil, err

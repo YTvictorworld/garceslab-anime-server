@@ -27,8 +27,14 @@ type (
 		mediacoreCoordinator player.Coordinator
 		fileCacher           *filecache.Cacher
 		reqMu                sync.Mutex
-		cacheDir             string // where attachments are stored
-		transcodeDir         string // where stream segments are stored
+		// stateMu guards settings, transcoder, cacheDir and transcodeDir: a settings save restarts
+		// the transcoder (InitializeModules) while the player's requests read them. initMu
+		// serializes the restarts (destroy the old cassette, build the new one), which a settings
+		// save and a transcode request both do.
+		stateMu      sync.RWMutex
+		initMu       sync.Mutex
+		cacheDir     string // where attachments are stored
+		transcodeDir string // where stream segments are stored
 	}
 
 	NewRepositoryOptions struct {
@@ -68,7 +74,37 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 }
 
 func (r *Repository) IsInitialized() bool {
-	return r.settings.IsPresent()
+	return r.currentSettings().IsPresent()
+}
+
+// currentSettings returns the settings the transcoder was last started with.
+func (r *Repository) currentSettings() mo.Option[*models.MediastreamSettings] {
+	r.stateMu.RLock()
+	defer r.stateMu.RUnlock()
+	return r.settings
+}
+
+// currentTranscoder returns the running cassette (false: transcoding is off or restarting).
+func (r *Repository) currentTranscoder() (*cassette.Cassette, bool) {
+	r.stateMu.RLock()
+	defer r.stateMu.RUnlock()
+	return r.transcoder.Get()
+}
+
+// takeTranscoder removes the running cassette and returns it, for its caller to destroy.
+func (r *Repository) takeTranscoder() (*cassette.Cassette, bool) {
+	r.stateMu.Lock()
+	defer r.stateMu.Unlock()
+	tc, ok := r.transcoder.Get()
+	r.transcoder = mo.None[*cassette.Cassette]()
+	return tc, ok
+}
+
+// dirs returns where the attachments and the stream segments are stored.
+func (r *Repository) dirs() (cacheDir string, transcodeDir string) {
+	r.stateMu.RLock()
+	defer r.stateMu.RUnlock()
+	return r.cacheDir, r.transcodeDir
 }
 
 func (r *Repository) OnCleanup() {
@@ -93,13 +129,15 @@ func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cac
 	settings = settings.WithDefaultExecutablePaths()
 
 	// Set the settings
+	r.stateMu.Lock()
 	r.settings = mo.Some[*models.MediastreamSettings](settings)
 
 	r.cacheDir = cacheDir
 	r.transcodeDir = transcodeDir
+	r.stateMu.Unlock()
 
 	// Initialize the transcoder
-	if ok := r.initializeTranscoder(r.settings); ok {
+	if ok := r.initializeTranscoder(r.currentSettings()); ok {
 	}
 
 	r.logger.Info().Msg("mediastream: Module initialized")
@@ -117,15 +155,16 @@ func (r *Repository) ClearTranscodeDir() {
 	r.logger.Trace().Msg("mediastream: Clearing transcode directory")
 
 	// Empty the transcode directory
-	if r.transcodeDir != "" {
-		files, err := os.ReadDir(r.transcodeDir)
+	_, transcodeDir := r.dirs()
+	if transcodeDir != "" {
+		files, err := os.ReadDir(transcodeDir)
 		if err != nil {
 			r.logger.Error().Err(err).Msg("mediastream: Failed to read transcode directory")
 			return
 		}
 
 		for _, file := range files {
-			err = os.RemoveAll(filepath.Join(r.transcodeDir, file.Name()))
+			err = os.RemoveAll(filepath.Join(transcodeDir, file.Name()))
 			if err != nil {
 				r.logger.Error().Err(err).Msg("mediastream: Failed to remove file from transcode directory")
 			}
@@ -142,7 +181,9 @@ func (r *Repository) ClearTranscodeDir() {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 func (r *Repository) TranscoderIsInitialized() bool {
-	return r.IsInitialized() && r.transcoder.IsPresent()
+	r.stateMu.RLock()
+	defer r.stateMu.RUnlock()
+	return r.settings.IsPresent() && r.transcoder.IsPresent()
 }
 
 func (r *Repository) RequestTranscodeStream(filepath string, clientId string) (ret *MediaContainer, err error) {
@@ -156,7 +197,7 @@ func (r *Repository) RequestTranscodeStream(filepath string, clientId string) (r
 	}
 
 	// Reinitialize the transcoder for each new transcode request
-	if ok := r.initializeTranscoder(r.settings); !ok {
+	if ok := r.initializeTranscoder(r.currentSettings()); !ok {
 		return nil, errors.New("real-time transcoder not initialized, check your settings")
 	}
 
@@ -211,13 +252,13 @@ func (r *Repository) RequestPreloadDirectPlay(filepath string) (err error) {
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
 func (r *Repository) initializeTranscoder(settings mo.Option[*models.MediastreamSettings]) bool {
+	r.initMu.Lock()
+	defer r.initMu.Unlock()
+
 	// Destroy the old transcoder if it exists
-	if r.transcoder.IsPresent() {
-		tc, _ := r.transcoder.Get()
+	if tc, ok := r.takeTranscoder(); ok {
 		tc.Destroy()
 	}
-
-	r.transcoder = mo.None[*cassette.Cassette]()
 
 	// If the transcoder is not enabled, don't initialize the transcoder
 	if !settings.MustGet().TranscodeEnabled {
@@ -225,7 +266,8 @@ func (r *Repository) initializeTranscoder(settings mo.Option[*models.Mediastream
 	}
 
 	// If the temp directory is not set, don't initialize the transcoder
-	if r.transcodeDir == "" {
+	_, transcodeDir := r.dirs()
+	if transcodeDir == "" {
 		r.logger.Error().Msg("mediastream: Transcode directory not set, could not initialize transcoder")
 		return false
 	}
@@ -237,7 +279,7 @@ func (r *Repository) initializeTranscoder(settings mo.Option[*models.Mediastream
 		FfmpegPath:            settings.MustGet().FfmpegPath,
 		FfprobePath:           settings.MustGet().FfprobePath,
 		HwAccelCustomSettings: settings.MustGet().TranscodeHwAccelCustomSettings,
-		TempOutDir:            r.transcodeDir,
+		TempOutDir:            transcodeDir,
 		FFprobe:               r.mediaInfoExtractor.FFprobe(),
 	}
 
@@ -250,7 +292,9 @@ func (r *Repository) initializeTranscoder(settings mo.Option[*models.Mediastream
 	r.playbackManager.mediaContainers.Clear()
 
 	r.logger.Info().Msg("mediastream: Cassette module initialized")
+	r.stateMu.Lock()
 	r.transcoder = mo.Some[*cassette.Cassette](tc)
+	r.stateMu.Unlock()
 
 	return true
 }

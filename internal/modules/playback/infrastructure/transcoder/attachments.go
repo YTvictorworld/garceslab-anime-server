@@ -26,12 +26,13 @@ func (r *Repository) ServeEchoExtractedSubtitles(c echo.Context) error {
 	subFilePath := c.Param("*")
 
 	// Get current media
-	mediaContainer, found := r.playbackManager.currentMediaContainer.Get()
+	mediaContainer, found := r.playbackManager.current()
 	if !found {
 		return errors.New("no file has been loaded")
 	}
 
-	retPath := videofile.GetFileSubsCacheDir(r.cacheDir, mediaContainer.Hash)
+	cacheDir, _ := r.dirs()
+	retPath := videofile.GetFileSubsCacheDir(cacheDir, mediaContainer.Hash)
 
 	if retPath == "" {
 		return errors.New("could not find subtitles")
@@ -57,12 +58,13 @@ func (r *Repository) ServeEchoExtractedAttachments(c echo.Context) error {
 	subFilePath := c.Param("*")
 
 	// Get current media
-	mediaContainer, found := r.playbackManager.currentMediaContainer.Get()
+	mediaContainer, found := r.playbackManager.current()
 	if !found {
 		return errors.New("no file has been loaded")
 	}
 
-	retPath := videofile.GetFileAttCacheDir(r.cacheDir, mediaContainer.Hash)
+	cacheDir, _ := r.dirs()
+	retPath := videofile.GetFileAttCacheDir(cacheDir, mediaContainer.Hash)
 
 	if retPath == "" {
 		return errors.New("could not find subtitles")

@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v4"
-	"github.com/samber/mo"
 )
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -22,14 +21,16 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 		return errors.New("module not initialized")
 	}
 
-	if !r.TranscoderIsInitialized() {
+	// One cassette for the whole request: a settings save may restart the transcoder meanwhile.
+	tc, ok := r.currentTranscoder()
+	if !ok {
 		r.wsEventManager.SendEvent(events.MediastreamShutdownStream, "Transcoder not initialized")
 		return errors.New("transcoder not initialized")
 	}
 
 	path := c.Param("*")
 
-	mediaContainer, found := r.playbackManager.currentMediaContainer.Get()
+	mediaContainer, found := r.playbackManager.current()
 	if !found {
 		return errors.New("no file has been loaded")
 	}
@@ -37,7 +38,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 	token := c.QueryParam("token")
 
 	if path == "master.m3u8" {
-		ret, err := r.transcoder.MustGet().GetMaster(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, clientId, token)
+		ret, err := tc.GetMaster(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, clientId, token)
 		if err != nil {
 			return err
 		}
@@ -58,7 +59,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 			return err
 		}
 
-		ret, err := r.transcoder.MustGet().GetVideoIndex(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, quality, clientId, token)
+		ret, err := tc.GetVideoIndex(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, quality, clientId, token)
 		if err != nil {
 			return err
 		}
@@ -79,7 +80,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 			return err
 		}
 
-		ret, err := r.transcoder.MustGet().GetAudioIndex(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, int32(audio), clientId, token)
+		ret, err := tc.GetAudioIndex(mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, int32(audio), clientId, token)
 		if err != nil {
 			return err
 		}
@@ -105,7 +106,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 			return err
 		}
 
-		ret, err := r.transcoder.MustGet().GetVideoSegment(
+		ret, err := tc.GetVideoSegment(
 			c.Request().Context(),
 			mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, quality, segment, clientId)
 		if err != nil {
@@ -133,7 +134,7 @@ func (r *Repository) ServeEchoTranscodeStream(c echo.Context, clientId string) e
 			return err
 		}
 
-		ret, err := r.transcoder.MustGet().GetAudioSegment(
+		ret, err := tc.GetAudioSegment(
 			c.Request().Context(),
 			mediaContainer.Filepath, mediaContainer.Hash, mediaContainer.MediaInfo, int32(audio), segment, clientId)
 		if err != nil {
@@ -162,19 +163,20 @@ func (r *Repository) ShutdownTranscodeStream(clientId string) {
 
 	r.logger.Warn().Str("client_id", clientId).Msg("mediastream: Received shutdown transcode stream request")
 
-	if !r.playbackManager.currentMediaContainer.IsPresent() {
+	if _, loaded := r.playbackManager.current(); !loaded {
 		return
 	}
 
 	// Kill playback
 	r.playbackManager.KillPlayback()
 
-	// Destroy the current transcoder
-	r.transcoder.MustGet().Destroy()
+	// Destroy the current transcoder (unless a settings save is restarting it right now)
+	if tc, ok := r.takeTranscoder(); ok {
+		tc.Destroy()
+	}
 
 	// Load a new transcoder
-	r.transcoder = mo.None[*cassette.Cassette]()
-	r.initializeTranscoder(r.settings)
+	r.initializeTranscoder(r.currentSettings())
 
 	// Send event
 	r.wsEventManager.SendEvent(events.MediastreamShutdownStream, nil)
