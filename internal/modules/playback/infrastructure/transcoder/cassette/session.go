@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"sync"
+	"sync/atomic"
 
 	"github.com/rs/zerolog"
 )
@@ -41,6 +42,16 @@ type Session struct {
 	droppedVideos map[Quality]*Pipeline
 	droppedAudios map[int32]*Pipeline
 
+	// generation numbers the session's pipelines; it is part of their segment file names, so two
+	// pipelines (one still stopping, one new) never write, reuse or delete the same file.
+	generation atomic.Int64
+
+	// finished records, per quality or audio track (Pipeline.reuseKey), the segment files an
+	// ffmpeg listed as complete: the only ones a later pipeline may reuse. completedMu is a leaf
+	// lock (taken under videosMu or audiosMu when a pipeline is made).
+	completedMu sync.Mutex
+	finished    map[string]map[int32]string
+
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
@@ -64,6 +75,7 @@ func NewSession(
 
 		droppedVideos: make(map[Quality]*Pipeline),
 		droppedAudios: make(map[int32]*Pipeline),
+		finished:      make(map[string]map[int32]string),
 		Info:          info,
 		Ladder:        BuildQualityLadder(info),
 		settings:      settings,
@@ -254,8 +266,9 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		return args
 	}
 
+	gen := s.generation.Add(1)
 	outFmt := func(eid int) string {
-		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-%d-%%d.ts", q, eid))
+		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-g%d-%d-%%d.ts", q, gen, eid))
 	}
 
 	label := fmt.Sprintf("video (%s)", q)
@@ -272,6 +285,7 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		Logger:     s.logger,
 		BuildArgs:  buildArgs,
 		OutPathFmt: outFmt,
+		ReuseKey:   "video " + string(q),
 		Previous:   s.droppedVideos[q],
 	})
 	delete(s.droppedVideos, q)
@@ -339,8 +353,9 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		return args
 	}
 
+	gen := s.generation.Add(1)
 	outFmt := func(eid int) string {
-		return filepath.Join(s.Out, fmt.Sprintf("segment-a%d-%d-%%d.ts", idx, eid))
+		return filepath.Join(s.Out, fmt.Sprintf("segment-a%d-g%d-%d-%%d.ts", idx, gen, eid))
 	}
 
 	p := NewPipeline(PipelineConfig{
@@ -352,6 +367,7 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		Logger:     s.logger,
 		BuildArgs:  buildArgs,
 		OutPathFmt: outFmt,
+		ReuseKey:   fmt.Sprintf("audio %d", idx),
 		Previous:   s.droppedAudios[idx],
 	})
 	delete(s.droppedAudios, idx)
@@ -361,9 +377,31 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 
 // lifecycle
 
+// recordFinishedSegment records that an ffmpeg of the quality or track key listed seg as complete
+// in path: later pipelines of that quality or track may serve it.
+func (s *Session) recordFinishedSegment(key string, seg int32, path string) {
+	s.completedMu.Lock()
+	defer s.completedMu.Unlock()
+	if s.finished[key] == nil {
+		s.finished[key] = make(map[int32]string)
+	}
+	s.finished[key][seg] = path
+}
+
+// finishedSegments returns a copy of the finished segments of the quality or track key.
+func (s *Session) finishedSegments(key string) map[int32]string {
+	s.completedMu.Lock()
+	defer s.completedMu.Unlock()
+	out := make(map[int32]string, len(s.finished[key]))
+	for seg, path := range s.finished[key] {
+		out[seg] = path
+	}
+	return out
+}
+
 // Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
 // (its context is cancelled for good), so the next request for the file (a client that came back
-// to it) must get a new one; a dropped pipeline's segments on disk are reclaimed by the new one.
+// to it) must get a new one; it reuses the segments the dropped one finished.
 // The pipelines are stopped after the locks are released: Pipeline.Kill waits for ffmpeg to exit.
 func (s *Session) Kill() {
 	s.videosMu.Lock()

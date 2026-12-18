@@ -1,0 +1,115 @@
+package cassette
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+)
+
+// Tests for the second review of #255: an ffmpeg whose stop never ends (a hung disk, or a child
+// still holding its stderr) must not let a later pipeline reuse its half-written segment, delete
+// a later pipeline's files, or keep the session's other encoders running.
+
+// stuckSession returns a session whose first 480p ffmpeg writes segments 0 and 1, lists them,
+// leaves segment 2 half-written and keeps a child holding its stderr until release is called, so
+// its stop doesn't end before that (the ffmpeg wait delay is an hour). Every other ffmpeg writes
+// and lists two segments and waits to be told to quit. The 480p ffmpeg is running when it returns.
+func stuckSession(t *testing.T) (c *Cassette, s *Session, release func()) {
+	t.Helper()
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	gate := makeFifo(t)
+	stuck := filepath.Join(t.TempDir(), "stuck-started")
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+for i in $start $((start+1)); do
+	f=$(printf "$out" "$i"); echo complete > "$f"; echo "${f##*/}"
+done
+case "$out" in *480p*)
+	if [ ! -e '`+stuck+`' ]; then
+		echo partial > "$(printf "$out" $((start+2)))"
+		(read _ < '`+gate+`') &
+		: > '`+stuck+`'
+	fi ;;
+esac
+read -r _ || true`)
+	c = newTestCassette(t, ffmpeg, ffprobe)
+	c.settings.ffmpegWaitDelay = time.Hour
+	release = sync.OnceFunc(func() { openGate(t, gate) })
+	t.Cleanup(release)
+
+	info := charMediaInfos()[0].info
+	_, err := c.GetVideoIndex(context.Background(), testMediaPath, "episodehash", info, P480, "client", "token")
+	require.NoError(t, err)
+	waitKeyframesSaved(t, c, "episodehash")
+	s = c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err = s.GetVideoSegment(ctx, P480, 0)
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		_, err := os.Stat(stuck)
+		return err == nil
+	}, 5*time.Second, time.Millisecond, "the first 480p ffmpeg never left its half-written segment")
+	return c, s, release
+}
+
+// dropVideo drops the session's 480p pipeline (Session.Kill) without waiting for it to stop and
+// returns it.
+func dropVideo(t *testing.T, s *Session) *Pipeline {
+	t.Helper()
+	p := pipelineOf(s, false)
+	require.NotNil(t, p)
+	go s.Kill()
+	require.Eventually(t, func() bool { return pipelineOf(s, false) == nil }, 5*time.Second, time.Millisecond)
+	return p
+}
+
+func waitStopped(t *testing.T, p *Pipeline, what string) {
+	t.Helper()
+	select {
+	case <-p.stopped:
+	case <-time.After(10 * time.Second):
+		t.Fatal(what)
+	}
+}
+
+func readSegment(t *testing.T, s *Session, seg int32) (path, content string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	path, err := s.GetVideoSegment(ctx, P480, seg)
+	require.NoError(t, err)
+	b, err := os.ReadFile(path)
+	require.NoError(t, err)
+	return path, string(b)
+}
+
+// Encoder A is stuck stopping; B (made while A stops) is dropped before it did anything, and C is
+// made. C waited only for B, which stopped at once, and took A's half-written segment as ready
+// (the same file name: encoder numbers restart at 0 in every pipeline); A's reaper could later
+// delete C's files. C must encode that segment itself and keep its files.
+func TestOverlappingStopsNeverShareSegmentFiles(t *testing.T) {
+	_, s, release := stuckSession(t)
+	a := dropVideo(t, s)
+
+	_, err := s.GetVideoIndex(P480, "token")
+	require.NoError(t, err)
+	b := dropVideo(t, s)
+	waitStopped(t, b, "a pipeline that never ran ffmpeg didn't stop")
+
+	path, content := readSegment(t, s, 2)
+	require.Equal(t, "complete\n", content, "the player got the stuck encoder's half-written segment")
+
+	release() // A's stop ends now: its reaper must not delete C's files
+	waitStopped(t, a, "the stuck encoder never stopped after its child exited")
+	require.FileExists(t, path, "the stuck encoder's reaper deleted a later pipeline's segment")
+}

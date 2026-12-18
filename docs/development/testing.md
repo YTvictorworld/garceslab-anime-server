@@ -654,22 +654,29 @@ and channels, never sleeps.
   fails on the old code (the player got the half-written file). Now the reaper removes the files
   a head didn't finish once its ffmpeg has exited.
 - **Drop-then-stop leaves a window** (#255): a pipeline is dropped under the session's lock and
-  stopped after it. `TestNewPipelineWaitsForTheStoppedEncoderBeforeReusingSegments` keeps the old
+  stopped after it. `TestNewPipelineDoesNotReuseAStoppingEncodersUnfinishedSegment` keeps the old
   ffmpeg's stop open (a child of the fake holds its stderr until the test writes to a named pipe)
-  while a request creates a new pipeline; it fails if the new pipeline looks for reusable segments
-  before the old one has cleaned up. The session remembers the last pipeline dropped for each
-  quality and audio track (`droppedVideos`/`droppedAudios`); the next pipeline of that quality or
-  track (the only one writing the same files) waits for its `stopped` without a lock, and
-  `runHead` waits for the reclaim (`Pipeline.reclaimed`).
+  while a request creates a new pipeline; it fails if the new pipeline takes the old one's
+  half-written segment as ready.
+- **Two processes must never share a file** (#255, second review): encoder numbers restarted at
+  0 in every pipeline, so a pipeline made while an older one of the same quality was still
+  stopping wrote, reused and could have its files deleted under the same names. Each pipeline now
+  has a generation (a session-wide counter, never reused) in its file names, and a new pipeline
+  reuses only the segments an ffmpeg listed as finished (`Session.finished`, recorded when the
+  segment list says so), never a file just because it is on disk. `TestOverlappingStopsNeverShareSegmentFiles`
+  (A stuck stopping, B made and dropped, then C) fails on the code before that (C served A's
+  half-written segment): C encodes it itself, and A's reaper, once it runs, deletes none of C's
+  files.
 - **A wait for another process needs a limit and the request's context** (#255, review): a
   stopped ffmpeg whose stop never ends (a hung disk, a child holding its stderr) made every new
   pipeline of the session wait for it forever. `TestStuckEncoderStopBlocksOnlyItsOwnPipeline`
   keeps such a stop open (and makes the ffmpeg `WaitDelay` an hour so it really never ends) and
   checks that other qualities and audio tracks work at once and that a new request of the same
   quality returns when its 200 ms context ends; it fails on the first version of the fix (the
-  720p request blocked behind the stuck 480p stop). The wait ends with the request's context,
-  the reclaim gives up after `previousStopLimit` (30 s, then it reuses nothing and the old reaper
-  removes nothing), and ffmpeg runs with `cmd.WaitDelay` (5 s).
+  720p request blocked behind the stuck 480p stop). Only the next pipeline of the same quality or
+  track waits (`Pipeline.previous`), with the request's context and at most `previousStopLimit`
+  (30 s): since the names are unique, the wait only avoids two encoders of one quality at once.
+  ffmpeg runs with `cmd.WaitDelay` (5 s).
 - **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
   keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
   `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that: the session still serves the

@@ -58,11 +58,6 @@ read -r _ || true`)
 	require.NoError(t, err)
 	p := pipelineOf(s, false)
 	require.NotNil(t, p)
-	select {
-	case <-p.reclaimed:
-	case <-time.After(10 * time.Second):
-		t.Fatal("the new pipeline never looked for reusable segments")
-	}
 	require.True(t, p.segments.IsReady(0), "a finished segment was not reused")
 	require.True(t, p.segments.IsReady(1), "a finished segment was not reused")
 	require.False(t, p.segments.IsReady(2), "the half-written segment was taken as ready")
@@ -76,8 +71,8 @@ read -r _ || true`)
 // Same bug, while the old encoder is still being stopped (#255): a pipeline is dropped from its
 // session first and its ffmpeg stopped after. A request in between made a new pipeline, which
 // looked for reusable segments before the old ffmpeg's half-written one was removed. The new
-// pipeline waits until the dropped ones have stopped.
-func TestNewPipelineWaitsForTheStoppedEncoderBeforeReusingSegments(t *testing.T) {
+// pipeline reuses only the segments ffmpeg listed as finished, whenever the old one stops.
+func TestNewPipelineDoesNotReuseAStoppingEncodersUnfinishedSegment(t *testing.T) {
 	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
 	gate := makeFifo(t)
 	partialWritten := filepath.Join(t.TempDir(), "partial-written")
@@ -125,11 +120,6 @@ read -r _ || true`)
 
 	openGate(t, gate) // the old ffmpeg's stop ends now
 	<-killed
-	select {
-	case <-p.reclaimed:
-	case <-time.After(10 * time.Second):
-		t.Fatal("the new pipeline never looked for reusable segments")
-	}
 	require.True(t, p.segments.IsReady(0), "a finished segment was not reused")
 	require.True(t, p.segments.IsReady(1), "a finished segment was not reused")
 	require.False(t, p.segments.IsReady(2), "the half-written segment was taken as ready")

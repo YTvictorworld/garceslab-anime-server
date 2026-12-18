@@ -65,19 +65,18 @@ type Pipeline struct {
 	// same pipeline run at the same time.
 	killCh chan struct{}
 
-	// reclaimed is closed once the segments already on disk were looked for (or the pipeline
-	// was stopped first).
-	reclaimed chan struct{}
+	// reuseKey names the pipeline's quality or audio track in the session's record of finished
+	// segments (Session.completed), shared by every pipeline of that quality or track.
+	reuseKey string
 
 	// previous is the pipeline of the same quality or audio track dropped before this one was
-	// made (nil if none): it writes to the same segment files until its ffmpeg has stopped.
-	previous *Pipeline
+	// made, until it has stopped (or this one gave up waiting). The wait only avoids running two
+	// encoders of the same quality at once: the pipelines' files never share a name (each one
+	// has its own generation in the names), so it is not needed for safety.
+	previous atomic.Pointer[Pipeline]
 	// stopped is closed when Kill has returned (every ffmpeg reaped, unfinished files removed).
 	stopped  chan struct{}
 	stopOnce sync.Once
-	// abandoned is set when the next pipeline stopped waiting for this one's stop: its reaper
-	// then removes no file (they may be the next pipeline's by then).
-	abandoned atomic.Bool
 
 	settings *Settings
 	governor *Governor
@@ -96,20 +95,23 @@ type Pipeline struct {
 
 // PipelineConfig configures a new pipeline
 type PipelineConfig struct {
-	Kind       PipelineKind
-	Label      string
-	Session    *Session
-	Settings   *Settings
-	Governor   *Governor
-	Logger     *zerolog.Logger
-	BuildArgs  func(segmentTimes string) []string
+	Kind      PipelineKind
+	Label     string
+	Session   *Session
+	Settings  *Settings
+	Governor  *Governor
+	Logger    *zerolog.Logger
+	BuildArgs func(segmentTimes string) []string
+	// OutPathFmt must give names no other pipeline uses (the session puts a generation in them).
 	OutPathFmt func(encoderID int) string
+	// ReuseKey names the quality or audio track in the session's record of finished segments.
+	ReuseKey string
 	// Previous is the dropped pipeline of the same quality or audio track, if any.
 	Previous *Pipeline
 }
 
 // previousStopLimit bounds how long a new pipeline waits for the dropped one of its quality or
-// track to stop before it gives up reusing segments (an ffmpeg stuck on a hung disk never exits).
+// track to stop before it starts encoding anyway (an ffmpeg stuck on a hung disk never exits).
 const previousStopLimit = 30 * time.Second
 
 // NewPipeline creates a pipeline and initializes its segment table
@@ -127,8 +129,7 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		velocity:   NewVelocityEstimator(30 * time.Second),
 		heads:      make([]head, 0, 4),
 		killCh:     make(chan struct{}),
-		reclaimed:  make(chan struct{}),
-		previous:   cfg.Previous,
+		reuseKey:   cfg.ReuseKey,
 		stopped:    make(chan struct{}),
 		settings:   cfg.Settings,
 		governor:   cfg.Governor,
@@ -145,67 +146,56 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		})
 	}
 
-	// Scan for existing segments on disk (segment reuse), once the dropped pipeline of this
-	// quality or track has stopped and removed its unfinished segments.
-	go p.reclaimExistingSegments()
+	if cfg.Previous != nil {
+		p.previous.Store(cfg.Previous)
+	}
+
+	// Reuse the segments earlier pipelines of this quality or track finished.
+	p.reuseFinishedSegments()
 
 	return p
 }
 
-// reclaimExistingSegments scans for matches on disk
-func (p *Pipeline) reclaimExistingSegments() {
-	defer close(p.reclaimed)
-	// The pipeline of this quality or track dropped just before may still be writing a segment
-	// here. Wait for it, but not forever: without its stop, reuse nothing (the files can't be
-	// trusted) and encode what is asked.
-	if prev := p.previous; prev != nil {
-		p.previous = nil // don't keep the chain of dropped pipelines alive
-		limit := time.NewTimer(previousStopLimit)
-		defer limit.Stop()
-		select {
-		case <-prev.stopped:
-		case <-p.ctx.Done():
-			return
-		case <-limit.C:
-			prev.abandoned.Store(true)
-			p.logger.Warn().Str("pipeline", p.label).
-				Msg("cassette: a stopped ffmpeg didn't exit, not reusing its segments")
-			return
+// reuseFinishedSegments marks ready the segments that earlier pipelines of this quality or
+// track finished (ffmpeg listed them as complete), served from their files. A file on disk is
+// not proof of that: a stopped ffmpeg leaves its last segment half-written (#255), and one whose
+// stop never ends may still write it. Only the record of finished segments is trusted.
+func (p *Pipeline) reuseFinishedSegments() {
+	length := int32(p.segments.Len())
+	reused := 0
+	for seg, path := range p.session.finishedSegments(p.reuseKey) {
+		if seg >= 0 && seg < length && p.segments.MarkReady(seg, -1, path) {
+			reused++
 		}
 	}
-	dir := filepath.Dir(p.outPathFmt(0))
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return // Not an error — dir may not exist yet.
+	if reused > 0 {
+		p.logger.Debug().Int("count", reused).Str("pipeline", p.label).
+			Msg("cassette: reusing segments already encoded")
 	}
+}
 
-	pattern := filepath.Base(p.outPathFmt(0))
-	reclaimed := 0
-
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		var seg int32
-		if _, err := fmt.Sscanf(entry.Name(), pattern, &seg); err != nil {
-			continue
-		}
-		if seg < 0 || seg >= int32(p.segments.Len()) {
-			continue
-		}
-		// File exists on disk — mark as ready with encoder ID 0.
-		if !p.segments.IsReady(seg) {
-			p.segments.MarkReady(seg, 0)
-			reclaimed++
-		}
+// waitPrevious waits, at most previousStopLimit, for the dropped pipeline of this quality or
+// track to stop, so two encoders of the same quality don't run at once. It is only an
+// optimisation (their files never share a name), so on the limit it lets the new one start.
+func (p *Pipeline) waitPrevious(ctx context.Context) error {
+	prev := p.previous.Load()
+	if prev == nil {
+		return nil
 	}
-
-	if reclaimed > 0 {
-		p.logger.Debug().
-			Int("count", reclaimed).
-			Str("pipeline", p.label).
-			Msg("cassette: reclaimed existing segments from disk")
+	limit := time.NewTimer(previousStopLimit)
+	defer limit.Stop()
+	select {
+	case <-prev.stopped:
+	case <-limit.C:
+		p.logger.Warn().Str("pipeline", p.label).
+			Msg("cassette: a stopped ffmpeg didn't exit, encoding without waiting for it")
+	case <-ctx.Done():
+		return fmt.Errorf("cassette: %s waiting for the previous encoder to stop: %w", p.label, context.Cause(ctx))
+	case <-p.ctx.Done():
+		return fmt.Errorf("cassette: pipeline cancelled")
 	}
+	p.previous.CompareAndSwap(prev, nil) // waited (or gave up) once: don't keep it alive
+	return nil
 }
 
 // GetIndex generates an hls variant playlist for this pipeline's segments
@@ -284,7 +274,7 @@ func (p *Pipeline) killSignal() <-chan struct{} {
 
 // segmentPath returns the path for a ready segment
 func (p *Pipeline) segmentPath(seg int32) string {
-	return fmt.Sprintf(filepath.ToSlash(p.outPathFmt(p.segments.EncoderID(seg))), seg)
+	return filepath.ToSlash(p.segments.Path(seg))
 }
 
 // Kill signals all ffmpeg heads to stop and closes the pipeline context, waiting
@@ -400,18 +390,11 @@ func (p *Pipeline) prefetch(current int32) {
 }
 
 // runHead launches an ffmpeg process from [start, end).
-// it acquires a slot from the governor. ctx bounds the wait for the reclaim (the request's).
+// it acquires a slot from the governor. ctx bounds the wait for the previous encoder of this
+// quality or track (the request's).
 func (p *Pipeline) runHead(ctx context.Context, start int32) error {
-	// Wait until the segments already on disk were reclaimed, so the range below stops at them.
-	// The reclaim itself waits (at most previousStopLimit) for the dropped pipeline of this
-	// quality or track to stop: it writes to the same segment files until its ffmpeg has exited
-	// and removed what it didn't finish.
-	select {
-	case <-p.reclaimed:
-	case <-ctx.Done():
-		return fmt.Errorf("cassette: %s waiting for the previous encoder to stop: %w", p.label, context.Cause(ctx))
-	case <-p.ctx.Done():
-		return fmt.Errorf("cassette: pipeline cancelled")
+	if err := p.waitPrevious(ctx); err != nil {
+		return err
 	}
 
 	length, isDone := p.session.Keyframes.Length()
@@ -630,7 +613,14 @@ func (p *Pipeline) readSegments(
 			return
 		}
 
-		p.segments.MarkReady(seg, encoderID)
+		// ffmpeg lists a segment once it is complete: from now on any pipeline of this quality
+		// or track may serve it.
+		// (Only when this head marked it: a segment another head marked first is served from that
+		// head's file, and this one's is removed by the reaper.)
+		path := fmt.Sprintf(p.outPathFmt(encoderID), seg)
+		if p.segments.MarkReady(seg, encoderID, path) {
+			p.session.recordFinishedSegment(p.reuseKey, seg, path)
+		}
 
 		if seg == end-1 {
 			return // range complete, ffmpeg will finish naturally
@@ -696,13 +686,11 @@ func (p *Pipeline) reapProcess(
 // removeUnfinishedSegments deletes the files of segments [firstSeg, lastSeg] that this head
 // wrote but did not finish, once its ffmpeg has exited: the segment it was writing when it was
 // killed or told to quit (ffmpeg writes straight to the final name), the pre-segment, and the
-// segments another head finished first. A new pipeline of the file takes every segment file it
-// finds on disk as ready (reclaimExistingSegments), so a half-written one must not stay (#255).
-// Removing it after the exit also works on Windows, where an open file can't be deleted.
+// segments another head finished first. They are never reused (only finished segments are, see
+// reuseFinishedSegments); this only frees the disk. The names are this head's own (its pipeline's
+// generation and its encoder number), so no other pipeline's file is touched, however late the
+// stop ends. Removing after the exit also works on Windows, where an open file can't be deleted.
 func (p *Pipeline) removeUnfinishedSegments(encoderID int, firstSeg, lastSeg int32) {
-	if p.abandoned.Load() {
-		return // the next pipeline stopped waiting for us: the files may be its own by now
-	}
 	outPath := p.outPathFmt(encoderID)
 	for seg := firstSeg; seg <= lastSeg; seg++ {
 		if seg < int32(p.segments.Len()) && p.segments.IsReady(seg) && p.segments.EncoderID(seg) == encoderID {

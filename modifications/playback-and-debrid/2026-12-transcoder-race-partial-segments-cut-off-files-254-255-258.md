@@ -1,7 +1,7 @@
 # The transcoder no longer races on segment requests, reuses half-written segments or saves a cut-off file's keyframes as complete (#254, #255, #258)
 
 Date: 2026-12
-Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/settings.go`, `internal/modules/playback/infrastructure/transcoder/cassette/tracker.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/videofile/info.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment_race_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/partial_segment_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/ffprobe_truncated_test.go`, `docs/development/testing.md`
+Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/settings.go`, `internal/modules/playback/infrastructure/transcoder/cassette/tracker.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/videofile/info.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment_race_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/partial_segment_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/stuck_stop_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment.go`, `internal/modules/playback/infrastructure/transcoder/cassette/ffprobe_truncated_test.go`, `docs/development/testing.md`
 
 ## 2026-12 (two segment requests at the same time, #254)
 
@@ -15,16 +15,19 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go
 ## 2026-12 (half-written segments, #255)
 
 - **A segment a stopped ffmpeg left half-written is never served** (`cassette/pipeline.go`,
-  `cassette/session.go`, `cassette/tracker.go`): ffmpeg writes each segment straight to its final
-  name, and Seanime's transcoder took every segment file it found on disk as ready when it made a
-  new encoder for a file. When an encoder was stopped in the middle of a segment (switching files,
-  the idle cleaner), the next one served the cut file. Now, once ffmpeg has exited, the segment
-  files it didn't finish are removed, and a new encoder of the same quality or audio track (the
-  one that writes the same files) waits until the stopped one has exited before it reuses or
-  encodes anything. That wait ends with the request and lasts at most 30 s (an ffmpeg stuck on a
-  hung disk never exits: then nothing is reused), other qualities and tracks don't wait at all,
-  and reaping a killed ffmpeg no longer waits for a child still holding its output (5 s at most).
-  Tests in `cassette/partial_segment_test.go`.
+  `cassette/segment.go`, `cassette/session.go`, `cassette/settings.go`, `cassette/tracker.go`):
+  ffmpeg writes each segment straight to its final name, and Seanime's transcoder took every
+  segment file it found on disk as ready when it made a new encoder for a file. When an encoder
+  was stopped in the middle of a segment (switching files, the idle cleaner), the next one served
+  the cut file. Now a new encoder reuses only the segments an ffmpeg reported as finished (a
+  record kept by the session), never a file just because it is on disk; each encoder writes to
+  file names of its own (a generation number in the name), so one still stopping can neither be
+  reused half-written nor delete a newer one's files; and once ffmpeg has exited, the files it
+  didn't finish are removed to free the disk. A new encoder of the same quality or audio track
+  waits for the stopped one to exit only to avoid two encoders at once: with the request's
+  limit, at most 30 s, and other qualities and tracks don't wait. Reaping a killed ffmpeg no
+  longer waits for a child still holding its output (5 s at most). Tests in
+  `cassette/partial_segment_test.go` and `cassette/stuck_stop_test.go`.
 
 ## 2026-12 (cut-off files, #258)
 

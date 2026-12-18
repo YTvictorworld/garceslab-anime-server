@@ -62631,10 +62631,10 @@
         "comments": []
       },
       {
-        "name": "reclaimed",
-        "jsonName": "reclaimed",
-        "goType": "",
-        "typescriptType": "any",
+        "name": "reuseKey",
+        "jsonName": "reuseKey",
+        "goType": "string",
+        "typescriptType": "string",
         "required": true,
         "public": false,
         "comments": []
@@ -62642,11 +62642,9 @@
       {
         "name": "previous",
         "jsonName": "previous",
-        "goType": "Pipeline",
-        "typescriptType": "Pipeline",
-        "usedTypescriptType": "Pipeline",
-        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
-        "required": false,
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       },
@@ -62666,17 +62664,6 @@
         "typescriptType": "Once",
         "usedTypescriptType": "Once",
         "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "abandoned",
-        "jsonName": "abandoned",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
         "required": false,
         "public": false,
         "comments": []
@@ -62844,6 +62831,15 @@
         "jsonName": "OutPathFmt",
         "goType": "",
         "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReuseKey",
+        "jsonName": "ReuseKey",
+        "goType": "string",
+        "typescriptType": "string",
         "required": true,
         "public": true,
         "comments": []
@@ -63182,6 +63178,37 @@
         "typescriptType": "Record\u003cnumber, Pipeline\u003e",
         "usedTypescriptType": "Pipeline",
         "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "generation",
+        "jsonName": "generation",
+        "goType": "atomic.Int64",
+        "typescriptType": "Int64",
+        "usedTypescriptType": "Int64",
+        "usedStructName": "atomic.Int64",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "completedMu",
+        "jsonName": "completedMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "finished",
+        "jsonName": "finished",
+        "goType": "map[string]map[int32]string",
+        "typescriptType": "Record\u003cstring, Record\u003cnumber, string\u003e\u003e",
         "required": false,
         "public": false,
         "comments": []
