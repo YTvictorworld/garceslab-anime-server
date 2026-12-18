@@ -657,9 +657,19 @@ and channels, never sleeps.
   stopped after it. `TestNewPipelineWaitsForTheStoppedEncoderBeforeReusingSegments` keeps the old
   ffmpeg's stop open (a child of the fake holds its stderr until the test writes to a named pipe)
   while a request creates a new pipeline; it fails if the new pipeline looks for reusable segments
-  before the old one has cleaned up. The session counts the pipelines being stopped
-  (`beginStop`/`endStop`); a new pipeline's reclaim waits for them without a lock, and `runHead`
-  waits for the reclaim (`Pipeline.reclaimed`).
+  before the old one has cleaned up. The session remembers the last pipeline dropped for each
+  quality and audio track (`droppedVideos`/`droppedAudios`); the next pipeline of that quality or
+  track (the only one writing the same files) waits for its `stopped` without a lock, and
+  `runHead` waits for the reclaim (`Pipeline.reclaimed`).
+- **A wait for another process needs a limit and the request's context** (#255, review): a
+  stopped ffmpeg whose stop never ends (a hung disk, a child holding its stderr) made every new
+  pipeline of the session wait for it forever. `TestStuckEncoderStopBlocksOnlyItsOwnPipeline`
+  keeps such a stop open (and makes the ffmpeg `WaitDelay` an hour so it really never ends) and
+  checks that other qualities and audio tracks work at once and that a new request of the same
+  quality returns when its 200 ms context ends; it fails on the first version of the fix (the
+  720p request blocked behind the stuck 480p stop). The wait ends with the request's context,
+  the reclaim gives up after `previousStopLimit` (30 s, then it reuses nothing and the old reaper
+  removes nothing), and ffmpeg runs with `cmd.WaitDelay` (5 s).
 - **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
   keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
   `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that (then a full read): the session

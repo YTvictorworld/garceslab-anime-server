@@ -140,3 +140,80 @@ read -r _ || true`)
 	require.NoError(t, err)
 	require.Equal(t, "complete\n", string(b), "the player got a half-written segment")
 }
+
+// Review of #255: a stopped ffmpeg whose stop never ends (a hung disk, or a child still holding
+// its stderr) made every new pipeline of the session wait for it with no limit: audio requests
+// blocked forever and video requests leaked goroutines. Only the pipeline that writes the same
+// files waits for it, and that wait ends with the request.
+func TestStuckEncoderStopBlocksOnlyItsOwnPipeline(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	gate := makeFifo(t)
+	stuckStarted := filepath.Join(t.TempDir(), "stuck-started")
+	// The first ffmpeg leaves a child holding its stderr until the test opens the gate (at the
+	// end), so its stop doesn't end on its own; later ones write and list two segments.
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+if [ ! -e '`+stuckStarted+`' ]; then
+	(read _ < '`+gate+`') &
+	: > '`+stuckStarted+`'
+	read -r _ || true
+	exit 0
+fi
+for i in $start $((start+1)); do
+	f=$(printf "$out" "$i"); echo complete > "$f"; echo "${f##*/}"
+done
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, ffprobe)
+	c.settings.ffmpegWaitDelay = time.Hour // the stuck stop really never ends during the test
+	t.Cleanup(func() { openGate(t, gate) })
+	info := charMediaInfos()[0].info
+	_, err := c.GetVideoIndex(context.Background(), testMediaPath, "episodehash", info, P480, "client", "token")
+	require.NoError(t, err)
+	waitKeyframesSaved(t, c, "episodehash")
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+
+	// The 480p encoder starts the stuck ffmpeg, then its session is stopped (a file switch).
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_, _ = s.GetVideoSegment(ctx, P480, 0)
+	}()
+	require.Eventually(t, func() bool {
+		_, err := os.Stat(stuckStarted)
+		return err == nil
+	}, 5*time.Second, time.Millisecond, "the first ffmpeg never started")
+	go s.Kill() // never returns while the gate is closed
+	require.Eventually(t, func() bool { return pipelineOf(s, false) == nil }, 5*time.Second, time.Millisecond)
+
+	// Other qualities and audio tracks don't write those files: they work at once.
+	for name, request := range map[string]func(ctx context.Context) error{
+		"720p video": func(ctx context.Context) error { _, err := s.GetVideoSegment(ctx, P720, 0); return err },
+		"audio 0":    func(ctx context.Context) error { _, err := s.GetAudioSegment(ctx, 0, 0); return err },
+		"audio 1":    func(ctx context.Context) error { _, err := s.GetAudioSegment(ctx, 1, 0); return err },
+	} {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		require.NoError(t, answerWithin(t, func() error { return request(ctx) }), name)
+		cancel()
+	}
+
+	// A new 480p request waits for the stuck stop, but no longer than its own context.
+	for name, request := range map[string]func(ctx context.Context) error{
+		"480p video": func(ctx context.Context) error { _, err := s.GetVideoSegment(ctx, P480, 2); return err },
+		"480p video, without the session's own wrapper": func(ctx context.Context) error {
+			p, err := s.getVideoPipeline(P480)
+			if err != nil {
+				return err
+			}
+			_, err = p.GetSegment(ctx, 2)
+			return err
+		},
+	} {
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		require.Error(t, answerWithin(t, func() error { return request(ctx) }), name)
+		cancel()
+	}
+}

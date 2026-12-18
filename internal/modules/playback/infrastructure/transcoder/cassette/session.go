@@ -35,13 +35,11 @@ type Session struct {
 	// destroyed session creates no pipeline, so it starts no ffmpeg.
 	destroyed bool
 
-	// stopping counts the pipelines dropped from videos/audios whose ffmpeg is still being
-	// stopped; stopped is closed when it is back to 0. A new pipeline writes to the same segment
-	// files, so it reuses or encodes nothing until then (waitStops). stoppingMu is a leaf lock,
-	// taken under videosMu or audiosMu.
-	stoppingMu sync.Mutex
-	stopping   int
-	stopped    chan struct{}
+	// droppedVideos and droppedAudios hold the last pipeline dropped for each quality or audio
+	// track (guarded by videosMu and audiosMu): the next pipeline of that quality or track writes
+	// to the same segment files, so it waits for that one to stop first (Pipeline.previous).
+	droppedVideos map[Quality]*Pipeline
+	droppedAudios map[int32]*Pipeline
 
 	settings *Settings
 	governor *Governor
@@ -58,16 +56,19 @@ func NewSession(
 	logger *zerolog.Logger,
 ) *Session {
 	s := &Session{
-		ready:    make(chan struct{}),
-		Path:     path,
-		Out:      filepath.Join(settings.StreamDir, hash),
-		videos:   make(map[Quality]*Pipeline),
-		audios:   make(map[int32]*Pipeline),
-		Info:     info,
-		Ladder:   BuildQualityLadder(info),
-		settings: settings,
-		governor: governor,
-		logger:   logger,
+		ready:  make(chan struct{}),
+		Path:   path,
+		Out:    filepath.Join(settings.StreamDir, hash),
+		videos: make(map[Quality]*Pipeline),
+		audios: make(map[int32]*Pipeline),
+
+		droppedVideos: make(map[Quality]*Pipeline),
+		droppedAudios: make(map[int32]*Pipeline),
+		Info:          info,
+		Ladder:        BuildQualityLadder(info),
+		settings:      settings,
+		governor:      governor,
+		logger:        logger,
 	}
 
 	go func() {
@@ -271,7 +272,9 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		Logger:     s.logger,
 		BuildArgs:  buildArgs,
 		OutPathFmt: outFmt,
+		Previous:   s.droppedVideos[q],
 	})
+	delete(s.droppedVideos, q)
 	s.videos[q] = p
 	return p, nil
 }
@@ -349,59 +352,14 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		Logger:     s.logger,
 		BuildArgs:  buildArgs,
 		OutPathFmt: outFmt,
+		Previous:   s.droppedAudios[idx],
 	})
+	delete(s.droppedAudios, idx)
 	s.audios[idx] = p
 	return p, nil
 }
 
 // lifecycle
-
-// beginStop records that n pipelines were dropped and are being stopped. Call it under videosMu
-// or audiosMu, in the same critical section that drops them, so a pipeline created after the drop
-// sees it.
-func (s *Session) beginStop(n int) {
-	if n == 0 {
-		return
-	}
-	s.stoppingMu.Lock()
-	defer s.stoppingMu.Unlock()
-	if s.stopping == 0 {
-		s.stopped = make(chan struct{})
-	}
-	s.stopping += n
-}
-
-// endStop records that n dropped pipelines have stopped (Pipeline.Kill returned).
-func (s *Session) endStop(n int) {
-	if n == 0 {
-		return
-	}
-	s.stoppingMu.Lock()
-	defer s.stoppingMu.Unlock()
-	s.stopping -= n
-	if s.stopping == 0 {
-		close(s.stopped)
-	}
-}
-
-// waitStops waits until no dropped pipeline of the session is being stopped any more: their
-// ffmpeg has exited and removed the segment files it didn't finish (#255). It holds no lock while
-// it waits; ctx is the waiting pipeline's (stopping it ends the wait).
-func (s *Session) waitStops(ctx context.Context) error {
-	s.stoppingMu.Lock()
-	if s.stopping == 0 {
-		s.stoppingMu.Unlock()
-		return nil
-	}
-	stopped := s.stopped
-	s.stoppingMu.Unlock()
-	select {
-	case <-stopped:
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
-}
 
 // Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
 // (its context is cancelled for good), so the next request for the file (a client that came back
@@ -411,23 +369,25 @@ func (s *Session) Kill() {
 	s.videosMu.Lock()
 	videos := s.videos
 	s.videos = make(map[Quality]*Pipeline)
-	s.beginStop(len(videos))
+	for q, p := range videos {
+		s.droppedVideos[q] = p
+	}
 	s.videosMu.Unlock()
 
 	s.audiosMu.Lock()
 	audios := s.audios
 	s.audios = make(map[int32]*Pipeline)
-	s.beginStop(len(audios))
+	for idx, p := range audios {
+		s.droppedAudios[idx] = p
+	}
 	s.audiosMu.Unlock()
 
 	for _, p := range videos {
 		p.Kill()
 	}
-	s.endStop(len(videos))
 	for _, p := range audios {
 		p.Kill()
 	}
-	s.endStop(len(audios))
 }
 
 // Destroy stops everything and removes output directory

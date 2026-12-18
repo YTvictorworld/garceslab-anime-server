@@ -62620,6 +62620,48 @@
         "comments": []
       },
       {
+        "name": "previous",
+        "jsonName": "previous",
+        "goType": "Pipeline",
+        "typescriptType": "Pipeline",
+        "usedTypescriptType": "Pipeline",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopped",
+        "jsonName": "stopped",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopOnce",
+        "jsonName": "stopOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "abandoned",
+        "jsonName": "abandoned",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "settings",
         "jsonName": "settings",
         "goType": "Settings",
@@ -62783,6 +62825,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Previous",
+        "jsonName": "Previous",
+        "goType": "Pipeline",
+        "typescriptType": "Pipeline",
+        "usedTypescriptType": "Pipeline",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -63092,31 +63145,24 @@
         "comments": []
       },
       {
-        "name": "stoppingMu",
-        "jsonName": "stoppingMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
+        "name": "droppedVideos",
+        "jsonName": "droppedVideos",
+        "goType": "map[Quality]Pipeline",
+        "typescriptType": "Record\u003cQuality, Pipeline\u003e",
+        "usedTypescriptType": "Pipeline",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
         "required": false,
         "public": false,
         "comments": []
       },
       {
-        "name": "stopping",
-        "jsonName": "stopping",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "stopped",
-        "jsonName": "stopped",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
+        "name": "droppedAudios",
+        "jsonName": "droppedAudios",
+        "goType": "map[int32]Pipeline",
+        "typescriptType": "Record\u003cnumber, Pipeline\u003e",
+        "usedTypescriptType": "Pipeline",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
+        "required": false,
         "public": false,
         "comments": []
       },
@@ -63278,6 +63324,17 @@
         "usedStructName": "modules/playback/infrastructure/transcoder/videofile.FFprobe",
         "required": false,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "ffmpegWaitDelay",
+        "jsonName": "ffmpegWaitDelay",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
         "comments": []
       }
     ],

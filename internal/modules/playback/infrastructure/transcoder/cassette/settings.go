@@ -1,6 +1,13 @@
 package cassette
 
-import "seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+import (
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+	"time"
+)
+
+// defaultFfmpegWaitDelay bounds how long reaping a killed ffmpeg may wait for output a child of
+// it still holds (exec.Cmd.WaitDelay).
+const defaultFfmpegWaitDelay = 5 * time.Second
 
 // HwAccelProfile holds ffmpeg flags for a hardware backend
 type HwAccelProfile struct {
@@ -31,4 +38,14 @@ type Settings struct {
 	// FFprobe runs ffprobe for the keyframe fallback; it is the media information extractor's, so
 	// the library's binary path is set once (nil: set on every call).
 	FFprobe *videofile.FFprobe
+
+	// ffmpegWaitDelay is defaultFfmpegWaitDelay when zero (tests make it longer).
+	ffmpegWaitDelay time.Duration
+}
+
+func (s *Settings) waitDelay() time.Duration {
+	if s.ffmpegWaitDelay > 0 {
+		return s.ffmpegWaitDelay
+	}
+	return defaultFfmpegWaitDelay
 }
