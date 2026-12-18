@@ -386,8 +386,9 @@ func extractKeyframes(
 		}
 	}
 
-	// Handle files with <=1 keyframe (not a cut-off one: its duration is not what was read)
-	if cutShort == nil && flushed == 0 && len(buf) < 2 {
+	// Handle files with <=1 keyframe, cut off or not (as before #258): one segment for the whole
+	// file would start slowly and carry a wrong duration. A cut-off one is still not saved.
+	if flushed == 0 && len(buf) < 2 {
 		// The second ffprobe runs under the same context: Destroy kills it too.
 		dummy, err := makeDummyKeyframes(ctx, probe, ffprobePath, path, hash)
 		if err != nil {

@@ -35,6 +35,8 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go
   that reported an error and stops more than 30 s before the file's duration is still served to
   the session (the file plays as far as it goes, as before), but it is neither saved nor kept in
   the cache, so the next extraction (a new session, a transcoder restart) reads the file again.
+  A cut-off file where ffprobe read only one keyframe still gets 2 s keyframes made from its
+  duration, as before.
 - **The duration ffprobe of the one-keyframe fallback can be stopped** (`cassette/keyframe.go`,
   `videofile/info.go`): it ran without the transcoder's context, so a restart didn't stop a hung
   one. `FfprobeGetInfoContext` takes a context; the fallback uses the extraction's.

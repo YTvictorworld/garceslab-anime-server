@@ -62,6 +62,30 @@ func TestCutOffFileIsNotSavedAsFullyIndexed(t *testing.T) {
 	require.Equal(t, keyframes, ki.Slice(0, length))
 }
 
+// Review of #258: a cut-off file where ffprobe read a single keyframe skipped the 2 s keyframes
+// made from the file's duration, unlike main: the player got one segment for the whole file (a
+// slow start, a wrong duration). Such a file still gets them, and they are still not saved.
+func TestCutOffFileWithOneKeyframeGetsTwoSecondKeyframes(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `case "$*" in
+*-show_format*) printf '{"format":{"duration":"1440.500000"},"streams":[]}' ; exit 0 ;;
+esac
+printf '0.000000,K__\n'; echo '[matroska,webm @ 0x5581] File ended prematurely' >&2; exit 0`)
+	c := newTestCassette(t, "/nonexistent/ffmpeg", ffprobe)
+
+	require.NoError(t, answerWithin(t, func() error { return getMaster(context.Background(), c) }))
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+	require.Eventually(t, func() bool {
+		_, done := s.Keyframes.Length()
+		return done
+	}, 5*time.Second, time.Millisecond, "the extraction never finished")
+	length, _ := s.Keyframes.Length()
+	require.EqualValues(t, 721, length, "a cut-off file with one keyframe got no 2 s keyframes")
+	require.Equal(t, []float64{0, 2, 4}, s.Keyframes.Slice(0, 3))
+	require.NoFileExists(t, filepath.Join(c.settings.StreamDir, "episodehash", "keyframes.json"),
+		"the index of a cut-off file was saved")
+}
+
 // A file read to the end is still indexed when ffprobe also reported a harmless error on the way
 // (a damaged frame): only a read that stops well before the file's duration is a failure.
 func TestFfprobeErrorOnAFileReadToTheEndIsAccepted(t *testing.T) {

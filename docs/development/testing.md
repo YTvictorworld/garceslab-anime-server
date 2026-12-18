@@ -678,7 +678,10 @@ and channels, never sleeps.
   partial index was saved and stayed cached). A read counts as cut short only when ffprobe
   reported an error and the last keyframe is also more than 30 s before the file's duration:
   `TestFfprobeErrorOnAFileReadToTheEndIsAccepted` locks that a harmless error on a file read to
-  the end is still indexed.
+  the end is still indexed. `TestCutOffFileWithOneKeyframeGetsTwoSecondKeyframes` (review): a
+  cut-off file where ffprobe read a single keyframe still gets the 2 s keyframes made from the
+  file's duration, as on main (not one segment for the whole file), and they are not saved; it
+  fails on the first version of the fix.
 - **Every process, not only the first** (#258): `TestDestroyKillsAStuckDurationFfprobe` hangs the
   second ffprobe (the duration call of the one-keyframe fallback) and destroys the transcoder; on
   the old code the request waited for that call's own 40 s timeout (the test fails at 10 s).
