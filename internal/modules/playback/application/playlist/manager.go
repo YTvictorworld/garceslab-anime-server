@@ -1,0 +1,770 @@
+package playlist
+
+import (
+	"context"
+	"encoding/json"
+	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/catalog/contracts/platform"
+	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/parking"
+	"seanime/internal/torrentstream"
+	"seanime/internal/util"
+	"sync"
+	"sync/atomic"
+
+	"github.com/rs/zerolog"
+	"github.com/samber/mo"
+)
+
+type PlaylistClientEventType string
+
+type ClientEvent struct {
+	Type    PlaylistClientEventType `json:"type"`
+	Payload interface{}             `json:"payload"`
+}
+
+const (
+	ClientEventCurrentPlaylist PlaylistClientEventType = "current-playlist"
+	ClientEventStart           PlaylistClientEventType = "start-playlist"
+	ClientEventStop            PlaylistClientEventType = "stop-playlist"
+	ClientEventPlayEpisode     PlaylistClientEventType = "play-episode"
+	ClientEventReopenEpisode   PlaylistClientEventType = "reopen-episode"
+)
+
+type ClientPlaybackMethod string
+
+const (
+	ClientPlaybackMethodNone               ClientPlaybackMethod = ""
+	ClientPlaybackMethodDefault            ClientPlaybackMethod = "default" // desktop media player
+	ClientPlaybackMethodTranscode          ClientPlaybackMethod = "transcode"
+	ClientPlaybackMethodExternalPlayerLink ClientPlaybackMethod = "externalPlayerLink"
+	ClientPlaybackMethodNativePlayer       ClientPlaybackMethod = "nativePlayer"
+)
+
+func (m ClientPlaybackMethod) String() string {
+	return string(m)
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------//
+
+type PlaylistServerEventType string
+
+type ServerEvent struct {
+	Type    PlaylistServerEventType `json:"type"`
+	Payload interface{}             `json:"payload"`
+}
+
+const (
+	ServerEventCurrentPlaylist PlaylistServerEventType = "current-playlist"
+	ServerEventPlayEpisode     PlaylistServerEventType = "play-episode"
+	ServerEventPlayingEpisode  PlaylistServerEventType = "playing-episode"
+)
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------//
+
+type State string
+
+const (
+	StateIdle      State = "idle"
+	StateStarted   State = "started"
+	StateCompleted State = "completed"
+	StateErrored   State = "errored"
+	StateStopped   State = "stopped"
+)
+
+// desktopMediaPlayersFeature is the name in the error of a playlist that plays local files in the
+// desktop media player: it is parked (internal/parked/mediaplayers).
+const desktopMediaPlayersFeature = "Desktop media players"
+
+// nakamaFeature is the name in the error of a playlist episode from a Nakama host's library:
+// Nakama is parked (internal/parked/nakama).
+const nakamaFeature = "Nakama"
+
+const (
+	SystemPlayer       = "system"
+	NativePlayer       = "native"
+	ExternalPlayerLink = "externalPlayerLink"
+	Transcode          = "transcode"
+)
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------//
+
+type playlistData struct {
+	playlist *anime.Playlist
+	options  *startPlaylistPayload
+}
+
+type (
+	Manager struct {
+		// stateMu guards clientId, currentPlaylistData, currentEpisode, ctx and cancel. They are read and
+		// written by the client event listener, the playlist goroutine and the public methods at the same
+		// time, so they are only accessed through the small getters/setters below, which never hold the
+		// lock while calling out. (mu still serializes whole operations, as before.)
+		stateMu sync.RWMutex
+
+		// Playlist being played currently
+		clientId              string
+		currentPlaylistData   mo.Option[*playlistData]
+		currentEpisode        mo.Option[*anime.PlaylistEpisode]
+		currentPlaybackMethod ClientPlaybackMethod
+		playlists             anime.PlaylistStore
+		platformRef           *util.Ref[platform.Platform]
+		wsEventManager        events.WSEventManagerInterface
+
+		directstreamManager     player.DirectStreams
+		mediacoreCoordinator    player.Coordinator
+		torrentstreamRepository *torrentstream.Repository
+		debridClientRepository  playback.DebridClient
+
+		mu     sync.Mutex
+		logger *zerolog.Logger
+
+		isStartingPlaylist   atomic.Bool
+		isLoadingNextEpisode atomic.Bool
+
+		currentPlaybackCtx    context.Context
+		currentPlaybackCancel func()
+
+		state      atomic.Value
+		playerType atomic.Value
+
+		ctx    context.Context
+		cancel context.CancelFunc
+	}
+
+	NewManagerOptions struct {
+		DirectStreamManager     player.DirectStreams
+		TorrentstreamRepository *torrentstream.Repository
+		DebridClientRepository  playback.DebridClient
+		MediacoreCoordinator    player.Coordinator
+		Logger                  *zerolog.Logger
+		PlatformRef             *util.Ref[platform.Platform]
+		WSEventManager          events.WSEventManagerInterface
+		// Playlists saves the playlists (the library module's queries, refactor step S-17d).
+		Playlists anime.PlaylistStore
+	}
+)
+
+func NewManager(opts *NewManagerOptions) *Manager {
+	ret := &Manager{
+		directstreamManager:     opts.DirectStreamManager,
+		logger:                  opts.Logger,
+		torrentstreamRepository: opts.TorrentstreamRepository,
+		debridClientRepository:  opts.DebridClientRepository,
+		mediacoreCoordinator:    opts.MediacoreCoordinator,
+		platformRef:             opts.PlatformRef,
+		playlists:               opts.Playlists,
+		wsEventManager:          opts.WSEventManager,
+	}
+
+	ret.listenToEvents()
+
+	return ret
+}
+
+// playlistStore returns the playlist queries, or false (with a log line) when the app was built
+// without them (mobile/ passes no core.ConfigOptions.NewPlaylists). The callers run in
+// goroutines without a recover, so a nil store must never be called.
+func (m *Manager) playlistStore(action string) (anime.PlaylistStore, bool) {
+	if m.playlists == nil {
+		m.logger.Warn().Str("action", action).Msg("playlist: Playlists are not available in this build, ignoring")
+		return nil, false
+	}
+	return m.playlists, true
+}
+
+func (m *Manager) getClientId() string {
+	m.stateMu.RLock()
+	defer m.stateMu.RUnlock()
+	return m.clientId
+}
+
+func (m *Manager) setClientId(clientId string) {
+	m.stateMu.Lock()
+	defer m.stateMu.Unlock()
+	m.clientId = clientId
+}
+
+func (m *Manager) getPlaylistData() (*playlistData, bool) {
+	m.stateMu.RLock()
+	defer m.stateMu.RUnlock()
+	return m.currentPlaylistData.Get()
+}
+
+func (m *Manager) getCurrentEpisode() (*anime.PlaylistEpisode, bool) {
+	m.stateMu.RLock()
+	defer m.stateMu.RUnlock()
+	return m.currentEpisode.Get()
+}
+
+func (m *Manager) setCurrentEpisode(episode *anime.PlaylistEpisode) {
+	m.stateMu.Lock()
+	defer m.stateMu.Unlock()
+	m.currentEpisode = mo.Some(episode)
+}
+
+// cancelCurrentPlaylist cancels the context of the running playlist goroutine, if any.
+func (m *Manager) cancelCurrentPlaylist() {
+	m.stateMu.RLock()
+	cancel := m.cancel
+	m.stateMu.RUnlock()
+	if cancel != nil {
+		cancel()
+	}
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+type (
+	startPlaylistPayload struct {
+		DbId                    uint                 `json:"dbId"`
+		LocalFilePlaybackMethod ClientPlaybackMethod `json:"localFilePlaybackMethod"`
+		StreamPlaybackMethod    ClientPlaybackMethod `json:"streamPlaybackMethod"`
+		ClientId                string               `json:"clientId"`
+	}
+
+	episodeRequestedPayload struct {
+		Which              string `json:"which"`              // "next", "previous", or index
+		IsCurrentCompleted bool   `json:"isCurrentCompleted"` // Whether to mark the current episode as completed
+	}
+)
+
+func (m *Manager) sendCurrentPlaylistToClient() {
+	playlistEpisode, _ := m.getCurrentEpisode()
+	clientId := m.getClientId()
+
+	data, ok := m.getPlaylistData()
+	if !ok {
+		m.wsEventManager.SendEventTo(clientId, string(events.PlaylistEvent), ServerEvent{
+			Type: ServerEventCurrentPlaylist,
+			Payload: struct {
+				PlaylistEpisode *anime.PlaylistEpisode `json:"playlistEpisode"`
+				Playlist        *anime.Playlist        `json:"playlist"`
+			}{
+				PlaylistEpisode: playlistEpisode,
+				Playlist:        nil,
+			},
+		})
+		return
+	}
+	m.wsEventManager.SendEventTo(clientId, string(events.PlaylistEvent), ServerEvent{
+		Type: ServerEventCurrentPlaylist,
+		Payload: struct {
+			PlaylistEpisode *anime.PlaylistEpisode `json:"playlistEpisode"`
+			Playlist        *anime.Playlist        `json:"playlist"`
+		}{
+			PlaylistEpisode: playlistEpisode,
+			Playlist:        data.playlist,
+		},
+	})
+}
+
+func (m *Manager) listenToEvents() {
+	go func() {
+		subscriber := m.wsEventManager.SubscribeToClientPlaylistEvents("playlist-manager")
+
+		for clientEvent := range subscriber.Channel {
+			marshaledPayload, err := json.Marshal(clientEvent.Payload)
+			if err != nil {
+				continue
+			}
+			event := ClientEvent{}
+			err = json.Unmarshal(marshaledPayload, &event)
+			if err != nil {
+				continue
+			}
+			switch event.Type {
+			case ClientEventCurrentPlaylist:
+				// UI requested current playlist
+				m.sendCurrentPlaylistToClient()
+			case ClientEventStart:
+				// User is starting a new playlist
+				m.logger.Debug().Msg("playlist: New playlist requested")
+
+				if m.isStartingPlaylist.Load() {
+					continue
+				}
+				m.isStartingPlaylist.Store(true)
+
+				// cancel any existing playback
+				m.cancelCurrentPlaylist()
+				payload := startPlaylistPayload{}
+				if err := event.UnmarshalAs(&payload); err == nil {
+					// Get the playlist
+					m.setClientId(payload.ClientId)
+					store, ok := m.playlistStore("start")
+					if !ok {
+						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, anime.ErrPlaylistsUnavailable.Error())
+						m.isStartingPlaylist.Store(false)
+						continue
+					}
+					playlist, err := store.GetPlaylist(payload.DbId)
+					if err != nil {
+						m.logger.Error().Err(err).Msg("playlist: failed to get playlist")
+						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, "Failed to retrieve playlist info")
+						m.isStartingPlaylist.Store(false)
+						continue
+					}
+					// Start playlist
+					go m.startPlaylist(playlist, &payload)
+				}
+				m.isStartingPlaylist.Store(false)
+			case ClientEventStop:
+				m.logger.Debug().Msg("playlist: Stop requested")
+				m.StopPlaylist("Playlist stopped")
+			case ClientEventPlayEpisode:
+				payload := episodeRequestedPayload{}
+				if err := event.UnmarshalAs(&payload); err == nil {
+					m.PlayEpisode(payload.Which, payload.IsCurrentCompleted)
+				}
+			case ClientEventReopenEpisode:
+				m.ReopenEpisode()
+			default:
+				m.logger.Error().Msgf("playlist: Unknown event type: %s", event.Type)
+			}
+		}
+	}()
+}
+
+func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylistPayload) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	m.cancelCurrentPlaylist()
+
+	m.logger.Debug().Uint("dbId", playlist.DbId).Msg("playlist: Starting playlist")
+
+	// store the playlist and create a new context; the goroutine below keeps its own copy of ctx so it
+	// never waits on the context of a newer playlist
+	ctx, cancel := context.WithCancel(context.Background())
+	m.stateMu.Lock()
+	m.currentPlaylistData = mo.Some(&playlistData{
+		playlist: playlist,
+		options:  options,
+	})
+	m.ctx, m.cancel = ctx, cancel
+	m.stateMu.Unlock()
+
+	m.sendCurrentPlaylistToClient()
+
+	var mediacoreSubscriber player.Subscriber
+	if m.mediacoreCoordinator != nil {
+		mediacoreSubscriber = m.mediacoreCoordinator.Subscribe("playlist-manager")
+	}
+
+	// continue in goroutine
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				m.logger.Trace().Uint("dbId", playlist.DbId).Msg("playlist: Current playlist context done")
+				m.resetPlaylist()
+				if m.mediacoreCoordinator != nil {
+					m.mediacoreCoordinator.Unsubscribe("playlist-manager")
+				}
+				return
+			case event := <-mediacoreSubscriber.Events():
+				// Every event comes from the video core, the media core's only backend (the
+				// desktop mpv core is parked), so the player is always the native one.
+				playerType := NativePlayer
+
+				switch event.(type) {
+				case *player.LoadedMetadataEvent:
+					m.state.Store(StateStarted)
+					m.playerType.Store(playerType)
+
+				case *player.CompletedEvent:
+					if m.playerType.Load() != playerType {
+						continue
+					}
+					m.markCurrentAsCompleted()
+					m.state.Store(StateCompleted)
+
+				case *player.EndedEvent:
+					if m.playerType.Load() != playerType {
+						continue
+					}
+					if m.state.Load() == StateCompleted {
+						m.markCurrentAsCompleted()
+						m.playNextEpisode()
+					}
+					m.state.Store(StateIdle)
+
+				case *player.TerminatedEvent:
+					if m.playerType.Load() != playerType {
+						continue
+					}
+					if m.state.Load() == StateStarted || m.state.Load() == StateCompleted {
+						m.StopPlaylist("Playlist stopped")
+					}
+				}
+			}
+		}
+	}()
+
+	// Continue playlist
+	go m.playNextEpisode()
+
+}
+
+type (
+	playEpisodePayload struct {
+		PlaylistEpisode *anime.PlaylistEpisode `json:"playlistEpisode"`
+	}
+)
+
+func (m *Manager) playNextEpisode() {
+	if m.isLoadingNextEpisode.Load() {
+		return
+	}
+	m.state.Store(StateIdle)
+	m.isLoadingNextEpisode.Store(true)
+	defer m.isLoadingNextEpisode.Store(false)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	m.logger.Trace().Msg("playlist: Playing next episode")
+
+	m.wsEventManager.SendEventTo(m.getClientId(), string(events.PlaylistEvent), ServerEvent{
+		Type:    ServerEventPlayingEpisode,
+		Payload: nil,
+	})
+
+	data, ok := m.getPlaylistData()
+	if !ok {
+		m.logger.Error().Msg("playlist: Cannot play next episode, no playlist is currently playing")
+		return
+	}
+
+	var episode *anime.PlaylistEpisode
+
+	currentEpisode, found := m.getCurrentEpisode()
+
+	if !found {
+		// find episode
+		for _, playlistEp := range data.playlist.Episodes {
+			if playlistEp.IsCompleted {
+				continue
+			}
+			episode = playlistEp
+			break
+		}
+	} else {
+		episode, _ = data.playlist.NextEpisode(currentEpisode)
+	}
+
+	if episode == nil {
+		m.logger.Error().Msg("playlist: Cannot play next episode, no episodes in playlist")
+		return
+	}
+
+	m.playEpisode(episode)
+	// It used to append the next local file to the desktop media player (prepareNextEpisode),
+	// which is parked (internal/parked/mediaplayers).
+}
+
+func (m *Manager) hasNextEpisode() bool {
+	data, ok := m.getPlaylistData()
+	if !ok {
+		return false
+	}
+
+	var found bool
+	for _, playlistEp := range data.playlist.Episodes {
+		if playlistEp.IsCompleted {
+			continue
+		}
+		found = true
+		break
+	}
+
+	return found
+}
+
+func (m *Manager) markCurrentAsCompleted() {
+	m.logger.Trace().Msg("playlist: Marking current episode as completed")
+
+	data, ok := m.getPlaylistData()
+	if !ok {
+		// (this used to call m.mu.Unlock(), unlocking a mutex the caller may not hold)
+		return
+	}
+
+	currentEpisode, ok := m.getCurrentEpisode()
+	if !ok {
+		return
+	}
+
+	if currentEpisode.IsCompleted {
+		return
+	}
+
+	currentEpisode.IsCompleted = true
+
+	_ = data
+	go func(currentEpisode anime.PlaylistEpisode) {
+		// update the playlist in db
+		if store, ok := m.playlistStore("update"); ok {
+			if err := store.UpdatePlaylist(data.playlist); err != nil {
+				m.logger.Error().Err(err).Msg("playlist: Failed to update playlist")
+			}
+		}
+		// update the progress
+		err := m.platformRef.Get().UpdateEntryProgress(context.Background(), currentEpisode.Episode.BaseAnime.GetID(), currentEpisode.Episode.ProgressNumber, currentEpisode.Episode.BaseAnime.Episodes)
+		if err != nil {
+			m.logger.Error().Err(err).Msg("playlist: Failed to update progress")
+		}
+	}(*currentEpisode)
+
+	m.sendCurrentPlaylistToClient()
+
+	return
+}
+
+func (m *Manager) resetPlaylist() {
+	m.stateMu.Lock()
+	m.currentPlaylistData = mo.None[*playlistData]()
+	m.currentEpisode = mo.None[*anime.PlaylistEpisode]()
+	m.cancel = nil
+	m.stateMu.Unlock()
+	m.sendCurrentPlaylistToClient()
+}
+
+func (m *Manager) playEpisode(episode *anime.PlaylistEpisode) {
+	data, ok := m.getPlaylistData()
+	if !ok {
+		return
+	}
+
+	m.logger.Trace().Int("mediaId", episode.Episode.BaseAnime.ID).Str("aniDBEpisode", episode.Episode.AniDBEpisode).Msg("playlist: Playing episode")
+
+	m.state.Store(StateIdle)
+
+	m.wsEventManager.SendEventTo(m.getClientId(), string(events.PlaylistEvent), ServerEvent{
+		Type:    ServerEventPlayingEpisode,
+		Payload: nil,
+	})
+
+	m.state.Store(StateIdle)
+
+	// store pointer to episode
+	m.setCurrentEpisode(episode)
+
+	m.sendCurrentPlaylistToClient()
+
+	// play the file
+	// - if external player link, do nothing
+	// - if nakama stream, launch it from client
+	// - if local file & desktop player, launch it from server
+	// - if torrent/debrid stream, launch it from client
+
+	isLf := isLocalFile(episode)
+	isNakama := episode.IsNakama
+	isTorrentOrDebridStream := !isLf && !isNakama
+
+	//// it's a local file and user uses an external player link, do nothing
+	//if (isLf && data.options.LocalFilePlaybackMethod == ClientPlaybackMethodExternalPlayerLink) ||
+	//	(isNakama && data.options.LocalFilePlaybackMethod == ClientPlaybackMethodExternalPlayerLink) ||
+	//	(isTorrentOrDebridStream && data.options.StreamPlaybackMethod == ClientPlaybackMethodExternalPlayerLink) {
+	//	m.logger.Trace().Msg("playlist: External player link, skipping playback")
+	//
+	//	m.currentPlaybackMethod = ClientPlaybackMethodExternalPlayerLink
+	//
+	//	return
+	//}
+
+	if (isLf && data.options.LocalFilePlaybackMethod != ClientPlaybackMethodNativePlayer) ||
+		(isNakama && data.options.LocalFilePlaybackMethod != ClientPlaybackMethodNativePlayer) ||
+		(isTorrentOrDebridStream && data.options.StreamPlaybackMethod != ClientPlaybackMethodNativePlayer) ||
+		episode.WatchType == anime.WatchTypeOnline {
+		if m.mediacoreCoordinator != nil {
+			session, ok := m.mediacoreCoordinator.GetActiveSession()
+			if ok {
+				m.mediacoreCoordinator.Terminate(session)
+			}
+		}
+	}
+
+	// local file and desktop media player: the desktop media players are parked
+	// (internal/parked/mediaplayers, issue #143), so the playlist stops with the parked error.
+	if isLf && !isNakama && data.options.LocalFilePlaybackMethod == ClientPlaybackMethodDefault {
+		err := parking.Error(desktopMediaPlayersFeature)
+		m.logger.Debug().Err(err).Msg("playlist: Cannot play local file in a desktop media player")
+		m.StopPlaylist(err.Error(), true)
+
+		m.currentPlaybackMethod = ClientPlaybackMethodDefault
+
+		return
+
+	} else if isLf && !isNakama && data.options.LocalFilePlaybackMethod == ClientPlaybackMethodNativePlayer {
+		// local file and native media player, play it from server
+		m.logger.Debug().Msg("playlist: Local file and native media player, playing from server")
+		err := m.directstreamManager.PlayLocalFile(context.Background(), player.PlayLocalFileOptions{
+			ClientId:   "",
+			Path:       episode.Episode.LocalFile.Path,
+			LocalFiles: []*localfile.LocalFile{episode.Episode.LocalFile},
+		})
+		if err != nil {
+			m.logger.Error().Err(err).Msg("playlist: Failed to start playing local file")
+			m.StopPlaylist("Failed to start playing local file")
+		}
+
+		m.currentPlaybackMethod = ClientPlaybackMethodNativePlayer
+
+		return
+	}
+	// An episode from a Nakama host's library: Nakama is parked (internal/parked/nakama, S-16c),
+	// so the playlist stops with the parked error.
+	if isNakama && (data.options.LocalFilePlaybackMethod == ClientPlaybackMethodDefault || data.options.LocalFilePlaybackMethod == ClientPlaybackMethodNativePlayer) {
+		err := parking.Error(nakamaFeature)
+		m.logger.Debug().Err(err).Msg("playlist: Cannot play an episode from a Nakama host")
+		m.StopPlaylist(err.Error(), true)
+
+		m.currentPlaybackMethod = ClientPlaybackMethodDefault
+
+		return
+	}
+
+	m.logger.Trace().Msg("playlist: Sending play episode event to client")
+
+	m.wsEventManager.SendEventTo(m.getClientId(), string(events.PlaylistEvent), ServerEvent{
+		Type: ServerEventPlayEpisode,
+		Payload: playEpisodePayload{
+			PlaylistEpisode: episode,
+		},
+	})
+}
+
+// Target check methods removed as routing and filtering is handled by the Coordinator.
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+func (m *Manager) StopPlaylist(reason string, isError ...bool) {
+	m.logger.Trace().Str("reason", reason).Msg("playlist: Stopping current playlist")
+	m.cancelCurrentPlaylist()
+	clientId := m.getClientId()
+	data, ok := m.getPlaylistData()
+	// Delete playlist if all episodes are completed
+	go func(data *playlistData, ok bool) {
+		if !ok || data == nil {
+			return
+		}
+		d := *data
+		if len(d.playlist.Episodes) == 0 {
+			return
+		}
+		var completedEpisodes int
+		for _, episode := range d.playlist.Episodes {
+			if episode.IsCompleted {
+				completedEpisodes++
+			}
+		}
+		if completedEpisodes == len(d.playlist.Episodes) {
+			store, ok := m.playlistStore("delete")
+			if !ok {
+				return
+			}
+			_ = store.DeletePlaylist(d.playlist.DbId)
+			m.wsEventManager.SendEventTo(clientId, events.InvalidateQueries, []string{events.GetPlaylistsEndpoint})
+		}
+	}(data, ok)
+	m.isStartingPlaylist.Store(false)
+	m.resetPlaylist()
+	if len(isError) > 0 && isError[0] {
+		m.wsEventManager.SendEventTo(clientId, events.ErrorToast, reason)
+		return
+	}
+	m.wsEventManager.SendEventTo(clientId, events.InfoToast, reason)
+}
+
+// PlayEpisode plays the next episode in the playlist
+// isEpisodeCompleted is true if the current episode is completed (used for manual tracking)
+func (m *Manager) PlayEpisode(which string, isCurrentCompleted bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	m.logger.Debug().Str("which", which).Bool("isCurrentCompleted", isCurrentCompleted).Msg("playlist: Episode requested")
+
+	if isCurrentCompleted {
+		m.markCurrentAsCompleted()
+	}
+
+	data, ok := m.getPlaylistData()
+	if !ok {
+		return
+	}
+
+	currentEpisode, ok := m.getCurrentEpisode()
+	if !ok {
+		if which == "next" {
+			m.logger.Debug().Msg("playlist: No episodes in playlist, playing next episode")
+			for _, playlistEp := range data.playlist.Episodes {
+				if playlistEp.IsCompleted {
+					continue
+				}
+				m.playEpisode(playlistEp)
+				break
+			}
+		}
+		return
+	}
+
+	var episode *anime.PlaylistEpisode
+
+	switch which {
+	case "next":
+		episode, _ = data.playlist.NextEpisode(currentEpisode)
+	case "previous":
+		episode, _ = data.playlist.PreviousEpisode(currentEpisode)
+	}
+
+	if episode == nil {
+		m.logger.Error().Msgf("playlist: Episode not found for '%s'", which)
+		return
+	}
+
+	m.logger.Debug().Str("which", which).Int("mediaId", episode.Episode.BaseAnime.ID).Str("aniDBEpisode", episode.Episode.AniDBEpisode).Str("episode", episode.Episode.DisplayTitle).Msg("playlist: Episode found")
+
+	m.playEpisode(episode)
+}
+
+func (m *Manager) ReopenEpisode() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	_, ok := m.getPlaylistData()
+	if !ok {
+		return
+	}
+
+	currentEpisode, ok := m.getCurrentEpisode()
+	if !ok {
+		return
+	}
+
+	m.playEpisode(currentEpisode)
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+func (e *ClientEvent) UnmarshalAs(dest interface{}) error {
+	marshaled, _ := json.Marshal(e.Payload)
+	return json.Unmarshal(marshaled, dest)
+}
+
+func (m *Manager) isSameEpisode(a *anime.Episode, b *anime.Episode) bool {
+	if a == nil || b == nil {
+		return false
+	}
+
+	// If one file is a local file, use progress number for comparison
+	if a.LocalFile != nil || b.LocalFile != nil {
+		return a.BaseAnime.ID == b.BaseAnime.ID && a.ProgressNumber == b.ProgressNumber
+	}
+
+	// Otherwise, use AniDB episode number for comparison
+	return a.BaseAnime.ID == b.BaseAnime.ID && a.AniDBEpisode == b.AniDBEpisode
+}

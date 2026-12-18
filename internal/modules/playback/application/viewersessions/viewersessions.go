@@ -1,0 +1,224 @@
+// Package viewersessions is the playback side of the viewer sessions (Garceslab Anime phase 2,
+// docs/features/phase2-direct-play.md): up to SEANIME_MAX_VIEWERS (3) devices play a debrid link
+// directly at the same time, each in its own session (the profiles module's registry,
+// contracts/sessions), while the relayed playbacks (web browser, torrent streams, library files,
+// transcoding) keep the single playback lane of phase 1, which takes one of the slots too.
+//
+// It starts and cancels a debrid stream with its slot (was HandleDebridStartStream and
+// HandleDebridCancelStream in internal/handlers) and connects the registry to the lane and to the
+// debrid streams (was installViewerSessions and onViewerSessionEnded in internal/core/profiles.go).
+// Refactor step S-15 (d) moved it here without changing what it does.
+package viewersessions
+
+import (
+	"context"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playback "seanime/internal/modules/playback/contracts"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
+	"sync"
+	"time"
+
+	"github.com/rs/zerolog"
+)
+
+// Ports are what the viewer sessions need from outside the module. Each is read on every call:
+// the registry and the lane exist only once the profiles runtime is installed.
+type Ports struct {
+	// Viewers returns the viewer sessions registry (nil without profiles).
+	Viewers func() sessions.Registry
+	// Lane returns the relayed playback lane (nil without profiles).
+	Lane func() profiles.PlaybackLane
+	// Streams returns the debrid stream start (nil: none).
+	Streams func() playback.Streams
+	// ResolveMagnet returns the magnet link of a release (the torrent search).
+	ResolveMagnet func(t *hibiketorrent.AnimeTorrent) (string, error)
+	Logger        *zerolog.Logger
+}
+
+// Service starts and cancels the debrid streams with their viewing slot.
+type Service struct {
+	ports Ports
+	// runOnce starts the registry's idle and disconnect checks once.
+	runOnce sync.Once
+}
+
+// New builds the viewer sessions' playback side.
+func New(ports Ports) *Service {
+	return &Service{ports: ports}
+}
+
+func (s *Service) viewers() sessions.Registry {
+	if s.ports.Viewers == nil {
+		return nil
+	}
+	return s.ports.Viewers()
+}
+
+func (s *Service) lane() profiles.PlaybackLane {
+	if s.ports.Lane == nil {
+		return nil
+	}
+	return s.ports.Lane()
+}
+
+func (s *Service) streams() playback.Streams {
+	if s.ports.Streams == nil {
+		return nil
+	}
+	return s.ports.Streams()
+}
+
+// SlotError is a start refused for its viewing slot: the registry's LANES_FULL or missing client
+// id, or the lane's PLAYBACK_BUSY. The route answers it with 409 or 400 (see webapi).
+type SlotError struct{ Err error }
+
+func (e *SlotError) Error() string { return e.Err.Error() }
+func (e *SlotError) Unwrap() error { return e.Err }
+
+// Start starts a debrid stream for the requesting client. A direct stream (the client plays the
+// debrid link itself) takes a viewer session; a relayed one takes the playback lane and ends the
+// client's direct session. device names the client for "Now watching". If the start fails, the
+// direct session it took is released.
+func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, device string) error {
+	direct := opts.PlaybackType.IsDirect()
+	if direct {
+		if err := s.acquireDirectSession(ctx, opts.ClientId, opts.MediaId, opts.EpisodeNumber, device); err != nil {
+			return &SlotError{Err: err}
+		}
+	} else if err := s.acquireRelayedLane(ctx, opts.ClientId); err != nil {
+		return &SlotError{Err: err}
+	}
+	releaseOnError := func() {
+		if viewers := s.viewers(); direct && viewers != nil {
+			viewers.Release(opts.ClientId, opts.MediaId, opts.EpisodeNumber, sessions.ReasonFailed)
+		}
+	}
+
+	if opts.Torrent != nil {
+		magnet, err := s.ports.ResolveMagnet(opts.Torrent)
+		if err != nil {
+			releaseOnError()
+			return err
+		}
+
+		opts.Torrent.MagnetLink = magnet
+	}
+
+	if err := s.streams().StartStream(ctx, opts); err != nil {
+		releaseOnError()
+		return err
+	}
+	return nil
+}
+
+// Cancel cancels the client's direct stream (and frees its viewing slot); without one, the
+// relayed stream, as upstream.
+func (s *Service) Cancel(clientID string, opts *playback.CancelStreamOptions) {
+	s.streams().CancelStreamFor(clientID, opts)
+	if viewers := s.viewers(); viewers != nil && clientID != "" {
+		viewers.Release(clientID, 0, 0, sessions.ReasonStopped)
+	}
+}
+
+// acquireDirectSession takes a viewing slot for a direct debrid stream of the requesting client.
+// Without profiles (or viewer sessions) it does nothing.
+func (s *Service) acquireDirectSession(ctx context.Context, clientID string, mediaID, episode int, device string) error {
+	viewers := s.viewers()
+	if viewers == nil {
+		return nil
+	}
+	req := sessions.AcquireRequest{
+		ClientID: clientID,
+		MediaID:  mediaID,
+		Episode:  episode,
+		Device:   device,
+	}
+	if p := profiles.FromContext(ctx); p != nil {
+		req.ProfileID, req.ProfileName = p.ID, p.Name
+	}
+	_, err := viewers.Acquire(req)
+	return err
+}
+
+// acquireRelayedLane takes the single relayed playback lane (phase 1) for the requesting client,
+// and ends its direct session: the device now plays through the server instead.
+func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) error {
+	lane := s.lane()
+	if lane == nil {
+		return nil
+	}
+	if err := lane.AcquireFor(profiles.FromContext(ctx), clientID); err != nil {
+		return err
+	}
+	if viewers := s.viewers(); viewers != nil && clientID != "" {
+		viewers.Release(clientID, 0, 0, sessions.ReasonNewSession)
+	}
+	return nil
+}
+
+// Install connects the viewer sessions to the relayed playback lane and to the debrid streams. It
+// runs each time the profiles runtime is installed; the registry's checks start once.
+func (s *Service) Install() {
+	viewers := s.viewers()
+	if viewers == nil {
+		return
+	}
+	lane := s.lane()
+	// The relayed lane takes a viewing slot too.
+	viewers.SetRelayedBusy(func() (int64, string, bool) {
+		p, busy := lane.ActiveOwner()
+		if !busy {
+			return 0, "", false
+		}
+		if p == nil {
+			return 0, "", true
+		}
+		return p.ID, p.Name, true
+	})
+	lane.SetCapacityFunc(func(p *profiles.Profile, clientID string) error {
+		var pid int64
+		if p != nil {
+			pid = p.ID
+		}
+		return viewers.Capacity(pid, clientID)
+	})
+	// A session that ends (disconnect, idle, Settings → Stop, another device of the same profile)
+	// stops its client's pending debrid resolve.
+	viewers.SetOnRelease(OnSessionEnded(func() StreamCanceller {
+		if streams := s.streams(); streams != nil {
+			return streams
+		}
+		return nil
+	}, s.ports.Logger))
+	if streams := s.streams(); streams != nil {
+		streams.SetDirectStreamObserver(func(clientId string, info playback.DirectStreamInfo, ev playback.DirectStreamEvent) {
+			switch ev {
+			case playback.DirectStreamResolving:
+				viewers.SetTitle(clientId, info.MediaId, info.EpisodeNumber, info.MediaTitle)
+			case playback.DirectStreamReady:
+				viewers.SetState(clientId, info.MediaId, info.EpisodeNumber, sessions.StateReady)
+			case playback.DirectStreamFailed:
+				viewers.Release(clientId, info.MediaId, info.EpisodeNumber, sessions.ReasonFailed)
+			}
+		})
+	}
+	s.runOnce.Do(func() { go viewers.Run(context.Background(), 10*time.Second) })
+}
+
+// StreamCanceller is the part of the debrid stream start a viewer session's end uses.
+type StreamCanceller interface {
+	CancelDirectStream(clientId string, opts *playback.CancelStreamOptions) bool
+}
+
+// OnSessionEnded is the viewer sessions' OnRelease: it cancels the client's pending debrid
+// resolve (the torrent stays on the debrid service) and logs the end. streams is read when a
+// session ends (nil: nothing to cancel).
+func OnSessionEnded(streams func() StreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
+	return func(s sessions.ViewerSession, reason sessions.Reason) {
+		if c := streams(); c != nil {
+			c.CancelDirectStream(s.ClientID, &playback.CancelStreamOptions{RemoveTorrent: false})
+		}
+		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
+	}
+}

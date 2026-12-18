@@ -181,6 +181,32 @@ func RequestClientID(c echo.Context) string {
 	return strings.TrimSpace(id)
 }
 
+// MediaConsumptionGuard is the check of the routes that serve media, for the modules' routes
+// (the playback module's direct stream routes, refactor step S-15 (d)): it answers 403 and
+// returns an error when the request may not consume media.
+func MediaConsumptionGuard(app *core.App) func(c echo.Context) error {
+	h := &Handler{App: app}
+	return h.guardMediaConsumption
+}
+
+// MediaConsumptionDenied returns the 403 error for a request that may not consume media (nil if
+// it may), without answering: the direct stream's byte handler writes it as plain text.
+func MediaConsumptionDenied(app *core.App) func(r *http.Request) error {
+	return func(r *http.Request) error {
+		if app != nil && app.Config != nil && !canConsumeMedia(r, app.Config.Server.Password, app.Config.Server.AccessAllowlist) {
+			return errPrivilegedExecutionDenied
+		}
+		return nil
+	}
+}
+
+// StrictFilesystemPathGuard is the strict mode's check of a filesystem path, for the modules'
+// routes: it answers 403 and returns an error for a path the strict mode refuses.
+func StrictFilesystemPathGuard(app *core.App) func(c echo.Context, path string) error {
+	h := &Handler{App: app}
+	return h.guardStrictFilesystemPath
+}
+
 // RequestClientPlatform returns the client platform set by the client identity middleware.
 func RequestClientPlatform(c echo.Context) string { return requestPlatform(c) }
 

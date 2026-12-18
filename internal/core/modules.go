@@ -10,13 +10,11 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/library_explorer"
-	"seanime/internal/mediastream"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/notifier"
 	"seanime/internal/player"
-	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/torrents/torrent"
@@ -118,8 +116,11 @@ func (a *App) initModulesOnce() {
 				return qp
 			},
 			Providers:          a.debridProviders(),
+			FileCacher:         a.FileCacher,
 			TrackProbeCacheDir: filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
 			Releases:           a.playbackReleases,                                     // the releases module (S-14)
+			Viewers:            a.ViewerSessions,
+			Lane:               a.playbackLane,
 		})
 		a.VideoCore = a.playbackParts.VideoCore
 		a.MediacoreCoordinator = a.playbackParts.Coordinator
@@ -134,16 +135,13 @@ func (a *App) initModulesOnce() {
 	// |    Media Stream     |
 	// +---------------------+
 
-	a.MediastreamRepository = mediastream.NewRepository(&mediastream.NewRepositoryOptions{
-		Logger:               a.Logger,
-		WSEventManager:       a.WSEventManager,
-		FileCacher:           a.FileCacher,
-		MediacoreCoordinator: a.MediacoreCoordinator,
-	})
-
-	a.AddCleanupFunction(func() {
-		a.MediastreamRepository.OnCleanup()
-	})
+	// The playback module's transcoder (refactor step S-15 (d)), built with the module.
+	if a.playbackParts != nil && a.playbackParts.Transcoder != nil {
+		a.MediastreamRepository = a.playbackParts.Transcoder
+		a.AddCleanupFunction(func() {
+			a.MediastreamRepository.OnCleanup()
+		})
+	}
 
 	// +---------------------+
 	// |   Torrent Stream    |
@@ -178,16 +176,15 @@ func (a *App) initModulesOnce() {
 	// |      Playlist       |
 	// +---------------------+
 
-	a.PlaylistManager = playlist.NewManager(&playlist.NewManagerOptions{
-		TorrentstreamRepository: a.TorrentstreamRepository,
-		DebridClientRepository:  a.DebridClientRepository,
-		DirectStreamManager:     a.DirectStreamManager,
-		PlatformRef:             a.playbackPlatformRef(), // profiles-hook
-		WSEventManager:          a.WSEventManager,
-		MediacoreCoordinator:    a.MediacoreCoordinator,
-		Playlists:               a.Playlists,
-		Logger:                  a.Logger,
-	})
+	// The playback module's playlist manager (refactor step S-15 (d)): it plays a playlist's
+	// episodes one after the other, with the module's players and debrid client, the playback
+	// platform (profiles-hook) and the torrent streams built above.
+	if a.playbackParts != nil && a.playbackParts.StartPlaylists != nil {
+		a.playbackParts.StartPlaylists(PlaylistDeps{
+			TorrentstreamRepository: a.TorrentstreamRepository,
+			Playlists:               a.Playlists,
+		})
+	}
 
 	// +---------------------+
 	// |   Anime Library     |
@@ -358,11 +355,14 @@ func (a *App) InitOrRefreshMediastreamSettings() {
 	// Fill in the default ffmpeg and ffprobe paths on a copy: settings can be the cached value, which
 	// every reader shares, so changing it in place was a data race (#205). The cache gets the copy,
 	// so readers still see the filled-in paths, as before.
-	withDefaults := mediastream.WithDefaultExecutablePaths(settings)
+	withDefaults := settings.WithDefaultExecutablePaths()
 	a.Database.ReplaceCachedMediastreamSettings(settings, withDefaults)
 	settings = withDefaults
 
-	a.MediastreamRepository.InitializeModules(settings, a.Config.Cache.Dir, a.Config.Cache.TranscodeDir)
+	// Without the playback module (tests only) there is no transcoder to restart.
+	if a.MediastreamRepository != nil {
+		a.MediastreamRepository.InitializeModules(settings, a.Config.Cache.Dir, a.Config.Cache.TranscodeDir)
+	}
 
 	// Cleanup cache
 	go func() {

@@ -73,3 +73,21 @@ func TestConcurrentGetAndSetSeeWholeValues(t *testing.T) {
 		t.Fatalf("last value = %+v, want the last one set", got)
 	}
 }
+
+func TestCompareAndSwapReplacesOnlyTheValueHeld(t *testing.T) {
+	s := NewStore[sample]()
+	v, w := &sample{A: 1}, &sample{A: 2}
+	if s.CompareAndSwap(v, w) {
+		t.Fatal("CompareAndSwap on an empty store with a non-nil old value swapped")
+	}
+	s.Set(v)
+	if s.CompareAndSwap(&sample{A: 1}, w) {
+		t.Fatal("CompareAndSwap swapped for an equal value that isn't the one held")
+	}
+	if !s.CompareAndSwap(v, w) || s.Get() != w {
+		t.Fatalf("CompareAndSwap(held, next) didn't swap: Get = %p, want %p", s.Get(), w)
+	}
+	if !s.CompareAndSwap(w, nil) || s.Get() != nil {
+		t.Fatal("CompareAndSwap to nil didn't empty the store")
+	}
+}

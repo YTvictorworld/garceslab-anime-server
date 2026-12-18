@@ -1,0 +1,456 @@
+== qualities
+QualityFromString("240p") = "240p", err=<nil>
+QualityFromString("360p") = "360p", err=<nil>
+QualityFromString("480p") = "480p", err=<nil>
+QualityFromString("720p") = "720p", err=<nil>
+QualityFromString("1080p") = "1080p", err=<nil>
+QualityFromString("1440p") = "1440p", err=<nil>
+QualityFromString("4k") = "4k", err=<nil>
+QualityFromString("8k") = "8k", err=<nil>
+QualityFromString("original") = "original", err=<nil>
+QualityFromString("999p") = "original", err=cassette: invalid quality string
+QualityFromString("") = "original", err=cassette: invalid quality string
+QualityFromHeight(0) = "240p"
+QualityFromHeight(100) = "240p"
+QualityFromHeight(240) = "240p"
+QualityFromHeight(300) = "360p"
+QualityFromHeight(480) = "480p"
+QualityFromHeight(719) = "720p"
+QualityFromHeight(720) = "720p"
+QualityFromHeight(1080) = "1080p"
+QualityFromHeight(1081) = "1440p"
+QualityFromHeight(1440) = "1440p"
+QualityFromHeight(2160) = "4k"
+QualityFromHeight(4320) = "8k"
+QualityFromHeight(9000) = "240p"
+240p: height=240 avg=400000 max=700000
+360p: height=360 avg=800000 max=1400000
+480p: height=480 avg=1200000 max=2100000
+720p: height=720 avg=2400000 max=4000000
+1080p: height=1080 avg=4800000 max=8000000
+1440p: height=1440 avg=9600000 max=12000000
+4k: height=2160 avg=16000000 max=28000000
+8k: height=4320 avg=28000000 max=40000000
+original: height panics="cassette: Original quality must be handled specially" avg panics="cassette: Original quality must be handled specially" max panics="cassette: Original quality must be handled specially"
+EffectiveBitrate(original, 0) = 0, 0
+EffectiveBitrate(original, 1000000) = 1000000, 1000000
+EffectiveBitrate(original, 50000000) = 50000000, 50000000
+EffectiveBitrate(480p, 0) = 1200000, 2100000
+EffectiveBitrate(480p, 1000000) = 800000, 1000000
+EffectiveBitrate(480p, 50000000) = 1200000, 2100000
+EffectiveBitrate(720p, 0) = 2400000, 4000000
+EffectiveBitrate(720p, 1000000) = 800000, 1000000
+EffectiveBitrate(720p, 50000000) = 2400000, 4000000
+EffectiveBitrate(1080p, 0) = 4800000, 8000000
+EffectiveBitrate(1080p, 1000000) = 800000, 1000000
+EffectiveBitrate(1080p, 50000000) = 4800000, 8000000
+EffectiveBitrate(4k, 0) = 16000000, 28000000
+EffectiveBitrate(4k, 1000000) = 800000, 1000000
+EffectiveBitrate(4k, 50000000) = 16000000, 28000000
+== audio decisions
+DecideAudioTranscode(aac, 2 ch) = {Copy:true Codec:copy Bitrate: Channels:2}
+DecideAudioTranscode(aac, 6 ch) = {Copy:true Codec:copy Bitrate: Channels:6}
+DecideAudioTranscode(aac, 0 ch) = {Copy:true Codec:copy Bitrate: Channels:2}
+DecideAudioTranscode(opus, 2 ch) = {Copy:false Codec:aac Bitrate:128k Channels:2}
+DecideAudioTranscode(flac, 8 ch) = {Copy:false Codec:aac Bitrate:384k Channels:8}
+DecideAudioTranscode(ac3, 0 ch) = {Copy:false Codec:aac Bitrate:128k Channels:2}
+== ladders and master playlists
+-- h264 1080p, 8 Mbps, two audio tracks
+ladder: {Quality:original Width:1920 Height:1080 NeedsTranscode:false OriginalCanTransmux:true}
+ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:720p Width:1280 Height:720 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:1080p Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false}
+master (no token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=8000000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="Japanese 5.1",DEFAULT=YES,CHANNELS="6",URI="./audio/0/index.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="eng",NAME="eng",CHANNELS="2",URI="./audio/1/index.m3u8"
+
+master (token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=8000000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8?token=tok
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="Japanese 5.1",DEFAULT=YES,CHANNELS="6",URI="./audio/0/index.m3u8?token=tok"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="eng",NAME="eng",CHANNELS="2",URI="./audio/1/index.m3u8?token=tok"
+
+-- hevc 10-bit 1080p, unknown bitrate, untitled audio
+ladder: {Quality:original Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:720p Width:1280 Height:720 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:1080p Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false}
+master (no token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=0,BANDWIDTH=0,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio 0",CHANNELS="2",URI="./audio/0/index.m3u8"
+
+master (token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=0,BANDWIDTH=0,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2400000,BANDWIDTH=4000000,RESOLUTION=1280x720,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./720p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4800000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./1080p/index.m3u8?token=tok
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio 0",CHANNELS="2",URI="./audio/0/index.m3u8?token=tok"
+
+-- h264 baseline 720p, 1.5 Mbps (low bitrate skips tiers)
+ladder: {Quality:original Width:1280 Height:720 NeedsTranscode:false OriginalCanTransmux:true}
+ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+master (no token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1500000,BANDWIDTH=1500000,RESOLUTION=1280x720,CODECS="avc1.42E01E,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=1500000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="jpn",CHANNELS="6",URI="./audio/2/index.m3u8"
+
+master (token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1500000,BANDWIDTH=1500000,RESOLUTION=1280x720,CODECS="avc1.42E01E,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=426x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=640x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=1500000,RESOLUTION=854x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8?token=tok
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="jpn",CHANNELS="6",URI="./audio/2/index.m3u8?token=tok"
+
+-- anamorphic 4:3 480p without mime codec
+ladder: {Quality:original Width:720 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:240p Width:360 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:360p Width:540 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:480p Width:720 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+master (no token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4000000,BANDWIDTH=4000000,RESOLUTION=720x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=360x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=540x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=720x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8
+
+master (token):
+#EXTM3U
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4000000,BANDWIDTH=4000000,RESOLUTION=720x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./original/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=400000,BANDWIDTH=700000,RESOLUTION=360x240,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./240p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=800000,BANDWIDTH=1400000,RESOLUTION=540x360,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./360p/index.m3u8?token=tok
+#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1200000,BANDWIDTH=2100000,RESOLUTION=720x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
+./480p/index.m3u8?token=tok
+
+-- audio only
+master (no token):
+#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Commentary",CHANNELS="1",URI="./audio/0/index.m3u8"
+
+master (token):
+#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Commentary",CHANNELS="1",URI="./audio/0/index.m3u8?token=tok"
+
+== variant playlists
+-- extraction done:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts
+#EXTINF:2.002000
+segment-1.ts
+#EXTINF:2.496000
+segment-2.ts
+#EXTINF:2.600000
+segment-3.ts
+#EXTINF:2.150000
+segment-4.ts
+#EXT-X-ENDLIST
+-- extraction running:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.002000
+segment-0.ts?token=tok
+#EXTINF:2.002000
+segment-1.ts?token=tok
+#EXTINF:2.496000
+segment-2.ts?token=tok
+
+-- single keyframe, done:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:1.500000
+segment-0.ts
+#EXT-X-ENDLIST
+-- no keyframes, done:
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=0
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+
+== hardware acceleration profiles
+-- {Kind: Preset: CustomSettings:}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:cpu Preset:slow CustomSettings:}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","slow","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:none Preset: CustomSettings:}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:vaapi Preset: CustomSettings:}
+profile: {"name":"vaapi","decodeFlags":["-hwaccel","vaapi","-hwaccel_device","/dev/dri/renderD128","-hwaccel_output_format","vaapi"],"encodeFlags":["-c:v","h264_vaapi","-profile:v","high"],"scaleFilter":"format=nv12|vaapi,hwupload,scale_vaapi=%d:%d:format=nv12","noScaleFilter":"format=nv12|vaapi,hwupload","forcedIdr":true}
+summary: VAAPI (h264_vaapi)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|vaapi,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|vaapi,hwupload,scale_vaapi=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|vaapi,hwupload,scale_vaapi=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|vaapi,hwupload,scale_vaapi=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|vaapi,hwupload,scale_vaapi=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|vaapi,hwupload,scale_vaapi=854:480:format=nv12"
+-- {Kind:qsv Preset:veryfast CustomSettings:}
+profile: {"name":"qsv","decodeFlags":["-hwaccel","qsv","-qsv_device","/dev/dri/renderD128","-hwaccel_output_format","qsv"],"encodeFlags":["-c:v","h264_qsv","-preset","veryfast","-profile:v","high","-async_depth","1","-look_ahead","0","-bf","3"],"scaleFilter":"format=nv12|qsv,hwupload,scale_qsv=%d:%d:format=nv12","noScaleFilter":"format=nv12|qsv,hwupload","forcedIdr":true}
+summary: QSV (h264_qsv)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|qsv,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|qsv,hwupload,scale_qsv=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|qsv,hwupload,scale_qsv=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+-- {Kind:intel Preset: CustomSettings:}
+profile: {"name":"qsv","decodeFlags":["-hwaccel","qsv","-qsv_device","/dev/dri/renderD128","-hwaccel_output_format","qsv"],"encodeFlags":["-c:v","h264_qsv","-preset","fast","-profile:v","high","-async_depth","1","-look_ahead","0","-bf","3"],"scaleFilter":"format=nv12|qsv,hwupload,scale_qsv=%d:%d:format=nv12","noScaleFilter":"format=nv12|qsv,hwupload","forcedIdr":true}
+summary: QSV (h264_qsv)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|qsv,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|qsv,hwupload,scale_qsv=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|qsv,hwupload,scale_qsv=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+-- {Kind:qsv-low-power Preset: CustomSettings:}
+profile: {"name":"qsv-low-power","decodeFlags":["-hwaccel","qsv","-qsv_device","/dev/dri/renderD128","-hwaccel_output_format","qsv"],"encodeFlags":["-c:v","h264_qsv","-low_power","1","-preset","fast","-profile:v","high","-async_depth","1","-look_ahead","0","-bf","0"],"scaleFilter":"format=nv12|qsv,hwupload,scale_qsv=%d:%d:format=nv12","noScaleFilter":"format=nv12|qsv,hwupload","forcedIdr":true}
+summary: QSV-LOW-POWER (h264_qsv)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|qsv,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|qsv,hwupload,scale_qsv=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|qsv,hwupload,scale_qsv=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+-- {Kind:intel-lp Preset:medium CustomSettings:}
+profile: {"name":"qsv-low-power","decodeFlags":["-hwaccel","qsv","-qsv_device","/dev/dri/renderD128","-hwaccel_output_format","qsv"],"encodeFlags":["-c:v","h264_qsv","-low_power","1","-preset","medium","-profile:v","high","-async_depth","1","-look_ahead","0","-bf","0"],"scaleFilter":"format=nv12|qsv,hwupload,scale_qsv=%d:%d:format=nv12","noScaleFilter":"format=nv12|qsv,hwupload","forcedIdr":true}
+summary: QSV-LOW-POWER (h264_qsv)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|qsv,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|qsv,hwupload,scale_qsv=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|qsv,hwupload,scale_qsv=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|qsv,hwupload,scale_qsv=854:480:format=nv12"
+-- {Kind:nvidia Preset:fast CustomSettings:}
+profile: {"name":"nvidia","decodeFlags":["-hwaccel","cuda","-hwaccel_output_format","cuda"],"encodeFlags":["-c:v","h264_nvenc","-preset","p3","-profile:v","high","-rc:v","vbr","-bf","0","-spatial-aq","1","-temporal-aq","1","-rc-lookahead","0","-delay","0","-no-scenecut","1"],"scaleFilter":"format=nv12|cuda,hwupload,scale_cuda=%d:%d:format=nv12","noScaleFilter":"format=nv12|cuda,hwupload","forcedIdr":true}
+summary: NVIDIA (h264_nvenc)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|cuda,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|cuda,hwupload,scale_cuda=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|cuda,hwupload,scale_cuda=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|cuda,hwupload,scale_cuda=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|cuda,hwupload,scale_cuda=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|cuda,hwupload,scale_cuda=854:480:format=nv12"
+-- {Kind:nvidia Preset:slow CustomSettings:}
+profile: {"name":"nvidia","decodeFlags":["-hwaccel","cuda","-hwaccel_output_format","cuda"],"encodeFlags":["-c:v","h264_nvenc","-preset","p6","-profile:v","high","-rc:v","vbr","-bf","0","-spatial-aq","1","-temporal-aq","1","-rc-lookahead","0","-delay","0","-no-scenecut","1"],"scaleFilter":"format=nv12|cuda,hwupload,scale_cuda=%d:%d:format=nv12","noScaleFilter":"format=nv12|cuda,hwupload","forcedIdr":true}
+summary: NVIDIA (h264_nvenc)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|cuda,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|cuda,hwupload,scale_cuda=854:480:format=nv12"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=p010|cuda,hwupload,scale_cuda=1920:1080:format=nv12"
+filter 1920x1080 yuv420p10le -> 854x480: "format=p010|cuda,hwupload,scale_cuda=854:480:format=nv12"
+filter 1280x720 p010le -> 1280x720: "format=p010|cuda,hwupload,scale_cuda=1280:720:format=nv12"
+filter 1280x720 p010le -> 854x480: "format=p010|cuda,hwupload,scale_cuda=854:480:format=nv12"
+-- {Kind:videotoolbox Preset: CustomSettings:}
+profile: {"name":"videotoolbox","decodeFlags":["-hwaccel","videotoolbox"],"encodeFlags":["-c:v","h264_videotoolbox","-profile:v","main"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: VIDEOTOOLBOX (h264_videotoolbox)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:something-else Preset: CustomSettings:}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:auto Preset: CustomSettings:}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:custom Preset: CustomSettings:}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:custom Preset: CustomSettings:{not json}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:custom Preset: CustomSettings:{"decodeFlags":["-hwaccel","vaapi"],"encodeFlags":["-c:v","h264_vaapi","-qp","20"],"scaleFilter":"format=nv12|vaapi,hwupload,scale_vaapi=%d:%d","noScaleFilter":"format=nv12|vaapi,hwupload","forcedIdr":true}}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+-- {Kind:custom Preset: CustomSettings:{"decodeFlags":["-hwaccel","vaapi"],"encodeFlags":["-c:v","h264_vaapi","-preset","fast"],"scaleFilter":"format=nv12|vaapi,hwupload,scale_vaapi=%d:%d","noScaleFilter":"format=nv12|vaapi,hwupload","forcedIdr":true}}
+profile: {"name":"custom","decodeFlags":["-hwaccel","vaapi"],"encodeFlags":["-c:v","h264_vaapi","-preset","fast"],"scaleFilter":"format=nv12|vaapi,hwupload,scale_vaapi=%d:%d","noScaleFilter":"format=nv12|vaapi,hwupload","forcedIdr":true}
+summary: CUSTOM (h264_vaapi)
+filter 1920x1080 yuv420p -> 1920x1080: "format=nv12|vaapi,hwupload"
+filter 1920x1080 yuv420p -> 854x480: "format=nv12|vaapi,hwupload,scale_vaapi=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=nv12|vaapi,hwupload"
+filter 1920x1080 yuv420p10le -> 854x480: "format=nv12|vaapi,hwupload,scale_vaapi=854:480"
+filter 1280x720 p010le -> 1280x720: "format=nv12|vaapi,hwupload"
+filter 1280x720 p010le -> 854x480: "format=nv12|vaapi,hwupload,scale_vaapi=854:480"
+-- {Kind:custom Preset: CustomSettings:{"encodeFlags":["-c:v","libx264","-i","/etc/passwd"],"scaleFilter":"scale=%d:%d"}}
+profile: {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","fast","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+summary: CPU (software encoding)
+filter 1920x1080 yuv420p -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p -> 854x480: "scale=854:480"
+filter 1920x1080 yuv420p10le -> 1920x1080: "format=yuv420p"
+filter 1920x1080 yuv420p10le -> 854x480: "scale=854:480"
+filter 1280x720 p010le -> 1280x720: "format=yuv420p"
+filter 1280x720 p010le -> 854x480: "scale=854:480"
+FallbackToCPU(veryslow) = {"name":"disabled","decodeFlags":[],"encodeFlags":["-c:v","libx264","-preset","veryslow","-profile:v","high","-tune","animation","-sc_threshold","0","-pix_fmt","yuv420p"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p","forcedIdr":true}
+== custom profile checks
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[-c:v h264_nvenc -preset p4] ScaleFilter:scale=%d:%d NoScaleFilter: ForcedIDR:false}) = <nil>
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[-c:v h264_nvenc -preset] ScaleFilter:scale=%d:%d NoScaleFilter: ForcedIDR:false}) = ffmpeg flags must be option/value pairs
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[-c:v h264; rm -rf /] ScaleFilter:scale=%d:%d NoScaleFilter: ForcedIDR:false}) = invalid value "h264; rm -rf /" for ffmpeg option "-c:v"
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[-f null] ScaleFilter:scale=%d:%d NoScaleFilter: ForcedIDR:false}) = unsupported ffmpeg option "-f"
+validateCustomProfile({Name: DecodeFlags:[-hwaccel_device /dev/dri/renderD129] EncodeFlags:[] ScaleFilter:scale=%d:%d NoScaleFilter: ForcedIDR:false}) = <nil>
+validateCustomProfile({Name: DecodeFlags:[-hwaccel_device /tmp/x] EncodeFlags:[] ScaleFilter:scale=%d:%d NoScaleFilter: ForcedIDR:false}) = invalid value "/tmp/x" for ffmpeg option "-hwaccel_device"
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[] ScaleFilter:scale=%s:%d NoScaleFilter: ForcedIDR:false}) = scale filter only supports %d size placeholders
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[] ScaleFilter:movie=/etc/passwd,scale=%d:%d NoScaleFilter: ForcedIDR:false}) = video filters must not load options from files
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[] ScaleFilter:format=nv12,hwupload,scale_cuda=%[1]d:%[2]d NoScaleFilter: ForcedIDR:false}) = <nil>
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[] ScaleFilter:drawtext=text=x,scale=%d:%d NoScaleFilter: ForcedIDR:false}) = unsupported video filter "drawtext"
+validateCustomProfile({Name: DecodeFlags:[] EncodeFlags:[] ScaleFilter:scale=%d:%d NoScaleFilter:format=yuv420p ForcedIDR:false}) = <nil>
+== failure detection
+DetectHwAccelFailure("") = false
+DetectHwAccelFailure("Error while opening encoder: vaapi device creation failed") = true
+DetectHwAccelFailure("Device creation failed: -12") = true
+DetectHwAccelFailure("[h264_nvenc] No capable devices found") = false
+DetectHwAccelFailure("Conversion failed!") = false
+DetectHwAccelFailure("warning: hwaccel slow") = false
+DetectHwAccelFailure("Error: CUDA_ERROR_NO_DEVICE") = true
+DetectHwAccelFailure("qsv initialization failed") = true
+== parsers
+ParseSegment("segment-0.ts") = 0, err=<nil>
+ParseSegment("segment-42.ts") = 42, err=<nil>
+ParseSegment("segment-.ts") = 0, err=cassette: could not parse segment name
+ParseSegment("seg-1.ts") = 0, err=cassette: could not parse segment name
+ParseSegment("segment-7") = 0, err=cassette: could not parse segment name
+toSegmentStr = "0.000000,2.002000,4.004000,1000.000000"
+closestEven(0) = 0
+closestEven(1) = 2
+closestEven(2) = 2
+closestEven(853) = 854
+closestEven(854) = 854
+closestEven(855) = 856
+closestEven(-3) = -2

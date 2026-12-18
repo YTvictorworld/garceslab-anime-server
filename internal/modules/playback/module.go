@@ -10,27 +10,37 @@ package playback
 
 import (
 	"context"
+	"net/http"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/playlist"
+	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/infrastructure/directstream"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/modules/playback/infrastructure/nativeplayer"
+	mediastream "seanime/internal/modules/playback/infrastructure/transcoder"
 	"seanime/internal/modules/playback/infrastructure/videocore"
 	"seanime/internal/modules/playback/webapi"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/torrents/torrent"
+	"seanime/internal/torrentstream"
 	"seanime/internal/util"
+	"seanime/internal/util/filecache"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -58,21 +68,36 @@ type Deps struct {
 	HMACTokenFunc func(endpoint string, symbol string) string
 	// Providers builds the debrid provider the settings name (the debrid module).
 	Providers debrid.ProviderFactory
+	// FileCacher keeps the transcoder's media information.
+	FileCacher *filecache.Cacher
 	// TrackProbeCacheDir keeps the MKV track lists read by the subtitle-aware auto-select.
 	TrackProbeCacheDir string
 	// Releases are the releases module's services (nil: streams can't choose a release).
 	Releases releases.Releases
+	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (both nil
+	// without profiles). They are read on every call: core installs the profiles runtime after it
+	// builds the module.
+	Viewers func() sessions.Registry
+	Lane    func() profiles.PlaybackLane
 }
 
-// Module is the playback module. Its routes are the per-device manual tracking (the other
-// playback routes are still in internal/handlers); it has no background work of its own: the
-// players work on request.
+// Module is the playback module. Its routes are the per-device manual tracking, the debrid stream
+// start and cancel and the direct stream routes (the transcoder's routes are still in
+// internal/handlers); it has no
+// background work of its own: the players work on request (the viewer sessions' checks are the
+// profiles module's registry's).
 type Module struct {
 	videoCore     *videocore.VideoCore
 	coordinator   *mediacore.Coordinator
 	directStreams *directstream.Manager
+	transcoder    *mediastream.Repository
 	debridClient  *debridstream.Repository
+	sessions      *viewersessions.Service
 	handler       *webapi.Handler
+	// playlists plays a playlist's episodes one after the other (nil until StartPlaylists).
+	playlists *playlist.Manager
+	// deps are kept for what is built after New (the playlist manager).
+	deps Deps
 }
 
 // Ports are what the module's routes need from legacy code (core.App and the request
@@ -92,6 +117,14 @@ type Ports struct {
 	// ClientID and ClientPlatform read what the client identity middleware resolved.
 	ClientID       func(c echo.Context) string
 	ClientPlatform func(c echo.Context) string
+	// The legacy access checks of the direct stream routes (S-15 (d)): may the request consume
+	// media (MediaConsumptionGuard answers 403, MediaConsumptionDenied only returns the error),
+	// and may it use this filesystem path in strict mode.
+	MediaConsumptionGuard     func(c echo.Context) error
+	MediaConsumptionDenied    func(r *http.Request) error
+	StrictFilesystemPathGuard func(c echo.Context, path string) error
+	// LocalFiles returns the library's local files.
+	LocalFiles func() ([]*localfile.LocalFile, error)
 }
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
@@ -103,13 +136,23 @@ func (m *Module) SetPorts(ports Ports) {
 		RefreshCollection: ports.RefreshCollection,
 		OnPlaying:         ports.OnPlaying,
 	})
-	m.handler = webapi.NewHandler(tracking, webapi.Ports{ClientID: ports.ClientID, ClientPlatform: ports.ClientPlatform})
+	m.handler = webapi.NewHandler(tracking, m.sessions, webapi.Ports{
+		ClientID:                  ports.ClientID,
+		ClientPlatform:            ports.ClientPlatform,
+		DirectStreams:             func() player.DirectStreams { return m.directStreams },
+		VideoCore:                 func() player.VideoCore { return m.videoCore },
+		MediaConsumptionGuard:     ports.MediaConsumptionGuard,
+		MediaConsumptionDenied:    ports.MediaConsumptionDenied,
+		StrictFilesystemPathGuard: ports.StrictFilesystemPathGuard,
+		LocalFiles:                ports.LocalFiles,
+	})
 }
 
 // Name is the module's folder name.
 func (m *Module) Name() string { return "playback" }
 
-// Routes adds the per-device manual tracking routes (nothing before SetPorts).
+// Routes adds the per-device manual tracking routes, the debrid stream routes and the direct
+// stream routes (nothing before SetPorts).
 func (m *Module) Routes(v1 *echo.Group) {
 	if m.handler != nil {
 		m.handler.Routes(v1)
@@ -165,24 +208,67 @@ func New(deps Deps) *Module {
 		MediacoreCoordinator:       coordinator,
 		HMACTokenFunc:              deps.HMACTokenFunc,
 	})
+	debridClient := debridstream.NewRepository(&debridstream.NewRepositoryOptions{
+		Logger:              deps.Logger,
+		WSEventManager:      deps.WSEventManager,
+		Database:            deps.Database,
+		TorrentRepository:   deps.TorrentRepository,
+		DirectStreamManager: directStreams,
+		MetadataProviderRef: deps.MetadataProviderRef,
+		PlatformRef:         deps.PlatformRef,
+		Providers:           deps.Providers,
+		TrackProbeCacheDir:  deps.TrackProbeCacheDir,
+		Releases:            deps.Releases,
+	})
 	return &Module{
+		deps:          deps,
 		videoCore:     vc,
 		coordinator:   coordinator,
 		directStreams: directStreams,
-		debridClient: debridstream.NewRepository(&debridstream.NewRepositoryOptions{
-			Logger:              deps.Logger,
-			WSEventManager:      deps.WSEventManager,
-			Database:            deps.Database,
-			TorrentRepository:   deps.TorrentRepository,
-			DirectStreamManager: directStreams,
-			MetadataProviderRef: deps.MetadataProviderRef,
-			PlatformRef:         deps.PlatformRef,
-			Providers:           deps.Providers,
-			TrackProbeCacheDir:  deps.TrackProbeCacheDir,
-			Releases:            deps.Releases,
+		debridClient:  debridClient,
+		// The transcoder (was internal/mediastream, refactor step S-15 (d)), on the media core's
+		// events (it stops a client's transcode when its playback ends).
+		transcoder: mediastream.NewRepository(&mediastream.NewRepositoryOptions{
+			Logger:               deps.Logger,
+			WSEventManager:       deps.WSEventManager,
+			FileCacher:           deps.FileCacher,
+			MediacoreCoordinator: coordinator,
+		}),
+		sessions: viewersessions.New(viewersessions.Ports{
+			Viewers: deps.Viewers,
+			Lane:    deps.Lane,
+			Streams: func() playback.Streams { return debridClient },
+			ResolveMagnet: func(t *hibiketorrent.AnimeTorrent) (string, error) {
+				return deps.TorrentRepository.ResolveMagnetLink(t)
+			},
+			Logger: deps.Logger,
 		}),
 	}
 }
+
+// StartPlaylists builds the playlist manager, which listens to the clients' playlist events on its
+// own. core calls it once the torrent streams exist (they are still legacy and built after the
+// module); playlists are the library module's playlist queries (nil: none, as on mobile/).
+func (m *Module) StartPlaylists(torrentstreams *torrentstream.Repository, playlists anime.PlaylistStore) {
+	m.playlists = playlist.NewManager(&playlist.NewManagerOptions{
+		TorrentstreamRepository: torrentstreams,
+		DebridClientRepository:  m.debridClient,
+		DirectStreamManager:     m.directStreams,
+		PlatformRef:             m.deps.PlatformRef, // profiles-hook
+		WSEventManager:          m.deps.WSEventManager,
+		MediacoreCoordinator:    m.coordinator,
+		Playlists:               playlists,
+		Logger:                  m.deps.Logger,
+	})
+}
+
+// PlaylistsStarted reports whether StartPlaylists built the playlist manager (the host's wiring
+// test checks it).
+func (m *Module) PlaylistsStarted() bool { return m.playlists != nil }
+
+// InstallViewerSessions connects the viewer sessions to the relayed playback lane and to the
+// debrid streams (core calls it each time it installs the profiles runtime).
+func (m *Module) InstallViewerSessions() { m.sessions.Install() }
 
 // DebridClient is the debrid client: the debrid streams and the torrents on the account.
 func (m *Module) DebridClient() playback.DebridClient { return m.debridClient }
@@ -192,6 +278,9 @@ func (m *Module) VideoCore() player.VideoCore { return m.videoCore }
 
 // Coordinator is the media core: the active playback session.
 func (m *Module) Coordinator() player.Coordinator { return m.coordinator }
+
+// Transcoder is the transcoder: direct play and HLS transcoding of local files.
+func (m *Module) Transcoder() player.Transcoder { return m.transcoder }
 
 // DirectStreams is the direct stream manager.
 func (m *Module) DirectStreams() player.DirectStreams { return m.directStreams }

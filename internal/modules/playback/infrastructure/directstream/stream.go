@@ -663,12 +663,6 @@ func (s *BaseStream) setPlaybackTarget(target PlaybackTarget) {
 	s.playbackTarget = target
 }
 
-// shouldProcessMediaOnServer is always true: only the parked mpv core read the subtitles and
-// attachments itself.
-func (s *BaseStream) shouldProcessMediaOnServer() bool {
-	return true
-}
-
 func (s *BaseStream) Terminate() {
 	s.terminateOnce.Do(func() {
 		// Cancel the playback context

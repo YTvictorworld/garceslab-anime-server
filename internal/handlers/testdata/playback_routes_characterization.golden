@@ -1,0 +1,109 @@
+POST /api/v1/debrid/stream/start -> Not Implemented
+{
+  "code": "feature_parked",
+  "error": "Desktop media players: this feature is parked in Garceslab Anime"
+}
+
+viewer sessions: 0
+
+POST /api/v1/debrid/stream/start -> OK
+{
+  "data": true
+}
+
+viewer sessions: 1
+
+POST /api/v1/debrid/stream/start -> OK
+{
+  "data": true
+}
+
+viewer sessions: 2
+
+POST /api/v1/debrid/stream/start -> OK
+{
+  "data": true
+}
+
+viewer sessions: 3
+
+POST /api/v1/debrid/stream/start -> Conflict
+{
+  "error": "LANES_FULL: All 3 viewing slots are in use (Ana, Bob and Carl)"
+}
+
+viewer sessions: 3
+
+POST /api/v1/debrid/stream/start -> OK
+{
+  "data": true
+}
+
+viewer sessions: 3
+
+POST /api/v1/debrid/stream/start -> Conflict
+{
+  "error": "LANES_FULL: All 3 viewing slots are in use (Ana, Bob and Carl)"
+}
+
+viewer sessions: 3
+
+POST /api/v1/debrid/stream/cancel -> OK
+{
+  "data": true
+}
+
+viewer sessions: 2
+
+POST /api/v1/debrid/stream/start -> OK
+{
+  "data": true
+}
+
+viewer sessions: 3
+
+POST /api/v1/debrid/stream/cancel -> Unauthorized
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+viewer sessions: 3
+
+POST /api/v1/debrid/stream/start (no body, no profile) -> Unauthorized
+{"error":"PROFILE_REQUIRED"}
+
+
+POST /api/v1/debrid/stream/start (no body) -> Internal Server Error
+{"error":"torrentstream: Failed to fetch media: profilestest: media 0 not found"}
+
+
+viewer sessions: 2
+
+POST /api/v1/directstream/play/localfile -> Conflict
+{
+  "error": "PLAYBACK_BUSY"
+}
+
+POST /api/v1/directstream/subs/convert-subs -> Internal Server Error
+{
+  "error": "url or content is required"
+}
+
+POST /api/v1/directstream/subs/convert-subs -> Internal Server Error
+{
+  "error": "to is required"
+}
+
+POST /api/v1/directstream/subs/convert-subs -> Internal Server Error
+{
+  "message": "Internal Server Error"
+}
+
+GET /api/v1/directstream/stream?id=1 -> Internal Server Error
+no stream
+
+
+GET /api/v1/directstream/att/font.ttf -> Internal Server Error
+{"message":"Internal Server Error"}
+
+

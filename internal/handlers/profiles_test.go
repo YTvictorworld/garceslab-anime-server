@@ -7,18 +7,24 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/library"
 	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/viewersessions"
+	playback "seanime/internal/modules/playback/contracts"
 	playbackwebapi "seanime/internal/modules/playback/webapi"
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/player"
 	"seanime/internal/profiles/store"
+	"seanime/internal/releases/localfile"
 	"strconv"
 	"strings"
 	"testing"
@@ -41,6 +47,42 @@ type profilesTestEnv struct {
 	importSources func() lists.AnilistSources
 	// extra are module routes a test mounts besides the profiles and library modules'.
 	extra []func(v1 *echo.Group)
+	// viewerSessions is the playback module's side of the viewer sessions, with the ports
+	// internal/host gives it (the app's registry, lane, debrid client and torrent search).
+	viewerSessions *viewersessions.Service
+}
+
+// installViewerSessions connects the viewer sessions to the lane and to the app's debrid client,
+// as core's InstallProfilesRuntime does through the playback module (refactor step S-15 (d)).
+func (env *profilesTestEnv) installViewerSessions() {
+	env.sessions().Install()
+}
+
+// sessions returns the env's viewer sessions service (one per env, like the module's).
+func (env *profilesTestEnv) sessions() *viewersessions.Service {
+	if env.viewerSessions == nil {
+		app := env.app
+		env.viewerSessions = viewersessions.New(viewersessions.Ports{
+			Viewers: app.ViewerSessions,
+			Lane: func() profiles.PlaybackLane {
+				if app.ProfilesRuntime == nil {
+					return nil
+				}
+				return app.ProfilesRuntime.Lane
+			},
+			Streams: func() playback.Streams {
+				if app.DebridClientRepository == nil {
+					return nil
+				}
+				return app.DebridClientRepository
+			},
+			ResolveMagnet: func(t *hibiketorrent.AnimeTorrent) (string, error) {
+				return app.TorrentRepository.ResolveMagnetLink(t)
+			},
+			Logger: app.Logger,
+		})
+	}
+	return env.viewerSessions
 }
 
 // useFreshAuthFailureLimits starts the test with an empty failed-login rate limiter. The limiter
@@ -141,7 +183,20 @@ func (env *profilesTestEnv) mount() {
 		Platform:          func() platform.Platform { return app.AnilistPlatformRef.Get() },
 		RefreshCollection: refresh,
 		OnPlaying:         app.OnDirectSessionPlaying,
-	}), playbackwebapi.Ports{ClientID: RequestClientID, ClientPlatform: RequestClientPlatform})
+	}), env.sessions(), playbackwebapi.Ports{
+		ClientID:       RequestClientID,
+		ClientPlatform: RequestClientPlatform,
+		// The direct stream routes (S-15 (d)), on the app's players and checks, as host passes them.
+		DirectStreams:             func() player.DirectStreams { return app.DirectStreamManager },
+		VideoCore:                 func() player.VideoCore { return app.VideoCore },
+		MediaConsumptionGuard:     MediaConsumptionGuard(app),
+		MediaConsumptionDenied:    MediaConsumptionDenied(app),
+		StrictFilesystemPathGuard: StrictFilesystemPathGuard(app),
+		LocalFiles: func() ([]*localfile.LocalFile, error) {
+			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
+			return lfs, err
+		},
+	})
 	InitRoutesWithModules(app, env.e, ModuleRoutes{
 		V1: func(v1 *echo.Group) {
 			lib.Routes(v1)

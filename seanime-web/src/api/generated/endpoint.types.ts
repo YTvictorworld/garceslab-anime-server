@@ -610,7 +610,7 @@ export type DebridGetTorrentFilePreviews_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/playback/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/stream/start
  * @description
@@ -630,7 +630,7 @@ export type DebridStartStream_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/playback/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/stream/cancel
  * @description
@@ -660,7 +660,7 @@ export type DirectorySelector_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/directstream.go
+ * - Filepath: internal/modules/playback/webapi/directstream.go
  * - Filename: directstream.go
  * - Endpoint: /api/v1/directstream/play/localfile
  * @description
@@ -672,7 +672,7 @@ export type DirectstreamPlayLocalFile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/directstream.go
+ * - Filepath: internal/modules/playback/webapi/directstream.go
  * - Filename: directstream.go
  * - Endpoint: /api/v1/directstream/subs/convert-subs
  * @description

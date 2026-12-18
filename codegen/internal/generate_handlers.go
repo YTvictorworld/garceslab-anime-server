@@ -364,22 +364,40 @@ func joinsGroupOnPurpose(a, b string) bool {
 }
 
 // splitGroupOnPurpose reports whether two route files named filename in folders a and b are the
-// two halves of a web group split between two modules on purpose: a legacy file that held the
-// routes of two modules keeps its name in both modules' webapi, so the web and the TV keep the
-// group (API_ENDPOINTS.<FILE NAME>) with every endpoint. Refactor step S-12 split
-// internal/handlers/profiles_data.go between the profiles module (the profile's settings, imports
-// and export) and the library module (its custom lists and activity); that pair is the only one
-// allowed, any other module (or a third copy) is still a name clash.
+// two halves of a web group split on purpose: a legacy file whose routes moved, in part, to a
+// module keeps its name in both folders, so the web and the TV keep the group (API_ENDPOINTS.<FILE
+// NAME>) with every endpoint. Two pairs are allowed, any other pair (or a third copy) is still a
+// name clash:
+//   - profiles_data.go: refactor step S-12 split internal/handlers/profiles_data.go between the
+//     profiles module (the profile's settings, imports and export) and the library module (its
+//     custom lists and activity);
+//   - debrid.go: refactor step S-15 (d) moved the debrid stream routes (start, cancel) to the
+//     playback module's webapi; the debrid settings and the torrents on the account stay in
+//     internal/handlers/debrid.go until their own step.
 func splitGroupOnPurpose(filename, a, b string) bool {
-	if filename != "profiles_data.go" {
-		return false
+	switch filename {
+	case "profiles_data.go":
+		ma, okA := moduleOfWebapiDir(a)
+		mb, okB := moduleOfWebapiDir(b)
+		if !okA || !okB {
+			return false
+		}
+		return (ma == "library" && mb == "profiles") || (ma == "profiles" && mb == "library")
+	case "debrid.go":
+		isPlayback := func(dir string) bool {
+			m, ok := moduleOfWebapiDir(dir)
+			return ok && m == "playback"
+		}
+		return (isLegacyHandlersDir(a) && isPlayback(b)) || (isPlayback(a) && isLegacyHandlersDir(b))
 	}
-	ma, okA := moduleOfWebapiDir(a)
-	mb, okB := moduleOfWebapiDir(b)
-	if !okA || !okB {
-		return false
-	}
-	return (ma == "library" && mb == "profiles") || (ma == "profiles" && mb == "library")
+	return false
+}
+
+// isLegacyHandlersDir reports whether dir is internal/handlers (relative or absolute).
+func isLegacyHandlersDir(dir string) bool {
+	d := filepath.ToSlash(dir)
+	const legacy = "internal/handlers"
+	return d == legacy || strings.HasSuffix(d, "/"+legacy)
 }
 
 // moduleOfWebapiDir returns the module of a module's webapi folder (internal/modules/<m>/webapi,

@@ -147,6 +147,7 @@ func newViewersEnv(t *testing.T) (*profilesTestEnv, *viewerWS, *fakeDirectProvid
 	env.app.DebridClientRepository = repo
 	env.app.ProfilesRuntime.Viewers.SetEvents(ws)
 	env.app.InstallProfilesRuntime() // again, now with the debrid repository
+	env.installViewerSessions()      // the playback module's part (S-15 (d))
 	return env, ws, provider
 }
 
@@ -285,6 +286,7 @@ func TestDirectSessionDisconnectGraceThroughTheWebsocketHooks(t *testing.T) {
 	// A registry with no grace, so the disconnect frees the slot right away.
 	env.app.ProfilesRuntime.Viewers = appsessions.New(appsessions.Options{DisconnectGrace: -1, Events: ws})
 	env.app.InstallProfilesRuntime()
+	env.installViewerSessions()
 	_, token := env.session("Ana", "tv-ana")
 	code, _ := startDirect(env, "tv-ana", token, 1)
 	require.Equal(t, 200, code)

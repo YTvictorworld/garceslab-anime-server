@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"seanime/internal/database/models"
-	"seanime/internal/mediastream"
+	"seanime/internal/modules/playback/contracts/mediastream"
 	"seanime/internal/util"
 	"strings"
 

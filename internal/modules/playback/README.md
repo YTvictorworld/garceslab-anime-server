@@ -6,20 +6,29 @@ one slot for the relayed stream and one per client for direct streams) and runs 
 play them on the server side: the video core (the web's and the TV's player, `videocore`
 websocket events), the native player, the media core (the one active playback session) and the
 direct stream manager (byte serving with Range requests, attachments, subtitles), with the
-Matroska parser. It also has the per-device manual progress tracking of the TV's direct play.
-Refactor step S-15 moved it here without changing what it does: (a) split the stream start into
-use cases (#235), (b) and (c) moved the code (#240).
+Matroska parser. It also has the per-device manual progress tracking of the TV's direct play,
+the viewer sessions' side of a stream start (a direct stream takes a viewing slot, a relayed one
+the playback lane), the playlist manager and the transcoder (direct play and HLS transcoding of
+local files). Refactor step S-15 moved it here without changing what it does: (a) split the
+stream start into use cases (#235), (b) and (c) moved the code (#240), (d) the viewer sessions,
+the playlist, the transcoder and the stream routes (#242).
 
 ## Folders
 
 - `module.go`: the wiring (only `internal/host` imports it). `New(Deps)` builds the players in the
   order `core` built them (video core, native player, media core with the video core as its only
-  backend, direct stream manager) and the debrid stream start. Its dependencies (logger, event
-  managers, app database, torrent search, watch history, metadata provider, playback platform, the
-  debrid provider factory, the releases services) are still built by `core.NewApp`, so host passes
-  a constructor (`newPlayback` in `internal/host/legacy.go`) through `core.ConfigOptions.NewPlayback`
-  and gets the parts back in `core.PlaybackParts`. `SetPorts` gives the routes what they need from
-  `core.App` once it exists; host then adds the module to its modules (`internal/host/modules.go`).
+  backend, direct stream manager), the debrid stream start, the transcoder and the viewer
+  sessions' side. Its dependencies (logger, event managers, app database, torrent search, watch
+  history, metadata provider, playback platform, the debrid provider factory, the releases
+  services, the file cache, the viewer sessions registry and the lane) are still built by
+  `core.NewApp`, so host passes a constructor (`newPlayback` in `internal/host/legacy.go`) through
+  `core.ConfigOptions.NewPlayback` and gets the parts back in `core.PlaybackParts`, with
+  `InstallViewerSessions` (core's `InstallProfilesRuntime` calls it) and `StartPlaylists` (core
+  calls it once the torrent streams, still legacy, exist). `SetPorts` gives the routes what they
+  need from `core.App` once it exists (the client identity, the access checks of the direct stream
+  routes, the local files); host then adds the module to its modules (`internal/host/modules.go`).
+  The mobile server gets the same wiring through `host.MobileConfigOptions` and
+  `host.MobileModuleRoutes`.
 - `contracts/` (package `playback`; import it as `playback "seanime/internal/modules/playback/contracts"`):
   the `Streams` contract (start, cancel, cancel for a client, the stream URLs, the slots, the
   direct-stream observer, the track preference hook), `DebridTorrents` (provider, torrents, file
@@ -33,21 +42,52 @@ use cases (#235), (b) and (c) moved the code (#240).
   `ports.go` declares what it needs from the direct stream manager (`DirectStreams`); `contracts.go`
   gives the contract's types their old names inside it; `tunables.go` holds the waits and retries
   tests shorten (they were package variables).
+- `contracts/mediastream` (TypeScript `Mediastream_`) and `contracts/videofile` (no prefix: `MediaInfo`,
+  `Video`, `Audio`, …): what the transcoder answers, the media container of a local file and its
+  media information (were in `internal/mediastream`; the transcoder port and the routes return them).
 - `application/manualtracking`: the per-device manual tracking (was the helpers of
   `internal/handlers/profiles_viewers.go`).
+- `application/viewersessions`: the viewer sessions' playback side. `Start` takes the slot (a
+  direct stream a viewer session, a relayed one the lane), starts the debrid stream and frees the
+  session if the start fails (`SlotError` is a refused slot: 409 or 400); `Cancel`; `Install`
+  connects the registry to the lane (the relayed playback counts as a viewer, the capacity check)
+  and to the debrid streams (an ended session cancels its debrid resolve, the debrid observer sets
+  the title, the ready state, frees a failed start) and starts the registry's checks once. It was
+  `HandleDebridStartStream`/`HandleDebridCancelStream` in `internal/handlers/debrid.go` and
+  `installViewerSessions`/`onViewerSessionEnded` in `internal/core/profiles.go`.
+- `application/playlist`: the playlist manager (was `internal/playlist`): it plays a playlist's
+  episodes one after the other, on the clients' playlist events.
 - `infrastructure/directstream`, `videocore`, `mediacore`, `nativeplayer`: the players (were
   `internal/<name>`). Their options and settings types are the player port's (`ports.go` there).
+- `infrastructure/transcoder` (package `mediastream`, imported as `mediastream`): the transcoder
+  (was `internal/mediastream`): direct play and HLS transcoding of local files, the extracted
+  subtitles and fonts, behind the `Transcoder` port. `cassette/` is the HLS transcoder (sessions,
+  ffmpeg pipelines, the quality ladder, hardware acceleration profiles) and `videofile/` reads the
+  media information with ffprobe. `contracts.go` (in both) gives the contract's types their old
+  names. The transcoding settings are cached in a `settings.Store` (`core.SettingsStores.Mediastream`,
+  `db.Database.MediastreamSettingsStore`) that host creates; the transcoder keeps its own copy.
 - `infrastructure/matroska` (package `mkvparser`, imported as `mkvparser`): the Matroska parser
   (was `internal/mkvparser`); `contracts.go` gives the contract's types their old names.
 - `webapi/playback_manager.go`: `POST /api/v1/playback-manager/sync-current-progress` and
   `.../manual-tracking/{start,cancel}` (were in `internal/handlers`; the file keeps its name, so
   the web's endpoint group `PLAYBACK_MANAGER` doesn't change).
+- `webapi/debrid.go`: `POST /api/v1/debrid/stream/{start,cancel}` (were in
+  `internal/handlers/debrid.go`). The file keeps that name so the web's group `DEBRID` keeps them;
+  the debrid settings and the torrents on the account are still in `internal/handlers/debrid.go`
+  (codegen allows that one split, see `docs/development/codegen.md`).
+- `webapi/directstream.go`: `POST /api/v1/directstream/play/localfile`, `GET|HEAD
+  /api/v1/directstream/stream`, `GET /api/v1/directstream/att/*`, `POST
+  /api/v1/directstream/subs/convert-subs` (were `internal/handlers/directstream.go`, group
+  `DIRECTSTREAM`). The access checks (who may consume media, strict filesystem paths) are the
+  legacy middleware's, through `Ports`.
 
 ## The player port (`internal/player`)
 
-Legacy code (core, the handlers, plugins, torrent streaming, the playlist, the transcoder) uses
-the players through `internal/player/ports.go`: `DirectStreams`, `Coordinator`, `Subscriber`,
-`VideoCore` and the options of the direct streams. They sit next to the player types
+Legacy code (core, the handlers, plugins, torrent streaming) uses the players through
+`internal/player/ports.go`: `DirectStreams`, `Coordinator`, `Subscriber`, `VideoCore`,
+`Transcoder` (S-15 (d): the transcoder's routes in `internal/handlers/mediastream.go`, the cache
+clearing, plugins) and the options of the direct streams. The decision of when to transcode, per
+device (#100), will be the module's domain; nothing of it exists yet. They sit next to the player types
 (`internal/player/types.go`, `Player_…`) and not in the module's contracts because those types
 hold local files and library entries (`LocalFile`, `anime.Episode`), which no contract can carry
 yet (the same reason the library's playlist store stays in `internal/library/entries`). They move
@@ -74,14 +114,25 @@ Nothing that the app does. To follow the module rules:
   `videocore.InSightCharacterDetails` among the extra types (the handler can't import the module's
   infrastructure, so codegen couldn't find the type through the file's imports).
 
-## TODO (S-15 (d) and (e))
+- **S-15 (d)** (#242): the transcoder's package variables became values built in constructors:
+  the keyframe cache is the cassette's (its `Destroy` already cleared it, so its lifetime was the
+  cassette's), the ffprobe path guard (`ffprobeOnce`) is the media information extractor's
+  `FFprobe`, shared with the keyframe fallback (the module builds one transcoder, so the path is
+  still set once per process), the custom hardware profile patterns are built for each check (it
+  runs once, when the transcoder starts), and the quality lists and the deleted pipeline head are
+  functions. `WithDefaultExecutablePaths` is a method of `models.MediastreamSettings` (core's
+  settings cache and the transcoder both use it). The old `internal/mediastream/transcoder`
+  package, which nothing used (upstream replaced it with `cassette`), was removed. The dead mpv
+  branches are gone: `shouldProcessMediaOnServer` (always true) and the playlist's
+  `MpvCorePlayer` (every media core event comes from the video core). One bug fixed on the way, in
+  its own commit: a settings save restarted the transcoder while the player's requests read it, a
+  data race (#243; `settings_race_test.go`).
 
-- Take the viewer-session logic out of `HandleDebridStartStream` and the viewer-session ↔ debrid
-  glue out of `internal/core/profiles.go` (`installViewerSessions`, `onViewerSessionEnded`) into
-  `application/` (one use case with the manual tracking).
-- Move `internal/playlist` into the module; `internal/mediastream` as the `Transcoder` adapter,
-  with its settings cache in a `settings.Store` (#205 follow-up).
-- The debrid and direct stream routes into `webapi/`.
+## TODO (S-15 (e) and after)
+
 - The start as the state machine of plan §4.6 bis (`domain/startstream.go`).
-- Remove the dead mpv branches (`shouldProcessMediaOnServer` is always true now; the playlist's
-  `MpvCorePlayer`).
+- The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account
+  torrent routes (`internal/handlers/debrid.go`) into `webapi/` with their access checks.
+- The per-device transcoding decision (#100) in `domain/`, behind the `Transcoder` port.
+- A transcode waits forever when ffprobe can't run (#244; found by the characterization tests,
+  not changed by the refactor).

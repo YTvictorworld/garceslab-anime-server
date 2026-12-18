@@ -992,36 +992,6 @@ export type Manga_EntryListData = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Mediastream
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/mediastream/playback.go
- * - Filename: playback.go
- * - Package: mediastream
- */
-export type Mediastream_MediaContainer = {
-    filePath: string
-    hash: string
-    /**
-     * Tells the frontend how to play the media.
-     */
-    streamType: Mediastream_StreamType
-    /**
-     * The relative endpoint to stream the media.
-     */
-    streamUrl: string
-    mediaInfo?: MediaInfo
-}
-
-/**
- * - Filepath: internal/mediastream/playback.go
- * - Filename: playback.go
- * - Package: mediastream
- */
-export type Mediastream_StreamType = "transcode" | "optimized" | "direct"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Models
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -4239,6 +4209,139 @@ export type MKVParser_VideoTrack = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Contracts/Mediastream
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/contracts/mediastream/mediastream.go
+ * - Filename: mediastream.go
+ * - Package: modules/playback/contracts/mediastream
+ */
+export type Mediastream_MediaContainer = {
+    filePath: string
+    hash: string
+    /**
+     * Tells the frontend how to play the media.
+     */
+    streamType: Mediastream_StreamType
+    /**
+     * The relative endpoint to stream the media.
+     */
+    streamUrl: string
+    mediaInfo?: MediaInfo
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/mediastream/mediastream.go
+ * - Filename: mediastream.go
+ * - Package: modules/playback/contracts/mediastream
+ */
+export type Mediastream_StreamType = "transcode" | "optimized" | "direct"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Contracts/Videofile
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/contracts/videofile/info.go
+ * - Filename: info.go
+ * - Package: modules/playback/contracts/videofile
+ */
+export type Audio = {
+    index: number
+    title?: string
+    language?: string
+    codec: string
+    mimeCodec?: string
+    isDefault: boolean
+    isForced: boolean
+    channels: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/videofile/info.go
+ * - Filename: info.go
+ * - Package: modules/playback/contracts/videofile
+ */
+export type Chapter = {
+    startTime: number
+    endTime: number
+    name: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/videofile/info.go
+ * - Filename: info.go
+ * - Package: modules/playback/contracts/videofile
+ */
+export type MediaInfo = {
+    sha: string
+    path: string
+    extension: string
+    mimeCodec?: string
+    size: number
+    duration: number
+    container?: string
+    video?: Video
+    videos?: Array<Video>
+    audios?: Array<Audio>
+    subtitles?: Array<Subtitle>
+    fonts?: Array<string>
+    chapters?: Array<Chapter>
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/videofile/video_quality.go
+ * - Filename: video_quality.go
+ * - Package: modules/playback/contracts/videofile
+ */
+export type Quality = "240p" |
+    "360p" |
+    "480p" |
+    "720p" |
+    "1080p" |
+    "1440p" |
+    "4k" |
+    "8k" |
+    "original"
+
+/**
+ * - Filepath: internal/modules/playback/contracts/videofile/info.go
+ * - Filename: info.go
+ * - Package: modules/playback/contracts/videofile
+ */
+export type Subtitle = {
+    index: number
+    title?: string
+    language?: string
+    codec: string
+    extension?: string
+    isDefault: boolean
+    isForced: boolean
+    isExternal: boolean
+    link?: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/videofile/info.go
+ * - Filename: info.go
+ * - Package: modules/playback/contracts/videofile
+ */
+export type Video = {
+    codec: string
+    mimeCodec?: string
+    language?: string
+    quality: Quality
+    width: number
+    height: number
+    bitrate: number
+    pixFmt: string
+    colorSpace: string
+    colorTransfer: string
+    colorPrimaries: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Playback/Infrastructure/Nativeplayer
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -6790,108 +6893,5 @@ export type Habari_Metadata = {
     video_resolution?: string
     video_term?: Array<string>
     volume_number?: Array<string>
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Videofile
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/mediastream/videofile/info.go
- * - Filename: info.go
- * - Package: videofile
- */
-export type Audio = {
-    index: number
-    title?: string
-    language?: string
-    codec: string
-    mimeCodec?: string
-    isDefault: boolean
-    isForced: boolean
-    channels: number
-}
-
-/**
- * - Filepath: internal/mediastream/videofile/info.go
- * - Filename: info.go
- * - Package: videofile
- */
-export type Chapter = {
-    startTime: number
-    endTime: number
-    name: string
-}
-
-/**
- * - Filepath: internal/mediastream/videofile/info.go
- * - Filename: info.go
- * - Package: videofile
- */
-export type MediaInfo = {
-    sha: string
-    path: string
-    extension: string
-    mimeCodec?: string
-    size: number
-    duration: number
-    container?: string
-    video?: Video
-    videos?: Array<Video>
-    audios?: Array<Audio>
-    subtitles?: Array<Subtitle>
-    fonts?: Array<string>
-    chapters?: Array<Chapter>
-}
-
-/**
- * - Filepath: internal/mediastream/videofile/video_quality.go
- * - Filename: video_quality.go
- * - Package: videofile
- */
-export type Quality = "240p" |
-    "360p" |
-    "480p" |
-    "720p" |
-    "1080p" |
-    "1440p" |
-    "4k" |
-    "8k" |
-    "original"
-
-/**
- * - Filepath: internal/mediastream/videofile/info.go
- * - Filename: info.go
- * - Package: videofile
- */
-export type Subtitle = {
-    index: number
-    title?: string
-    language?: string
-    codec: string
-    extension?: string
-    isDefault: boolean
-    isForced: boolean
-    isExternal: boolean
-    link?: string
-}
-
-/**
- * - Filepath: internal/mediastream/videofile/info.go
- * - Filename: info.go
- * - Package: videofile
- */
-export type Video = {
-    codec: string
-    mimeCodec?: string
-    language?: string
-    quality: Quality
-    width: number
-    height: number
-    bitrate: number
-    pixFmt: string
-    colorSpace: string
-    colorTransfer: string
-    colorPrimaries: string
 }
 

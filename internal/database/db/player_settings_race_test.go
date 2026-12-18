@@ -11,12 +11,11 @@ import (
 
 // forgetCachedPlayerSettings empties the transcoding and torrent streaming caches, as a restart of
 // the server does, before and after the test.
+// The transcoding settings are cached in each database's own store (S-15 (d)), empty at first.
 func forgetCachedPlayerSettings(t *testing.T) {
 	t.Helper()
-	CurrMediastreamSettings = nil
 	CurrTorrentstreamSettings = nil
 	t.Cleanup(func() {
-		CurrMediastreamSettings = nil
 		CurrTorrentstreamSettings = nil
 	})
 }
@@ -110,9 +109,9 @@ func TestReplaceCachedMediastreamSettings(t *testing.T) {
 	assert.Same(t, newer, got)
 
 	// Nothing cached (the value was read from the database): nothing is cached.
-	CurrMediastreamSettings = nil
+	database.MediastreamSettingsStore().Set(nil)
 	read, found := database.GetMediastreamSettings()
 	require.True(t, found)
 	database.ReplaceCachedMediastreamSettings(read, withDefaults)
-	assert.Nil(t, CurrMediastreamSettings)
+	assert.Nil(t, database.MediastreamSettingsStore().Get())
 }

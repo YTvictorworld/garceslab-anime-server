@@ -63,7 +63,7 @@ func GenerateHandlerHookEvents(handlersJsonPath string, outputDir string) {
 		"\"seanime/internal/library/summary\"",
 		"\"seanime/internal/manga\"",
 		"\"seanime/internal/manga/downloader\"",
-		"\"seanime/internal/mediastream\"",
+		"mediastream \"seanime/internal/modules/playback/contracts/mediastream\"",
 		"\"seanime/internal/onlinestream\"",
 		"\"seanime/internal/report\"",
 		"\"seanime/internal/sync\"",

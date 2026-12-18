@@ -126,7 +126,10 @@ Codegen stops with an error instead of producing wrong names:
   endpoint then moves to the end of the group in `endpoints.ts`, with the same name and type;
   and `profiles_data.go`, split on purpose in S-12 between the profiles and the library
   modules' `webapi/`, so `API_ENDPOINTS.PROFILES_DATA` keeps every endpoint; the order inside
-  the group changes, not the names);
+  the group changes, not the names; and `debrid.go`, split in S-15 (d) between
+  `internal/handlers` (the debrid settings, the torrents on the account) and the playback
+  module's `webapi/` (the stream start and cancel), so `API_ENDPOINTS.DEBRID` keeps every
+  endpoint);
 - two Go types that would get the same TypeScript name in `types.ts`.
 
 ## The AniList client

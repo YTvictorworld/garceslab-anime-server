@@ -29,6 +29,7 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 	app := core.NewApp(appConfigOptions(core.SeanimeFlags{DataDir: dataDir}, nil), nil)
 	t.Cleanup(app.Cleanup)
 	require.NotNil(t, app.PlaybackParts(), "core.NewApp built the playback module")
+	require.True(t, playbackModuleOf(app).PlaylistsStarted(), "core started the module's playlist manager (S-15 (d))")
 
 	set := newModuleSet(app)
 	t.Cleanup(func() { _ = set.stop() })
@@ -48,6 +49,10 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 		"/api/v1/playback-manager/manual-tracking/cancel",
 	} {
 		assert.True(t, mounted["POST "+path], path)
+	}
+	// The debrid stream and direct stream routes (S-15 (d) moves them into the module).
+	for _, route := range playbackModuleRoutes() {
+		assert.True(t, mounted[route], route)
 	}
 
 	// A start reaches the module's handler, behind the same middleware as the legacy routes (a
@@ -85,4 +90,18 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 	assert.False(t, ok, "the requesting client's session ended")
 	_, ok = viewers.Get(otherID)
 	assert.True(t, ok, "another client's session is untouched")
+}
+
+// playbackModuleRoutes are the debrid stream and direct stream routes ("METHOD path") the server
+// mounts, wherever they live (legacy handlers before S-15 (d), the playback module after).
+func playbackModuleRoutes() []string {
+	return []string{
+		"POST /api/v1/debrid/stream/start",
+		"POST /api/v1/debrid/stream/cancel",
+		"POST /api/v1/directstream/play/localfile",
+		"GET /api/v1/directstream/stream",
+		"HEAD /api/v1/directstream/stream",
+		"GET /api/v1/directstream/att/*",
+		"POST /api/v1/directstream/subs/convert-subs",
+	}
 }

@@ -18,7 +18,6 @@ import (
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/library_explorer"
-	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -28,7 +27,6 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
-	"seanime/internal/playlist"
 	"seanime/internal/plugin"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
@@ -90,7 +88,7 @@ type (
 
 		// Streaming
 		DirectStreamManager     player.DirectStreams
-		MediastreamRepository   *mediastream.Repository
+		MediastreamRepository   player.Transcoder // the playback module's transcoder (S-15 (d))
 		TorrentstreamRepository *torrentstream.Repository
 
 		// Players
@@ -153,8 +151,8 @@ type (
 		// Plugin system
 		HookManager hook.Manager
 
-		// Features
-		PlaylistManager *playlist.Manager
+		// Features (the playlist manager is the playback module's since refactor step S-15 (d):
+		// core starts it through PlaybackParts.StartPlaylists)
 		LibraryExplorer *library_explorer.LibraryExplorer
 
 		// Show this version's tour on the frontend
@@ -272,6 +270,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		SettingsStore:            configOpts.Settings.App,
 		DebridSettingsStore:      configOpts.Settings.Debrid,
 		DummyDebridSettingsStore: configOpts.Settings.DummyDebrid,
+		MediastreamSettingsStore: configOpts.Settings.Mediastream,
 		ExtraModels:              append(append([]any{}, configOpts.ModuleModels...), configOpts.ParkedModels...),
 	})
 	if err != nil {

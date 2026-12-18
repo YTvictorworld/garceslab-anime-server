@@ -2074,167 +2074,6 @@
     }
   },
   {
-    "name": "HandleDebridStartStream",
-    "trimmedName": "DebridStartStream",
-    "comments": [
-      "HandleDebridStartStream",
-      "",
-      "\t@summary start stream from debrid.",
-      "\t@desc This starts streaming a torrent from the debrid service.",
-      "\t@returns bool",
-      "\t@route /api/v1/debrid/stream/start [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "start stream from debrid.",
-      "descriptions": [
-        "This starts streaming a torrent from the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/stream/start",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AniDBEpisode",
-          "jsonName": "aniDBEpisode",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AutoSelect",
-          "jsonName": "autoSelect",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-          "typescriptType": "HibikeTorrent_AnimeTorrent",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "FileId",
-          "jsonName": "fileId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "FileIndex",
-          "jsonName": "fileIndex",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "PlaybackType",
-          "jsonName": "playbackType",
-          "goType": "playback.StreamPlaybackType",
-          "usedStructType": "modules/playback/contracts.StreamPlaybackType",
-          "typescriptType": "DebridClient_StreamPlaybackType",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "BatchEpisodeFiles",
-          "jsonName": "batchEpisodeFiles",
-          "goType": "hibiketorrent.BatchEpisodeFiles",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
-          "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleDebridCancelStream",
-    "trimmedName": "DebridCancelStream",
-    "comments": [
-      "HandleDebridCancelStream",
-      "",
-      "\t@summary cancel stream from debrid.",
-      "\t@desc This cancels a stream from the debrid service.",
-      "\t@returns bool",
-      "\t@route /api/v1/debrid/stream/cancel [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "cancel stream from debrid.",
-      "descriptions": [
-        "This cancels a stream from the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/stream/cancel",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Options",
-          "jsonName": "options",
-          "goType": "playback.CancelStreamOptions",
-          "usedStructType": "modules/playback/contracts.CancelStreamOptions",
-          "typescriptType": "DebridClient_CancelStreamOptions",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleDirectorySelector",
     "trimmedName": "DirectorySelector",
     "comments": [
@@ -2276,110 +2115,6 @@
       "returns": "handlers.DirectorySelectorResponse",
       "returnGoType": "handlers.DirectorySelectorResponse",
       "returnTypescriptType": "DirectorySelectorResponse"
-    }
-  },
-  {
-    "name": "HandleDirectstreamPlayLocalFile",
-    "trimmedName": "DirectstreamPlayLocalFile",
-    "comments": [
-      "HandleDirectstreamPlayLocalFile",
-      "",
-      "\t@summary request local file stream.",
-      "\t@desc This requests a local file stream and returns the media container to start the playback.",
-      "\t@returns mediastream.MediaContainer",
-      "\t@route /api/v1/directstream/play/localfile [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/directstream.go",
-    "filename": "directstream.go",
-    "api": {
-      "summary": "request local file stream.",
-      "descriptions": [
-        "This requests a local file stream and returns the media container to start the playback."
-      ],
-      "endpoint": "/api/v1/directstream/play/localfile",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "mediastream.MediaContainer",
-      "returnGoType": "mediastream.MediaContainer",
-      "returnTypescriptType": "Mediastream_MediaContainer"
-    }
-  },
-  {
-    "name": "HandleDirectstreamConvertSubs",
-    "trimmedName": "DirectstreamConvertSubs",
-    "comments": [
-      "HandleDirectstreamConvertSubs",
-      "",
-      "\t@summary converts subtitles from one format to another.",
-      "\t@returns string",
-      "\t@route /api/v1/directstream/subs/convert-subs [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/directstream.go",
-    "filename": "directstream.go",
-    "api": {
-      "summary": "converts subtitles from one format to another.",
-      "descriptions": [],
-      "endpoint": "/api/v1/directstream/subs/convert-subs",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Url",
-          "jsonName": "url",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Content",
-          "jsonName": "content",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "To",
-          "jsonName": "to",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "string",
-      "returnGoType": "string",
-      "returnTypescriptType": "string"
     }
   },
   {
@@ -4584,7 +4319,7 @@
           "name": "StreamType",
           "jsonName": "streamType",
           "goType": "mediastream.StreamType",
-          "usedStructType": "mediastream.StreamType",
+          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
           "typescriptType": "Mediastream_StreamType",
           "required": true,
           "descriptions": []
@@ -4608,8 +4343,8 @@
           "descriptions": []
         }
       ],
-      "returns": "mediastream.MediaContainer",
-      "returnGoType": "mediastream.MediaContainer",
+      "returns": "modules/playback/contracts/mediastream.MediaContainer",
+      "returnGoType": "modules/playback/contracts/mediastream.MediaContainer",
       "returnTypescriptType": "Mediastream_MediaContainer"
     }
   },
@@ -4651,7 +4386,7 @@
           "name": "StreamType",
           "jsonName": "streamType",
           "goType": "mediastream.StreamType",
-          "usedStructType": "mediastream.StreamType",
+          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
           "typescriptType": "Mediastream_StreamType",
           "required": true,
           "descriptions": []
@@ -7522,6 +7257,271 @@
       "returns": "[]modules/library/contracts/lists.ProfileRecentlyWatched",
       "returnGoType": "modules/library/contracts/lists.ProfileRecentlyWatched",
       "returnTypescriptType": "Array\u003cProfileRecentlyWatched\u003e"
+    }
+  },
+  {
+    "name": "HandleDebridStartStream",
+    "trimmedName": "DebridStartStream",
+    "comments": [
+      "HandleDebridStartStream",
+      "",
+      "\t@summary start stream from debrid.",
+      "\t@desc This starts streaming a torrent from the debrid service.",
+      "\t@returns bool",
+      "\t@route /api/v1/debrid/stream/start [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "start stream from debrid.",
+      "descriptions": [
+        "This starts streaming a torrent from the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/stream/start",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AniDBEpisode",
+          "jsonName": "aniDBEpisode",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AutoSelect",
+          "jsonName": "autoSelect",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+          "typescriptType": "HibikeTorrent_AnimeTorrent",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "FileId",
+          "jsonName": "fileId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "FileIndex",
+          "jsonName": "fileIndex",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "PlaybackType",
+          "jsonName": "playbackType",
+          "goType": "playback.StreamPlaybackType",
+          "usedStructType": "modules/playback/contracts.StreamPlaybackType",
+          "typescriptType": "DebridClient_StreamPlaybackType",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "BatchEpisodeFiles",
+          "jsonName": "batchEpisodeFiles",
+          "goType": "hibiketorrent.BatchEpisodeFiles",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
+          "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDebridCancelStream",
+    "trimmedName": "DebridCancelStream",
+    "comments": [
+      "HandleDebridCancelStream",
+      "",
+      "\t@summary cancel stream from debrid.",
+      "\t@desc This cancels a stream from the debrid service.",
+      "\t@returns bool",
+      "\t@route /api/v1/debrid/stream/cancel [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "cancel stream from debrid.",
+      "descriptions": [
+        "This cancels a stream from the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/stream/cancel",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Options",
+          "jsonName": "options",
+          "goType": "playback.CancelStreamOptions",
+          "usedStructType": "modules/playback/contracts.CancelStreamOptions",
+          "typescriptType": "DebridClient_CancelStreamOptions",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDirectstreamPlayLocalFile",
+    "trimmedName": "DirectstreamPlayLocalFile",
+    "comments": [
+      "HandleDirectstreamPlayLocalFile",
+      "",
+      "\t@summary request local file stream.",
+      "\t@desc This requests a local file stream and returns the media container to start the playback.",
+      "\t@returns mediastream.MediaContainer",
+      "\t@route /api/v1/directstream/play/localfile [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/directstream.go",
+    "filename": "directstream.go",
+    "api": {
+      "summary": "request local file stream.",
+      "descriptions": [
+        "This requests a local file stream and returns the media container to start the playback."
+      ],
+      "endpoint": "/api/v1/directstream/play/localfile",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "mediastream.MediaContainer",
+      "returnGoType": "mediastream.MediaContainer",
+      "returnTypescriptType": "Mediastream_MediaContainer"
+    }
+  },
+  {
+    "name": "HandleDirectstreamConvertSubs",
+    "trimmedName": "DirectstreamConvertSubs",
+    "comments": [
+      "HandleDirectstreamConvertSubs",
+      "",
+      "\t@summary converts subtitles from one format to another.",
+      "\t@returns string",
+      "\t@route /api/v1/directstream/subs/convert-subs [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/directstream.go",
+    "filename": "directstream.go",
+    "api": {
+      "summary": "converts subtitles from one format to another.",
+      "descriptions": [],
+      "endpoint": "/api/v1/directstream/subs/convert-subs",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Url",
+          "jsonName": "url",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Content",
+          "jsonName": "content",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "To",
+          "jsonName": "to",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
     }
   },
   {

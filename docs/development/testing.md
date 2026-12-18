@@ -16,7 +16,7 @@ A flaky test is not a known failure: find the cause instead of adding it to the 
 flakes, run the package many times with the race detector:
 
 ```sh
-go test -race -count=200 ./internal/playlist/
+go test -race -count=200 ./internal/modules/playback/application/playlist/
 ```
 
 ## Data races
@@ -102,10 +102,16 @@ Races fixed so far, and the pattern to avoid:
   transcoding and torrent streaming on by changing it before saving, and the mediastream module
   filled in the default ffmpeg and ffprobe paths in it, while the modules refresh and other
   requests read it. Build a changed copy (`next := *prev`) and save it, or swap it into the cache
-  (`ReplaceCachedMediastreamSettings`). The two caches (`CurrMediastreamSettings`,
-  `CurrTorrentstreamSettings`) are read and written under a lock now. Regression tests (`-race`):
-  `handlers/getting_started_player_settings_test.go`,
-  `mediastream/settings_copy_test.go`, `database/db/player_settings_race_test.go`.
+  (`ReplaceCachedMediastreamSettings`). The transcoding settings are cached in a settings store
+  since S-15 (d) (`Database.MediastreamSettingsStore`, a compare-and-swap replaces the cached
+  value); the torrent streaming cache (`CurrTorrentstreamSettings`) is read and written under a
+  lock. Regression tests (`-race`): `handlers/getting_started_player_settings_test.go`,
+  `modules/playback/infrastructure/transcoder/settings_copy_test.go`,
+  `database/db/player_settings_race_test.go`.
+- **A settings save restarts the transcoder while the player reads it** (#243): the transcoder's
+  settings, running cassette, folders and loaded file are behind locks, each request uses one
+  cassette, and restarts are serialized. Regression test (`-race`):
+  `modules/playback/infrastructure/transcoder/settings_race_test.go`.
 - **A value computed in the background and read by requests needs a lock or an atomic**
   (library size, #233): `UpdateLibrarySize` wrote `App.TotalLibrarySize` from a goroutine while
   the library collection read it. It is an `atomic.Uint64` behind `App.LibrarySize()` now.
@@ -431,7 +437,8 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
   `TestPlaylistManagerPlayEpisodeWithoutMediaPlayer` (which panics on the old code every time).
   `TestPlaylistManagerPlayEpisodePrevious` is no longer on the known-failing list. The playlist tests
   read the manager's state through the same locked getters, and
-  `go test -race -count=200 ./internal/playlist/` passes.
+  `go test -race -count=200 ./internal/playlist/` passes (the package is
+  `internal/modules/playback/application/playlist` since S-15 (d)).
 
 ## Plugin tests run offline (#164)
 

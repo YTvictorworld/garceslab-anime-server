@@ -8,7 +8,6 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/extension_repo/prompt"
-	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
@@ -40,7 +39,7 @@ type AppContextModules struct {
 	DebridSettings                  func() *models.DebridSettings
 	ContinuityManager               continuity.Manager
 	FileCacher                      *filecache.Cacher
-	MediastreamRepository           *mediastream.Repository
+	MediastreamRepository           player.Transcoder
 	TorrentstreamRepository         *torrentstream.Repository
 	FillerManager                   *fillermanager.FillerManager
 	VideoCore                       player.VideoCore
@@ -208,7 +207,7 @@ type AppContextImpl struct {
 	debridClientRepository          mo.Option[playback.DebridClient]
 	debridSettings                  mo.Option[func() *models.DebridSettings]
 	torrentstreamRepository         mo.Option[*torrentstream.Repository]
-	mediastreamRepository           mo.Option[*mediastream.Repository]
+	mediastreamRepository           mo.Option[player.Transcoder]
 	continuityManager               mo.Option[continuity.Manager]
 	fileCacher                      mo.Option[*filecache.Cacher]
 	onRefreshAnilistAnimeCollection mo.Option[func()]
@@ -237,7 +236,7 @@ func NewAppContext() AppContext {
 		debridClientRepository:          mo.None[playback.DebridClient](),
 		debridSettings:                  mo.None[func() *models.DebridSettings](),
 		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
-		mediastreamRepository:           mo.None[*mediastream.Repository](),
+		mediastreamRepository:           mo.None[player.Transcoder](),
 		continuityManager:               mo.None[continuity.Manager](),
 		fileCacher:                      mo.None[*filecache.Cacher](),
 		onRefreshAnilistAnimeCollection: mo.None[func()](),

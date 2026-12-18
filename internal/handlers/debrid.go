@@ -11,8 +11,6 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	playback "seanime/internal/modules/playback/contracts"
-	"seanime/internal/modules/profiles/contracts/sessions"
-	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"
 )
@@ -414,111 +412,6 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 	return h.RespondWithData(c, torrentInfo)
 }
 
-// HandleDebridStartStream
-//
-//	@summary start stream from debrid.
-//	@desc This starts streaming a torrent from the debrid service.
-//	@returns bool
-//	@route /api/v1/debrid/stream/start [POST]
-func (h *Handler) HandleDebridStartStream(c echo.Context) error {
-	type body struct {
-		MediaId           int                              `json:"mediaId"`
-		EpisodeNumber     int                              `json:"episodeNumber"`
-		AniDBEpisode      string                           `json:"aniDBEpisode"`
-		AutoSelect        bool                             `json:"autoSelect"`
-		Torrent           *hibiketorrent.AnimeTorrent      `json:"torrent"`
-		FileId            string                           `json:"fileId"`
-		FileIndex         *int                             `json:"fileIndex"`
-		PlaybackType      playback.StreamPlaybackType      `json:"playbackType"` // "default" or "externalPlayerLink"
-		ClientId          string                           `json:"clientId"`
-		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles `json:"batchEpisodeFiles"`
-	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	// The desktop media player is parked: refuse before selecting the torrent, adding it to the
-	// debrid service and waiting for its cache, instead of failing at the very end.
-	if b.PlaybackType == playback.PlaybackTypeDefault {
-		return parking.Respond(c, desktopMediaPlayersFeature)
-	}
-
-	b.ClientId = getRequestClientId(c, b.ClientId)
-
-	// Garceslab Anime phase 2: a direct stream (the client plays the debrid link
-	// itself) takes a viewer session; a relayed one takes the playback lane.
-	direct := b.PlaybackType.IsDirect()
-	if direct {
-		if err := h.acquireDirectSession(c, b.ClientId, b.MediaId, b.EpisodeNumber); err != nil {
-			return h.respondPlaybackSlotError(c, err)
-		}
-	} else if err := h.acquireRelayedLane(c, b.ClientId); err != nil {
-		return h.respondPlaybackSlotError(c, err)
-	}
-	releaseOnError := func() {
-		if viewers := h.App.ViewerSessions(); direct && viewers != nil {
-			viewers.Release(b.ClientId, b.MediaId, b.EpisodeNumber, sessions.ReasonFailed)
-		}
-	}
-
-	userAgent := c.Request().Header.Get("User-Agent")
-
-	if b.Torrent != nil {
-		magnet, err := h.App.TorrentRepository.ResolveMagnetLink(b.Torrent)
-		if err != nil {
-			releaseOnError()
-			return h.RespondWithError(c, err)
-		}
-
-		b.Torrent.MagnetLink = magnet
-	}
-
-	err := h.App.DebridClientRepository.StartStream(c.Request().Context(), &playback.StartStreamOptions{
-		MediaId:           b.MediaId,
-		EpisodeNumber:     b.EpisodeNumber,
-		AniDBEpisode:      b.AniDBEpisode,
-		Torrent:           b.Torrent,
-		FileId:            b.FileId,
-		FileIndex:         b.FileIndex,
-		UserAgent:         userAgent,
-		ClientId:          b.ClientId,
-		PlaybackType:      b.PlaybackType,
-		AutoSelect:        b.AutoSelect,
-		BatchEpisodeFiles: b.BatchEpisodeFiles,
-	})
-	if err != nil {
-		releaseOnError()
-		return h.RespondWithError(c, err)
-	}
-
-	return h.RespondWithData(c, true)
-}
-
-// HandleDebridCancelStream
-//
-//	@summary cancel stream from debrid.
-//	@desc This cancels a stream from the debrid service.
-//	@returns bool
-//	@route /api/v1/debrid/stream/cancel [POST]
-func (h *Handler) HandleDebridCancelStream(c echo.Context) error {
-	type body struct {
-		Options *playback.CancelStreamOptions `json:"options"`
-	}
-
-	var b body
-	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
-	}
-
-	// Garceslab Anime phase 2: cancel the requesting client's direct stream (and
-	// free its viewing slot); without one, the relayed stream as upstream.
-	clientID := getRequestClientId(c, "")
-	h.App.DebridClientRepository.CancelStreamFor(clientID, b.Options)
-	if viewers := h.App.ViewerSessions(); viewers != nil && clientID != "" {
-		viewers.Release(clientID, 0, 0, sessions.ReasonStopped)
-	}
-
-	return h.RespondWithData(c, true)
-}
+// The debrid stream routes (start, cancel) are the playback module's since refactor step S-15 (d)
+// (internal/modules/playback/webapi/debrid.go, the same file name, so the web's endpoint group
+// DEBRID keeps them).

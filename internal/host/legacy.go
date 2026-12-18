@@ -6,6 +6,7 @@ import (
 	"os"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/handlers"
@@ -21,6 +22,7 @@ import (
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
 	"seanime/internal/profiles/store"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
@@ -31,7 +33,7 @@ import (
 )
 
 // newSettingsStores creates the stores that cache the app settings (refactor step S-07) and the
-// debrid settings (S-13) for the whole server: core.NewApp passes them to the app database. The legacy bridge
+// debrid settings (S-13) and the transcoding settings (S-15 (d)) for the whole server: core.NewApp passes them to the app database. The legacy bridge
 // db.CurrSettings reads it until it is removed (S-19). (The offline mode's store went with offline
 // mode, parked in S-16a.)
 func newSettingsStores() core.SettingsStores {
@@ -40,6 +42,8 @@ func newSettingsStores() core.SettingsStores {
 		// The debrid settings and the dummy debrid settings (refactor step S-13).
 		Debrid:      settings.NewStore[models.DebridSettings](),
 		DummyDebrid: settings.NewStore[models.DummyDebridSettings](),
+		// The transcoding settings (refactor step S-15 (d), #205's follow-up).
+		Mediastream: settings.NewStore[models.MediastreamSettings](),
 	}
 	db.UseSettingsStoreForCurrSettings(stores.App)
 	return stores
@@ -212,18 +216,26 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		RefreshAnimeCollection: deps.RefreshAnimeCollection,
 		HMACTokenFunc:          deps.HMACTokenFunc,
 		Providers:              deps.Providers,
+		FileCacher:             deps.FileCacher,
 		TrackProbeCacheDir:     deps.TrackProbeCacheDir,
 		Releases:               deps.Releases,
+		Viewers:                deps.Viewers,
+		Lane:                   deps.Lane,
 	})
 	return &core.PlaybackParts{
 		DebridClient:             m.DebridClient(),
 		VideoCore:                m.VideoCore(),
 		Coordinator:              m.Coordinator(),
 		DirectStreams:            m.DirectStreams(),
+		Transcoder:               m.Transcoder(),
 		InitializeDebridProvider: m.InitializeDebridProvider,
 		DebridSettings:           m.DebridSettings,
 		Close:                    m.Close,
-		Module:                   m,
+		InstallViewerSessions:    m.InstallViewerSessions,
+		StartPlaylists: func(deps core.PlaylistDeps) {
+			m.StartPlaylists(deps.TorrentstreamRepository, deps.Playlists)
+		},
+		Module: m,
 	}
 }
 
@@ -239,7 +251,8 @@ func playbackModuleOf(app *core.App) *playback.Module {
 
 // playbackPorts is what the playback module's routes need from the legacy code: the viewer
 // sessions, the requesting profile's collection, the AniList platform, the client identity the
-// legacy middleware resolves and marking an entry as watching.
+// legacy middleware resolves, marking an entry as watching, and the direct stream routes' access
+// checks and local files.
 func playbackPorts(app *core.App) playback.Ports {
 	return playback.Ports{
 		Viewers: app.ViewerSessions,
@@ -252,5 +265,13 @@ func playbackPorts(app *core.App) playback.Ports {
 		OnPlaying:         app.OnDirectSessionPlaying,
 		ClientID:          handlers.RequestClientID,
 		ClientPlatform:    handlers.RequestClientPlatform,
+		// The direct stream routes' access checks and the library's local files (S-15 (d)).
+		MediaConsumptionGuard:     handlers.MediaConsumptionGuard(app),
+		MediaConsumptionDenied:    handlers.MediaConsumptionDenied(app),
+		StrictFilesystemPathGuard: handlers.StrictFilesystemPathGuard(app),
+		LocalFiles: func() ([]*localfile.LocalFile, error) {
+			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
+			return lfs, err
+		},
 	}
 }

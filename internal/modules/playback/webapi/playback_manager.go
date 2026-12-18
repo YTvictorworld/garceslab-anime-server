@@ -4,7 +4,10 @@ import (
 	"errors"
 	"net/http"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/viewersessions"
 	"seanime/internal/modules/profiles/contracts/sessions"
+	"seanime/internal/player"
+	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/parking"
 	"strings"
@@ -19,30 +22,51 @@ import (
 // feature_parked. Refactor step S-15 (c) moved them here from internal/handlers; the file keeps
 // its name, so the web's endpoint group (PLAYBACK_MANAGER) doesn't change.
 
-// Ports are what the handlers need from the legacy request middleware.
+// Ports are what the handlers need from the legacy request middleware and from the players.
 type Ports struct {
 	// ClientID is the client id the client identity middleware resolved ("" if none).
 	ClientID func(c echo.Context) string
 	// ClientPlatform is the client platform the middleware set ("" if none).
 	ClientPlatform func(c echo.Context) string
+
+	// The direct stream routes' (directstream.go). DirectStreams and VideoCore return the
+	// module's players (nil: none).
+	DirectStreams func() player.DirectStreams
+	VideoCore     func() player.VideoCore
+	// MediaConsumptionGuard answers 403 and returns an error when the request may not consume
+	// media; MediaConsumptionDenied returns that error without answering (the stream's handler
+	// writes it as plain text); StrictFilesystemPathGuard answers 403 and returns an error for a
+	// path the strict mode refuses. nil: allowed.
+	MediaConsumptionGuard     func(c echo.Context) error
+	MediaConsumptionDenied    func(r *http.Request) error
+	StrictFilesystemPathGuard func(c echo.Context, path string) error
+	// LocalFiles returns the library's local files.
+	LocalFiles func() ([]*localfile.LocalFile, error)
 }
 
 // Handler serves the playback module's routes.
 type Handler struct {
 	tracking *manualtracking.Tracking
+	sessions *viewersessions.Service
 	ports    Ports
 }
 
-// NewHandler builds the handlers.
-func NewHandler(tracking *manualtracking.Tracking, ports Ports) *Handler {
-	return &Handler{tracking: tracking, ports: ports}
+// NewHandler builds the handlers: the per-device manual tracking and the debrid stream start and
+// cancel with their viewing slots.
+func NewHandler(tracking *manualtracking.Tracking, sessions *viewersessions.Service, ports Ports) *Handler {
+	return &Handler{tracking: tracking, sessions: sessions, ports: ports}
 }
 
-// Routes adds the per-device manual tracking routes.
+// Routes adds the playback module's routes: the per-device manual tracking (this file), the debrid
+// stream routes (debrid.go) and the direct stream routes (directstream.go).
 func (h *Handler) Routes(v1 *echo.Group) {
 	v1.POST("/playback-manager/sync-current-progress", h.HandlePlaybackSyncCurrentProgress)
 	v1.POST("/playback-manager/manual-tracking/start", h.HandlePlaybackStartManualTracking)
 	v1.POST("/playback-manager/manual-tracking/cancel", h.HandlePlaybackCancelManualTracking)
+	if h.sessions != nil {
+		h.debridRoutes(v1)
+	}
+	h.directstreamRoutes(v1)
 }
 
 // requestClientID is the context's client id, else the one the client claims.

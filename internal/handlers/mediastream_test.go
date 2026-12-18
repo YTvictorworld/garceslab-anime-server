@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/events"
-	"seanime/internal/mediastream"
+	mediastream "seanime/internal/modules/playback/infrastructure/transcoder"
 	"seanime/internal/testutil"
 	"strings"
 	"testing"

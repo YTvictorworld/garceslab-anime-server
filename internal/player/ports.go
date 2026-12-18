@@ -1,9 +1,9 @@
 package player
 
 // The player port (refactor step S-15 (c)): what legacy code (core, the handlers, plugins, torrent
-// streaming, the playlist, the transcoder) uses of the playback module's players, which are its
-// infrastructure adapters (internal/modules/playback/infrastructure/{directstream,videocore,
-// mediacore,nativeplayer}). It lives here, next to the player types, because those types hold
+// streaming) uses of the playback module's players, which are its infrastructure adapters
+// (internal/modules/playback/infrastructure/{directstream,videocore,mediacore,nativeplayer,
+// transcoder}). It lives here, next to the player types, because those types hold
 // local files and library entries, which no module contract can carry yet; it moves into the
 // module's contracts with them.
 
@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/playback/contracts/mediastream"
 	"seanime/internal/releases/localfile"
 
 	"github.com/anacrolix/torrent"
@@ -38,6 +39,31 @@ type DirectStreams interface {
 	// ServeEchoStream serves the current stream's bytes (Range requests).
 	ServeEchoStream() http.Handler
 	ServeEchoAttachments(c echo.Context) error
+}
+
+// Transcoder is the transcoder (refactor step S-15 (d): the playback module's
+// infrastructure/transcoder, was internal/mediastream): it plays a local file directly or
+// transcodes it to HLS for the web player, serves the file, its segments, subtitles and fonts, and
+// is restarted with the transcoding settings. The decision of when to transcode will be the
+// module's domain (#100); nothing of it exists yet.
+type Transcoder interface {
+	// InitializeModules (re)starts the transcoder with the settings (it keeps its own copy).
+	InitializeModules(settings *models.MediastreamSettings, cacheDir string, transcodeDir string)
+	RequestDirectPlay(filepath string, clientId string) (*mediastream.MediaContainer, error)
+	RequestTranscodeStream(filepath string, clientId string) (*mediastream.MediaContainer, error)
+	RequestPreloadDirectPlay(filepath string) error
+	RequestPreloadTranscodeStream(filepath string) error
+	ServeEchoDirectPlay(c echo.Context, clientId string) error
+	ServeEchoTranscodeStream(c echo.Context, clientId string) error
+	ServeEchoExtractedSubtitles(c echo.Context) error
+	ServeEchoExtractedAttachments(c echo.Context) error
+	ServeEchoFile(c echo.Context, rawFilePath string, clientId string, libraryPaths []string) error
+	ShutdownTranscodeStream(clientId string)
+	// ClearTranscodeDir empties the transcode directory; CacheWasCleared forgets the media
+	// containers after the cache directory was cleared by hand.
+	ClearTranscodeDir()
+	CacheWasCleared()
+	OnCleanup()
 }
 
 // Coordinator is the media core: the one active playback session of a player, its state, its
