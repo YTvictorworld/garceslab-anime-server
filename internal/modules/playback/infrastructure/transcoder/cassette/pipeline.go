@@ -59,8 +59,9 @@ type Pipeline struct {
 	heads         []head
 	activeHeadsWg sync.WaitGroup
 
-	// killCh is recreated each time a segment is requested. Closing it
-	// aborts any WaitFor in progress.
+	// killCh is closed when a head is killed, which aborts every WaitFor in progress; the next
+	// segment request makes a new one (killSignal). Guarded by headsMu: segment requests of the
+	// same pipeline run at the same time.
 	killCh chan struct{}
 
 	settings *Settings
@@ -175,9 +176,9 @@ func (p *Pipeline) GetIndex(token string) (string, error) {
 // GetSegment blocks until the requested segment is ready and returns the path
 // to the .ts file on disk
 func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
-	// Recreate the kill channel so that a previously-killed pipeline can
-	// service new requests
-	p.killCh = make(chan struct{})
+	// Take the kill channel (a new one if a kill closed the last one, so that a previously-killed
+	// pipeline can service new requests)
+	kill := p.killSignal()
 
 	// Record for velocity tracking
 	p.velocity.Record(seg)
@@ -211,12 +212,27 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 	waitCtx, waitCancel := context.WithTimeout(ctx, 30*time.Second)
 	defer waitCancel()
 
-	if err := p.segments.WaitFor(waitCtx, seg, p.killCh); err != nil {
+	if err := p.segments.WaitFor(waitCtx, seg, kill); err != nil {
 		return "", fmt.Errorf("cassette: %s segment %d not ready: %w", p.label, seg, err)
 	}
 
 	p.prefetch(seg)
 	return p.segmentPath(seg), nil
+}
+
+// killSignal returns the channel a head kill closes. Requests share it until a kill closes it;
+// the first request after that makes a new one. Replacing it on every request (as before #254)
+// raced with the requests reading it, and left the requests already waiting with a channel that
+// no kill would close.
+func (p *Pipeline) killSignal() <-chan struct{} {
+	p.headsMu.Lock()
+	defer p.headsMu.Unlock()
+	select {
+	case <-p.killCh:
+		p.killCh = make(chan struct{})
+	default:
+	}
+	return p.killCh
 }
 
 // segmentPath returns the path for a ready segment
@@ -239,9 +255,9 @@ func (p *Pipeline) Kill() {
 	p.activeHeadsWg.Wait()
 }
 
-// killHeadLocked terminates an encoder head
+// killHeadLocked terminates an encoder head. headsMu must be held (it also guards killCh, so
+// the channel is closed once).
 func (p *Pipeline) killHeadLocked(id int) {
-	defer func() { recover() }() // Guard against double-close of killCh.
 	select {
 	case <-p.killCh:
 	default:
@@ -275,8 +291,8 @@ func (p *Pipeline) killDistantHeads(target int32) {
 		}
 	}
 	// devnote: don't recreate the pipeline context here because we only cancelled
-	// individual heads, not the whole pipeline. p.killCh will be recreated
-	// at the top of GetSegment
+	// individual heads, not the whole pipeline. The next GetSegment makes
+	// a new p.killCh (killSignal)
 }
 
 // encoder head management
