@@ -677,6 +677,13 @@ and channels, never sleeps.
   track waits (`Pipeline.previous`), with the request's context and at most `previousStopLimit`
   (30 s): since the names are unique, the wait only avoids two encoders of one quality at once.
   ffmpeg runs with `cmd.WaitDelay` (5 s).
+- **Signal everything first, then wait** (#255, second review): `Session.Kill` stopped its
+  pipelines one after the other, waiting for each, so behind a stuck 480p stop the audio encoder
+  was never stopped (its ffmpeg kept running and its governor slot). `TestStuckVideoStopStillStopsTheAudio`
+  fails on the code before that. `Pipeline.Stop` signals and returns a channel; `Session.Kill`
+  signals every pipeline before waiting and doesn't block its caller; the tracker no longer waits
+  for a stop, and `Cassette.Destroy` destroys its sessions in parallel, each waiting at most
+  `sessionStopLimit` (10 s) before it removes the files.
 - **Exit 0 is not "read the whole file"** (#258): on a cut-off file real ffprobe prints the
   keyframes it could read, writes "File ended prematurely" to stderr and exits 0.
   `TestCutOffFileIsNotSavedAsFullyIndexed` fakes exactly that: the session still serves the

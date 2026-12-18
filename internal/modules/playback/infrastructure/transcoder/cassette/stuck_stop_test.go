@@ -113,3 +113,20 @@ func TestOverlappingStopsNeverShareSegmentFiles(t *testing.T) {
 	waitStopped(t, a, "the stuck encoder never stopped after its child exited")
 	require.FileExists(t, path, "the stuck encoder's reaper deleted a later pipeline's segment")
 }
+
+// Session.Kill stopped its pipelines one after the other, waiting for each: behind a stuck 480p
+// stop, the audio encoder was never stopped and its ffmpeg kept running (and its governor slot).
+// Every pipeline is told to stop first; a stuck one delays nobody else.
+func TestStuckVideoStopStillStopsTheAudio(t *testing.T) {
+	_, s, _ := stuckSession(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err := s.GetAudioSegment(ctx, 0, 0)
+	require.NoError(t, err)
+	audio := pipelineOf(s, true)
+	require.NotNil(t, audio)
+
+	go s.Kill()
+	waitStopped(t, audio, "the audio encoder was never stopped behind the stuck 480p stop")
+	require.Error(t, audio.ctx.Err())
+}

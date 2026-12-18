@@ -277,9 +277,10 @@ func (p *Pipeline) segmentPath(seg int32) string {
 	return filepath.ToSlash(p.segments.Path(seg))
 }
 
-// Kill signals all ffmpeg heads to stop and closes the pipeline context, waiting
-// for all processes to fully exit to ensure no files are locked
-func (p *Pipeline) Kill() {
+// Stop signals all ffmpeg heads to stop and closes the pipeline context, without waiting: it
+// returns the channel closed once every process has exited (reaped, unfinished files removed),
+// so a caller stopping several pipelines signals them all first and a stuck one delays no other.
+func (p *Pipeline) Stop() <-chan struct{} {
 	p.cancel() // Cancel the global pipeline context
 	p.headsMu.Lock()
 	for i := range p.heads {
@@ -287,10 +288,20 @@ func (p *Pipeline) Kill() {
 	}
 	p.headsMu.Unlock()
 
-	// block until all reaper goroutines have finished, ensuring no ffmpeg
-	// process is still lingering and locking files
-	p.activeHeadsWg.Wait()
-	p.stopOnce.Do(func() { close(p.stopped) })
+	p.stopOnce.Do(func() {
+		go func() {
+			// wait until all reaper goroutines have finished, ensuring no ffmpeg process is
+			// still lingering and locking files
+			p.activeHeadsWg.Wait()
+			close(p.stopped)
+		}()
+	})
+	return p.stopped
+}
+
+// Kill stops the pipeline and waits for all its processes to exit (Stop, then wait).
+func (p *Pipeline) Kill() {
+	<-p.Stop()
 }
 
 // killHeadLocked terminates an encoder head. headsMu must be held (it also guards killCh, so

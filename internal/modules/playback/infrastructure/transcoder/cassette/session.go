@@ -8,6 +8,7 @@ import (
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/rs/zerolog"
 )
@@ -399,11 +400,16 @@ func (s *Session) finishedSegments(key string) map[int32]string {
 	return out
 }
 
-// Kill stops all running encode pipelines and drops them. A killed pipeline can't encode again
-// (its context is cancelled for good), so the next request for the file (a client that came back
-// to it) must get a new one; it reuses the segments the dropped one finished.
-// The pipelines are stopped after the locks are released: Pipeline.Kill waits for ffmpeg to exit.
-func (s *Session) Kill() {
+// sessionStopLimit bounds how long Destroy waits for a session's ffmpeg processes to exit
+// before it removes the output anyway (one stuck on a hung disk never exits).
+const sessionStopLimit = 10 * time.Second
+
+// Kill stops all running encode pipelines and drops them, without waiting: every pipeline is
+// told to stop first (after the locks are released), and the returned channel is closed once all
+// have stopped, so one stuck ffmpeg doesn't keep the others running. A killed pipeline can't
+// encode again (its context is cancelled for good), so the next request for the file (a client
+// that came back to it) must get a new one; it reuses the segments the dropped one finished.
+func (s *Session) Kill() <-chan struct{} {
 	s.videosMu.Lock()
 	videos := s.videos
 	s.videos = make(map[Quality]*Pipeline)
@@ -420,28 +426,46 @@ func (s *Session) Kill() {
 	}
 	s.audiosMu.Unlock()
 
+	stops := make([]<-chan struct{}, 0, len(videos)+len(audios))
 	for _, p := range videos {
-		p.Kill()
+		stops = append(stops, p.Stop())
 	}
 	for _, p := range audios {
-		p.Kill()
+		stops = append(stops, p.Stop())
 	}
+	all := make(chan struct{})
+	go func() {
+		defer close(all)
+		for _, stopped := range stops {
+			<-stopped
+		}
+	}()
+	return all
 }
 
-// Destroy stops everything and removes output directory
+// Destroy stops everything and removes the output directory, once the pipelines have stopped or
+// after sessionStopLimit (a stuck ffmpeg must not keep its session's cleanup waiting forever).
 func (s *Session) Destroy() {
 	s.logger.Debug().Str("path", s.Path).Msg("cassette: destroying session")
-	s.shutdown()
+	stopped := s.shutdown()
+	limit := time.NewTimer(sessionStopLimit)
+	defer limit.Stop()
+	select {
+	case <-stopped:
+	case <-limit.C:
+		s.logger.Warn().Str("path", s.Path).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
+	}
 	_ = os.RemoveAll(s.Out)
 }
 
 // shutdown marks the session destroyed (it creates no pipeline any more) and stops its
-// pipelines, but keeps its output: a newer session of the same file may already use it.
-func (s *Session) shutdown() {
+// pipelines, but keeps its output: a newer session of the same file may already use it. It
+// doesn't wait: the channel is closed once the pipelines have stopped.
+func (s *Session) shutdown() <-chan struct{} {
 	s.videosMu.Lock()
 	s.audiosMu.Lock()
 	s.destroyed = true
 	s.audiosMu.Unlock()
 	s.videosMu.Unlock()
-	s.Kill()
+	return s.Kill()
 }
