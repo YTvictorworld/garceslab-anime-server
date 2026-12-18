@@ -114,6 +114,32 @@ func TestOverlappingStopsNeverShareSegmentFiles(t *testing.T) {
 	require.FileExists(t, path, "the stuck encoder's reaper deleted a later pipeline's segment")
 }
 
+// The new pipeline gives up waiting for a stuck stop (previousStopLimit) and encodes on its own.
+// The stuck encoder's half-written segment stayed on disk, and the next pipeline of the quality
+// (whose previous one stopped cleanly) took it as ready. Nothing the stuck encoder left unfinished
+// is ever reused, and its reaper deletes none of the later pipelines' files.
+func TestGivingUpOnAStuckStopReusesNothingItLeft(t *testing.T) {
+	c, s, release := stuckSession(t)
+	c.settings.previousStopLimit = 100 * time.Millisecond
+	a := dropVideo(t, s)
+
+	// B gives up waiting for A and encodes segment 4 itself.
+	path4, content := readSegment(t, s, 4)
+	require.Equal(t, "complete\n", content)
+
+	release()
+	waitStopped(t, a, "the stuck encoder never stopped after its child exited")
+	require.FileExists(t, path4, "the stuck encoder's reaper deleted a later pipeline's segment")
+
+	// B is dropped and stops cleanly; C must not take A's half-written segment 2 as ready.
+	b := pipelineOf(s, false)
+	require.NotNil(t, b)
+	s.Kill()
+	waitStopped(t, b, "a pipeline whose ffmpeg quits on request didn't stop")
+	_, content = readSegment(t, s, 2)
+	require.Equal(t, "complete\n", content, "the player got the stuck encoder's half-written segment")
+}
+
 // Session.Kill stopped its pipelines one after the other, waiting for each: behind a stuck 480p
 // stop, the audio encoder was never stopped and its ffmpeg kept running (and its governor slot).
 // Every pipeline is told to stop first; a stuck one delays nobody else.

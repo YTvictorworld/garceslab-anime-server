@@ -9,6 +9,10 @@ import (
 // it still holds (exec.Cmd.WaitDelay).
 const defaultFfmpegWaitDelay = 5 * time.Second
 
+// defaultPreviousStopLimit bounds how long a new pipeline waits for the dropped one of its quality
+// or track to stop before it starts encoding anyway (an ffmpeg stuck on a hung disk never exits).
+const defaultPreviousStopLimit = 30 * time.Second
+
 // HwAccelProfile holds ffmpeg flags for a hardware backend
 type HwAccelProfile struct {
 	// Name is the identifier for logging
@@ -41,6 +45,15 @@ type Settings struct {
 
 	// ffmpegWaitDelay is defaultFfmpegWaitDelay when zero (tests make it longer).
 	ffmpegWaitDelay time.Duration
+	// previousStopLimit is defaultPreviousStopLimit when zero (tests make it shorter).
+	previousStopLimit time.Duration
+}
+
+func (s *Settings) previousStopWait() time.Duration {
+	if s.previousStopLimit > 0 {
+		return s.previousStopLimit
+	}
+	return defaultPreviousStopLimit
 }
 
 func (s *Settings) waitDelay() time.Duration {

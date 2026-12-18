@@ -110,10 +110,6 @@ type PipelineConfig struct {
 	Previous *Pipeline
 }
 
-// previousStopLimit bounds how long a new pipeline waits for the dropped one of its quality or
-// track to stop before it starts encoding anyway (an ffmpeg stuck on a hung disk never exits).
-const previousStopLimit = 30 * time.Second
-
 // NewPipeline creates a pipeline and initializes its segment table
 func NewPipeline(cfg PipelineConfig) *Pipeline {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -174,7 +170,7 @@ func (p *Pipeline) reuseFinishedSegments() {
 	}
 }
 
-// waitPrevious waits, at most previousStopLimit, for the dropped pipeline of this quality or
+// waitPrevious waits, at most Settings.previousStopLimit (30 s), for the dropped pipeline of this quality or
 // track to stop, so two encoders of the same quality don't run at once. It is only an
 // optimisation (their files never share a name), so on the limit it lets the new one start.
 func (p *Pipeline) waitPrevious(ctx context.Context) error {
@@ -182,7 +178,7 @@ func (p *Pipeline) waitPrevious(ctx context.Context) error {
 	if prev == nil {
 		return nil
 	}
-	limit := time.NewTimer(previousStopLimit)
+	limit := time.NewTimer(p.settings.previousStopWait())
 	defer limit.Stop()
 	select {
 	case <-prev.stopped:

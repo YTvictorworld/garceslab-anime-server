@@ -666,7 +666,11 @@ and channels, never sleeps.
   segment list says so), never a file just because it is on disk. `TestOverlappingStopsNeverShareSegmentFiles`
   (A stuck stopping, B made and dropped, then C) fails on the code before that (C served A's
   half-written segment): C encodes it itself, and A's reaper, once it runs, deletes none of C's
-  files.
+  files. `TestGivingUpOnAStuckStopReusesNothingItLeft` shortens `Settings.previousStopLimit` (zero
+  means 30 s) so the new pipeline gives up waiting for the stuck one: it encodes on its own, the
+  stuck encoder's reaper later deletes none of its files, and the next pipeline (whose previous
+  one stopped cleanly) doesn't take the stuck encoder's half-written segment as ready; that last
+  step fails on the code before the generations.
 - **A wait for another process needs a limit and the request's context** (#255, review): a
   stopped ffmpeg whose stop never ends (a hung disk, a child holding its stderr) made every new
   pipeline of the session wait for it forever. `TestStuckEncoderStopBlocksOnlyItsOwnPipeline`
@@ -674,7 +678,7 @@ and channels, never sleeps.
   checks that other qualities and audio tracks work at once and that a new request of the same
   quality returns when its 200 ms context ends; it fails on the first version of the fix (the
   720p request blocked behind the stuck 480p stop). Only the next pipeline of the same quality or
-  track waits (`Pipeline.previous`), with the request's context and at most `previousStopLimit`
+  track waits (`Pipeline.previous`), with the request's context and at most `Settings.previousStopLimit`
   (30 s): since the names are unique, the wait only avoids two encoders of one quality at once.
   ffmpeg runs with `cmd.WaitDelay` (5 s).
 - **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine

@@ -63383,6 +63383,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "previousStopLimit",
+        "jsonName": "previousStopLimit",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
