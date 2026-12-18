@@ -157,7 +157,11 @@ passes a constructor for it to `core.NewApp` (`ConfigOptions.DebridProviders`), 
 models (`ConfigOptions.ModuleModels`). `mobile/` passes neither (no debrid provider there). The
 other debrid tables (`debrid_settings`, `dummy_debrid_settings`, `debrid_torrent_items`) stay in
 `internal/database` while legacy code reads them, and the stream start (`internal/debrid/client`)
-moves to `playback` in S-15. See `internal/modules/debrid/README.md`.
+moves to `playback` in S-15. See `internal/modules/debrid/README.md`. S-15 (a) split the stream
+start into use cases without moving it: `start_stream.go` (choose the release and file, add it,
+wait for the link, hand it over), `cancel_stream.go`, `slots.go` (one slot for the relayed stream
+and one per client for direct streams) and `language_wait.go` (the fallback when the release in
+the profile's subtitle language isn't ready in time); `stream.go` keeps the types.
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
@@ -326,7 +330,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | Safety nets | S-04 the generated types don't depend on where code lives (codegen check); S-05 the architecture test | done (#93, #95) |
 | Skeleton | S-06 `internal/host`, `shared/{httpx,logging,eventbus}` and a startup smoke test; S-07 settings without a global variable | S-06 done (#107, [startup](#startup-and-the-module-lifecycle)); S-07 is #110 (tests first) and #111 ([settings](#how-the-settings-are-read)) |
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)); S-09 is #227 (with S-17d, [the library](#target-layout)) |
-| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)) |
+| What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)); S-15 (a), splitting the debrid stream start into use cases, is #235 (PR 3, with S-16c (b)) |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)) |
 | Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |
@@ -409,8 +413,8 @@ a few are grouped).
 | 8 | Torrent clients and auto-downloader | `torrent_clients`, `library/autodownloader` | **Parked** (#159): `internal/parked/torrentclients` and `internal/parked/autodownloader`. |
 | 9 | Own torrent streaming (P2P, switched off) | `torrentstream` | Parked. |
 | 10 | Local library scanner | `library/scanner`, `autoscanner`, `localfiles` | **Parked** (S-16b, after S-14 moved its matching to `releases`): `internal/parked/scanner` (scan, scan summaries, manual match, test dump, the automatic rescan and file watcher; its tables `scan_summaries` and `shelved_local_files` in `internal/parked/scanner/models`). The scanned files (`local_files`) stay readable and editable: the library, the anime entries and the TV app use them. |
-| 11 | Nakama (watch together) | `nakama` | Parked last, on the server and in the TV app: it is entangled with `playlist` and `torrentstream`. |
-| 12 | Desktop media players | `mediaplayers`, `mpvcore` | **Parked** (#225): `internal/parked/mediaplayers`, with the desktop playback manager (`library/playbackmanager`) and its global manual tracking (owner's decision). Direct streams always open in the video core. The manual tracking routes stay for the TV's direct play (per-device tracking in viewer sessions). `mpvcore` waits for S-15. |
+| 11 | Nakama (watch together) | `nakama` | **Parked** (#235, S-16c (b)): `internal/parked/nakama` (connecting to another server, sharing the library as a host, watch parties; 25 routes). The library, the anime entries and the playlist editor only show this server's own files; the Nakama settings still load and save. The TV app never used it (its Nakama hooks are unused). |
+| 12 | Desktop media players | `mediaplayers`, `mpvcore` | **Parked** (#225): `internal/parked/mediaplayers`, with the desktop playback manager (`library/playbackmanager`) and its global manual tracking (owner's decision). Direct streams always open in the video core. The manual tracking routes stay for the TV's direct play (per-device tracking in viewer sessions). The desktop app's mpv core ("MpvPrism") is **parked** too (#235, S-16c (b)): `internal/parked/mpvcore`. |
 | — | Manga | `manga` | **Reader parked** (#159): `internal/parked/manga` (chapters, pages, sources, server downloads). The manga lists and entries (AniList data used by My Lists, Discover and the entry page) stay in `internal/manga`. It will be one of the first features brought back; the first TODO is choosing where the manga come from. |
 | — | Electron and gomobile builds | `seanime-denshi/`, `mobile/` | Parked: the code is deleted and a `README.md` in a top-level `parked/` folder keeps what they did, the TODO list and the tag; they have no routes or models. |
 
