@@ -79,15 +79,21 @@ func (e *SlotError) Unwrap() error { return e.Err }
 // Start starts a debrid stream for the requesting client. A direct stream (the client plays the
 // debrid link itself) takes a viewer session; a relayed one takes the playback lane and ends the
 // client's direct session. device names the client for "Now watching". If the start fails, the
-// direct session it took is released; so is the relayed lane (#250), right away or when the start
+// direct session it took is released (that session only, by its id: #256); so is the relayed lane (#250), right away or when the start
 // fails later, but only if this start took it while it was free and nobody took it since.
 func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, device string) error {
 	direct := opts.PlaybackType.IsDirect()
 	releaseLane := func() {}
+	sessionID := ""
 	if direct {
-		if err := s.acquireDirectSession(ctx, opts.ClientId, opts.MediaId, opts.EpisodeNumber, device); err != nil {
+		id, err := s.acquireDirectSession(ctx, opts.ClientId, opts.MediaId, opts.EpisodeNumber, device)
+		if err != nil {
 			return &SlotError{Err: err}
 		}
+		// #256: the stream is named after this session, so its failure or the session's end
+		// touches only this start, never a newer one on the same device.
+		sessionID = id
+		ctx = playback.WithViewerSession(ctx, sessionID)
 	} else {
 		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
 		if err != nil {
@@ -101,8 +107,10 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 			releaseLane()
 			return
 		}
-		if viewers := s.viewers(); viewers != nil {
-			viewers.Release(opts.ClientId, opts.MediaId, opts.EpisodeNumber, sessions.ReasonFailed)
+		// By id (#256): a newer start of the same episode on the same device took a new session,
+		// which this failure must leave alone.
+		if viewers := s.viewers(); viewers != nil && sessionID != "" {
+			_, _ = viewers.ReleaseByID(sessionID, sessions.ReasonFailed)
 		}
 	}
 
@@ -132,12 +140,12 @@ func (s *Service) Cancel(clientID string, opts *playback.CancelStreamOptions) {
 	}
 }
 
-// acquireDirectSession takes a viewing slot for a direct debrid stream of the requesting client.
-// Without profiles (or viewer sessions) it does nothing.
-func (s *Service) acquireDirectSession(ctx context.Context, clientID string, mediaID, episode int, device string) error {
+// acquireDirectSession takes a viewing slot for a direct debrid stream of the requesting client
+// and returns its session id. Without profiles (or viewer sessions) it does nothing ("").
+func (s *Service) acquireDirectSession(ctx context.Context, clientID string, mediaID, episode int, device string) (string, error) {
 	viewers := s.viewers()
 	if viewers == nil {
-		return nil
+		return "", nil
 	}
 	req := sessions.AcquireRequest{
 		ClientID: clientID,
@@ -148,8 +156,11 @@ func (s *Service) acquireDirectSession(ctx context.Context, clientID string, med
 	if p := profiles.FromContext(ctx); p != nil {
 		req.ProfileID, req.ProfileName = p.ID, p.Name
 	}
-	_, err := viewers.Acquire(req)
-	return err
+	sess, err := viewers.Acquire(req)
+	if err != nil {
+		return "", err
+	}
+	return sess.ID, nil
 }
 
 // acquireRelayedLane takes the single relayed playback lane (phase 1) for the requesting client,
@@ -230,6 +241,12 @@ func (s *Service) Install() {
 			case playback.DirectStreamReady:
 				viewers.SetState(clientId, info.MediaId, info.EpisodeNumber, sessions.StateReady)
 			case playback.DirectStreamFailed:
+				// The session the failed stream was started for, by id (#256); a stream started
+				// without one (a plugin) by its episode, as before.
+				if info.SessionId != "" {
+					_, _ = viewers.ReleaseByID(info.SessionId, sessions.ReasonFailed)
+					return
+				}
 				viewers.Release(clientId, info.MediaId, info.EpisodeNumber, sessions.ReasonFailed)
 			}
 		})
@@ -239,16 +256,17 @@ func (s *Service) Install() {
 
 // StreamCanceller is the part of the debrid stream start a viewer session's end uses.
 type StreamCanceller interface {
-	CancelDirectStream(clientId string, opts *playback.CancelStreamOptions) bool
+	CancelDirectStreamOf(clientId, sessionId string, opts *playback.CancelStreamOptions) bool
 }
 
-// OnSessionEnded is the viewer sessions' OnRelease: it cancels the client's pending debrid
-// resolve (the torrent stays on the debrid service) and logs the end. streams is read when a
-// session ends (nil: nothing to cancel).
+// OnSessionEnded is the viewer sessions' OnRelease: it cancels the pending debrid resolve of the
+// stream started for that session (the torrent stays on the debrid service; a newer start of the
+// same device keeps its stream, #256) and logs the end. streams is read when a session ends (nil:
+// nothing to cancel).
 func OnSessionEnded(streams func() StreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
 	return func(s sessions.ViewerSession, reason sessions.Reason) {
 		if c := streams(); c != nil {
-			c.CancelDirectStream(s.ClientID, &playback.CancelStreamOptions{RemoveTorrent: false})
+			c.CancelDirectStreamOf(s.ClientID, s.ID, &playback.CancelStreamOptions{RemoveTorrent: false})
 		}
 		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
 	}

@@ -15,6 +15,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -396,4 +397,38 @@ func TestDirectLinkNamesTheReleaseAndARetryReusesTheSlot(t *testing.T) {
 		return n == 2
 	})
 	require.ElementsMatch(t, []string{"tv-a", "tv-b"}, repo.DirectStreamClientIds(), "one slot per client, retries included")
+}
+
+// #256: a direct stream is named after the viewer session its start took. Ending that session
+// cancels it only while it is still the client's stream: a newer start of the same device (a new
+// session) keeps its own. Its failure is reported with that session.
+func TestDirectStreamBelongsToItsViewerSession(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, obs := newSessionTestRepo(t, provider)
+	sm := repo.streamManager
+
+	older := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a")
+	newer := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b")
+	require.True(t, older.isStopped(), "the newer start replaced it")
+
+	require.False(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil), "the older session's end")
+	require.False(t, newer.isStopped(), "the newer start's stream keeps going")
+	require.ElementsMatch(t, []string{"tv-a"}, repo.DirectStreamClientIds())
+	require.False(t, repo.CancelDirectStreamOf("tv-a", "", nil), "no session: nothing to match")
+	require.False(t, newer.isStopped())
+
+	sm.notifyDirect(newer, DirectStreamFailed)
+	got := obs()
+	require.NotEmpty(t, got)
+	require.Equal(t, "session-b", got[len(got)-1].info.SessionId)
+
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil), "its own session's end")
+	require.True(t, newer.isStopped())
+	require.Empty(t, repo.DirectStreamClientIds())
+
+	// A start through the routes records the session from the context.
+	ctx := playback.WithViewerSession(context.Background(), "session-c")
+	require.NoError(t, repo.StartStream(ctx, directStart("tv-a", 1, "hash1")))
+	require.False(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil))
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-c", nil))
 }

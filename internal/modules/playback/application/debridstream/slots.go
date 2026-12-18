@@ -15,6 +15,7 @@ type streamSlot struct {
 	mu                    sync.Mutex // guards the fields below the ids
 	clientId              string
 	isDirect              bool
+	sessionId             string // the viewer session a direct stream was started for ("": none, #256)
 	mediaId               int
 	episodeNumber         int
 	mediaTitle            string
@@ -30,11 +31,20 @@ type streamSlot struct {
 // relayed stream replaces the relayed stream (any client) and its client's
 // direct stream. Other clients' direct streams are left alone.
 func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
+	return s.takeSlotFor(opts, "")
+}
+
+// takeSlotFor is takeSlot for a start that took viewer session sessionId (direct streams only):
+// the session's end cancels this stream only while it is still the client's (#256).
+func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string) *streamSlot {
 	slot := &streamSlot{
 		clientId:      opts.ClientId,
 		isDirect:      opts.PlaybackType.IsDirect() && opts.ClientId != "",
 		mediaId:       opts.MediaId,
 		episodeNumber: opts.EpisodeNumber,
+	}
+	if slot.isDirect {
+		slot.sessionId = sessionId
 	}
 	var replaced []*streamSlot
 	s.mu.Lock()
@@ -87,7 +97,7 @@ func (s *StreamManager) notifyDirect(slot *streamSlot, ev DirectStreamEvent) {
 	}
 	if f := s.repository.directStreamObserver; f != nil {
 		slot.mu.Lock()
-		info := DirectStreamInfo{MediaId: slot.mediaId, EpisodeNumber: slot.episodeNumber, MediaTitle: slot.mediaTitle}
+		info := DirectStreamInfo{MediaId: slot.mediaId, EpisodeNumber: slot.episodeNumber, MediaTitle: slot.mediaTitle, SessionId: slot.sessionId}
 		slot.mu.Unlock()
 		f(slot.clientId, info, ev)
 	}

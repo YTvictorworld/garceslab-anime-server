@@ -27,11 +27,28 @@ func (s *StreamManager) cancelStream(opts *CancelStreamOptions) {
 // reports false when the client has no direct stream, so callers can fall back
 // to cancelStream (the relayed stream, upstream behaviour).
 func (s *StreamManager) cancelClientStream(clientId string, opts *CancelStreamOptions) bool {
+	return s.cancelClientStreamIf(clientId, opts, func(*streamSlot) bool { return true })
+}
+
+// cancelClientStreamOf cancels the direct stream of clientId only if it was started for viewer
+// session sessionId (#256): when a session ends, a newer start of the same device, which took a
+// new session, keeps its stream.
+func (s *StreamManager) cancelClientStreamOf(clientId, sessionId string, opts *CancelStreamOptions) bool {
+	if sessionId == "" {
+		return false
+	}
+	return s.cancelClientStreamIf(clientId, opts, func(slot *streamSlot) bool { return slot.sessionId == sessionId })
+}
+
+// cancelClientStreamIf cancels the direct stream of clientId if owned says so (checked under the
+// lock that takeSlot holds when it replaces the stream).
+func (s *StreamManager) cancelClientStreamIf(clientId string, opts *CancelStreamOptions, owned func(*streamSlot) bool) bool {
 	if clientId == "" {
 		return false
 	}
 	s.mu.Lock()
 	slot, ok := s.direct[clientId]
+	ok = ok && owned(slot)
 	if ok {
 		delete(s.direct, clientId)
 	}

@@ -21,6 +21,9 @@ type Streams interface {
 	CancelStreamFor(clientId string, opts *CancelStreamOptions)
 	// CancelDirectStream cancels only the client's direct stream; false if it had none.
 	CancelDirectStream(clientId string, opts *CancelStreamOptions) bool
+	// CancelDirectStreamOf cancels the client's direct stream only if it was started for viewer
+	// session sessionId (WithViewerSession); false otherwise. A newer start's stream stays.
+	CancelDirectStreamOf(clientId, sessionId string, opts *CancelStreamOptions) bool
 	// GetStreamURL returns the URL of the relayed stream.
 	GetStreamURL() (string, bool)
 	// GetStreamURLFor returns the URL of the client's direct stream, else the relayed one.
@@ -76,6 +79,9 @@ type (
 		MediaId       int
 		EpisodeNumber int
 		MediaTitle    string
+		// SessionId is the viewer session the stream was started for ("": none, see
+		// WithViewerSession).
+		SessionId string
 	}
 
 	StreamPlaybackType string

@@ -55,8 +55,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		return fmt.Errorf("debridstream: Failed to start stream: %w", err)
 	}
 
-	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces).
-	slot := s.takeSlot(opts)
+	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces), named
+	// after the viewer session a direct start took (#256).
+	slot := s.takeSlotFor(opts, playback.ViewerSessionID(ctx))
 	ws := s.eventsFor(slot)
 	if slot.isDirect {
 		ctx = releases.WithStatusClient(ctx, slot.clientId)

@@ -58919,6 +58919,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "SessionId",
+        "jsonName": "SessionId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []

@@ -78,6 +78,11 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
 - `CancelStream` keeps upstream's meaning (the relayed stream). `CancelStreamFor(client)`
   cancels that client's direct stream, or the relayed one if it has none (what the cancel
   route does). `CancelDirectStream(client)` never touches the relayed stream.
+- A direct stream is named after the viewer session its start took (#256). When a session
+  ends, only the stream started for it is cancelled (`CancelDirectStreamOf`), and a failed
+  start, or its stream's late failure, ends only its own session. So if the same TV starts the
+  same episode twice and the older start fails after the newer one succeeded, the newer one
+  keeps its session and its stream.
 - Status events of a direct stream go to its client (`SendEventTo`); a relayed stream
   still broadcasts, as upstream.
 - An observer hears *resolving* (with the title), *ready* and *failed* (never the link);
