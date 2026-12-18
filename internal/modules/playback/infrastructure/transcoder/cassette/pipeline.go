@@ -229,9 +229,13 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 	p.velocity.Record(seg)
 
 	// if the user jumped far, kill all distant heads
-	// immediately so we don't waste resources
+	// immediately so we don't waste resources. The kill closes the channel this request took
+	// (the requests waiting on the killed heads must stop waiting), so this request waits on the
+	// new one instead: it is about to start the head it needs and must not fail with its own kill.
 	if p.velocity.DetectSeek(50) {
-		p.killDistantHeads(seg)
+		if fresh := p.killDistantHeads(seg); fresh != nil {
+			kill = fresh
+		}
 	}
 
 	if p.segments.IsReady(seg) {
@@ -322,7 +326,14 @@ func (p *Pipeline) killHeadLocked(id int) {
 	if h.cancel != nil {
 		h.cancel()
 	}
-	if h.segment == -1 || h.cmd == nil {
+	if h.segment == -1 {
+		return
+	}
+	if h.cmd == nil {
+		// Its ffmpeg is still starting: runHead sees the cancelled head and stops it. Free the
+		// slot now, or the request that sought would take the range as covered and wait for a
+		// head that never comes instead of starting its own.
+		p.heads[id] = deletedHead()
 		return
 	}
 	// use Kill to guarantee termination across platforms (os.Interrupt is
@@ -331,10 +342,13 @@ func (p *Pipeline) killHeadLocked(id int) {
 	p.heads[id] = deletedHead()
 }
 
-// killDistantHeads kills distant heads on seek
-func (p *Pipeline) killDistantHeads(target int32) {
+// killDistantHeads kills distant heads on seek. When it killed any, it returns the new kill
+// channel (made under the same lock, so a later kill closes it) for the request that sought,
+// which waits on the head it starts next; it returns nil when nothing was killed.
+func (p *Pipeline) killDistantHeads(target int32) <-chan struct{} {
 	p.headsMu.Lock()
 	defer p.headsMu.Unlock()
+	killed := false
 	for i, h := range p.heads {
 		if h.segment == -1 {
 			continue
@@ -343,11 +357,17 @@ func (p *Pipeline) killDistantHeads(target int32) {
 			p.logger.Trace().Int("eid", i).Int32("at", h.segment).Int32("target", target).
 				Msg("cassette: killing distant head after seek")
 			p.killHeadLocked(i)
+			killed = true
 		}
 	}
+	if !killed {
+		return nil
+	}
 	// devnote: don't recreate the pipeline context here because we only cancelled
-	// individual heads, not the whole pipeline. The next GetSegment makes
-	// a new p.killCh (killSignal)
+	// individual heads, not the whole pipeline. The requests already waiting keep the closed
+	// channel and stop waiting; the seeking request and the next ones share this new one.
+	p.killCh = make(chan struct{})
+	return p.killCh
 }
 
 // encoder head management

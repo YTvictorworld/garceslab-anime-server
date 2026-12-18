@@ -636,7 +636,7 @@ writes and channels, never sleeps.
 ## Concurrent segment requests, half-written segments and cut-off files in the transcoder (#254, #255, #258)
 
 Tests in `internal/modules/playback/infrastructure/transcoder/cassette`
-(`segment_race_test.go`, `partial_segment_test.go`, `ffprobe_truncated_test.go`). Shell scripts
+(`segment_race_test.go`, `partial_segment_test.go`, `ffprobe_truncated_test.go`, `seek_wait_test.go`). Shell scripts
 stand in for ffprobe and ffmpeg; the steps are ordered with a named pipe, files the scripts write
 and channels, never sleeps.
 
@@ -708,6 +708,19 @@ and channels, never sleeps.
   uses an ffmpeg path that can't start; both fail on the code before. Every way out of `runHead`
   before the process is registered now frees the slot and cancels the head's context (a deferred
   cleanup).
+- **A request must not wait on its own kill** (#262): the request that seeks far away kills the
+  distant heads, and that kill closed the channel the request itself was about to wait on, so it
+  failed at once and the player had to ask for the segment again. `TestFarSeekRequestWaitsForItsNewHead`
+  plays segment 0, then asks for segment 150; its fake ffmpeg writes the new head's segments only
+  once the test opens a named pipe, after the head said (through another named pipe) that it
+  started. It fails on the code before (the request returned "context canceled" before the gate
+  opened) and checks that a request already waiting on the killed head is still told to stop.
+  `killDistantHeads` now makes the new kill channel under `headsMu` and the seeking request waits
+  on it. `TestFarSeekPastAStartingHeadStartsItsOwn` puts a head whose ffmpeg is still starting
+  (`cmd: nil`) over the segment sought: the kill left its slot, so the seeking request took the
+  range as covered and waited 30 s; `killHeadLocked` now frees such a slot at once (the starting
+  head sees its cancelled context and kills its own ffmpeg). It fails with only that change
+  reverted.
 - **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine
   could add itself to the pipeline's wait group after a stop had begun waiting on it (a data race
   that `-race` reported in the give-up test). `TestStopWhileAHeadStartsDoesNotRace` starts a head
