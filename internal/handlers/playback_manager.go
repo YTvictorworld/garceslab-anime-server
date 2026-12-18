@@ -10,7 +10,7 @@ import (
 
 // The desktop playback manager and the old global manual progress tracking are parked
 // (internal/parked/mediaplayers, issue #143). These three routes stay because the TV's direct play
-// uses them: a client with a viewer session (Garceslab Anime phase 2, internal/profiles/sessions)
+// uses them: a client with a viewer session (Garceslab Anime phase 2, internal/modules/profiles/application/sessions)
 // gets its own tracking. Without viewer sessions they answer 501 feature_parked.
 
 // manualTrackingFeature is the name in the answer of the parked part of these routes.

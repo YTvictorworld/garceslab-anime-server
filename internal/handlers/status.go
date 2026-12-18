@@ -10,7 +10,7 @@ import (
 	"seanime/internal/constants"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"seanime/internal/util/anonymize"

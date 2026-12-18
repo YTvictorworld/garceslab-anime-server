@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
-	"seanime/internal/profiles"
+	"seanime/internal/events"
 	"seanime/internal/util"
 	"testing"
 
@@ -24,16 +24,15 @@ func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T
 	t.Setenv("TEST_ENV", "true")
 	database, err := db.NewDatabase("", "seanime", &logger)
 	require.NoError(t, err)
-	svc, err := profiles.Open(profiles.Options{DataDir: t.TempDir(), Logger: &logger})
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = svc.Close() })
+	parts := openTestProfiles(t, t.TempDir(), events.NewMockWSEventManager(&logger), &logger)
 	app := &core.App{
 		Config:               &core.Config{},
 		Logger:               &logger,
 		Database:             database,
 		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
 		ClientIdentitySecret: "test-client-identity-secret",
-		Profiles:             svc,
+		Profiles:             parts.Service,
+		ProfilesParts:        parts,
 	}
 	app.Config.Server.Password = "test-password"
 	app.ServerPasswordHash = util.HashSHA256Hex("test-password")
@@ -42,13 +41,13 @@ func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T
 	mounted := 0
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutesWithModules(app, e, func(v1 *echo.Group) {
+	InitRoutesWithModules(app, e, ModuleRoutes{V1: func(v1 *echo.Group) {
 		mounted++
 		v1.GET("/module-probe", func(c echo.Context) error {
 			moduleCalls++
 			return c.String(http.StatusOK, "module")
 		})
-	})
+	}})
 	require.Equal(t, 1, mounted, "the modules' routes are mounted once")
 
 	call := func(path, token string) int {
@@ -83,7 +82,7 @@ func TestInitRoutesStillServesTheLegacyRoutes(t *testing.T) {
 	e := echo.New()
 	InitRoutes(app, e)
 	withModules := echo.New()
-	InitRoutesWithModules(app, withModules, nil)
+	InitRoutesWithModules(app, withModules, ModuleRoutes{})
 	assert.Equal(t, len(e.Routes()), len(withModules.Routes()))
 	assert.Greater(t, len(e.Routes()), 200)
 }

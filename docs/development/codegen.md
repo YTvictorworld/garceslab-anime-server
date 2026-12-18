@@ -112,6 +112,9 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
    what the web and the TV compile against. Episode tags (S-08) is an example: the same 449
    declarations in `types.ts`, `endpoints.ts` and `hooks_template.ts` byte-identical.
 
+A handler in a module may name a type of its own package with the package name in `@returns`
+(`@returns webapi.ProfileSettingsResponse`), unless an import of the file already uses that name.
+
 Codegen stops with an error instead of producing wrong names:
 
 - a package in `internal/modules/<module>` or `internal/parked/<feature>` (or an import of one)
@@ -120,7 +123,10 @@ Codegen stops with an error instead of producing wrong names:
 - two files with routes and the same name in different folders (except a parked feature's
   `webapi/`, which may reuse the name of a legacy file on purpose: its routes stay in that web
   group, e.g. the extension playground's `extensions.go` in `API_ENDPOINTS.EXTENSIONS`; the
-  endpoint then moves to the end of the group in `endpoints.ts`, with the same name and type);
+  endpoint then moves to the end of the group in `endpoints.ts`, with the same name and type;
+  and `profiles_data.go`, split on purpose in S-12 between the profiles and the library
+  modules' `webapi/`, so `API_ENDPOINTS.PROFILES_DATA` keeps every endpoint; the order inside
+  the group changes, not the names);
 - two Go types that would get the same TypeScript name in `types.ts`.
 
 ## The AniList client

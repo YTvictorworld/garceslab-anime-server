@@ -1817,7 +1817,7 @@ export type GetPlaylistEpisodes_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/profiles.go
+ * - Filepath: internal/modules/profiles/webapi/profiles.go
  * - Filename: profiles.go
  * - Endpoint: /api/v1/profiles/{id}
  * @description
@@ -1831,7 +1831,7 @@ export type UpdateProfile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles.go
+ * - Filepath: internal/modules/profiles/webapi/profiles.go
  * - Filename: profiles.go
  * - Endpoint: /api/v1/profiles/{id}
  * @description
@@ -1845,7 +1845,7 @@ export type DeleteProfile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles.go
+ * - Filepath: internal/modules/profiles/webapi/profiles.go
  * - Filename: profiles.go
  * - Endpoint: /api/v1/profiles/{id}/restore
  * @description
@@ -1859,7 +1859,7 @@ export type RestoreProfile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles.go
+ * - Filepath: internal/modules/profiles/webapi/profiles.go
  * - Filename: profiles.go
  * - Endpoint: /api/v1/profiles/{id}/pin
  * @description
@@ -1870,7 +1870,7 @@ export type SetProfilePin_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles.go
+ * - Filepath: internal/modules/profiles/webapi/profiles.go
  * - Filename: profiles.go
  * - Endpoint: /api/v1/profiles/{id}/select
  * @description
@@ -1885,7 +1885,7 @@ export type SelectProfile_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/library/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/me/lists/{listId}
  * @description
@@ -1899,7 +1899,7 @@ export type DeleteMyCustomList_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/library/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/me/lists/{listId}/items/{mediaId}
  * @description
@@ -1917,7 +1917,7 @@ export type AddToMyCustomList_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/library/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/me/lists/{listId}/items/{mediaId}
  * @description
@@ -1935,7 +1935,7 @@ export type RemoveFromMyCustomList_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/profiles/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/{id}/import/anilist
  * @description
@@ -1949,7 +1949,7 @@ export type ImportProfileAnilist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/profiles/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/{id}/import/server-account
  * @description
@@ -1963,7 +1963,7 @@ export type ImportProfileServerAccount_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/profiles/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/{id}/import/json
  * @description
@@ -1977,7 +1977,7 @@ export type ImportProfileJSON_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_data.go
+ * - Filepath: internal/modules/profiles/webapi/profiles_data.go
  * - Filename: profiles_data.go
  * - Endpoint: /api/v1/profiles/{id}/export
  * @description
@@ -1995,7 +1995,7 @@ export type ExportProfile_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/profiles_library.go
+ * - Filepath: internal/modules/library/webapi/profiles_library.go
  * - Filename: profiles_library.go
  * - Endpoint: /api/v1/profiles/me/favourites/{kind}/{refId}
  * @description
@@ -2013,7 +2013,7 @@ export type AddMyFavourite_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_library.go
+ * - Filepath: internal/modules/library/webapi/profiles_library.go
  * - Filename: profiles_library.go
  * - Endpoint: /api/v1/profiles/me/favourites/{kind}/{refId}
  * @description
@@ -2031,7 +2031,7 @@ export type RemoveMyFavourite_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_library.go
+ * - Filepath: internal/modules/library/webapi/profiles_library.go
  * - Filename: profiles_library.go
  * - Endpoint: /api/v1/profiles/me/lists/{listId}
  * @description
@@ -2045,7 +2045,7 @@ export type UpdateMyCustomList_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_library.go
+ * - Filepath: internal/modules/library/webapi/profiles_library.go
  * - Filename: profiles_library.go
  * - Endpoint: /api/v1/profiles/me/entries/{mediaId}
  * @description
@@ -2059,7 +2059,7 @@ export type GetMyListEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/profiles_library.go
+ * - Filepath: internal/modules/library/webapi/profiles_library.go
  * - Filename: profiles_library.go
  * - Endpoint: /api/v1/profiles/me/entries/{mediaId}
  * @description
@@ -2077,7 +2077,7 @@ export type EditMyListEntry_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/profiles_player.go
+ * - Filepath: internal/modules/profiles/webapi/profiles_player.go
  * - Filename: profiles_player.go
  * - Endpoint: /api/v1/profiles/me/player-prefs
  * @description
@@ -2093,7 +2093,7 @@ export type PatchMyPlayerPrefs_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/profiles_viewers.go
+ * - Filepath: internal/modules/profiles/webapi/profiles_viewers.go
  * - Filename: profiles_viewers.go
  * - Endpoint: /api/v1/profiles/viewers/{sessionId}/stop
  * @description

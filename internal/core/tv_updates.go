@@ -5,8 +5,8 @@ package core
 // step S-09 moved the rest of the TV updates into the module; internal/host passes this to it.
 
 import (
+	"seanime/internal/modules/profiles/contracts/sessions"
 	tvupdates "seanime/internal/modules/tvupdates/contracts"
-	"seanime/internal/profiles/sessions"
 )
 
 // tvDeviceLabel is the device label of viewer sessions started from an LG

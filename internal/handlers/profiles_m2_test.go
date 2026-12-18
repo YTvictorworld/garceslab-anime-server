@@ -5,7 +5,6 @@ import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
-	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library"
@@ -13,16 +12,16 @@ import (
 	lists "seanime/internal/modules/library/contracts/lists"
 	listsrouter "seanime/internal/modules/library/infrastructure/router"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
-	"seanime/internal/profiles"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"seanime/internal/util/result"
 	"testing"
 	"time"
 
-	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -44,13 +43,12 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 	env := newProfilesTestEnv(t)
 	logger := zerolog.Nop()
 	fake := profilestest.NewFakeAnilist(t)
-	ws := events.NewWSEventManager(&logger)
 	newLists := library.NewProfileLists
 	if now != nil {
-		newLists = func(svc *profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
+		newLists = func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
 			return listsrouter.New(listsrouter.Options{
 				Meta:             meta,
-				DB:               svc.DB(),
+				DB:               db.Gorm(),
 				Logger:           logger,
 				Now:              now,
 				ActiveProfileIDs: svc.ActiveProfileIDs,
@@ -59,13 +57,12 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 			})
 		}
 	}
-	rt, err := core.NewProfilesRuntime(env.svc, ws, fake, fake, nil, &logger, newLists, nil)
+	rt, err := core.NewProfilesRuntime(env.app.ProfilesParts, fake, fake, nil, &logger, newLists, nil)
 	if err == nil {
-		rt.History = librarysqlite.NewHistoryStore(env.svc.DB())
+		rt.History = librarysqlite.NewHistoryStore(env.app.ProfilesParts.DB.Gorm())
 	}
 	require.NoError(t, err)
 	env.app.ProfilesRuntime = rt
-	env.app.WSEventManager = ws
 	env.app.AnilistPlatformRef = util.NewRef[platform.Platform](rt.Router)
 	env.app.OnRefreshAnilistCollectionFuncs = result.NewMap[string, func()]()
 	cacher, err := filecache.NewCacher(t.TempDir())
@@ -89,9 +86,7 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 	})
 	require.NoError(t, err)
 	env.svc.SetEnforced(true)
-	env.e = echo.New()
-	env.e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutes(env.app, env.e)
+	env.mount()
 	return env, fake
 }
 
@@ -203,9 +198,9 @@ func TestM2EnforcedFlow(t *testing.T) {
 	code, res = env.call("PATCH", "/api/v1/continuity/item", "tv", tokA, map[string]any{"options": map[string]any{"mediaId": 1001, "episodeNumber": 3, "currentTime": 300, "duration": 1440, "kind": "onlinestream"}})
 	require.Equal(t, 200, code, res)
 	n := 0
-	require.NoError(t, env.svc.DB().Raw("SELECT COUNT(*) FROM watch_history WHERE profile_id = ?", ana.ID).Scan(&n).Error)
+	require.NoError(t, env.app.ProfilesParts.DB.Gorm().Raw("SELECT COUNT(*) FROM watch_history WHERE profile_id = ?", ana.ID).Scan(&n).Error)
 	assert.Equal(t, 1, n)
-	require.NoError(t, env.svc.DB().Raw("SELECT COUNT(*) FROM watch_history WHERE profile_id = ?", bruno.ID).Scan(&n).Error)
+	require.NoError(t, env.app.ProfilesParts.DB.Gorm().Raw("SELECT COUNT(*) FROM watch_history WHERE profile_id = ?", bruno.ID).Scan(&n).Error)
 	assert.Zero(t, n)
 
 	// Export A and import it into B.

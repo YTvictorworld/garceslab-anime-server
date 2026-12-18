@@ -223,13 +223,14 @@ func TestParkedModulesAreLoggedAsParked(t *testing.T) {
 	if !strings.Contains(logs.String(), `"module":"catalog","message":"host: Module started"`) {
 		t.Errorf("catalog not logged as started:\n%s", logs.String())
 	}
-	if strings.Contains(logs.String(), `"message":"host: Module started"`) && strings.Count(logs.String(), "host: Module started") != 4 {
+	if strings.Contains(logs.String(), `"message":"host: Module started"`) && strings.Count(logs.String(), "host: Module started") != 5 {
 		t.Errorf("a parked module was logged as started:\n%s", logs.String())
 	}
 }
 
 // The real module list (episodetags since S-08, catalog first since S-17b, titleindex and
-// tvupdates since S-09) builds, starts and stops; an empty list too.
+// tvupdates since S-09, library's list routes since S-12; profiles only when core.NewApp built it,
+// see profiles_test.go) builds, starts and stops; an empty list too.
 func TestActiveModulesStartAndStop(t *testing.T) {
 	mods := activeModules(Deps{Logger: zerolog.Nop(), DataDir: t.TempDir(), IsOffline: func() bool { return false },
 		ActivePlatform: noPlatform})
@@ -237,8 +238,8 @@ func TestActiveModulesStartAndStop(t *testing.T) {
 	for _, m := range mods {
 		names = append(names, m.Name())
 	}
-	if strings.Join(names, ",") != "catalog,episodetags,titleindex,tvupdates" {
-		t.Fatalf("active modules = %v, want [catalog episodetags titleindex tvupdates]", names)
+	if strings.Join(names, ",") != "catalog,episodetags,titleindex,tvupdates,library" {
+		t.Fatalf("active modules = %v, want [catalog episodetags titleindex tvupdates library]", names)
 	}
 	for _, list := range [][]Module{mods, nil} {
 		set, err := buildModuleSet(zerolog.Nop(), eventbus.New(zerolog.Nop()), list)

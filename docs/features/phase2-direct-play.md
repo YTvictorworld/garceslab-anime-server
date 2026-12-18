@@ -36,7 +36,7 @@ it start the same release through the server's direct stream (relayed) and say "
 the server instead." Decode errors go to the server at once. Details: the TV repository's
 [docs/direct-play.md](https://github.com/YTvictorworld/garceslab-anime-tv/blob/main/docs/direct-play.md).
 
-## Viewer sessions (`internal/profiles/sessions`)
+## Viewer sessions (`internal/modules/profiles/application/sessions`)
 
 - One session per **client id** (device). Starting another episode on the same device
   replaces its session without using another slot.
@@ -143,7 +143,7 @@ server instead (one viewer at a time again).
 
 ```bash
 # Unit and handler tests (fake debrid provider, no TorBox):
-go test ./internal/profiles/sessions/ ./internal/debrid/client/ ./internal/handlers/ -run 'Viewer|Direct|Relayed|Lanes|Tracking|Disconnect|Idle'
+go test ./internal/modules/profiles/application/sessions/ ./internal/debrid/client/ ./internal/handlers/ -run 'Viewer|Direct|Relayed|Lanes|Tracking|Disconnect|Idle'
 
 # End to end against a throwaway server with the Dummy Debrid provider:
 scripts/e2e-phase2.sh            # E2E_PORT (default 43391), E2E_DIR (default a temp dir)

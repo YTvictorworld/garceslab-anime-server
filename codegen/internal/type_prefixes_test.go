@@ -1,6 +1,8 @@
 package codegen
 
 import (
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"strings"
@@ -428,6 +430,64 @@ func TestGenerateHandlers_ParkedWebapiJoinsALegacyGroup(t *testing.T) {
 	require.Equal(t, handlers[0].Filename, handlers[1].Filename, "same group: API_ENDPOINTS.EXTENSIONS")
 }
 
+// The profile's data group was split between two modules in refactor step S-12: both webapi
+// files keep the name profiles_data.go and share API_ENDPOINTS.PROFILES_DATA. Any other name, or a
+// legacy file with that name, is still an error.
+func TestGenerateHandlers_SplitProfilesDataGroup(t *testing.T) {
+	route := func(name, path string) string {
+		return "package webapi\n\n// " + name + "\n//\n//\t@summary x.\n//\t@route " + path + " [GET]\n//\t@returns bool\nfunc (h *Handler) " + name + "() error { return nil }\n"
+	}
+	root := writeFiles(t, map[string]string{
+		"internal/modules/library/webapi/profiles_data.go":  route("HandleGetMyCustomLists", "/api/v1/profiles/me/lists"),
+		"internal/modules/profiles/webapi/profiles_data.go": route("HandleGetMyProfileSettings", "/api/v1/profiles/me/settings"),
+		"internal/modules/library/webapi/other.go":          route("HandleA", "/api/v1/a"),
+		"internal/modules/profiles/webapi/other.go":         route("HandleB", "/api/v1/b"),
+		"internal/handlers/profiles_data.go":                strings.Replace(route("HandleC", "/api/v1/c"), "package webapi", "package handlers", 1),
+	})
+	internal := filepath.Join(root, "internal")
+	handlers := []*RouteHandler{}
+	seen := map[string]string{}
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "modules/library/webapi"), &handlers, seen))
+	require.Error(t, generateHandlersFromDir(filepath.Join(internal, "modules/profiles/webapi"), &handlers, seen), "other.go is in both")
+
+	handlers, seen = []*RouteHandler{}, map[string]string{}
+	require.NoError(t, os.Remove(filepath.Join(internal, "modules/profiles/webapi/other.go")))
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "modules/library/webapi"), &handlers, seen))
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "modules/profiles/webapi"), &handlers, seen))
+	err := generateHandlersFromDir(filepath.Join(internal, "handlers"), &handlers, seen)
+	require.Error(t, err, "a legacy file can't join the split group")
+	require.Contains(t, err.Error(), "same name")
+
+	require.True(t, splitGroupOnPurpose("profiles_data.go", "internal/modules/library/webapi", "/abs/internal/modules/profiles/webapi"))
+	require.False(t, splitGroupOnPurpose("profiles_data.go", "internal/modules/library/webapi/x", "internal/modules/profiles/webapi"))
+	require.False(t, splitGroupOnPurpose("profiles.go", "internal/modules/library/webapi", "internal/modules/profiles/webapi"))
+}
+
+// Only the library + profiles pair may share profiles_data.go: any other module pair, the same
+// module twice, a legacy folder or a folder that only looks like a module's is a name clash.
+func TestSplitGroupOnPurposeIsOnlyTheLibraryAndProfilesPair(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{
+		{"internal/modules/library/webapi", "internal/modules/profiles/webapi", true},
+		{"/abs/internal/modules/profiles/webapi", "/abs/internal/modules/library/webapi", true},
+		{`C:\src\internal\modules\profiles\webapi`, "internal/modules/library/webapi", filepath.Separator == '\\'},
+		{"internal/modules/catalog/webapi", "internal/modules/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules/debrid/webapi", false},
+		{"internal/modules/profiles/webapi", "internal/modules/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/handlers", false},
+		{"internal/modules/library/webapi", "internal/parked/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules/profiles/webapi/x", false},
+		{"internal/modules/library/webapi", "internal/modules/profiles", false},
+		{"internal/modules/library/webapi", "/abs/notinternal/modules/profiles/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules//webapi", false},
+	} {
+		require.Equal(t, c.want, splitGroupOnPurpose("profiles_data.go", c.a, c.b), "%s + %s", c.a, c.b)
+		require.False(t, splitGroupOnPurpose("other.go", c.a, c.b), "other.go: %s + %s", c.a, c.b)
+	}
+}
+
 func TestCheckTypescriptNamesAreUnique(t *testing.T) {
 	require.NoError(t, checkTypescriptNamesAreUnique(map[string]*GoStruct{
 		"modules/a/domain.Job": {Package: "modules/a/domain", Name: "Job", FormattedName: "A_Job"},
@@ -461,4 +521,38 @@ type Grid struct {
 	require.Equal(t, "modules/titleindex/domain.Job", s[0].Fields[0].UsedStructType)
 	require.Equal(t, "Record<string, Array<TitleIndex_Job>>", s[0].Fields[1].TypescriptType)
 	require.Equal(t, "modules/titleindex/domain.Job", s[0].Fields[1].UsedStructType)
+}
+
+// A module's handler may name its own package's types with the package name (refactor step S-12:
+// the profile endpoints' answers live in their webapi package): they resolve to that package.
+func TestGenerateHandlers_ModuleNamesItsOwnPackage(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/modules/titleindex/webapi/answer.go": "package webapi\n\ntype Answer struct {\n\tOK bool `json:\"ok\"`\n}\n\n// HandleAnswer\n//\n//\t@summary answers.\n//\t@route /api/v1/answer [GET]\n//\t@returns webapi.Answer\nfunc (h *Handler) HandleAnswer() error { return nil }\n",
+	})
+	handlers := []*RouteHandler{}
+	require.NoError(t, generateHandlersFromDir(filepath.Join(root, "internal/modules/titleindex/webapi"), &handlers, map[string]string{}))
+	require.Len(t, handlers, 1)
+	require.Equal(t, "modules/titleindex/webapi.Answer", handlers[0].Api.ReturnGoType)
+	require.Equal(t, "TitleIndex_Answer", handlers[0].Api.ReturnTypescriptType)
+}
+
+// An import with the package's own name keeps resolving to the import (a parked feature's models
+// package embeds the legacy models.BaseModel).
+func TestNewFileScope_OwnNameDoesNotHideAnImport(t *testing.T) {
+	root := writeFiles(t, map[string]string{
+		"internal/parked/report/models/item.go":   "package models\n\nimport \"seanime/internal/database/models\"\n\ntype Item struct {\n\tmodels.BaseModel\n}\n",
+		"internal/modules/titleindex/webapi/x.go": "package webapi\n\ntype X struct{}\n",
+	})
+	for file, want := range map[string]string{
+		"internal/parked/report/models/item.go":   "models.BaseModel",
+		"internal/modules/titleindex/webapi/x.go": "modules/titleindex/webapi.X",
+	} {
+		p := filepath.Join(root, file)
+		f, err := parser.ParseFile(token.NewFileSet(), p, nil, 0)
+		require.NoError(t, err)
+		scope, err := newFileScope(p, f)
+		require.NoError(t, err)
+		in := map[string]string{"models.BaseModel": "models.BaseModel", "modules/titleindex/webapi.X": "webapi.X"}[want]
+		require.Equal(t, want, scope.qualifyTypeString(in), file)
+	}
 }

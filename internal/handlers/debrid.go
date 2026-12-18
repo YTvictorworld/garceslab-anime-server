@@ -11,7 +11,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/profiles/sessions"
+	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/shared/parking"
 
 	"github.com/labstack/echo/v4"

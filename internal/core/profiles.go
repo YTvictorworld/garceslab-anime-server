@@ -1,6 +1,6 @@
 package core
 
-// Garceslab Anime: local profiles wiring (see internal/profiles/HOOKS.md).
+// Garceslab Anime: local profiles wiring (see internal/modules/profiles/HOOKS.md).
 
 import (
 	"context"
@@ -21,14 +21,13 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/player"
 	"seanime/internal/plugin"
-	"seanime/internal/profiles"
 	"seanime/internal/profiles/metadata"
-	"seanime/internal/profiles/profilews"
-	"seanime/internal/profiles/sessions"
-	"seanime/internal/profiles/settings"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -39,25 +38,23 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// initProfiles opens profiles.db. Startup fails if it can't be opened, if foreign
-// keys aren't enforced or if a migration fails: running without the profile store
-// would silently mix user data.
-func initProfiles(cfg *Config, logger *zerolog.Logger) *profiles.Service {
+// openProfiles builds the profiles module through internal/host's hook (it opens profiles.db).
+// Startup fails if it can't be opened, if foreign keys aren't enforced or if a migration fails:
+// running without the profile store would silently mix user data. nil without the hook (mobile/:
+// no profiles).
+func openProfiles(open OpenProfilesFunc, cfg *Config, ws events.WSEventManagerInterface, logger *zerolog.Logger) *ProfilesParts {
+	if open == nil {
+		return nil
+	}
 	dataDir := cfg.Data.AppDataDir
 	if os.Getenv("TEST_ENV") == "true" {
 		dataDir = "" // in-memory, like seanime.db in tests
 	}
-	svc, err := profiles.Open(profiles.Options{
-		DataDir: dataDir,
-		Enforce: profiles.EnforceFromEnv(),
-		Logger:  logger,
-	})
+	parts, err := open(dataDir, ws, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize profiles database")
 	}
-	svc.StartPurgeLoop()
-	logger.Info().Bool("enforce", svc.Enforced()).Msg("profiles: Profiles database ready")
-	return svc
+	return parts
 }
 
 // ProfilesRuntime is everything the local profiles add at runtime: the router
@@ -65,17 +62,17 @@ func initProfiles(cfg *Config, logger *zerolog.Logger) *profiles.Service {
 // playback, owned by the profile that started it), websocket tagging, the
 // per-profile settings and watch history.
 type ProfilesRuntime struct {
-	Service *profiles.Service
+	Service profiles.Service
 	// Router is the per-profile lists (the library module's, refactor step S-17d): every
 	// platform call goes to the list of the profile in the context.
 	Router lists.Lists
 	Meta   *metadata.Service
-	Lane   *profiles.PlaybackLane
-	Tags   *profilews.Tags
+	Lane   profiles.PlaybackLane
+	Tags   profiles.ConnectionTags
 	// Viewers are the phase 2 viewer sessions: up to SEANIME_MAX_VIEWERS (3)
 	// debrid streams played directly by their devices at the same time.
-	Viewers  *sessions.Registry
-	Settings *settings.Store
+	Viewers  sessions.Registry
+	Settings ProfileSettingsStore
 	History  continuity.HistoryStore
 	// DirectAnilist is the anonymous client without the cache layer (public list
 	// imports: the cache layer stores every user's collection under one key).
@@ -86,7 +83,8 @@ type ProfilesRuntime struct {
 	relayedMedia func() int
 
 	lanePlatformRef *util.Ref[platform.Platform]
-	laneWS          *profilews.ProfileWS
+	laneWS          events.WSEventManagerInterface
+	profileWS       func(profileID int64) events.WSEventManagerInterface
 	logger          *zerolog.Logger
 
 	watchMu     sync.Mutex
@@ -111,36 +109,38 @@ func profilesPlatformEnabled(cfg *Config) bool {
 	return !cfg.Server.Offline
 }
 
-// newProfilesRuntime builds the shared anonymous metadata service and the router.
-func newProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, database *db.Database,
+// newProfilesRuntime builds the shared anonymous metadata service and the router on the profiles
+// module's parts.
+func newProfilesRuntime(parts *ProfilesParts, database *db.Database,
 	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
-	anilistCacheDir string, logger *zerolog.Logger, newHistory func(svc *profiles.Service) continuity.HistoryStore, newLists NewProfileListsFunc) *ProfilesRuntime {
+	anilistCacheDir string, logger *zerolog.Logger, newHistory func(db *sqlitex.DB) continuity.HistoryStore, newLists NewProfileListsFunc) *ProfilesRuntime {
 
 	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
 	helper := anilist_platform.NewPlatformHelper(extensionBankRef, database, logger)
 	cacheLayer := anilistcache.NewCacheLayer(anilistHealth, anonRef)
-	rt, err := NewProfilesRuntime(svc, wsEventManager, cacheLayer, direct, helper, logger, newLists, anilistTransport)
+	rt, err := NewProfilesRuntime(parts, cacheLayer, direct, helper, logger, newLists, anilistTransport)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")
 	}
 	rt.closeAnilistCache = func() { anilistcache.CloseCacheLayer(cacheLayer) }
 	// The per-profile watch history is the library module's store (refactor step S-17c).
 	if newHistory != nil {
-		rt.History = newHistory(svc)
+		rt.History = newHistory(parts.DB)
 	}
 	return rt
 }
 
-// NewProfilesRuntime builds the runtime on the given anonymous AniList clients
-// (cached for metadata, direct for public list imports). Tests pass a fake. newLists builds the
-// per-profile lists (library.NewProfileLists); transport sends a token import's requests.
-func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventManagerInterface, client anilist.AnilistClient,
+// NewProfilesRuntime builds the runtime on the profiles module's parts and the given anonymous
+// AniList clients (cached for metadata, direct for public list imports). Tests pass a fake.
+// newLists builds the per-profile lists (library.NewProfileLists); transport sends a token
+// import's requests.
+func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 	direct anilist.AnilistClient, helper *anilist_platform.PlatformHelper, logger *zerolog.Logger,
 	newLists NewProfileListsFunc, transport *anilistapi.Transport) (*ProfilesRuntime, error) {
 	meta, err := metadata.New(metadata.Options{
 		Client: client,
-		DB:     svc.DB(),
+		DB:     parts.DB.Gorm(),
 		Helper: helper,
 		Logger: logger,
 	})
@@ -151,20 +151,20 @@ func NewProfilesRuntime(svc *profiles.Service, wsEventManager events.WSEventMana
 		return nil, metadata.ErrAuthenticatedClient
 	}
 	rt := &ProfilesRuntime{
-		Service:       svc,
+		Service:       parts.Service,
 		Meta:          meta,
-		Router:        newLists(svc, meta, direct, transport, logger),
-		Lane:          svc.Lane(),
-		Tags:          profilews.NewTags(),
-		Viewers:       newViewerSessions(wsEventManager),
-		Settings:      settings.NewStore(svc.DB()),
+		Router:        newLists(parts.DB, parts.Service, meta, direct, transport, logger),
+		Lane:          parts.Lane,
+		Tags:          parts.Tags,
+		Viewers:       parts.Viewers,
+		Settings:      parts.Settings,
 		DirectAnilist: direct,
+		laneWS:        parts.LaneWS,
+		profileWS:     parts.ProfileWS,
 		logger:        logger,
 		watchRecent:   map[string]time.Time{},
 	}
 	rt.lanePlatformRef = util.NewRef[platform.Platform](rt.Router.LanePlatform(rt.Lane.Context))
-	rt.laneWS = profilews.New(wsEventManager, rt.Tags, rt.Lane.OwnerID)
-	rt.laneWS.BroadcastWithoutProfile = true
 
 	// Plugins act on behalf of the profile that owns the playback they react to
 	// (viewer session or relayed lane, profiles_attribution.go), or none.
@@ -306,7 +306,7 @@ func (a *App) ProfileWS(profileID int64) events.WSEventManagerInterface {
 	if a.ProfilesRuntime == nil || profileID <= 0 {
 		return a.WSEventManager
 	}
-	return profilews.ForProfile(a.WSEventManager, a.ProfilesRuntime.Tags, profileID)
+	return a.ProfilesRuntime.profileWS(profileID)
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -415,7 +415,7 @@ func (a *App) EffectiveSettings(ctx context.Context, global *models.Settings) *m
 	if err != nil {
 		return global
 	}
-	return settings.Effective(global, st)
+	return a.ProfilesRuntime.Settings.Effective(global, st)
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -490,13 +490,7 @@ func (a *App) markProfileWatchingOnStart(ctx context.Context, mediaID int, episo
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-// Phase 2: viewer sessions (internal/profiles/sessions, docs/features/phase2-direct-play.md)
-
-func newViewerSessions(ws events.WSEventManagerInterface) *sessions.Registry {
-	opts := sessions.OptionsFromEnv()
-	opts.Events = ws
-	return sessions.New(opts)
-}
+// Phase 2: viewer sessions (internal/modules/profiles/application/sessions, docs/features/phase2-direct-play.md)
 
 // installViewerSessions connects the viewer sessions to the relayed playback
 // lane and to the debrid streams.
@@ -526,12 +520,7 @@ func (a *App) installViewerSessions() {
 	})
 	// A session that ends (disconnect, idle, Settings → Stop, another device of
 	// the same profile) stops its client's pending debrid resolve.
-	viewers.SetOnRelease(func(s sessions.ViewerSession, reason sessions.Reason) {
-		if a.DebridClientRepository != nil {
-			a.DebridClientRepository.CancelDirectStream(s.ClientID, &debrid_client.CancelStreamOptions{RemoveTorrent: false})
-		}
-		a.Logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
-	})
+	viewers.SetOnRelease(onViewerSessionEnded(a.directStreams, a.Logger))
 	if a.DebridClientRepository != nil {
 		a.DebridClientRepository.SetDirectStreamObserver(func(clientId string, info debrid_client.DirectStreamInfo, ev debrid_client.DirectStreamEvent) {
 			switch ev {
@@ -547,8 +536,34 @@ func (a *App) installViewerSessions() {
 	rt.viewersRunOnce.Do(func() { go viewers.Run(context.Background(), 10*time.Second) })
 }
 
+// directStreamCanceller is the part of the debrid client a viewer session's end uses (the
+// server's *debrid_client.Repository; a fake in tests).
+type directStreamCanceller interface {
+	CancelDirectStream(clientId string, opts *debrid_client.CancelStreamOptions) bool
+}
+
+// directStreams returns the debrid client, read when a session ends (nil without one: never a
+// nil *debrid_client.Repository inside the interface).
+func (a *App) directStreams() directStreamCanceller {
+	if a.DebridClientRepository == nil {
+		return nil
+	}
+	return a.DebridClientRepository
+}
+
+// onViewerSessionEnded is the viewer sessions' OnRelease: it cancels the client's pending debrid
+// resolve (the torrent stays on the debrid service) and logs the end.
+func onViewerSessionEnded(streams func() directStreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
+	return func(s sessions.ViewerSession, reason sessions.Reason) {
+		if c := streams(); c != nil {
+			c.CancelDirectStream(s.ClientID, &debrid_client.CancelStreamOptions{RemoveTorrent: false})
+		}
+		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
+	}
+}
+
 // ViewerSessions returns the viewer sessions registry (nil without profiles).
-func (a *App) ViewerSessions() *sessions.Registry {
+func (a *App) ViewerSessions() sessions.Registry {
 	if a.ProfilesRuntime == nil {
 		return nil
 	}
