@@ -520,12 +520,7 @@ func (a *App) installViewerSessions() {
 	})
 	// A session that ends (disconnect, idle, Settings → Stop, another device of
 	// the same profile) stops its client's pending debrid resolve.
-	viewers.SetOnRelease(func(s sessions.ViewerSession, reason sessions.Reason) {
-		if a.DebridClientRepository != nil {
-			a.DebridClientRepository.CancelDirectStream(s.ClientID, &debrid_client.CancelStreamOptions{RemoveTorrent: false})
-		}
-		a.Logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
-	})
+	viewers.SetOnRelease(onViewerSessionEnded(a.directStreams, a.Logger))
 	if a.DebridClientRepository != nil {
 		a.DebridClientRepository.SetDirectStreamObserver(func(clientId string, info debrid_client.DirectStreamInfo, ev debrid_client.DirectStreamEvent) {
 			switch ev {
@@ -539,6 +534,32 @@ func (a *App) installViewerSessions() {
 		})
 	}
 	rt.viewersRunOnce.Do(func() { go viewers.Run(context.Background(), 10*time.Second) })
+}
+
+// directStreamCanceller is the part of the debrid client a viewer session's end uses (the
+// server's *debrid_client.Repository; a fake in tests).
+type directStreamCanceller interface {
+	CancelDirectStream(clientId string, opts *debrid_client.CancelStreamOptions) bool
+}
+
+// directStreams returns the debrid client, read when a session ends (nil without one: never a
+// nil *debrid_client.Repository inside the interface).
+func (a *App) directStreams() directStreamCanceller {
+	if a.DebridClientRepository == nil {
+		return nil
+	}
+	return a.DebridClientRepository
+}
+
+// onViewerSessionEnded is the viewer sessions' OnRelease: it cancels the client's pending debrid
+// resolve (the torrent stays on the debrid service) and logs the end.
+func onViewerSessionEnded(streams func() directStreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
+	return func(s sessions.ViewerSession, reason sessions.Reason) {
+		if c := streams(); c != nil {
+			c.CancelDirectStream(s.ClientID, &debrid_client.CancelStreamOptions{RemoveTorrent: false})
+		}
+		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
+	}
 }
 
 // ViewerSessions returns the viewer sessions registry (nil without profiles).
