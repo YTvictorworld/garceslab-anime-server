@@ -610,7 +610,7 @@ export type DebridGetTorrentFilePreviews_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/playback/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/stream/start
  * @description
@@ -630,7 +630,7 @@ export type DebridStartStream_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/playback/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/stream/cancel
  * @description

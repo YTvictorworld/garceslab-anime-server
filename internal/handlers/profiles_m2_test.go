@@ -71,6 +71,7 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 	env.app.ContinuityManager.SetSettings(&continuity.Settings{WatchContinuityEnabled: true})
 	env.app.Playlists = library.NewPlaylists(env.app.Database)
 	env.app.InstallProfilesRuntime()
+	env.installViewerSessions() // the playback module's part (S-15 (d))
 	_, err = env.app.Database.UpsertSettings(&models.Settings{
 		BaseModel:      models.BaseModel{ID: 1},
 		Library:        &models.LibrarySettings{AutoUpdateProgress: true},

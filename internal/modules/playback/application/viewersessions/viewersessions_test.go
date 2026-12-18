@@ -1,9 +1,9 @@
-package core
+package viewersessions
 
 import (
-	"seanime/internal/modules/playback/application/debridstream"
 	playback "seanime/internal/modules/playback/contracts"
-	viewersessions "seanime/internal/modules/profiles/application/sessions"
+	registry "seanime/internal/modules/profiles/application/sessions"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"sync"
 	"testing"
@@ -37,12 +37,12 @@ func (f *fakeDirectStreams) all() []string {
 
 // Ending a viewer session (Settings → Stop: ReleaseByID) or deleting its profile (ForgetProfile)
 // cancels the client's pending debrid resolve, and keeps the torrent on the debrid service.
-// The registry is the profiles module's; OnRelease is the one installViewerSessions sets.
+// The registry is the profiles module's; OnRelease is the one Install sets.
 func TestEndingAViewerSessionCancelsItsDebridResolve(t *testing.T) {
 	logger := zerolog.Nop()
 	streams := &fakeDirectStreams{}
-	reg := viewersessions.New(viewersessions.Options{Max: 3})
-	reg.SetOnRelease(onViewerSessionEnded(func() directStreamCanceller { return streams }, &logger))
+	reg := registry.New(registry.Options{Max: 3})
+	reg.SetOnRelease(OnSessionEnded(func() StreamCanceller { return streams }, &logger))
 
 	tv, err := reg.Acquire(sessions.AcquireRequest{ClientID: "tv-a", ProfileID: 1, MediaID: 10, Episode: 1})
 	require.NoError(t, err)
@@ -60,21 +60,28 @@ func TestEndingAViewerSessionCancelsItsDebridResolve(t *testing.T) {
 	require.Equal(t, 1, reg.Count())
 }
 
-// Without a debrid client the session still ends (nothing to cancel), and directStreams never
-// hands back a nil debrid client inside the interface.
+// Without a debrid stream start the session still ends (nothing to cancel), and Install's
+// OnRelease never hands back a nil stream start inside the interface.
 func TestEndingAViewerSessionWithoutDebridClient(t *testing.T) {
 	logger := zerolog.Nop()
-	app := &App{Logger: &logger}
-	require.Nil(t, app.directStreams())
-
-	reg := viewersessions.New(viewersessions.Options{Max: 3})
-	reg.SetOnRelease(onViewerSessionEnded(app.directStreams, app.Logger))
+	reg := registry.New(registry.Options{Max: 3})
+	var streams playback.Streams // none (a nil interface)
+	svc := New(Ports{
+		Viewers: func() sessions.Registry { return reg },
+		Lane:    func() profiles.PlaybackLane { return fakeLane{} },
+		Streams: func() playback.Streams { return streams },
+		Logger:  &logger,
+	})
+	svc.Install()
 	s, err := reg.Acquire(sessions.AcquireRequest{ClientID: "tv-a", ProfileID: 1, MediaID: 10, Episode: 1})
 	require.NoError(t, err)
 	_, err = reg.ReleaseByID(s.ID, sessions.ReasonAdmin)
 	require.NoError(t, err)
 	require.Zero(t, reg.Count())
-
-	app.DebridClientRepository = &debridstream.Repository{}
-	require.NotNil(t, app.directStreams())
 }
+
+// fakeLane is a relayed playback lane nobody holds.
+type fakeLane struct{ profiles.PlaybackLane }
+
+func (fakeLane) ActiveOwner() (*profiles.Profile, bool)                           { return nil, false }
+func (fakeLane) SetCapacityFunc(func(p *profiles.Profile, clientID string) error) {}

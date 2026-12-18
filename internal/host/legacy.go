@@ -214,6 +214,8 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		Providers:              deps.Providers,
 		TrackProbeCacheDir:     deps.TrackProbeCacheDir,
 		Releases:               deps.Releases,
+		Viewers:                deps.Viewers,
+		Lane:                   deps.Lane,
 	})
 	return &core.PlaybackParts{
 		DebridClient:             m.DebridClient(),
@@ -223,6 +225,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		InitializeDebridProvider: m.InitializeDebridProvider,
 		DebridSettings:           m.DebridSettings,
 		Close:                    m.Close,
+		InstallViewerSessions:    m.InstallViewerSessions,
 		Module:                   m,
 	}
 }

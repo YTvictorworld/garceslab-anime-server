@@ -93,8 +93,6 @@ type ProfilesRuntime struct {
 	// client gets it in InstallProfilesRuntime (profiles-hook).
 	trackPreference playback.TrackPreferenceFunc
 
-	viewersRunOnce sync.Once
-
 	// closeAnilistCache stops the background work of the anonymous AniList cache layer (#118).
 	closeAnilistCache func()
 }
@@ -249,7 +247,9 @@ func (a *App) InstallProfilesRuntime() {
 		}
 		return 0
 	}
-	a.installViewerSessions()
+	if a.playbackParts != nil && a.playbackParts.InstallViewerSessions != nil {
+		a.playbackParts.InstallViewerSessions()
+	}
 	if a.DebridClientRepository != nil {
 		a.DebridClientRepository.SetTrackPreference(rt.trackPreference)
 	}
@@ -492,74 +492,9 @@ func (a *App) markProfileWatchingOnStart(ctx context.Context, mediaID int, episo
 //----------------------------------------------------------------------------------------------------------------------
 // Phase 2: viewer sessions (internal/modules/profiles/application/sessions, docs/features/phase2-direct-play.md)
 
-// installViewerSessions connects the viewer sessions to the relayed playback
-// lane and to the debrid streams.
-func (a *App) installViewerSessions() {
-	rt := a.ProfilesRuntime
-	if rt == nil || rt.Viewers == nil {
-		return
-	}
-	viewers := rt.Viewers
-	// The relayed lane takes a viewing slot too.
-	viewers.SetRelayedBusy(func() (int64, string, bool) {
-		p, busy := rt.Lane.ActiveOwner()
-		if !busy {
-			return 0, "", false
-		}
-		if p == nil {
-			return 0, "", true
-		}
-		return p.ID, p.Name, true
-	})
-	rt.Lane.SetCapacityFunc(func(p *profiles.Profile, clientID string) error {
-		var pid int64
-		if p != nil {
-			pid = p.ID
-		}
-		return viewers.Capacity(pid, clientID)
-	})
-	// A session that ends (disconnect, idle, Settings → Stop, another device of
-	// the same profile) stops its client's pending debrid resolve.
-	viewers.SetOnRelease(onViewerSessionEnded(a.directStreams, a.Logger))
-	if a.DebridClientRepository != nil {
-		a.DebridClientRepository.SetDirectStreamObserver(func(clientId string, info playback.DirectStreamInfo, ev playback.DirectStreamEvent) {
-			switch ev {
-			case playback.DirectStreamResolving:
-				viewers.SetTitle(clientId, info.MediaId, info.EpisodeNumber, info.MediaTitle)
-			case playback.DirectStreamReady:
-				viewers.SetState(clientId, info.MediaId, info.EpisodeNumber, sessions.StateReady)
-			case playback.DirectStreamFailed:
-				viewers.Release(clientId, info.MediaId, info.EpisodeNumber, sessions.ReasonFailed)
-			}
-		})
-	}
-	rt.viewersRunOnce.Do(func() { go viewers.Run(context.Background(), 10*time.Second) })
-}
-
-// directStreamCanceller is the part of the debrid client a viewer session's end uses (the
-// playback module's debrid client; a fake in tests).
-type directStreamCanceller interface {
-	CancelDirectStream(clientId string, opts *playback.CancelStreamOptions) bool
-}
-
-// directStreams returns the debrid client, read when a session ends (nil without one).
-func (a *App) directStreams() directStreamCanceller {
-	if a.DebridClientRepository == nil {
-		return nil
-	}
-	return a.DebridClientRepository
-}
-
-// onViewerSessionEnded is the viewer sessions' OnRelease: it cancels the client's pending debrid
-// resolve (the torrent stays on the debrid service) and logs the end.
-func onViewerSessionEnded(streams func() directStreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
-	return func(s sessions.ViewerSession, reason sessions.Reason) {
-		if c := streams(); c != nil {
-			c.CancelDirectStream(s.ClientID, &playback.CancelStreamOptions{RemoveTorrent: false})
-		}
-		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
-	}
-}
+// The viewer sessions' playback side (starting a debrid stream with its slot, connecting the
+// registry to the lane and to the debrid streams) is the playback module's since refactor step
+// S-15 (d): internal/modules/playback/application/viewersessions.
 
 // ViewerSessions returns the viewer sessions registry (nil without profiles).
 func (a *App) ViewerSessions() sessions.Registry {
@@ -567,6 +502,14 @@ func (a *App) ViewerSessions() sessions.Registry {
 		return nil
 	}
 	return a.ProfilesRuntime.Viewers
+}
+
+// playbackLane returns the relayed playback lane (nil without profiles).
+func (a *App) playbackLane() profiles.PlaybackLane {
+	if a.ProfilesRuntime == nil {
+		return nil
+	}
+	return a.ProfilesRuntime.Lane
 }
 
 // OnDirectSessionPlaying runs when a direct session's player starts the episode

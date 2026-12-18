@@ -17,15 +17,18 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/infrastructure/directstream"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/modules/playback/infrastructure/nativeplayer"
 	"seanime/internal/modules/playback/infrastructure/videocore"
 	"seanime/internal/modules/playback/webapi"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
@@ -62,16 +65,23 @@ type Deps struct {
 	TrackProbeCacheDir string
 	// Releases are the releases module's services (nil: streams can't choose a release).
 	Releases releases.Releases
+	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (both nil
+	// without profiles). They are read on every call: core installs the profiles runtime after it
+	// builds the module.
+	Viewers func() sessions.Registry
+	Lane    func() profiles.PlaybackLane
 }
 
-// Module is the playback module. Its routes are the per-device manual tracking (the other
-// playback routes are still in internal/handlers); it has no background work of its own: the
-// players work on request.
+// Module is the playback module. Its routes are the per-device manual tracking and the debrid
+// stream start and cancel (the other playback routes are still in internal/handlers); it has no
+// background work of its own: the players work on request (the viewer sessions' checks are the
+// profiles module's registry's).
 type Module struct {
 	videoCore     *videocore.VideoCore
 	coordinator   *mediacore.Coordinator
 	directStreams *directstream.Manager
 	debridClient  *debridstream.Repository
+	sessions      *viewersessions.Service
 	handler       *webapi.Handler
 }
 
@@ -103,13 +113,14 @@ func (m *Module) SetPorts(ports Ports) {
 		RefreshCollection: ports.RefreshCollection,
 		OnPlaying:         ports.OnPlaying,
 	})
-	m.handler = webapi.NewHandler(tracking, webapi.Ports{ClientID: ports.ClientID, ClientPlatform: ports.ClientPlatform})
+	m.handler = webapi.NewHandler(tracking, m.sessions, webapi.Ports{ClientID: ports.ClientID, ClientPlatform: ports.ClientPlatform})
 }
 
 // Name is the module's folder name.
 func (m *Module) Name() string { return "playback" }
 
-// Routes adds the per-device manual tracking routes (nothing before SetPorts).
+// Routes adds the per-device manual tracking routes and the debrid stream routes (nothing before
+// SetPorts).
 func (m *Module) Routes(v1 *echo.Group) {
 	if m.handler != nil {
 		m.handler.Routes(v1)
@@ -165,24 +176,38 @@ func New(deps Deps) *Module {
 		MediacoreCoordinator:       coordinator,
 		HMACTokenFunc:              deps.HMACTokenFunc,
 	})
+	debridClient := debridstream.NewRepository(&debridstream.NewRepositoryOptions{
+		Logger:              deps.Logger,
+		WSEventManager:      deps.WSEventManager,
+		Database:            deps.Database,
+		TorrentRepository:   deps.TorrentRepository,
+		DirectStreamManager: directStreams,
+		MetadataProviderRef: deps.MetadataProviderRef,
+		PlatformRef:         deps.PlatformRef,
+		Providers:           deps.Providers,
+		TrackProbeCacheDir:  deps.TrackProbeCacheDir,
+		Releases:            deps.Releases,
+	})
 	return &Module{
 		videoCore:     vc,
 		coordinator:   coordinator,
 		directStreams: directStreams,
-		debridClient: debridstream.NewRepository(&debridstream.NewRepositoryOptions{
-			Logger:              deps.Logger,
-			WSEventManager:      deps.WSEventManager,
-			Database:            deps.Database,
-			TorrentRepository:   deps.TorrentRepository,
-			DirectStreamManager: directStreams,
-			MetadataProviderRef: deps.MetadataProviderRef,
-			PlatformRef:         deps.PlatformRef,
-			Providers:           deps.Providers,
-			TrackProbeCacheDir:  deps.TrackProbeCacheDir,
-			Releases:            deps.Releases,
+		debridClient:  debridClient,
+		sessions: viewersessions.New(viewersessions.Ports{
+			Viewers: deps.Viewers,
+			Lane:    deps.Lane,
+			Streams: func() playback.Streams { return debridClient },
+			ResolveMagnet: func(t *hibiketorrent.AnimeTorrent) (string, error) {
+				return deps.TorrentRepository.ResolveMagnetLink(t)
+			},
+			Logger: deps.Logger,
 		}),
 	}
 }
+
+// InstallViewerSessions connects the viewer sessions to the relayed playback lane and to the
+// debrid streams (core calls it each time it installs the profiles runtime).
+func (m *Module) InstallViewerSessions() { m.sessions.Install() }
 
 // DebridClient is the debrid client: the debrid streams and the torrents on the account.
 func (m *Module) DebridClient() playback.DebridClient { return m.debridClient }

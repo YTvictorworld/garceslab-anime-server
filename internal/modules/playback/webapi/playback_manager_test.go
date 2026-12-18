@@ -17,7 +17,7 @@ import (
 // (internal/parked/mediaplayers): they answer 501 feature_parked. With viewer sessions they keep
 // the per-device tracking of the TV's direct play (TestThreeViewersDirectPlayThroughTheRoutes).
 func TestManualTrackingWithoutViewerSessionsIsParked(t *testing.T) {
-	h := NewHandler(manualtracking.New(manualtracking.Ports{Viewers: func() sessions.Registry { return nil }}), Ports{})
+	h := NewHandler(manualtracking.New(manualtracking.Ports{Viewers: func() sessions.Registry { return nil }}), nil, Ports{})
 	want := `{"error":"Manual progress tracking: this feature is parked in Garceslab Anime","code":"feature_parked"}` + "\n"
 
 	for _, tc := range []struct {

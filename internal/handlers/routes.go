@@ -505,8 +505,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	v1.GET("/debrid/torrents", h.HandleDebridGetTorrents)
 	v1.POST("/debrid/torrents/info", h.HandleDebridGetTorrentInfo)
 	v1.POST("/debrid/torrents/file-previews", h.HandleDebridGetTorrentFilePreviews)
-	v1.POST("/debrid/stream/start", h.HandleDebridStartStream)
-	v1.POST("/debrid/stream/cancel", h.HandleDebridCancelStream)
+	// The debrid stream start and cancel are the playback module's (S-15 (d)), mounted by host.
 
 	// Issue reports are parked: internal/parked/report mounts their routes (501).
 

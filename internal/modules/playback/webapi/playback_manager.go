@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/viewersessions"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/parking"
@@ -30,19 +31,25 @@ type Ports struct {
 // Handler serves the playback module's routes.
 type Handler struct {
 	tracking *manualtracking.Tracking
+	sessions *viewersessions.Service
 	ports    Ports
 }
 
-// NewHandler builds the handlers.
-func NewHandler(tracking *manualtracking.Tracking, ports Ports) *Handler {
-	return &Handler{tracking: tracking, ports: ports}
+// NewHandler builds the handlers: the per-device manual tracking and the debrid stream start and
+// cancel with their viewing slots.
+func NewHandler(tracking *manualtracking.Tracking, sessions *viewersessions.Service, ports Ports) *Handler {
+	return &Handler{tracking: tracking, sessions: sessions, ports: ports}
 }
 
-// Routes adds the per-device manual tracking routes.
+// Routes adds the playback module's routes: the per-device manual tracking (this file) and the
+// debrid stream routes (debrid.go).
 func (h *Handler) Routes(v1 *echo.Group) {
 	v1.POST("/playback-manager/sync-current-progress", h.HandlePlaybackSyncCurrentProgress)
 	v1.POST("/playback-manager/manual-tracking/start", h.HandlePlaybackStartManualTracking)
 	v1.POST("/playback-manager/manual-tracking/cancel", h.HandlePlaybackCancelManualTracking)
+	if h.sessions != nil {
+		h.debridRoutes(v1)
+	}
 }
 
 // requestClientID is the context's client id, else the one the client claims.

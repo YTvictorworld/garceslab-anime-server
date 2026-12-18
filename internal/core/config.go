@@ -21,6 +21,7 @@ import (
 	lists "seanime/internal/modules/library/contracts/lists"
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
 	"seanime/internal/profiles/metadata"
@@ -170,6 +171,10 @@ type PlaybackDeps struct {
 	Providers              debrid.ProviderFactory
 	TrackProbeCacheDir     string
 	Releases               releases.Releases
+	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (nil
+	// without profiles); the module reads them on every call (refactor step S-15 (d)).
+	Viewers func() sessions.Registry
+	Lane    func() profiles.PlaybackLane
 }
 
 // PlaybackParts are the playback module's parts core uses: the debrid client through the
@@ -184,6 +189,9 @@ type PlaybackParts struct {
 	InitializeDebridProvider func(settings *models.DebridSettings) error
 	DebridSettings           func() *models.DebridSettings
 	Close                    func() error
+	// InstallViewerSessions connects the viewer sessions to the relayed playback lane and to the
+	// debrid streams (InstallProfilesRuntime calls it; refactor step S-15 (d)).
+	InstallViewerSessions func()
 	// Module is the playback module (*playback.Module), which internal/host adds to its modules
 	// once core.App exists (its routes need core.App).
 	Module any

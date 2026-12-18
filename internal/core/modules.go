@@ -120,6 +120,8 @@ func (a *App) initModulesOnce() {
 			Providers:          a.debridProviders(),
 			TrackProbeCacheDir: filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
 			Releases:           a.playbackReleases,                                     // the releases module (S-14)
+			Viewers:            a.ViewerSessions,
+			Lane:               a.playbackLane,
 		})
 		a.VideoCore = a.playbackParts.VideoCore
 		a.MediacoreCoordinator = a.playbackParts.Coordinator

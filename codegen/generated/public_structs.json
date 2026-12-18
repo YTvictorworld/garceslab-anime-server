@@ -5391,6 +5391,24 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Viewers",
+        "jsonName": "Viewers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lane",
+        "jsonName": "Lane",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -5470,6 +5488,15 @@
       {
         "name": "Close",
         "jsonName": "Close",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InstallViewerSessions",
+        "jsonName": "InstallViewerSessions",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -5998,17 +6025,6 @@
         "typescriptType": "DebridClient_TrackPreferenceFunc",
         "usedTypescriptType": "DebridClient_TrackPreferenceFunc",
         "usedStructName": "modules/playback/contracts.TrackPreferenceFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "viewersRunOnce",
-        "jsonName": "viewersRunOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
         "required": false,
         "public": false,
         "comments": []
@@ -59967,6 +59983,124 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/application/viewersessions/viewersessions.go",
+    "filename": "viewersessions.go",
+    "name": "Ports",
+    "formattedName": "Playback_Ports",
+    "package": "modules/playback/application/viewersessions",
+    "fields": [
+      {
+        "name": "Viewers",
+        "jsonName": "Viewers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lane",
+        "jsonName": "Lane",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Streams",
+        "jsonName": "Streams",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ResolveMagnet",
+        "jsonName": "ResolveMagnet",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Ports are what the viewer sessions need from outside the module. Each is read on every call:",
+      " the registry and the lane exist only once the profiles runtime is installed."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/viewersessions/viewersessions.go",
+    "filename": "viewersessions.go",
+    "name": "Service",
+    "formattedName": "Playback_Service",
+    "package": "modules/playback/application/viewersessions",
+    "fields": [
+      {
+        "name": "ports",
+        "jsonName": "ports",
+        "goType": "Ports",
+        "typescriptType": "Playback_Ports",
+        "usedTypescriptType": "Playback_Ports",
+        "usedStructName": "modules/playback/application/viewersessions.Ports",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "runOnce",
+        "jsonName": "runOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Service starts and cancels the debrid streams with their viewing slot."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/viewersessions/viewersessions.go",
+    "filename": "viewersessions.go",
+    "name": "SlotError",
+    "formattedName": "Playback_SlotError",
+    "package": "modules/playback/application/viewersessions",
+    "fields": [
+      {
+        "name": "Err",
+        "jsonName": "Err",
+        "goType": "error",
+        "typescriptType": "Playback_error",
+        "usedTypescriptType": "Playback_error",
+        "usedStructName": "modules/playback/application/viewersessions.error",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SlotError is a start refused for its viewing slot: the registry's LANES_FULL or missing client",
+      " id, or the lane's PLAYBACK_BUSY. The route answers it with 409 or 400 (see webapi)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/contracts/matroska/metadata.go",
     "filename": "metadata.go",
     "name": "TrackType",
@@ -66916,6 +67050,24 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Viewers",
+        "jsonName": "Viewers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lane",
+        "jsonName": "Lane",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -66976,6 +67128,17 @@
         "comments": []
       },
       {
+        "name": "sessions",
+        "jsonName": "sessions",
+        "goType": "viewersessions.Service",
+        "typescriptType": "Playback_Service",
+        "usedTypescriptType": "Playback_Service",
+        "usedStructName": "modules/playback/application/viewersessions.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "handler",
         "jsonName": "handler",
         "goType": "webapi.Handler",
@@ -66988,9 +67151,10 @@
       }
     ],
     "comments": [
-      " Module is the playback module. Its routes are the per-device manual tracking (the other",
-      " playback routes are still in internal/handlers); it has no background work of its own: the",
-      " players work on request."
+      " Module is the playback module. Its routes are the per-device manual tracking and the debrid",
+      " stream start and cancel (the other playback routes are still in internal/handlers); it has no",
+      " background work of its own: the players work on request (the viewer sessions' checks are the",
+      " profiles module's registry's)."
     ]
   },
   {
@@ -67114,6 +67278,17 @@
         "typescriptType": "Playback_Tracking",
         "usedTypescriptType": "Playback_Tracking",
         "usedStructName": "modules/playback/application/manualtracking.Tracking",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sessions",
+        "jsonName": "sessions",
+        "goType": "viewersessions.Service",
+        "typescriptType": "Playback_Service",
+        "usedTypescriptType": "Playback_Service",
+        "usedStructName": "modules/playback/application/viewersessions.Service",
         "required": false,
         "public": false,
         "comments": []
