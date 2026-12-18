@@ -42,3 +42,40 @@ func TestSegmentRequestsAtTheSameTimeDoNotRace(t *testing.T) {
 		require.NoError(t, err)
 	}
 }
+
+// Regression test: a head that started while its pipeline was being stopped added itself to the
+// stop's wait group after the wait had begun (prefetch starts heads from goroutines), a data race
+// reported by -race. A head now registers only while the pipeline isn't stopped, under headsMu.
+func TestStopWhileAHeadStartsDoesNotRace(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	c := newTestCassette(t, writeScript(t, "ffmpeg", `read -r _ || true`), ffprobe)
+	info := charMediaInfos()[0].info
+	_, err := c.GetVideoIndex(context.Background(), testMediaPath, "episodehash", info, P480, "client", "token")
+	require.NoError(t, err)
+	waitKeyframesSaved(t, c, "episodehash")
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+
+	for i := 0; i < 30; i++ {
+		p, err := s.getVideoPipeline(P480)
+		require.NoError(t, err)
+		// A head already runs, so the stop really waits for it.
+		require.NoError(t, p.runHead(context.Background(), 0))
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			<-start
+			_ = p.runHead(context.Background(), 3)
+		}()
+		go func() {
+			defer wg.Done()
+			<-start
+			<-s.Kill()
+		}()
+		close(start)
+		wg.Wait()
+		<-p.Stop() // a head that registered before the stop is reaped too
+	}
+}

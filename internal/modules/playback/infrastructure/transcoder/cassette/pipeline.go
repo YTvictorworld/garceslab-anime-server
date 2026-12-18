@@ -566,12 +566,24 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 		return err
 	}
 
+	// Register the process under headsMu, and only while the pipeline isn't stopped: Stop cancels
+	// the context, then takes headsMu to kill the heads, then waits on activeHeadsWg. A head
+	// registered first is killed and waited for; one that comes after sees the cancelled context
+	// and stops itself. Adding to the wait group after the wait started was a data race.
 	p.headsMu.Lock()
+	if p.ctx.Err() != nil {
+		p.headsMu.Unlock()
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		p.removeUnfinishedSegments(encoderID, startSeg, end)
+		headCancel()
+		release()
+		return fmt.Errorf("cassette: pipeline cancelled")
+	}
 	p.heads[encoderID].cmd = cmd
 	p.heads[encoderID].stdin = stdin
-	p.headsMu.Unlock()
-
 	p.activeHeadsWg.Add(1)
+	p.headsMu.Unlock()
 
 	// read segment list from stdout
 	readDone := make(chan struct{})

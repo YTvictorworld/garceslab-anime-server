@@ -677,6 +677,12 @@ and channels, never sleeps.
   track waits (`Pipeline.previous`), with the request's context and at most `previousStopLimit`
   (30 s): since the names are unique, the wait only avoids two encoders of one quality at once.
   ffmpeg runs with `cmd.WaitDelay` (5 s).
+- **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine
+  could add itself to the pipeline's wait group after a stop had begun waiting on it (a data race
+  that `-race` reported in the give-up test). `TestStopWhileAHeadStartsDoesNotRace` starts a head
+  and a stop at once, 30 times; it fails under `-race` before the fix. A head now registers
+  (`activeHeadsWg.Add`) under `headsMu` and only if the pipeline's context isn't cancelled;
+  otherwise it kills its own ffmpeg.
 - **Signal everything first, then wait** (#255, second review): `Session.Kill` stopped its
   pipelines one after the other, waiting for each, so behind a stuck 480p stop the audio encoder
   was never stopped (its ffmpeg kept running and its governor slot). `TestStuckVideoStopStillStopsTheAudio`
