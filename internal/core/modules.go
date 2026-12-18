@@ -10,7 +10,6 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/library_explorer"
-	"seanime/internal/mediastream"
 	debrid "seanime/internal/modules/debrid/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	releases "seanime/internal/modules/releases/contracts"
@@ -117,6 +116,7 @@ func (a *App) initModulesOnce() {
 				return qp
 			},
 			Providers:          a.debridProviders(),
+			FileCacher:         a.FileCacher,
 			TrackProbeCacheDir: filepath.Join(a.Config.Data.AppDataDir, "track-probe"), // Garceslab Anime
 			Releases:           a.playbackReleases,                                     // the releases module (S-14)
 			Viewers:            a.ViewerSessions,
@@ -135,16 +135,13 @@ func (a *App) initModulesOnce() {
 	// |    Media Stream     |
 	// +---------------------+
 
-	a.MediastreamRepository = mediastream.NewRepository(&mediastream.NewRepositoryOptions{
-		Logger:               a.Logger,
-		WSEventManager:       a.WSEventManager,
-		FileCacher:           a.FileCacher,
-		MediacoreCoordinator: a.MediacoreCoordinator,
-	})
-
-	a.AddCleanupFunction(func() {
-		a.MediastreamRepository.OnCleanup()
-	})
+	// The playback module's transcoder (refactor step S-15 (d)), built with the module.
+	if a.playbackParts != nil && a.playbackParts.Transcoder != nil {
+		a.MediastreamRepository = a.playbackParts.Transcoder
+		a.AddCleanupFunction(func() {
+			a.MediastreamRepository.OnCleanup()
+		})
+	}
 
 	// +---------------------+
 	// |   Torrent Stream    |
@@ -358,11 +355,14 @@ func (a *App) InitOrRefreshMediastreamSettings() {
 	// Fill in the default ffmpeg and ffprobe paths on a copy: settings can be the cached value, which
 	// every reader shares, so changing it in place was a data race (#205). The cache gets the copy,
 	// so readers still see the filled-in paths, as before.
-	withDefaults := mediastream.WithDefaultExecutablePaths(settings)
+	withDefaults := settings.WithDefaultExecutablePaths()
 	a.Database.ReplaceCachedMediastreamSettings(settings, withDefaults)
 	settings = withDefaults
 
-	a.MediastreamRepository.InitializeModules(settings, a.Config.Cache.Dir, a.Config.Cache.TranscodeDir)
+	// Without the playback module (tests only) there is no transcoder to restart.
+	if a.MediastreamRepository != nil {
+		a.MediastreamRepository.InitializeModules(settings, a.Config.Cache.Dir, a.Config.Cache.TranscodeDir)
+	}
 
 	// Cleanup cache
 	go func() {

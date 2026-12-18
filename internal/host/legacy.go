@@ -31,7 +31,7 @@ import (
 )
 
 // newSettingsStores creates the stores that cache the app settings (refactor step S-07) and the
-// debrid settings (S-13) for the whole server: core.NewApp passes them to the app database. The legacy bridge
+// debrid settings (S-13) and the transcoding settings (S-15 (d)) for the whole server: core.NewApp passes them to the app database. The legacy bridge
 // db.CurrSettings reads it until it is removed (S-19). (The offline mode's store went with offline
 // mode, parked in S-16a.)
 func newSettingsStores() core.SettingsStores {
@@ -40,6 +40,8 @@ func newSettingsStores() core.SettingsStores {
 		// The debrid settings and the dummy debrid settings (refactor step S-13).
 		Debrid:      settings.NewStore[models.DebridSettings](),
 		DummyDebrid: settings.NewStore[models.DummyDebridSettings](),
+		// The transcoding settings (refactor step S-15 (d), #205's follow-up).
+		Mediastream: settings.NewStore[models.MediastreamSettings](),
 	}
 	db.UseSettingsStoreForCurrSettings(stores.App)
 	return stores
@@ -212,6 +214,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		RefreshAnimeCollection: deps.RefreshAnimeCollection,
 		HMACTokenFunc:          deps.HMACTokenFunc,
 		Providers:              deps.Providers,
+		FileCacher:             deps.FileCacher,
 		TrackProbeCacheDir:     deps.TrackProbeCacheDir,
 		Releases:               deps.Releases,
 		Viewers:                deps.Viewers,
@@ -222,6 +225,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		VideoCore:                m.VideoCore(),
 		Coordinator:              m.Coordinator(),
 		DirectStreams:            m.DirectStreams(),
+		Transcoder:               m.Transcoder(),
 		InitializeDebridProvider: m.InitializeDebridProvider,
 		DebridSettings:           m.DebridSettings,
 		Close:                    m.Close,

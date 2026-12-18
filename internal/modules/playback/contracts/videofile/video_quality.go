@@ -16,15 +16,18 @@ const (
 	Original Quality = "original"
 )
 
-// Qualities Purposefully removing Original from this list (since it require special treatments anyway)
-var Qualities = []Quality{P240, P360, P480, P720, P1080, P1440, P4k, P8k}
+// Qualities Purposefully removing Original from this list (since it require special treatments anyway).
+// A function, not a package variable (module rule, refactor step S-15 (d)): a new slice each call.
+func Qualities() []Quality {
+	return []Quality{P240, P360, P480, P720, P1080, P1440, P4k, P8k}
+}
 
 func QualityFromString(str string) (Quality, error) {
 	if str == string(Original) {
 		return Original, nil
 	}
 
-	qualities := Qualities
+	qualities := Qualities()
 	for _, quality := range qualities {
 		if string(quality) == str {
 			return quality, nil
@@ -108,7 +111,7 @@ func (v Quality) Height() uint32 {
 }
 
 func GetQualityFromHeight(height uint32) Quality {
-	qualities := Qualities
+	qualities := Qualities()
 	for _, quality := range qualities {
 		if quality.Height() >= height {
 			return quality

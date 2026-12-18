@@ -1,5 +1,7 @@
 package cassette
 
+import "seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+
 // HwAccelProfile holds ffmpeg flags for a hardware backend
 type HwAccelProfile struct {
 	// Name is the identifier for logging
@@ -26,4 +28,7 @@ type Settings struct {
 	FfmpegPath string
 	// FfprobePath is the path to the ffprobe binary
 	FfprobePath string
+	// FFprobe runs ffprobe for the keyframe fallback; it is the media information extractor's, so
+	// the library's binary path is set once (nil: set on every call).
+	FFprobe *videofile.FFprobe
 }

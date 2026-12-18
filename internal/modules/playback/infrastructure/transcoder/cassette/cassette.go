@@ -6,7 +6,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"sync"
 	"time"
 
@@ -24,6 +24,8 @@ type NewCassetteOptions struct {
 	HwAccelCustomSettings string
 	// MaxConcurrency limits simultaneous ffmpeg processes. 0 = NumCPU
 	MaxConcurrency int
+	// FFprobe is the transcoder's ffprobe runner (the media information extractor's).
+	FFprobe *videofile.FFprobe
 }
 
 // Cassette is the top-level transcoding orchestrator.
@@ -37,6 +39,9 @@ type Cassette struct {
 	governor   *Governor
 	logger     *zerolog.Logger
 	settings   Settings
+	// keyframes caches the keyframe indexes by file hash until Destroy (a package variable before
+	// refactor step S-15 (d); Destroy cleared it, so its lifetime was already the cassette's).
+	keyframes *keyframeCache
 }
 
 // New creates and returns a cassette instance.
@@ -71,7 +76,9 @@ func New(opts *NewCassetteOptions) (*Cassette, error) {
 			HwAccel:     hwAccel,
 			FfmpegPath:  opts.FfmpegPath,
 			FfprobePath: opts.FfprobePath,
+			FFprobe:     opts.FFprobe,
 		},
+		keyframes: &keyframeCache{},
 	}
 	c.tracker = NewClientTracker(c)
 
@@ -113,7 +120,7 @@ func (c *Cassette) Destroy() {
 	})
 
 	// clear keyframe cache
-	ClearKeyframeCache()
+	c.keyframes.clear()
 
 	c.logger.Debug().Msg("cassette: destroyed")
 }
@@ -148,7 +155,7 @@ func (c *Cassette) getSession(
 		return s, nil
 	}
 
-	s := NewSession(filePath, hash, mediaInfo, &c.settings, c.governor, c.logger)
+	s := NewSession(filePath, hash, mediaInfo, &c.settings, c.governor, c.keyframes, c.logger)
 	c.sessions.Store(filePath, s)
 	c.sessionsMu.Unlock()
 

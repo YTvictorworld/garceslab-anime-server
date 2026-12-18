@@ -6,11 +6,10 @@ import (
 	"path/filepath"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/mediastream/cassette"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/cassette"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/player"
 	"seanime/internal/util/filecache"
-	"strings"
 	"sync"
 
 	"github.com/rs/zerolog"
@@ -76,30 +75,8 @@ func (r *Repository) OnCleanup() {
 
 }
 
-// WithDefaultExecutablePaths returns a copy of settings with the ffmpeg and ffprobe paths cleaned
-// (spaces and quotes trimmed) and set to "ffmpeg" and "ffprobe" when empty. It doesn't change
-// settings: a settings value can be shared by other readers (#205).
-func WithDefaultExecutablePaths(settings *models.MediastreamSettings) *models.MediastreamSettings {
-	if settings == nil {
-		return nil
-	}
-	next := *settings
-
-	next.FfmpegPath = strings.TrimSpace(strings.Trim(next.FfmpegPath, "\""))
-	if next.FfmpegPath == "" {
-		next.FfmpegPath = "ffmpeg"
-	}
-
-	next.FfprobePath = strings.TrimSpace(strings.Trim(next.FfprobePath, "\""))
-	if next.FfprobePath == "" {
-		next.FfprobePath = "ffprobe"
-	}
-
-	return &next
-}
-
 // InitializeModules (re)starts the module with settings, with its default executable paths filled
-// in (WithDefaultExecutablePaths). It keeps its own copy and doesn't change settings.
+// in (models.MediastreamSettings.WithDefaultExecutablePaths). It keeps its own copy and doesn't change settings.
 func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cacheDir string, transcodeDir string) {
 	if settings == nil {
 		r.logger.Error().Msg("mediastream: Settings not present")
@@ -113,7 +90,7 @@ func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cac
 
 	// The caller's value may be the cached settings value, shared by every reader: work on a copy
 	// (#205).
-	settings = WithDefaultExecutablePaths(settings)
+	settings = settings.WithDefaultExecutablePaths()
 
 	// Set the settings
 	r.settings = mo.Some[*models.MediastreamSettings](settings)
@@ -261,6 +238,7 @@ func (r *Repository) initializeTranscoder(settings mo.Option[*models.Mediastream
 		FfprobePath:           settings.MustGet().FfprobePath,
 		HwAccelCustomSettings: settings.MustGet().TranscodeHwAccelCustomSettings,
 		TempOutDir:            r.transcodeDir,
+		FFprobe:               r.mediaInfoExtractor.FFprobe(),
 	}
 
 	tc, err := cassette.New(opts)

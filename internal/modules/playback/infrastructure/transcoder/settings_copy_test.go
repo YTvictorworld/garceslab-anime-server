@@ -2,7 +2,7 @@ package mediastream
 
 import (
 	"seanime/internal/database/models"
-	"seanime/internal/mediastream/cassette"
+	"seanime/internal/modules/playback/infrastructure/transcoder/cassette"
 	"seanime/internal/testutil"
 	"sync"
 	"testing"
@@ -65,10 +65,11 @@ func TestInitializeModulesDoesNotChangeTheCallersSettings(t *testing.T) {
 }
 
 func TestWithDefaultExecutablePaths(t *testing.T) {
-	assert.Nil(t, WithDefaultExecutablePaths(nil))
+	var none *models.MediastreamSettings
+	assert.Nil(t, none.WithDefaultExecutablePaths())
 
 	in := &models.MediastreamSettings{TranscodePreset: "fast", FfmpegPath: "", FfprobePath: `"/usr/bin/ffprobe"`}
-	got := WithDefaultExecutablePaths(in)
+	got := in.WithDefaultExecutablePaths()
 	assert.Equal(t, "ffmpeg", got.FfmpegPath)
 	assert.Equal(t, "/usr/bin/ffprobe", got.FfprobePath)
 	assert.Equal(t, "fast", got.TranscodePreset, "the other fields are kept")

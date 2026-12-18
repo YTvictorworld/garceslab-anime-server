@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"strings"
 	"testing"
 
@@ -90,7 +90,7 @@ func TestCharacterizationCassette(t *testing.T) {
 	for _, h := range []uint32{0, 100, 240, 300, 480, 719, 720, 1080, 1081, 1440, 2160, 4320, 9000} {
 		w("QualityFromHeight(%d) = %q", h, QualityFromHeight(h))
 	}
-	for _, q := range Qualities {
+	for _, q := range Qualities() {
 		w("%s: height=%d avg=%d max=%d", q, q.Height(), q.AverageBitrate(), q.MaxBitrate())
 	}
 	// Original has no height or bitrate of its own: asking panics.

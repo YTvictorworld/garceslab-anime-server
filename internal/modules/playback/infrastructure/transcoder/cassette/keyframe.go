@@ -3,7 +3,7 @@ package cassette
 import (
 	"bufio"
 	"path/filepath"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -66,37 +66,37 @@ func (ki *KeyframeIndex) append(values []float64) {
 	}
 }
 
-// global keyframe cache
+// keyframe cache (one per cassette)
 
-var (
-	kfCache   sync.Map // map[string]*KeyframeIndex
-	kfCacheMu sync.Mutex
-)
+type keyframeCache struct {
+	entries sync.Map // map[string]*KeyframeIndex
+	mu      sync.Mutex
+}
 
-// ClearKeyframeCache removes cached indexes
-func ClearKeyframeCache() {
-	kfCache.Range(func(key, _ any) bool {
-		kfCache.Delete(key)
+// clear removes cached indexes
+func (kc *keyframeCache) clear() {
+	kc.entries.Range(func(key, _ any) bool {
+		kc.entries.Delete(key)
 		return true
 	})
 }
 
 // getOrExtractKeyframes returns a keyframe index
-func getOrExtractKeyframes(
+func (kc *keyframeCache) getOrExtractKeyframes(
 	path string,
 	hash string,
 	settings *Settings,
 	logger *zerolog.Logger,
 ) *KeyframeIndex {
-	if v, ok := kfCache.Load(hash); ok {
+	if v, ok := kc.entries.Load(hash); ok {
 		ki := v.(*KeyframeIndex)
 		ki.ready.Wait()
 		return ki
 	}
 
-	kfCacheMu.Lock()
-	if v, ok := kfCache.Load(hash); ok {
-		kfCacheMu.Unlock()
+	kc.mu.Lock()
+	if v, ok := kc.entries.Load(hash); ok {
+		kc.mu.Unlock()
 		ki := v.(*KeyframeIndex)
 		ki.ready.Wait()
 		return ki
@@ -104,8 +104,8 @@ func getOrExtractKeyframes(
 
 	ki := &KeyframeIndex{Sha: hash}
 	ki.ready.Add(1)
-	kfCache.Store(hash, ki)
-	kfCacheMu.Unlock()
+	kc.entries.Store(hash, ki)
+	kc.mu.Unlock()
 
 	go func() {
 		diskPath := filepath.Join(settings.StreamDir, hash, "keyframes.json")
@@ -118,7 +118,7 @@ func getOrExtractKeyframes(
 		}
 
 		// Extract from the file
-		if err := extractKeyframes(settings.FfprobePath, path, ki, hash, logger); err == nil {
+		if err := extractKeyframes(settings.FFprobe, settings.FfprobePath, path, ki, hash, logger); err == nil {
 			saveInfo(diskPath, ki)
 		}
 	}()
@@ -129,6 +129,7 @@ func getOrExtractKeyframes(
 
 // extractKeyframes probes the file for keyframes
 func extractKeyframes(
+	probe *videofile.FFprobe,
 	ffprobePath string,
 	path string,
 	ki *KeyframeIndex,
@@ -211,7 +212,7 @@ func extractKeyframes(
 
 	// Handle files with <=1 keyframe
 	if flushed == 0 && len(buf) < 2 {
-		dummy, err := makeDummyKeyframes(ffprobePath, path, hash)
+		dummy, err := makeDummyKeyframes(probe, ffprobePath, path, hash)
 		if err != nil {
 			return err
 		}
@@ -224,9 +225,9 @@ func extractKeyframes(
 }
 
 // makeDummyKeyframes at 2s intervals
-func makeDummyKeyframes(ffprobePath, path, hash string) ([]float64, error) {
+func makeDummyKeyframes(probe *videofile.FFprobe, ffprobePath, path, hash string) ([]float64, error) {
 	const interval = 2.0
-	info, err := videofile.FfprobeGetInfo(ffprobePath, path, hash)
+	info, err := probe.FfprobeGetInfo(ffprobePath, path, hash)
 	if err != nil {
 		return nil, err
 	}

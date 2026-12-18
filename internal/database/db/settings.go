@@ -152,16 +152,20 @@ func (db *Database) AutoUpdateProgressIsEnabled() (bool, error) {
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// The transcoding (mediastream) and torrent streaming settings are cached in the package variables
-// CurrMediastreamSettings and CurrTorrentstreamSettings. Get and Upsert read and write them under
-// playerSettingsMu, so a save and a read at the same time don't race (#205); only tests set the
-// variables directly, before any goroutine runs. A cached value is shared by every reader: never
-// change it, build a changed copy and save it (Upsert) or swap it in (ReplaceCached...). The
-// mediastream cache moves into a settings store in refactor step S-15 (playback); the torrent
-// streaming one goes when torrent streaming is parked (S-16).
+// The transcoding (mediastream) settings are cached in the Database's store
+// (internal/shared/settings), which internal/host creates and passes in (refactor step S-15 (d);
+// it was the package variable CurrMediastreamSettings, under playerSettingsMu since #205). The
+// torrent streaming settings are still cached in the package variable CurrTorrentstreamSettings:
+// Get and Upsert read and write it under playerSettingsMu, so a save and a read at the same time
+// don't race (#205); only tests set it directly, before any goroutine runs. It goes when torrent
+// streaming is parked (S-16). A cached value is shared by every reader: never change it, build a
+// changed copy and save it (Upsert) or swap it in (ReplaceCached...).
 var playerSettingsMu sync.Mutex
 
-var CurrMediastreamSettings *models.MediastreamSettings
+// MediastreamSettingsStore is the store that caches the transcoding settings of this database.
+func (db *Database) MediastreamSettingsStore() *sharedsettings.Store[models.MediastreamSettings] {
+	return db.mediastreamSettings
+}
 
 func (db *Database) UpsertMediastreamSettings(settings *models.MediastreamSettings) (*models.MediastreamSettings, error) {
 
@@ -175,9 +179,7 @@ func (db *Database) UpsertMediastreamSettings(settings *models.MediastreamSettin
 		return nil, err
 	}
 
-	playerSettingsMu.Lock()
-	CurrMediastreamSettings = settings
-	playerSettingsMu.Unlock()
+	db.mediastreamSettings.Set(settings)
 
 	db.Logger.Debug().Msg("db: Media streaming settings saved")
 	return settings, nil
@@ -186,10 +188,7 @@ func (db *Database) UpsertMediastreamSettings(settings *models.MediastreamSettin
 
 func (db *Database) GetMediastreamSettings() (*models.MediastreamSettings, bool) {
 
-	playerSettingsMu.Lock()
-	cached := CurrMediastreamSettings
-	playerSettingsMu.Unlock()
-	if cached != nil {
+	if cached := db.mediastreamSettings.Get(); cached != nil {
 		return cached, true
 	}
 
@@ -207,10 +206,8 @@ func (db *Database) GetMediastreamSettings() (*models.MediastreamSettings, bool)
 // mediastream module uses it to cache the settings with its default executable paths filled in, as
 // it did before by changing the cached value in place (#205).
 func (db *Database) ReplaceCachedMediastreamSettings(prev, next *models.MediastreamSettings) {
-	playerSettingsMu.Lock()
-	defer playerSettingsMu.Unlock()
-	if prev != nil && CurrMediastreamSettings == prev {
-		CurrMediastreamSettings = next
+	if prev != nil {
+		db.mediastreamSettings.CompareAndSwap(prev, next)
 	}
 }
 

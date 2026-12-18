@@ -18,118 +18,22 @@ import (
 	"gopkg.in/vansante/go-ffprobe.v2"
 )
 
-type MediaInfo struct {
-	// The sha1 of the video file
-	Sha string `json:"sha"`
-	// The internal path of the video file
-	Path string `json:"path"`
-	// The extension currently used to store this video file
-	Extension string  `json:"extension"`
-	MimeCodec *string `json:"mimeCodec"`
-	// The file size of the video file
-	Size uint64 `json:"size"`
-	// The length of the media in seconds
-	Duration float32 `json:"duration"`
-	// The container of the video file of this episode
-	Container *string `json:"container"`
-	// The video codec and information
-	Video *Video `json:"video"`
-	// The list of videos if there are multiples
-	Videos []Video `json:"videos"`
-	// The list of audio tracks
-	Audios []Audio `json:"audios"`
-	// The list of subtitles tracks
-	Subtitles []Subtitle `json:"subtitles"`
-	// The list of fonts that can be used to display subtitles
-	Fonts []string `json:"fonts"`
-	// The list of chapters. See Chapter for more information
-	Chapters []Chapter `json:"chapters"`
-}
-
-type Video struct {
-	// The codec of this stream (defined as the RFC 6381)
-	Codec string `json:"codec"`
-	// RFC 6381 mime codec, e.g., "video/mp4, codecs=avc1.42E01E, mp4a.40.2"
-	MimeCodec *string `json:"mimeCodec"`
-	// The language of this stream (as a ISO-639-2 language code)
-	Language *string `json:"language"`
-	// The max quality of this video track
-	Quality Quality `json:"quality"`
-	// The width of the video stream
-	Width uint32 `json:"width"`
-	// The height of the video stream
-	Height uint32 `json:"height"`
-	// The average bitrate of the video in bytes/s
-	Bitrate uint32 `json:"bitrate"`
-	// The pixel format
-	PixFmt string `json:"pixFmt"`
-	// The color space
-	ColorSpace string `json:"colorSpace"`
-	// The color transfer
-	ColorTransfer string `json:"colorTransfer"`
-	// The color primaries
-	ColorPrimaries string `json:"colorPrimaries"`
-}
-
-type Audio struct {
-	// The index of this track on the media
-	Index uint32 `json:"index"`
-	// The title of the stream
-	Title *string `json:"title"`
-	// The language of this stream (as a ISO-639-2 language code)
-	Language *string `json:"language"`
-	// The codec of this stream
-	Codec     string  `json:"codec"`
-	MimeCodec *string `json:"mimeCodec"`
-	// Is this stream the default one of its type?
-	IsDefault bool `json:"isDefault"`
-	// Is this stream tagged as forced? (useful only for subtitles)
-	IsForced bool   `json:"isForced"`
-	Channels uint32 `json:"channels"`
-}
-
-type Subtitle struct {
-	// The index of this track on the media
-	Index uint32 `json:"index"`
-	// The title of the stream
-	Title *string `json:"title"`
-	// The language of this stream (as a ISO-639-2 language code)
-	Language *string `json:"language"`
-	// The codec of this stream
-	Codec string `json:"codec"`
-	// The extension for the codec
-	Extension *string `json:"extension"`
-	// Is this stream the default one of its type?
-	IsDefault bool `json:"isDefault"`
-	// Is this stream tagged as forced? (useful only for subtitles)
-	IsForced bool `json:"isForced"`
-	// Is this subtitle file external?
-	IsExternal bool `json:"isExternal"`
-	// The link to access this subtitle
-	Link *string `json:"link"`
-}
-
-type Chapter struct {
-	// The start time of the chapter (in second from the start of the episode)
-	StartTime float32 `json:"startTime"`
-	// The end time of the chapter (in second from the start of the episode)
-	EndTime float32 `json:"endTime"`
-	// The name of this chapter. This should be a human-readable name that could be presented to the user
-	Name string `json:"name"`
-	// TODO: add a type field for Opening, Credits...
-}
-
 type MediaInfoExtractor struct {
 	fileCacher *filecache.Cacher
 	logger     *zerolog.Logger
+	ffprobe    *FFprobe
 }
 
 func NewMediaInfoExtractor(fileCacher *filecache.Cacher, logger *zerolog.Logger) *MediaInfoExtractor {
 	return &MediaInfoExtractor{
 		fileCacher: fileCacher,
 		logger:     logger,
+		ffprobe:    &FFprobe{},
 	}
 }
+
+// FFprobe is the extractor's ffprobe runner, which the keyframe extraction shares.
+func (e *MediaInfoExtractor) FFprobe() *FFprobe { return e.ffprobe }
 
 // GetInfo returns the media information of a file.
 // If the information is not in the cache, it will be extracted and saved in the cache.
@@ -156,7 +60,7 @@ func (e *MediaInfoExtractor) GetInfo(ffprobePath, path string) (mi *MediaInfo, e
 	e.logger.Debug().Str("hash", hash).Msg("mediastream: Extracting media information using FFprobe")
 
 	// Get the media information of the file.
-	mi, err = FfprobeGetInfo(ffprobePath, path, hash)
+	mi, err = e.ffprobe.FfprobeGetInfo(ffprobePath, path, hash)
 	if err != nil {
 		e.logger.Error().Err(err).Str("path", path).Msg("mediastream: Failed to extract media information using FFprobe")
 		return nil, err
@@ -172,15 +76,23 @@ func (e *MediaInfoExtractor) GetInfo(ffprobePath, path string) (mi *MediaInfo, e
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ffprobeOnce ensures the binary path is set exactly once. The go-ffprobe
-// library uses a package-global variable for the path, which is racy under
-// concurrent use. Setting it via sync.Once eliminates the race.
-var ffprobeOnce sync.Once
+// FFprobe sets the ffprobe binary path exactly once. The go-ffprobe library uses a
+// package-global variable for the path, which is racy under concurrent use. Setting it via
+// sync.Once eliminates the race. The transcoder builds one (its media information extractor's)
+// and shares it with the keyframe extraction; it was a package variable (ffprobeOnce) before
+// refactor step S-15 (d), and the module builds one transcoder, so the path is still set once.
+type FFprobe struct {
+	once sync.Once
+}
 
-func FfprobeGetInfo(ffprobePath, path, hash string) (*MediaInfo, error) {
+// FfprobeGetInfo runs ffprobe on path. A nil FFprobe sets the path on every call (tests).
+func (f *FFprobe) FfprobeGetInfo(ffprobePath, path, hash string) (*MediaInfo, error) {
+	if f == nil {
+		f = &FFprobe{}
+	}
 
 	if ffprobePath != "" {
-		ffprobeOnce.Do(func() {
+		f.once.Do(func() {
 			ffprobe.SetFFProbeBinPath(ffprobePath)
 		})
 	}
@@ -572,7 +484,7 @@ func isVP9Level(level int) bool {
 }
 
 func heightToQuality(height uint32) Quality {
-	qualities := Qualities
+	qualities := Qualities()
 	for _, quality := range qualities {
 		if quality.Height() >= height {
 			return quality

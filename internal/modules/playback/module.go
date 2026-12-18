@@ -28,6 +28,7 @@ import (
 	"seanime/internal/modules/playback/infrastructure/directstream"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/modules/playback/infrastructure/nativeplayer"
+	mediastream "seanime/internal/modules/playback/infrastructure/transcoder"
 	"seanime/internal/modules/playback/infrastructure/videocore"
 	"seanime/internal/modules/playback/webapi"
 	profiles "seanime/internal/modules/profiles/contracts"
@@ -37,6 +38,7 @@ import (
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
+	"seanime/internal/util/filecache"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -64,6 +66,8 @@ type Deps struct {
 	HMACTokenFunc func(endpoint string, symbol string) string
 	// Providers builds the debrid provider the settings name (the debrid module).
 	Providers debrid.ProviderFactory
+	// FileCacher keeps the transcoder's media information.
+	FileCacher *filecache.Cacher
 	// TrackProbeCacheDir keeps the MKV track lists read by the subtitle-aware auto-select.
 	TrackProbeCacheDir string
 	// Releases are the releases module's services (nil: streams can't choose a release).
@@ -83,6 +87,7 @@ type Module struct {
 	videoCore     *videocore.VideoCore
 	coordinator   *mediacore.Coordinator
 	directStreams *directstream.Manager
+	transcoder    *mediastream.Repository
 	debridClient  *debridstream.Repository
 	sessions      *viewersessions.Service
 	handler       *webapi.Handler
@@ -201,6 +206,14 @@ func New(deps Deps) *Module {
 		coordinator:   coordinator,
 		directStreams: directStreams,
 		debridClient:  debridClient,
+		// The transcoder (was internal/mediastream, refactor step S-15 (d)), on the media core's
+		// events (it stops a client's transcode when its playback ends).
+		transcoder: mediastream.NewRepository(&mediastream.NewRepositoryOptions{
+			Logger:               deps.Logger,
+			WSEventManager:       deps.WSEventManager,
+			FileCacher:           deps.FileCacher,
+			MediacoreCoordinator: coordinator,
+		}),
 		sessions: viewersessions.New(viewersessions.Ports{
 			Viewers: deps.Viewers,
 			Lane:    deps.Lane,
@@ -245,6 +258,9 @@ func (m *Module) VideoCore() player.VideoCore { return m.videoCore }
 
 // Coordinator is the media core: the active playback session.
 func (m *Module) Coordinator() player.Coordinator { return m.coordinator }
+
+// Transcoder is the transcoder: direct play and HLS transcoding of local files.
+func (m *Module) Transcoder() player.Transcoder { return m.transcoder }
 
 // DirectStreams is the direct stream manager.
 func (m *Module) DirectStreams() player.DirectStreams { return m.directStreams }

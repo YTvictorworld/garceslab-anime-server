@@ -170,8 +170,10 @@ type PlaybackDeps struct {
 	RefreshAnimeCollection func()
 	HMACTokenFunc          func(endpoint string, symbol string) string
 	Providers              debrid.ProviderFactory
-	TrackProbeCacheDir     string
-	Releases               releases.Releases
+	// FileCacher keeps the transcoder's media information (refactor step S-15 (d)).
+	FileCacher         *filecache.Cacher
+	TrackProbeCacheDir string
+	Releases           releases.Releases
 	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (nil
 	// without profiles); the module reads them on every call (refactor step S-15 (d)).
 	Viewers func() sessions.Registry
@@ -183,10 +185,12 @@ type PlaybackDeps struct {
 // provider from the debrid settings (a legacy model, so not part of the contract) and stopping
 // the media core on shutdown.
 type PlaybackParts struct {
-	DebridClient             playback.DebridClient
-	VideoCore                player.VideoCore
-	Coordinator              player.Coordinator
-	DirectStreams            player.DirectStreams
+	DebridClient  playback.DebridClient
+	VideoCore     player.VideoCore
+	Coordinator   player.Coordinator
+	DirectStreams player.DirectStreams
+	// Transcoder is the transcoder (infrastructure/transcoder, was internal/mediastream; S-15 (d)).
+	Transcoder               player.Transcoder
 	InitializeDebridProvider func(settings *models.DebridSettings) error
 	DebridSettings           func() *models.DebridSettings
 	Close                    func() error
@@ -239,6 +243,8 @@ type SettingsStores struct {
 	// refactor step S-13).
 	Debrid      *sharedsettings.Store[models.DebridSettings]
 	DummyDebrid *sharedsettings.Store[models.DummyDebridSettings]
+	// Mediastream is the transcoding settings (db.Database; refactor step S-15 (d)).
+	Mediastream *sharedsettings.Store[models.MediastreamSettings]
 }
 
 // NewConfig initializes the config

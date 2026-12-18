@@ -2,7 +2,7 @@ package cassette
 
 import (
 	"fmt"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"strings"
 )
 

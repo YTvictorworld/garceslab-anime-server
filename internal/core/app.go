@@ -18,7 +18,6 @@ import (
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/library_explorer"
-	"seanime/internal/mediastream"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -89,7 +88,7 @@ type (
 
 		// Streaming
 		DirectStreamManager     player.DirectStreams
-		MediastreamRepository   *mediastream.Repository
+		MediastreamRepository   player.Transcoder // the playback module's transcoder (S-15 (d))
 		TorrentstreamRepository *torrentstream.Repository
 
 		// Players
@@ -271,6 +270,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		SettingsStore:            configOpts.Settings.App,
 		DebridSettingsStore:      configOpts.Settings.Debrid,
 		DummyDebridSettingsStore: configOpts.Settings.DummyDebrid,
+		MediastreamSettingsStore: configOpts.Settings.Mediastream,
 		ExtraModels:              append(append([]any{}, configOpts.ModuleModels...), configOpts.ParkedModels...),
 	})
 	if err != nil {

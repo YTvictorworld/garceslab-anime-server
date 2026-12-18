@@ -1,6 +1,7 @@
 package host
 
 import (
+	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/util"
 	"testing"
@@ -25,6 +26,26 @@ func TestNewSettingsStoresHasTheDebridStores(t *testing.T) {
 	require.NoError(t, err)
 	assert.Same(t, stores.Debrid, database.DebridSettingsStore())
 	assert.Same(t, stores.DummyDebrid, database.DummyDebridSettingsStore())
+}
+
+// The stores include the transcoding settings one (refactor step S-15 (d), #205's follow-up), and
+// core.NewApp gives it to the app database, which caches the transcoding settings in it.
+func TestNewSettingsStoresHasTheTranscodingStore(t *testing.T) {
+	t.Setenv("TEST_ENV", "true")
+	dataDir := t.TempDir()
+	t.Setenv("SEANIME_DATA_DIR", dataDir)
+	t.Setenv("SEANIME_WORKING_DIR", dataDir)
+
+	opts := appConfigOptions(core.SeanimeFlags{DataDir: dataDir}, nil)
+	require.NotNil(t, opts.Settings.Mediastream)
+	app := core.NewApp(opts, nil)
+	t.Cleanup(app.Cleanup)
+	assert.Same(t, opts.Settings.Mediastream, app.Database.MediastreamSettingsStore())
+	cached, found := app.Database.GetMediastreamSettings()
+	require.True(t, found, "NewApp saved the default transcoding settings")
+	assert.Same(t, opts.Settings.Mediastream.Get(), cached, "and cached them in the host's store")
+	assert.Equal(t, "ffmpeg", cached.FfmpegPath, "with the default executable paths filled in")
+	require.NotNil(t, app.MediastreamRepository, "core got the playback module's transcoder")
 }
 
 // newDebridProviders (the bridge core.NewApp calls) builds the debrid module's providers.

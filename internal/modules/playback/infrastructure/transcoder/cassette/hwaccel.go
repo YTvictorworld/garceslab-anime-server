@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"regexp"
 	"runtime"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"strings"
 	"time"
 
@@ -14,42 +14,52 @@ import (
 	"github.com/rs/zerolog"
 )
 
-var customFlagValues = map[string]*regexp.Regexp{
-	"-c:v":                   customTokenPattern,
-	"-preset":                customTokenPattern,
-	"-profile:v":             customTokenPattern,
-	"-tune":                  customTunePattern,
-	"-crf":                   customQualityPattern,
-	"-pix_fmt":               customTokenPattern,
-	"-rc:v":                  customTokenPattern,
-	"-hwaccel":               customTokenPattern,
-	"-hwaccel_output_format": customTokenPattern,
-	"-hwaccel_device":        customDevicePattern,
-	"-qsv_device":            customDevicePattern,
-	"-sc_threshold":          customNumberPattern,
-	"-async_depth":           customNumberPattern,
-	"-look_ahead":            customNumberPattern,
-	"-bf":                    customNumberPattern,
-	"-low_power":             customNumberPattern,
-	"-spatial-aq":            customNumberPattern,
-	"-temporal-aq":           customNumberPattern,
-	"-rc-lookahead":          customNumberPattern,
-	"-delay":                 customNumberPattern,
-	"-no-scenecut":           customNumberPattern,
+// customPatterns are the checks of a custom hardware profile: the allowed flags with the values
+// each takes, and the filter, file and size patterns. Built on each check (it runs once, when the
+// transcoder starts) instead of package variables (module rule, refactor step S-15 (d)).
+type customPatterns struct {
+	flagValues map[string]*regexp.Regexp
+	file       *regexp.Regexp
+	size       *regexp.Regexp
+	// filter names that only transform video frames and take no file or url args
+	filterName *regexp.Regexp
 }
 
-var (
-	customTokenPattern   = regexp.MustCompile(`^[a-z0-9_]+$`)
-	customNumberPattern  = regexp.MustCompile(`^-?[0-9]+$`)
-	customDevicePattern  = regexp.MustCompile(`^(auto|/dev/dri/[A-Za-z0-9_.-]+)$`)
-	customTunePattern    = regexp.MustCompile(`^[a-z0-9_]+(,[a-z0-9_]+)*$`)
-	customQualityPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
-	customFilePattern    = regexp.MustCompile(`(^|[=:])\s*/`)
-	customSizePattern    = regexp.MustCompile(`%%|%(\[[12]\])?d`)
-
-	// filter names that only transform video frames and take no file or url args
-	customFilterNamePattern = regexp.MustCompile(`^(format|hwupload|hwdownload|scale|scale_[a-z]+)$`)
-)
+func newCustomPatterns() customPatterns {
+	token := regexp.MustCompile(`^[a-z0-9_]+$`)
+	number := regexp.MustCompile(`^-?[0-9]+$`)
+	device := regexp.MustCompile(`^(auto|/dev/dri/[A-Za-z0-9_.-]+)$`)
+	tune := regexp.MustCompile(`^[a-z0-9_]+(,[a-z0-9_]+)*$`)
+	quality := regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
+	return customPatterns{
+		flagValues: map[string]*regexp.Regexp{
+			"-c:v":                   token,
+			"-preset":                token,
+			"-profile:v":             token,
+			"-tune":                  tune,
+			"-crf":                   quality,
+			"-pix_fmt":               token,
+			"-rc:v":                  token,
+			"-hwaccel":               token,
+			"-hwaccel_output_format": token,
+			"-hwaccel_device":        device,
+			"-qsv_device":            device,
+			"-sc_threshold":          number,
+			"-async_depth":           number,
+			"-look_ahead":            number,
+			"-bf":                    number,
+			"-low_power":             number,
+			"-spatial-aq":            number,
+			"-temporal-aq":           number,
+			"-rc-lookahead":          number,
+			"-delay":                 number,
+			"-no-scenecut":           number,
+		},
+		file:       regexp.MustCompile(`(^|[=:])\s*/`),
+		size:       regexp.MustCompile(`%%|%(\[[12]\])?d`),
+		filterName: regexp.MustCompile(`^(format|hwupload|hwdownload|scale|scale_[a-z]+)$`),
+	}
+}
 
 // HwAccelOptions are configuration knobs for hardware acceleration
 type HwAccelOptions struct {
@@ -122,28 +132,29 @@ func BuildHwAccelProfile(opts HwAccelOptions, ffmpegPath string, logger *zerolog
 
 // validateCustomProfile checks that a custom profile only uses known ffmpeg options and video filters.
 func validateCustomProfile(p *HwAccelProfile) error {
-	if strings.Contains(customSizePattern.ReplaceAllString(p.ScaleFilter, ""), "%") {
+	pt := newCustomPatterns()
+	if strings.Contains(pt.size.ReplaceAllString(p.ScaleFilter, ""), "%") {
 		return fmt.Errorf("scale filter only supports %%d size placeholders")
 	}
-	if err := validateCustomFlags(p.DecodeFlags); err != nil {
+	if err := pt.validateFlags(p.DecodeFlags); err != nil {
 		return err
 	}
-	if err := validateCustomFlags(p.EncodeFlags); err != nil {
+	if err := pt.validateFlags(p.EncodeFlags); err != nil {
 		return err
 	}
-	if err := validateCustomFilter(p.ScaleFilter); err != nil {
+	if err := pt.validateFilter(p.ScaleFilter); err != nil {
 		return err
 	}
-	return validateCustomFilter(p.NoScaleFilter)
+	return pt.validateFilter(p.NoScaleFilter)
 }
 
-// validateCustomFlags checks that flags are option/value pairs with allowed options and plain values.
-func validateCustomFlags(flags []string) error {
+// validateFlags checks that flags are option/value pairs with allowed options and plain values.
+func (pt customPatterns) validateFlags(flags []string) error {
 	if len(flags)%2 != 0 {
 		return fmt.Errorf("ffmpeg flags must be option/value pairs")
 	}
 	for i := 0; i < len(flags); i += 2 {
-		pattern, ok := customFlagValues[flags[i]]
+		pattern, ok := pt.flagValues[flags[i]]
 		if !ok {
 			return fmt.Errorf("unsupported ffmpeg option %q", flags[i])
 		}
@@ -156,16 +167,21 @@ func validateCustomFlags(flags []string) error {
 
 // validateCustomFilter checks that every filter in the chain is allowed. Filters are separated by "," or ";".
 func validateCustomFilter(chain string) error {
+	return newCustomPatterns().validateFilter(chain)
+}
+
+// validateFilter checks that every filter in the chain is allowed. Filters are separated by "," or ";".
+func (pt customPatterns) validateFilter(chain string) error {
 	// check escaped option names too, while allowing division in expressions
 	plain := strings.NewReplacer("\\", "", "'", "").Replace(chain)
-	if customFilePattern.MatchString(plain) {
+	if pt.file.MatchString(plain) {
 		return fmt.Errorf("video filters must not load options from files")
 	}
 
 	segments := strings.FieldsFunc(chain, func(r rune) bool { return r == ',' || r == ';' })
 	for _, segment := range segments {
 		name, _, _ := strings.Cut(segment, "=")
-		if !customFilterNamePattern.MatchString(name) {
+		if !pt.filterName.MatchString(name) {
 			return fmt.Errorf("unsupported video filter %q", name)
 		}
 	}

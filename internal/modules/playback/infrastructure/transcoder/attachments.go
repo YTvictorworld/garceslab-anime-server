@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"seanime/internal/events"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 
 	"github.com/labstack/echo/v4"
 )

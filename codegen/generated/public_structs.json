@@ -4003,13 +4003,15 @@
       {
         "name": "MediastreamRepository",
         "jsonName": "MediastreamRepository",
-        "goType": "mediastream.Repository",
-        "typescriptType": "Mediastream_Repository",
-        "usedTypescriptType": "Mediastream_Repository",
-        "usedStructName": "mediastream.Repository",
+        "goType": "player.Transcoder",
+        "typescriptType": "Player_Transcoder",
+        "usedTypescriptType": "Player_Transcoder",
+        "usedStructName": "player.Transcoder",
         "required": false,
         "public": true,
-        "comments": []
+        "comments": [
+          " the playback module's transcoder (S-15 (d))"
+        ]
       },
       {
         "name": "TorrentstreamRepository",
@@ -5362,6 +5364,17 @@
         "comments": []
       },
       {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "TrackProbeCacheDir",
         "jsonName": "TrackProbeCacheDir",
         "goType": "string",
@@ -5452,6 +5465,17 @@
         "typescriptType": "Player_DirectStreams",
         "usedTypescriptType": "Player_DirectStreams",
         "usedStructName": "player.DirectStreams",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Transcoder",
+        "jsonName": "Transcoder",
+        "goType": "player.Transcoder",
+        "typescriptType": "Player_Transcoder",
+        "usedTypescriptType": "Player_Transcoder",
+        "usedStructName": "player.Transcoder",
         "required": false,
         "public": true,
         "comments": []
@@ -5638,6 +5662,15 @@
       {
         "name": "DummyDebrid",
         "jsonName": "DummyDebrid",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Mediastream",
+        "jsonName": "Mediastream",
         "goType": "",
         "typescriptType": "any",
         "required": false,
@@ -6327,6 +6360,15 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "mediastreamSettings",
+        "jsonName": "mediastreamSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -6359,6 +6401,15 @@
       {
         "name": "DummyDebridSettingsStore",
         "jsonName": "DummyDebridSettingsStore",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediastreamSettingsStore",
+        "jsonName": "MediastreamSettingsStore",
         "goType": "",
         "typescriptType": "any",
         "required": false,
@@ -19387,2231 +19438,6 @@
       " to various targets within a Matroska file. Tags are used to store metadata",
       " like titles, descriptions, and other information about the content."
     ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/cassette.go",
-    "filename": "cassette.go",
-    "name": "NewCassetteOptions",
-    "formattedName": "NewCassetteOptions",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HwAccelKind",
-        "jsonName": "HwAccelKind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Preset",
-        "jsonName": "Preset",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TempOutDir",
-        "jsonName": "TempOutDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FfmpegPath",
-        "jsonName": "FfmpegPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FfprobePath",
-        "jsonName": "FfprobePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HwAccelCustomSettings",
-        "jsonName": "HwAccelCustomSettings",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxConcurrency",
-        "jsonName": "MaxConcurrency",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " NewCassetteOptions configuration for the transcoder"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/cassette.go",
-    "filename": "cassette.go",
-    "name": "Cassette",
-    "formattedName": "Cassette",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "sessions",
-        "jsonName": "sessions",
-        "goType": "sync.Map",
-        "typescriptType": "Map",
-        "usedTypescriptType": "Map",
-        "usedStructName": "sync.Map",
-        "required": false,
-        "public": false,
-        "comments": [
-          " map[string]*Session keyed by file path."
-        ]
-      },
-      {
-        "name": "sessionsMu",
-        "jsonName": "sessionsMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "clientChan",
-        "jsonName": "clientChan",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "tracker",
-        "jsonName": "tracker",
-        "goType": "ClientTracker",
-        "typescriptType": "ClientTracker",
-        "usedTypescriptType": "ClientTracker",
-        "usedStructName": "cassette.ClientTracker",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "governor",
-        "jsonName": "governor",
-        "goType": "Governor",
-        "typescriptType": "Governor",
-        "usedTypescriptType": "Governor",
-        "usedStructName": "cassette.Governor",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "Settings",
-        "typescriptType": "Settings",
-        "usedTypescriptType": "Settings",
-        "usedStructName": "cassette.Settings",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Cassette is the top-level transcoding orchestrator.",
-      " it manages sessions, client tracking, and resource allocation."
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/governor.go",
-    "filename": "governor.go",
-    "name": "Governor",
-    "formattedName": "Governor",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "sem",
-        "jsonName": "sem",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "active",
-        "jsonName": "active",
-        "goType": "atomic.Int32",
-        "typescriptType": "Int32",
-        "usedTypescriptType": "Int32",
-        "usedStructName": "atomic.Int32",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "maxSlot",
-        "jsonName": "maxSlot",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "stats",
-        "jsonName": "stats",
-        "goType": "GovernorStats",
-        "typescriptType": "GovernorStats",
-        "usedTypescriptType": "GovernorStats",
-        "usedStructName": "cassette.GovernorStats",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Governor throttles concurrent ffmpeg processes"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/governor.go",
-    "filename": "governor.go",
-    "name": "GovernorStats",
-    "formattedName": "GovernorStats",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "ActiveProcesses",
-        "jsonName": "activeProcesses",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxConcurrency",
-        "jsonName": "maxConcurrency",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalLaunched",
-        "jsonName": "totalLaunched",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalCompleted",
-        "jsonName": "totalCompleted",
-        "goType": "int64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TotalWaitTime",
-        "jsonName": "totalWaitTime",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " GovernorStats contains runtime metrics"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/hwaccel.go",
-    "filename": "hwaccel.go",
-    "name": "HwAccelOptions",
-    "formattedName": "HwAccelOptions",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Kind",
-        "jsonName": "Kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Preset",
-        "jsonName": "Preset",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CustomSettings",
-        "jsonName": "CustomSettings",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " JSON-encoded HwAccelProfile for \"custom\" kind."
-        ]
-      }
-    ],
-    "comments": [
-      " HwAccelOptions are configuration knobs for hardware acceleration"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/keyframe.go",
-    "filename": "keyframe.go",
-    "name": "KeyframeIndex",
-    "formattedName": "KeyframeIndex",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Sha",
-        "jsonName": "sha",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Keyframes",
-        "jsonName": "keyframes",
-        "goType": "[]float64",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsDone",
-        "jsonName": "isDone",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ready",
-        "jsonName": "ready",
-        "goType": "sync.WaitGroup",
-        "typescriptType": "WaitGroup",
-        "usedTypescriptType": "WaitGroup",
-        "usedStructName": "sync.WaitGroup",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "listeners",
-        "jsonName": "listeners",
-        "goType": "[]",
-        "typescriptType": "Array\u003cany\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " KeyframeIndex holds extracted keyframe timestamps"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/pipeline.go",
-    "filename": "pipeline.go",
-    "name": "PipelineKind",
-    "formattedName": "PipelineKind",
-    "package": "cassette",
-    "fields": [],
-    "aliasOf": {
-      "goType": "int",
-      "typescriptType": "number",
-      "declaredValues": []
-    },
-    "comments": [
-      " PipelineKind distinguishes video from audio pipelines"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/pipeline.go",
-    "filename": "pipeline.go",
-    "name": "Pipeline",
-    "formattedName": "Pipeline",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "kind",
-        "jsonName": "kind",
-        "goType": "PipelineKind",
-        "typescriptType": "PipelineKind",
-        "usedTypescriptType": "PipelineKind",
-        "usedStructName": "cassette.PipelineKind",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "label",
-        "jsonName": "label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " e.g. \"video (720p)\" or \"audio 0\""
-        ]
-      },
-      {
-        "name": "session",
-        "jsonName": "session",
-        "goType": "Session",
-        "typescriptType": "Session",
-        "usedTypescriptType": "Session",
-        "usedStructName": "cassette.Session",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "segments",
-        "jsonName": "segments",
-        "goType": "SegmentTable",
-        "typescriptType": "SegmentTable",
-        "usedTypescriptType": "SegmentTable",
-        "usedStructName": "cassette.SegmentTable",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "velocity",
-        "jsonName": "velocity",
-        "goType": "VelocityEstimator",
-        "typescriptType": "VelocityEstimator",
-        "usedTypescriptType": "VelocityEstimator",
-        "usedStructName": "cassette.VelocityEstimator",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "headsMu",
-        "jsonName": "headsMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "heads",
-        "jsonName": "heads",
-        "goType": "[]head",
-        "typescriptType": "Array\u003chead\u003e",
-        "usedTypescriptType": "head",
-        "usedStructName": "cassette.head",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "activeHeadsWg",
-        "jsonName": "activeHeadsWg",
-        "goType": "sync.WaitGroup",
-        "typescriptType": "WaitGroup",
-        "usedTypescriptType": "WaitGroup",
-        "usedStructName": "sync.WaitGroup",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "killCh",
-        "jsonName": "killCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "Settings",
-        "typescriptType": "Settings",
-        "usedTypescriptType": "Settings",
-        "usedStructName": "cassette.Settings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "governor",
-        "jsonName": "governor",
-        "goType": "Governor",
-        "typescriptType": "Governor",
-        "usedTypescriptType": "Governor",
-        "usedStructName": "cassette.Governor",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ctx",
-        "jsonName": "ctx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "buildArgs",
-        "jsonName": "buildArgs",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "outPathFmt",
-        "jsonName": "outPathFmt",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Pipeline manages a single encode stream"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/pipeline.go",
-    "filename": "pipeline.go",
-    "name": "PipelineConfig",
-    "formattedName": "PipelineConfig",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Kind",
-        "jsonName": "Kind",
-        "goType": "PipelineKind",
-        "typescriptType": "PipelineKind",
-        "usedTypescriptType": "PipelineKind",
-        "usedStructName": "cassette.PipelineKind",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Label",
-        "jsonName": "Label",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Session",
-        "jsonName": "Session",
-        "goType": "Session",
-        "typescriptType": "Session",
-        "usedTypescriptType": "Session",
-        "usedStructName": "cassette.Session",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Settings",
-        "jsonName": "Settings",
-        "goType": "Settings",
-        "typescriptType": "Settings",
-        "usedTypescriptType": "Settings",
-        "usedStructName": "cassette.Settings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Governor",
-        "jsonName": "Governor",
-        "goType": "Governor",
-        "typescriptType": "Governor",
-        "usedTypescriptType": "Governor",
-        "usedStructName": "cassette.Governor",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BuildArgs",
-        "jsonName": "BuildArgs",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OutPathFmt",
-        "jsonName": "OutPathFmt",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " PipelineConfig configures a new pipeline"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/quality.go",
-    "filename": "quality.go",
-    "name": "Quality",
-    "formattedName": "Quality",
-    "package": "cassette",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"240p\"",
-        "\"360p\"",
-        "\"480p\"",
-        "\"720p\"",
-        "\"1080p\"",
-        "\"1440p\"",
-        "\"4k\"",
-        "\"8k\"",
-        "\"original\""
-      ]
-    },
-    "comments": [
-      " Quality represents a named video resolution tier.",
-      " [Original] indicates a transmux (copy) of the source video without re-encoding."
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/quality.go",
-    "filename": "quality.go",
-    "name": "QualityLadderEntry",
-    "formattedName": "QualityLadderEntry",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Quality",
-        "jsonName": "Quality",
-        "goType": "Quality",
-        "typescriptType": "Quality",
-        "usedTypescriptType": "Quality",
-        "usedStructName": "cassette.Quality",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Width",
-        "jsonName": "Width",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Height",
-        "jsonName": "Height",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NeedsTranscode",
-        "jsonName": "NeedsTranscode",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OriginalCanTransmux",
-        "jsonName": "OriginalCanTransmux",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " QualityLadderEntry is one rung in a dynamic quality ladder built from",
-      " the source file's actual properties"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/quality.go",
-    "filename": "quality.go",
-    "name": "AudioTranscodeDecision",
-    "formattedName": "AudioTranscodeDecision",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Copy",
-        "jsonName": "Copy",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Codec",
-        "jsonName": "Codec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Bitrate",
-        "jsonName": "Bitrate",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Channels",
-        "jsonName": "Channels",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " AudioTranscodeDecision describes how an audio track should be handled"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/segment.go",
-    "filename": "segment.go",
-    "name": "SegmentTable",
-    "formattedName": "SegmentTable",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "segments",
-        "jsonName": "segments",
-        "goType": "[]segmentEntry",
-        "typescriptType": "Array\u003csegmentEntry\u003e",
-        "usedTypescriptType": "segmentEntry",
-        "usedStructName": "cassette.segmentEntry",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " SegmentTable tracks which segments are ready"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/session.go",
-    "filename": "session.go",
-    "name": "Session",
-    "formattedName": "Session",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "ready",
-        "jsonName": "ready",
-        "goType": "sync.WaitGroup",
-        "typescriptType": "WaitGroup",
-        "usedTypescriptType": "WaitGroup",
-        "usedStructName": "sync.WaitGroup",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "err",
-        "jsonName": "err",
-        "goType": "error",
-        "typescriptType": "error",
-        "usedTypescriptType": "error",
-        "usedStructName": "cassette.error",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Out",
-        "jsonName": "Out",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Keyframes",
-        "jsonName": "Keyframes",
-        "goType": "KeyframeIndex",
-        "typescriptType": "KeyframeIndex",
-        "usedTypescriptType": "KeyframeIndex",
-        "usedStructName": "cassette.KeyframeIndex",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Info",
-        "jsonName": "Info",
-        "goType": "videofile.MediaInfo",
-        "typescriptType": "MediaInfo",
-        "usedTypescriptType": "MediaInfo",
-        "usedStructName": "videofile.MediaInfo",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Ladder",
-        "jsonName": "Ladder",
-        "goType": "[]QualityLadderEntry",
-        "typescriptType": "Array\u003cQualityLadderEntry\u003e",
-        "usedTypescriptType": "QualityLadderEntry",
-        "usedStructName": "cassette.QualityLadderEntry",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "videosMu",
-        "jsonName": "videosMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "videos",
-        "jsonName": "videos",
-        "goType": "map[Quality]Pipeline",
-        "typescriptType": "Record\u003cQuality, Pipeline\u003e",
-        "usedTypescriptType": "Pipeline",
-        "usedStructName": "cassette.Pipeline",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "audiosMu",
-        "jsonName": "audiosMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "audios",
-        "jsonName": "audios",
-        "goType": "map[int32]Pipeline",
-        "typescriptType": "Record\u003cnumber, Pipeline\u003e",
-        "usedTypescriptType": "Pipeline",
-        "usedStructName": "cassette.Pipeline",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "Settings",
-        "typescriptType": "Settings",
-        "usedTypescriptType": "Settings",
-        "usedStructName": "cassette.Settings",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "governor",
-        "jsonName": "governor",
-        "goType": "Governor",
-        "typescriptType": "Governor",
-        "usedTypescriptType": "Governor",
-        "usedStructName": "cassette.Governor",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Session represents a per-file transcode session"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/settings.go",
-    "filename": "settings.go",
-    "name": "HwAccelProfile",
-    "formattedName": "HwAccelProfile",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DecodeFlags",
-        "jsonName": "decodeFlags",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EncodeFlags",
-        "jsonName": "encodeFlags",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ScaleFilter",
-        "jsonName": "scaleFilter",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "NoScaleFilter",
-        "jsonName": "noScaleFilter",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ForcedIDR",
-        "jsonName": "forcedIdr",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " HwAccelProfile holds ffmpeg flags for a hardware backend"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/settings.go",
-    "filename": "settings.go",
-    "name": "Settings",
-    "formattedName": "Settings",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "StreamDir",
-        "jsonName": "StreamDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HwAccel",
-        "jsonName": "HwAccel",
-        "goType": "HwAccelProfile",
-        "typescriptType": "HwAccelProfile",
-        "usedTypescriptType": "HwAccelProfile",
-        "usedStructName": "cassette.HwAccelProfile",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FfmpegPath",
-        "jsonName": "FfmpegPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FfprobePath",
-        "jsonName": "FfprobePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Settings holds the runtime configuration for a cassette instance"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/tracker.go",
-    "filename": "tracker.go",
-    "name": "ClientInfo",
-    "formattedName": "ClientInfo",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "Client",
-        "jsonName": "Client",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Quality",
-        "jsonName": "Quality",
-        "goType": "Quality",
-        "typescriptType": "Quality",
-        "usedTypescriptType": "Quality",
-        "usedStructName": "cassette.Quality",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Audio",
-        "jsonName": "Audio",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " -1 means \"unchanged / not set\"."
-        ]
-      },
-      {
-        "name": "Head",
-        "jsonName": "Head",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " -1 means \"unchanged / not set\"."
-        ]
-      }
-    ],
-    "comments": [
-      " ClientInfo represents a snapshot of client consumption"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/tracker.go",
-    "filename": "tracker.go",
-    "name": "ClientTracker",
-    "formattedName": "ClientTracker",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "clients",
-        "jsonName": "clients",
-        "goType": "map[string]ClientInfo",
-        "typescriptType": "Record\u003cstring, ClientInfo\u003e",
-        "usedTypescriptType": "ClientInfo",
-        "usedStructName": "cassette.ClientInfo",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "visitDate",
-        "jsonName": "visitDate",
-        "goType": "map[string]time.Time",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "lastUsage",
-        "jsonName": "lastUsage",
-        "goType": "map[string]time.Time",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "qualityActive",
-        "jsonName": "qualityActive",
-        "goType": "map[string]map[Quality]time.Time",
-        "typescriptType": "Record\u003cstring, Record\u003cQuality, string\u003e\u003e",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " path -\u003e quality -\u003e last used"
-        ]
-      },
-      {
-        "name": "audioActive",
-        "jsonName": "audioActive",
-        "goType": "map[string]map[int32]time.Time",
-        "typescriptType": "Record\u003cstring, Record\u003cnumber, string\u003e\u003e",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": [
-          " path -\u003e audio  -\u003e last used"
-        ]
-      },
-      {
-        "name": "cassette",
-        "jsonName": "cassette",
-        "goType": "Cassette",
-        "typescriptType": "Cassette",
-        "usedTypescriptType": "Cassette",
-        "usedStructName": "cassette.Cassette",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "deletedStream",
-        "jsonName": "deletedStream",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "killCh",
-        "jsonName": "killCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ClientTracker monitors client activity and cleans up idle resources"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/cassette/velocity.go",
-    "filename": "velocity.go",
-    "name": "VelocityEstimator",
-    "formattedName": "VelocityEstimator",
-    "package": "cassette",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "samples",
-        "jsonName": "samples",
-        "goType": "[]velocitySample",
-        "typescriptType": "Array\u003cvelocitySample\u003e",
-        "usedTypescriptType": "velocitySample",
-        "usedStructName": "cassette.velocitySample",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "maxAge",
-        "jsonName": "maxAge",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " VelocityEstimator tracks playback speed to adjust prefetch"
-    ]
-  },
-  {
-    "filepath": "../internal/mediastream/playback.go",
-    "filename": "playback.go",
-    "name": "StreamType",
-    "formattedName": "Mediastream_StreamType",
-    "package": "mediastream",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"transcode\"",
-        "\"optimized\"",
-        "\"direct\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/playback.go",
-    "filename": "playback.go",
-    "name": "PlaybackManager",
-    "formattedName": "Mediastream_PlaybackManager",
-    "package": "mediastream",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "currentMediaContainer",
-        "jsonName": "currentMediaContainer",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": [
-          " The current media being played."
-        ]
-      },
-      {
-        "name": "repository",
-        "jsonName": "repository",
-        "goType": "Repository",
-        "typescriptType": "Mediastream_Repository",
-        "usedTypescriptType": "Mediastream_Repository",
-        "usedStructName": "mediastream.Repository",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaContainers",
-        "jsonName": "mediaContainers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": [
-          " Temporary cache for the media containers."
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/playback.go",
-    "filename": "playback.go",
-    "name": "PlaybackState",
-    "formattedName": "Mediastream_PlaybackState",
-    "package": "mediastream",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The media ID"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/playback.go",
-    "filename": "playback.go",
-    "name": "MediaContainer",
-    "formattedName": "Mediastream_MediaContainer",
-    "package": "mediastream",
-    "fields": [
-      {
-        "name": "Filepath",
-        "jsonName": "filePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hash",
-        "jsonName": "hash",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "StreamType",
-        "jsonName": "streamType",
-        "goType": "StreamType",
-        "typescriptType": "Mediastream_StreamType",
-        "usedTypescriptType": "Mediastream_StreamType",
-        "usedStructName": "mediastream.StreamType",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Tells the frontend how to play the media."
-        ]
-      },
-      {
-        "name": "StreamUrl",
-        "jsonName": "streamUrl",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The relative endpoint to stream the media."
-        ]
-      },
-      {
-        "name": "MediaInfo",
-        "jsonName": "mediaInfo",
-        "goType": "videofile.MediaInfo",
-        "typescriptType": "MediaInfo",
-        "usedTypescriptType": "MediaInfo",
-        "usedStructName": "videofile.MediaInfo",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/repository.go",
-    "filename": "repository.go",
-    "name": "Repository",
-    "formattedName": "Mediastream_Repository",
-    "package": "mediastream",
-    "fields": [
-      {
-        "name": "transcoder",
-        "jsonName": "transcoder",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "playbackManager",
-        "jsonName": "playbackManager",
-        "goType": "PlaybackManager",
-        "typescriptType": "Mediastream_PlaybackManager",
-        "usedTypescriptType": "Mediastream_PlaybackManager",
-        "usedStructName": "mediastream.PlaybackManager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediaInfoExtractor",
-        "jsonName": "mediaInfoExtractor",
-        "goType": "videofile.MediaInfoExtractor",
-        "typescriptType": "MediaInfoExtractor",
-        "usedTypescriptType": "MediaInfoExtractor",
-        "usedStructName": "videofile.MediaInfoExtractor",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediacoreCoordinator",
-        "jsonName": "mediacoreCoordinator",
-        "goType": "player.Coordinator",
-        "typescriptType": "Player_Coordinator",
-        "usedTypescriptType": "Player_Coordinator",
-        "usedStructName": "player.Coordinator",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "reqMu",
-        "jsonName": "reqMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cacheDir",
-        "jsonName": "cacheDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " where attachments are stored"
-        ]
-      },
-      {
-        "name": "transcodeDir",
-        "jsonName": "transcodeDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": [
-          " where stream segments are stored"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/repository.go",
-    "filename": "repository.go",
-    "name": "NewRepositoryOptions",
-    "formattedName": "Mediastream_NewRepositoryOptions",
-    "package": "mediastream",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediacoreCoordinator",
-        "jsonName": "MediacoreCoordinator",
-        "goType": "player.Coordinator",
-        "typescriptType": "Player_Coordinator",
-        "usedTypescriptType": "Player_Coordinator",
-        "usedStructName": "player.Coordinator",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileCacher",
-        "jsonName": "FileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/info.go",
-    "filename": "info.go",
-    "name": "MediaInfo",
-    "formattedName": "MediaInfo",
-    "package": "videofile",
-    "fields": [
-      {
-        "name": "Sha",
-        "jsonName": "sha",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Extension",
-        "jsonName": "extension",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MimeCodec",
-        "jsonName": "mimeCodec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Size",
-        "jsonName": "size",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Duration",
-        "jsonName": "duration",
-        "goType": "float32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Container",
-        "jsonName": "container",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Video",
-        "jsonName": "video",
-        "goType": "Video",
-        "typescriptType": "Video",
-        "usedTypescriptType": "Video",
-        "usedStructName": "videofile.Video",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Videos",
-        "jsonName": "videos",
-        "goType": "[]Video",
-        "typescriptType": "Array\u003cVideo\u003e",
-        "usedTypescriptType": "Video",
-        "usedStructName": "videofile.Video",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Audios",
-        "jsonName": "audios",
-        "goType": "[]Audio",
-        "typescriptType": "Array\u003cAudio\u003e",
-        "usedTypescriptType": "Audio",
-        "usedStructName": "videofile.Audio",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Subtitles",
-        "jsonName": "subtitles",
-        "goType": "[]Subtitle",
-        "typescriptType": "Array\u003cSubtitle\u003e",
-        "usedTypescriptType": "Subtitle",
-        "usedStructName": "videofile.Subtitle",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Fonts",
-        "jsonName": "fonts",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Chapters",
-        "jsonName": "chapters",
-        "goType": "[]Chapter",
-        "typescriptType": "Array\u003cChapter\u003e",
-        "usedTypescriptType": "Chapter",
-        "usedStructName": "videofile.Chapter",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/info.go",
-    "filename": "info.go",
-    "name": "Video",
-    "formattedName": "Video",
-    "package": "videofile",
-    "fields": [
-      {
-        "name": "Codec",
-        "jsonName": "codec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MimeCodec",
-        "jsonName": "mimeCodec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Quality",
-        "jsonName": "quality",
-        "goType": "Quality",
-        "typescriptType": "Quality",
-        "usedTypescriptType": "Quality",
-        "usedStructName": "videofile.Quality",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Width",
-        "jsonName": "width",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Height",
-        "jsonName": "height",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Bitrate",
-        "jsonName": "bitrate",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PixFmt",
-        "jsonName": "pixFmt",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ColorSpace",
-        "jsonName": "colorSpace",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ColorTransfer",
-        "jsonName": "colorTransfer",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ColorPrimaries",
-        "jsonName": "colorPrimaries",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/info.go",
-    "filename": "info.go",
-    "name": "Audio",
-    "formattedName": "Audio",
-    "package": "videofile",
-    "fields": [
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Codec",
-        "jsonName": "codec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MimeCodec",
-        "jsonName": "mimeCodec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsDefault",
-        "jsonName": "isDefault",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsForced",
-        "jsonName": "isForced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Channels",
-        "jsonName": "channels",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/info.go",
-    "filename": "info.go",
-    "name": "Subtitle",
-    "formattedName": "Subtitle",
-    "package": "videofile",
-    "fields": [
-      {
-        "name": "Index",
-        "jsonName": "index",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Title",
-        "jsonName": "title",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "language",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Codec",
-        "jsonName": "codec",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Extension",
-        "jsonName": "extension",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsDefault",
-        "jsonName": "isDefault",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsForced",
-        "jsonName": "isForced",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsExternal",
-        "jsonName": "isExternal",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Link",
-        "jsonName": "link",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/info.go",
-    "filename": "info.go",
-    "name": "Chapter",
-    "formattedName": "Chapter",
-    "package": "videofile",
-    "fields": [
-      {
-        "name": "StartTime",
-        "jsonName": "startTime",
-        "goType": "float32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "EndTime",
-        "jsonName": "endTime",
-        "goType": "float32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/info.go",
-    "filename": "info.go",
-    "name": "MediaInfoExtractor",
-    "formattedName": "MediaInfoExtractor",
-    "package": "videofile",
-    "fields": [
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/mediastream/videofile/video_quality.go",
-    "filename": "video_quality.go",
-    "name": "Quality",
-    "formattedName": "Quality",
-    "package": "videofile",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"240p\"",
-        "\"360p\"",
-        "\"480p\"",
-        "\"720p\"",
-        "\"1080p\"",
-        "\"1440p\"",
-        "\"4k\"",
-        "\"8k\"",
-        "\"original\""
-      ]
-    },
-    "comments": []
   },
   {
     "filepath": "../internal/modules/catalog/application/catalog.go",
@@ -60962,6 +58788,87 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/contracts/mediastream/mediastream.go",
+    "filename": "mediastream.go",
+    "name": "StreamType",
+    "formattedName": "Mediastream_StreamType",
+    "package": "modules/playback/contracts/mediastream",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"transcode\"",
+        "\"optimized\"",
+        "\"direct\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/mediastream/mediastream.go",
+    "filename": "mediastream.go",
+    "name": "MediaContainer",
+    "formattedName": "Mediastream_MediaContainer",
+    "package": "modules/playback/contracts/mediastream",
+    "fields": [
+      {
+        "name": "Filepath",
+        "jsonName": "filePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StreamType",
+        "jsonName": "streamType",
+        "goType": "StreamType",
+        "typescriptType": "Mediastream_StreamType",
+        "usedTypescriptType": "Mediastream_StreamType",
+        "usedStructName": "modules/playback/contracts/mediastream.StreamType",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Tells the frontend how to play the media."
+        ]
+      },
+      {
+        "name": "StreamUrl",
+        "jsonName": "streamUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " The relative endpoint to stream the media."
+        ]
+      },
+      {
+        "name": "MediaInfo",
+        "jsonName": "mediaInfo",
+        "goType": "videofile.MediaInfo",
+        "typescriptType": "MediaInfo",
+        "usedTypescriptType": "MediaInfo",
+        "usedStructName": "modules/playback/contracts/videofile.MediaInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
     "filepath": "../internal/modules/playback/contracts/streams.go",
     "filename": "streams.go",
     "name": "DirectStreamEvent",
@@ -61377,6 +59284,488 @@
         "comments": []
       }
     ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/videofile/info.go",
+    "filename": "info.go",
+    "name": "MediaInfo",
+    "formattedName": "MediaInfo",
+    "package": "modules/playback/contracts/videofile",
+    "fields": [
+      {
+        "name": "Sha",
+        "jsonName": "sha",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extension",
+        "jsonName": "extension",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MimeCodec",
+        "jsonName": "mimeCodec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Size",
+        "jsonName": "size",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Container",
+        "jsonName": "container",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "video",
+        "goType": "Video",
+        "typescriptType": "Video",
+        "usedTypescriptType": "Video",
+        "usedStructName": "modules/playback/contracts/videofile.Video",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Videos",
+        "jsonName": "videos",
+        "goType": "[]Video",
+        "typescriptType": "Array\u003cVideo\u003e",
+        "usedTypescriptType": "Video",
+        "usedStructName": "modules/playback/contracts/videofile.Video",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audios",
+        "jsonName": "audios",
+        "goType": "[]Audio",
+        "typescriptType": "Array\u003cAudio\u003e",
+        "usedTypescriptType": "Audio",
+        "usedStructName": "modules/playback/contracts/videofile.Audio",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "subtitles",
+        "goType": "[]Subtitle",
+        "typescriptType": "Array\u003cSubtitle\u003e",
+        "usedTypescriptType": "Subtitle",
+        "usedStructName": "modules/playback/contracts/videofile.Subtitle",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Fonts",
+        "jsonName": "fonts",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Chapters",
+        "jsonName": "chapters",
+        "goType": "[]Chapter",
+        "typescriptType": "Array\u003cChapter\u003e",
+        "usedTypescriptType": "Chapter",
+        "usedStructName": "modules/playback/contracts/videofile.Chapter",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/videofile/info.go",
+    "filename": "info.go",
+    "name": "Video",
+    "formattedName": "Video",
+    "package": "modules/playback/contracts/videofile",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MimeCodec",
+        "jsonName": "mimeCodec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "quality",
+        "goType": "Quality",
+        "typescriptType": "Quality",
+        "usedTypescriptType": "Quality",
+        "usedStructName": "modules/playback/contracts/videofile.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "width",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "height",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bitrate",
+        "jsonName": "bitrate",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PixFmt",
+        "jsonName": "pixFmt",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ColorSpace",
+        "jsonName": "colorSpace",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ColorTransfer",
+        "jsonName": "colorTransfer",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ColorPrimaries",
+        "jsonName": "colorPrimaries",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/videofile/info.go",
+    "filename": "info.go",
+    "name": "Audio",
+    "formattedName": "Audio",
+    "package": "modules/playback/contracts/videofile",
+    "fields": [
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MimeCodec",
+        "jsonName": "mimeCodec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsDefault",
+        "jsonName": "isDefault",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsForced",
+        "jsonName": "isForced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "channels",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/videofile/info.go",
+    "filename": "info.go",
+    "name": "Subtitle",
+    "formattedName": "Subtitle",
+    "package": "modules/playback/contracts/videofile",
+    "fields": [
+      {
+        "name": "Index",
+        "jsonName": "index",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Title",
+        "jsonName": "title",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extension",
+        "jsonName": "extension",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsDefault",
+        "jsonName": "isDefault",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsForced",
+        "jsonName": "isForced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsExternal",
+        "jsonName": "isExternal",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Link",
+        "jsonName": "link",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/videofile/info.go",
+    "filename": "info.go",
+    "name": "Chapter",
+    "formattedName": "Chapter",
+    "package": "modules/playback/contracts/videofile",
+    "fields": [
+      {
+        "name": "StartTime",
+        "jsonName": "startTime",
+        "goType": "float32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EndTime",
+        "jsonName": "endTime",
+        "goType": "float32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/videofile/video_quality.go",
+    "filename": "video_quality.go",
+    "name": "Quality",
+    "formattedName": "Quality",
+    "package": "modules/playback/contracts/videofile",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"240p\"",
+        "\"360p\"",
+        "\"480p\"",
+        "\"720p\"",
+        "\"1080p\"",
+        "\"1440p\"",
+        "\"4k\"",
+        "\"8k\"",
+        "\"original\""
+      ]
+    },
     "comments": []
   },
   {
@@ -63605,6 +61994,1739 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/cassette.go",
+    "filename": "cassette.go",
+    "name": "NewCassetteOptions",
+    "formattedName": "NewCassetteOptions",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HwAccelKind",
+        "jsonName": "HwAccelKind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Preset",
+        "jsonName": "Preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TempOutDir",
+        "jsonName": "TempOutDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FfmpegPath",
+        "jsonName": "FfmpegPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FfprobePath",
+        "jsonName": "FfprobePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HwAccelCustomSettings",
+        "jsonName": "HwAccelCustomSettings",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxConcurrency",
+        "jsonName": "MaxConcurrency",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FFprobe",
+        "jsonName": "FFprobe",
+        "goType": "videofile.FFprobe",
+        "typescriptType": "FFprobe",
+        "usedTypescriptType": "FFprobe",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.FFprobe",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " NewCassetteOptions configuration for the transcoder"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/cassette.go",
+    "filename": "cassette.go",
+    "name": "Cassette",
+    "formattedName": "Cassette",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "sessions",
+        "jsonName": "sessions",
+        "goType": "sync.Map",
+        "typescriptType": "Map",
+        "usedTypescriptType": "Map",
+        "usedStructName": "sync.Map",
+        "required": false,
+        "public": false,
+        "comments": [
+          " map[string]*Session keyed by file path."
+        ]
+      },
+      {
+        "name": "sessionsMu",
+        "jsonName": "sessionsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "clientChan",
+        "jsonName": "clientChan",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tracker",
+        "jsonName": "tracker",
+        "goType": "ClientTracker",
+        "typescriptType": "ClientTracker",
+        "usedTypescriptType": "ClientTracker",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.ClientTracker",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "governor",
+        "jsonName": "governor",
+        "goType": "Governor",
+        "typescriptType": "Governor",
+        "usedTypescriptType": "Governor",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Governor",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "Settings",
+        "typescriptType": "Settings",
+        "usedTypescriptType": "Settings",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Settings",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "keyframes",
+        "jsonName": "keyframes",
+        "goType": "keyframeCache",
+        "typescriptType": "keyframeCache",
+        "usedTypescriptType": "keyframeCache",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.keyframeCache",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Cassette is the top-level transcoding orchestrator.",
+      " it manages sessions, client tracking, and resource allocation."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/governor.go",
+    "filename": "governor.go",
+    "name": "Governor",
+    "formattedName": "Governor",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "sem",
+        "jsonName": "sem",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "active",
+        "jsonName": "active",
+        "goType": "atomic.Int32",
+        "typescriptType": "Int32",
+        "usedTypescriptType": "Int32",
+        "usedStructName": "atomic.Int32",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "maxSlot",
+        "jsonName": "maxSlot",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stats",
+        "jsonName": "stats",
+        "goType": "GovernorStats",
+        "typescriptType": "GovernorStats",
+        "usedTypescriptType": "GovernorStats",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.GovernorStats",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Governor throttles concurrent ffmpeg processes"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/governor.go",
+    "filename": "governor.go",
+    "name": "GovernorStats",
+    "formattedName": "GovernorStats",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "ActiveProcesses",
+        "jsonName": "activeProcesses",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxConcurrency",
+        "jsonName": "maxConcurrency",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalLaunched",
+        "jsonName": "totalLaunched",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalCompleted",
+        "jsonName": "totalCompleted",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalWaitTime",
+        "jsonName": "totalWaitTime",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " GovernorStats contains runtime metrics"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/hwaccel.go",
+    "filename": "hwaccel.go",
+    "name": "HwAccelOptions",
+    "formattedName": "HwAccelOptions",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Kind",
+        "jsonName": "Kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Preset",
+        "jsonName": "Preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CustomSettings",
+        "jsonName": "CustomSettings",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " JSON-encoded HwAccelProfile for \"custom\" kind."
+        ]
+      }
+    ],
+    "comments": [
+      " HwAccelOptions are configuration knobs for hardware acceleration"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go",
+    "filename": "keyframe.go",
+    "name": "KeyframeIndex",
+    "formattedName": "KeyframeIndex",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Sha",
+        "jsonName": "sha",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Keyframes",
+        "jsonName": "keyframes",
+        "goType": "[]float64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsDone",
+        "jsonName": "isDone",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ready",
+        "jsonName": "ready",
+        "goType": "sync.WaitGroup",
+        "typescriptType": "WaitGroup",
+        "usedTypescriptType": "WaitGroup",
+        "usedStructName": "sync.WaitGroup",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "listeners",
+        "jsonName": "listeners",
+        "goType": "[]",
+        "typescriptType": "Array\u003cany\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " KeyframeIndex holds extracted keyframe timestamps"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go",
+    "filename": "pipeline.go",
+    "name": "PipelineKind",
+    "formattedName": "PipelineKind",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [],
+    "aliasOf": {
+      "goType": "int",
+      "typescriptType": "number",
+      "declaredValues": []
+    },
+    "comments": [
+      " PipelineKind distinguishes video from audio pipelines"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go",
+    "filename": "pipeline.go",
+    "name": "Pipeline",
+    "formattedName": "Pipeline",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "kind",
+        "jsonName": "kind",
+        "goType": "PipelineKind",
+        "typescriptType": "PipelineKind",
+        "usedTypescriptType": "PipelineKind",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.PipelineKind",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "label",
+        "jsonName": "label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": [
+          " e.g. \"video (720p)\" or \"audio 0\""
+        ]
+      },
+      {
+        "name": "session",
+        "jsonName": "session",
+        "goType": "Session",
+        "typescriptType": "Session",
+        "usedTypescriptType": "Session",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Session",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "segments",
+        "jsonName": "segments",
+        "goType": "SegmentTable",
+        "typescriptType": "SegmentTable",
+        "usedTypescriptType": "SegmentTable",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SegmentTable",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "velocity",
+        "jsonName": "velocity",
+        "goType": "VelocityEstimator",
+        "typescriptType": "VelocityEstimator",
+        "usedTypescriptType": "VelocityEstimator",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.VelocityEstimator",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "headsMu",
+        "jsonName": "headsMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "heads",
+        "jsonName": "heads",
+        "goType": "[]head",
+        "typescriptType": "Array\u003chead\u003e",
+        "usedTypescriptType": "head",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.head",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "activeHeadsWg",
+        "jsonName": "activeHeadsWg",
+        "goType": "sync.WaitGroup",
+        "typescriptType": "WaitGroup",
+        "usedTypescriptType": "WaitGroup",
+        "usedStructName": "sync.WaitGroup",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "killCh",
+        "jsonName": "killCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "Settings",
+        "typescriptType": "Settings",
+        "usedTypescriptType": "Settings",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Settings",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "governor",
+        "jsonName": "governor",
+        "goType": "Governor",
+        "typescriptType": "Governor",
+        "usedTypescriptType": "Governor",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Governor",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "buildArgs",
+        "jsonName": "buildArgs",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "outPathFmt",
+        "jsonName": "outPathFmt",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Pipeline manages a single encode stream"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go",
+    "filename": "pipeline.go",
+    "name": "PipelineConfig",
+    "formattedName": "PipelineConfig",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Kind",
+        "jsonName": "Kind",
+        "goType": "PipelineKind",
+        "typescriptType": "PipelineKind",
+        "usedTypescriptType": "PipelineKind",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.PipelineKind",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Label",
+        "jsonName": "Label",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Session",
+        "jsonName": "Session",
+        "goType": "Session",
+        "typescriptType": "Session",
+        "usedTypescriptType": "Session",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Session",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "Settings",
+        "typescriptType": "Settings",
+        "usedTypescriptType": "Settings",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Settings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Governor",
+        "jsonName": "Governor",
+        "goType": "Governor",
+        "typescriptType": "Governor",
+        "usedTypescriptType": "Governor",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Governor",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BuildArgs",
+        "jsonName": "BuildArgs",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OutPathFmt",
+        "jsonName": "OutPathFmt",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PipelineConfig configures a new pipeline"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/quality.go",
+    "filename": "quality.go",
+    "name": "Quality",
+    "formattedName": "Quality",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"240p\"",
+        "\"360p\"",
+        "\"480p\"",
+        "\"720p\"",
+        "\"1080p\"",
+        "\"1440p\"",
+        "\"4k\"",
+        "\"8k\"",
+        "\"original\""
+      ]
+    },
+    "comments": [
+      " Quality represents a named video resolution tier.",
+      " [Original] indicates a transmux (copy) of the source video without re-encoding."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/quality.go",
+    "filename": "quality.go",
+    "name": "QualityLadderEntry",
+    "formattedName": "QualityLadderEntry",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Quality",
+        "usedTypescriptType": "Quality",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NeedsTranscode",
+        "jsonName": "NeedsTranscode",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OriginalCanTransmux",
+        "jsonName": "OriginalCanTransmux",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " QualityLadderEntry is one rung in a dynamic quality ladder built from",
+      " the source file's actual properties"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/quality.go",
+    "filename": "quality.go",
+    "name": "AudioTranscodeDecision",
+    "formattedName": "AudioTranscodeDecision",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Copy",
+        "jsonName": "Copy",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bitrate",
+        "jsonName": "Bitrate",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioTranscodeDecision describes how an audio track should be handled"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/segment.go",
+    "filename": "segment.go",
+    "name": "SegmentTable",
+    "formattedName": "SegmentTable",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "segments",
+        "jsonName": "segments",
+        "goType": "[]segmentEntry",
+        "typescriptType": "Array\u003csegmentEntry\u003e",
+        "usedTypescriptType": "segmentEntry",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.segmentEntry",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SegmentTable tracks which segments are ready"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/session.go",
+    "filename": "session.go",
+    "name": "Session",
+    "formattedName": "Session",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "ready",
+        "jsonName": "ready",
+        "goType": "sync.WaitGroup",
+        "typescriptType": "WaitGroup",
+        "usedTypescriptType": "WaitGroup",
+        "usedStructName": "sync.WaitGroup",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "err",
+        "jsonName": "err",
+        "goType": "error",
+        "typescriptType": "error",
+        "usedTypescriptType": "error",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.error",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Out",
+        "jsonName": "Out",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Keyframes",
+        "jsonName": "Keyframes",
+        "goType": "KeyframeIndex",
+        "typescriptType": "KeyframeIndex",
+        "usedTypescriptType": "KeyframeIndex",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.KeyframeIndex",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Info",
+        "jsonName": "Info",
+        "goType": "videofile.MediaInfo",
+        "typescriptType": "MediaInfo",
+        "usedTypescriptType": "MediaInfo",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.MediaInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Ladder",
+        "jsonName": "Ladder",
+        "goType": "[]QualityLadderEntry",
+        "typescriptType": "Array\u003cQualityLadderEntry\u003e",
+        "usedTypescriptType": "QualityLadderEntry",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.QualityLadderEntry",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "videosMu",
+        "jsonName": "videosMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "videos",
+        "jsonName": "videos",
+        "goType": "map[Quality]Pipeline",
+        "typescriptType": "Record\u003cQuality, Pipeline\u003e",
+        "usedTypescriptType": "Pipeline",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "audiosMu",
+        "jsonName": "audiosMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "audios",
+        "jsonName": "audios",
+        "goType": "map[int32]Pipeline",
+        "typescriptType": "Record\u003cnumber, Pipeline\u003e",
+        "usedTypescriptType": "Pipeline",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Pipeline",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "Settings",
+        "typescriptType": "Settings",
+        "usedTypescriptType": "Settings",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Settings",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "governor",
+        "jsonName": "governor",
+        "goType": "Governor",
+        "typescriptType": "Governor",
+        "usedTypescriptType": "Governor",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Governor",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Session represents a per-file transcode session"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/settings.go",
+    "filename": "settings.go",
+    "name": "HwAccelProfile",
+    "formattedName": "HwAccelProfile",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DecodeFlags",
+        "jsonName": "decodeFlags",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EncodeFlags",
+        "jsonName": "encodeFlags",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ScaleFilter",
+        "jsonName": "scaleFilter",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NoScaleFilter",
+        "jsonName": "noScaleFilter",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ForcedIDR",
+        "jsonName": "forcedIdr",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HwAccelProfile holds ffmpeg flags for a hardware backend"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/settings.go",
+    "filename": "settings.go",
+    "name": "Settings",
+    "formattedName": "Settings",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "StreamDir",
+        "jsonName": "StreamDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HwAccel",
+        "jsonName": "HwAccel",
+        "goType": "HwAccelProfile",
+        "typescriptType": "HwAccelProfile",
+        "usedTypescriptType": "HwAccelProfile",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.HwAccelProfile",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FfmpegPath",
+        "jsonName": "FfmpegPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FfprobePath",
+        "jsonName": "FfprobePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FFprobe",
+        "jsonName": "FFprobe",
+        "goType": "videofile.FFprobe",
+        "typescriptType": "FFprobe",
+        "usedTypescriptType": "FFprobe",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.FFprobe",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Settings holds the runtime configuration for a cassette instance"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/tracker.go",
+    "filename": "tracker.go",
+    "name": "ClientInfo",
+    "formattedName": "ClientInfo",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Client",
+        "jsonName": "Client",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Quality",
+        "usedTypescriptType": "Quality",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Quality",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " -1 means \"unchanged / not set\"."
+        ]
+      },
+      {
+        "name": "Head",
+        "jsonName": "Head",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " -1 means \"unchanged / not set\"."
+        ]
+      }
+    ],
+    "comments": [
+      " ClientInfo represents a snapshot of client consumption"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/tracker.go",
+    "filename": "tracker.go",
+    "name": "ClientTracker",
+    "formattedName": "ClientTracker",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "clients",
+        "jsonName": "clients",
+        "goType": "map[string]ClientInfo",
+        "typescriptType": "Record\u003cstring, ClientInfo\u003e",
+        "usedTypescriptType": "ClientInfo",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.ClientInfo",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "visitDate",
+        "jsonName": "visitDate",
+        "goType": "map[string]time.Time",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lastUsage",
+        "jsonName": "lastUsage",
+        "goType": "map[string]time.Time",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "qualityActive",
+        "jsonName": "qualityActive",
+        "goType": "map[string]map[Quality]time.Time",
+        "typescriptType": "Record\u003cstring, Record\u003cQuality, string\u003e\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": [
+          " path -\u003e quality -\u003e last used"
+        ]
+      },
+      {
+        "name": "audioActive",
+        "jsonName": "audioActive",
+        "goType": "map[string]map[int32]time.Time",
+        "typescriptType": "Record\u003cstring, Record\u003cnumber, string\u003e\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": [
+          " path -\u003e audio  -\u003e last used"
+        ]
+      },
+      {
+        "name": "cassette",
+        "jsonName": "cassette",
+        "goType": "Cassette",
+        "typescriptType": "Cassette",
+        "usedTypescriptType": "Cassette",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Cassette",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "deletedStream",
+        "jsonName": "deletedStream",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "killCh",
+        "jsonName": "killCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientTracker monitors client activity and cleans up idle resources"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/velocity.go",
+    "filename": "velocity.go",
+    "name": "VelocityEstimator",
+    "formattedName": "VelocityEstimator",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "samples",
+        "jsonName": "samples",
+        "goType": "[]velocitySample",
+        "typescriptType": "Array\u003cvelocitySample\u003e",
+        "usedTypescriptType": "velocitySample",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.velocitySample",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "maxAge",
+        "jsonName": "maxAge",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VelocityEstimator tracks playback speed to adjust prefetch"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/playback.go",
+    "filename": "playback.go",
+    "name": "PlaybackManager",
+    "formattedName": "Mediastream_PlaybackManager",
+    "package": "modules/playback/infrastructure/transcoder",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "currentMediaContainer",
+        "jsonName": "currentMediaContainer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": [
+          " The current media being played."
+        ]
+      },
+      {
+        "name": "repository",
+        "jsonName": "repository",
+        "goType": "Repository",
+        "typescriptType": "Mediastream_Repository",
+        "usedTypescriptType": "Mediastream_Repository",
+        "usedStructName": "modules/playback/infrastructure/transcoder.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediaContainers",
+        "jsonName": "mediaContainers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": [
+          " Temporary cache for the media containers."
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/playback.go",
+    "filename": "playback.go",
+    "name": "PlaybackState",
+    "formattedName": "Mediastream_PlaybackState",
+    "package": "modules/playback/infrastructure/transcoder",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " The media ID"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/repository.go",
+    "filename": "repository.go",
+    "name": "Repository",
+    "formattedName": "Mediastream_Repository",
+    "package": "modules/playback/infrastructure/transcoder",
+    "fields": [
+      {
+        "name": "transcoder",
+        "jsonName": "transcoder",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playbackManager",
+        "jsonName": "playbackManager",
+        "goType": "PlaybackManager",
+        "typescriptType": "Mediastream_PlaybackManager",
+        "usedTypescriptType": "Mediastream_PlaybackManager",
+        "usedStructName": "modules/playback/infrastructure/transcoder.PlaybackManager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediaInfoExtractor",
+        "jsonName": "mediaInfoExtractor",
+        "goType": "videofile.MediaInfoExtractor",
+        "typescriptType": "MediaInfoExtractor",
+        "usedTypescriptType": "MediaInfoExtractor",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.MediaInfoExtractor",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediacoreCoordinator",
+        "jsonName": "mediacoreCoordinator",
+        "goType": "player.Coordinator",
+        "typescriptType": "Player_Coordinator",
+        "usedTypescriptType": "Player_Coordinator",
+        "usedStructName": "player.Coordinator",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileCacher",
+        "jsonName": "fileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "reqMu",
+        "jsonName": "reqMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cacheDir",
+        "jsonName": "cacheDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": [
+          " where attachments are stored"
+        ]
+      },
+      {
+        "name": "transcodeDir",
+        "jsonName": "transcodeDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": [
+          " where stream segments are stored"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/repository.go",
+    "filename": "repository.go",
+    "name": "NewRepositoryOptions",
+    "formattedName": "Mediastream_NewRepositoryOptions",
+    "package": "modules/playback/infrastructure/transcoder",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediacoreCoordinator",
+        "jsonName": "MediacoreCoordinator",
+        "goType": "player.Coordinator",
+        "typescriptType": "Player_Coordinator",
+        "usedTypescriptType": "Player_Coordinator",
+        "usedStructName": "player.Coordinator",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/videofile/info.go",
+    "filename": "info.go",
+    "name": "MediaInfoExtractor",
+    "formattedName": "MediaInfoExtractor",
+    "package": "modules/playback/infrastructure/transcoder/videofile",
+    "fields": [
+      {
+        "name": "fileCacher",
+        "jsonName": "fileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ffprobe",
+        "jsonName": "ffprobe",
+        "goType": "FFprobe",
+        "typescriptType": "FFprobe",
+        "usedTypescriptType": "FFprobe",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.FFprobe",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/videofile/info.go",
+    "filename": "info.go",
+    "name": "FFprobe",
+    "formattedName": "FFprobe",
+    "package": "modules/playback/infrastructure/transcoder/videofile",
+    "fields": [
+      {
+        "name": "once",
+        "jsonName": "once",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " FFprobe sets the ffprobe binary path exactly once. The go-ffprobe library uses a",
+      " package-global variable for the path, which is racy under concurrent use. Setting it via",
+      " sync.Once eliminates the race. The transcoder builds one (its media information extractor's)",
+      " and shares it with the keyframe extraction; it was a package variable (ffprobeOnce) before",
+      " refactor step S-15 (d), and the module builds one transcoder, so the path is still set once."
+    ]
   },
   {
     "filepath": "../internal/modules/playback/infrastructure/videocore/adapter.go",
@@ -66561,6 +66683,17 @@
         "comments": []
       },
       {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "TrackProbeCacheDir",
         "jsonName": "TrackProbeCacheDir",
         "goType": "string",
@@ -66641,6 +66774,17 @@
         "typescriptType": "Directstream_Manager",
         "usedTypescriptType": "Directstream_Manager",
         "usedStructName": "modules/playback/infrastructure/directstream.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "transcoder",
+        "jsonName": "transcoder",
+        "goType": "mediastream.Repository",
+        "typescriptType": "Mediastream_Repository",
+        "usedTypescriptType": "Mediastream_Repository",
+        "usedStructName": "modules/playback/infrastructure/transcoder.Repository",
         "required": false,
         "public": false,
         "comments": []
@@ -84684,10 +84828,10 @@
       {
         "name": "MediastreamRepository",
         "jsonName": "MediastreamRepository",
-        "goType": "mediastream.Repository",
-        "typescriptType": "Mediastream_Repository",
-        "usedTypescriptType": "Mediastream_Repository",
-        "usedStructName": "mediastream.Repository",
+        "goType": "player.Transcoder",
+        "typescriptType": "Player_Transcoder",
+        "usedTypescriptType": "Player_Transcoder",
+        "usedStructName": "player.Transcoder",
         "required": false,
         "public": true,
         "comments": []

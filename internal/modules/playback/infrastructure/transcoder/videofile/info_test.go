@@ -14,7 +14,7 @@ func TestFfprobeGetInfo_1(t *testing.T) {
 
 	testFilePath := ""
 
-	mi, err := FfprobeGetInfo("", testFilePath, "1")
+	mi, err := (&FFprobe{}).FfprobeGetInfo("", testFilePath, "1")
 	if err != nil {
 		t.Fatalf("Error getting media info: %v", err)
 	}
@@ -29,7 +29,7 @@ func TestExtractAttachment(t *testing.T) {
 
 	testDir := t.TempDir()
 
-	mi, err := FfprobeGetInfo("", testFilePath, "1")
+	mi, err := (&FFprobe{}).FfprobeGetInfo("", testFilePath, "1")
 	if err != nil {
 		t.Fatalf("Error getting media info: %v", err)
 	}

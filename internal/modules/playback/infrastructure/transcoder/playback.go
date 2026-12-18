@@ -3,22 +3,14 @@ package mediastream
 import (
 	"errors"
 	"fmt"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util/result"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
 )
 
-const (
-	StreamTypeTranscode StreamType = "transcode" // On-the-fly transcoding
-	StreamTypeOptimized StreamType = "optimized" // Pre-transcoded
-	StreamTypeDirect    StreamType = "direct"    // Direct streaming
-)
-
 type (
-	StreamType string
-
 	PlaybackManager struct {
 		logger                *zerolog.Logger
 		currentMediaContainer mo.Option[*MediaContainer] // The current media being played.
@@ -28,16 +20,6 @@ type (
 
 	PlaybackState struct {
 		MediaId int `json:"mediaId"` // The media ID
-	}
-
-	MediaContainer struct {
-		Filepath   string               `json:"filePath"`
-		Hash       string               `json:"hash"`
-		StreamType StreamType           `json:"streamType"` // Tells the frontend how to play the media.
-		StreamUrl  string               `json:"streamUrl"`  // The relative endpoint to stream the media.
-		MediaInfo  *videofile.MediaInfo `json:"mediaInfo"`
-		//Metadata  *Metadata       `json:"metadata"`
-		// todo: add more fields (e.g. metadata)
 	}
 )
 

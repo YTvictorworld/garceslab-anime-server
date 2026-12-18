@@ -23,3 +23,9 @@ func (s *Store[T]) Get() *T {
 func (s *Store[T]) Set(v *T) {
 	s.current.Store(v)
 }
+
+// CompareAndSwap stores next only if the store still holds old (the same pointer) and reports
+// whether it did. It lets a reader replace the value it read without overwriting a newer Set.
+func (s *Store[T]) CompareAndSwap(old, next *T) bool {
+	return s.current.CompareAndSwap(old, next)
+}

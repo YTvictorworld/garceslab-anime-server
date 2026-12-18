@@ -3,7 +3,7 @@ package mediastream
 import (
 	"errors"
 	"seanime/internal/events"
-	"seanime/internal/mediastream/cassette"
+	"seanime/internal/modules/playback/infrastructure/transcoder/cassette"
 	"strconv"
 	"strings"
 

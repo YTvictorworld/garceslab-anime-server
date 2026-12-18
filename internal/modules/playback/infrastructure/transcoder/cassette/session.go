@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"sync"
 
 	"github.com/rs/zerolog"
@@ -42,6 +42,7 @@ func NewSession(
 	info *videofile.MediaInfo,
 	settings *Settings,
 	governor *Governor,
+	keyframes *keyframeCache,
 	logger *zerolog.Logger,
 ) *Session {
 	s := &Session{
@@ -59,7 +60,7 @@ func NewSession(
 	s.ready.Add(1)
 	go func() {
 		defer s.ready.Done()
-		s.Keyframes = getOrExtractKeyframes(path, hash, settings, logger)
+		s.Keyframes = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
 	}()
 
 	if len(s.Ladder) > 0 {

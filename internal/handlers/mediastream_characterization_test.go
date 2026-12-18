@@ -15,7 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"seanime/internal/mediastream"
+	mediastream "seanime/internal/modules/playback/infrastructure/transcoder"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/util/filecache"
 	"strings"

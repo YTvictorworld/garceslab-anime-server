@@ -40,6 +40,7 @@ func TestNewAppBuildsThePlaybackModuleOnMobile(t *testing.T) {
 	// The playlist manager is the module's too (S-15 (d)); core starts it through the parts.
 	require.NotNil(t, app.PlaybackParts())
 	assert.NotNil(t, app.PlaybackParts().StartPlaylists, "playlist manager")
+	assert.NotNil(t, app.MediastreamRepository, "transcoder")
 }
 
 // The per-device manual tracking routes were legacy handlers, mounted for mobile too; since S-15

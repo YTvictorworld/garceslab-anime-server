@@ -43,7 +43,8 @@ type head struct {
 	cancel  context.CancelFunc // Cancels the head's soft-close goroutine.
 }
 
-var deletedHead = head{segment: -1, end: -1}
+// deletedHead marks a killed head's slot (a function, not a package variable: module rule).
+func deletedHead() head { return head{segment: -1, end: -1} }
 
 // Pipeline manages a single encode stream
 type Pipeline struct {
@@ -256,7 +257,7 @@ func (p *Pipeline) killHeadLocked(id int) {
 	// use Kill to guarantee termination across platforms (os.Interrupt is
 	// unsupported on Windows for os.Process.Signal)
 	_ = h.cmd.Process.Kill()
-	p.heads[id] = deletedHead
+	p.heads[id] = deletedHead()
 }
 
 // killDistantHeads kills distant heads on seek
@@ -594,7 +595,7 @@ func (p *Pipeline) reapProcess(encoderID int, cmd *exec.Cmd, stderr *strings.Bui
 
 	p.headsMu.Lock()
 	defer p.headsMu.Unlock()
-	p.heads[encoderID] = deletedHead
+	p.heads[encoderID] = deletedHead()
 }
 
 // helpers

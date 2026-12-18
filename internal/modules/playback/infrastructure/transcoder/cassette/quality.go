@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"strings"
 )
 
@@ -24,13 +24,17 @@ const (
 	Original Quality = "original"
 )
 
-var Qualities = []Quality{P240, P360, P480, P720, P1080, P1440, P4k, P8k}
+// Qualities lists the downscale tiers, without Original (a function, not a package variable:
+// module rule, refactor step S-15 (d); a new slice each call).
+func Qualities() []Quality {
+	return []Quality{P240, P360, P480, P720, P1080, P1440, P4k, P8k}
+}
 
 func QualityFromString(s string) (Quality, error) {
 	if s == string(Original) {
 		return Original, nil
 	}
-	for _, q := range Qualities {
+	for _, q := range Qualities() {
 		if string(q) == s {
 			return q, nil
 		}
@@ -40,7 +44,7 @@ func QualityFromString(s string) (Quality, error) {
 
 // QualityFromHeight returns the smallest quality tier whose height is >= given value
 func QualityFromHeight(height uint32) Quality {
-	for _, q := range Qualities {
+	for _, q := range Qualities() {
 		if q.Height() >= height {
 			return q
 		}
@@ -170,7 +174,7 @@ func BuildQualityLadder(info *videofile.MediaInfo) []QualityLadderEntry {
 	})
 
 	// add downscale tiers that make sense
-	for _, q := range Qualities {
+	for _, q := range Qualities() {
 		h := q.Height()
 
 		// skip tiers above source resolution, upscaling is pointless

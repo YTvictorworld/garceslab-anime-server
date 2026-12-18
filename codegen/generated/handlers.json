@@ -4423,7 +4423,7 @@
           "name": "StreamType",
           "jsonName": "streamType",
           "goType": "mediastream.StreamType",
-          "usedStructType": "mediastream.StreamType",
+          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
           "typescriptType": "Mediastream_StreamType",
           "required": true,
           "descriptions": []
@@ -4447,8 +4447,8 @@
           "descriptions": []
         }
       ],
-      "returns": "mediastream.MediaContainer",
-      "returnGoType": "mediastream.MediaContainer",
+      "returns": "modules/playback/contracts/mediastream.MediaContainer",
+      "returnGoType": "modules/playback/contracts/mediastream.MediaContainer",
       "returnTypescriptType": "Mediastream_MediaContainer"
     }
   },
@@ -4490,7 +4490,7 @@
           "name": "StreamType",
           "jsonName": "streamType",
           "goType": "mediastream.StreamType",
-          "usedStructType": "mediastream.StreamType",
+          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
           "typescriptType": "Mediastream_StreamType",
           "required": true,
           "descriptions": []

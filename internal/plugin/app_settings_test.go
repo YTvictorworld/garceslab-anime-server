@@ -19,10 +19,9 @@ import (
 func newAppSettingsTestContext(t *testing.T, actions SettingsActions) (*AppContextImpl, *databasepkg.Database, *events.MockWSEventManager) {
 	t.Helper()
 
-	databasepkg.CurrMediastreamSettings = nil
+	// The transcoding settings are cached in each database's own store (S-15 (d)).
 	databasepkg.CurrTorrentstreamSettings = nil
 	t.Cleanup(func() {
-		databasepkg.CurrMediastreamSettings = nil
 		databasepkg.CurrTorrentstreamSettings = nil
 	})
 

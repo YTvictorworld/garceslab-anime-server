@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/database/models"
-	"seanime/internal/mediastream/videofile"
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/testutil"
 	"testing"
 

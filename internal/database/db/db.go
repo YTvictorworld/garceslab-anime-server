@@ -36,6 +36,9 @@ type Database struct {
 	// CurrentDummyDebridSettings); see settings.go.
 	debridSettings      *sharedsettings.Store[models.DebridSettings]
 	dummyDebridSettings *sharedsettings.Store[models.DummyDebridSettings]
+	// mediastreamSettings caches the transcoding settings (refactor step S-15 (d): it was the
+	// package variable CurrMediastreamSettings, under a mutex since #205).
+	mediastreamSettings *sharedsettings.Store[models.MediastreamSettings]
 }
 
 func (db *Database) Gorm() *gorm.DB {
@@ -62,6 +65,9 @@ type Options struct {
 	// the dummy debrid settings; nil means a new, empty one.
 	DebridSettingsStore      *sharedsettings.Store[models.DebridSettings]
 	DummyDebridSettingsStore *sharedsettings.Store[models.DummyDebridSettings]
+	// MediastreamSettingsStore is the store of the transcoding settings; nil means a new, empty
+	// one (refactor step S-15 (d)).
+	MediastreamSettingsStore *sharedsettings.Store[models.MediastreamSettings]
 	// ExtraModels are migrated with the app's own models: the models of the parked features
 	// (internal/parked/<x>/models) and of the modules' own tables (the debrid module's
 	// debrid_transfer_hashes, S-13), which internal/host passes in so their tables stay in
@@ -82,6 +88,10 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	dummyDebridSettingsStore := opts.DummyDebridSettingsStore
 	if dummyDebridSettingsStore == nil {
 		dummyDebridSettingsStore = sharedsettings.NewStore[models.DummyDebridSettings]()
+	}
+	mediastreamSettingsStore := opts.MediastreamSettingsStore
+	if mediastreamSettingsStore == nil {
+		mediastreamSettingsStore = sharedsettings.NewStore[models.MediastreamSettings]()
 	}
 
 	// Set the SQLite database path
@@ -136,6 +146,7 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,
+		mediastreamSettings: mediastreamSettingsStore,
 	}
 
 	// Initialize cleanup manager
