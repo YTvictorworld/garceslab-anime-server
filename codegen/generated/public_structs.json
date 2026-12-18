@@ -56315,6 +56315,49 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/application/debridstream/ports.go",
+    "filename": "ports.go",
+    "name": "TorrentFiles",
+    "formattedName": "DebridClient_TorrentFiles",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Ready",
+        "jsonName": "Ready",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Info",
+        "jsonName": "Info",
+        "goType": "debrid.TorrentInfo",
+        "typescriptType": "Debrid_TorrentInfo",
+        "usedTypescriptType": "Debrid_TorrentInfo",
+        "usedStructName": "modules/debrid/contracts.TorrentInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Progress",
+        "jsonName": "Progress",
+        "goType": "domain.DownloadProgress",
+        "typescriptType": "Playback_DownloadProgress",
+        "usedTypescriptType": "Playback_DownloadProgress",
+        "usedStructName": "modules/playback/domain.DownloadProgress",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TorrentFiles is one read of TorrentMetadata."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/application/debridstream/repository.go",
     "filename": "repository.go",
     "name": "Repository",
@@ -56715,6 +56758,15 @@
       {
         "name": "findBest",
         "jsonName": "findBest",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onStartRun",
+        "jsonName": "onStartRun",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -59785,6 +59837,228 @@
       ]
     },
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/startpolicy.go",
+    "filename": "startpolicy.go",
+    "name": "StartPolicy",
+    "formattedName": "Playback_StartPolicy",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "AddSettle",
+        "jsonName": "AddSettle",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilesPoll",
+        "jsonName": "FilesPoll",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilesLimit",
+        "jsonName": "FilesLimit",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilesReadFailures",
+        "jsonName": "FilesReadFailures",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LanguageWaitLimit",
+        "jsonName": "LanguageWaitLimit",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LanguageStall",
+        "jsonName": "LanguageStall",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " StartPolicy holds the waits of a stream start (plan §4.6 bis: the times are policy, not numbers",
+      " hidden in the code). DefaultStartPolicy has today's values; the application overrides some",
+      " (an environment variable, tests)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/startstream.go",
+    "filename": "startstream.go",
+    "name": "StartState",
+    "formattedName": "Playback_StartState",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"selecting\"",
+        "\"adding\"",
+        "\"downloading_in_debrid\"",
+        "\"choosing_file\"",
+        "\"waiting_link\"",
+        "\"ready\"",
+        "\"stalled\"",
+        "\"cancelled\"",
+        "\"failed\""
+      ]
+    },
+    "comments": [
+      " StartState is a step of starting a debrid stream (plan §4.6 bis):",
+      "",
+      "\tselecting → adding → downloading_in_debrid → choosing_file → waiting_link → ready",
+      "\t                              │                                   │",
+      "\t                              └──── cancelled / stalled / failed ──┘",
+      "",
+      " The names are the plan's; the strings are only for logs and tests (no route or event sends",
+      " them yet)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/startstream.go",
+    "filename": "startstream.go",
+    "name": "StartStep",
+    "formattedName": "Playback_StartStep",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "From",
+        "jsonName": "From",
+        "goType": "StartState",
+        "typescriptType": "Playback_StartState",
+        "usedTypescriptType": "Playback_StartState",
+        "usedStructName": "modules/playback/domain.StartState",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "To",
+        "jsonName": "To",
+        "goType": "StartState",
+        "typescriptType": "Playback_StartState",
+        "usedTypescriptType": "Playback_StartState",
+        "usedStructName": "modules/playback/domain.StartState",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " StartStep is one move of a start, with its reason in plain words (\"the service is still",
+      " downloading\", \"no file for episode 5\"). Reasons never hold a link: they may reach a log."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/startstream.go",
+    "filename": "startstream.go",
+    "name": "DownloadProgress",
+    "formattedName": "Playback_DownloadProgress",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Percent",
+        "jsonName": "Percent",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DownloadProgress is what the debrid service tells about the release it is preparing."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/startstream.go",
+    "filename": "startstream.go",
+    "name": "StartMachine",
+    "formattedName": "Playback_StartMachine",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "state",
+        "jsonName": "state",
+        "goType": "StartState",
+        "typescriptType": "Playback_StartState",
+        "usedTypescriptType": "Playback_StartState",
+        "usedStructName": "modules/playback/domain.StartState",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "steps",
+        "jsonName": "steps",
+        "goType": "[]StartStep",
+        "typescriptType": "Array\u003cPlayback_StartStep\u003e",
+        "usedTypescriptType": "Playback_StartStep",
+        "usedStructName": "modules/playback/domain.StartStep",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "progress",
+        "jsonName": "progress",
+        "goType": "DownloadProgress",
+        "typescriptType": "Playback_DownloadProgress",
+        "usedTypescriptType": "Playback_DownloadProgress",
+        "usedStructName": "modules/playback/domain.DownloadProgress",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " StartMachine follows one start through its states. It is not safe for concurrent use: the",
+      " caller guards it."
+    ]
   },
   {
     "filepath": "../internal/modules/playback/infrastructure/directstream/debridstream.go",
