@@ -57,7 +57,9 @@ func TestCharacterizationPlaybackRoutes(t *testing.T) {
 	// A cancel without a session.
 	r.do(http.MethodPost, "/api/v1/debrid/stream/cancel", "tv-9", "", map[string]any{})
 	fmt.Fprintf(&r.out, "viewer sessions: %d\n\n", viewers.Count())
-	// No body: not a direct start, so it takes the lane, and the start then fails.
+	// No body: not a direct start, so it takes the lane, and the start then fails, which frees the
+	// lane again (#250: the golden file changed on purpose; the local file below no longer gets
+	// PLAYBACK_BUSY and fails on the fake file instead).
 	code, body := r.raw(http.MethodPost, "/api/v1/debrid/stream/start", "tv-9", "", nil)
 	fmt.Fprintf(&r.out, "POST /api/v1/debrid/stream/start (no body, no profile) -> %s\n%s\n\n", http.StatusText(code), body)
 	code, body = r.raw(http.MethodPost, "/api/v1/debrid/stream/start", "tv-1", tokens[1], nil)

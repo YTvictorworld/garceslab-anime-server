@@ -67,10 +67,27 @@ func (w *viewerWS) has(client, kind, contains string) bool {
 	return false
 }
 
-// fakeDirectProvider resolves each torrent when its gate opens.
+// fakeDirectProvider resolves each torrent when its gate opens (fails it, if marked failing).
 type fakeDirectProvider struct {
-	mu    sync.Mutex
-	gates map[string]chan struct{}
+	mu      sync.Mutex
+	gates   map[string]chan struct{}
+	failing map[string]bool
+}
+
+// fail makes the link of item id fail when its gate opens.
+func (p *fakeDirectProvider) fail(id string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.failing == nil {
+		p.failing = map[string]bool{}
+	}
+	p.failing[id] = true
+}
+
+func (p *fakeDirectProvider) fails(id string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.failing[id]
 }
 
 func (p *fakeDirectProvider) gate(id string) chan struct{} {
@@ -99,6 +116,9 @@ func (p *fakeDirectProvider) GetTorrentStreamUrl(ctx context.Context, o debrid.S
 	case <-ctx.Done():
 		return "", ctx.Err()
 	case <-p.gate(o.ID):
+		if p.fails(o.ID) {
+			return "", fmt.Errorf("fake: %s is not available", o.ID)
+		}
 		return "https://cdn.invalid/" + o.ID + "/episode.mkv", nil
 	}
 }
@@ -350,4 +370,62 @@ func TestDirectPlayRetryReusesTheDevicesSession(t *testing.T) {
 	close(provider.gate("item-hash1"))
 	waitUntil(t, "Ana's link", func() bool { return ws.has("tv-ana", events.ExternalPlayerOpenURL, "item-hash1") })
 	require.True(t, ws.has("tv-ana", events.ExternalPlayerOpenURL, "FileId:1"), "the link names the file for the next retry")
+}
+
+// startRelayed starts a debrid stream that plays through the server (no playback type: not a
+// direct one), so it takes the relayed lane.
+func startRelayed(env *profilesTestEnv, client, token string, mediaID int, hash string) (int, map[string]any) {
+	return env.call(http.MethodPost, "/api/v1/debrid/stream/start", client, token, map[string]any{
+		"mediaId": mediaID, "episodeNumber": 1, "aniDBEpisode": "1", "fileId": "1", "clientId": client,
+		"torrent": map[string]any{"name": "torrent-" + hash, "infoHash": hash, "magnetLink": "magnet:?xt=urn:btih:" + hash},
+	})
+}
+
+// relayedInNowWatching reports whether "Now watching" lists a playback through the server.
+func relayedInNowWatching(t *testing.T, env *profilesTestEnv, token string) bool {
+	t.Helper()
+	code, res := env.call(http.MethodGet, "/api/v1/profiles/viewers", "tv-0", token, nil)
+	require.Equal(t, http.StatusOK, code, "%v", res)
+	data, _ := res["data"].(map[string]any)
+	_, ok := data["relayed"]
+	return ok
+}
+
+// #250: a start that plays through the server and fails frees the slot it took, whether it fails
+// before the route answers or later (the debrid link never comes), so a fourth device can start.
+func TestFailedRelayedStartFreesItsViewingSlot(t *testing.T) {
+	env, _, provider := newViewersEnv(t)
+	var tokens []string
+	for i, name := range []string{"Ana", "Bob", "Carl", "Dana"} {
+		_, token := env.session(name, fmt.Sprintf("tv-%d", i))
+		tokens = append(tokens, token)
+	}
+	for i := 0; i < 2; i++ {
+		code, res := startDirect(env, fmt.Sprintf("tv-%d", i), tokens[i], i+1)
+		require.Equal(t, http.StatusOK, code, "%v", res)
+	}
+
+	// Fails before answering (the episode's anime doesn't exist).
+	code, _ := startRelayed(env, "tv-2", tokens[2], 99, "hash99")
+	require.Equal(t, http.StatusInternalServerError, code)
+	require.False(t, relayedInNowWatching(t, env, tokens[0]), "the failed start is not in Now watching")
+	code, res := startDirect(env, "tv-3", tokens[3], 4)
+	require.Equal(t, http.StatusOK, code, "a fourth device can start: %v", res)
+
+	// Fails later: the route answers, then the debrid link never comes.
+	env.call(http.MethodPost, "/api/v1/debrid/stream/cancel", "tv-3", tokens[3], map[string]any{"options": map[string]any{"removeTorrent": false}})
+	provider.fail("item-late3")
+	code, res = startRelayed(env, "tv-2", tokens[2], 3, "late3")
+	require.Equal(t, http.StatusOK, code, "%v", res)
+	require.True(t, relayedInNowWatching(t, env, tokens[0]), "being prepared: it holds its slot")
+	code, res = startDirect(env, "tv-3", tokens[3], 4)
+	require.Equal(t, http.StatusConflict, code, "two direct + one relayed = full: %v", res)
+	close(provider.gate("item-late3"))
+	waitUntil(t, "the failed start to free the lane", func() bool {
+		_, busy := env.app.ProfilesRuntime.Lane.ActiveOwner()
+		return !busy
+	})
+	require.False(t, relayedInNowWatching(t, env, tokens[0]))
+	code, res = startDirect(env, "tv-3", tokens[3], 4)
+	require.Equal(t, http.StatusOK, code, "a fourth device can start: %v", res)
 }

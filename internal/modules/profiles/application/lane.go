@@ -39,6 +39,9 @@ type PlaybackLane struct {
 	// capacity (phase 2) fails when the direct viewer sessions of other profiles
 	// fill every viewing slot (sessions.Registry.Capacity).
 	capacity func(p *Profile, clientID string) error
+	// gen counts the times the lane was taken (or renewed): a failed start frees the lane only
+	// if nobody took it since (AcquireForStart).
+	gen uint64
 }
 
 func NewPlaybackLane() *PlaybackLane {
@@ -100,27 +103,81 @@ func (l *PlaybackLane) Acquire(p *Profile) error { return l.AcquireFor(p, "") }
 // the viewing slots, so it also fails (LANES_FULL) when the direct sessions of
 // other profiles and clients take every slot.
 func (l *PlaybackLane) AcquireFor(p *Profile, clientID string) error {
+	_, _, err := l.acquire(p, clientID)
+	return err
+}
+
+// AcquireForStart is AcquireFor for a start that can still fail: release frees the lane again
+// when the start fails. It does so only if this call took a free lane (a retry while the lane was
+// already held, by this device or another of the same profile, keeps it), if nobody took or
+// renewed the lane since, and if nothing plays through the server right now. release reports
+// whether it freed the lane; calling it more than once is harmless.
+func (l *PlaybackLane) AcquireForStart(p *Profile, clientID string) (release func() bool, err error) {
+	wasFree, gen, err := l.acquire(p, clientID)
+	if err != nil {
+		return nil, err
+	}
+	return func() bool {
+		if !wasFree {
+			return false
+		}
+		return l.releaseGen(gen)
+	}, nil
+}
+
+// acquire takes the lane and reports whether it was free before and the acquisition's number.
+func (l *PlaybackLane) acquire(p *Profile, clientID string) (wasFree bool, gen uint64, err error) {
 	l.mu.RLock()
 	capacity := l.capacity
 	l.mu.RUnlock()
 	if capacity != nil { // outside the lock: the registry asks the lane back
 		if err := capacity(p, clientID); err != nil {
-			return err
+			return false, 0, err
 		}
 	}
 	l.mu.Lock()
 	if l.isBusyFor(p) {
 		l.mu.Unlock()
-		return ErrPlaybackBusy
+		return false, 0, ErrPlaybackBusy
 	}
+	wasFree = !l.heldLocked()
 	l.owner = p
 	l.acquiredAt = l.now()
+	l.gen++
+	gen = l.gen
 	cb := l.onAcquire
 	l.mu.Unlock()
 	if cb != nil {
 		cb(p)
 	}
-	return nil
+	return wasFree, gen, nil
+}
+
+// heldLocked reports whether a relayed playback holds the lane (ActiveOwner's busy). l.mu held.
+func (l *PlaybackLane) heldLocked() bool {
+	if l.acquiredAt.IsZero() {
+		return false
+	}
+	if l.now().Sub(l.acquiredAt) < laneGrace {
+		return true
+	}
+	return l.active != nil && l.active()
+}
+
+// releaseGen frees the lane if acquisition gen is still the last one and nothing plays through
+// the server.
+func (l *PlaybackLane) releaseGen(gen uint64) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.gen != gen || l.acquiredAt.IsZero() {
+		return false
+	}
+	if l.active != nil && l.active() {
+		return false
+	}
+	l.owner = nil
+	l.acquiredAt = time.Time{}
+	return true
 }
 
 // ActiveOwner reports whether a relayed playback holds the lane right now (being

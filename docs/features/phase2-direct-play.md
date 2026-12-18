@@ -114,6 +114,12 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
 - The **relayed lane** is phase 1's single playback lane: a second relayed playback of
   another profile gets `409 PLAYBACK_BUSY` (upstream behaviour otherwise). It counts as
   one viewer: two direct sessions + one relayed playback = full.
+- A relayed debrid start that **fails** frees the lane it took right away (#250), whether it
+  fails before the route answers or later (the link never comes, the file can't be streamed,
+  the player can't open it), so another device can start. It frees only what that start took:
+  a failed retry while the lane was already held (by the same device or profile) keeps it, and
+  a late failure never frees a lane a newer start took since (each acquisition is numbered).
+  Nothing is freed while something plays through the server.
 - Direct sessions are never cancelled by a relayed start and vice versa (except on the
   same device, which can only watch one thing).
 

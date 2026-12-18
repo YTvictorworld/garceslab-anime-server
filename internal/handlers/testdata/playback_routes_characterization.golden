@@ -79,9 +79,9 @@ POST /api/v1/debrid/stream/start (no body) -> Internal Server Error
 
 viewer sessions: 2
 
-POST /api/v1/directstream/play/localfile -> Conflict
+POST /api/v1/directstream/play/localfile -> Internal Server Error
 {
-  "error": "PLAYBACK_BUSY"
+  "message": "Internal Server Error"
 }
 
 POST /api/v1/directstream/subs/convert-subs -> Internal Server Error

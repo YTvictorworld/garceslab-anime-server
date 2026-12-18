@@ -79,18 +79,29 @@ func (e *SlotError) Unwrap() error { return e.Err }
 // Start starts a debrid stream for the requesting client. A direct stream (the client plays the
 // debrid link itself) takes a viewer session; a relayed one takes the playback lane and ends the
 // client's direct session. device names the client for "Now watching". If the start fails, the
-// direct session it took is released.
+// direct session it took is released; so is the relayed lane (#250), right away or when the start
+// fails later, but only if this start took it while it was free and nobody took it since.
 func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, device string) error {
 	direct := opts.PlaybackType.IsDirect()
+	releaseLane := func() {}
 	if direct {
 		if err := s.acquireDirectSession(ctx, opts.ClientId, opts.MediaId, opts.EpisodeNumber, device); err != nil {
 			return &SlotError{Err: err}
 		}
-	} else if err := s.acquireRelayedLane(ctx, opts.ClientId); err != nil {
-		return &SlotError{Err: err}
+	} else {
+		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
+		if err != nil {
+			return &SlotError{Err: err}
+		}
+		releaseLane = s.laneReleaser(opts.ClientId, release)
+		ctx = playback.WithStartFailedHook(ctx, releaseLane)
 	}
 	releaseOnError := func() {
-		if viewers := s.viewers(); direct && viewers != nil {
+		if !direct {
+			releaseLane()
+			return
+		}
+		if viewers := s.viewers(); viewers != nil {
 			viewers.Release(opts.ClientId, opts.MediaId, opts.EpisodeNumber, sessions.ReasonFailed)
 		}
 	}
@@ -142,19 +153,39 @@ func (s *Service) acquireDirectSession(ctx context.Context, clientID string, med
 }
 
 // acquireRelayedLane takes the single relayed playback lane (phase 1) for the requesting client,
-// and ends its direct session: the device now plays through the server instead.
-func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) error {
+// and ends its direct session: the device now plays through the server instead. release frees the
+// lane again if the start fails (nil without profiles; see PlaybackLane.AcquireForStart).
+func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) (release func() bool, err error) {
 	lane := s.lane()
 	if lane == nil {
-		return nil
+		return nil, nil
 	}
-	if err := lane.AcquireFor(profiles.FromContext(ctx), clientID); err != nil {
-		return err
+	release, err = lane.AcquireForStart(profiles.FromContext(ctx), clientID)
+	if err != nil {
+		return nil, err
 	}
 	if viewers := s.viewers(); viewers != nil && clientID != "" {
 		viewers.Release(clientID, 0, 0, sessions.ReasonNewSession)
 	}
-	return nil
+	return release, nil
+}
+
+// laneReleaser returns what a failed relayed start calls: it frees the lane the start took (once;
+// the lane itself refuses when a newer start holds it) and logs it. The cancel path sends no
+// event for the lane either: "Now watching" reads it on its next refresh, and the next start
+// sees the free slot at once.
+func (s *Service) laneReleaser(clientID string, release func() bool) func() {
+	if release == nil {
+		return func() {}
+	}
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			if release() && s.ports.Logger != nil {
+				s.ports.Logger.Debug().Str("clientId", clientID).Msg("profiles: Failed stream start freed the relayed playback lane")
+			}
+		})
+	}
 }
 
 // Install connects the viewer sessions to the relayed playback lane and to the debrid streams. It

@@ -67554,6 +67554,15 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "gen",
+        "jsonName": "gen",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [

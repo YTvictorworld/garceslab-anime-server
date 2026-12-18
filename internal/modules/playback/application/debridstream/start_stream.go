@@ -12,6 +12,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	debrid "seanime/internal/modules/debrid/contracts"
+	playback "seanime/internal/modules/playback/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/shared/parking"
 	"seanime/internal/util"
@@ -30,6 +31,15 @@ const desktopMediaPlayersFeature = "Desktop media players"
 // startStream is called by the client to start streaming a torrent
 func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOptions) (err error) {
 	defer util.HandlePanicInModuleWithError("debrid/client/StartStream", &err)
+
+	// Garceslab Anime (#250): who hears that the start failed after this function returned (the
+	// viewer sessions free the relayed playback lane it took). A failure before is err.
+	onFailed := playback.StartFailedHook(ctx)
+	failedLate := func() {
+		if onFailed != nil {
+			onFailed()
+		}
+	}
 
 	s.mu.Lock()
 	s.repository.previousStreamOptions = mo.Some(opts)
@@ -253,7 +263,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	// Launch a goroutine that will listen to the added torrent's status
 	linkStepStarted = true
 	go func(ctx context.Context) {
-		defer util.HandlePanicInModuleThen("debrid/client/StartStream", func() {})
+		defer util.HandlePanicInModuleThen("debrid/client/StartStream", failedLate)
 		defer func() {
 			ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
 		}()
@@ -390,6 +400,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			s.repository.logger.Err(err).Msg("debridstream: Failed to get stream URL")
 			if !errors.Is(err, context.Canceled) {
 				s.notifyDirect(slot, DirectStreamFailed)
+				failedLate()
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusFailed,
 					TorrentName: selectedTorrent.Name,
@@ -431,6 +442,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 						if retries >= skipCheckEvent.Retries {
 							s.repository.logger.Error().Msg("debridstream: Cannot stream the file")
 							s.notifyDirect(slot, DirectStreamFailed)
+							failedLate()
 
 							ws.SendEvent(events.DebridStreamState, StreamState{
 								Status:      StreamStatusFailed,
@@ -525,6 +537,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				Message:     fmt.Sprintf("Failed to send the stream to the media player, %v", parking.Error(desktopMediaPlayersFeature)),
 			})
 			slot.setStreamURL("")
+			failedLate()
 			return
 
 		case PlaybackTypeExternalPlayer:
@@ -568,6 +581,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			})
 			if err != nil {
 				s.repository.logger.Error().Err(err).Msg("directstream: Failed to prepare new stream")
+				failedLate()
 				return
 			}
 		}
