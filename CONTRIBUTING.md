@@ -115,7 +115,7 @@ and stay listed as known until fixed). With Go installed:
 
 ```sh
 scripts/check.sh                                         # the whole regression suite
-scripts/check.sh ./internal/profiles/... ./internal/handlers/   # vet + test the touched packages
+scripts/check.sh ./internal/modules/profiles/... ./internal/handlers/   # vet + test the touched packages
 CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also with the race detector
 ```
 
@@ -187,8 +187,9 @@ need while writing code.
   go under `/api/v1` with the same middleware as the legacy ones. **`internal/shared`** holds
   technical code with no business rules: `httpx` (the API's JSON answers), `logging` (a logger
   per module, `RedactURL` for provider links), `eventbus` (events between modules, with the
-  delivery rules in its `doc.go`) and `settings` (the store that keeps the current settings,
-  created by `internal/host` and passed in, never a global); SQLite helpers and others come later.
+  delivery rules in its `doc.go`), `settings` (the store that keeps the current settings,
+  created by `internal/host` and passed in, never a global) and `sqlitex` (opens a SQLite file
+  with the driver's `_pragma=` options and WAL; the tables and migrations stay with their owner).
 - **Legacy code** (`internal/core`, `internal/handlers`, the other Seanime packages) shrinks as
   modules move out. Fixing a bug there is fine; new features go in a module, and nothing new
   may use `*core.App`.

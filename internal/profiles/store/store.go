@@ -1,5 +1,9 @@
-// Package store opens profiles.db, the SQLite database that holds local profiles
-// and all per-profile user data, and applies its hand-written migrations.
+// Package store is the schema of profiles.db, the SQLite database that holds local profiles and
+// all per-profile user data: its connection options and its hand-written migrations, one list
+// for the whole file, whose tables belong to several modules (profiles, library, catalog;
+// internal/archtest/table_owners.txt). internal/host opens the file through
+// internal/shared/sqlitex and runs Migrate (refactor step S-12); Open does both, for tests. The
+// migrations move per module in refactor step S-20.
 package store
 
 import (

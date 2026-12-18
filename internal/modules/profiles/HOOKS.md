@@ -4,11 +4,32 @@ Garceslab Anime is a hard fork, so these hooks don't have to stay minimal for re
 but they document every place where the profiles feature touches Seanime code.
 Find them with `grep -rn "profiles-hook" --include=*.go .`
 
-New files (not upstream): `internal/profiles/**`, `internal/core/profiles.go`,
-`internal/handlers/profiles.go`, `internal/handlers/profiles_data.go`,
-`internal/handlers/profiles_test.go`, `internal/handlers/profiles_m2_test.go`,
-`internal/modules/library/application/continuity/store.go` (was `internal/continuity`), `internal/plugin/profiles.go`, `internal/profiles/attribution.go`,
+New files (not upstream): `internal/modules/profiles/**` (the module, see its
+[README](README.md)), `internal/profiles/store` (profiles.db's schema) and
+`internal/profiles/metadata` (the shared metadata snapshots), `internal/core/profiles.go`,
+`internal/core/profiles_ports.go`, `internal/handlers/profiles_hooks.go`,
+`internal/handlers/profiles_viewers.go`, `internal/handlers/profiles_test.go`,
+`internal/handlers/profiles_m2_test.go`,
+`internal/modules/library/application/continuity/store.go` (was `internal/continuity`),
+`internal/modules/library/webapi/` (the per-profile list routes), `internal/plugin/profiles.go`,
 `internal/core/profiles_attribution.go`, `internal/handlers/profiles_plugin_attribution_test.go`.
+
+## Since refactor step S-12 (profiles module)
+
+The tables below are the history of each phase; the code moved since then:
+
+| Was | Now |
+|---|---|
+| `internal/profiles` (service, PINs, tokens) | `internal/modules/profiles/infrastructure/sqlite` (implements the contract's `Service`) |
+| `internal/profiles` (`Profile`, errors, `WithProfile`/`FromContext`/`IDFromContext`, attribution) | `internal/modules/profiles/contracts` (imported as `profiles`) |
+| `internal/profiles/middleware.go`, `public_routes.go`; `profiles.FromEcho` | `internal/modules/profiles/webapi/middleware.go`; `FromEcho` is gone: `profiles.FromContext(c.Request().Context())` |
+| `internal/profiles/lane.go`, `sessions`, `importer`, `avatars` | `internal/modules/profiles/application/` (`lane.go`, `sessions/`, `importer/`, `avatars/`); the session and settings types are in `contracts/sessions` and `contracts/settings` |
+| `internal/profiles/settings`, `profilews` | `internal/modules/profiles/infrastructure/settings`, `profilews` |
+| `initProfiles` in `internal/core/profiles.go` | `internal/host/legacy.go` `openProfiles` (opens profiles.db through `internal/shared/sqlitex`, builds the module); `core.NewApp` calls it through `ConfigOptions.OpenProfiles` right after creating the websocket event manager |
+| `profilesMiddleware()` and `registerProfileRoutes` in `internal/handlers` | `internal/host` passes the module's middleware and routes to `handlers.InitRoutesWithModules` (`ModuleRoutes`); the avatar images are a root route of the module |
+| `internal/handlers/profiles.go`, `profiles_data.go` (settings, imports, export), `profiles_player.go`, `profiles_audit.go`, the "Now watching" routes | `internal/modules/profiles/webapi/` (same file names) |
+| `internal/handlers/profiles_library.go`, the custom lists and activity of `profiles_data.go` | `internal/modules/library/webapi/` (same file names) |
+| the settings, theme, auto-select, websocket and status hooks of `internal/handlers/profiles_data.go` and `profiles.go` | `internal/handlers/profiles_hooks.go` |
 
 ## M1: profile manager
 

@@ -1,6 +1,6 @@
 // Generates the bundled profile avatars (SVG), catalog.json and LICENSES.md.
 //
-//   cd internal/profiles/avatars/generate && npm ci && npm run generate
+//   cd internal/modules/profiles/application/avatars/generate && npm ci && npm run generate
 //
 // Only styles whose definition declares CC0 1.0, or CC BY 4.0 (then the entry
 // carries the attribution text, shown by the clients and in LICENSES.md), are

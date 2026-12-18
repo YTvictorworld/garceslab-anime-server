@@ -80,7 +80,7 @@ Outside this folder:
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Issue first, the pull request checklist and the "(WIP)" rule, self-review before pushing, where code goes (modules, contracts, parking), squash merges and Conventional Commit PR titles that users understand, running the checks |
 | [AGENTS.md](../AGENTS.md) | Guide for AI coding agents: layout, refactor rules, self-review, commands, checks, screenshots, privacy |
 | [DEVELOPMENT_AND_BUILD.md](../DEVELOPMENT_AND_BUILD.md) | Building from source (inherited from Seanime) |
-| [internal/profiles/HOOKS.md](../internal/profiles/HOOKS.md) | Every place where the profiles feature touches Seanime code |
+| [internal/modules/profiles/HOOKS.md](../internal/modules/profiles/HOOKS.md) | Every place where the profiles feature touches Seanime code |
 | [MODIFICATIONS.md](../MODIFICATIONS.md) | Every change compared with Seanime v3.10.5, with dates (GPL-3.0 §5a): an index of [modifications/](../modifications/), one file per change grouped by topic ([how to add one](../modifications/README.md)) |
 | [NOTICE](../NOTICE) | Copyright, licences and third-party data |
 

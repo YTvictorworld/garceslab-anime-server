@@ -490,7 +490,7 @@ func (a *App) markProfileWatchingOnStart(ctx context.Context, mediaID int, episo
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-// Phase 2: viewer sessions (internal/profiles/sessions, docs/features/phase2-direct-play.md)
+// Phase 2: viewer sessions (internal/modules/profiles/application/sessions, docs/features/phase2-direct-play.md)
 
 // installViewerSessions connects the viewer sessions to the relayed playback
 // lane and to the debrid streams.
