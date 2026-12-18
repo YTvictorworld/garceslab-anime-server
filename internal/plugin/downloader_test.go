@@ -92,12 +92,90 @@ func TestDownloaderProgressReadsDontRaceWithTheDownload(t *testing.T) {
 		})
 		return done
 	}, 5*time.Second, 20*time.Millisecond)
+	// Read on the runtime, assert here: a failed require inside a scheduled job would stop the
+	// scheduler's goroutine and hang the test (#236).
+	var totalBytes, speed, reads int64
+	var percentage float64
 	require.NoError(t, scheduler.Schedule(func() error {
 		last := vm.Get("last").ToObject(vm)
-		require.EqualValues(t, chunks*len(chunk), last.Get("totalBytes").ToInteger())
-		require.InDelta(t, 100.0, last.Get("percentage").ToFloat(), 0.01)
-		require.EqualValues(t, 0, last.Get("speed").ToInteger())
-		require.Greater(t, vm.Get("reads").ToInteger(), int64(1))
+		totalBytes, percentage, speed = last.Get("totalBytes").ToInteger(), last.Get("percentage").ToFloat(), last.Get("speed").ToInteger()
+		reads = vm.Get("reads").ToInteger()
 		return nil
 	}))
+	require.EqualValues(t, chunks*len(chunk), totalBytes)
+	require.InDelta(t, 100.0, percentage, 0.01)
+	require.EqualValues(t, 0, speed)
+	require.Greater(t, reads, int64(1))
+}
+
+// Regression test for #236: the last update a watcher sends for a finished download has the speed
+// set to 0. The watcher sent it with the speed of the last moment of the download when its
+// 1-second tick came before the download cancelled it (a race, more likely under load); a watch
+// started after the download finished always went that way, so this test is deterministic.
+func TestDownloaderWatchOfAFinishedDownloadReportsNoSpeed(t *testing.T) {
+	const chunks = 30
+	chunk := strings.Repeat("x", 4096)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", fmt.Sprint(chunks*len(chunk)))
+		flusher := w.(http.Flusher)
+		for range chunks {
+			_, _ = w.Write([]byte(chunk))
+			flusher.Flush()
+			time.Sleep(30 * time.Millisecond) // over 500 ms in total, so a speed is measured
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	dir := t.TempDir()
+	appCtx := &AppContextImpl{}
+	vm := goja.New()
+	vm.SetFieldNameMapper(goja.UncapFieldNameMapper())
+	scheduler := gojautil.NewScheduler()
+	t.Cleanup(scheduler.Stop)
+	ctxObj := vm.NewObject()
+	appCtx.BindDownloaderToContextObj(vm, ctxObj, util.NewLogger(), newSecureTestExt(dir), scheduler)
+	require.NoError(t, vm.Set("ctx", ctxObj))
+	require.NoError(t, vm.Set("url", server.URL))
+	require.NoError(t, vm.Set("destination", filepath.Join(dir, "download.bin")))
+	require.NoError(t, scheduler.Schedule(func() error {
+		_, err := vm.RunString(`globalThis.last = null; globalThis.id = ctx.downloader.download(url, destination, {})`)
+		return err
+	}))
+
+	// Wait for the end of the download; a speed was measured while it ran.
+	var status string
+	var speedAtTheEnd int64
+	require.Eventually(t, func() bool {
+		_ = scheduler.Schedule(func() error {
+			v, err := vm.RunString(`ctx.downloader.getProgress(id)`)
+			if err != nil {
+				return err
+			}
+			o := v.ToObject(vm)
+			status, speedAtTheEnd = o.Get("status").String(), o.Get("speed").ToInteger()
+			return nil
+		})
+		return status == "completed"
+	}, 15*time.Second, 20*time.Millisecond)
+	require.NotZero(t, speedAtTheEnd, "the download measured no speed; the test needs one")
+
+	// Watch the finished download: its only update is the final one.
+	require.NoError(t, scheduler.Schedule(func() error {
+		_, err := vm.RunString(`ctx.downloader.watch(id, (p) => { globalThis.last = { status: p.status, speed: p.speed } })`)
+		return err
+	}))
+	var lastStatus string
+	var lastSpeed int64
+	require.Eventually(t, func() bool {
+		_ = scheduler.Schedule(func() error {
+			if last := vm.Get("last"); last != nil && !goja.IsNull(last) {
+				o := last.ToObject(vm)
+				lastStatus, lastSpeed = o.Get("status").String(), o.Get("speed").ToInteger()
+			}
+			return nil
+		})
+		return lastStatus != ""
+	}, 5*time.Second, 20*time.Millisecond)
+	require.Equal(t, "completed", lastStatus)
+	require.EqualValues(t, 0, lastSpeed, "the final update of a finished download reports a speed")
 }

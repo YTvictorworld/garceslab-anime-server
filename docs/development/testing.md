@@ -501,6 +501,23 @@ logged `disk I/O error (5898)` (`SQLITE_IOERR_DELETE_NOENT`); `internal/playlist
   and 162 `disk I/O error (5898)` lines were logged, in 11 min 49 s; after, 0 of 72 failed and
   none were logged, in 1 min 2 s.
 
+## The last speed of a watched download (#236)
+
+`TestDownloaderProgressReadsDontRaceWithTheDownload` (`internal/plugin`) hung once for 10 minutes
+in a full run.
+
+- **Cause:** a finished download sets its status and then cancels its watchers; a watcher loops
+  on a 1-second ticker and that cancel, and only the cancel branch reset the speed to 0 before the
+  last update. When the tick came first, the plugin's last update kept the old speed. The test
+  then failed an assertion **inside a job of the plugin runtime's scheduler**: `require` stops the
+  goroutine it runs on, so the scheduler's goroutine ended, the job's result never came and the
+  test waited until the timeout.
+- **Fix:** the ticker branch resets the speed of a finished download too. Test
+  `TestDownloaderWatchOfAFinishedDownloadReportsNoSpeed` watches a download that already finished
+  (only the ticker branch runs) and fails on the old code every time.
+- **Pattern:** in a test, never call `require`/`t.FailNow` inside `scheduler.Schedule` (or any
+  goroutine but the test's): read the values in the job and assert after it.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**

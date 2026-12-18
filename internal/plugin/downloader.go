@@ -154,7 +154,15 @@ func (a *AppContextImpl) BindDownloaderToContextObj(vm *goja.Runtime, obj *goja.
 					return
 				case <-ticker.C:
 					if progress, ok := progressMap.Load(downloadID); ok {
-						snap := progress.(*DownloadProgress).snapshot()
+						p := progress.(*DownloadProgress)
+						snap := p.snapshot()
+						// Garceslab Anime (#236): the last update of a finished download has the
+						// speed set to 0, as in the branch above. The download sets its status before
+						// it cancels the watcher, so this tick can come first.
+						if isFinishedStatus(snap.Status) {
+							p.update(func(p *DownloadProgress) { p.Speed = 0 })
+							snap = p.snapshot()
+						}
 						scheduler.ScheduleAsync(func() error {
 							callback(goja.Undefined(), vm.ToValue(snap))
 							return nil
