@@ -56,6 +56,9 @@ func (f *fakeStreams) hook(t *testing.T, i int) func() {
 func (f *fakeStreams) SetDirectStreamObserver(playback.DirectStreamObserver)         {}
 func (f *fakeStreams) CancelStreamFor(string, *playback.CancelStreamOptions)         {}
 func (f *fakeStreams) CancelDirectStream(string, *playback.CancelStreamOptions) bool { return false }
+func (f *fakeStreams) CancelDirectStreamOf(string, string, *playback.CancelStreamOptions) bool {
+	return false
+}
 
 // failedStartEnv is the viewer sessions with the real registry (3 slots) and the real relayed
 // lane, two direct sessions of other profiles, and profiles 3 (Carl) and 4 (Dana).

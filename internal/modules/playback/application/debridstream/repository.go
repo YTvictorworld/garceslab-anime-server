@@ -383,6 +383,13 @@ func (r *Repository) CancelDirectStream(clientId string, opts *CancelStreamOptio
 	return r.streamManager.cancelClientStream(clientId, opts)
 }
 
+// CancelDirectStreamOf cancels the direct stream of clientId only if it was started for viewer
+// session sessionId (playback.WithViewerSession) or without a session (a plugin's start), and
+// reports whether it did (#256).
+func (r *Repository) CancelDirectStreamOf(clientId, sessionId string, opts *CancelStreamOptions) bool {
+	return r.streamManager.cancelClientStreamOf(clientId, sessionId, opts)
+}
+
 // DirectStreamClientIds returns the clients with a direct stream.
 func (r *Repository) DirectStreamClientIds() []string {
 	return r.streamManager.directClientIds()

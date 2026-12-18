@@ -9,11 +9,13 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/playback/application/debridstream"
+	"seanime/internal/modules/playback/infrastructure/directstream"
 	appsessions "seanime/internal/modules/profiles/application/sessions"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/testmocks"
@@ -72,6 +74,8 @@ type fakeDirectProvider struct {
 	mu      sync.Mutex
 	gates   map[string]chan struct{}
 	failing map[string]bool
+	// linkBase is where the links point ("": https://cdn.invalid/).
+	linkBase string
 }
 
 // fail makes the link of item id fail when its gate opens.
@@ -119,7 +123,13 @@ func (p *fakeDirectProvider) GetTorrentStreamUrl(ctx context.Context, o debrid.S
 		if p.fails(o.ID) {
 			return "", fmt.Errorf("fake: %s is not available", o.ID)
 		}
-		return "https://cdn.invalid/" + o.ID + "/episode.mkv", nil
+		base := "https://cdn.invalid/"
+		p.mu.Lock()
+		if p.linkBase != "" {
+			base = p.linkBase
+		}
+		p.mu.Unlock()
+		return base + o.ID + "/episode.mkv", nil
 	}
 }
 func (p *fakeDirectProvider) GetTorrentDownloadUrl(debrid.DownloadTorrentOptions) (string, error) {
@@ -148,6 +158,13 @@ func (m *syncMeta) GetAnimeMetadata(pl metadata.Platform, id int) (*metadata.Ani
 
 func newViewersEnv(t *testing.T) (*profilesTestEnv, *viewerWS, *fakeDirectProvider) {
 	t.Helper()
+	return newViewersEnvWith(t, nil)
+}
+
+// newViewersEnvWith is newViewersEnv with the server's player for the starts that play through
+// it ("nativeplayer").
+func newViewersEnvWith(t *testing.T, player func(env *profilesTestEnv) debridstream.DirectStreams) (*profilesTestEnv, *viewerWS, *fakeDirectProvider) {
+	t.Helper()
 	env, fake := newM2Env(t)
 	for id := 1; id <= 4; id++ {
 		fake.SetMedia(testmocks.NewBaseAnime(id, fmt.Sprintf("Show %d", id)))
@@ -156,12 +173,18 @@ func newViewersEnv(t *testing.T) (*profilesTestEnv, *viewerWS, *fakeDirectProvid
 	ws := &viewerWS{MockWSEventManager: events.NewMockWSEventManager(&logger)}
 	provider := &fakeDirectProvider{}
 	meta := &syncMeta{FakeMetadataProvider: testmocks.NewFakeMetadataProviderBuilder().Build()}
+	metaRef := util.NewRef[metadata_provider.Provider](meta)
+	var directStreams debridstream.DirectStreams
+	if player != nil {
+		directStreams = player(env)
+	}
 	repo := debridstream.NewRepository(&debridstream.NewRepositoryOptions{
 		Logger:              &logger,
 		WSEventManager:      ws,
 		Database:            env.app.Database,
-		MetadataProviderRef: util.NewRef[metadata_provider.Provider](meta),
+		MetadataProviderRef: metaRef,
 		PlatformRef:         env.app.AnilistPlatformRef,
+		DirectStreamManager: directStreams,
 	})
 	repo.SetProviderForTesting(provider)
 	env.app.DebridClientRepository = repo
@@ -421,6 +444,60 @@ func TestFailedRelayedStartFreesItsViewingSlot(t *testing.T) {
 	code, res = startDirect(env, "tv-3", tokens[3], 4)
 	require.Equal(t, http.StatusConflict, code, "two direct + one relayed = full: %v", res)
 	close(provider.gate("item-late3"))
+	waitUntil(t, "the failed start to free the lane", func() bool {
+		_, busy := env.app.ProfilesRuntime.Lane.ActiveOwner()
+		return !busy
+	})
+	require.False(t, relayedInNowWatching(t, env, tokens[0]))
+	code, res = startDirect(env, "tv-3", tokens[3], 4)
+	require.Equal(t, http.StatusOK, code, "a fourth device can start: %v", res)
+}
+
+// #257: a start that plays through the server in the built-in player ("nativeplayer") and fails
+// late, after the debrid link came, because the server can't read the file (its content type or
+// playback info can't be loaded), frees the slot it took, so a fourth device can start.
+func TestFailedBuiltInPlayerStartFreesItsViewingSlot(t *testing.T) {
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "gone", http.StatusNotFound) // the server can't read the file
+	}))
+	t.Cleanup(cdn.Close)
+	env, _, provider := newViewersEnvWith(t, func(env *profilesTestEnv) debridstream.DirectStreams {
+		logger := zerolog.Nop()
+		meta := testmocks.NewFakeMetadataProviderBuilder().WithAnimeMetadata(3, &metadata.AnimeMetadata{Episodes: map[string]*metadata.EpisodeMetadata{
+			"1": {Title: "First", Episode: "1", EpisodeNumber: 1, AbsoluteEpisodeNumber: 1},
+		}}).Build()
+		return directstream.NewManager(directstream.NewManagerOptions{
+			Logger:              &logger,
+			WSEventManager:      events.NewMockWSEventManager(&logger),
+			MetadataProviderRef: util.NewRef[metadata_provider.Provider](meta),
+			PlatformRef:         env.app.AnilistPlatformRef,
+			IsOfflineRef:        util.NewRef(false),
+		})
+	})
+	provider.mu.Lock()
+	provider.linkBase = cdn.URL + "/"
+	provider.mu.Unlock()
+	var tokens []string
+	for i, name := range []string{"Ana", "Bob", "Carl", "Dana"} {
+		_, token := env.session(name, fmt.Sprintf("tv-%d", i))
+		tokens = append(tokens, token)
+	}
+	for i := 0; i < 2; i++ {
+		code, res := startDirect(env, fmt.Sprintf("tv-%d", i), tokens[i], i+1)
+		require.Equal(t, http.StatusOK, code, "%v", res)
+	}
+
+	code, res := env.call(http.MethodPost, "/api/v1/debrid/stream/start", "tv-2", tokens[2], map[string]any{
+		"mediaId": 3, "episodeNumber": 1, "aniDBEpisode": "1", "fileId": "1", "clientId": "tv-2",
+		"playbackType": "nativeplayer",
+		"torrent":      map[string]any{"name": "torrent-player3", "infoHash": "player3", "magnetLink": "magnet:?xt=urn:btih:player3"},
+	})
+	require.Equal(t, http.StatusOK, code, "%v", res)
+	require.True(t, relayedInNowWatching(t, env, tokens[0]), "being prepared: it holds its slot")
+	code, res = startDirect(env, "tv-3", tokens[3], 4)
+	require.Equal(t, http.StatusConflict, code, "two direct + one relayed = full: %v", res)
+
+	close(provider.gate("item-player3")) // the link comes; the built-in player can't load the file
 	waitUntil(t, "the failed start to free the lane", func() bool {
 		_, busy := env.app.ProfilesRuntime.Lane.ActiveOwner()
 		return !busy

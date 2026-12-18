@@ -56301,6 +56301,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "OnFailed",
+        "jsonName": "",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -58919,6 +58928,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "SessionId",
+        "jsonName": "SessionId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -59796,6 +59814,26 @@
         "comments": [
           " Closed by the initiator when the stream URL is resolved"
         ]
+      },
+      {
+        "name": "onFailed",
+        "jsonName": "onFailed",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onFailedOnce",
+        "jsonName": "onFailedOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [

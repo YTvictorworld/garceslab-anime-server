@@ -754,6 +754,16 @@ func (m *Manager) preStreamError(stream Stream, err error) {
 
 	m.streamError(stream.ClientId(), err, target)
 	m.unloadStream(stream)
+	// #257: the start that handed over this stream hears that it failed (its viewing slot is
+	// freed). Only for the stream still being played: a replaced one returned above.
+	if n, ok := stream.(startFailureNotifier); ok {
+		n.notifyStartFailed()
+	}
+}
+
+// startFailureNotifier is a stream whose start wants to hear that it failed before playing.
+type startFailureNotifier interface {
+	notifyStartFailed()
 }
 
 func (m *Manager) streamError(clientID string, err error, target PlaybackTarget) {

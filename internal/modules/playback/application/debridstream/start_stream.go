@@ -55,8 +55,14 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		return fmt.Errorf("debridstream: Failed to start stream: %w", err)
 	}
 
-	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces).
-	slot := s.takeSlot(opts)
+	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces), named
+	// after the viewer session a direct start took (#256).
+	// A start that a newer one of the same device replaced while it was preparing stops here
+	// (ErrStartSuperseded), without taking the newer start's stream.
+	slot, err := s.takeSlotFor(opts, playback.ViewerSessionID(ctx), playback.ViewerSessionCurrent(ctx))
+	if err != nil {
+		return err
+	}
 	ws := s.eventsFor(slot)
 	if slot.isDirect {
 		ctx = releases.WithStatusClient(ctx, slot.clientId)
@@ -578,6 +584,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				UserAgent:    opts.UserAgent,
 				ClientId:     opts.ClientId,
 				AutoSelect:   false,
+				OnFailed:     failedLate, // #257: the player's own late failures free the slot too
 			})
 			if err != nil {
 				s.repository.logger.Error().Err(err).Msg("directstream: Failed to prepare new stream")

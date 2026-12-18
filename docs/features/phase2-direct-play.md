@@ -78,6 +78,14 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
 - `CancelStream` keeps upstream's meaning (the relayed stream). `CancelStreamFor(client)`
   cancels that client's direct stream, or the relayed one if it has none (what the cancel
   route does). `CancelDirectStream(client)` never touches the relayed stream.
+- A direct stream is named after the viewer session its start took (#256). When a session
+  ends, only the stream started for it (or a stream started without a session, by a plugin) is
+  cancelled (`CancelDirectStreamOf`), and a failed
+  start, or its stream's late failure, ends only its own session. So if the same TV starts the
+  same episode twice and the older start fails after the newer one succeeded, the newer one
+  keeps its session and its stream. A start that a newer one of the same device replaced while
+  it was still preparing (waiting for the magnet link, say) stops without taking the newer
+  start's stream (`STREAM_START_SUPERSEDED`); the check runs under the streams' lock.
 - Status events of a direct stream go to its client (`SendEventTo`); a relayed stream
   still broadcasts, as upstream.
 - An observer hears *resolving* (with the title), *ready* and *failed* (never the link);
@@ -119,7 +127,10 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   the player can't open it), so another device can start. It frees only what that start took:
   a failed retry while the lane was already held (by the same device or profile) keeps it, and
   a late failure never frees a lane a newer start took since (each acquisition is numbered).
-  Nothing is freed while something plays through the server.
+  Nothing is freed while something plays through the server. This includes the built-in player
+  (`nativeplayer`) failing to read the file after the link came (it can't load the file's content
+  type or playback info, #257): the player tells the start that handed it the stream, only while
+  that stream is still the one it plays, and the lane is freed at once instead of after 90 s.
 - Direct sessions are never cancelled by a relayed start and vice versa (except on the
   same device, which can only watch one thing).
 

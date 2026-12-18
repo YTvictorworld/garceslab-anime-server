@@ -2,6 +2,7 @@ package debridstream
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -367,4 +368,13 @@ func TestDownloadedItemsAreRemovedFromQueue(t *testing.T) {
 		items, err := database.GetDebridTorrentItems()
 		return err == nil && len(items) == 0
 	}, time.Second, 10*time.Millisecond)
+}
+
+// #257: the late-failure notifier in the player's options is server-side only: it is never
+// serialized (plugins and the web never see it).
+func TestPlayDebridStreamOptionsHideTheFailureNotifier(t *testing.T) {
+	b, err := json.Marshal(PlayDebridStreamOptions{ClientId: "web", OnFailed: func() {}})
+	require.NoError(t, err)
+	require.NotContains(t, string(b), "OnFailed")
+	require.Contains(t, string(b), `"ClientId":"web"`)
 }

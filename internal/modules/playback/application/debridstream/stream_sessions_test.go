@@ -15,6 +15,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/metadata"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -396,4 +397,72 @@ func TestDirectLinkNamesTheReleaseAndARetryReusesTheSlot(t *testing.T) {
 		return n == 2
 	})
 	require.ElementsMatch(t, []string{"tv-a", "tv-b"}, repo.DirectStreamClientIds(), "one slot per client, retries included")
+}
+
+// #256: a direct stream is named after the viewer session its start took. Ending that session
+// cancels it only while it is still the client's stream: a newer start of the same device (a new
+// session) keeps its own. Its failure is reported with that session.
+func TestDirectStreamBelongsToItsViewerSession(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, obs := newSessionTestRepo(t, provider)
+	sm := repo.streamManager
+
+	older, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a", nil)
+	require.NoError(t, err)
+	newer, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b", nil)
+	require.NoError(t, err)
+	require.True(t, older.isStopped(), "the newer start replaced it")
+
+	require.False(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil), "the older session's end")
+	require.False(t, newer.isStopped(), "the newer start's stream keeps going")
+	require.ElementsMatch(t, []string{"tv-a"}, repo.DirectStreamClientIds())
+	require.False(t, repo.CancelDirectStreamOf("tv-a", "", nil), "no session: nothing to match")
+	require.False(t, newer.isStopped())
+
+	sm.notifyDirect(newer, DirectStreamFailed)
+	got := obs()
+	require.NotEmpty(t, got)
+	require.Equal(t, "session-b", got[len(got)-1].info.SessionId)
+
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil), "its own session's end")
+	require.True(t, newer.isStopped())
+	require.Empty(t, repo.DirectStreamClientIds())
+
+	// A start through the routes records the session from the context.
+	ctx := playback.WithViewerSession(context.Background(), "session-c", nil)
+	require.NoError(t, repo.StartStream(ctx, directStart("tv-a", 1, "hash1")))
+	require.False(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil))
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-c", nil))
+}
+
+// #256 (review of #260): a direct start whose viewer session a newer start of the same device
+// replaced stops when it would take the device's stream (checked under the streams' lock): the
+// newer start's stream keeps going.
+func TestSupersededDirectStartDoesNotTakeTheStream(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, _ := newSessionTestRepo(t, provider)
+	sm := repo.streamManager
+	newer, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b", func() bool { return true })
+	require.NoError(t, err)
+
+	replaced := func() bool { return false } // session-a is no longer tv-a's
+	_, err = sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a", replaced)
+	require.ErrorIs(t, err, playback.ErrStartSuperseded)
+	require.False(t, newer.isStopped())
+
+	ctx := playback.WithViewerSession(context.Background(), "session-a", replaced)
+	require.ErrorIs(t, repo.StartStream(ctx, directStart("tv-a", 1, "hash1")), playback.ErrStartSuperseded)
+	require.False(t, newer.isStopped(), "the stream start didn't take it either")
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil))
+}
+
+// Review of #260: a direct stream started without a viewer session (a plugin's start) on a
+// device is still cancelled when that device's session ends, as before #256.
+func TestSessionEndCancelsADirectStreamWithoutSession(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, _ := newSessionTestRepo(t, provider)
+	require.NoError(t, repo.StartStream(context.Background(), directStart("tv-a", 1, "hash0")), "a plugin's start: no session")
+	require.ElementsMatch(t, []string{"tv-a"}, repo.DirectStreamClientIds())
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil), "the device's session ended")
+	require.Empty(t, repo.DirectStreamClientIds())
 }

@@ -18,7 +18,7 @@ type fakeDirectStreams struct {
 	cancelled []string
 }
 
-func (f *fakeDirectStreams) CancelDirectStream(clientID string, opts *playback.CancelStreamOptions) bool {
+func (f *fakeDirectStreams) CancelDirectStreamOf(clientID, _ string, opts *playback.CancelStreamOptions) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if opts == nil || opts.RemoveTorrent {

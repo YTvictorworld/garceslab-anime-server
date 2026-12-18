@@ -7,6 +7,7 @@ package debridstream
 import (
 	"context"
 	"seanime/internal/events"
+	playback "seanime/internal/modules/playback/contracts"
 	"sync"
 )
 
@@ -15,6 +16,7 @@ type streamSlot struct {
 	mu                    sync.Mutex // guards the fields below the ids
 	clientId              string
 	isDirect              bool
+	sessionId             string // the viewer session a direct stream was started for ("": none, #256)
 	mediaId               int
 	episodeNumber         int
 	mediaTitle            string
@@ -30,14 +32,33 @@ type streamSlot struct {
 // relayed stream replaces the relayed stream (any client) and its client's
 // direct stream. Other clients' direct streams are left alone.
 func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
+	slot, _ := s.takeSlotFor(opts, "", nil)
+	return slot
+}
+
+// takeSlotFor is takeSlot for a start that took viewer session sessionId (direct streams only):
+// the session's end cancels this stream only while it is still the client's (#256). current
+// (nil: no check) reports whether that session is still the client's; it is checked under the
+// lock, so a start that a newer one replaced while it was preparing fails with
+// ErrStartSuperseded and never takes the newer start's stream.
+func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string, current func() bool) (*streamSlot, error) {
 	slot := &streamSlot{
 		clientId:      opts.ClientId,
 		isDirect:      opts.PlaybackType.IsDirect() && opts.ClientId != "",
 		mediaId:       opts.MediaId,
 		episodeNumber: opts.EpisodeNumber,
 	}
+	if slot.isDirect {
+		slot.sessionId = sessionId
+	}
 	var replaced []*streamSlot
 	s.mu.Lock()
+	// The registry never calls the streams while it holds its lock, so asking it here can't
+	// deadlock (lock order: streams, then registry).
+	if slot.isDirect && current != nil && !current() {
+		s.mu.Unlock()
+		return nil, playback.ErrStartSuperseded
+	}
 	if prev, ok := s.direct[opts.ClientId]; ok && opts.ClientId != "" {
 		replaced = append(replaced, prev)
 		delete(s.direct, opts.ClientId)
@@ -58,7 +79,7 @@ func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
 	for _, prev := range replaced {
 		prev.stop()
 	}
-	return slot
+	return slot, nil
 }
 
 // eventsFor returns where a slot's status events go: only its client for a
@@ -87,7 +108,7 @@ func (s *StreamManager) notifyDirect(slot *streamSlot, ev DirectStreamEvent) {
 	}
 	if f := s.repository.directStreamObserver; f != nil {
 		slot.mu.Lock()
-		info := DirectStreamInfo{MediaId: slot.mediaId, EpisodeNumber: slot.episodeNumber, MediaTitle: slot.mediaTitle}
+		info := DirectStreamInfo{MediaId: slot.mediaId, EpisodeNumber: slot.episodeNumber, MediaTitle: slot.mediaTitle, SessionId: slot.sessionId}
 		slot.mu.Unlock()
 		f(slot.clientId, info, ev)
 	}
