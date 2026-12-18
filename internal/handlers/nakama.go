@@ -129,7 +129,7 @@ func (h *Handler) HandleGetNakamaAnimeLibrary(c echo.Context) error {
 
 	// Hydrate total library size
 	if libraryCollection != nil && libraryCollection.Stats != nil {
-		libraryCollection.Stats.TotalSize = util.Bytes(h.App.TotalLibrarySize)
+		libraryCollection.Stats.TotalSize = util.Bytes(h.App.LibrarySize())
 	}
 
 	return h.RespondWithData(c, &nakama.NakamaAnimeLibrary{
