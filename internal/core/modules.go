@@ -460,7 +460,7 @@ func (a *App) InitOrRefreshDebridSettings() {
 	a.SecondarySettings.Debrid = settings
 
 	if a.playbackParts == nil {
-		return // no debrid client (mobile/)
+		return // no debrid client (tests without ConfigOptions.NewPlayback)
 	}
 	err := a.playbackParts.InitializeDebridProvider(settings)
 	if err != nil {
@@ -571,7 +571,7 @@ func (a *App) performActionsOnce() {
 func (a *App) PlaybackParts() *PlaybackParts { return a.playbackParts }
 
 // debridSettings returns how plugins read the debrid client's settings (nil without the playback
-// module, mobile/).
+// module).
 func (a *App) debridSettings() func() *models.DebridSettings {
 	if a.playbackParts == nil {
 		return nil

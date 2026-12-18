@@ -61,7 +61,7 @@ type (
 		// Torrent and debrid services
 		TorrentRepository *torrent.Repository
 		// DebridClientRepository is the playback module's debrid client (refactor step S-15; nil
-		// without ConfigOptions.NewPlayback, mobile/).
+		// without ConfigOptions.NewPlayback, which only tests leave out).
 		DebridClientRepository playback.DebridClient
 
 		// API clients and providers

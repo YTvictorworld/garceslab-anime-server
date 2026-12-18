@@ -8,7 +8,10 @@ import (
 	"runtime/debug"
 	"seanime/internal/core"
 	"seanime/internal/handlers"
+	"seanime/internal/host"
 	"strconv"
+
+	"github.com/labstack/echo/v4"
 )
 
 //go:embed all:web
@@ -43,19 +46,29 @@ func StartServer(dataDir string, cacheDir string, port int) {
 		}
 
 		startingUp.Store(true)
-		app := core.NewApp(&core.ConfigOptions{
-			Flags: flags,
-		}, nil)
+		app := newApp(flags)
 		startingUp.Store(false)
 
 		app.InitLogging(false)
 
 		echoApp := core.NewEchoApp(app, &WebFS)
 
-		handlers.InitRoutes(app, echoApp)
+		initRoutes(app, echoApp)
 
 		core.RunEchoServer(app, echoApp)
 	}()
+}
+
+// newApp builds the app the way the mobile server runs it: with the playback module (the
+// players and the debrid client), wired as in the normal server (internal/host).
+func newApp(flags core.SeanimeFlags) *core.App {
+	return core.NewApp(host.MobileConfigOptions(flags), nil)
+}
+
+// initRoutes mounts the legacy routes and the playback module's routes (the per-device manual
+// tracking) under the same /api/v1 group, as the normal server does.
+func initRoutes(app *core.App, e *echo.Echo) {
+	handlers.InitRoutesWithModules(app, e, host.MobileModuleRoutes(app))
 }
 
 func portInUse(port int) bool {

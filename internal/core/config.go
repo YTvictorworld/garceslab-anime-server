@@ -146,8 +146,10 @@ type ConfigOptions struct {
 	// NewEpisodeAvailability builds the releases module's episode availability monitor
 	// (S-14). nil: episodes get no availability status (mobile/).
 	NewEpisodeAvailability NewEpisodeAvailabilityFunc
-	// NewPlayback builds the playback module (refactor step S-15): the debrid stream start, on
-	// the app's legacy parts it still needs. nil: the app has no debrid client (mobile/).
+	// NewPlayback builds the playback module (refactor step S-15): the players and the debrid
+	// stream start, on the app's legacy parts they still need. Both servers pass it (internal/host
+	// and, through host.MobileConfigOptions, mobile/): the players are not optional. nil (tests
+	// only): the app has no players and no debrid client.
 	NewPlayback func(deps PlaybackDeps) *PlaybackParts
 }
 
