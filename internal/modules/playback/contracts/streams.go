@@ -22,7 +22,8 @@ type Streams interface {
 	// CancelDirectStream cancels only the client's direct stream; false if it had none.
 	CancelDirectStream(clientId string, opts *CancelStreamOptions) bool
 	// CancelDirectStreamOf cancels the client's direct stream only if it was started for viewer
-	// session sessionId (WithViewerSession); false otherwise. A newer start's stream stays.
+	// session sessionId (WithViewerSession) or without one (a plugin's start); false otherwise.
+	// A newer start's stream, which has its own session, stays.
 	CancelDirectStreamOf(clientId, sessionId string, opts *CancelStreamOptions) bool
 	// GetStreamURL returns the URL of the relayed stream.
 	GetStreamURL() (string, bool)

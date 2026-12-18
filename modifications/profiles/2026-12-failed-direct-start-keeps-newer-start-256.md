@@ -14,7 +14,8 @@ Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/module
   `sessionId` in `application/debridstream/slots.go`): the direct stream records the session
   its start took. A session's end cancels only that stream (`CancelDirectStreamOf`, used by
   `OnSessionEnded`), never a newer start's link resolution, and the stream's late "failed"
-  event ends only its own session.
+  event ends only its own session. A direct stream started without a session (a plugin's start
+  on that device) is still cancelled when the device's session ends, as before.
 - **A replaced start stops** (`playback.ErrStartSuperseded`, review of #260): a start that
   waited (for example for the release's magnet link) while a newer start of the same device took
   a new session no longer goes on with its old session: the viewer sessions check that its
@@ -23,7 +24,7 @@ Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/module
   start's stream and, when it failed, left the newer session in "Now watching" with no stream.
 - **Tests:** `TestFailedOlderDirectStartKeepsTheNewerStart` (fails before the fix),
   `TestSupersededDirectStartLeavesTheNewerStartAlone` (`internal/handlers`, fails before the
-  fix), `TestSupersededDirectStartDoesNotTakeTheStream`,
+  fix), `TestSupersededDirectStartDoesNotTakeTheStream`, `TestSessionEndCancelsADirectStreamWithoutSession`,
   `TestFailedDirectStartFreesItsSession`, `TestLateFailureOfAnOlderDirectStreamKeepsTheNewerSession`
   (`application/viewersessions`), `TestDirectStreamBelongsToItsViewerSession`
   (`application/debridstream`). See

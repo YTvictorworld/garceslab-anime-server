@@ -455,3 +455,14 @@ func TestSupersededDirectStartDoesNotTakeTheStream(t *testing.T) {
 	require.False(t, newer.isStopped(), "the stream start didn't take it either")
 	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil))
 }
+
+// Review of #260: a direct stream started without a viewer session (a plugin's start) on a
+// device is still cancelled when that device's session ends, as before #256.
+func TestSessionEndCancelsADirectStreamWithoutSession(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, _ := newSessionTestRepo(t, provider)
+	require.NoError(t, repo.StartStream(context.Background(), directStart("tv-a", 1, "hash0")), "a plugin's start: no session")
+	require.ElementsMatch(t, []string{"tv-a"}, repo.DirectStreamClientIds())
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil), "the device's session ended")
+	require.Empty(t, repo.DirectStreamClientIds())
+}
