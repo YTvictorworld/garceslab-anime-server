@@ -452,6 +452,18 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	encoderID := len(p.heads)
 	p.heads = append(p.heads, head{segment: start, end: end, cancel: headCancel})
 	p.headsMu.Unlock()
+	// Until its ffmpeg is registered, any way out frees the head's slot: a slot left as
+	// {segment, end, cmd: nil} looks like an encoder working on that range, so requests for those
+	// segments would never start one again (they would wait 30 s and fail).
+	registered := false
+	defer func() {
+		if !registered {
+			p.headsMu.Lock()
+			p.heads[encoderID] = deletedHead()
+			p.headsMu.Unlock()
+			headCancel()
+		}
+	}()
 
 	// build ffmpeg arguments
 	startSeg := start
@@ -578,14 +590,15 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	// and stops itself. Adding to the wait group after the wait started was a data race.
 	p.headsMu.Lock()
 	if p.ctx.Err() != nil || headCtx.Err() != nil { // stopped, or this head cancelled (a seek) meanwhile
+		p.heads[encoderID] = deletedHead() // free the slot now (the deferred cleanup does it too)
 		p.headsMu.Unlock()
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
 		p.removeUnfinishedSegments(encoderID, startSeg, end)
-		headCancel()
 		release()
 		return fmt.Errorf("cassette: pipeline cancelled")
 	}
+	registered = true
 	p.heads[encoderID].cmd = cmd
 	p.heads[encoderID].stdin = stdin
 	p.activeHeadsWg.Add(1)

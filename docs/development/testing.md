@@ -699,6 +699,15 @@ and channels, never sleeps.
   uses a fake ffmpeg that lists a "cut" segment only after "q"; it fails on the code before.
   `readSegments` now trusts nothing listed after the head's context was cancelled, and a head
   cancelled before it registered kills its own ffmpeg.
+- **A head that never ran must free its slot** (#255, final review): a head cancelled by a seek
+  while its ffmpeg was starting (the branch above), or whose ffmpeg, folder or pipes could not be
+  made, kept its slot as `{segment, end, cmd: nil}`; `isScheduled` then took the range as being
+  encoded, and requests for it waited 30 s and failed. `TestHeadCancelledWhileStartingFreesItsSlot`
+  cancels the head at the exact moment through the log line runHead writes before starting
+  ffmpeg (a log writer that calls `killHeadLocked`), and `TestHeadWhoseFfmpegCantStartFreesItsSlot`
+  uses an ffmpeg path that can't start; both fail on the code before. Every way out of `runHead`
+  before the process is registered now frees the slot and cancels the head's context (a deferred
+  cleanup).
 - **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine
   could add itself to the pipeline's wait group after a stop had begun waiting on it (a data race
   that `-race` reported in the give-up test). `TestStopWhileAHeadStartsDoesNotRace` starts a head

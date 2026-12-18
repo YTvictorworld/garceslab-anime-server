@@ -1,7 +1,7 @@
 # The transcoder no longer races on segment requests, reuses half-written segments or saves a cut-off file's keyframes as complete (#254, #255, #258)
 
 Date: 2026-12
-Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/settings.go`, `internal/modules/playback/infrastructure/transcoder/cassette/tracker.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/videofile/info.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment_race_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/partial_segment_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/stuck_stop_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment.go`, `internal/modules/playback/infrastructure/transcoder/cassette/ffprobe_truncated_test.go`, `docs/development/testing.md`
+Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/settings.go`, `internal/modules/playback/infrastructure/transcoder/cassette/tracker.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/videofile/info.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment_race_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/partial_segment_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/stuck_stop_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/head_slot_test.go`, `internal/modules/playback/infrastructure/transcoder/cassette/segment.go`, `internal/modules/playback/infrastructure/transcoder/cassette/ffprobe_truncated_test.go`, `docs/development/testing.md`
 
 ## 2026-12 (two segment requests at the same time, #254)
 
@@ -24,7 +24,9 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/pipeline.go
   file names of its own (its session's random id and a generation number in the name), so one still stopping can neither be
   reused half-written nor delete a newer one's files; and once ffmpeg has exited, the files it
   didn't finish are removed to free the disk. A segment ffmpeg lists after it was told to quit
-  (it closes the one it is writing early) is not trusted either. A new encoder of the same quality or audio track
+  (it closes the one it is writing early) is not trusted either. An encoder that never got its
+  ffmpeg running (stopped by a seek while starting, or ffmpeg could not start) no longer keeps its
+  range marked as being encoded, which made going back to those segments fail after 30 s. A new encoder of the same quality or audio track
   waits for the stopped one to exit only to avoid two encoders at once: with the request's
   limit, at most 5 s from when the new encoder was made (one deadline shared by all requests, so a
   player that retries with short timeouts gets the quality back), and other qualities and tracks
