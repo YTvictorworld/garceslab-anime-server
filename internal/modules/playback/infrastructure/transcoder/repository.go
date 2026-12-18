@@ -35,6 +35,10 @@ type (
 		initMu       sync.Mutex
 		cacheDir     string // where attachments are stored
 		transcodeDir string // where stream segments are stored
+
+		// beforeTranscoderRestart, when set (tests only), runs at the start of every transcoder
+		// restart, before it waits for its turn (initMu).
+		beforeTranscoderRestart func()
 	}
 
 	NewRepositoryOptions struct {
@@ -137,7 +141,7 @@ func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cac
 	r.stateMu.Unlock()
 
 	// Initialize the transcoder
-	if ok := r.initializeTranscoder(r.currentSettings()); ok {
+	if ok := r.initializeTranscoder(); ok {
 	}
 
 	r.logger.Info().Msg("mediastream: Module initialized")
@@ -197,7 +201,7 @@ func (r *Repository) RequestTranscodeStream(filepath string, clientId string) (r
 	}
 
 	// Reinitialize the transcoder for each new transcode request
-	if ok := r.initializeTranscoder(r.currentSettings()); !ok {
+	if ok := r.initializeTranscoder(); !ok {
 		return nil, errors.New("real-time transcoder not initialized, check your settings")
 	}
 
@@ -251,9 +255,17 @@ func (r *Repository) RequestPreloadDirectPlay(filepath string) (err error) {
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
-func (r *Repository) initializeTranscoder(settings mo.Option[*models.MediastreamSettings]) bool {
+// initializeTranscoder destroys the running transcoder and starts a new one with the current
+// settings. It reads them once it holds initMu: settings read before could be older than a save
+// that restarted the transcoder meanwhile, and would replace its transcoder with an old one (#246).
+func (r *Repository) initializeTranscoder() bool {
+	if r.beforeTranscoderRestart != nil {
+		r.beforeTranscoderRestart()
+	}
 	r.initMu.Lock()
 	defer r.initMu.Unlock()
+
+	settings := r.currentSettings()
 
 	// Destroy the old transcoder if it exists
 	if tc, ok := r.takeTranscoder(); ok {
@@ -261,7 +273,7 @@ func (r *Repository) initializeTranscoder(settings mo.Option[*models.Mediastream
 	}
 
 	// If the transcoder is not enabled, don't initialize the transcoder
-	if !settings.MustGet().TranscodeEnabled {
+	if settings.IsAbsent() || !settings.MustGet().TranscodeEnabled {
 		return false
 	}
 

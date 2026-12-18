@@ -1,9 +1,9 @@
 # The transcoder answers when ffprobe fails, and a settings save always applies (#244, #246, #247)
 
 Date: 2026-12
-Files: `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe_test.go`, `docs/development/testing.md`
+Files: `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go`, `internal/modules/playback/infrastructure/transcoder/cassette/session.go`, `internal/modules/playback/infrastructure/transcoder/cassette/keyframe_test.go`, `internal/modules/playback/infrastructure/transcoder/repository.go`, `internal/modules/playback/infrastructure/transcoder/transcode.go`, `internal/modules/playback/infrastructure/transcoder/restart_settings_test.go`, `docs/development/testing.md`
 
-## 2026-12 (#244)
+## 2026-12 (#244, #246)
 
 - **A transcoded local file no longer waits forever when ffprobe can't run**
   (`cassette/keyframe.go`, `cassette/session.go`): Seanime's transcoder read a file's keyframes
@@ -14,3 +14,9 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/keyframe.go
   request tries again), ffprobe is reaped, and the keyframes file is written from a copy taken
   under the index's lock (the old copy raced with the waiting requests). See
   `docs/development/testing.md`; tests in `cassette/keyframe_test.go`.
+- **Saving the transcoding settings always applies them** (`repository.go`, `transcode.go`): a
+  settings save, a transcode request and a stream shutdown each restart the transcoder, one at a
+  time, but the request and the shutdown read the settings before waiting for their turn. One
+  that waited while a save restarted the transcoder then restarted it again with the previous
+  settings. The restart now reads the settings once it is its turn. Test
+  `TestTranscoderRestartUsesTheSettingsSavedWhileItWaited` (`restart_settings_test.go`).

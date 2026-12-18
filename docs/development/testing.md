@@ -580,6 +580,13 @@ run a missing ffmpeg/ffprobe or small shell scripts in their place, never the re
   also reaped now (`cmd.Wait`), and `keyframes.json` is written from a copy taken under the
   index's lock: marshalling the index itself copied its wait group while requests waited on it,
   a data race `TestTranscodeRequestReadsTheKeyframes` finds with `-race` on the old code.
+- **Read shared state after taking the lock that orders the writers** (#246): a settings save,
+  a transcode request and a stream shutdown all restart the transcoder, one at a time (`initMu`).
+  The request read the settings before waiting for its turn, so it could wait while a save of B
+  restarted the transcoder and then restart it again with the old A. `initializeTranscoder`
+  reads the settings itself, under `initMu`. `TestTranscoderRestartUsesTheSettingsSavedWhileItWaited`
+  orders the steps with a hook and channels (`beforeTranscoderRestart`, no sleeps) and fails on
+  the old code.
 
 ## Race detector in CI
 

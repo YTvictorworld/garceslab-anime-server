@@ -63655,6 +63655,15 @@
         "comments": [
           " where stream segments are stored"
         ]
+      },
+      {
+        "name": "beforeTranscoderRestart",
+        "jsonName": "beforeTranscoderRestart",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
