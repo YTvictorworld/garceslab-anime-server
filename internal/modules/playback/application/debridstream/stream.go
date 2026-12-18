@@ -27,6 +27,10 @@ type (
 		// findBest runs auto-select (Garceslab Anime: a seam for tests; nil =
 		// repository.findBestTorrent).
 		findBest func(ctx context.Context, provider debrid.Provider, media *anilist.CompleteAnime, episodeNumber int, onProgress func(string)) (*playbackTorrent, error)
+
+		// onStartRun hears each start's state machine when the start begins (a seam for tests;
+		// nil: nobody).
+		onStartRun func(*startRun)
 	}
 
 	// ExternalPlayerLinkPayload is the external-player-open-url event of a

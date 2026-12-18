@@ -14,8 +14,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"seanime/internal/database/db_bridge"
+	"seanime/internal/releases/localfile"
 	"testing"
 
+	"github.com/samber/mo"
 	"github.com/stretchr/testify/require"
 )
 
@@ -69,7 +72,13 @@ func TestCharacterizationPlaybackRoutes(t *testing.T) {
 		close(provider.gate("item-" + id))
 	}
 
-	// The direct stream routes, without a stream.
+	// The direct stream routes, without a stream. The local files come from the process-wide
+	// cache that earlier tests of the package fill (the golden file was recorded that way): set it
+	// here, so the answer doesn't depend on which tests ran before (with -count or -run, the play
+	// route answered "record not found" from the empty database instead).
+	files, filesID := db_bridge.LocalFilesCache()
+	db_bridge.SetLocalFilesCache(mo.Some([]*localfile.LocalFile{}), 0)
+	t.Cleanup(func() { db_bridge.SetLocalFilesCache(files, filesID) })
 	video := filepath.Join(t.TempDir(), "episode.mkv")
 	require.NoError(t, os.WriteFile(video, []byte("not really a video"), 0o644))
 	r.replace = map[string]string{video: "<video>"}

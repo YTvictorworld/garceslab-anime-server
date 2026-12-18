@@ -20,20 +20,16 @@ import (
 	"seanime/internal/events"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/playback/domain"
 	"strings"
 	"sync"
 	"time"
 )
 
-const (
-	// LanguageWaitEnvVar sets how long a stream start waits for an uncached
-	// release with the profile's subtitle language (Go duration, default 3m).
-	LanguageWaitEnvVar = "SEANIME_AUTOSELECT_LANGUAGE_WAIT"
-
-	defaultLanguageWait  = 3 * time.Minute
-	defaultLanguageStall = 45 * time.Second
-	maxLanguageWait      = 15 * time.Minute
-)
+// LanguageWaitEnvVar sets how long a stream start waits for an uncached release with the
+// profile's subtitle language (Go duration, default 3m, at most 15m: the start policy's
+// LanguageWaitLimit, domain/startpolicy.go).
+const LanguageWaitEnvVar = "SEANIME_AUTOSELECT_LANGUAGE_WAIT"
 
 // errLanguageWait is the cause of a wait that gave up.
 var errLanguageWait = errors.New("language wait gave up")
@@ -42,22 +38,22 @@ var errLanguageWait = errors.New("language wait gave up")
 func languageWaitLimit() time.Duration {
 	v := strings.TrimSpace(os.Getenv(LanguageWaitEnvVar))
 	if v == "" {
-		return defaultLanguageWait
+		return domain.DefaultLanguageWait
 	}
 	d, err := time.ParseDuration(v)
 	if err != nil || d <= 0 {
-		return defaultLanguageWait
+		return domain.DefaultLanguageWait
 	}
-	return min(d, maxLanguageWait)
+	return min(d, domain.MaxLanguageWait)
 }
 
-// languageWait ends its context when the release isn't ready within limit or
-// its download progress doesn't change for stall.
+// languageWait ends its context when the release isn't ready within the limit or
+// its download progress doesn't change for the stall; the start policy decides
+// (StartPolicy.LanguageWaitGivesUp).
 type languageWait struct {
 	ctx    context.Context
 	cancel context.CancelCauseFunc
-	limit  time.Duration
-	stall  time.Duration
+	policy domain.StartPolicy
 
 	mu         sync.Mutex
 	percent    int
@@ -71,14 +67,15 @@ type languageWait struct {
 
 func newLanguageWait(parent context.Context, limit, stall time.Duration) *languageWait {
 	ctx, cancel := context.WithCancelCause(parent)
-	w := &languageWait{ctx: ctx, cancel: cancel, limit: limit, stall: stall, percent: -1, lastChange: time.Now(), done: make(chan struct{})}
+	policy := domain.StartPolicy{LanguageWaitLimit: limit, LanguageStall: stall}
+	w := &languageWait{ctx: ctx, cancel: cancel, policy: policy, percent: -1, lastChange: time.Now(), done: make(chan struct{})}
 	go w.watch()
 	return w
 }
 
 func (w *languageWait) watch() {
 	start := time.Now()
-	tick := time.NewTicker(max(min(w.stall/4, w.limit/4, time.Second), 10*time.Millisecond))
+	tick := time.NewTicker(w.policy.LanguageWaitCheck())
 	defer tick.Stop()
 	for {
 		select {
@@ -88,11 +85,8 @@ func (w *languageWait) watch() {
 			return
 		case <-tick.C:
 			w.mu.Lock()
-			switch {
-			case time.Since(start) >= w.limit:
-				w.reason = fmt.Sprintf("not ready after %s", w.limit.Round(time.Millisecond))
-			case !w.stallPaused && time.Since(w.lastChange) >= w.stall:
-				w.reason = fmt.Sprintf("no download progress for %s (at %d%%)", w.stall.Round(time.Millisecond), max(w.percent, 0))
+			if reason, gaveUp := w.policy.LanguageWaitGivesUp(time.Since(start), time.Since(w.lastChange), w.stallPaused, w.percent); gaveUp {
+				w.reason = reason
 			}
 			reason := w.reason
 			w.mu.Unlock()
@@ -165,7 +159,9 @@ func providerName(id string) string {
 type fallbackStart struct {
 	ws           events.WSEventManagerInterface
 	slot         *streamSlot
+	run          *startRun
 	provider     debrid.Provider
+	links        StreamLinkProvider
 	opts         *StartStreamOptions
 	wait         *languageWait
 	itemCh       chan debrid.TorrentItem
@@ -188,9 +184,12 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	selectedTorrent, fileId, filepath, streamUrl, err = f.selected, f.fileId, f.filepath, f.streamUrl, f.err
 	fallback := f.fallback
 	reason, gaveUp := f.wait.gaveUp()
-	if !gaveUp {
+	if gaveUp {
+		f.run.move(domain.StartStalled, reason)
+	} else {
 		reason = err.Error()
 	}
+	f.run.move(domain.StartAdding, fmt.Sprintf("the %s release wasn't ready (%s): adding another release", f.waitLanguage, reason))
 	s.repository.logger.Info().Msgf("debridstream: %s did not prepare the %s release %q (%s); starting %q instead",
 		f.serviceName, f.waitLanguage, selectedTorrent.Name, reason, fallback.torrent.Name)
 	f.ws.SendEvent(events.DebridStreamState, StreamState{
@@ -213,10 +212,8 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	} else {
 		f.slot.setTorrentItemId(fallbackId)
 		selectedTorrent, fileId, filepath = fallback.torrent, fallback.fileId, fallback.filepath
-		streamUrl, err = f.provider.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{
-			ID:     fallbackId,
-			FileId: fileId,
-		}, f.itemCh)
+		f.run.move(domain.StartWaitingLink, "asking the service for the other release's link")
+		streamUrl, err = f.links.StreamLink(ctx, fallbackId, fileId, f.itemCh)
 	}
 
 	return selectedTorrent, fileId, filepath, streamUrl, err

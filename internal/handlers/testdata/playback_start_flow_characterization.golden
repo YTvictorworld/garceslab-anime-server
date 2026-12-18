@@ -1,0 +1,60 @@
+## Ana starts a direct stream
+POST /api/v1/debrid/stream/start (client "tv-ana") -> 200 OK
+{"data":true}
+
+viewers: {"data":{"max":3,"sessions":[{"device":"Unknown device","disconnected":false,"episodeNumber":1,"id":"\u003cvolatile\u003e","lastSeen":"\u003cvolatile\u003e","mediaId":1,"mediaTitle":"Show 1","profileId":1,"profileName":"Ana","startedAt":"\u003cvolatile\u003e","state":"preparing"}]}}
+
+## Ana's link fails: her session ends
+event to=tv-ana viewer-session-ended {SessionID:<volatile> Reason:failed MediaID:1 Episode:1}
+
+viewers: {"data":{"max":3,"sessions":[]}}
+
+## Bob starts a stream through the server
+POST /api/v1/debrid/stream/start (client "tv-bob") -> 200 OK
+{"data":true}
+
+viewers: {"data":{"max":3,"relayed":{"profileId":2,"profileName":"Bob"},"sessions":[]}}
+
+## Bob's link fails: the lane is freed
+
+viewers: {"data":{"max":3,"sessions":[]}}
+
+## Carl starts the server's built-in player
+POST /api/v1/debrid/stream/start (client "tv-carl") -> 200 OK
+{"data":true}
+
+## Carl's player gets the link
+
+viewers: {"data":{"max":3,"relayed":{"profileId":3,"profileName":"Carl"},"sessions":[]}}
+
+## Carl's player can't load the file: the lane is freed
+
+viewers: {"data":{"max":3,"sessions":[]}}
+
+## Dana starts a direct stream
+POST /api/v1/debrid/stream/start (client "tv-dana") -> 200 OK
+{"data":true}
+
+## Dana's link comes: her session is ready
+
+viewers: {"data":{"max":3,"sessions":[{"device":"Unknown device","disconnected":false,"episodeNumber":1,"id":"\u003cvolatile\u003e","lastSeen":"\u003cvolatile\u003e","mediaId":4,"mediaTitle":"Show 4","profileId":4,"profileName":"Dana","startedAt":"\u003cvolatile\u003e","state":"ready"}]}}
+
+## Dana cancels her stream
+POST /api/v1/debrid/stream/cancel (client "tv-dana") -> 200 OK
+{"data":true}
+
+viewers: {"data":{"max":3,"sessions":[]}}
+
+## Ana starts again and leaves while it prepares
+POST /api/v1/debrid/stream/start (client "tv-ana") -> 200 OK
+{"data":true}
+
+## Ana cancels
+POST /api/v1/debrid/stream/cancel (client "tv-ana") -> 200 OK
+{"data":true}
+
+viewers: {"data":{"max":3,"sessions":[]}}
+
+## player calls
+BeginOpen client=tv-carl step="Selecting torrent..."
+PlayDebridStream client=tv-carl media=3 file=1

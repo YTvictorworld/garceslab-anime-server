@@ -11,7 +11,8 @@ the viewer sessions' side of a stream start (a direct stream takes a viewing slo
 the playback lane), the playlist manager and the transcoder (direct play and HLS transcoding of
 local files). Refactor step S-15 moved it here without changing what it does: (a) split the
 stream start into use cases (#235), (b) and (c) moved the code (#240), (d) the viewer sessions,
-the playlist, the transcoder and the stream routes (#242).
+the playlist, the transcoder and the stream routes (#242), (e) the start as a state machine
+(#266).
 
 ## Folders
 
@@ -37,11 +38,20 @@ the playlist, the transcoder and the stream routes (#242).
 - `contracts/matroska`: what the parser finds in a Matroska file (tracks, attachments, chapters,
   subtitle events, the subtitle formats) and the `Parser` interface the players keep in their
   playback info. TypeScript names keep `MKVParser_`.
+- `domain/`: rules without network, database or clock. `startstream.go` is the stream start as
+  the state machine of plan §4.6 bis (see "The stream start's states" below); `startpolicy.go`
+  holds its waits (`StartPolicy`: the pause after adding, the file-list poll, limit and read
+  failures, the language wait's limit and stall) and decides when the language wait gives up.
 - `application/debridstream`: the debrid stream start (was `internal/debrid/client`): `start_stream.go`,
   `cancel_stream.go`, `slots.go`, `language_wait.go`, the local download queue, the file previews.
-  `ports.go` declares what it needs from the direct stream manager (`DirectStreams`); `contracts.go`
-  gives the contract's types their old names inside it; `tunables.go` holds the waits and retries
-  tests shorten (they were package variables).
+  `start_run.go` records each start's steps in the domain's state machine. `ports.go` declares
+  what it needs from the direct stream manager (`DirectStreams`) and the start's separate jobs:
+  `TorrentMetadata` (one read of an added torrent's file list, ready or pending), `FilePicker`
+  (choose the episode's file in a list) and `StreamLinkProvider` (the link), which
+  `start_ports.go` adapts to the debrid provider; `contracts.go` gives the contract's types their
+  old names inside it; `tunables.go` holds the retries tests shorten (they were package
+  variables) and builds the start policy from the domain's defaults, the language wait's
+  environment variable and the waits tests shorten.
 - `contracts/mediastream` (TypeScript `Mediastream_`) and `contracts/videofile` (no prefix: `MediaInfo`,
   `Video`, `Audio`, …): what the transcoder answers, the media container of a local file and its
   media information (were in `internal/mediastream`; the transcoder port and the routes return them).
@@ -128,11 +138,41 @@ Nothing that the app does. To follow the module rules:
   its own commit: a settings save restarted the transcoder while the player's requests read it, a
   data race (#243; `settings_race_test.go`).
 
-## TODO (S-15 (e) and after)
+## The stream start's states (S-15 (e), #266)
 
-- The start as the state machine of plan §4.6 bis (`domain/startstream.go`).
+Every debrid stream start walks the states of plan §4.6 bis, each step with a reason in plain
+words (reasons never hold a link):
+
+```
+selecting → adding → downloading_in_debrid → choosing_file → waiting_link → ready
+                              │                                   │
+                              └──── cancelled / stalled / failed ──┘
+```
+
+| Today's step | State |
+|---|---|
+| taking the device's slot, the anime's information, auto-select or analysing the release picked by hand (its file, when the list is known) | `selecting` (refused for the slot: `cancelled`, "a newer start on this device replaced it" / "the device's viewing session ended") |
+| "Adding torrent..." | `adding` (replaced meanwhile: `cancelled`) |
+| "Downloading torrent..." / "Waiting for TorBox to prepare the Spanish release…" | `downloading_in_debrid` |
+| "Waiting for TorBox to find the release's files…" (a release added without its file list, #75) | `choosing_file` |
+| asking the service for the link (TorBox answers only when the download ends) | `waiting_link`; a progress report ("Downloading torrent: 45%") goes back to `downloading_in_debrid` |
+| the language wait gives up (#54) | `stalled`, then `adding` for the other release (a failed waited-for release goes straight to `adding`) |
+| "Checking stream file..." (a plugin asked) | `waiting_link` |
+| "Ready to stream the file" | `ready`; the server's player can still fail after it (`failed`, #257) |
+
+The states change nothing the app does: the same `debrid-stream-state` events go to the same
+clients, the slots, the viewer sessions, the relayed lane and its start-failed notifier work as
+before (the characterization goldens of both the stream start and the routes pass as recorded on
+`main`). A move the rules don't allow is only logged ("Unexpected stream start step"). The states
+aren't sent anywhere yet.
+
+## TODO (after S-15)
+
+- Behaviour changes that plan §4.6 bis describes and the refactor left out, each its own `fix` or
+  `feat` PR if wanted: a stall cutoff for every download instead of today's fixed limits (the
+  10-minute file-list limit, the language wait's limit), skipping the swarm lookup for a release
+  known to be uncached, the download progress and a Cancel button on the TV (from the states),
+  auto-select's "metadata pending" candidates (#74).
 - The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account
   torrent routes (`internal/handlers/debrid.go`) into `webapi/` with their access checks.
 - The per-device transcoding decision (#100) in `domain/`, behind the `Transcoder` port.
-- A transcode waits forever when ffprobe can't run (#244; found by the characterization tests,
-  not changed by the refactor).

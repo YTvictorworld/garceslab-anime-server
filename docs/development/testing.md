@@ -385,6 +385,22 @@ on purpose, with `-update-golden` on its package:
   ffmpeg (`internal/handlers/mediastream_characterization_test.go`, which empties the database's
   mediastream settings cache, a package variable, before and after); every native player event
   (`infrastructure/nativeplayer/nativeplayer_characterization_test.go`), #240.
+- the stream start paths the first golden doesn't walk, before step S-15 (e) turned the start into
+  the state machine of plan §4.6 bis (#266): the download progress, a release picked by hand with a
+  known, pending, missing or unreadable file list, the language wait giving up or not, the
+  built-in player, the start-failed notifier, superseded and ended starts, the plugin hooks and
+  cancels (`application/debridstream/start_flow_characterization_test.go`); and the start through
+  the routes with what it leaves in "Now watching" after the route answered: failed direct and
+  relayed starts, the built-in player's late failure, ready, cancels
+  (`internal/handlers/playback_start_flow_characterization_test.go`). The playback routes golden
+  (`playback_routes_characterization_test.go`) used to depend on the process-wide local files
+  cache that earlier tests of the package fill, so with `-run` or `-count` its play route
+  answered "record not found"; it now sets that cache itself.
+
+The start's states themselves are tested without network: every pair of states and the
+download-progress rule in `internal/modules/playback/domain/startstream_test.go`, the waits of the
+start policy (hours of waiting checked in microseconds) in `startpolicy_test.go`, and the states
+each path of the real start goes through in `application/debridstream/start_run_test.go`.
 
 ## The AniList cache and the collection it returns (#181)
 
