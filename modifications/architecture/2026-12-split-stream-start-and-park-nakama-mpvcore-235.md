@@ -37,3 +37,9 @@ show "Coming soon".
 - **Web** (Seanime code): the Nakama settings tab is disabled with the "Coming soon" tooltip; the
   sidebar entry (shown only when Nakama is enabled) is disabled; the Nakama manager and the watch
   party chat are no longer mounted, so the web never calls the parked routes.
+- **Auth** (Seanime code): `internal/handlers/server_auth_middleware.go` loses the Nakama
+  host-password branch and `internal/modules/profiles/webapi/public_routes.go` the three Nakama
+  paths. With Nakama parked they only reached the 501 answer, and the branch reset the failed-login
+  counter (on every request when the saved host password was empty), so a client could keep
+  guessing the server password without hitting the limit. Test:
+  `TestParkedNakamaPathsDontBypassTheFailedLoginLimit`.
