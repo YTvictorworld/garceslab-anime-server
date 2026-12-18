@@ -564,6 +564,23 @@ in a full run.
 - **Pattern:** in a test, never call `require`/`t.FailNow` inside `scheduler.Schedule` (or any
   goroutine but the test's): read the values in the job and assert after it.
 
+## The transcoder after a failure or a settings save (#244, #246, #247)
+
+Tests in `internal/modules/playback/infrastructure/transcoder` and its `cassette` package. They
+run a missing ffmpeg/ffprobe or small shell scripts in their place, never the real tools.
+
+- **A failure must wake everyone who waits** (#244): the requests for a local file wait for its
+  first keyframes, read by ffprobe in a goroutine. When ffprobe couldn't start (or read nothing
+  and the duration fallback failed too), the goroutine returned without waking them, and the
+  stuck index stayed cached: the request and every later one for the file waited forever. Now
+  the index is released with the error (once, `KeyframeIndex.release`), removed from the cache
+  (the next request tries again), and the request answers the error. Tests
+  `TestTranscodeRequestFailsWhenFfprobeCannotStart` and
+  `TestTranscodeRequestFailsWhenNoKeyframeAndNoDuration` time out on the old code. ffprobe is
+  also reaped now (`cmd.Wait`), and `keyframes.json` is written from a copy taken under the
+  index's lock: marshalling the index itself copied its wait group while requests waited on it,
+  a data race `TestTranscodeRequestReadsTheKeyframes` finds with `-race` on the old code.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**

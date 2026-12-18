@@ -2,13 +2,13 @@ package cassette
 
 import (
 	"bufio"
+	"fmt"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 
 	"github.com/rs/zerolog"
 )
@@ -21,7 +21,49 @@ type KeyframeIndex struct {
 
 	mu        sync.RWMutex
 	ready     sync.WaitGroup
+	readyOnce sync.Once
+	// err is why the first keyframes could not be read (set once, before ready is released).
+	err       error
 	listeners []func(keyframes []float64)
+}
+
+// release wakes everyone waiting for the first keyframes, once: with err == nil when they
+// arrived, or with the reason the extraction failed before any arrived. It reports whether this
+// call released them (false: they were already released).
+func (ki *KeyframeIndex) release(err error) (released bool) {
+	ki.readyOnce.Do(func() {
+		ki.err = err
+		ki.ready.Done()
+		released = true
+	})
+	return released
+}
+
+// wait blocks until the first keyframes arrived or the extraction failed.
+func (ki *KeyframeIndex) wait() error {
+	ki.ready.Wait()
+	return ki.err
+}
+
+// savedKeyframes is the keyframes.json file: the index's exported fields, copied under its lock
+// (marshalling the index itself would copy its lock and wait group while requests use them).
+type savedKeyframes struct {
+	Sha       string    `json:"sha"`
+	Keyframes []float64 `json:"keyframes"`
+	IsDone    bool      `json:"isDone"`
+}
+
+func (ki *KeyframeIndex) save(path string) {
+	ki.mu.RLock()
+	file := savedKeyframes{Sha: ki.Sha, Keyframes: append([]float64(nil), ki.Keyframes...), IsDone: ki.IsDone}
+	ki.mu.RUnlock()
+	_ = saveInfo(path, &file)
+}
+
+func (ki *KeyframeIndex) markDone() {
+	ki.mu.Lock()
+	defer ki.mu.Unlock()
+	ki.IsDone = true
 }
 
 // Get returns the keyframe timestamp
@@ -81,25 +123,25 @@ func (kc *keyframeCache) clear() {
 	})
 }
 
-// getOrExtractKeyframes returns a keyframe index
+// getOrExtractKeyframes returns a keyframe index once its first keyframes are known, or the
+// reason they could not be read (ffprobe can't start, or reads nothing and the duration fallback
+// fails). A failed index is removed from the cache, so the next request tries again.
 func (kc *keyframeCache) getOrExtractKeyframes(
 	path string,
 	hash string,
 	settings *Settings,
 	logger *zerolog.Logger,
-) *KeyframeIndex {
+) (*KeyframeIndex, error) {
 	if v, ok := kc.entries.Load(hash); ok {
 		ki := v.(*KeyframeIndex)
-		ki.ready.Wait()
-		return ki
+		return ki, ki.wait()
 	}
 
 	kc.mu.Lock()
 	if v, ok := kc.entries.Load(hash); ok {
 		kc.mu.Unlock()
 		ki := v.(*KeyframeIndex)
-		ki.ready.Wait()
-		return ki
+		return ki, ki.wait()
 	}
 
 	ki := &KeyframeIndex{Sha: hash}
@@ -113,18 +155,25 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 		// Try disk cache first
 		if err := getSavedInfo(diskPath, ki); err == nil {
 			logger.Trace().Msg("cassette: keyframes disk cache HIT")
-			ki.ready.Done()
+			ki.release(nil)
 			return
 		}
 
 		// Extract from the file
-		if err := extractKeyframes(settings.FFprobe, settings.FfprobePath, path, ki, hash, logger); err == nil {
-			saveInfo(diskPath, ki)
+		err := extractKeyframes(settings.FFprobe, settings.FfprobePath, path, ki, hash, logger)
+		if err == nil {
+			ki.save(diskPath)
+			return
+		}
+		logger.Error().Err(err).Str("path", path).Msg("cassette: failed to read the keyframes")
+		// Before the first keyframes: wake the waiters with the error and forget the index (the next
+		// request tries again). After them, the index keeps what it read.
+		if ki.release(fmt.Errorf("cassette: failed to read the keyframes: %w", err)) {
+			kc.entries.CompareAndDelete(hash, ki)
 		}
 	}()
 
-	ki.ready.Wait()
-	return ki
+	return ki, ki.wait()
 }
 
 // extractKeyframes probes the file for keyframes
@@ -160,11 +209,16 @@ func extractKeyframes(
 		return err
 	}
 
+	// Reap ffprobe whatever happens below (it stops early on a parse error or a "N/A" packet).
+	defer func() {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+	}()
+
 	scanner := bufio.NewScanner(stdout)
 	buf := make([]float64, 0, 1000)
 	batchSize := 100
 	flushed := int32(0)
-	var readyDone atomic.Bool
 
 	flush := func(final bool) {
 		if len(buf) == 0 && !final {
@@ -172,10 +226,7 @@ func extractKeyframes(
 		}
 		ki.append(buf)
 		flushed += int32(len(buf))
-		if !readyDone.Load() {
-			readyDone.Store(true)
-			ki.ready.Done()
-		}
+		ki.release(nil)
 		buf = buf[:0]
 		// After the first 500 keyframes increase batch size to reduce
 		// listener overhead on long files
@@ -220,7 +271,7 @@ func extractKeyframes(
 	}
 
 	flush(true)
-	ki.IsDone = true
+	ki.markDone()
 	return nil
 }
 

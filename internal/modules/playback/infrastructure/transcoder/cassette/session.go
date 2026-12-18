@@ -60,7 +60,7 @@ func NewSession(
 	s.ready.Add(1)
 	go func() {
 		defer s.ready.Done()
-		s.Keyframes = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
+		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, settings, logger)
 	}()
 
 	if len(s.Ladder) > 0 {

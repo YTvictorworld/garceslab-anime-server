@@ -62424,6 +62424,28 @@
         "comments": []
       },
       {
+        "name": "readyOnce",
+        "jsonName": "readyOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "err",
+        "jsonName": "err",
+        "goType": "error",
+        "typescriptType": "error",
+        "usedTypescriptType": "error",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.error",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "listeners",
         "jsonName": "listeners",
         "goType": "[]",
