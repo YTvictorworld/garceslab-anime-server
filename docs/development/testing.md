@@ -497,6 +497,27 @@ logged `disk I/O error (5898)` (`SQLITE_IOERR_DELETE_NOENT`); `internal/playlist
   and 162 `disk I/O error (5898)` lines were logged, in 11 min 49 s; after, 0 of 72 failed and
   none were logged, in 1 min 2 s.
 
+## Seeking in a direct stream under load (#199)
+
+With the disk busy, `TestUrlStreamGetStreamHandlerServesFullAndOpenEndedRanges`
+(`internal/directstream`) sometimes waited more than 5 s for the headers of an open-ended Range
+request (`bytes=200000-`): on a TV, a seek that stalls.
+
+- **Cause:** every direct-stream request opens a reader on the stream's file cache
+  (`internal/util/http/filestream.go`). The request before it, once it had copied its part from
+  the debrid service, flushed the whole cache file to disk (`fsync`) while holding the cache's
+  lock, and opening the new reader waited for that lock. An fsync takes seconds when the disk is
+  busy; the cache is a temporary file read back through the same open file, so the flush bought
+  nothing.
+- **Fix:** no fsync. Test `TestNewReaderDoesNotWaitForTheDiskFlushOfAFinishedWrite` makes the
+  flush block (a `cacheFile` whose `Sync` waits) and fails on the old code: opening the reader
+  waits for it.
+- **Numbers** (this machine, eight `dd` writers on the same disk, 20 runs of the test with the
+  cache on that disk): before, the slowest runs took 2.3 s, 3.2 s and 5.5 s; after, every run took
+  under 10 ms. `BenchmarkFileStreamWriteAndRead` (copy 4 MiB into the cache, read it back through
+  a new reader): 17–20 ms before and 0.8 ms after with the cache on disk, 1.4 ms and 1.0 ms on
+  tmpfs; the same allocations.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**

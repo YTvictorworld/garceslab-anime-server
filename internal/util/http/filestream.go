@@ -133,13 +133,10 @@ func (fs *FileStream) WriteAndFlush(src io.Reader, dst io.Writer, offset int64) 
 		}
 	}
 
-	// Sync file to ensure data is written
-	fs.mu.Lock()
-	if !fs.closed {
-		_ = fs.file.Sync()
-	}
-	fs.mu.Unlock()
-
+	// Garceslab Anime (#199): no fsync here. The file is a temporary cache read back through the
+	// same open file, which sees every write without a flush, and it is deleted when the stream
+	// closes. Flushing it under fs.mu made every new reader (the next Range request, i.e. a seek)
+	// wait for the disk, seconds when the disk was busy.
 	return nil
 }
 
