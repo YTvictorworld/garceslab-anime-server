@@ -207,3 +207,49 @@ read -r _ || true`)
 		cancel()
 	}
 }
+
+// Review of #255 (pre-existing): a head told to quit (its context cancelled: a seek far away
+// cancels a head that has no process yet, or the pipeline stops) has ffmpeg sent "q", and ffmpeg
+// then closes the segment it is writing early and lists it like any other. That cut segment was
+// marked ready and recorded as finished. A segment listed after the head was told to quit is not
+// trusted.
+func TestSegmentCutShortByQuitIsNotTrusted(t *testing.T) {
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
+	started := filepath.Join(t.TempDir(), "started")
+	// Like ffmpeg on "q": it closes the segment it is writing (cut short) and lists it.
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+: > '`+started+`'
+read -r _ || true
+f=$(printf "$out" "$start"); echo cut > "$f"; echo "${f##*/}"`)
+	c := newTestCassette(t, ffmpeg, ffprobe)
+	info := charMediaInfos()[0].info
+	_, err := c.GetVideoIndex(context.Background(), testMediaPath, "episodehash", info, P480, "client", "token")
+	require.NoError(t, err)
+	waitKeyframesSaved(t, c, "episodehash")
+	s := c.getSessionByPath(testMediaPath)
+	require.NotNil(t, s)
+	p := pipelineOf(s, false)
+	require.NotNil(t, p)
+
+	require.NoError(t, p.runHead(context.Background(), 0))
+	require.Eventually(t, func() bool {
+		_, err := os.Stat(started)
+		return err == nil
+	}, 5*time.Second, time.Millisecond, "ffmpeg never started")
+	// The head is told to quit, as a seek far away does to a head that has no process yet.
+	p.headsMu.Lock()
+	p.heads[0].cancel()
+	p.headsMu.Unlock()
+	require.Eventually(t, func() bool {
+		p.headsMu.RLock()
+		defer p.headsMu.RUnlock()
+		return p.heads[0].segment == -1
+	}, 5*time.Second, time.Millisecond, "the head was never reaped")
+
+	require.False(t, p.segments.IsReady(0), "a segment cut short by \"q\" was served as ready")
+	require.Empty(t, s.finishedSegments(p.reuseKey), "a segment cut short by \"q\" was recorded as finished")
+}

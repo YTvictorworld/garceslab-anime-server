@@ -577,7 +577,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	// registered first is killed and waited for; one that comes after sees the cancelled context
 	// and stops itself. Adding to the wait group after the wait started was a data race.
 	p.headsMu.Lock()
-	if p.ctx.Err() != nil {
+	if p.ctx.Err() != nil || headCtx.Err() != nil { // stopped, or this head cancelled (a seek) meanwhile
 		p.headsMu.Unlock()
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
@@ -595,7 +595,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	readDone := make(chan struct{})
 	go func() {
 		defer close(readDone)
-		p.readSegments(encoderID, start, end, length, stdout, stdin)
+		p.readSegments(headCtx, encoderID, start, end, length, stdout, stdin)
 	}()
 
 	// cancel listener, propagates context cancellation to ffmpeg
@@ -614,6 +614,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 // readSegments processes the segment list from stdout.
 // As each segment is ready, it marks it as ready in the segments map.
 func (p *Pipeline) readSegments(
+	headCtx context.Context,
 	encoderID int,
 	start, end, length int32,
 	stdout io.ReadCloser,
@@ -629,6 +630,12 @@ func (p *Pipeline) readSegments(
 		}
 		if seg < start {
 			continue // pre-segment produced by -ss padding, discard
+		}
+		if headCtx.Err() != nil {
+			// The head was told to quit (a seek far away, the pipeline stopped): ffmpeg got "q"
+			// and closes the segment it is writing early, then lists it like a complete one.
+			// Nothing listed from now on can be trusted.
+			return
 		}
 
 		p.headsMu.Lock()

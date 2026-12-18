@@ -692,6 +692,13 @@ and channels, never sleeps.
   shorter than the limit and expects one to succeed once it has passed; it fails on the code
   before (for video and for audio).
   ffmpeg runs with `cmd.WaitDelay` (5 s).
+- **"q" makes ffmpeg finish early, not cleanly** (#255, third review; it predates this PR): a
+  head told to quit (its context cancelled by a seek far away before it had a process, or by a
+  stop) gets "q", and ffmpeg then closes the segment it is writing early and lists it like a
+  complete one; it was served and recorded as finished. `TestSegmentCutShortByQuitIsNotTrusted`
+  uses a fake ffmpeg that lists a "cut" segment only after "q"; it fails on the code before.
+  `readSegments` now trusts nothing listed after the head's context was cancelled, and a head
+  cancelled before it registered kills its own ffmpeg.
 - **A wait group is not a gate** (#255, second review): a head started from a prefetch goroutine
   could add itself to the pipeline's wait group after a stop had begun waiting on it (a data race
   that `-race` reported in the give-up test). `TestStopWhileAHeadStartsDoesNotRace` starts a head
