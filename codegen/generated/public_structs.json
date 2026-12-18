@@ -62195,6 +62195,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelCauseFunc",
+        "typescriptType": "CancelCauseFunc",
+        "usedTypescriptType": "CancelCauseFunc",
+        "usedStructName": "context.CancelCauseFunc",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -62446,6 +62457,17 @@
       {
         "name": "err",
         "jsonName": "err",
+        "goType": "error",
+        "typescriptType": "error",
+        "usedTypescriptType": "error",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.error",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "failed",
+        "jsonName": "failed",
         "goType": "error",
         "typescriptType": "error",
         "usedTypescriptType": "error",
@@ -62939,11 +62961,9 @@
       {
         "name": "ready",
         "jsonName": "ready",
-        "goType": "sync.WaitGroup",
-        "typescriptType": "WaitGroup",
-        "usedTypescriptType": "WaitGroup",
-        "usedStructName": "sync.WaitGroup",
-        "required": false,
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       },

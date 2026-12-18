@@ -1,6 +1,7 @@
 package cassette
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -62,7 +63,7 @@ func getMasterConcurrently(t *testing.T, c *Cassette, n int) []error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, errs[i] = c.GetMaster("/media/episode.mkv", "episodehash", info, "client", "token")
+			_, errs[i] = c.GetMaster(context.Background(), "/media/episode.mkv", "episodehash", info, "client", "token")
 		}()
 	}
 	done := make(chan struct{})

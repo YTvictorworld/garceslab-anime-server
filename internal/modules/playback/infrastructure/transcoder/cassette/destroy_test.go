@@ -32,7 +32,7 @@ var segmentRequests = map[string]func(ctx context.Context, c *Cassette) error{
 		return err
 	},
 	"video playlist": func(ctx context.Context, c *Cassette) error {
-		_, err := c.GetVideoIndex("/media/episode.mkv", "episodehash", charMediaInfos()[0].info, P480, "client", "token")
+		_, err := c.GetVideoIndex(ctx, "/media/episode.mkv", "episodehash", charMediaInfos()[0].info, P480, "client", "token")
 		return err
 	},
 }
@@ -98,7 +98,7 @@ func TestDestroyedSessionStartsNoEncoder(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			c, ffmpegRan := newDestroyTestCassette(t)
-			s, err := c.getSession("/media/episode.mkv", "episodehash", charMediaInfos()[0].info)
+			s, err := c.getSession(context.Background(), "/media/episode.mkv", "episodehash", charMediaInfos()[0].info)
 			require.NoError(t, err)
 			waitKeyframesSaved(t, c, "episodehash")
 			c.Destroy()
@@ -115,11 +115,16 @@ func TestDestroyedSessionStartsNoEncoder(t *testing.T) {
 func TestLiveTranscoderStartsTheEncoder(t *testing.T) {
 	c, ffmpegRan := newDestroyTestCassette(t)
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel() // don't wait for the segment (the fake ffmpeg makes none), only start it
-	_, _ = c.GetVideoSegment(ctx, "/media/episode.mkv", "episodehash", charMediaInfos()[0].info, P480, 0, "client")
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_, _ = c.GetVideoSegment(ctx, "/media/episode.mkv", "episodehash", charMediaInfos()[0].info, P480, 0, "client")
+	}()
 	waitKeyframesSaved(t, c, "episodehash")
 	require.Eventually(t, func() bool {
 		_, err := os.Stat(ffmpegRan)
 		return err == nil
 	}, 5*time.Second, 10*time.Millisecond)
+	cancel() // don't wait for the segment (the fake ffmpeg makes none), only start it
+	<-done
 }
