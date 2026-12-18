@@ -57,7 +57,12 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 	// Garceslab Anime: take the slot of this stream (cancels only the streams it replaces), named
 	// after the viewer session a direct start took (#256).
-	slot := s.takeSlotFor(opts, playback.ViewerSessionID(ctx))
+	// A start that a newer one of the same device replaced while it was preparing stops here
+	// (ErrStartSuperseded), without taking the newer start's stream.
+	slot, err := s.takeSlotFor(opts, playback.ViewerSessionID(ctx), playback.ViewerSessionCurrent(ctx))
+	if err != nil {
+		return err
+	}
 	ws := s.eventsFor(slot)
 	if slot.isDirect {
 		ctx = releases.WithStatusClient(ctx, slot.clientId)

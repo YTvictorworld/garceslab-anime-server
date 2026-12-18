@@ -82,7 +82,9 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   ends, only the stream started for it is cancelled (`CancelDirectStreamOf`), and a failed
   start, or its stream's late failure, ends only its own session. So if the same TV starts the
   same episode twice and the older start fails after the newer one succeeded, the newer one
-  keeps its session and its stream.
+  keeps its session and its stream. A start that a newer one of the same device replaced while
+  it was still preparing (waiting for the magnet link, say) stops without taking the newer
+  start's stream (`STREAM_START_SUPERSEDED`); the check runs under the streams' lock.
 - Status events of a direct stream go to its client (`SendEventTo`); a relayed stream
   still broadcasts, as upstream.
 - An observer hears *resolving* (with the title), *ready* and *failed* (never the link);

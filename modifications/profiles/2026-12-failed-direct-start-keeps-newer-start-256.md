@@ -15,7 +15,15 @@ Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/module
   its start took. A session's end cancels only that stream (`CancelDirectStreamOf`, used by
   `OnSessionEnded`), never a newer start's link resolution, and the stream's late "failed"
   event ends only its own session.
+- **A replaced start stops** (`playback.ErrStartSuperseded`, review of #260): a start that
+  waited (for example for the release's magnet link) while a newer start of the same device took
+  a new session no longer goes on with its old session: the viewer sessions check that its
+  session is still the device's before the stream start, and the stream start checks it again,
+  under its lock, when it takes the device's stream. Otherwise the old start took the newer
+  start's stream and, when it failed, left the newer session in "Now watching" with no stream.
 - **Tests:** `TestFailedOlderDirectStartKeepsTheNewerStart` (fails before the fix),
+  `TestSupersededDirectStartLeavesTheNewerStartAlone` (`internal/handlers`, fails before the
+  fix), `TestSupersededDirectStartDoesNotTakeTheStream`,
   `TestFailedDirectStartFreesItsSession`, `TestLateFailureOfAnOlderDirectStreamKeepsTheNewerSession`
   (`application/viewersessions`), `TestDirectStreamBelongsToItsViewerSession`
   (`application/debridstream`). See

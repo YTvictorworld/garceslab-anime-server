@@ -407,8 +407,10 @@ func TestDirectStreamBelongsToItsViewerSession(t *testing.T) {
 	repo, _, obs := newSessionTestRepo(t, provider)
 	sm := repo.streamManager
 
-	older := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a")
-	newer := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b")
+	older, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a", nil)
+	require.NoError(t, err)
+	newer, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b", nil)
+	require.NoError(t, err)
 	require.True(t, older.isStopped(), "the newer start replaced it")
 
 	require.False(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil), "the older session's end")
@@ -427,8 +429,29 @@ func TestDirectStreamBelongsToItsViewerSession(t *testing.T) {
 	require.Empty(t, repo.DirectStreamClientIds())
 
 	// A start through the routes records the session from the context.
-	ctx := playback.WithViewerSession(context.Background(), "session-c")
+	ctx := playback.WithViewerSession(context.Background(), "session-c", nil)
 	require.NoError(t, repo.StartStream(ctx, directStart("tv-a", 1, "hash1")))
 	require.False(t, repo.CancelDirectStreamOf("tv-a", "session-a", nil))
 	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-c", nil))
+}
+
+// #256 (review of #260): a direct start whose viewer session a newer start of the same device
+// replaced stops when it would take the device's stream (checked under the streams' lock): the
+// newer start's stream keeps going.
+func TestSupersededDirectStartDoesNotTakeTheStream(t *testing.T) {
+	provider := newGatedProvider()
+	repo, _, _ := newSessionTestRepo(t, provider)
+	sm := repo.streamManager
+	newer, err := sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-b", func() bool { return true })
+	require.NoError(t, err)
+
+	replaced := func() bool { return false } // session-a is no longer tv-a's
+	_, err = sm.takeSlotFor(directStart("tv-a", 1, "hash0"), "session-a", replaced)
+	require.ErrorIs(t, err, playback.ErrStartSuperseded)
+	require.False(t, newer.isStopped())
+
+	ctx := playback.WithViewerSession(context.Background(), "session-a", replaced)
+	require.ErrorIs(t, repo.StartStream(ctx, directStart("tv-a", 1, "hash1")), playback.ErrStartSuperseded)
+	require.False(t, newer.isStopped(), "the stream start didn't take it either")
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "session-b", nil))
 }

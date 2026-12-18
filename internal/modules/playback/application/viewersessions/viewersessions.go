@@ -12,6 +12,7 @@ package viewersessions
 
 import (
 	"context"
+	"errors"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
@@ -93,7 +94,7 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 		// #256: the stream is named after this session, so its failure or the session's end
 		// touches only this start, never a newer one on the same device.
 		sessionID = id
-		ctx = playback.WithViewerSession(ctx, sessionID)
+		ctx = playback.WithViewerSession(ctx, sessionID, s.stillCurrent(opts.ClientId, sessionID))
 	} else {
 		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
 		if err != nil {
@@ -124,11 +125,34 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 		opts.Torrent.MagnetLink = magnet
 	}
 
+	// A newer start of the device replaced this one while it waited (the magnet link is an
+	// extension call): stop without touching the newer start's session or stream (#256). The
+	// stream start checks it again, atomically, when it takes the device's stream.
+	if direct && !s.stillCurrent(opts.ClientId, sessionID)() {
+		return playback.ErrStartSuperseded
+	}
+
 	if err := s.streams().StartStream(ctx, opts); err != nil {
+		if errors.Is(err, playback.ErrStartSuperseded) {
+			return err
+		}
 		releaseOnError()
 		return err
 	}
 	return nil
+}
+
+// stillCurrent returns a check that the client's viewer session is still sessionID (a newer start
+// of the same device replaces it). Without viewer sessions it always says yes.
+func (s *Service) stillCurrent(clientID, sessionID string) func() bool {
+	return func() bool {
+		viewers := s.viewers()
+		if viewers == nil || sessionID == "" {
+			return true
+		}
+		cur, ok := viewers.Get(clientID)
+		return ok && cur.ID == sessionID
+	}
 }
 
 // Cancel cancels the client's direct stream (and frees its viewing slot); without one, the
