@@ -7,6 +7,7 @@ package debridstream
 
 import (
 	"errors"
+	"fmt"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
 	"sync"
@@ -75,6 +76,18 @@ func (r *startRun) steps() []domain.StartStep {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.machine.Steps()
+}
+
+// failure is the start's failure as an error, with the reason of its last step (nil unless the
+// start failed). A "noneAndAwait" start answers with it (#267); reasons never hold a link.
+func (r *startRun) failure() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.machine.State() != domain.StartFailed {
+		return nil
+	}
+	steps := r.machine.Steps()
+	return fmt.Errorf("debridstream: Failed to start stream: %s", steps[len(steps)-1].Reason)
 }
 
 // refusedReason says why a start was refused its slot (takeSlotFor).
