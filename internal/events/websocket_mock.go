@@ -3,6 +3,7 @@ package events
 import (
 	"seanime/internal/util/result"
 	"sync"
+	"time"
 
 	"github.com/rs/zerolog"
 )
@@ -159,16 +160,26 @@ func (m *MockWSEventManager) MockSendClientEvent(event *WebsocketClientEvent) {
 		subscribers = m.nativePlayerSubscribers
 	}
 	subscribers.Range(func(key string, subscriber *ClientEventSubscriber) bool {
-		subscriber.mu.RLock()
-		closed := subscriber.closed
-		subscriber.mu.RUnlock()
-		if !closed {
-			func() {
-				// Unsubscribed while this was sending: the event is dropped, as the real manager does.
-				defer func() { _ = recover() }()
-				subscriber.Channel <- event
-			}()
+		// Garceslab Anime (#285): send under the read lock, as the real manager does, so that
+		// UnsubscribeFromClientEvents (which takes the write lock to close the channel) can't
+		// close it during the send. It checked closed, released the lock and sent: a data race,
+		// with a recover hiding the send-on-closed panic. The send still waits for the reader
+		// (the channel is unbuffered), but releases the lock between tries, so an unsubscribe is
+		// never blocked by a reader that has stopped reading: the event is then dropped.
+		for {
+			subscriber.mu.RLock()
+			if subscriber.closed {
+				subscriber.mu.RUnlock()
+				return true
+			}
+			select {
+			case subscriber.Channel <- event:
+				subscriber.mu.RUnlock()
+				return true
+			default:
+			}
+			subscriber.mu.RUnlock()
+			time.Sleep(100 * time.Microsecond)
 		}
-		return true
 	})
 }
