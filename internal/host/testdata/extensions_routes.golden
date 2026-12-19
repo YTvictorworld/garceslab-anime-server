@@ -1,0 +1,918 @@
+routes:
+  GET /api/v1/extensions/list
+  GET /api/v1/extensions/list/anime-entry-episode-tabs
+  GET /api/v1/extensions/list/anime-torrent-provider
+  GET /api/v1/extensions/list/custom-source
+  GET /api/v1/extensions/list/development
+  GET /api/v1/extensions/list/manga-provider
+  GET /api/v1/extensions/list/onlinestream-provider
+  GET /api/v1/extensions/marketplace
+  GET /api/v1/extensions/payload/:id
+  GET /api/v1/extensions/plugin-settings
+  GET /api/v1/extensions/updates
+  GET /api/v1/extensions/user-config/:id
+  POST /api/v1/extensions/all
+  POST /api/v1/extensions/external/disabled
+  POST /api/v1/extensions/external/edit-payload
+  POST /api/v1/extensions/external/fetch
+  POST /api/v1/extensions/external/install
+  POST /api/v1/extensions/external/install-repository
+  POST /api/v1/extensions/external/reload
+  POST /api/v1/extensions/external/uninstall
+  POST /api/v1/extensions/playground/run
+  POST /api/v1/extensions/plugin-permissions/grant
+  POST /api/v1/extensions/plugin-settings/pinned-trays
+  POST /api/v1/extensions/user-config
+  echo_route_not_found /api/v1/extensions
+  echo_route_not_found /api/v1/extensions/*
+
+POST /api/v1/extensions/all {"withUpdates":false} -> 200 OK
+{
+  "data": {
+    "disabledExtensions": null,
+    "extensions": [
+      {
+        "author": "Test",
+        "description": "A working provider",
+        "icon": "",
+        "id": "char-torrent",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+        "name": "Char Torrent",
+        "payload": "",
+        "readme": "",
+        "type": "anime-torrent-provider",
+        "userConfig": {
+          "fields": [
+            {
+              "default": "1080p",
+              "label": "Quality",
+              "name": "quality",
+              "type": "text"
+            }
+          ],
+          "requiresConfig": false,
+          "version": 1
+        },
+        "version": "1.0.0",
+        "website": ""
+      }
+    ],
+    "hasUpdate": null,
+    "invalidExtensions": [
+      {
+        "code": "invalid_payload",
+        "extension": {
+          "author": "Test",
+          "description": "Code that doesn't load",
+          "icon": "",
+          "id": "char-broken",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-broken.json",
+          "name": "Char Broken",
+          "payload": "this is not javascript (",
+          "readme": "",
+          "type": "anime-torrent-provider",
+          "version": "0.1.0",
+          "website": ""
+        },
+        "id": "char-broken",
+        "path": "\u003cDATA\u003e/extensions/char-broken.json",
+        "reason": "compilation failed: SyntaxError: (anonymous): Line 1:6 Unexpected identifier (and 3 more errors)"
+      },
+      {
+        "code": "plugin_permissions_not_granted",
+        "extension": {
+          "author": "Test",
+          "description": "A plugin",
+          "icon": "",
+          "id": "char-plugin",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+          "name": "Char Plugin",
+          "payload": "function init() {}",
+          "plugin": {
+            "permissions": {
+              "scopes": [
+                "storage"
+              ]
+            },
+            "version": "1"
+          },
+          "readme": "",
+          "type": "plugin",
+          "version": "1.0.0",
+          "website": ""
+        },
+        "id": "char-plugin",
+        "path": "\u003cDATA\u003e/extensions/char-plugin.json",
+        "pluginPermissionDescription": "Application:\n• Storage: Store plugin data locally",
+        "reason": "plugin: permissions not granted"
+      }
+    ],
+    "invalidUserConfigExtensions": [],
+    "unsafeExtensions": {}
+  }
+}
+
+GET /api/v1/extensions/list -> 200 OK
+{
+  "data": [
+    {
+      "author": "Test",
+      "description": "A working provider",
+      "icon": "",
+      "id": "char-torrent",
+      "lang": "en",
+      "language": "javascript",
+      "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+      "name": "Char Torrent",
+      "payload": "",
+      "readme": "",
+      "type": "anime-torrent-provider",
+      "userConfig": {
+        "fields": [
+          {
+            "default": "1080p",
+            "label": "Quality",
+            "name": "quality",
+            "type": "text"
+          }
+        ],
+        "requiresConfig": false,
+        "version": 1
+      },
+      "version": "1.0.0",
+      "website": ""
+    }
+  ]
+}
+
+GET /api/v1/extensions/list/development -> 200 OK
+{
+  "data": null
+}
+
+GET /api/v1/extensions/list/manga-provider -> 200 OK
+{
+  "data": []
+}
+
+GET /api/v1/extensions/list/onlinestream-provider -> 200 OK
+{
+  "data": []
+}
+
+GET /api/v1/extensions/list/anime-torrent-provider -> 200 OK
+{
+  "data": [
+    {
+      "id": "char-torrent",
+      "lang": "en",
+      "name": "Char Torrent",
+      "settings": {
+        "canSmartSearch": false,
+        "smartSearchFilters": [],
+        "supportsAdult": false,
+        "type": "main"
+      }
+    }
+  ]
+}
+
+GET /api/v1/extensions/list/anime-entry-episode-tabs -> 200 OK
+{
+  "data": null
+}
+
+GET /api/v1/extensions/list/custom-source -> 200 OK
+{
+  "data": []
+}
+
+GET /api/v1/extensions/updates -> 200 OK
+{
+  "data": null
+}
+
+GET /api/v1/extensions/payload/char-torrent -> 200 OK
+{
+  "data": "\nclass Provider {\n  async search() { return [] }\n  async smartSearch() { return [] }\n  async getTorrentInfoHash(torrent) { return torrent.infoHash || \"\" }\n  async getTorrentMagnetLink() { return \"\" }\n  async getLatest() { return [] }\n  getSettings() {\n    return { canSmartSearch: false, smartSearchFilters: [], supportsAdult: false, type: \"main\" }\n  }\n}\n"
+}
+
+GET /api/v1/extensions/payload/missing -> 200 OK
+{
+  "data": ""
+}
+
+GET /api/v1/extensions/user-config/char-torrent -> 200 OK
+{
+  "data": {
+    "savedUserConfig": null,
+    "userConfig": {
+      "fields": [
+        {
+          "default": "1080p",
+          "label": "Quality",
+          "name": "quality",
+          "type": "text"
+        }
+      ],
+      "requiresConfig": false,
+      "version": 1
+    }
+  }
+}
+
+POST /api/v1/extensions/user-config {"id":"char-torrent","values":{"quality":"720p"},"version":1} -> 200 OK
+{
+  "data": true
+}
+
+GET /api/v1/extensions/user-config/char-torrent -> 200 OK
+{
+  "data": {
+    "savedUserConfig": {
+      "values": {
+        "quality": "720p"
+      },
+      "version": 1
+    },
+    "userConfig": {
+      "fields": [
+        {
+          "default": "1080p",
+          "label": "Quality",
+          "name": "quality",
+          "type": "text"
+        }
+      ],
+      "requiresConfig": false,
+      "version": 1
+    }
+  }
+}
+
+GET /api/v1/extensions/user-config/missing -> 200 OK
+{
+  "data": {
+    "savedUserConfig": null,
+    "userConfig": null
+  }
+}
+
+GET /api/v1/extensions/plugin-settings -> 200 OK
+{
+  "data": {
+    "pinnedTrayPluginIds": [],
+    "pluginGrantedPermissions": {}
+  }
+}
+
+POST /api/v1/extensions/plugin-settings/pinned-trays {"pinnedTrayPluginIds":["char-plugin"]} -> 200 OK
+{
+  "data": true
+}
+
+GET /api/v1/extensions/plugin-settings -> 200 OK
+{
+  "data": {
+    "pinnedTrayPluginIds": [
+      "char-plugin"
+    ],
+    "pluginGrantedPermissions": {}
+  }
+}
+
+POST /api/v1/extensions/external/disabled {"disabled":true,"id":"char-torrent"} -> 200 OK
+{
+  "data": true
+}
+
+POST /api/v1/extensions/all {"withUpdates":false} -> 200 OK
+{
+  "data": {
+    "disabledExtensions": [
+      {
+        "author": "Test",
+        "description": "A working provider",
+        "icon": "",
+        "id": "char-torrent",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+        "name": "Char Torrent",
+        "payload": "",
+        "readme": "",
+        "type": "anime-torrent-provider",
+        "userConfig": {
+          "fields": [
+            {
+              "default": "1080p",
+              "label": "Quality",
+              "name": "quality",
+              "type": "text"
+            }
+          ],
+          "requiresConfig": false,
+          "version": 1
+        },
+        "version": "1.0.0",
+        "website": ""
+      }
+    ],
+    "extensions": null,
+    "hasUpdate": null,
+    "invalidExtensions": [
+      {
+        "code": "invalid_payload",
+        "extension": {
+          "author": "Test",
+          "description": "Code that doesn't load",
+          "icon": "",
+          "id": "char-broken",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-broken.json",
+          "name": "Char Broken",
+          "payload": "this is not javascript (",
+          "readme": "",
+          "type": "anime-torrent-provider",
+          "version": "0.1.0",
+          "website": ""
+        },
+        "id": "char-broken",
+        "path": "\u003cDATA\u003e/extensions/char-broken.json",
+        "reason": "compilation failed: SyntaxError: (anonymous): Line 1:6 Unexpected identifier (and 3 more errors)"
+      },
+      {
+        "code": "plugin_permissions_not_granted",
+        "extension": {
+          "author": "Test",
+          "description": "A plugin",
+          "icon": "",
+          "id": "char-plugin",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+          "name": "Char Plugin",
+          "payload": "function init() {}",
+          "plugin": {
+            "permissions": {
+              "scopes": [
+                "storage"
+              ]
+            },
+            "version": "1"
+          },
+          "readme": "",
+          "type": "plugin",
+          "version": "1.0.0",
+          "website": ""
+        },
+        "id": "char-plugin",
+        "path": "\u003cDATA\u003e/extensions/char-plugin.json",
+        "pluginPermissionDescription": "Application:\n• Storage: Store plugin data locally",
+        "reason": "plugin: permissions not granted"
+      }
+    ],
+    "invalidUserConfigExtensions": [],
+    "unsafeExtensions": {}
+  }
+}
+
+GET /api/v1/extensions/list/anime-torrent-provider -> 200 OK
+{
+  "data": []
+}
+
+POST /api/v1/extensions/external/disabled {"disabled":false,"id":"char-torrent"} -> 200 OK
+{
+  "data": true
+}
+
+POST /api/v1/extensions/all {"withUpdates":false} -> 200 OK
+{
+  "data": {
+    "disabledExtensions": null,
+    "extensions": [
+      {
+        "author": "Test",
+        "description": "A working provider",
+        "icon": "",
+        "id": "char-torrent",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+        "name": "Char Torrent",
+        "payload": "",
+        "readme": "",
+        "type": "anime-torrent-provider",
+        "userConfig": {
+          "fields": [
+            {
+              "default": "1080p",
+              "label": "Quality",
+              "name": "quality",
+              "type": "text"
+            }
+          ],
+          "requiresConfig": false,
+          "version": 1
+        },
+        "version": "1.0.0",
+        "website": ""
+      }
+    ],
+    "hasUpdate": null,
+    "invalidExtensions": [
+      {
+        "code": "invalid_payload",
+        "extension": {
+          "author": "Test",
+          "description": "Code that doesn't load",
+          "icon": "",
+          "id": "char-broken",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-broken.json",
+          "name": "Char Broken",
+          "payload": "this is not javascript (",
+          "readme": "",
+          "type": "anime-torrent-provider",
+          "version": "0.1.0",
+          "website": ""
+        },
+        "id": "char-broken",
+        "path": "\u003cDATA\u003e/extensions/char-broken.json",
+        "reason": "compilation failed: SyntaxError: (anonymous): Line 1:6 Unexpected identifier (and 3 more errors)"
+      },
+      {
+        "code": "plugin_permissions_not_granted",
+        "extension": {
+          "author": "Test",
+          "description": "A plugin",
+          "icon": "",
+          "id": "char-plugin",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+          "name": "Char Plugin",
+          "payload": "function init() {}",
+          "plugin": {
+            "permissions": {
+              "scopes": [
+                "storage"
+              ]
+            },
+            "version": "1"
+          },
+          "readme": "",
+          "type": "plugin",
+          "version": "1.0.0",
+          "website": ""
+        },
+        "id": "char-plugin",
+        "path": "\u003cDATA\u003e/extensions/char-plugin.json",
+        "pluginPermissionDescription": "Application:\n• Storage: Store plugin data locally",
+        "reason": "plugin: permissions not granted"
+      }
+    ],
+    "invalidUserConfigExtensions": [],
+    "unsafeExtensions": {}
+  }
+}
+
+POST /api/v1/extensions/external/reload {"id":"char-torrent"} -> 200 OK
+{
+  "data": true
+}
+
+POST /api/v1/extensions/all {"withUpdates":false} -> 200 OK
+{
+  "data": {
+    "disabledExtensions": null,
+    "extensions": [
+      {
+        "author": "Test",
+        "description": "A working provider",
+        "icon": "",
+        "id": "char-torrent",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+        "name": "Char Torrent",
+        "payload": "",
+        "readme": "",
+        "type": "anime-torrent-provider",
+        "userConfig": {
+          "fields": [
+            {
+              "default": "1080p",
+              "label": "Quality",
+              "name": "quality",
+              "type": "text"
+            }
+          ],
+          "requiresConfig": false,
+          "version": 1
+        },
+        "version": "1.0.0",
+        "website": ""
+      }
+    ],
+    "hasUpdate": null,
+    "invalidExtensions": [
+      {
+        "code": "invalid_payload",
+        "extension": {
+          "author": "Test",
+          "description": "Code that doesn't load",
+          "icon": "",
+          "id": "char-broken",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-broken.json",
+          "name": "Char Broken",
+          "payload": "this is not javascript (",
+          "readme": "",
+          "type": "anime-torrent-provider",
+          "version": "0.1.0",
+          "website": ""
+        },
+        "id": "char-broken",
+        "path": "\u003cDATA\u003e/extensions/char-broken.json",
+        "reason": "compilation failed: SyntaxError: (anonymous): Line 1:6 Unexpected identifier (and 3 more errors)"
+      },
+      {
+        "code": "plugin_permissions_not_granted",
+        "extension": {
+          "author": "Test",
+          "description": "A plugin",
+          "icon": "",
+          "id": "char-plugin",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+          "name": "Char Plugin",
+          "payload": "function init() {}",
+          "plugin": {
+            "permissions": {
+              "scopes": [
+                "storage"
+              ]
+            },
+            "version": "1"
+          },
+          "readme": "",
+          "type": "plugin",
+          "version": "1.0.0",
+          "website": ""
+        },
+        "id": "char-plugin",
+        "path": "\u003cDATA\u003e/extensions/char-plugin.json",
+        "pluginPermissionDescription": "Application:\n• Storage: Store plugin data locally",
+        "reason": "plugin: permissions not granted"
+      }
+    ],
+    "invalidUserConfigExtensions": [],
+    "unsafeExtensions": {}
+  }
+}
+
+POST /api/v1/extensions/external/edit-payload {"id":"char-torrent","payload":"\nclass Provider {\n  async search() { return [] }\n  async smartSearch() { return [] }\n  async getTorrentInfoHash(torrent) { return torrent.infoHash || \"\" }\n  asyn… -> 200 OK
+{
+  "data": true
+}
+
+GET /api/v1/extensions/payload/char-torrent -> 200 OK
+{
+  "data": "\nclass Provider {\n  async search() { return [] }\n  async smartSearch() { return [] }\n  async getTorrentInfoHash(torrent) { return torrent.infoHash || \"\" }\n  async getTorrentMagnetLink() { return \"\" }\n  async getLatest() { return [] }\n  getSettings() {\n    return { canSmartSearch: false, smartSearchFilters: [], supportsAdult: false, type: \"main\" }\n  }\n}\n\n// edited\n"
+}
+
+POST /api/v1/extensions/external/edit-payload {"id":"missing","payload":"x"} -> 500 Internal Server Error
+{
+  "error": "extension not found"
+}
+
+POST /api/v1/extensions/external/uninstall {"id":"char-broken"} -> 200 OK
+{
+  "data": true
+}
+
+POST /api/v1/extensions/external/uninstall {"id":"missing"} -> 500 Internal Server Error
+{
+  "error": "failed to read extension file, open \u003cDATA\u003e/extensions/missing.json: no such file or directory"
+}
+
+POST /api/v1/extensions/all {"withUpdates":false} -> 200 OK
+{
+  "data": {
+    "disabledExtensions": null,
+    "extensions": [
+      {
+        "author": "Test",
+        "description": "A working provider",
+        "icon": "",
+        "id": "char-torrent",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+        "name": "Char Torrent",
+        "payload": "",
+        "readme": "",
+        "type": "anime-torrent-provider",
+        "userConfig": {
+          "fields": [
+            {
+              "default": "1080p",
+              "label": "Quality",
+              "name": "quality",
+              "type": "text"
+            }
+          ],
+          "requiresConfig": false,
+          "version": 1
+        },
+        "version": "1.0.0",
+        "website": ""
+      }
+    ],
+    "hasUpdate": null,
+    "invalidExtensions": [
+      {
+        "code": "plugin_permissions_not_granted",
+        "extension": {
+          "author": "Test",
+          "description": "A plugin",
+          "icon": "",
+          "id": "char-plugin",
+          "lang": "en",
+          "language": "javascript",
+          "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+          "name": "Char Plugin",
+          "payload": "function init() {}",
+          "plugin": {
+            "permissions": {
+              "scopes": [
+                "storage"
+              ]
+            },
+            "version": "1"
+          },
+          "readme": "",
+          "type": "plugin",
+          "version": "1.0.0",
+          "website": ""
+        },
+        "id": "char-plugin",
+        "path": "\u003cDATA\u003e/extensions/char-plugin.json",
+        "pluginPermissionDescription": "Application:\n• Storage: Store plugin data locally",
+        "reason": "plugin: permissions not granted"
+      }
+    ],
+    "invalidUserConfigExtensions": [],
+    "unsafeExtensions": {}
+  }
+}
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"","id":"char-plugin"} -> 200 OK
+{
+  "data": false
+}
+
+websocket grant-plugin-permission-check: extension "char-plugin", challenge id of 16 characters, code of 32 characters
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"CODE:<CHALLENGE>:wrong","id":"char-plugin"} -> 500 Internal Server Error
+{
+  "error": "invalid verification code"
+}
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"","id":"char-plugin"} -> 200 OK
+{
+  "data": false
+}
+
+websocket grant-plugin-permission-check: extension "char-plugin", challenge id of 16 characters, code of 32 characters
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"CODE:<CHALLENGE>:<CODE>","id":"char-plugin"} -> 200 OK
+{
+  "data": true
+}
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"CODE:<CHALLENGE>:<CODE>","id":"char-plugin"} -> 500 Internal Server Error
+{
+  "error": "no pending verification found"
+}
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"CODE:nocolon","id":"char-plugin"} -> 500 Internal Server Error
+{
+  "error": "invalid verification format"
+}
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"CODE:unknown:code","id":"char-plugin"} -> 500 Internal Server Error
+{
+  "error": "no pending verification found"
+}
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"","id":"char-plugin"} -> 200 OK
+{
+  "data": false
+}
+
+websocket grant-plugin-permission-check: extension "char-plugin", challenge id of 16 characters, code of 32 characters
+
+POST /api/v1/extensions/plugin-permissions/grant {"clientId":"CODE:<CHALLENGE>:<CODE>","id":"char-torrent"} -> 500 Internal Server Error
+{
+  "error": "verification code does not match the requested extension"
+}
+
+GET /api/v1/extensions/plugin-settings -> 200 OK
+{
+  "data": {
+    "pinnedTrayPluginIds": [
+      "char-plugin"
+    ],
+    "pluginGrantedPermissions": {
+      "char-plugin": "49a25f9feefaffecad0fcd30c50dc9331cff8b55ece53def6285c09e17e6f5d7"
+    }
+  }
+}
+
+POST /api/v1/extensions/all {"withUpdates":false} -> 200 OK
+{
+  "data": {
+    "disabledExtensions": null,
+    "extensions": [
+      {
+        "author": "Test",
+        "description": "A plugin",
+        "icon": "",
+        "id": "char-plugin",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+        "name": "Char Plugin",
+        "payload": "",
+        "plugin": {
+          "permissions": {
+            "scopes": [
+              "storage"
+            ]
+          },
+          "version": "1"
+        },
+        "readme": "",
+        "type": "plugin",
+        "version": "1.0.0",
+        "website": ""
+      },
+      {
+        "author": "Test",
+        "description": "A working provider",
+        "icon": "",
+        "id": "char-torrent",
+        "lang": "en",
+        "language": "javascript",
+        "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+        "name": "Char Torrent",
+        "payload": "",
+        "readme": "",
+        "type": "anime-torrent-provider",
+        "userConfig": {
+          "fields": [
+            {
+              "default": "1080p",
+              "label": "Quality",
+              "name": "quality",
+              "type": "text"
+            }
+          ],
+          "requiresConfig": false,
+          "version": 1
+        },
+        "version": "1.0.0",
+        "website": ""
+      }
+    ],
+    "hasUpdate": null,
+    "invalidExtensions": [],
+    "invalidUserConfigExtensions": [],
+    "unsafeExtensions": {}
+  }
+}
+
+GET /api/v1/extensions/list -> 200 OK
+{
+  "data": [
+    {
+      "author": "Test",
+      "description": "A plugin",
+      "icon": "",
+      "id": "char-plugin",
+      "lang": "en",
+      "language": "javascript",
+      "manifestURI": "http://127.0.0.1:1/char-plugin.json",
+      "name": "Char Plugin",
+      "payload": "",
+      "plugin": {
+        "permissions": {
+          "scopes": [
+            "storage"
+          ]
+        },
+        "version": "1"
+      },
+      "readme": "",
+      "type": "plugin",
+      "version": "1.0.0",
+      "website": ""
+    },
+    {
+      "author": "Test",
+      "description": "A working provider",
+      "icon": "",
+      "id": "char-torrent",
+      "lang": "en",
+      "language": "javascript",
+      "manifestURI": "http://127.0.0.1:1/char-torrent.json",
+      "name": "Char Torrent",
+      "payload": "",
+      "readme": "",
+      "type": "anime-torrent-provider",
+      "userConfig": {
+        "fields": [
+          {
+            "default": "1080p",
+            "label": "Quality",
+            "name": "quality",
+            "type": "text"
+          }
+        ],
+        "requiresConfig": false,
+        "version": 1
+      },
+      "version": "1.0.0",
+      "website": ""
+    }
+  ]
+}
+
+POST /api/v1/extensions/external/fetch {"manifestUri":"not-a-url"} -> 500 Internal Server Error
+{
+  "error": "failed to fetch extension manifest, Get \"not-a-url\": unsupported protocol scheme \"\""
+}
+
+GET /api/v1/extensions/marketplace?marketplace=http:%2F%2F127.0.0.1:1%2Fmarket.json -> 500 Internal Server Error
+{
+  "error": "failed to get marketplace extension: http://127.0.0.1:1/market.json"
+}
+
+POST /api/v1/extensions/external/install (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/external/install-repository (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/external/uninstall (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/external/edit-payload (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/external/reload (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/external/disabled (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/external/fetch (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+POST /api/v1/extensions/plugin-permissions/grant (from another machine, foreign origin) {"id":"char-torrent"} -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+
+GET /api/v1/extensions/list (from another machine, foreign origin) -> 403 Forbidden
+{
+  "error": "this action requires either a server password or a trusted local origin"
+}
+

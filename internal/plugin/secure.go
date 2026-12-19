@@ -2,8 +2,8 @@ package plugin
 
 import (
 	"fmt"
-	"seanime/internal/extension_repo/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/plugin/prompt"
 	"seanime/internal/util/result"
 	"strings"
 )

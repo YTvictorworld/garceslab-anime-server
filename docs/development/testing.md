@@ -59,7 +59,7 @@ A race is a real bug even when the test passes most of the time.
   runtime, the runtime's own `gojautil.RuntimeQueue` (which takes the lock) for a pool runtime.
   Never schedule a pool runtime's callback on the UI scheduler, and never run a UI runtime
   callback under `RuntimeLock`: either way two goroutines run JS on one runtime at once. The
-  tests in `extension_repo/goja_plugin_pool_owner_test.go` force that overlap.
+  tests in `extensionrepo/goja_plugin_pool_owner_test.go` (`internal/modules/extensions/application/`) force that overlap.
 - **A value written by a background goroutine and by a request** (AniList cache, #60): the
   collection tracking goroutine and the cache invalidation both set the "last fetched" time.
   Use an atomic (or a small mutex) for a single value shared like this.
@@ -458,7 +458,7 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
 
 ## Plugin tests run offline (#164)
 
-The plugin tests of `internal/extension_repo` (`goja_plugin_test.go`, `goja_plugin_system_test.go`)
+The plugin tests of the extension repository (`internal/modules/extensions/application/extensionrepo`, `internal/extension_repo` until S-18b: `goja_plugin_test.go`, `goja_plugin_system_test.go`)
 run in CI like every other test. Until #164, 31 of them skipped themselves: `InitTestPlugin`
 asked `testutil.NewTestEnv` for the AniList flag, and any flag makes it read `test/config.toml`,
 which is kept out of git. They never needed that config.

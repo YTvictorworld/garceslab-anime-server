@@ -3972,10 +3972,10 @@
       {
         "name": "ExtensionRepository",
         "jsonName": "ExtensionRepository",
-        "goType": "extension_repo.Repository",
-        "typescriptType": "ExtensionRepo_Repository",
-        "usedTypescriptType": "ExtensionRepo_Repository",
-        "usedStructName": "extension_repo.Repository",
+        "goType": "extension.Repository",
+        "typescriptType": "Extension_Repository",
+        "usedTypescriptType": "Extension_Repository",
+        "usedStructName": "modules/extensions/contracts.Repository",
         "required": false,
         "public": true,
         "comments": []
@@ -4447,6 +4447,17 @@
         "typescriptType": "INTERNAL_PlaybackParts",
         "usedTypescriptType": "INTERNAL_PlaybackParts",
         "usedStructName": "core.PlaybackParts",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionsParts",
+        "jsonName": "extensionsParts",
+        "goType": "ExtensionsParts",
+        "typescriptType": "INTERNAL_ExtensionsParts",
+        "usedTypescriptType": "INTERNAL_ExtensionsParts",
+        "usedStructName": "core.ExtensionsParts",
         "required": false,
         "public": false,
         "comments": []
@@ -5230,9 +5241,139 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "NewExtensions",
+        "jsonName": "NewExtensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "ExtensionsDeps",
+    "formattedName": "INTERNAL_ExtensionsDeps",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionDir",
+        "jsonName": "ExtensionDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ExtensionsDeps are what core gives the extensions module."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "ExtensionsParts",
+    "formattedName": "INTERNAL_ExtensionsParts",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Repository",
+        "jsonName": "Repository",
+        "goType": "extension.Repository",
+        "typescriptType": "Extension_Repository",
+        "usedTypescriptType": "Extension_Repository",
+        "usedStructName": "modules/extensions/contracts.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PromptManager",
+        "jsonName": "PromptManager",
+        "goType": "prompt.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "prompt.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Module",
+        "jsonName": "Module",
+        "goType": "any",
+        "typescriptType": "INTERNAL_any",
+        "usedTypescriptType": "INTERNAL_any",
+        "usedStructName": "core.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ExtensionsParts are the extensions module's parts core uses: the extension repository through",
+      " the module's contract (loading the extensions at startup, the plugins' extension actions, the",
+      " custom source routes) and the plugin prompt manager, which core gives the plugin API."
+    ]
   },
   {
     "filepath": "../internal/core/config.go",
@@ -9707,1499 +9848,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/extension_repo/external.go",
-    "filename": "external.go",
-    "name": "ExtensionInstallResponse",
-    "formattedName": "ExtensionRepo_ExtensionInstallResponse",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/external.go",
-    "filename": "external.go",
-    "name": "RepositoryInstallResponse",
-    "formattedName": "ExtensionRepo_RepositoryInstallResponse",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "Extensions",
-        "jsonName": "extensions",
-        "goType": "[]extension.Extension",
-        "typescriptType": "Array\u003cExtension_Extension\u003e",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "modules/extensions/contracts.Extension",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/external_plugin.go",
-    "filename": "external_plugin.go",
-    "name": "StoredPluginSettingsData",
-    "formattedName": "ExtensionRepo_StoredPluginSettingsData",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "PinnedTrayPluginIds",
-        "jsonName": "pinnedTrayPluginIds",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PluginGrantedPermissions",
-        "jsonName": "pluginGrantedPermissions",
-        "goType": "map[string]string",
-        "typescriptType": "Record\u003cstring, string\u003e",
-        "required": false,
-        "public": true,
-        "comments": [
-          " Extension ID -\u003e Permission Hash"
-        ]
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/external_plugin.go",
-    "filename": "external_plugin.go",
-    "name": "PluginEpisodeTabExtensionItem",
-    "formattedName": "ExtensionRepo_PluginEpisodeTabExtensionItem",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Icon",
-        "jsonName": "icon",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TabName",
-        "jsonName": "tabName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TabIcon",
-        "jsonName": "tabIcon",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/external_settings.go",
-    "filename": "external_settings.go",
-    "name": "StoredExtensionSettingsData",
-    "formattedName": "ExtensionRepo_StoredExtensionSettingsData",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "DisabledExtensionIds",
-        "jsonName": "disabledExtensionIds",
-        "goType": "map[string]bool",
-        "typescriptType": "Record\u003cstring, boolean\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/goja_anime_torrent_provider.go",
-    "filename": "goja_anime_torrent_provider.go",
-    "name": "GojaAnimeTorrentProvider",
-    "formattedName": "ExtensionRepo_GojaAnimeTorrentProvider",
-    "package": "extension_repo",
-    "fields": [],
-    "comments": [],
-    "embeddedStructNames": [
-      "extension_repo.gojaProviderBase"
-    ]
-  },
-  {
-    "filepath": "../internal/extension_repo/goja_custom_source.go",
-    "filename": "goja_custom_source.go",
-    "name": "GojaCustomSource",
-    "formattedName": "ExtensionRepo_GojaCustomSource",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "extId",
-        "jsonName": "extId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionIdentifier",
-        "jsonName": "extensionIdentifier",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "extension_repo.gojaProviderBase"
-    ]
-  },
-  {
-    "filepath": "../internal/extension_repo/goja_manga_provider.go",
-    "filename": "goja_manga_provider.go",
-    "name": "GojaMangaProvider",
-    "formattedName": "ExtensionRepo_GojaMangaProvider",
-    "package": "extension_repo",
-    "fields": [],
-    "comments": [],
-    "embeddedStructNames": [
-      "extension_repo.gojaProviderBase"
-    ]
-  },
-  {
-    "filepath": "../internal/extension_repo/goja_onlinestream_provider.go",
-    "filename": "goja_onlinestream_provider.go",
-    "name": "GojaOnlinestreamProvider",
-    "formattedName": "ExtensionRepo_GojaOnlinestreamProvider",
-    "package": "extension_repo",
-    "fields": [],
-    "comments": [],
-    "embeddedStructNames": [
-      "extension_repo.gojaProviderBase"
-    ]
-  },
-  {
-    "filepath": "../internal/extension_repo/goja_plugin.go",
-    "filename": "goja_plugin.go",
-    "name": "GojaPlugin",
-    "formattedName": "ExtensionRepo_GojaPlugin",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ext",
-        "jsonName": "ext",
-        "goType": "extension.Extension",
-        "typescriptType": "Extension_Extension",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "modules/extensions/contracts.Extension",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "pool",
-        "jsonName": "pool",
-        "goType": "goja_runtime.Pool",
-        "typescriptType": "Pool",
-        "usedTypescriptType": "Pool",
-        "usedStructName": "goja_runtime.Pool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "runtimeManager",
-        "jsonName": "runtimeManager",
-        "goType": "goja_runtime.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "goja_runtime.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "sharedModules",
-        "jsonName": "sharedModules",
-        "goType": "sharedModules",
-        "typescriptType": "ExtensionRepo_sharedModules",
-        "usedTypescriptType": "ExtensionRepo_sharedModules",
-        "usedStructName": "extension_repo.sharedModules",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "store",
-        "jsonName": "store",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "storage",
-        "jsonName": "storage",
-        "goType": "plugin.Storage",
-        "typescriptType": "Storage",
-        "usedTypescriptType": "Storage",
-        "usedStructName": "plugin.Storage",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ui",
-        "jsonName": "ui",
-        "goType": "plugin_ui.UI",
-        "typescriptType": "PluginUI_UI",
-        "usedTypescriptType": "PluginUI_UI",
-        "usedStructName": "plugin_ui.UI",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "scheduler",
-        "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "loader",
-        "jsonName": "loader",
-        "goType": "goja.Runtime",
-        "typescriptType": "Runtime",
-        "usedTypescriptType": "Runtime",
-        "usedStructName": "goja.Runtime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "unbindHookFuncs",
-        "jsonName": "unbindHookFuncs",
-        "goType": "[]",
-        "typescriptType": "Array\u003cany\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "interrupted",
-        "jsonName": "interrupted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/goja_plugin_test.go",
-    "filename": "goja_plugin_test.go",
-    "name": "TestPluginOptions",
-    "formattedName": "ExtensionRepo_TestPluginOptions",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "ID",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "Payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Language",
-        "jsonName": "Language",
-        "goType": "extension.Language",
-        "typescriptType": "Extension_Language",
-        "usedTypescriptType": "Extension_Language",
-        "usedStructName": "modules/extensions/contracts.Language",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Permissions",
-        "jsonName": "Permissions",
-        "goType": "extension.PluginPermissions",
-        "typescriptType": "Extension_PluginPermissions",
-        "usedTypescriptType": "Extension_PluginPermissions",
-        "usedStructName": "modules/extensions/contracts.PluginPermissions",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PoolSize",
-        "jsonName": "PoolSize",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SetupHooks",
-        "jsonName": "SetupHooks",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Development",
-        "jsonName": "Development",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Database",
-        "jsonName": "Database",
-        "goType": "db.Database",
-        "typescriptType": "DB_Database",
-        "usedTypescriptType": "DB_Database",
-        "usedStructName": "db.Database",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " TestPluginOptions contains options for initializing a test plugin"
-    ]
-  },
-  {
-    "filepath": "../internal/extension_repo/mapper.go",
-    "filename": "mapper.go",
-    "name": "FieldMapper",
-    "formattedName": "ExtensionRepo_FieldMapper",
-    "package": "extension_repo",
-    "fields": [],
-    "comments": [
-      " FieldMapper provides custom mapping between Go and JavaScript property names.",
-      "",
-      " It is similar to the builtin \"uncapFieldNameMapper\" but also converts",
-      " all uppercase identifiers to their lowercase equivalent (eg. \"GET\" -\u003e \"get\").",
-      " It also checks for JSON tags and uses them if they exist."
-    ]
-  },
-  {
-    "filepath": "../internal/extension_repo/prompt/manager.go",
-    "filename": "manager.go",
-    "name": "Manager",
-    "formattedName": "Manager",
-    "package": "prompt",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ws",
-        "jsonName": "ws",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "pending",
-        "jsonName": "pending",
-        "goType": "map[string]pendingRequest",
-        "typescriptType": "Record\u003cstring, pendingRequest\u003e",
-        "usedTypescriptType": "pendingRequest",
-        "usedStructName": "prompt.pendingRequest",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/prompt/manager.go",
-    "filename": "manager.go",
-    "name": "NewManagerOptions",
-    "formattedName": "NewManagerOptions",
-    "package": "prompt",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/prompt/manager.go",
-    "filename": "manager.go",
-    "name": "Extension",
-    "formattedName": "Extension",
-    "package": "prompt",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Icon",
-        "jsonName": "icon",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/prompt/manager.go",
-    "filename": "manager.go",
-    "name": "Request",
-    "formattedName": "Request",
-    "package": "prompt",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Kind",
-        "jsonName": "kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Extension",
-        "jsonName": "extension",
-        "goType": "Extension",
-        "typescriptType": "Extension",
-        "usedTypescriptType": "Extension",
-        "usedStructName": "prompt.Extension",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Action",
-        "jsonName": "action",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Resource",
-        "jsonName": "resource",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Details",
-        "jsonName": "details",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AllowLabel",
-        "jsonName": "allowLabel",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DenyLabel",
-        "jsonName": "denyLabel",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Expired",
-        "jsonName": "expired",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CreatedAt",
-        "jsonName": "createdAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/prompt/manager.go",
-    "filename": "manager.go",
-    "name": "Options",
-    "formattedName": "Options",
-    "package": "prompt",
-    "fields": [
-      {
-        "name": "Kind",
-        "jsonName": "Kind",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Action",
-        "jsonName": "Action",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Resource",
-        "jsonName": "Resource",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Message",
-        "jsonName": "Message",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Details",
-        "jsonName": "Details",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AllowLabel",
-        "jsonName": "AllowLabel",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DenyLabel",
-        "jsonName": "DenyLabel",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TTL",
-        "jsonName": "TTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Cache",
-        "jsonName": "Cache",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CacheKey",
-        "jsonName": "CacheKey",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CacheTTL",
-        "jsonName": "CacheTTL",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/prompt/manager.go",
-    "filename": "manager.go",
-    "name": "Response",
-    "formattedName": "Response",
-    "package": "prompt",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Allowed",
-        "jsonName": "allowed",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientID",
-        "jsonName": "clientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "Repository",
-    "formattedName": "ExtensionRepo_Repository",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fileCacher",
-        "jsonName": "fileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "wsEventManager",
-        "jsonName": "wsEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionDir",
-        "jsonName": "extensionDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "gojaExtensions",
-        "jsonName": "gojaExtensions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "gojaRuntimeManager",
-        "jsonName": "gojaRuntimeManager",
-        "goType": "goja_runtime.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "goja_runtime.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionBankRef",
-        "jsonName": "extensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "invalidExtensions",
-        "jsonName": "invalidExtensions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "disabledExtensions",
-        "jsonName": "disabledExtensions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "hookManager",
-        "jsonName": "hookManager",
-        "goType": "hook.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "client",
-        "jsonName": "client",
-        "goType": "http.Client",
-        "typescriptType": "Client",
-        "usedTypescriptType": "Client",
-        "usedStructName": "http.Client",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "promptManager",
-        "jsonName": "promptManager",
-        "goType": "prompt.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "prompt.Manager",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "builtinExtensions",
-        "jsonName": "builtinExtensions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "updateData",
-        "jsonName": "updateData",
-        "goType": "[]UpdateData",
-        "typescriptType": "Array\u003cExtensionRepo_UpdateData\u003e",
-        "usedTypescriptType": "ExtensionRepo_UpdateData",
-        "usedStructName": "extension_repo.UpdateData",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "updateDataMu",
-        "jsonName": "updateDataMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "firstExternalExtensionLoadedFunc",
-        "jsonName": "firstExternalExtensionLoadedFunc",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "loadOnlyType",
-        "jsonName": "loadOnlyType",
-        "goType": "atomic.Value",
-        "typescriptType": "Value",
-        "usedTypescriptType": "Value",
-        "usedStructName": "atomic.Value",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "AllExtensions",
-    "formattedName": "ExtensionRepo_AllExtensions",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "Extensions",
-        "jsonName": "extensions",
-        "goType": "[]extension.Extension",
-        "typescriptType": "Array\u003cExtension_Extension\u003e",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "modules/extensions/contracts.Extension",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InvalidExtensions",
-        "jsonName": "invalidExtensions",
-        "goType": "[]extension.InvalidExtension",
-        "typescriptType": "Array\u003cExtension_InvalidExtension\u003e",
-        "usedTypescriptType": "Extension_InvalidExtension",
-        "usedStructName": "modules/extensions/contracts.InvalidExtension",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisabledExtensions",
-        "jsonName": "disabledExtensions",
-        "goType": "[]extension.Extension",
-        "typescriptType": "Array\u003cExtension_Extension\u003e",
-        "usedTypescriptType": "Extension_Extension",
-        "usedStructName": "modules/extensions/contracts.Extension",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "InvalidUserConfigExtensions",
-        "jsonName": "invalidUserConfigExtensions",
-        "goType": "[]extension.InvalidExtension",
-        "typescriptType": "Array\u003cExtension_InvalidExtension\u003e",
-        "usedTypescriptType": "Extension_InvalidExtension",
-        "usedStructName": "modules/extensions/contracts.InvalidExtension",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HasUpdate",
-        "jsonName": "hasUpdate",
-        "goType": "[]UpdateData",
-        "typescriptType": "Array\u003cExtensionRepo_UpdateData\u003e",
-        "usedTypescriptType": "ExtensionRepo_UpdateData",
-        "usedStructName": "extension_repo.UpdateData",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "UnsafeExtensions",
-        "jsonName": "unsafeExtensions",
-        "goType": "map[string]bool",
-        "typescriptType": "Record\u003cstring, boolean\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "UpdateData",
-    "formattedName": "ExtensionRepo_UpdateData",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ExtensionID",
-        "jsonName": "extensionID",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ManifestURI",
-        "jsonName": "manifestURI",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "MangaProviderExtensionItem",
-    "formattedName": "ExtensionRepo_MangaProviderExtensionItem",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Lang",
-        "jsonName": "lang",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ISO 639-1 language code"
-        ]
-      },
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "hibikemanga.Settings",
-        "typescriptType": "HibikeManga_Settings",
-        "usedTypescriptType": "HibikeManga_Settings",
-        "usedStructName": "modules/extensions/contracts/hibike/manga.Settings",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "OnlinestreamProviderExtensionItem",
-    "formattedName": "ExtensionRepo_OnlinestreamProviderExtensionItem",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Lang",
-        "jsonName": "lang",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ISO 639-1 language code"
-        ]
-      },
-      {
-        "name": "EpisodeServers",
-        "jsonName": "episodeServers",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SupportsDub",
-        "jsonName": "supportsDub",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "AnimeTorrentProviderExtensionItem",
-    "formattedName": "ExtensionRepo_AnimeTorrentProviderExtensionItem",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Lang",
-        "jsonName": "lang",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ISO 639-1 language code"
-        ]
-      },
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "hibiketorrent.AnimeProviderSettings",
-        "typescriptType": "HibikeTorrent_AnimeProviderSettings",
-        "usedTypescriptType": "HibikeTorrent_AnimeProviderSettings",
-        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeProviderSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "CustomSourceExtensionItem",
-    "formattedName": "ExtensionRepo_CustomSourceExtensionItem",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "ID",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExtensionIdentifier",
-        "jsonName": "extensionIdentifier",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Lang",
-        "jsonName": "lang",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " ISO 639-1 language code"
-        ]
-      },
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "hibikecustomsource.Settings",
-        "typescriptType": "HibikeCustomSource_Settings",
-        "usedTypescriptType": "HibikeCustomSource_Settings",
-        "usedStructName": "modules/extensions/contracts/hibike/customsource.Settings",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/repository.go",
-    "filename": "repository.go",
-    "name": "NewRepositoryOptions",
-    "formattedName": "ExtensionRepo_NewRepositoryOptions",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExtensionDir",
-        "jsonName": "ExtensionDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "WSEventManager",
-        "jsonName": "WSEventManager",
-        "goType": "events.WSEventManagerInterface",
-        "typescriptType": "Events_WSEventManagerInterface",
-        "usedTypescriptType": "Events_WSEventManagerInterface",
-        "usedStructName": "events.WSEventManagerInterface",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FileCacher",
-        "jsonName": "FileCacher",
-        "goType": "filecache.Cacher",
-        "typescriptType": "Filecache_Cacher",
-        "usedTypescriptType": "Filecache_Cacher",
-        "usedStructName": "filecache.Cacher",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HookManager",
-        "jsonName": "HookManager",
-        "goType": "hook.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExtensionBankRef",
-        "jsonName": "ExtensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/extension_repo/userconfig.go",
-    "filename": "userconfig.go",
-    "name": "ExtensionUserConfig",
-    "formattedName": "ExtensionRepo_ExtensionUserConfig",
-    "package": "extension_repo",
-    "fields": [
-      {
-        "name": "UserConfig",
-        "jsonName": "userConfig",
-        "goType": "extension.UserConfig",
-        "typescriptType": "Extension_UserConfig",
-        "usedTypescriptType": "Extension_UserConfig",
-        "usedStructName": "modules/extensions/contracts.UserConfig",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SavedUserConfig",
-        "jsonName": "savedUserConfig",
-        "goType": "extension.SavedUserConfig",
-        "typescriptType": "Extension_SavedUserConfig",
-        "usedTypescriptType": "Extension_SavedUserConfig",
-        "usedStructName": "modules/extensions/contracts.SavedUserConfig",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/goja/goja_bindings/abort_context.go",
     "filename": "abort_context.go",
     "name": "AbortSignal",
@@ -14188,6 +12836,28 @@
         "typescriptType": "Playback_Ports",
         "usedTypescriptType": "Playback_Ports",
         "usedStructName": "modules/playback.Ports",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extensions",
+        "jsonName": "Extensions",
+        "goType": "extensionsmodule.Module",
+        "typescriptType": "Extensions_Module",
+        "usedTypescriptType": "Extensions_Module",
+        "usedStructName": "modules/extensions.Module",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionsPorts",
+        "jsonName": "ExtensionsPorts",
+        "goType": "extensionsmodule.Ports",
+        "typescriptType": "Extensions_Ports",
+        "usedTypescriptType": "Extensions_Ports",
+        "usedStructName": "modules/extensions.Ports",
         "required": false,
         "public": true,
         "comments": []
@@ -49800,6 +48470,1143 @@
     ]
   },
   {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/external.go",
+    "filename": "external.go",
+    "name": "ExtensionInstallResponse",
+    "formattedName": "ExtensionRepo_ExtensionInstallResponse",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/external.go",
+    "filename": "external.go",
+    "name": "RepositoryInstallResponse",
+    "formattedName": "ExtensionRepo_RepositoryInstallResponse",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "Extensions",
+        "jsonName": "extensions",
+        "goType": "[]extension.Extension",
+        "typescriptType": "Array\u003cExtension_Extension\u003e",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/external_plugin.go",
+    "filename": "external_plugin.go",
+    "name": "StoredPluginSettingsData",
+    "formattedName": "ExtensionRepo_StoredPluginSettingsData",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "PinnedTrayPluginIds",
+        "jsonName": "pinnedTrayPluginIds",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PluginGrantedPermissions",
+        "jsonName": "pluginGrantedPermissions",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": [
+          " Extension ID -\u003e Permission Hash"
+        ]
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/external_plugin.go",
+    "filename": "external_plugin.go",
+    "name": "PluginEpisodeTabExtensionItem",
+    "formattedName": "ExtensionRepo_PluginEpisodeTabExtensionItem",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Icon",
+        "jsonName": "icon",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TabName",
+        "jsonName": "tabName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TabIcon",
+        "jsonName": "tabIcon",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/external_settings.go",
+    "filename": "external_settings.go",
+    "name": "StoredExtensionSettingsData",
+    "formattedName": "ExtensionRepo_StoredExtensionSettingsData",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "DisabledExtensionIds",
+        "jsonName": "disabledExtensionIds",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/goja_anime_torrent_provider.go",
+    "filename": "goja_anime_torrent_provider.go",
+    "name": "GojaAnimeTorrentProvider",
+    "formattedName": "ExtensionRepo_GojaAnimeTorrentProvider",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [],
+    "comments": [],
+    "embeddedStructNames": [
+      "modules/extensions/application/extensionrepo.gojaProviderBase"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/goja_custom_source.go",
+    "filename": "goja_custom_source.go",
+    "name": "GojaCustomSource",
+    "formattedName": "ExtensionRepo_GojaCustomSource",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "extId",
+        "jsonName": "extId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionIdentifier",
+        "jsonName": "extensionIdentifier",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "modules/extensions/application/extensionrepo.gojaProviderBase"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/goja_manga_provider.go",
+    "filename": "goja_manga_provider.go",
+    "name": "GojaMangaProvider",
+    "formattedName": "ExtensionRepo_GojaMangaProvider",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [],
+    "comments": [],
+    "embeddedStructNames": [
+      "modules/extensions/application/extensionrepo.gojaProviderBase"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/goja_onlinestream_provider.go",
+    "filename": "goja_onlinestream_provider.go",
+    "name": "GojaOnlinestreamProvider",
+    "formattedName": "ExtensionRepo_GojaOnlinestreamProvider",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [],
+    "comments": [],
+    "embeddedStructNames": [
+      "modules/extensions/application/extensionrepo.gojaProviderBase"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/goja_plugin.go",
+    "filename": "goja_plugin.go",
+    "name": "GojaPlugin",
+    "formattedName": "ExtensionRepo_GojaPlugin",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ext",
+        "jsonName": "ext",
+        "goType": "extension.Extension",
+        "typescriptType": "Extension_Extension",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pool",
+        "jsonName": "pool",
+        "goType": "goja_runtime.Pool",
+        "typescriptType": "Pool",
+        "usedTypescriptType": "Pool",
+        "usedStructName": "goja_runtime.Pool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "runtimeManager",
+        "jsonName": "runtimeManager",
+        "goType": "goja_runtime.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "goja_runtime.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sharedModules",
+        "jsonName": "sharedModules",
+        "goType": "sharedModules",
+        "typescriptType": "ExtensionRepo_sharedModules",
+        "usedTypescriptType": "ExtensionRepo_sharedModules",
+        "usedStructName": "modules/extensions/application/extensionrepo.sharedModules",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "store",
+        "jsonName": "store",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "storage",
+        "jsonName": "storage",
+        "goType": "plugin.Storage",
+        "typescriptType": "Storage",
+        "usedTypescriptType": "Storage",
+        "usedStructName": "plugin.Storage",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ui",
+        "jsonName": "ui",
+        "goType": "plugin_ui.UI",
+        "typescriptType": "PluginUI_UI",
+        "usedTypescriptType": "PluginUI_UI",
+        "usedStructName": "plugin_ui.UI",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "scheduler",
+        "jsonName": "scheduler",
+        "goType": "gojautil.Scheduler",
+        "typescriptType": "Scheduler",
+        "usedTypescriptType": "Scheduler",
+        "usedStructName": "gojautil.Scheduler",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loader",
+        "jsonName": "loader",
+        "goType": "goja.Runtime",
+        "typescriptType": "Runtime",
+        "usedTypescriptType": "Runtime",
+        "usedStructName": "goja.Runtime",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "unbindHookFuncs",
+        "jsonName": "unbindHookFuncs",
+        "goType": "[]",
+        "typescriptType": "Array\u003cany\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "interrupted",
+        "jsonName": "interrupted",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/goja_plugin_test.go",
+    "filename": "goja_plugin_test.go",
+    "name": "TestPluginOptions",
+    "formattedName": "ExtensionRepo_TestPluginOptions",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "ID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "Payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "extension.Language",
+        "typescriptType": "Extension_Language",
+        "usedTypescriptType": "Extension_Language",
+        "usedStructName": "modules/extensions/contracts.Language",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Permissions",
+        "jsonName": "Permissions",
+        "goType": "extension.PluginPermissions",
+        "typescriptType": "Extension_PluginPermissions",
+        "usedTypescriptType": "Extension_PluginPermissions",
+        "usedStructName": "modules/extensions/contracts.PluginPermissions",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PoolSize",
+        "jsonName": "PoolSize",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SetupHooks",
+        "jsonName": "SetupHooks",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Development",
+        "jsonName": "Development",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TestPluginOptions contains options for initializing a test plugin"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/mapper.go",
+    "filename": "mapper.go",
+    "name": "FieldMapper",
+    "formattedName": "ExtensionRepo_FieldMapper",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [],
+    "comments": [
+      " FieldMapper provides custom mapping between Go and JavaScript property names.",
+      "",
+      " It is similar to the builtin \"uncapFieldNameMapper\" but also converts",
+      " all uppercase identifiers to their lowercase equivalent (eg. \"GET\" -\u003e \"get\").",
+      " It also checks for JSON tags and uses them if they exist."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "Repository",
+    "formattedName": "ExtensionRepo_Repository",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fileCacher",
+        "jsonName": "fileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionDir",
+        "jsonName": "extensionDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "gojaExtensions",
+        "jsonName": "gojaExtensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "gojaRuntimeManager",
+        "jsonName": "gojaRuntimeManager",
+        "goType": "goja_runtime.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "goja_runtime.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionBankRef",
+        "jsonName": "extensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "invalidExtensions",
+        "jsonName": "invalidExtensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "disabledExtensions",
+        "jsonName": "disabledExtensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hookManager",
+        "jsonName": "hookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "promptManager",
+        "jsonName": "promptManager",
+        "goType": "prompt.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "prompt.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "builtinExtensions",
+        "jsonName": "builtinExtensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "updateData",
+        "jsonName": "updateData",
+        "goType": "[]UpdateData",
+        "typescriptType": "Array\u003cExtensionRepo_UpdateData\u003e",
+        "usedTypescriptType": "ExtensionRepo_UpdateData",
+        "usedStructName": "modules/extensions/application/extensionrepo.UpdateData",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "updateDataMu",
+        "jsonName": "updateDataMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "firstExternalExtensionLoadedFunc",
+        "jsonName": "firstExternalExtensionLoadedFunc",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopUpdateCheck",
+        "jsonName": "stopUpdateCheck",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopUpdateCheckOnce",
+        "jsonName": "stopUpdateCheckOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "updateCheckDone",
+        "jsonName": "updateCheckDone",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadOnlyType",
+        "jsonName": "loadOnlyType",
+        "goType": "atomic.Value",
+        "typescriptType": "Value",
+        "usedTypescriptType": "Value",
+        "usedStructName": "atomic.Value",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "AllExtensions",
+    "formattedName": "ExtensionRepo_AllExtensions",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "Extensions",
+        "jsonName": "extensions",
+        "goType": "[]extension.Extension",
+        "typescriptType": "Array\u003cExtension_Extension\u003e",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InvalidExtensions",
+        "jsonName": "invalidExtensions",
+        "goType": "[]extension.InvalidExtension",
+        "typescriptType": "Array\u003cExtension_InvalidExtension\u003e",
+        "usedTypescriptType": "Extension_InvalidExtension",
+        "usedStructName": "modules/extensions/contracts.InvalidExtension",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DisabledExtensions",
+        "jsonName": "disabledExtensions",
+        "goType": "[]extension.Extension",
+        "typescriptType": "Array\u003cExtension_Extension\u003e",
+        "usedTypescriptType": "Extension_Extension",
+        "usedStructName": "modules/extensions/contracts.Extension",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InvalidUserConfigExtensions",
+        "jsonName": "invalidUserConfigExtensions",
+        "goType": "[]extension.InvalidExtension",
+        "typescriptType": "Array\u003cExtension_InvalidExtension\u003e",
+        "usedTypescriptType": "Extension_InvalidExtension",
+        "usedStructName": "modules/extensions/contracts.InvalidExtension",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HasUpdate",
+        "jsonName": "hasUpdate",
+        "goType": "[]UpdateData",
+        "typescriptType": "Array\u003cExtensionRepo_UpdateData\u003e",
+        "usedTypescriptType": "ExtensionRepo_UpdateData",
+        "usedStructName": "modules/extensions/application/extensionrepo.UpdateData",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UnsafeExtensions",
+        "jsonName": "unsafeExtensions",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "UpdateData",
+    "formattedName": "ExtensionRepo_UpdateData",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ExtensionID",
+        "jsonName": "extensionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ManifestURI",
+        "jsonName": "manifestURI",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "MangaProviderExtensionItem",
+    "formattedName": "ExtensionRepo_MangaProviderExtensionItem",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ISO 639-1 language code"
+        ]
+      },
+      {
+        "name": "Settings",
+        "jsonName": "settings",
+        "goType": "hibikemanga.Settings",
+        "typescriptType": "HibikeManga_Settings",
+        "usedTypescriptType": "HibikeManga_Settings",
+        "usedStructName": "modules/extensions/contracts/hibike/manga.Settings",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "OnlinestreamProviderExtensionItem",
+    "formattedName": "ExtensionRepo_OnlinestreamProviderExtensionItem",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ISO 639-1 language code"
+        ]
+      },
+      {
+        "name": "EpisodeServers",
+        "jsonName": "episodeServers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SupportsDub",
+        "jsonName": "supportsDub",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "AnimeTorrentProviderExtensionItem",
+    "formattedName": "ExtensionRepo_AnimeTorrentProviderExtensionItem",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ISO 639-1 language code"
+        ]
+      },
+      {
+        "name": "Settings",
+        "jsonName": "settings",
+        "goType": "hibiketorrent.AnimeProviderSettings",
+        "typescriptType": "HibikeTorrent_AnimeProviderSettings",
+        "usedTypescriptType": "HibikeTorrent_AnimeProviderSettings",
+        "usedStructName": "modules/extensions/contracts/hibike/torrent.AnimeProviderSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "CustomSourceExtensionItem",
+    "formattedName": "ExtensionRepo_CustomSourceExtensionItem",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionIdentifier",
+        "jsonName": "extensionIdentifier",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " ISO 639-1 language code"
+        ]
+      },
+      {
+        "name": "Settings",
+        "jsonName": "settings",
+        "goType": "hibikecustomsource.Settings",
+        "typescriptType": "HibikeCustomSource_Settings",
+        "usedTypescriptType": "HibikeCustomSource_Settings",
+        "usedStructName": "modules/extensions/contracts/hibike/customsource.Settings",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/repository.go",
+    "filename": "repository.go",
+    "name": "NewRepositoryOptions",
+    "formattedName": "ExtensionRepo_NewRepositoryOptions",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionDir",
+        "jsonName": "ExtensionDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/extensionrepo/userconfig.go",
+    "filename": "userconfig.go",
+    "name": "ExtensionUserConfig",
+    "formattedName": "ExtensionRepo_ExtensionUserConfig",
+    "package": "modules/extensions/application/extensionrepo",
+    "fields": [
+      {
+        "name": "UserConfig",
+        "jsonName": "userConfig",
+        "goType": "extension.UserConfig",
+        "typescriptType": "Extension_UserConfig",
+        "usedTypescriptType": "Extension_UserConfig",
+        "usedStructName": "modules/extensions/contracts.UserConfig",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SavedUserConfig",
+        "jsonName": "savedUserConfig",
+        "goType": "extension.SavedUserConfig",
+        "typescriptType": "Extension_SavedUserConfig",
+        "usedTypescriptType": "Extension_SavedUserConfig",
+        "usedStructName": "modules/extensions/contracts.SavedUserConfig",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
     "filepath": "../internal/modules/extensions/contracts/bank.go",
     "filename": "bank.go",
     "name": "UnifiedBank",
@@ -52884,6 +52691,235 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Extensions_Deps",
+    "package": "modules/extensions",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionDir",
+        "jsonName": "ExtensionDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs. core.NewApp builds them (the extension bank is shared with the",
+      " catalog's platforms and metadata provider), so internal/host passes New to core as a",
+      " constructor (core.ConfigOptions.NewExtensions)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Extensions_Module",
+    "package": "modules/extensions",
+    "fields": [
+      {
+        "name": "repository",
+        "jsonName": "repository",
+        "goType": "extension_repo.Repository",
+        "typescriptType": "ExtensionRepo_Repository",
+        "usedTypescriptType": "ExtensionRepo_Repository",
+        "usedStructName": "modules/extensions/application/extensionrepo.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/extensions/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the extensions module. Its routes are the extension routes; its only background work",
+      " is the repository's update check, which core stops on cleanup (Repository().Close), as before."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/webapi/extensions.go",
+    "filename": "extensions.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/extensions/webapi",
+    "fields": [
+      {
+        "name": "repository",
+        "jsonName": "repository",
+        "goType": "extension_repo.Repository",
+        "typescriptType": "ExtensionRepo_Repository",
+        "usedTypescriptType": "ExtensionRepo_Repository",
+        "usedStructName": "modules/extensions/application/extensionrepo.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ports",
+        "jsonName": "ports",
+        "goType": "Ports",
+        "typescriptType": "Ports",
+        "usedTypescriptType": "Ports",
+        "usedStructName": "modules/extensions/webapi.Ports",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "grantChallengesMu",
+        "jsonName": "grantChallengesMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "grantChallenges",
+        "jsonName": "grantChallenges",
+        "goType": "map[string]pluginGrantChallenge",
+        "typescriptType": "Record\u003cstring, pluginGrantChallenge\u003e",
+        "usedTypescriptType": "pluginGrantChallenge",
+        "usedStructName": "modules/extensions/webapi.pluginGrantChallenge",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the extension routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Ports",
+    "formattedName": "Ports",
+    "package": "modules/extensions/webapi",
+    "fields": [
+      {
+        "name": "PrivilegedExtensionManagementGuard",
+        "jsonName": "PrivilegedExtensionManagementGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ContextClientID",
+        "jsonName": "ContextClientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ManageExtensionsDisabled",
+        "jsonName": "ManageExtensionsDisabled",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Ports are what the routes need from the legacy request handling (internal/handlers and",
+      " core.App), set by internal/host."
+    ]
   },
   {
     "filepath": "../internal/modules/library/application/continuity/hook_events.go",
@@ -86587,6 +86623,391 @@
         "usedStructName": "gojautil.Scheduler",
         "required": false,
         "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/plugin/prompt/manager.go",
+    "filename": "manager.go",
+    "name": "Manager",
+    "formattedName": "Manager",
+    "package": "prompt",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ws",
+        "jsonName": "ws",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pending",
+        "jsonName": "pending",
+        "goType": "map[string]pendingRequest",
+        "typescriptType": "Record\u003cstring, pendingRequest\u003e",
+        "usedTypescriptType": "pendingRequest",
+        "usedStructName": "prompt.pendingRequest",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/plugin/prompt/manager.go",
+    "filename": "manager.go",
+    "name": "NewManagerOptions",
+    "formattedName": "NewManagerOptions",
+    "package": "prompt",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/plugin/prompt/manager.go",
+    "filename": "manager.go",
+    "name": "Extension",
+    "formattedName": "Extension",
+    "package": "prompt",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Icon",
+        "jsonName": "icon",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/plugin/prompt/manager.go",
+    "filename": "manager.go",
+    "name": "Request",
+    "formattedName": "Request",
+    "package": "prompt",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extension",
+        "jsonName": "extension",
+        "goType": "Extension",
+        "typescriptType": "Extension",
+        "usedTypescriptType": "Extension",
+        "usedStructName": "prompt.Extension",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Action",
+        "jsonName": "action",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Resource",
+        "jsonName": "resource",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "details",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AllowLabel",
+        "jsonName": "allowLabel",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DenyLabel",
+        "jsonName": "denyLabel",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Expired",
+        "jsonName": "expired",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CreatedAt",
+        "jsonName": "createdAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/plugin/prompt/manager.go",
+    "filename": "manager.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "prompt",
+    "fields": [
+      {
+        "name": "Kind",
+        "jsonName": "Kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Action",
+        "jsonName": "Action",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Resource",
+        "jsonName": "Resource",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "Message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "Details",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AllowLabel",
+        "jsonName": "AllowLabel",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DenyLabel",
+        "jsonName": "DenyLabel",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TTL",
+        "jsonName": "TTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cache",
+        "jsonName": "Cache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CacheKey",
+        "jsonName": "CacheKey",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CacheTTL",
+        "jsonName": "CacheTTL",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/plugin/prompt/manager.go",
+    "filename": "manager.go",
+    "name": "Response",
+    "formattedName": "Response",
+    "package": "prompt",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Allowed",
+        "jsonName": "allowed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientID",
+        "jsonName": "clientId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
         "comments": []
       }
     ],

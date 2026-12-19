@@ -124,7 +124,10 @@ func (m *WSEventManager) ExitIfNoConnsAsDesktopSidecar() {
 
 		for range ticker.C {
 			// Check WebSocket connection status
-			if len(m.Conns) == 0 && m.hasHadConnection {
+			m.mu.Lock()
+			noConns := len(m.Conns) == 0 && m.hasHadConnection
+			m.mu.Unlock()
+			if noConns {
 				// If not connected and first detection of connection loss
 				if connectionLostTime.IsZero() {
 					m.Logger.Warn().Msg("ws: No connection detected. Starting countdown...")
@@ -150,6 +153,10 @@ func (m *WSEventManager) AddConn(id string, conn *websocket.Conn, platform ...st
 		clientPlatform = platform[0]
 	}
 
+	// Garceslab Anime: the connection list changes under the lock the senders hold (it changed
+	// without it, a data race with every event sent while a client connected or left).
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.hasHadConnection = true
 	m.Conns = append(m.Conns, &WSConn{
 		ID:       id,
@@ -159,6 +166,8 @@ func (m *WSEventManager) AddConn(id string, conn *websocket.Conn, platform ...st
 }
 
 func (m *WSEventManager) RemoveConn(id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	for i, conn := range m.Conns {
 		if conn.ID == id {
 			m.Conns = append(m.Conns[:i], m.Conns[i+1:]...)

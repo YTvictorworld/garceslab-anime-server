@@ -273,7 +273,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	v1Library.GET("/collection", h.HandleGetLibraryCollection)
 	v1Library.GET("/schedule", h.HandleGetAnimeCollectionSchedule)
 
-
 	v1Library.GET("/missing-episodes", h.HandleGetMissingEpisodes)
 	v1Library.GET("/upcoming-episodes", h.HandleGetUpcomingEpisodes)
 
@@ -446,32 +445,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Extensions
 	//
 
-	v1Extensions := v1.Group("/extensions")
-	// The extension playground is parked: internal/parked/extensionplayground mounts /extensions/playground/run (501).
-	v1Extensions.POST("/external/fetch", h.HandleFetchExternalExtensionData)
-	v1Extensions.POST("/external/install", h.HandleInstallExternalExtension)
-	v1Extensions.POST("/external/install-repository", h.HandleInstallExternalExtensionRepository)
-	v1Extensions.POST("/external/uninstall", h.HandleUninstallExternalExtension)
-	v1Extensions.POST("/external/edit-payload", h.HandleUpdateExtensionCode)
-	v1Extensions.POST("/external/reload", h.HandleReloadExternalExtensions)
-	v1Extensions.POST("/external/reload", h.HandleReloadExternalExtension)
-	v1Extensions.POST("/external/disabled", h.HandleSetExternalExtensionDisabled)
-	v1Extensions.POST("/all", h.HandleGetAllExtensions)
-	v1Extensions.GET("/updates", h.HandleGetExtensionUpdateData)
-	v1Extensions.GET("/list", h.HandleListExtensionData)
-	v1Extensions.GET("/payload/:id", h.HandleGetExtensionPayload)
-	v1Extensions.GET("/list/development", h.HandleListDevelopmentModeExtensions)
-	v1Extensions.GET("/list/manga-provider", h.HandleListMangaProviderExtensions)
-	v1Extensions.GET("/list/onlinestream-provider", h.HandleListOnlinestreamProviderExtensions)
-	v1Extensions.GET("/list/anime-torrent-provider", h.HandleListAnimeTorrentProviderExtensions)
-	v1Extensions.GET("/list/anime-entry-episode-tabs", h.HandleListAnimeEntryEpisodeTabExtensions)
-	v1Extensions.GET("/list/custom-source", h.HandleListCustomSourceExtensions)
-	v1Extensions.GET("/user-config/:id", h.HandleGetExtensionUserConfig)
-	v1Extensions.POST("/user-config", h.HandleSaveExtensionUserConfig)
-	v1Extensions.GET("/marketplace", h.HandleGetMarketplaceExtensions)
-	v1Extensions.GET("/plugin-settings", h.HandleGetPluginSettings)
-	v1Extensions.POST("/plugin-settings/pinned-trays", h.HandleSetPluginSettingsPinnedTrays)
-	v1Extensions.POST("/plugin-permissions/grant", h.HandleGrantPluginPermissions)
+	// The extension routes are the extensions module's (internal/modules/extensions/webapi,
+	// refactor step S-18b); the parked extension playground mounts /extensions/playground/run.
 
 	//
 	// Continuity

@@ -145,6 +145,22 @@ func TestTSPrefixForPackage_MovedPackagesKeepTheirPrefix(t *testing.T) {
 	}
 }
 
+// The extensions module's rows are exact for its root and webapi (S-18b): a new package of the
+// module is an error until it gets a row, instead of taking the contracts' Extension_ prefix.
+func TestTSPrefixForPackage_ExactRows(t *testing.T) {
+	got, err := tsPrefixForPackage(modulesImportPath+"/extensions", "extensions")
+	require.NoError(t, err)
+	require.Equal(t, "Extensions_", got)
+	got, err = tsPrefixForPackage(modulesImportPath+"/extensions/webapi", "webapi")
+	require.NoError(t, err)
+	require.Equal(t, "", got)
+	got, err = tsPrefixForPackage(modulesImportPath+"/extensions/contracts/hook_resolver", "hook_resolver")
+	require.NoError(t, err)
+	require.Equal(t, "", got)
+	_, err = tsPrefixForPackage(modulesImportPath+"/extensions/domain", "domain")
+	require.Error(t, err)
+}
+
 func TestTSPrefixForPackage_UnknownModuleIsAnError(t *testing.T) {
 	_, err := tsPrefixForPackage(modulesImportPath+"/nosuchmodule/domain", "domain")
 	require.Error(t, err)

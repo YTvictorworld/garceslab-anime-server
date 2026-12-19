@@ -571,6 +571,9 @@ func (a *App) performActionsOnce() {
 // PlaybackParts returns the playback module's parts (nil without ConfigOptions.NewPlayback).
 func (a *App) PlaybackParts() *PlaybackParts { return a.playbackParts }
 
+// ExtensionsParts returns the extensions module's parts (ConfigOptions.NewExtensions).
+func (a *App) ExtensionsParts() *ExtensionsParts { return a.extensionsParts }
+
 // debridSettings returns how plugins read the debrid client's settings (nil without the playback
 // module).
 func (a *App) debridSettings() func() *models.DebridSettings {

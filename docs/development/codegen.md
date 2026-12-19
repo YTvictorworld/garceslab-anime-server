@@ -22,7 +22,7 @@ What it reads:
   `internal/modules/<module>/webapi/` and `internal/parked/<feature>/webapi/` (when there are
   none, only `internal/handlers/`); see [How handlers are read](#how-handlers-are-read);
 - every exported type under `internal/`;
-- `internal/plugin/ui/events.go` and `internal/extension_repo/goja_plugin_types/` for the
+- `internal/plugin/ui/events.go` and `internal/modules/extensions/application/extensionrepo/goja_plugin_types/` for the
   plugin types.
 
 What it writes (all committed, except `hooks.mdx`, which is git-ignored):
@@ -32,7 +32,7 @@ What it writes (all committed, except `hooks.mdx`, which is git-ignored):
 | `codegen/generated/handlers.json`, `public_structs.json`, `hooks.json` (and `hooks.mdx`) | codegen's own later steps |
 | `seanime-web/src/api/generated/types.ts`, `endpoints.ts`, `endpoint.types.ts`, `hooks_template.ts` | the web interface; the TV app keeps a copy of `types.ts` and `endpoints.ts` in its `src/api/generated/` |
 | `seanime-web/src/app/(main)/_features/plugin/generated/plugin-events.ts` | the web's plugin UI |
-| `internal/extension_repo/goja_plugin_types/app.d.ts` | plugin authors (types of plugin hooks) |
+| `internal/modules/extensions/application/extensionrepo/goja_plugin_types/app.d.ts` (was `internal/extension_repo/…` until S-18b) | plugin authors (types of plugin hooks) |
 | `internal/events/endpoints.go` | the server (endpoint keys for WebSocket events) |
 
 ## How handlers are read
@@ -94,6 +94,10 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
    - A longer row can give one sub-package its own prefix, for a package that keeps its old names.
      Example: `{ImportPath: modulesImportPath + "/playback/infrastructure/directstream", TSPrefix: "Directstream_"}`.
      Use `""` for a package that had no prefix (e.g. today's `profiles`).
+   - A row with `Exact: true` matches only its own package, not the ones below it. The
+     extensions module uses it for its root and its `webapi` (S-18b): its `contracts` keep
+     `Extension_` and the repository `ExtensionRepo_`, and any new package of the module needs a
+     row of its own instead of silently taking one of those prefixes.
    - If a moved package keeps a package name that isn't its folder name (the extension
      contracts keep `package extension` in `contracts/`, `package hibiketorrent` in
      `hibike/torrent/`), every file must import it **with that name written out**

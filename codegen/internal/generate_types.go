@@ -23,7 +23,7 @@ var additionalStructNames = []string{
 	"torrentstream.TorrentLoadingStatus",
 	"torrentstream.TorrentStatus",
 	"modules/playback/contracts.StreamState",
-	"extension_repo.TrayPluginExtensionItem",
+	"modules/extensions/application/extensionrepo.TrayPluginExtensionItem",
 	"vendor_habari.Metadata",
 	"modules/playback/infrastructure/nativeplayer.PlaybackInfo",
 	"modules/playback/infrastructure/nativeplayer.ServerEvent",

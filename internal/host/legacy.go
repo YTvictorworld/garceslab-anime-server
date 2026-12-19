@@ -14,6 +14,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/debrid"
 	debridcontracts "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/modules/extensions"
 	"seanime/internal/modules/library"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
@@ -70,6 +71,8 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 		ProfilesRuntimeReady: func() bool { return app.ProfilesRuntime != nil },
 		Playback:             playbackModuleOf(app),
 		PlaybackPorts:        playbackPorts(app),
+		Extensions:           extensionsModuleOf(app),
+		ExtensionsPorts:      extensionsPorts(app),
 	}
 }
 
@@ -236,6 +239,47 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 			m.StartPlaylists(deps.TorrentstreamRepository, deps.Playlists)
 		},
 		Module: m,
+	}
+}
+
+// newExtensions builds the extensions module (refactor step S-18b): the extension repository.
+// core.NewApp calls it (ConfigOptions.NewExtensions) with its extension folder, websocket events,
+// file cache, hook manager and extension bank, and keeps the module's parts.
+func newExtensions(deps core.ExtensionsDeps) *core.ExtensionsParts {
+	m := extensions.New(extensions.Deps{
+		Logger:           deps.Logger,
+		ExtensionDir:     deps.ExtensionDir,
+		WSEventManager:   deps.WSEventManager,
+		FileCacher:       deps.FileCacher,
+		HookManager:      deps.HookManager,
+		ExtensionBankRef: deps.ExtensionBankRef,
+	})
+	return &core.ExtensionsParts{
+		Repository:    m.Repository(),
+		PromptManager: m.PromptManager(),
+		Module:        m,
+	}
+}
+
+// extensionsModuleOf returns the extensions module core.NewApp built through newExtensions (nil:
+// none).
+func extensionsModuleOf(app *core.App) *extensions.Module {
+	parts := app.ExtensionsParts()
+	if parts == nil {
+		return nil
+	}
+	m, _ := parts.Module.(*extensions.Module)
+	return m
+}
+
+// extensionsPorts is what the extension routes need from the legacy code: the privileged access
+// check, the request's client id and the "ManageExtensions" feature (read on every request, as
+// the legacy handlers did).
+func extensionsPorts(app *core.App) extensions.Ports {
+	return extensions.Ports{
+		PrivilegedExtensionManagementGuard: handlers.PrivilegedExtensionManagementGuard(app),
+		ContextClientID:                    handlers.ContextClientID,
+		ManageExtensionsDisabled:           func() bool { return app.FeatureManager.IsDisabled(core.ManageExtensions) },
 	}
 }
 

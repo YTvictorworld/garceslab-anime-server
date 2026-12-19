@@ -14,7 +14,6 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/doh"
 	"seanime/internal/events"
-	"seanime/internal/extension_repo"
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/library_explorer"
@@ -83,7 +82,8 @@ type (
 		WSEventManager *events.WSEventManager
 
 		// Extensions
-		ExtensionRepository *extension_repo.Repository
+		// ExtensionRepository is the extensions module's repository (refactor step S-18b).
+		ExtensionRepository extension.Repository
 		ExtensionBankRef    *util.Ref[*extension.UnifiedBank]
 
 		// Streaming
@@ -186,6 +186,9 @@ type (
 		// playbackParts are its parts (nil: none).
 		newPlayback   func(deps PlaybackDeps) *PlaybackParts
 		playbackParts *PlaybackParts
+		// extensionsParts are the extensions module's parts (ConfigOptions.NewExtensions,
+		// refactor step S-18b).
+		extensionsParts *ExtensionsParts
 	}
 )
 
@@ -342,8 +345,11 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// Initialize the extension bank that will be shared across modules
 	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
 
-	// Initialize extension repository
-	extensionRepository := extension_repo.NewRepository(&extension_repo.NewRepositoryOptions{
+	// Initialize extension repository (the extensions module's, refactor step S-18b)
+	if configOpts.NewExtensions == nil {
+		logger.Fatal().Msg("app: No extensions module (core.ConfigOptions.NewExtensions)")
+	}
+	extensionsParts := configOpts.NewExtensions(ExtensionsDeps{
 		Logger:           logger,
 		ExtensionDir:     cfg.Extensions.Dir,
 		WSEventManager:   wsEventManager,
@@ -351,6 +357,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		HookManager:      hookManager,
 		ExtensionBankRef: extensionBankRef,
 	})
+	extensionRepository := extensionsParts.Repository
 
 	// Initialize metadata provider for media information
 	metadataProvider := metadata_provider.NewProvider(&metadata_provider.NewProviderImplOptions{
@@ -429,6 +436,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:                   fileCacher,
 		MetadataProviderRef:          metadataProviderRef,
 		ExtensionRepository:          extensionRepository,
+		extensionsParts:              extensionsParts,
 		ExtensionBankRef:             extensionBankRef,
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce
 		FillerManager:                nil, // Initialized in App.initModulesOnce
@@ -465,6 +473,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	if profilesParts != nil && profilesParts.Close != nil {
 		app.AddCleanupFunction(func() { _ = profilesParts.Close() }) // profiles-hook
 	}
+	// Garceslab Anime: stop the extension repository's background update check.
+	app.AddCleanupFunction(extensionRepository.Close)
 	// Garceslab Anime (#118): stop the background work of the AniList cache layers on stop and
 	// restart (self-update), so the old app doesn't keep syncing queued list updates next to
 	// the new one. Platforms switched later are closed by UpdatePlatform; Close is idempotent.
@@ -479,7 +489,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	})
 
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		PromptManager: extensionRepository.PromptManager(),
+		PromptManager: extensionsParts.PromptManager,
 		Auth: plugin.AuthActions{
 			Login: app.LoginToAnilist,
 			Logout: func() error {
