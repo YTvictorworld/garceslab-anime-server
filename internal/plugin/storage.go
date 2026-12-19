@@ -3,12 +3,14 @@ package plugin
 import (
 	"encoding/json"
 	"errors"
+	"runtime"
 	"seanime/internal/database/models"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 	"strings"
 	"sync"
+	"weak"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
@@ -17,6 +19,11 @@ import (
 
 // Storage is used to store data for an extension.
 // A new binding is created for each runtime, but the cache and watchers are shared per extension.
+//
+// Garceslab Anime (#285): shared per load of the extension (its *extension.Extension: every
+// runtime of one load binds the same one, and each load reads its own from the file), no longer
+// per extension ID. The unload of a previous load stopped and deleted the state registered under
+// the ID, which the next load already shared: the next load's watchers stopped.
 type Storage struct {
 	ctx       *AppContextImpl
 	ext       *extension.Extension
@@ -27,47 +34,82 @@ type Storage struct {
 }
 
 type storageState struct {
-	keyDataCache   *result.Map[string, interface{}]
+	keyDataCache *result.Map[string, interface{}]
+	// Garceslab Anime (#285): subscribersMu serializes the changes to keySubscribers (each one
+	// reads a key's slice and stores a new one) and stop. Two $storage.watch of the same key from
+	// two runtimes at once (the UI and a hook) used to both read the old slice, and the second
+	// store dropped the first watcher (and both appended into the same array: a data race). The
+	// slices are never changed once stored, so notify reads them without the lock.
 	keySubscribers *result.Map[string, []*storageSubscriber]
+	subscribersMu  sync.Mutex
+	stopped        bool // guarded by subscribersMu
 	stopOnce       sync.Once
 }
 
+// Garceslab Anime (#285): mu orders notify's send with close, so cancelling a watch while a value
+// is being sent no longer closes the channel during the send (a recover hid the panic).
 type storageSubscriber struct {
-	channel   chan interface{}
-	closeOnce sync.Once
+	channel chan interface{}
+	mu      sync.Mutex
+	closed  bool // guarded by mu
 }
 
 var (
 	ErrDatabaseNotInitialized = errors.New("database is not initialized")
-	storageStates             = result.NewMap[string, *storageState]()
-	storageStatesMu           sync.Mutex
+	storageStates             = map[*extension.Extension]*storageState{} // guarded by storageStatesMu
+	// Garceslab Anime (#285): the loads whose storage was stopped (unloaded). A runtime of such a
+	// load bound later (a hook that got past its pool's closed check creates one) gets a stopped
+	// state that is not registered: a registered one would never be stopped, and the registry
+	// would keep it and the extension forever. Weak, so the marker doesn't keep the extension; it
+	// is removed once the extension is freed.
+	stoppedStorageLoads = map[weak.Pointer[extension.Extension]]struct{}{} // guarded by storageStatesMu
+	storageStatesMu     sync.Mutex
 )
 
-func getOrCreateStorageState(extID string) *storageState {
-	if state, ok := storageStates.Get(extID); ok {
-		return state
-	}
-
-	storageStatesMu.Lock()
-	defer storageStatesMu.Unlock()
-
-	if state, ok := storageStates.Get(extID); ok {
-		return state
-	}
-
-	state := &storageState{
+func newStorageState() *storageState {
+	return &storageState{
 		keyDataCache:   result.NewMap[string, interface{}](),
 		keySubscribers: result.NewMap[string, []*storageSubscriber](),
 	}
-	storageStates.Set(extID, state)
+}
+
+func getOrCreateStorageState(ext *extension.Extension) *storageState {
+	storageStatesMu.Lock()
+	defer storageStatesMu.Unlock()
+
+	if state, ok := storageStates[ext]; ok {
+		return state
+	}
+
+	state := newStorageState()
+	if _, stopped := stoppedStorageLoads[weak.Make(ext)]; stopped {
+		state.stop()
+		return state
+	}
+	storageStates[ext] = state
 	return state
 }
 
-func (s *storageSubscriber) notify(value interface{}) {
-	defer func() {
-		_ = recover()
-	}()
+// markStorageLoadStopped records that ext's load is unloaded. Called with storageStatesMu held.
+func markStorageLoadStopped(ext *extension.Extension) {
+	key := weak.Make(ext)
+	if _, ok := stoppedStorageLoads[key]; ok {
+		return
+	}
+	stoppedStorageLoads[key] = struct{}{}
+	runtime.AddCleanup(ext, func(key weak.Pointer[extension.Extension]) {
+		storageStatesMu.Lock()
+		delete(stoppedStorageLoads, key)
+		storageStatesMu.Unlock()
+	}, key)
+}
 
+func (s *storageSubscriber) notify(value interface{}) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return
+	}
 	select {
 	case s.channel <- value:
 	default:
@@ -75,13 +117,19 @@ func (s *storageSubscriber) notify(value interface{}) {
 }
 
 func (s *storageSubscriber) close() {
-	s.closeOnce.Do(func() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.closed {
+		s.closed = true
 		close(s.channel)
-	})
+	}
 }
 
 func (s *storageState) stop() {
 	s.stopOnce.Do(func() {
+		s.subscribersMu.Lock()
+		defer s.subscribersMu.Unlock()
+		s.stopped = true
 		s.keySubscribers.Range(func(key string, subscribers []*storageSubscriber) bool {
 			for _, subscriber := range subscribers {
 				subscriber.close()
@@ -102,7 +150,7 @@ func (a *AppContextImpl) BindStorage(vm *goja.Runtime, logger *zerolog.Logger, e
 		ext:       ext,
 		logger:    new(logger.With().Str("id", ext.ID).Logger()),
 		runtime:   vm,
-		state:     getOrCreateStorageState(ext.ID),
+		state:     getOrCreateStorageState(ext),
 		scheduler: scheduler,
 	}
 	storageObj := vm.NewObject()
@@ -132,7 +180,10 @@ func (s *Storage) Stop() {
 	s.state.stop()
 	storageStatesMu.Lock()
 	defer storageStatesMu.Unlock()
-	storageStates.Delete(s.ext.ID)
+	if storageStates[s.ext] == s.state {
+		delete(storageStates, s.ext)
+	}
+	markStorageLoadStopped(s.ext)
 }
 
 // getDB returns the database instance or an error if not initialized
@@ -445,6 +496,8 @@ func (s *Storage) invalidateKeyAndChildren(key string) {
 }
 
 func (s *Storage) removeSubscriber(key string, target *storageSubscriber) {
+	s.state.subscribersMu.Lock()
+	defer s.state.subscribersMu.Unlock()
 	existingSubscribers, ok := s.state.keySubscribers.Get(key)
 	if !ok {
 		return
@@ -470,13 +523,21 @@ func (s *Storage) Watch(key string, callback goja.Callable) goja.Value {
 	// Create a channel to receive updates
 	subscriber := &storageSubscriber{channel: make(chan interface{}, 100)}
 
-	// Add this channel to the subscribers for this key
-	subscribers := []*storageSubscriber{}
-	if existingSubscribers, ok := s.state.keySubscribers.Get(key); ok {
-		subscribers = existingSubscribers
+	// Add this channel to the subscribers for this key (a new slice: notify reads the stored one
+	// without the lock)
+	s.state.subscribersMu.Lock()
+	if s.state.stopped {
+		// Garceslab Anime (#285): the plugin is unloaded; a watcher added now would never be
+		// stopped.
+		s.state.subscribersMu.Unlock()
+		return s.runtime.ToValue(func() {})
 	}
+	existingSubscribers, _ := s.state.keySubscribers.Get(key)
+	subscribers := make([]*storageSubscriber, 0, len(existingSubscribers)+1)
+	subscribers = append(subscribers, existingSubscribers...)
 	subscribers = append(subscribers, subscriber)
 	s.state.keySubscribers.Set(key, subscribers)
+	s.state.subscribersMu.Unlock()
 
 	// Start a goroutine to listen for updates
 	go func() {

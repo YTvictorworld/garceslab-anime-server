@@ -36,7 +36,32 @@ type VideoCoreEventListener struct {
 	eventId    string
 	listenerCh chan player.Event
 	closed     atomic.Bool
-	closeOnce  sync.Once
+	// Garceslab Anime (#285): mu orders send with close. removeEventListener (on the plugin's
+	// scheduler) closed the channel while the event goroutine could be sending to it: a data race,
+	// and a send on a closed channel panics in that goroutine, which crashed the server.
+	mu sync.Mutex
+}
+
+// send hands e to the listener's goroutine, unless the listener is closed or its queue is full.
+func (l *VideoCoreEventListener) send(e player.Event) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.closed.Load() {
+		return
+	}
+	select {
+	case l.listenerCh <- e:
+	default:
+	}
+}
+
+// close ends the listener's goroutine. It can be called more than once.
+func (l *VideoCoreEventListener) close() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if !l.closed.Swap(true) {
+		close(l.listenerCh)
+	}
 }
 
 func (a *AppContextImpl) BindVideoCoreToContextObj(vm *goja.Runtime, obj *goja.Object, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler) {
@@ -524,10 +549,7 @@ func (p *VideoCore) subscribeToEvents() {
 			case <-done:
 				coordinator.Unsubscribe(sub.GetID())
 				p.listeners.Range(func(eventId string, listener *VideoCoreEventListener) bool {
-					listener.closed.Store(true)
-					listener.closeOnce.Do(func() {
-						close(listener.listenerCh)
-					})
+					listener.close()
 					return true
 				})
 				return
@@ -542,10 +564,7 @@ func (p *VideoCore) subscribeToEvents() {
 					return true
 				}
 
-				select {
-				case listener.listenerCh <- event:
-				default:
-				}
+				listener.send(event)
 				return true
 			})
 		}
@@ -571,6 +590,12 @@ func (p *VideoCore) addEventListener(call goja.FunctionCall) goja.Value {
 		p.subscribeToEvents()
 	}
 
+	// Garceslab Anime (#285): a second listener for the same event replaces the first, so end the
+	// first one's goroutine (it used to run forever, also after the plugin was unloaded, which
+	// only closes the listeners that are still registered).
+	if old, ok := p.listeners.Get(eventId); ok {
+		old.close()
+	}
 	p.listeners.Set(eventId, listener)
 
 	go func() {
@@ -601,10 +626,7 @@ func (p *VideoCore) removeEventListener(call goja.FunctionCall) goja.Value {
 	eventId := gojautil.ExpectStringArg(p.vm, call, 0)
 
 	if listener, ok := p.listeners.Pop(eventId); ok {
-		listener.closed.Store(true)
-		listener.closeOnce.Do(func() {
-			close(listener.listenerCh)
-		})
+		listener.close()
 	}
 
 	listenerCount := len(p.listeners.Keys())

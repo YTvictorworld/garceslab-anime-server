@@ -84,7 +84,7 @@ func initializeProviderBase(
 		return vm
 	}
 
-	pool, err := runtimeManager.GetOrCreatePrivatePool(ext.ID, initFn)
+	pool, err := runtimeManager.NewPrivatePool(ext.ID, initFn)
 	if err != nil {
 		return nil, err
 	}
@@ -285,4 +285,9 @@ func (g *gojaProviderBase) PutVM(vm *goja.Runtime) {
 func (g *gojaProviderBase) ClearInterrupt() {
 	g.store.Stop()
 	g.scheduler.Stop()
+	// Garceslab Anime (#285): delete this load's runtime pool. It used to stay, and the next load
+	// of the provider ("reload all") reused its runtimes, which ran the old code.
+	if g.runtimeManager != nil && g.pool != nil {
+		g.runtimeManager.DeletePool(g.ext.ID, g.pool)
+	}
 }

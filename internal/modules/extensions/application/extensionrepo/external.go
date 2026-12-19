@@ -849,8 +849,9 @@ func (r *Repository) reloadExtension(id string) {
 	// Remove extension from bank
 	r.extensionBankRef.Get().Delete(id)
 
-	// Delete the plugin pool
-	go r.gojaRuntimeManager.DeletePluginPool(id)
+	// Garceslab Anime (#285): the extension's own unload (ClearInterrupt below) deletes its
+	// runtime pool, before the next load creates a new one. The pool used to be deleted here by
+	// ID, in a goroutine that could run after the next load and delete (or hand it) its pool.
 
 	// Kill Goja VM if it exists
 	gojaExtension, ok := r.gojaExtensions.Get(id)

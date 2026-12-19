@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"runtime"
 	gojautil "seanime/internal/util/goja"
-	"seanime/internal/util/result"
 	"sync"
 	"sync/atomic"
 
@@ -15,7 +14,11 @@ import (
 
 // Manager manages a shared pool of Goja runtimes for all extensions.
 type Manager struct {
-	pluginPools *result.Map[string, *Pool]
+	// Garceslab Anime (#285): pluginPools is guarded by poolsMu, and each entry belongs to one
+	// load of the extension: a pool is deleted only by the load that created it (DeletePool), so
+	// the unload of a previous load can never delete or reuse the pool of the next one.
+	pluginPools map[string]*Pool
+	poolsMu     sync.Mutex
 	basePool    *Pool
 	logger      *zerolog.Logger
 }
@@ -26,6 +29,9 @@ type Pool struct {
 	logger  *zerolog.Logger
 	size    int32
 	metrics metrics
+	// Garceslab Anime (#285): closed is set when the load that owns the pool is unloaded. Run
+	// refuses to run hooks on it and Put no longer keeps runtimes (they run the unloaded code).
+	closed atomic.Bool
 }
 
 // metrics holds counters for pool stats.
@@ -39,58 +45,66 @@ type metrics struct {
 
 func NewManager(logger *zerolog.Logger) *Manager {
 	return &Manager{
-		logger: logger,
+		logger:      logger,
+		pluginPools: make(map[string]*Pool),
 	}
 }
 
-// GetOrCreatePrivatePool returns the pool for the given extension.
-func (m *Manager) GetOrCreatePrivatePool(extID string, initFn func() *goja.Runtime) (*Pool, error) {
-	if m.pluginPools == nil {
-		m.pluginPools = result.NewMap[string, *Pool]()
+// NewPrivatePool creates a new pool for one load of the given extension and registers it under
+// its ID. The pool's runtimes come from initFn, so they run this load's code.
+//
+// Garceslab Anime (#285): it used to return the pool already registered under the ID, if any. An
+// extension reloaded before that pool was deleted (an extension provider never deleted it; a
+// plugin's reload deleted it in the background) kept the old load's runtimes: the old code, bound
+// to the old load's stopped store and scheduler.
+func (m *Manager) NewPrivatePool(extID string, initFn func() *goja.Runtime) (*Pool, error) {
+	pool := newPool(5, initFn, m.logger)
+	m.poolsMu.Lock()
+	if m.pluginPools == nil { // a Manager not made by NewManager
+		m.pluginPools = make(map[string]*Pool)
 	}
-
-	pool, ok := m.pluginPools.Get(extID)
-	if !ok {
-		pool = newPool(5, initFn, m.logger)
-		m.pluginPools.Set(extID, pool)
-	}
+	m.pluginPools[extID] = pool
+	m.poolsMu.Unlock()
 	return pool, nil
 }
 
-func (m *Manager) DeletePluginPool(extID string) {
-	m.logger.Trace().Msgf("plugin: Deleting pool for extension %s", extID)
-	if m.pluginPools == nil {
+func (m *Manager) getPluginPool(extID string) (*Pool, bool) {
+	m.poolsMu.Lock()
+	defer m.poolsMu.Unlock()
+	pool, ok := m.pluginPools[extID]
+	return pool, ok
+}
+
+// DeletePool closes pool, the pool of one load of the extension, drops its runtimes, and
+// unregisters it if it is still the extension's current pool (a later load's pool stays).
+func (m *Manager) DeletePool(extID string, pool *Pool) {
+	if pool == nil {
 		return
 	}
+	m.logger.Trace().Msgf("plugin: Deleting pool for extension %s", extID)
+	pool.closed.Store(true)
 
-	// Get the pool first to interrupt all runtimes
-	if pool, ok := m.pluginPools.Get(extID); ok {
-		// Drain the pool and interrupt all runtimes
-		m.logger.Debug().Msgf("plugin: Interrupting all runtimes in pool for extension %s", extID)
-
-		interruptedCount := 0
-		for {
-			// Get a runtime without using a context to avoid blocking
-			runtimeV := pool.sp.Get()
-			if runtimeV == nil {
-				break // No more runtimes in the pool or error occurred
-			}
-
-			runtime, ok := runtimeV.(*goja.Runtime)
-			if !ok {
-				break
-			}
-
-			// Interrupt the runtime
-			runtime.ClearInterrupt()
-			interruptedCount++
-		}
-
-		m.logger.Debug().Msgf("plugin: Interrupted %d runtimes in pool for extension %s", interruptedCount, extID)
+	m.poolsMu.Lock()
+	if current, ok := m.pluginPools[extID]; ok && current == pool {
+		delete(m.pluginPools, extID)
 	}
+	m.poolsMu.Unlock()
 
-	// Delete the pool
-	m.pluginPools.Delete(extID)
+	// Drain the pool
+	interruptedCount := 0
+	for {
+		runtimeV := pool.sp.Get()
+		if runtimeV == nil {
+			break
+		}
+		runtime, ok := runtimeV.(*goja.Runtime)
+		if !ok {
+			break
+		}
+		runtime.ClearInterrupt()
+		interruptedCount++
+	}
+	m.logger.Debug().Msgf("plugin: Dropped %d runtimes in pool for extension %s", interruptedCount, extID)
 	runtime.GC()
 }
 
@@ -102,24 +116,35 @@ func (m *Manager) GetOrCreateSharedPool(initFn func() *goja.Runtime) (*Pool, err
 	return m.basePool, nil
 }
 
-// Run borrows a runtime from the extension's pool and runs fn on it (plugin hooks).
+// Run borrows a runtime from the extension's current pool and runs fn on it (see Pool.Run).
+func (m *Manager) Run(ctx context.Context, extID string, fn func(*goja.Runtime) error) error {
+	pool, ok := m.getPluginPool(extID)
+	if !ok {
+		return fmt.Errorf("plugin pool not found for extension ID: %s", extID)
+	}
+	return pool.Run(ctx, fn)
+}
+
+// Run borrows a runtime from the pool and runs fn on it (plugin hooks).
 //
 // Garceslab Anime (#154): fn runs while holding the runtime's gojautil.RuntimeLock, the lock that
 // callbacks bound to that runtime (its RuntimeQueue, BindFetch's request goroutines) take too, so they
 // never run on it at the same time as fn. A pooled runtime whose lock is taken (one of those
 // callbacks is running on it, maybe on this very goroutine, e.g. a watch callback that triggers a
 // hook) is skipped rather than waited for, so a hook never blocks on a callback.
-func (m *Manager) Run(ctx context.Context, extID string, fn func(*goja.Runtime) error) error {
-	pool, ok := m.pluginPools.Get(extID)
-	if !ok {
-		return fmt.Errorf("plugin pool not found for extension ID: %s", extID)
+//
+// Garceslab Anime (#285): a plugin's hooks run on the pool of their own load, never on the pool
+// registered under the plugin's ID (a newer load's), and not at all once their load is unloaded.
+func (p *Pool) Run(ctx context.Context, fn func(*goja.Runtime) error) error {
+	if p.closed.Load() {
+		return fmt.Errorf("plugin pool closed: the plugin was unloaded")
 	}
-	runtime, lock, err := pool.getOwned(ctx)
-	pool.metrics.invocations.Add(1)
+	runtime, lock, err := p.getOwned(ctx)
+	p.metrics.invocations.Add(1)
 	if err != nil {
 		return err
 	}
-	defer pool.Put(runtime)
+	defer p.Put(runtime)
 	defer lock.Unlock()
 	return fn(runtime)
 }
@@ -138,10 +163,7 @@ func (m *Manager) GetLogger() *zerolog.Logger {
 }
 
 func (m *Manager) PrintPluginPoolMetrics(extID string) {
-	if m.pluginPools == nil {
-		return
-	}
-	pool, ok := m.pluginPools.Get(extID)
+	pool, ok := m.getPluginPool(extID)
 	if !ok {
 		return
 	}
@@ -253,9 +275,9 @@ func (p *Pool) getOwned(ctx context.Context) (*goja.Runtime, *sync.Mutex, error)
 	return r, lock, nil
 }
 
-// Put returns a runtime to the pool after clearing its interrupt.
+// Put returns a runtime to the pool after clearing its interrupt. A closed pool drops it.
 func (p *Pool) Put(runtime *goja.Runtime) {
-	if runtime == nil {
+	if runtime == nil || p.closed.Load() {
 		return
 	}
 	runtime.ClearInterrupt()

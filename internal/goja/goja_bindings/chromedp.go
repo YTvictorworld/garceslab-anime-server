@@ -40,6 +40,13 @@ type ChromeDP struct {
 	// nothing closes the channel when a pool drops its runtime.
 	deliver func(fn func())
 	closed  atomic.Bool
+
+	// Garceslab Anime (#285): sendMu orders the sends on responseCh (NewChromeDP without a
+	// scheduler) with Close, which closes it; done wakes a send that waits on a full channel. A
+	// result that arrived after Close used to be sent on the closed channel: a panic in a
+	// goroutine, which crashed the server.
+	sendMu sync.RWMutex
+	done   chan struct{}
 }
 
 // Browser represents a browser instance
@@ -59,7 +66,34 @@ func NewChromeDP(vm *goja.Runtime) *ChromeDP {
 		chromeSem:  make(chan struct{}, 5), // limit concurrent browser instances
 		responseCh: make(chan func(), 10),
 		browsers:   make(map[string]*Browser),
+		done:       make(chan struct{}),
 	}
+}
+
+// NewChromeDPWithScheduler is NewChromeDP for a runtime that scheduler owns (the plugin UI
+// runtime): the promise callbacks run as scheduler jobs, never on the goroutine that has the
+// result, and the ones that arrive after Close (the plugin was unloaded) are dropped.
+//
+// Garceslab Anime (#285): the plugin UI bound ctx.chromeDP with NewChromeDP and nothing read its
+// response channel, so its promises never settled.
+func NewChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) *ChromeDP {
+	c := NewChromeDP(vm)
+	c.deliver = func(fn func()) {
+		scheduler.ScheduleAsync(func() error {
+			// Close runs while the scheduler can still run this job: drop it then too.
+			if c.closed.Load() {
+				return nil
+			}
+			defer func() {
+				if r := recover(); r != nil {
+					log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
+				}
+			}()
+			fn()
+			return nil
+		})
+	}
+	return c
 }
 
 func (c *ChromeDP) ResponseChannel() <-chan func() {
@@ -75,7 +109,15 @@ func (c *ChromeDP) respond(fn func()) {
 		c.deliver(fn)
 		return
 	}
-	c.responseCh <- fn
+	c.sendMu.RLock()
+	defer c.sendMu.RUnlock()
+	if c.closed.Load() {
+		return
+	}
+	select {
+	case c.responseCh <- fn:
+	case <-c.done:
+	}
 }
 
 func (c *ChromeDP) Close() {
@@ -93,7 +135,10 @@ func (c *ChromeDP) Close() {
 
 	c.closeOnce.Do(func() {
 		c.closed.Store(true)
+		close(c.done) // wakes the sends waiting on a full responseCh
+		c.sendMu.Lock()
 		close(c.responseCh)
+		c.sendMu.Unlock()
 	})
 }
 
@@ -112,7 +157,12 @@ func BindChromeDP(vm *goja.Runtime) *ChromeDP {
 
 // BindChromeDPWithScheduler binds the ChromeDP utilities to the VM
 func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) *ChromeDP {
-	c := NewChromeDP(vm)
+	var c *ChromeDP
+	if scheduler != nil {
+		c = NewChromeDPWithScheduler(vm, scheduler)
+	} else {
+		c = NewChromeDP(vm)
+	}
 
 	// Create ChromeDP object with methods
 	chromeDPObj := vm.NewObject()
@@ -129,19 +179,8 @@ func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) 
 
 	// (#271) The goroutine that has the result runs the callback itself; no loop outlives the
 	// runtime.
-	if scheduler != nil {
-		c.deliver = func(fn func()) {
-			scheduler.ScheduleAsync(func() error {
-				defer func() {
-					if r := recover(); r != nil {
-						log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
-					}
-				}()
-				fn()
-				return nil
-			})
-		}
-	} else {
+	// With a scheduler, NewChromeDPWithScheduler set deliver.
+	if scheduler == nil {
 		// Garceslab Anime (#154): without a scheduler the runtime is owned through its
 		// RuntimeLock (a provider call or a plugin hook holds it while it uses vm), so the
 		// callback runs only while holding it. The recover is per callback, as in BindFetch.

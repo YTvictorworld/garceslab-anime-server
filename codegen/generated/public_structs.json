@@ -10054,6 +10054,26 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "sendMu",
+        "jsonName": "sendMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -10299,8 +10319,21 @@
       {
         "name": "pluginPools",
         "jsonName": "pluginPools",
-        "goType": "",
-        "typescriptType": "any",
+        "goType": "map[string]Pool",
+        "typescriptType": "Record\u003cstring, Pool\u003e",
+        "usedTypescriptType": "Pool",
+        "usedStructName": "goja_runtime.Pool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "poolsMu",
+        "jsonName": "poolsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
         "required": false,
         "public": false,
         "comments": []
@@ -10387,6 +10420,17 @@
         "usedTypescriptType": "metrics",
         "usedStructName": "goja_runtime.metrics",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
         "public": false,
         "comments": []
       }
@@ -87293,7 +87337,12 @@
     ],
     "comments": [
       " Storage is used to store data for an extension.",
-      " A new binding is created for each runtime, but the cache and watchers are shared per extension."
+      " A new binding is created for each runtime, but the cache and watchers are shared per extension.",
+      "",
+      " Garceslab Anime (#285): shared per load of the extension (its *extension.Extension: every",
+      " runtime of one load binds the same one, and each load reads its own from the file), no longer",
+      " per extension ID. The unload of a previous load stopped and deleted the state registered under",
+      " the ID, which the next load already shared: the next load's watchers stopped."
     ]
   },
   {
@@ -93255,12 +93304,12 @@
         "comments": []
       },
       {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
         "required": false,
         "public": false,
         "comments": []

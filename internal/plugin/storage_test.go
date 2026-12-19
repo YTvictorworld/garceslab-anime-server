@@ -5,6 +5,7 @@ import (
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	gojautil "seanime/internal/util/goja"
+	"sync"
 	"testing"
 	"time"
 
@@ -26,12 +27,27 @@ func newStorageTestAppContext(t *testing.T) (*AppContextImpl, *zerolog.Logger) {
 	return appCtx, logger
 }
 
+// testStorageExtensions holds one extension per ID: the runtimes of one load of a plugin bind
+// its storage with the same extension, and so share its cache and watchers.
+var testStorageExtensions sync.Map // extension ID -> *extension.Extension
+
 func bindTestStorage(t *testing.T, appCtx *AppContextImpl, logger *zerolog.Logger, extID string) (*Storage, *goja.Runtime, *gojautil.Scheduler) {
+	t.Helper()
+	ext, loaded := testStorageExtensions.LoadOrStore(extID, &extension.Extension{ID: extID})
+	if !loaded {
+		// A run of the test (-count) is one load: the next run gets a new extension, since a
+		// stopped load's storage stays stopped.
+		t.Cleanup(func() { testStorageExtensions.Delete(extID) })
+	}
+	return bindTestStorageFor(t, appCtx, logger, ext.(*extension.Extension))
+}
+
+func bindTestStorageFor(t *testing.T, appCtx *AppContextImpl, logger *zerolog.Logger, ext *extension.Extension) (*Storage, *goja.Runtime, *gojautil.Scheduler) {
 	t.Helper()
 
 	runtime := goja.New()
 	scheduler := gojautil.NewScheduler()
-	storage := appCtx.BindStorage(runtime, logger, &extension.Extension{ID: extID}, scheduler)
+	storage := appCtx.BindStorage(runtime, logger, ext, scheduler)
 
 	t.Cleanup(scheduler.Stop)
 	t.Cleanup(storage.Stop)

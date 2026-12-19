@@ -16,7 +16,7 @@ import (
 func TestRunHoldsTheRuntimeLock(t *testing.T) {
 	logger := zerolog.Nop()
 	m := NewManager(&logger)
-	_, err := m.GetOrCreatePrivatePool("ext", goja.New)
+	_, err := m.NewPrivatePool("ext", goja.New)
 	require.NoError(t, err)
 
 	require.NoError(t, m.Run(context.Background(), "ext", func(vm *goja.Runtime) error {
@@ -31,7 +31,7 @@ func TestRunHoldsTheRuntimeLock(t *testing.T) {
 func TestRunSkipsRuntimesBusyWithCallbacks(t *testing.T) {
 	logger := zerolog.Nop()
 	m := NewManager(&logger)
-	pool, err := m.GetOrCreatePrivatePool("ext", goja.New)
+	pool, err := m.NewPrivatePool("ext", goja.New)
 	require.NoError(t, err)
 
 	// Take every pooled runtime and mark it busy, as a running callback would.
@@ -61,4 +61,28 @@ func TestRunSkipsRuntimesBusyWithCallbacks(t *testing.T) {
 	for _, r := range busy {
 		gojautil.RuntimeLock(r).Unlock()
 	}
+}
+
+// Garceslab Anime (#285): each load of an extension gets its own pool, and deleting the pool of an
+// earlier load leaves the pool of the next one registered. An unloaded load's pool runs nothing.
+func TestDeletePoolKeepsTheNextLoadsPool(t *testing.T) {
+	logger := zerolog.Nop()
+	m := NewManager(&logger)
+	old, err := m.NewPrivatePool("ext", goja.New)
+	require.NoError(t, err)
+	next, err := m.NewPrivatePool("ext", goja.New)
+	require.NoError(t, err)
+	require.NotSame(t, old, next)
+
+	m.DeletePool("ext", old)
+
+	current, ok := m.getPluginPool("ext")
+	require.True(t, ok)
+	require.Same(t, next, current)
+	require.NoError(t, m.Run(context.Background(), "ext", func(*goja.Runtime) error { return nil }))
+	require.Error(t, old.Run(context.Background(), func(*goja.Runtime) error { return nil }))
+
+	m.DeletePool("ext", next)
+	_, ok = m.getPluginPool("ext")
+	require.False(t, ok)
 }
