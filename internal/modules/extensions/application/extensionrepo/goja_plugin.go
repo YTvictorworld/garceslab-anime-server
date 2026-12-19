@@ -116,10 +116,11 @@ func (p *GojaPlugin) ClearInterrupt() {
 	if storage := p.getStorage(); storage != nil {
 		storage.Stop()
 	}
-	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one; a plugin that
-	// failed to load before creating it must not delete the pool of the same plugin's next load)
+	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one. (#285): only
+	// this load's pool; the pool of the plugin's next load, already registered under the same ID,
+	// stays)
 	if p.runtimeManager != nil && p.pool != nil {
-		p.runtimeManager.DeletePluginPool(p.ext.ID)
+		p.runtimeManager.DeletePool(p.ext.ID, p.pool)
 	}
 	p.hooksMu.Lock()
 	unbindHookFuncs := p.unbindHookFuncs
@@ -201,7 +202,7 @@ func NewGojaPlugin(
 
 	// 4. Create a new pool for the plugin hooks (must be deleted when unloading)
 	var err error
-	p.pool, err = runtimeManager.GetOrCreatePrivatePool(ext.ID, func() *goja.Runtime {
+	p.pool, err = runtimeManager.NewPrivatePool(ext.ID, func() *goja.Runtime {
 		runtime := goja.New()
 		ShareBinds(runtime, logger, ext, wsEventManager)
 		goja_bindings.BindFetch(ext.ID, runtime, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
@@ -435,7 +436,9 @@ func (p *GojaPlugin) bindHooks() {
 				// }
 
 				// Run the handler in an isolated "executor" runtime for concurrency
-				err := p.runtimeManager.Run(context.Background(), p.ext.ID, func(executor *goja.Runtime) error {
+				// Garceslab Anime (#285): on this load's pool, not on the pool registered under
+				// the plugin's ID, which is a newer load's once the plugin is reloaded.
+				err := p.pool.Run(context.Background(), func(executor *goja.Runtime) error {
 					// Set the field name mapper for the executor
 					executor.SetFieldNameMapper(fm)
 					// Convert each argument (event property) to the appropriate type
