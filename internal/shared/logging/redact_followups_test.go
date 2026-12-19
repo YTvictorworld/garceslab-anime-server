@@ -68,3 +68,46 @@ func TestRedactMagnetKeepsTheHashWhenAPairIsMalformed(t *testing.T) {
 		}
 	}
 }
+
+// RedactText works on the first 8 KB only (it costs about a microsecond per
+// byte) and marks the cut; a secret cut in two by it never shows a piece.
+func TestRedactTextTruncatesLongTextWithoutLeakingACutSecret(t *testing.T) {
+	limit := 8 << 10 // maxRedactedText
+	fill := func(unit string, n int) string { return strings.Repeat(unit, n/len(unit)+1)[:n] }
+	cases := map[string]string{
+		"a long body":             fill("lorem ipsum ", 100*limit) + " token=FAKESECRET",
+		"a JSON value at the cut": fill("a", limit-12) + `"token":"FAKESECRETVALUEFAKESECRETVALUE"}`,
+		"a bearer at the cut":     fill("ab ", limit-10) + "Bearer FAKEabcdefghijklmnopqrstuvwxyz rest",
+		"a quoted URL at the cut": fill("b", limit-30) + `Get "https://dl.example/x?token=FAKESECRETVALUE": EOF`,
+		"a parameter at the cut":  fill("c", limit-8) + "&token=FAKESECRETVALUE&x=1",
+	}
+	for name, in := range cases {
+		t.Run(name, func(t *testing.T) {
+			got := RedactText(in)
+			if len(got) > limit+64 {
+				t.Fatalf("the text is not truncated: %d bytes", len(got))
+			}
+			if !strings.Contains(got, "[truncated") {
+				t.Errorf("the cut is not marked: %q", got[max(0, len(got)-80):])
+			}
+			if strings.Contains(got, "FAKE") {
+				t.Errorf("a piece of the secret shows: %q", got[max(0, len(got)-80):])
+			}
+		})
+	}
+	short := "nothing to cut"
+	if got := RedactText(short); got != short {
+		t.Errorf("a short text changes: %q", got)
+	}
+}
+
+// BenchmarkRedactTextLargeBody measures a 1 MB answer body (statusError in TorBox's cached
+// link step reads the whole body).
+func BenchmarkRedactTextLargeBody(b *testing.B) {
+	body := strings.Repeat(`{"detail":"request failed","url":"https://api.example/x?token=FAKE123"} `, 1<<20/72)
+	b.SetBytes(int64(len(body)))
+	b.ResetTimer()
+	for b.Loop() {
+		_ = RedactText(body)
+	}
+}

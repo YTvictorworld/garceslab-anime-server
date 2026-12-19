@@ -2,11 +2,13 @@ package logging
 
 import (
 	"errors"
+	"fmt"
 	"net/url"
 	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Error texts can carry a provider's link: Go's HTTP client and url.Parse put the whole URL in
@@ -36,8 +38,8 @@ var (
 	// encoded "&"). The prefix stands for \b, which "%3Ftoken" doesn't have.
 	encodedSecretParamPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9_]|%[0-9A-Fa-f]{2})(` + secretNames +
 		`)(%3D)(?:[^%&\s"'<>)\],;]|%(?:[013-9A-Fa-f][0-9A-Fa-f]|2[0-57-9A-Fa-f]))+`)
-	// A JSON member holding a secret: "token":"…".
-	jsonSecretPattern = regexp.MustCompile(`(?i)"((?:[A-Za-z0-9]+[_-])*(?:` + secretNames + `))"(\s*:\s*)"(?:[^"\\]|\\.)*"`)
+	// A JSON member holding a secret: "token":"…" (or a value the truncation cut, up to the end).
+	jsonSecretPattern = regexp.MustCompile(`(?i)"((?:[A-Za-z0-9]+[_-])*(?:` + secretNames + `))"(\s*:\s*)"(?:[^"\\]|\\.)*(?:"|$)`)
 	// An Authorization header, with or without its scheme: "Authorization: Basic …".
 	authorizationPattern = regexp.MustCompile(`(?i)\b((?:proxy-)?authorization)\s*:\s*(?:(bearer|basic|token|digest)\s+)?[^\s"',;)\]]+`)
 	// Other secret headers and "name: value" pairs: "X-Api-Key: …", "api_key: …", "token: …".
@@ -52,10 +54,24 @@ var (
 // to RedactMagnet (its info hash), and with secrets outside
 // URLs replaced by Hidden: token-like parameters (also URL-encoded, "token%3D…"), JSON members
 // ("token":"…"), Authorization and API key headers, and bearer tokens.
+//
+// Only the first maxRedactedText bytes are kept, and the cut is marked.
 func RedactText(text string) string {
 	if text == "" {
 		return text
 	}
+	// Truncate first, then redact: the patterns cost about a microsecond per byte, and some
+	// callers pass a whole answer body. A secret cut in two is handled by truncateForRedaction
+	// and by the patterns that accept the end of the text.
+	text, dropped := truncateForRedaction(text)
+	text = redactText(text)
+	if dropped > 0 {
+		text += fmt.Sprintf(" …[truncated %d bytes]", dropped)
+	}
+	return text
+}
+
+func redactText(text string) string {
 	// Magnet links first: a tracker URL inside one is part of the link, not a URL of its own.
 	text = magnetPattern.ReplaceAllStringFunc(text, func(m string) string {
 		m, tail := splitTrailing(m)
@@ -101,6 +117,27 @@ func RedactText(text string) string {
 		return sub[1] + sub[2] + Hidden
 	})
 	return text
+}
+
+// maxRedactedText is how much of a text RedactText keeps (#278): enough for any error message,
+// and it bounds the work on a whole answer body.
+const maxRedactedText = 8 << 10
+
+// truncateForRedaction cuts text to maxRedactedText bytes, on a rune boundary, and returns how
+// many bytes it dropped. It ends the text before the last word when there is a space in its last
+// 256 bytes, so a credential cut in two (too short to look like one) is dropped, not shown.
+func truncateForRedaction(text string) (string, int) {
+	if len(text) <= maxRedactedText {
+		return text, 0
+	}
+	cut := maxRedactedText
+	for cut > 0 && !utf8.RuneStart(text[cut]) {
+		cut--
+	}
+	if i := strings.LastIndexAny(text[:cut], " \t\r\n"); i > 0 && i >= cut-256 {
+		cut = i
+	}
+	return text[:cut], len(text) - cut
 }
 
 // splitTrailing splits off the punctuation that ends a sentence or closes a bracket after a bare
