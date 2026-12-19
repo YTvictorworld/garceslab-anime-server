@@ -156,7 +156,11 @@ Since #278 the same rule covers the rest of the way to the player and the local 
   download URL) is redacted before it is logged.
 - The local download names its file with the last part of the decoded name the service sends
   (Content-Disposition or the link's path), so a name with `../` or `..%2F` stays inside the
-  download folder; a name with nothing usable left keeps the default name.
+  download folder; a name with nothing usable left, or one Windows can't use (a device name
+  such as `CON`, a `:`, a control character), keeps the default name, and a name over 200
+  bytes is cut, keeping its extension.
+- `RedactText` keeps only the first 8 KB of a text (the cut is marked), so a whole answer body
+  costs little to redact.
 
 ## Search time
 

@@ -1,7 +1,7 @@
 # Download links, magnet passkeys and download file names stay private and contained (#278)
 
 Date: 2026-12
-Files: `internal/shared/logging/redact_error.go`, `internal/shared/logging/logging.go`, `internal/shared/logging/doc.go`, `internal/modules/playback/infrastructure/directstream/stream.go`, `internal/modules/playback/infrastructure/directstream/httpstream.go`, `internal/modules/playback/infrastructure/nativeplayer/events.go`, `internal/util/http/httprs.go`, `internal/modules/playback/application/debridstream/previews.go`, `internal/modules/playback/application/debridstream/finder.go`, `internal/modules/playback/application/debridstream/download.go`, `internal/torrentstream/previews.go`, `internal/modules/debrid/infrastructure/{torbox,realdebrid,premiumize,alldebrid}`, `docs/architecture/debrid-stream-start.md`
+Files: `internal/shared/logging/redact_error.go`, `internal/shared/logging/logging.go`, `internal/shared/logging/doc.go`, `internal/modules/playback/infrastructure/directstream/stream.go`, `internal/modules/playback/infrastructure/directstream/httpstream.go`, `internal/modules/playback/infrastructure/nativeplayer/events.go`, `internal/util/http/httprs.go`, `internal/modules/playback/application/debridstream/previews.go`, `internal/modules/playback/application/debridstream/finder.go`, `internal/modules/playback/application/debridstream/download.go`, `internal/torrentstream/previews.go`, `internal/torrentstream/finder.go`, `internal/modules/releases/application/autoselect/file_selection.go`, `internal/modules/debrid/infrastructure/{torbox,realdebrid,premiumize,alldebrid}`, `docs/architecture/debrid-stream-start.md`
 
 ## 2026-12 (hardening from the review of #274, #278)
 
@@ -42,3 +42,30 @@ Files: `internal/shared/logging/redact_error.go`, `internal/shared/logging/loggi
   name (the default name is kept). Test: `TestLocalDownloadFileNameCannotLeaveTheFolder`
   (`download_filename_test.go`). See
   [the debrid stream start](../../docs/architecture/debrid-stream-start.md#the-debrid-services-key-stays-out-of-errors-272).
+
+## 2026-12 (follow-ups from the review of #281, #278)
+
+- **Credential threshold and `token:`** (`redact_error.go`): a value after `Bearer`/`Token`
+  counts as a credential from 16 characters of any kind (or 8 with a digit), and `token: …` is
+  hidden like the other secret headers. Test: `TestRedactTextCredentialThresholdAndTokenHeader`.
+- **Prefixed names** (`redact_error.go`): `id_token=`, `user_token=`, `x-api-key=` and JSON
+  `"id_token":"…"` are hidden (the patterns no longer rely on `\b`, which fails after `_`).
+  Test: `TestRedactTextPrefixedSecretNames`.
+- **Malformed magnet pairs** (`logging.go`): `RedactMagnet` keeps the info hash when another pair
+  is rejected by `url.ParseQuery` (a `;`, a stray `%`). Test:
+  `TestRedactMagnetKeepsTheHashWhenAPairIsMalformed`.
+- **Long texts** (`redact_error.go`): `RedactText` truncates to 8 KB before redacting (on a rune
+  boundary, before the last word when a space is near) and appends `…[truncated N bytes]`; a
+  JSON secret cut by the truncation is still hidden. TorBox's cached link step passes whole
+  answer bodies. Test: `TestRedactTextTruncatesLongTextWithoutLeakingACutSecret`; benchmark
+  `BenchmarkRedactTextLargeBody` (1 MB body: about 587 ms before, 3.4 ms after).
+- **Other "error scraping magnet" logs** (`torrentstream/finder.go`, `autoselect/file_selection.go`):
+  the search plugin's error is redacted there too. Tests:
+  `TestManualSelection_SearchPluginErrorNeverLogsThePasskey`, `TestMagnetErrorNeverLogsThePasskey`.
+- **Windows file names** (`download.go`): `safeDownloadFilename` also refuses names made only of
+  dots, control characters, `:<>"|?*` and Windows device names (CON, PRN, AUX, NUL, COM1-9,
+  LPT1-9, with or without an extension), and cuts names over 200 bytes keeping the extension.
+  Test: `TestSafeDownloadFilenameRejectsNamesWindowsCannotUse`.
+- **`errors.As` caveat** documented on `RedactError`: only a `*url.Error` becomes a redacted
+  copy; another error type reached with its own type (or an interface the redacted wrapper
+  doesn't satisfy) is the original. Test: `TestRedactErrorAsCaveatForOtherErrorTypes`.
