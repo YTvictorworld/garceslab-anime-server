@@ -17,6 +17,11 @@ import (
 
 // Storage is used to store data for an extension.
 // A new binding is created for each runtime, but the cache and watchers are shared per extension.
+//
+// Garceslab Anime (#285): shared per load of the extension (its *extension.Extension: every
+// runtime of one load binds the same one, and each load reads its own from the file), no longer
+// per extension ID. The unload of a previous load stopped and deleted the state registered under
+// the ID, which the next load already shared: the next load's watchers stopped.
 type Storage struct {
 	ctx       *AppContextImpl
 	ext       *extension.Extension
@@ -39,19 +44,15 @@ type storageSubscriber struct {
 
 var (
 	ErrDatabaseNotInitialized = errors.New("database is not initialized")
-	storageStates             = result.NewMap[string, *storageState]()
+	storageStates             = map[*extension.Extension]*storageState{} // guarded by storageStatesMu
 	storageStatesMu           sync.Mutex
 )
 
-func getOrCreateStorageState(extID string) *storageState {
-	if state, ok := storageStates.Get(extID); ok {
-		return state
-	}
-
+func getOrCreateStorageState(ext *extension.Extension) *storageState {
 	storageStatesMu.Lock()
 	defer storageStatesMu.Unlock()
 
-	if state, ok := storageStates.Get(extID); ok {
+	if state, ok := storageStates[ext]; ok {
 		return state
 	}
 
@@ -59,7 +60,7 @@ func getOrCreateStorageState(extID string) *storageState {
 		keyDataCache:   result.NewMap[string, interface{}](),
 		keySubscribers: result.NewMap[string, []*storageSubscriber](),
 	}
-	storageStates.Set(extID, state)
+	storageStates[ext] = state
 	return state
 }
 
@@ -102,7 +103,7 @@ func (a *AppContextImpl) BindStorage(vm *goja.Runtime, logger *zerolog.Logger, e
 		ext:       ext,
 		logger:    new(logger.With().Str("id", ext.ID).Logger()),
 		runtime:   vm,
-		state:     getOrCreateStorageState(ext.ID),
+		state:     getOrCreateStorageState(ext),
 		scheduler: scheduler,
 	}
 	storageObj := vm.NewObject()
@@ -132,7 +133,9 @@ func (s *Storage) Stop() {
 	s.state.stop()
 	storageStatesMu.Lock()
 	defer storageStatesMu.Unlock()
-	storageStates.Delete(s.ext.ID)
+	if storageStates[s.ext] == s.state {
+		delete(storageStates, s.ext)
+	}
 }
 
 // getDB returns the database instance or an error if not initialized
