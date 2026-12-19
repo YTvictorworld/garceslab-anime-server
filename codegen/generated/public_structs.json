@@ -7260,7 +7260,25 @@
         "jsonName": "hostPassword",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HostPasswordConfigured",
+        "jsonName": "hostPasswordConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearHostPassword",
+        "jsonName": "clearHostPassword",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -7278,7 +7296,25 @@
         "jsonName": "remoteServerPassword",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RemoteServerPasswordConfigured",
+        "jsonName": "remoteServerPasswordConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearRemoteServerPassword",
+        "jsonName": "clearRemoteServerPassword",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -7415,7 +7451,25 @@
         "jsonName": "vlcPassword",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VlcPasswordConfigured",
+        "jsonName": "vlcPasswordConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearVlcPassword",
+        "jsonName": "clearVlcPassword",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -7541,7 +7595,25 @@
         "jsonName": "vcTranslateApiKey",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VcTranslateApiKeyConfigured",
+        "jsonName": "vcTranslateApiKeyConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearVcTranslateApiKey",
+        "jsonName": "clearVcTranslateApiKey",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -7650,7 +7722,25 @@
         "jsonName": "qbittorrentPassword",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "QBittorrentPasswordConfigured",
+        "jsonName": "qbittorrentPasswordConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearQBittorrentPassword",
+        "jsonName": "clearQbittorrentPassword",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -7713,7 +7803,25 @@
         "jsonName": "transmissionPassword",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TransmissionPasswordConfigured",
+        "jsonName": "transmissionPasswordConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearTransmissionPassword",
+        "jsonName": "clearTransmissionPassword",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -9451,6 +9559,45 @@
     "comments": null
   },
   {
+    "filepath": "../internal/database/models/settings_privacy.go",
+    "filename": "settings_privacy.go",
+    "name": "SecretSetting",
+    "formattedName": "Models_SecretSetting",
+    "package": "models",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearPath",
+        "jsonName": "ClearPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConfiguredPath",
+        "jsonName": "ConfiguredPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SecretSetting names one secret of the settings by its JSON paths."
+    ]
+  },
+  {
     "filepath": "../internal/events/events.go",
     "filename": "events.go",
     "name": "WebsocketClientEventType",
@@ -10839,19 +10986,10 @@
     "package": "handlers",
     "fields": [
       {
-        "name": "AccessToken",
-        "jsonName": "access_token",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RefreshToken",
-        "jsonName": "refresh_token",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "Authenticated",
+        "jsonName": "authenticated",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
         "public": true,
         "comments": []
@@ -10864,18 +11002,12 @@
         "required": true,
         "public": true,
         "comments": []
-      },
-      {
-        "name": "TokenType",
-        "jsonName": "token_type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
       }
     ],
-    "comments": []
+    "comments": [
+      " MalAuthResponse is what the client gets after signing in to MyAnimeList: whether it worked,",
+      " never the tokens (#288). The server keeps them and uses them for the client."
+    ]
   },
   {
     "filepath": "../internal/handlers/response.go",

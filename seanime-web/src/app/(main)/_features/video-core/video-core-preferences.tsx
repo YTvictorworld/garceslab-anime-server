@@ -1,4 +1,6 @@
 import { useSaveMediaPlayerSettings } from "@/api/hooks/settings.hooks"
+import { SecretSettingField } from "@/app/(main)/settings/_components/secret-setting-field"
+import { mediaPlayerSecretsPayload } from "@/lib/server/settings-secrets"
 import { getSkipPatternError } from "@/app/(main)/_features/media-core/media-core-chapters"
 import { mediaCoreDefaultPreferences, mediaCorePreferencesAtom } from "@/app/(main)/_features/media-core/media-core-preferences"
 import { vc_subtitleManager } from "@/app/(main)/_features/video-core/video-core"
@@ -79,7 +81,9 @@ const translationSettingsSchema = defineSchema(({ z, presets }) => z.object({
     vcTranslate: z.boolean().default(false),
     vcTranslateProvider: z.string().default("google"),
     vcTranslateTargetLanguage: z.string().default("en"),
+    // The saved key is never sent back (#288): empty keeps it, a new one replaces it.
     vcTranslateApiKey: z.string().default(""),
+    clearVcTranslateApiKey: z.boolean().default(false),
     vcTranslateBaseUrl: z.string().default(""),
     vcTranslateModel: z.string().default(""),
 }))
@@ -311,14 +315,15 @@ export function VideoCorePreferencesModal({ isWebPlayer }: { isWebPlayer: boolea
                 vcTranslate: data.vcTranslate,
                 vcTranslateTargetLanguage: data.vcTranslateTargetLanguage,
                 vcTranslateProvider: data.vcTranslateProvider,
-                vcTranslateApiKey: data.vcTranslateApiKey,
+                ...mediaPlayerSecretsPayload({ vcTranslateApiKey: data.vcTranslateApiKey, clearVcTranslateApiKey: data.clearVcTranslateApiKey },
+                    currentMediaPlayer),
                 vcTranslateBaseUrl: data.vcTranslateBaseUrl,
                 vcTranslateModel: translateModel,
             },
         }, {
             onSuccess: () => {
                 toast.success("Translation settings saved")
-                translationFormRef.current?.reset(translationFormRef.current.getValues())
+                translationFormRef.current?.reset({ ...translationFormRef.current.getValues(), vcTranslateApiKey: "", clearVcTranslateApiKey: false })
 
                 subtitleManager?.updateShouldTranslate(data.vcTranslate ? data.vcTranslateTargetLanguage : null)
                 mediaCaptionsManager?.updateShouldTranslate(data.vcTranslate ? data.vcTranslateTargetLanguage : null)
@@ -749,7 +754,8 @@ export function VideoCorePreferencesModal({ isWebPlayer }: { isWebPlayer: boolea
                             vcTranslate: mediaPlayerSettings?.vcTranslate ?? false,
                             vcTranslateProvider: translateProvider,
                             vcTranslateTargetLanguage: mediaPlayerSettings?.vcTranslateTargetLanguage || "en",
-                            vcTranslateApiKey: mediaPlayerSettings?.vcTranslateApiKey || "",
+                            vcTranslateApiKey: "",
+                            clearVcTranslateApiKey: false,
                             vcTranslateBaseUrl: mediaPlayerSettings?.vcTranslateBaseUrl || "http://localhost:1234/v1",
                             vcTranslateModel: mediaPlayerSettings?.vcTranslateModel || (translateProvider === "openai"
                                 ? "gpt-4o-mini"
@@ -876,13 +882,14 @@ export function VideoCorePreferencesModal({ isWebPlayer }: { isWebPlayer: boolea
                                                 />
                                             )}
                                             {provider !== "google" && (
-                                                <Field.Text
+                                                <SecretSettingField
                                                     label={provider === "openai-compatible" ? "API Key (optional)" : "API Key"}
                                                     name="vcTranslateApiKey"
+                                                    clearName="clearVcTranslateApiKey"
+                                                    configured={mediaPlayerSettings?.vcTranslateApiKeyConfigured}
                                                     placeholder="Enter your API key"
                                                     onKeyDown={(e) => e.stopPropagation()}
                                                     onInput={(e) => e.stopPropagation()}
-                                                    type="password"
                                                 />
                                             )}
                                         </div>

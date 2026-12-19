@@ -2,6 +2,7 @@ import { useExternalPlayerLink } from "@/app/(main)/_atoms/playback.atoms"
 import { ComingSoon } from "@/app/(main)/_features/parked/coming-soon"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
+import { SecretSettingField } from "@/app/(main)/settings/_components/secret-setting-field"
 import { SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Alert } from "@/components/ui/alert"
@@ -105,10 +106,11 @@ export function MediaplayerSettings(props: MediaplayerSettingsProps) {
                                     name="vlcUsername"
                                     label="Username"
                                 />
-                                <Field.Text
+                                <SecretSettingField
                                     name="vlcPassword"
+                                    clearName="clearVlcPassword"
+                                    configured={serverStatus?.settings?.mediaPlayer?.vlcPasswordConfigured}
                                     label="Password"
-                                    type="password"
                                 />
                                 <Field.Number
                                     name="vlcPort"

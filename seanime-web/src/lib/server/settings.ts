@@ -1,4 +1,5 @@
 import { GettingStarted_Variables } from "@/api/generated/endpoint.types"
+import { mediaPlayerSecretsPayload, nakamaSecretsPayload, torrentSecretsPayload } from "@/lib/server/settings-secrets"
 import { z } from "zod"
 
 export const DEFAULT_TORRENT_PROVIDER = ""
@@ -41,7 +42,10 @@ export const settingsSchema = z.object({
     autoScan: z.boolean().optional().default(false),
     mediaPlayerHost: z.string(),
     vlcUsername: z.string().optional().default(""),
+    // The passwords and API keys start empty: the server never sends them (#288). Empty keeps the
+    // saved one, a new one replaces it, the clear... flag removes it.
     vlcPassword: z.string().optional().default(""),
+    clearVlcPassword: z.boolean().optional().default(false),
     vlcPort: z.number(),
     vlcPath: z.string().optional().default(""),
     mpcPort: z.number(),
@@ -59,6 +63,7 @@ export const settingsSchema = z.object({
     qbittorrentPort: z.number(),
     qbittorrentUsername: z.string().optional().default(""),
     qbittorrentPassword: z.string().optional().default(""),
+    clearQbittorrentPassword: z.boolean().optional().default(false),
     qbittorrentTags: z.string().optional().default(""),
     qbittorrentCategory: z.string().optional().default(""),
     transmissionPath: z.string().optional().default(""),
@@ -66,6 +71,7 @@ export const settingsSchema = z.object({
     transmissionPort: z.number().optional().default(9091),
     transmissionUsername: z.string().optional().default(""),
     transmissionPassword: z.string().optional().default(""),
+    clearTransmissionPassword: z.boolean().optional().default(false),
     seanimePort: z.number().optional().default(50007),
     seanimeMaxConnections: z.number().optional().default(50),
     seanimeDownloadLimit: z.number().optional().default(0),
@@ -107,8 +113,10 @@ export const settingsSchema = z.object({
     autoSyncToLocalAccount: z.boolean().optional().default(false),
     nakamaIsHost: z.boolean().optional().default(false),
     nakamaHostPassword: z.string().optional().default(""),
+    clearNakamaHostPassword: z.boolean().optional().default(false),
     nakamaRemoteServerURL: z.string().optional().default(""),
     nakamaRemoteServerPassword: z.string().optional().default(""),
+    clearNakamaRemoteServerPassword: z.boolean().optional().default(false),
     nakamaHostShareLocalAnimeLibrary: z.boolean().optional().default(false),
     nakamaEnabled: z.boolean().optional().default(false),
     nakamaHostEnablePortForwarding: z.boolean().optional().default(false),
@@ -121,6 +129,7 @@ export const settingsSchema = z.object({
     useFallbackMetadataProvider: z.boolean().optional().default(false),
     vcTranslate: z.boolean().optional().default(false),
     vcTranslateApiKey: z.string().optional().default(""),
+    clearVcTranslateApiKey: z.boolean().optional().default(false),
     vcTranslateProvider: z.string().optional().default(""),
     vcTranslateTargetLanguage: z.string().optional().default(""),
     vcTranslateBaseUrl: z.string().optional().default(""),
@@ -178,9 +187,8 @@ export const getDefaultSettings = (data: z.infer<typeof gettingStartedSchema>): 
     nakama: {
         enabled: false,
         isHost: false,
-        hostPassword: "",
+        ...nakamaSecretsPayload({}),
         remoteServerURL: "",
-        remoteServerPassword: "",
         hostShareLocalAnimeLibrary: false,
         username: data.nakamaUsername,
         includeNakamaAnimeLibrary: false,
@@ -197,7 +205,7 @@ export const getDefaultSettings = (data: z.infer<typeof gettingStartedSchema>): 
         defaultPlayer: data.defaultPlayer,
         vlcPort: data.vlcPort,
         vlcUsername: data.vlcUsername || "",
-        vlcPassword: data.vlcPassword,
+        ...mediaPlayerSecretsPayload({ vlcPassword: data.vlcPassword }),
         vlcPath: data.vlcPath || "",
         mpcPort: data.mpcPort,
         mpcPath: data.mpcPath || "",
@@ -208,7 +216,6 @@ export const getDefaultSettings = (data: z.infer<typeof gettingStartedSchema>): 
         iinaPath: data.iinaPath || "",
         iinaArgs: "",
         vcTranslate: false,
-        vcTranslateApiKey: "",
         vcTranslateProvider: "",
         vcTranslateTargetLanguage: "",
         vcTranslateBaseUrl: "",
@@ -231,7 +238,7 @@ export const getDefaultSettings = (data: z.infer<typeof gettingStartedSchema>): 
         qbittorrentPath: data.qbittorrentPath,
         qbittorrentHost: data.qbittorrentHost,
         qbittorrentPort: data.qbittorrentPort,
-        qbittorrentPassword: data.qbittorrentPassword,
+        ...torrentSecretsPayload({ qbittorrentPassword: data.qbittorrentPassword, transmissionPassword: data.transmissionPassword }),
         qbittorrentUsername: data.qbittorrentUsername,
         qbittorrentTags: "",
         qbittorrentCategory: "",
@@ -239,7 +246,6 @@ export const getDefaultSettings = (data: z.infer<typeof gettingStartedSchema>): 
         transmissionHost: data.transmissionHost,
         transmissionPort: data.transmissionPort,
         transmissionUsername: data.transmissionUsername,
-        transmissionPassword: data.transmissionPassword,
         seanimePort: data.seanimePort,
         seanimeMaxConnections: data.seanimeMaxConnections,
         seanimeDownloadLimit: data.seanimeDownloadLimit,

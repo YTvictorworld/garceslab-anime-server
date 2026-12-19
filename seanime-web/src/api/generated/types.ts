@@ -464,12 +464,13 @@ export type DownloadReleaseResponse = {
  * - Filepath: internal/handlers/mal.go
  * - Filename: mal.go
  * - Package: handlers
+ * @description
+ *  MalAuthResponse is what the client gets after signing in to MyAnimeList: whether it worked,
+ *  never the tokens (#288). The server keeps them and uses them for the client.
  */
 export type MalAuthResponse = {
-    access_token: string
-    refresh_token: string
+    authenticated: boolean
     expires_in: number
-    token_type: string
 }
 
 /**
@@ -1082,7 +1083,9 @@ export type Models_MediaPlayerSettings = {
     defaultPlayer: string
     host: string
     vlcUsername: string
-    vlcPassword: string
+    vlcPassword?: string
+    vlcPasswordConfigured: boolean
+    clearVlcPassword?: boolean
     vlcPort: number
     vlcPath: string
     mpcPort: number
@@ -1096,7 +1099,9 @@ export type Models_MediaPlayerSettings = {
     vcTranslate: boolean
     vcTranslateTargetLanguage: string
     vcTranslateProvider: string
-    vcTranslateApiKey: string
+    vcTranslateApiKey?: string
+    vcTranslateApiKeyConfigured: boolean
+    clearVcTranslateApiKey?: boolean
     vcTranslateBaseUrl: string
     vcTranslateModel: string
     mpvPrismLogging: boolean
@@ -1135,9 +1140,13 @@ export type Models_NakamaSettings = {
     enabled: boolean
     username: string
     isHost: boolean
-    hostPassword: string
+    hostPassword?: string
+    hostPasswordConfigured: boolean
+    clearHostPassword?: boolean
     remoteServerURL: string
-    remoteServerPassword: string
+    remoteServerPassword?: string
+    remoteServerPasswordConfigured: boolean
+    clearRemoteServerPassword?: boolean
     includeNakamaAnimeLibrary: boolean
     hostShareLocalAnimeLibrary: boolean
     hostUnsharedAnimeIds: Models_IntSlice
@@ -1267,14 +1276,18 @@ export type Models_TorrentSettings = {
     qbittorrentHost: string
     qbittorrentPort: number
     qbittorrentUsername: string
-    qbittorrentPassword: string
+    qbittorrentPassword?: string
+    qbittorrentPasswordConfigured: boolean
+    clearQbittorrentPassword?: boolean
     qbittorrentTags: string
     qbittorrentCategory: string
     transmissionPath: string
     transmissionHost: string
     transmissionPort: number
     transmissionUsername: string
-    transmissionPassword: string
+    transmissionPassword?: string
+    transmissionPasswordConfigured: boolean
+    clearTransmissionPassword?: boolean
     seanimePort: number
     seanimeMaxConnections: number
     seanimeDownloadLimit: number

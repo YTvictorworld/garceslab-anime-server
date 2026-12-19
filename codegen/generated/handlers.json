@@ -2855,6 +2855,7 @@
       "\t@summary fetches the access and refresh tokens for the given code.",
       "\t@desc This is used to authenticate the user with MyAnimeList.",
       "\t@desc It will save the info in the database, effectively logging the user in.",
+      "\t@desc The tokens stay on the server: the answer only says whether it worked (#288).",
       "\t@desc The client should re-fetch the server status after this.",
       "\t@route /api/v1/mal/auth [POST]",
       "\t@returns handlers.MalAuthResponse",
@@ -2867,6 +2868,7 @@
       "descriptions": [
         "This is used to authenticate the user with MyAnimeList.",
         "It will save the info in the database, effectively logging the user in.",
+        "The tokens stay on the server: the answer only says whether it worked (#288).",
         "The client should re-fetch the server status after this."
       ],
       "endpoint": "/api/v1/mal/auth",
@@ -4261,6 +4263,7 @@
       "HandleGetSettings",
       "",
       "\t@summary returns the app settings.",
+      "\t@desc The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored.",
       "\t@route /api/v1/settings [GET]",
       "\t@returns models.Settings",
       ""
@@ -4269,7 +4272,9 @@
     "filename": "settings.go",
     "api": {
       "summary": "returns the app settings.",
-      "descriptions": [],
+      "descriptions": [
+        "The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored."
+      ],
       "endpoint": "/api/v1/settings",
       "methods": [
         "GET"
@@ -4431,6 +4436,7 @@
       "\t@summary updates the app settings.",
       "\t@desc This will update the app settings.",
       "\t@desc The client should re-fetch the server status after this.",
+      "\t@desc An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288).",
       "\t@route /api/v1/settings [PATCH]",
       "\t@returns handlers.Status",
       ""
@@ -4441,7 +4447,8 @@
       "summary": "updates the app settings.",
       "descriptions": [
         "This will update the app settings.",
-        "The client should re-fetch the server status after this."
+        "The client should re-fetch the server status after this.",
+        "An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288)."
       ],
       "endpoint": "/api/v1/settings",
       "methods": [
@@ -4674,6 +4681,7 @@
       "HandleSaveMediaPlayerSettings",
       "",
       "\t@summary updates the media player settings.",
+      "\t@desc An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288).",
       "\t@route /api/v1/settings/media-player [PATCH]",
       "\t@returns bool",
       ""
@@ -4682,7 +4690,9 @@
     "filename": "settings.go",
     "api": {
       "summary": "updates the media player settings.",
-      "descriptions": [],
+      "descriptions": [
+        "An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288)."
+      ],
       "endpoint": "/api/v1/settings/media-player",
       "methods": [
         "PATCH"

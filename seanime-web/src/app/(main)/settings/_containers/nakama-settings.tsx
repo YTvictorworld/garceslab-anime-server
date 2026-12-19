@@ -1,4 +1,5 @@
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
+import { SecretSettingField } from "@/app/(main)/settings/_components/secret-setting-field"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
 import { SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
 import { Alert } from "@/components/ui/alert"
@@ -116,12 +117,13 @@ export function NakamaSettings(props: Props) {
                             help="If enabled, this server will act as a host for other clients. This requires a host password to be set."
                         />
 
-                        <Field.Text
+                        <SecretSettingField
                             label="Passcode"
                             name="nakamaHostPassword"
+                            clearName="clearNakamaHostPassword"
+                            configured={serverStatus?.settings?.nakama?.hostPasswordConfigured}
                             placeholder="Passcode"
-                            type="password"
-                            help="Set a passcode to secure your host mode and room. This passcode should be different than your server password."
+                            help="Set a passcode to secure your host mode and room. This passcode should be different than your server password. It stays on the server."
                         />
 
                         {/*<Field.Switch*/}
@@ -168,12 +170,13 @@ export function NakamaSettings(props: Props) {
                                 help="The URL of the Nakama host to connect to."
                             />
 
-                            <Field.Text
+                            <SecretSettingField
                                 label="Nakama Passcode"
                                 name="nakamaRemoteServerPassword"
+                                clearName="clearNakamaRemoteServerPassword"
+                                configured={serverStatus?.settings?.nakama?.remoteServerPasswordConfigured}
                                 placeholder="Passcode"
-                                help="The passcode to connect to the Nakama host."
-                                type="password"
+                                help="The passcode to connect to the Nakama host. It stays on the server."
                             />
                         </div>
                     </SettingsCard>
