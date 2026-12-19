@@ -138,13 +138,13 @@ func (w *languageWait) stop() {
 	}
 }
 
-// waitingMessage is the status text while the release is prepared:
-// "Waiting for TorBox to prepare the Spanish release… 37%".
-func waitingMessage(provider, language string, percent int) string {
-	return fmt.Sprintf("Waiting for %s to prepare the %s release… %d%%", provider, language, percent)
+// waitingMessage is the status text while the release is prepared: "Downloading the Spanish
+// release… 37%". It never names the service: clients mustn't learn which one the server uses.
+func waitingMessage(language string, percent int) string {
+	return fmt.Sprintf("Downloading the %s release… %d%%", language, percent)
 }
 
-// providerName names the debrid service in status texts.
+// providerName names the debrid service in the server's logs (never in what a client reads).
 func providerName(id string) string {
 	switch strings.ToLower(id) {
 	case "torbox":

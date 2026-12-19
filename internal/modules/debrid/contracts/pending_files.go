@@ -24,3 +24,30 @@ type AddedTorrentFileLister interface {
 	// as GetTorrentInfo, or an empty list while the service is still fetching the metadata.
 	AddedTorrentFiles(id string) (*TorrentInfo, error)
 }
+
+// AddedTorrentStatusReader is implemented by services that, besides the files, tell how the
+// download of a torrent in the account is going (TorBox). The stream start then gives up on a
+// download that stopped making progress instead of waiting for the whole limit.
+type AddedTorrentStatusReader interface {
+	// AddedTorrentStatus reads the account's torrent id once: its files, as AddedTorrentFiles
+	// returns them, and its download progress.
+	AddedTorrentStatus(id string) (*AddedTorrentStatus, error)
+}
+
+// AddedTorrentStatus is one read of a torrent in the account.
+type AddedTorrentStatus struct {
+	// Info has the torrent's files (empty while the service is still fetching the metadata).
+	Info *TorrentInfo
+	// State is the service's own word for the download ("metaDL", "downloading"…).
+	State string
+	// Done is the downloaded fraction, 0 to 1.
+	Done float64
+	// DownloadedBytes is how much is downloaded (0 when the service doesn't tell).
+	DownloadedBytes int64
+	// Seeders is how many seeders the service sees.
+	Seeders int
+	// Peers is how many peers the service is connected to.
+	Peers int
+	// DownloadSpeed is in bytes per second.
+	DownloadSpeed int64
+}

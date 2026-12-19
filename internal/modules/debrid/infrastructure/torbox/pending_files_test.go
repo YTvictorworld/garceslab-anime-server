@@ -91,3 +91,27 @@ func TestAddedTorrentFiles(t *testing.T) {
 	assert.Len(t, again.Files, 2)
 	assert.Zero(t, f.count("/torrents/torrentinfo"))
 }
+
+// While TorBox downloads an uncached torrent it lists no files (`files: null`) but tells the
+// state, the done fraction and the seeders: the stream start's stall cutoff reads them.
+func TestAddedTorrentStatusTellsTheDownloadProgress(t *testing.T) {
+	var p debrid.Provider = &TorBox{}
+	_, ok := p.(debrid.AddedTorrentStatusReader)
+	require.True(t, ok)
+
+	f := &fakeFileListTorBox{
+		cache:   map[string]cachedItem{},
+		account: &Torrent{ID: 7, Hash: "ccc", Name: "Show S01", Size: 1000, DownloadState: "downloading", Progress: 0.375, Seeds: 4, Peers: 9, DownloadSpeed: 2048.5},
+	}
+	tb := newFileListTorBox(t, f)
+
+	status, err := tb.AddedTorrentStatus("7")
+	require.NoError(t, err)
+	assert.Empty(t, status.Info.Files, "no files while downloading")
+	assert.Equal(t, "downloading", status.State)
+	assert.InDelta(t, 0.375, status.Done, 1e-9)
+	assert.EqualValues(t, 375, status.DownloadedBytes)
+	assert.Equal(t, 4, status.Seeders)
+	assert.Equal(t, 9, status.Peers)
+	assert.EqualValues(t, 2048, status.DownloadSpeed)
+}

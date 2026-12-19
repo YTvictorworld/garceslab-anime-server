@@ -42,9 +42,12 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	defer func() {
 		if err != nil {
 			// #272: what the caller shows (an HTTP answer, a plugin's promise) never holds a
-			// provider's link or token. The providers redact their errors already.
+			// provider's link or token (the providers redact their errors already), nor the
+			// debrid service's name. The start's reason keeps the name (it goes to the log;
+			// failure() makes it neutral for an awaited start's answer).
 			err = logging.RedactError(err)
 			run.move(domain.StartFailed, err.Error())
+			err = clientError(err)
 		}
 	}()
 	defer util.HandlePanicInModuleWithError("debrid/client/StartStream", &err)
@@ -177,14 +180,14 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		}
 		pt, err := findBest(ctx, provider, media, opts.EpisodeNumber, onProgress)
 		if err != nil {
-			err = logging.RedactError(err) // #272: shown to the client
+			shown := clientError(err) // #272, no service name: shown to the client
 			if opts.PlaybackType == PlaybackTypeNativePlayer {
-				s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
+				s.repository.directStreamManager.AbortOpen(opts.ClientId, shown)
 			}
 			ws.SendEvent(events.DebridStreamState, StreamState{
 				Status:      StreamStatusFailed,
 				TorrentName: "-",
-				Message:     fmt.Sprintf("Failed to select best torrent, %v", err),
+				Message:     fmt.Sprintf("Failed to select best torrent, %v", shown),
 			})
 			ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
 			return fmt.Errorf("debridstream: Failed to start stream: %w", err)
@@ -218,14 +221,14 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			pt, err := s.repository.findBestTorrentFromManualSelection(provider, selectedTorrent, media, opts.EpisodeNumber, chosenFileIndex)
 			timings.setManual(time.Since(manualStart))
 			if err != nil {
-				err = logging.RedactError(err) // #272: shown to the client
+				shown := clientError(err) // #272, no service name: shown to the client
 				if opts.PlaybackType == PlaybackTypeNativePlayer {
-					s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
+					s.repository.directStreamManager.AbortOpen(opts.ClientId, shown)
 				}
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusFailed,
 					TorrentName: selectedTorrent.Name,
-					Message:     fmt.Sprintf("Failed to analyze torrent, %v", err),
+					Message:     fmt.Sprintf("Failed to analyze torrent, %v", shown),
 				})
 				ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
 				return fmt.Errorf("debridstream: Failed to analyze torrent: %w", err)
@@ -266,11 +269,10 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	})
 	timings.setAdd(time.Since(addStart))
 	if err != nil {
-		err = logging.RedactError(err) // #272: shown to the client
 		ws.SendEvent(events.DebridStreamState, StreamState{
 			Status:      StreamStatusFailed,
 			TorrentName: selectedTorrent.Name,
-			Message:     fmt.Sprintf("Failed to add torrent, %v", err),
+			Message:     fmt.Sprintf("Failed to add torrent, %v", clientError(err)), // #272, no service name
 		})
 		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
 		return fmt.Errorf("debridstream: Failed to add torrent: %w", err)
@@ -339,13 +341,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			defer wait.stop()
 			linkCtx = wait.ctx
 		}
-		serviceName := providerName(provider.GetSettings().ID)
+		serviceName := providerName(provider.GetSettings().ID) // logs only: clients never read it
 		var waiting atomic.Bool
 		waiting.Store(wait != nil)
 
 		startMessage := "Downloading torrent..."
 		if wait != nil {
-			startMessage = waitingMessage(serviceName, waitLanguage, 0)
+			startMessage = waitingMessage(waitLanguage, 0)
 		}
 		run.move(domain.StartDownloading, "the service is preparing the release")
 		ws.SendEvent(events.DebridStreamState, StreamState{
@@ -363,7 +365,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				message := fmt.Sprintf("Downloading torrent: %d%%", item.CompletionPercentage)
 				if waiting.Load() {
 					wait.progress(item.CompletionPercentage)
-					step = waitingMessage(serviceName, waitLanguage, item.CompletionPercentage)
+					step = waitingMessage(waitLanguage, item.CompletionPercentage)
 					message = step
 				}
 				if opts.PlaybackType == PlaybackTypeNativePlayer {
@@ -393,7 +395,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				wait.pauseStall(true)
 			}
 			run.move(domain.StartChoosingFile, "waiting for the service to list the release's files")
-			msg := pendingFilesMessage(serviceName)
+			msg := pendingFilesMessage()
 			if opts.PlaybackType == PlaybackTypeNativePlayer {
 				s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, msg)
 			}
@@ -402,9 +404,29 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     msg,
 			})
-			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, ports, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
+			// The download's progress on each read, as for the link step ("Downloading… 37%").
+			onFilesProgress := func(p domain.DownloadSnapshot) {
+				progress := downloadingMessage(p.Percent())
+				if wait != nil {
+					progress = waitingMessage(waitLanguage, p.Percent())
+				}
+				if opts.PlaybackType == PlaybackTypeNativePlayer {
+					s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, progress)
+				}
+				ws.SendEvent(events.DebridStreamState, StreamState{
+					Status:      StreamStatusDownloading,
+					TorrentName: selectedTorrent.Name,
+					Message:     progress,
+				})
+			}
+			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, ports, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex, onFilesProgress)
 			if wait != nil {
 				wait.pauseStall(false)
+			}
+			if errors.Is(err, errDownloadStalled) {
+				// The download stopped making progress (pending_files.go): the start gave up
+				// on it; a waited-for language release then falls back to another one below.
+				run.move(domain.StartStalled, err.Error())
 			}
 		}
 		if err == nil {
@@ -431,6 +453,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		timings.setLink(time.Since(linkStart))
 		// #272: the failure goes to the log, the start's reason (an awaited start's answer) and
 		// the client's "Failed to get stream URL" message: never with a provider's link or token.
+		// The log and the reason keep the debrid service's name; what the client reads doesn't
+		// (clientError below, failure()).
 		err = logging.RedactError(err)
 		switch {
 		case ctx.Err() != nil:
@@ -457,18 +481,26 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		if err != nil {
 			s.repository.logger.Err(err).Msg("debridstream: Failed to get stream URL")
-			if errors.Is(err, context.Canceled) {
+			switch {
+			case errors.Is(err, context.Canceled):
 				run.move(domain.StartCancelled, cancelledReason)
-			} else {
+			case errors.Is(err, errDownloadStalled):
+				run.move(domain.StartFailed, err.Error()) // stalled, then failed
+			default:
 				run.move(domain.StartFailed, "no link: "+err.Error())
 			}
 			if !errors.Is(err, context.Canceled) {
 				s.notifyDirect(slot, DirectStreamFailed)
 				failedLate()
+				shown := clientError(err)
+				message := fmt.Sprintf("Failed to get stream URL, %v", shown)
+				if errors.Is(err, errDownloadStalled) {
+					message = stalledMessage(shown)
+				}
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusFailed,
 					TorrentName: selectedTorrent.Name,
-					Message:     fmt.Sprintf("Failed to get stream URL, %v", err),
+					Message:     message,
 				})
 			}
 			return

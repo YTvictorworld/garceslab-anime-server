@@ -226,7 +226,7 @@ func TestStartWalksTheStateMachine(t *testing.T) {
 			},
 			opts: pickedOpts("k11"),
 			after: func(s *flowScenario) {
-				s.waitMessage("find the release's files")
+				s.waitMessage("the release's files…")
 				s.repo.CancelDirectStream(tvClient, &CancelStreamOptions{RemoveTorrent: true})
 			},
 			want: []domain.StartState{sAdding, sDown, sChoose, sCancel},

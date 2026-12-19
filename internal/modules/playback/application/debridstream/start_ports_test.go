@@ -70,24 +70,24 @@ func TestWaitForAddedFiles(t *testing.T) {
 	ready := func() (TorrentFiles, error) { return TorrentFiles{Ready: true, Info: info}, nil }
 	failing := func() (TorrentFiles, error) { return TorrentFiles{}, errors.New("HTTP 502") }
 
-	got, err := waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){pending, failing, pending, ready}}, "id")
+	got, err := waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){pending, failing, pending, ready}}, "id", nil)
 	require.NoError(t, err)
 	assert.Same(t, info, got)
 
-	_, err = waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){failing}}, "id")
+	_, err = waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){failing}}, "id", nil)
 	assert.EqualError(t, err, "could not read the release's files: HTTP 502", "five failed reads in a row")
 
-	_, err = waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){pending}}, "id")
+	_, err = waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){pending}}, "id", nil)
 	assert.EqualError(t, err, "the release's files were not found within 50ms (no one sharing it?)")
 
-	_, err = waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){failing, pending}}, "id")
+	_, err = waitForAddedFiles(context.Background(), policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){failing, pending}}, "id", nil)
 	assert.EqualError(t, err, "the release's files were not found within 50ms: HTTP 502")
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err = waitForAddedFiles(ctx, policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){pending}}, "id")
+	_, err = waitForAddedFiles(ctx, policy, &scriptedMetadata{reads: []func() (TorrentFiles, error){pending}}, "id", nil)
 	assert.ErrorIs(t, err, context.Canceled)
 
-	_, err = waitForAddedFiles(context.Background(), policy, nil, "id")
+	_, err = waitForAddedFiles(context.Background(), policy, nil, "id", nil)
 	assert.EqualError(t, err, "the debrid service can't list the files of an added torrent")
 }

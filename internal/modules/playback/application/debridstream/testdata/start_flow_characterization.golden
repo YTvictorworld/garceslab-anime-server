@@ -56,7 +56,7 @@ StartStream: ok
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [un]","message":"Adding torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [un]","message":"Analyzing selected torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [un]","message":"Downloading torrent..."}
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [un]","message":"Waiting for TorBox to find the release's files…"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [un]","message":"Waiting for the release's files…"}
 to=tv-a debrid-stream-state {"status":"started","torrentName":"Show - 01 [un]","message":"Stream started"}
 to=tv-a show-indefinite-loader "debridstream"
 -- after the link
@@ -67,7 +67,6 @@ to=tv-a hide-indefinite-loader "debridstream"
 -- start-failed hook calls: 0
 -- previous options: client=tv-a media=1 episode=9 type=externalPlayerLink
 -- service calls
-GetTorrentInfo hash=un
 AddTorrent hash=un file=
 GetTorrentStreamUrl id=item-un file=Show - 09.mkv
 -- viewer session observer
@@ -82,7 +81,7 @@ StartStream: ok
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [nf]","message":"Adding torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [nf]","message":"Analyzing selected torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [nf]","message":"Downloading torrent..."}
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [nf]","message":"Waiting for TorBox to find the release's files…"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [nf]","message":"Waiting for the release's files…"}
 to=tv-a debrid-stream-state {"status":"failed","torrentName":"Show - 01 [nf]","message":"Failed to get stream URL, the release's files were not found within 150ms (no one sharing it?)"}
 to=tv-a debrid-stream-state {"status":"started","torrentName":"Show - 01 [nf]","message":"Stream started"}
 to=tv-a hide-indefinite-loader "debridstream"
@@ -90,7 +89,6 @@ to=tv-a show-indefinite-loader "debridstream"
 -- start-failed hook calls: 1
 -- previous options: client=tv-a media=1 episode=9 type=externalPlayerLink
 -- service calls
-GetTorrentInfo hash=nf
 AddTorrent hash=nf file=
 -- viewer session observer
 tv-a resolving media=1 episode=9 title="Show 1"
@@ -122,7 +120,7 @@ to=tv-a debrid-stream-state {"status":"downloading","torrentName":"-","message":
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"-","message":"Selecting best torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [eng]","message":"Spanish release not ready, starting another release…"}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Adding torrent..."}
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Waiting for TorBox to prepare the Spanish release… 0%"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Downloading the Spanish release… 0%"}
 to=tv-a debrid-stream-state {"status":"ready","torrentName":"Show - 01 [eng]","message":"External player link sent"}
 to=tv-a debrid-stream-state {"status":"ready","torrentName":"Show - 01 [eng]","message":"Ready to stream the file"}
 to=tv-a debrid-stream-state {"status":"started","torrentName":"Show - 01 [spa]","message":"Stream started"}
@@ -148,11 +146,11 @@ StartStream: ok
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"-","message":"Checking subtitles…"}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"-","message":"Selecting best torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Adding torrent..."}
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Waiting for TorBox to prepare the Spanish release… 0%"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Downloading the Spanish release… 0%"}
 to=tv-a debrid-stream-state {"status":"started","torrentName":"Show - 01 [spa]","message":"Stream started"}
 to=tv-a show-indefinite-loader "debridstream"
 -- progress (sorted)
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 (in the account)","message":"Waiting for TorBox to prepare the Spanish release… 40%"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 (in the account)","message":"Downloading the Spanish release… 40%"}
 -- after the link
 to=tv-a debrid-stream-state {"status":"ready","torrentName":"Show - 01 [spa]","message":"Ready to stream the file"}
 to=tv-a external-player-open-url {"url":"https://cdn.invalid/item-spa/episode.mkv","mediaId":1,"episodeNumber":9,"mediaTitle":"Show 1","torrent":{"name":"Show - 01 [spa]","date":"","size":0,"formattedSize":"","seeders":0,"leechers":0,"downloadCount":0,"link":"","downloadUrl":"","magnetLink":"magnet:?xt=urn:btih:spa","infoHash":"spa","isBestRelease":false,"confirmed":false},"fileId":"spa.mkv"}
@@ -327,7 +325,7 @@ CancelDirectStream: true
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [cw]","message":"Adding torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [cw]","message":"Analyzing selected torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [cw]","message":"Downloading torrent..."}
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [cw]","message":"Waiting for TorBox to find the release's files…"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [cw]","message":"Waiting for the release's files…"}
 to=tv-a debrid-stream-state {"status":"started","torrentName":"Show - 01 [cw]","message":"Stream started"}
 to=tv-a hide-indefinite-loader "debridstream"
 to=tv-a hide-indefinite-loader "debridstream"
@@ -335,7 +333,6 @@ to=tv-a show-indefinite-loader "debridstream"
 -- start-failed hook calls: 0
 -- previous options: client=tv-a media=1 episode=9 type=externalPlayerLink
 -- service calls
-GetTorrentInfo hash=cw
 AddTorrent hash=cw file=
 DeleteTorrent id=item-cw
 -- viewer session observer

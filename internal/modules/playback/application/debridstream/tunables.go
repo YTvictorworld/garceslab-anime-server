@@ -25,9 +25,18 @@ type tunables struct {
 	languageStall time.Duration
 	// pendingFilesPoll is how often the account's file list is read while waiting.
 	pendingFilesPoll time.Duration
-	// pendingFilesLimit bounds the wait for the file list of a release added by hand (a
-	// waited-for language release has its own, shorter limit; language_wait.go).
+	// pendingFilesLimit is the ceiling of the wait for the file list of a release added without
+	// it (a waited-for language release has its own, shorter limit; language_wait.go).
 	pendingFilesLimit time.Duration
+	// pendingFilesStall is how long that release's download may make no progress before the
+	// wait gives up (domain.StartPolicy.FilesStall).
+	pendingFilesStall time.Duration
+	// pendingFilesSlowPhaseStall replaces it while the service fetches the metadata or processes
+	// the finished download (domain.StartPolicy.FilesSlowPhaseStall).
+	pendingFilesSlowPhaseStall time.Duration
+	// pendingFilesNoDataLimit bounds a wait kept going only by weak signs
+	// (domain.StartPolicy.FilesNoDataLimit).
+	pendingFilesNoDataLimit time.Duration
 	// rename moves a downloaded file or folder (os.Rename).
 	rename func(oldpath, newpath string) error
 }
@@ -50,6 +59,15 @@ func (t tunables) startPolicy() domain.StartPolicy {
 	}
 	if t.pendingFilesLimit > 0 {
 		p.FilesLimit = t.pendingFilesLimit
+	}
+	if t.pendingFilesStall > 0 {
+		p.FilesStall = t.pendingFilesStall
+	}
+	if t.pendingFilesSlowPhaseStall > 0 {
+		p.FilesSlowPhaseStall = t.pendingFilesSlowPhaseStall
+	}
+	if t.pendingFilesNoDataLimit > 0 {
+		p.FilesNoDataLimit = t.pendingFilesNoDataLimit
 	}
 	return p
 }

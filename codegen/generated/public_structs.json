@@ -45945,6 +45945,83 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/debrid/contracts/pending_files.go",
+    "filename": "pending_files.go",
+    "name": "AddedTorrentStatus",
+    "formattedName": "Debrid_AddedTorrentStatus",
+    "package": "modules/debrid/contracts",
+    "fields": [
+      {
+        "name": "Info",
+        "jsonName": "Info",
+        "goType": "TorrentInfo",
+        "typescriptType": "Debrid_TorrentInfo",
+        "usedTypescriptType": "Debrid_TorrentInfo",
+        "usedStructName": "modules/debrid/contracts.TorrentInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "State",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Done",
+        "jsonName": "Done",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadedBytes",
+        "jsonName": "DownloadedBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "Seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Peers",
+        "jsonName": "Peers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadSpeed",
+        "jsonName": "DownloadSpeed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AddedTorrentStatus is one read of a torrent in the account."
+    ]
+  },
+  {
     "filepath": "../internal/modules/debrid/infrastructure/alldebrid/alldebrid.go",
     "filename": "alldebrid.go",
     "name": "AllDebrid",
@@ -56513,10 +56590,10 @@
       {
         "name": "Progress",
         "jsonName": "Progress",
-        "goType": "domain.DownloadProgress",
-        "typescriptType": "Playback_DownloadProgress",
-        "usedTypescriptType": "Playback_DownloadProgress",
-        "usedStructName": "modules/playback/domain.DownloadProgress",
+        "goType": "domain.DownloadSnapshot",
+        "typescriptType": "Playback_DownloadSnapshot",
+        "usedTypescriptType": "Playback_DownloadSnapshot",
+        "usedStructName": "modules/playback/domain.DownloadSnapshot",
         "required": false,
         "public": true,
         "comments": []
@@ -60048,6 +60125,39 @@
         "comments": []
       },
       {
+        "name": "FilesStall",
+        "jsonName": "FilesStall",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilesSlowPhaseStall",
+        "jsonName": "FilesSlowPhaseStall",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilesNoDataLimit",
+        "jsonName": "FilesNoDataLimit",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "FilesReadFailures",
         "jsonName": "FilesReadFailures",
         "goType": "int",
@@ -60083,6 +60193,84 @@
       " StartPolicy holds the waits of a stream start (plan §4.6 bis: the times are policy, not numbers",
       " hidden in the code). DefaultStartPolicy has today's values; the application overrides some",
       " (an environment variable, tests)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/startpolicy.go",
+    "filename": "startpolicy.go",
+    "name": "DownloadSnapshot",
+    "formattedName": "Playback_DownloadSnapshot",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Reported",
+        "jsonName": "Reported",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "State",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Done",
+        "jsonName": "Done",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bytes",
+        "jsonName": "Bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seeders",
+        "jsonName": "Seeders",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Peers",
+        "jsonName": "Peers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Speed",
+        "jsonName": "Speed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DownloadSnapshot is one report of the debrid service about a release it is downloading, as",
+      " far as the service tells (TorBox: its state, the done fraction with about seven significant",
+      " digits, the bytes derived from it, the speed, the seeders and the peers; zero fields when it",
+      " doesn't tell)."
     ]
   },
   {
