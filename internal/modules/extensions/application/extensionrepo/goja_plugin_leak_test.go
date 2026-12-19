@@ -1,6 +1,7 @@
 package extension_repo
 
 import (
+	"context"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -8,8 +9,10 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
+	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil/leakcheck"
 
+	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
@@ -102,4 +105,55 @@ function init() {
 	p.ClearInterrupt() // the repository unloading it afterwards is harmless
 
 	leakcheck.Goroutines(t, base+3)
+}
+
+// A plugin whose code or init fails must not keep what it set up before failing: its UI and
+// scheduler, its timers, its hook VM pool, and the hooks its init registered (they kept running
+// on every event, and the next load of the same plugin reused the dead plugin's pool).
+func TestFailedPluginLoadCleansUp(t *testing.T) {
+	env := newPluginLeakEnv(t)
+	cases := []struct {
+		name     string
+		language extension.Language
+		payload  string
+	}{
+		{"init throws", extension.LanguageJavascript, `
+function init() {
+	$app.onGetAnime((e) => { e.next() })
+	$ui.register((ctx) => {
+		ctx.setInterval(() => {}, 60000)
+		$store.watch("key", () => {})
+	})
+	throw new Error("init failed")
+}`},
+		{"code throws", extension.LanguageJavascript, `
+$app.onGetAnime((e) => { e.next() })
+throw new Error("code failed")
+function init() {}`},
+		{"syntax error", extension.LanguageJavascript, `function init() {`},
+		{"typescript error", extension.LanguageTypescript, `function init( {`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			id := "leak-failed-plugin"
+			hooks := hook.GlobalHookManager.OnGetAnime().Length()
+			base := leakcheck.Baseline(t)
+
+			for range leakTestReloads {
+				opts := DefaultTestPluginOptions()
+				opts.ID = id
+				opts.Payload = tc.payload
+				opts.Language = tc.language
+				ext := newTestPluginExtension(opts)
+				_, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+				require.Error(t, err)
+			}
+
+			after := leakcheck.Goroutines(t, base+3)
+			t.Logf("goroutines: %d before, %d after %d failed loads", base, after, leakTestReloads)
+			require.Equal(t, hooks, hook.GlobalHookManager.OnGetAnime().Length(), "the failed plugin's hooks are unbound")
+			runErr := env.manager.Run(context.Background(), id, func(*goja.Runtime) error { return nil })
+			require.Error(t, runErr, "the failed plugin's VM pool is deleted")
+		})
+	}
 }

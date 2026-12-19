@@ -95,9 +95,12 @@ func (p *GojaPlugin) ClearInterrupt() {
 	close(p.unloaded)
 
 	p.logger.Debug().Msg("plugin: Interrupting plugin")
-	// Unload the UI
+	// Unload the UI (this stops the scheduler)
 	if p.ui != nil {
 		p.ui.Unload(false)
+	} else if p.scheduler != nil {
+		// Garceslab Anime (#271): a plugin that failed to load before it had a UI
+		p.scheduler.Stop()
 	}
 	// Clear the interrupt
 	if p.loader != nil {
@@ -111,8 +114,9 @@ func (p *GojaPlugin) ClearInterrupt() {
 	if p.storage != nil {
 		p.storage.Stop()
 	}
-	// Delete the plugin pool
-	if p.runtimeManager != nil {
+	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one; a plugin that
+	// failed to load before creating it must not delete the pool of the same plugin's next load)
+	if p.runtimeManager != nil && p.pool != nil {
 		p.runtimeManager.DeletePluginPool(p.ext.ID)
 	}
 	p.logger.Debug().Msgf("plugin: Unbinding hooks (%d)", len(p.unbindHookFuncs))
@@ -136,6 +140,19 @@ func NewGojaPlugin(
 	onCrash func(reason string),
 ) (*GojaPlugin, GojaExtension, error) {
 	logger := new(mLogger.With().Str("id", ext.ID).Logger())
+
+	// Garceslab Anime (#271): a plugin that fails to load (its code or its init throws, or it
+	// panics) is unloaded like any other: its UI and scheduler stop, its hook VM pool is deleted
+	// and the hooks its init registered before failing are unbound. They used to stay, running
+	// on every event, and the next load of the plugin reused the dead plugin's pool. Registered
+	// before the panic handler, so it runs after it.
+	var p *GojaPlugin
+	loaded := false
+	defer func() {
+		if !loaded && p != nil {
+			p.ClearInterrupt()
+		}
+	}()
 	defer util.HandlePanicInModuleThen("extension_repo/NewGojaPlugin", func() {
 		logger.Error().Msg("extensions: Failed to create Goja plugin")
 	})
@@ -143,7 +160,7 @@ func NewGojaPlugin(
 	logger.Trace().Msg("extensions: Loading plugin")
 
 	// 1. Create a new plugin instance
-	p := &GojaPlugin{
+	p = &GojaPlugin{
 		ext:             ext,
 		logger:          logger,
 		runtimeManager:  runtimeManager,
@@ -259,6 +276,7 @@ func NewGojaPlugin(
 		logger.Debug().Msg("extensions: Plugin initialized")
 	}
 
+	loaded = true
 	return p, p, nil
 }
 
