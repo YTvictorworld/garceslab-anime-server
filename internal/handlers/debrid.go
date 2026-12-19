@@ -11,9 +11,13 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/shared/logging"
 
 	"github.com/labstack/echo/v4"
 )
+
+// Every error these routes answer or log goes through logging.RedactError: a debrid provider's
+// error can hold the service's URL with the user's API token (#272).
 
 // HandleGetDebridSettings
 //
@@ -45,12 +49,12 @@ func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	settings, err := h.App.Database.UpsertDebridSettings(&b.Settings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	h.App.InitOrRefreshDebridSettings()
@@ -98,12 +102,12 @@ func (h *Handler) HandleSaveDummyDebridSettings(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	settings, err := h.App.Database.UpsertDummyDebridSettings(&b.Settings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	h.App.SecondarySettings.DummyDebrid = settings
@@ -130,7 +134,7 @@ func (h *Handler) HandleDebridAddTorrents(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	if err := h.guardStrictLocalOnlyAction(c); err != nil {
@@ -149,9 +153,9 @@ func (h *Handler) HandleDebridAddTorrents(c echo.Context) error {
 		magnet, err := h.App.TorrentRepository.ResolveMagnetLink(&torrent)
 		if err != nil {
 			if len(b.Torrents) == 1 {
-				return h.RespondWithError(c, err)
+				return h.RespondWithError(c, logging.RedactError(err))
 			} else {
-				h.App.Logger.Err(err).Msg("debrid: Failed to get magnet link")
+				h.App.Logger.Err(logging.RedactError(err)).Msg("debrid: Failed to get magnet link")
 				h.App.WSEventManager.SendEvent(events.ErrorToast, err.Error())
 				continue
 			}
@@ -168,10 +172,10 @@ func (h *Handler) HandleDebridAddTorrents(c echo.Context) error {
 		if err != nil {
 			// If there is only one torrent, return the error
 			if len(b.Torrents) == 1 {
-				return h.RespondWithError(c, err)
+				return h.RespondWithError(c, logging.RedactError(err))
 			} else {
 				// If there are multiple torrents, send an error toast and continue to the next torrent
-				h.App.Logger.Err(err).Msg("debrid: Failed to add torrent to debrid")
+				h.App.Logger.Err(logging.RedactError(err)).Msg("debrid: Failed to add torrent to debrid")
 				h.App.WSEventManager.SendEvent(events.ErrorToast, err.Error())
 				continue
 			}
@@ -196,7 +200,7 @@ func (h *Handler) HandleDebridDownloadTorrent(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	if err := h.guardStrictLocalOnlyAction(c); err != nil {
@@ -221,7 +225,7 @@ func (h *Handler) HandleDebridDownloadTorrent(c echo.Context) error {
 		if errors.Is(err, playback.ErrDownloadAlreadyActive) {
 			return h.RespondWithData(c, true)
 		}
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	// Remove the torrent from the database after the local download starts
@@ -245,12 +249,12 @@ func (h *Handler) HandleDebridCancelDownload(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	err := h.App.DebridClientRepository.CancelDownload(b.ItemID)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	return h.RespondWithData(c, true)
@@ -270,17 +274,17 @@ func (h *Handler) HandleDebridDeleteTorrent(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	provider, err := h.App.DebridClientRepository.GetProvider()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	err = provider.DeleteTorrent(b.TorrentItem.ID)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	return h.RespondWithData(c, true)
@@ -296,19 +300,19 @@ func (h *Handler) HandleDebridGetTorrents(c echo.Context) error {
 
 	provider, err := h.App.DebridClientRepository.GetProvider()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	torrents, err := provider.GetTorrents()
 	if err != nil {
-		h.App.Logger.Err(err).Msg("debrid: Failed to get torrents")
-		return h.RespondWithError(c, err)
+		h.App.Logger.Err(logging.RedactError(err)).Msg("debrid: Failed to get torrents")
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	queuedItems, err := h.App.Database.GetDebridTorrentItems()
 	if err != nil {
-		h.App.Logger.Err(err).Msg("debrid: Failed to get queued torrent items")
-		return h.RespondWithError(c, err)
+		h.App.Logger.Err(logging.RedactError(err)).Msg("debrid: Failed to get queued torrent items")
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	providerId := provider.GetSettings().ID
@@ -346,12 +350,12 @@ func (h *Handler) HandleDebridGetTorrentInfo(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	magnet, err := h.App.TorrentRepository.ResolveMagnetLink(&b.Torrent)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	b.Torrent.MagnetLink = magnet
@@ -361,7 +365,7 @@ func (h *Handler) HandleDebridGetTorrentInfo(c echo.Context) error {
 		InfoHash:   b.Torrent.InfoHash,
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	return h.RespondWithData(c, torrentInfo)
@@ -381,12 +385,12 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	magnet, err := h.App.TorrentRepository.ResolveMagnetLink(b.Torrent)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	b.Torrent.MagnetLink = magnet
@@ -406,7 +410,7 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 		AbsoluteOffset: absoluteOffset,
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
 	return h.RespondWithData(c, torrentInfo)
