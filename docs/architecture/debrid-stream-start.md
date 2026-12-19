@@ -129,6 +129,18 @@ its magnet can't be fetched and when it can't be added, the logs (debrid, torren
 auto-select) and the error shown to the user name the release instead, e.g.
 `debridstream: Analyzing torrent "Show S01E09 1080p" for Show`.
 
+### The debrid service's key stays out of errors (#272)
+
+Go's HTTP client and `url.Parse` put the whole URL in their errors, and a debrid service's URLs
+can carry the user's API key (TorBox's `requestdl?token=…`, its download links, AllDebrid's
+`apikey=…`). Every provider (TorBox, Real-Debrid, AllDebrid, Premiumize) passes its request
+errors through `logging.RedactError` (`internal/shared/logging`): each URL in the text keeps
+only its scheme and host (`Get "https://api.torbox.app/…": EOF`), token-like parameters and
+bearer tokens become `<hidden>`, and the `*url.Error` is dropped from the chain (`errors.Is`
+still works). The stream start redacts again before its "Failed to …" statuses, the answer of
+an awaited start (the HTTP 500 body, a plugin's rejected promise), its step reasons and its
+logs; so do the debrid routes and the plugin debrid API.
+
 ## Search time
 
 ## Releases whose file list TorBox can't read yet (#74)

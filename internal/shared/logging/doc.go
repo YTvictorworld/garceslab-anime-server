@@ -5,5 +5,7 @@
 // log files); internal/host hands that logger to the modules. Rule for every module: a provider
 // URL (debrid, torrent indexers, extensions, the subtitle translator) is never logged as it is,
 // because it can carry a token, a passkey or a signed download link; log RedactURL(u) instead.
-// The same goes for error messages shown to people (the TV, the web).
+// The same goes for error messages shown to people (the TV, the web): an error that can hold a
+// provider URL (Go's HTTP client and url.Parse quote the whole URL) goes through RedactError,
+// and a text built from one through RedactText (#272).
 package logging
