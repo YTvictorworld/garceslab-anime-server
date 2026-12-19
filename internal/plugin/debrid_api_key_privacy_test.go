@@ -136,3 +136,97 @@ func TestAppSettingsNeverGivePluginsTheDebridApiKey(t *testing.T) {
 		require.NotContains(t, string(b), fakePluginDebridKey, "websocket event %q holds the key", ev.Type)
 	}
 }
+
+// Review of #277: the settings' JSON hides the debrid API key, so appSettings.set(whole object)
+// computed its prompt from a diff that couldn't see a new key or its removal: the prompt said
+// "no setting changes", and that grant, cached for 3 minutes, let a second set remove the key
+// without asking. Every write of the key (set, set by path, patch) must name it in the prompt,
+// without the key, and ask every time.
+func TestAppSettingsPromptsNameEveryDebridKeyChange(t *testing.T) {
+	appCtx, database, ws := newAppSettingsTestContext(t, SettingsActions{})
+	seedAppSettings(t, database)
+	prev, found := database.GetDebridSettings()
+	require.True(t, found)
+	next := *prev
+	next.ApiKey = fakePluginDebridKey
+	_, err := database.UpsertDebridSettings(&next)
+	require.NoError(t, err)
+	const newKey = "fake-debrid-key-277-from-a-plugin"
+	const wantNewKey, wantRemoveKey = "debrid.apiKey = (new key, hidden)", "debrid.apiKey = (will be removed)"
+
+	vm, obj, scheduler := bindTestAppSettings(t, appCtx)
+	settingsObj := obj.Get("appSettings").ToObject(vm)
+	// write calls appSettings[name](args...), requires a new prompt (not a cached grant), allows
+	// it, waits for the save and returns the prompt's details.
+	write := func(name string, args ...interface{}) []string {
+		t.Helper()
+		from := len(ws.Events())
+		var ret goja.Value
+		require.NoError(t, scheduler.Schedule(func() error {
+			fn, ok := goja.AssertFunction(settingsObj.Get(name))
+			require.True(t, ok, name)
+			values := make([]goja.Value, 0, len(args))
+			for _, a := range args {
+				values = append(values, vm.ToValue(a))
+			}
+			var err error
+			ret, err = fn(settingsObj, values...)
+			return err
+		}))
+		var request prompt.Request
+		require.Eventually(t, func() bool {
+			for _, ev := range ws.Events()[from:] {
+				if r, ok := ev.Payload.(prompt.Request); ok && ev.Type == prompt.EventRequest {
+					request = r
+					return true
+				}
+			}
+			return false
+		}, 2*time.Second, 10*time.Millisecond, "%s: changed the debrid key without asking (cached grant)", name)
+		allowSettingsPrompt(ws, request.ID)
+		_ = requirePromiseFulfilled(t, scheduler, ret)
+		b, _ := json.Marshal(request)
+		require.NotContains(t, string(b), newKey, "the prompt shows the key")
+		require.NotContains(t, string(b), fakePluginDebridKey, "the prompt shows the key")
+		return request.Details
+	}
+	storedKey := func() string {
+		s, found := database.GetDebridSettings()
+		require.True(t, found)
+		return s.ApiKey
+	}
+	whole := func(debrid map[string]interface{}) map[string]interface{} {
+		base, err := appCtx.getSettingsMap()
+		require.NoError(t, err)
+		section := base[appSettingsDebridRoot].(map[string]interface{})
+		for k, v := range debrid {
+			section[k] = v
+		}
+		return base
+	}
+
+	// set(whole object): a new key, the same again, then its removal; each asks.
+	for range 2 {
+		details := write("set", whole(map[string]interface{}{"apiKey": newKey}))
+		require.NotContains(t, details, "no setting changes")
+		require.Contains(t, details, wantNewKey)
+		require.Equal(t, newKey, storedKey())
+	}
+	details := write("set", whole(map[string]interface{}{"clearApiKey": true}))
+	require.NotContains(t, details, "no setting changes")
+	require.Contains(t, details, wantRemoveKey)
+	require.Empty(t, storedKey())
+
+	// set by path and patch: the key is hidden in the prompt, and each write asks.
+	for range 2 {
+		require.Equal(t, []string{wantNewKey}, write("set", "debrid.apiKey", newKey))
+	}
+	require.Equal(t, []string{wantRemoveKey}, write("set", "debrid.clearApiKey", true))
+	require.Contains(t, write("set", "debrid", map[string]interface{}{"provider": "torbox", "apiKey": newKey}), wantNewKey)
+	for range 2 {
+		require.Equal(t, []string{wantNewKey}, write("patch", map[string]interface{}{appSettingsDebridRoot: map[string]interface{}{"apiKey": newKey}}))
+	}
+	require.Equal(t, newKey, storedKey())
+	require.Equal(t, []string{wantRemoveKey}, write("patch", map[string]interface{}{appSettingsDebridRoot: map[string]interface{}{"clearApiKey": true}}))
+	require.Empty(t, storedKey())
+}
