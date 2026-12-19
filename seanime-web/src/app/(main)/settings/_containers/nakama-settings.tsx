@@ -176,7 +176,7 @@ export function NakamaSettings(props: Props) {
                                 clearName="clearNakamaRemoteServerPassword"
                                 configured={serverStatus?.settings?.nakama?.remoteServerPasswordConfigured}
                                 placeholder="Passcode"
-                                help="The passcode to connect to the Nakama host. It stays on the server."
+                                help="The passcode to connect to the Nakama host. It stays on the server, and changing the server URL removes it unless you type it again."
                             />
                         </div>
                     </SettingsCard>

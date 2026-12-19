@@ -36,7 +36,7 @@ export function SecretSettingField(props: SecretSettingFieldProps) {
                 type="password"
                 autoComplete="off"
                 placeholder={configured ? `Leave empty to keep the saved ${lowerLabel}` : placeholder}
-                help={help ?? "It stays on the server: it is never shown again or sent to your devices or plugins."}
+                help={help ?? "It stays on the server: it is never shown again or sent to your devices or plugins. Changing where it is sent (host, URL or provider) removes it unless you type it again."}
                 onKeyDown={onKeyDown}
                 onInput={onInput}
             />

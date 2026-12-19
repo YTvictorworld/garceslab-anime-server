@@ -156,7 +156,7 @@ func TestSettingsKeepStoredSecrets(t *testing.T) {
 	next = &Settings{
 		MediaPlayer: &MediaPlayerSettings{VlcPassword: "new", ClearVcTranslateApiKey: true, VcTranslateApiKeyConfigured: true},
 		Torrent:     &TorrentSettings{ClearQBittorrentPassword: true, QBittorrentPassword: "ignored when cleared"},
-		Nakama:      &NakamaSettings{ClearHostPassword: true},
+		Nakama:      &NakamaSettings{ClearHostPassword: true, RemoteServerURL: "http://192.0.2.1"}, // same server: its passcode stays
 	}
 	next.KeepStoredSecrets(prev)
 	assert.Equal(t, "new", next.MediaPlayer.VlcPassword)

@@ -1,13 +1,19 @@
 package models
 
-import "github.com/goccy/go-json"
+import (
+	"strings"
+
+	"github.com/goccy/go-json"
+)
 
 // The settings' passwords and API keys stay on the server (#288), like the debrid API key (#277):
 // no client, device or plugin gets them. The JSON of the sections that hold them
 // (MediaPlayerSettings, TorrentSettings, NakamaSettings) leaves them out and says, with a
 // ...Configured flag, whether one is stored. A client that saves the settings sends an empty value
 // to keep the stored one, a new value to replace it, or the Clear... flag to remove it
-// (Settings.KeepStoredSecrets, which Database.UpsertSettings applies to every save).
+// (Settings.KeepStoredSecrets, which Database.UpsertSettings applies to every save). A save that
+// changes where a secret is sent (host, server URL, provider, endpoint) without sending the secret
+// again removes it.
 
 // SecretSetting names one secret of the settings by its JSON paths.
 type SecretSetting struct {
@@ -34,6 +40,22 @@ func hideSecret(value *string, configured *bool, clear *bool) {
 	*configured = *value != "" || *configured
 	*value = ""
 	*clear = false
+}
+
+// sameDestination returns the stored secret to keep: prev while it is still sent to the same place,
+// nothing once a save moved it somewhere else (another host, server URL, provider or endpoint).
+// A client never sees the secret, so it must not be able to send it to an address of its choice by
+// changing only the address: the user types the secret again for the new one.
+func sameDestination(prev, prevDest, nextDest string) string {
+	if prevDest != nextDest {
+		return ""
+	}
+	return prev
+}
+
+// cleanHost is a host as the server saves it (Database.UpsertSettings): no quotes, no spaces.
+func cleanHost(host string) string {
+	return strings.TrimSpace(strings.Trim(host, "\""))
 }
 
 // keepSecret applies the save rules to one secret: clear removes it, an empty value keeps prev, a
@@ -77,15 +99,20 @@ func (s *Settings) KeepStoredSecrets(prev *Settings) {
 	if prev != nil {
 		prevMedia, prevTorrent, prevNakama = prev.MediaPlayer, prev.Torrent, prev.Nakama
 	}
-	// A save without a section writes it empty: one that keeps the stored secrets is made for it.
+	// A save without a section writes it empty: one that keeps the stored secrets, and where
+	// they are sent, is made for it.
 	if s.MediaPlayer == nil && prevMedia != nil && (prevMedia.VlcPassword != "" || prevMedia.VcTranslateApiKey != "") {
-		s.MediaPlayer = &MediaPlayerSettings{}
+		s.MediaPlayer = &MediaPlayerSettings{
+			Host:                prevMedia.Host,
+			VcTranslateProvider: prevMedia.VcTranslateProvider,
+			VcTranslateBaseUrl:  prevMedia.VcTranslateBaseUrl,
+		}
 	}
 	if s.Torrent == nil && prevTorrent != nil && (prevTorrent.QBittorrentPassword != "" || prevTorrent.TransmissionPassword != "") {
-		s.Torrent = &TorrentSettings{}
+		s.Torrent = &TorrentSettings{QBittorrentHost: prevTorrent.QBittorrentHost, TransmissionHost: prevTorrent.TransmissionHost}
 	}
 	if s.Nakama == nil && prevNakama != nil && (prevNakama.HostPassword != "" || prevNakama.RemoteServerPassword != "") {
-		s.Nakama = &NakamaSettings{}
+		s.Nakama = &NakamaSettings{RemoteServerURL: prevNakama.RemoteServerURL}
 	}
 	// A section that is the stored one itself (a shallow copy of the cached settings) holds the
 	// stored secrets already, and is shared with every reader: it is never written to.
@@ -126,8 +153,20 @@ func (s *MediaPlayerSettings) KeepStoredSecrets(prev *MediaPlayerSettings) {
 	if prev != nil {
 		p = *prev
 	}
-	keepSecret(&s.VlcPassword, &s.ClearVlcPassword, &s.VlcPasswordConfigured, p.VlcPassword)
-	keepSecret(&s.VcTranslateApiKey, &s.ClearVcTranslateApiKey, &s.VcTranslateApiKeyConfigured, p.VcTranslateApiKey)
+	keepSecret(&s.VlcPassword, &s.ClearVlcPassword, &s.VlcPasswordConfigured,
+		sameDestination(p.VlcPassword, cleanHost(p.Host), cleanHost(s.Host)))
+	keepSecret(&s.VcTranslateApiKey, &s.ClearVcTranslateApiKey, &s.VcTranslateApiKeyConfigured,
+		sameDestination(p.VcTranslateApiKey, translateDestination(&p), translateDestination(s)))
+}
+
+// translateDestination is where the translation API key is sent: the provider, and for the
+// "openai-compatible" provider its endpoint.
+func translateDestination(s *MediaPlayerSettings) string {
+	provider := strings.ToLower(strings.TrimSpace(s.VcTranslateProvider))
+	if provider == "openai-compatible" {
+		return provider + "|" + strings.TrimSpace(s.VcTranslateBaseUrl)
+	}
+	return provider
 }
 
 // ForClient returns a copy without the qBittorrent and Transmission passwords.
@@ -156,8 +195,10 @@ func (s *TorrentSettings) KeepStoredSecrets(prev *TorrentSettings) {
 	if prev != nil {
 		p = *prev
 	}
-	keepSecret(&s.QBittorrentPassword, &s.ClearQBittorrentPassword, &s.QBittorrentPasswordConfigured, p.QBittorrentPassword)
-	keepSecret(&s.TransmissionPassword, &s.ClearTransmissionPassword, &s.TransmissionPasswordConfigured, p.TransmissionPassword)
+	keepSecret(&s.QBittorrentPassword, &s.ClearQBittorrentPassword, &s.QBittorrentPasswordConfigured,
+		sameDestination(p.QBittorrentPassword, cleanHost(p.QBittorrentHost), cleanHost(s.QBittorrentHost)))
+	keepSecret(&s.TransmissionPassword, &s.ClearTransmissionPassword, &s.TransmissionPasswordConfigured,
+		sameDestination(p.TransmissionPassword, cleanHost(p.TransmissionHost), cleanHost(s.TransmissionHost)))
 }
 
 // ForClient returns a copy without the Nakama host and remote server passwords.
@@ -187,5 +228,6 @@ func (s *NakamaSettings) KeepStoredSecrets(prev *NakamaSettings) {
 		p = *prev
 	}
 	keepSecret(&s.HostPassword, &s.ClearHostPassword, &s.HostPasswordConfigured, p.HostPassword)
-	keepSecret(&s.RemoteServerPassword, &s.ClearRemoteServerPassword, &s.RemoteServerPasswordConfigured, p.RemoteServerPassword)
+	keepSecret(&s.RemoteServerPassword, &s.ClearRemoteServerPassword, &s.RemoteServerPasswordConfigured,
+		sameDestination(p.RemoteServerPassword, strings.TrimSpace(p.RemoteServerURL), strings.TrimSpace(s.RemoteServerURL)))
 }

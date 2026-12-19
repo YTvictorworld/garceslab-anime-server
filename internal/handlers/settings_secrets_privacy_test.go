@@ -276,3 +276,17 @@ func TestServerStillUsesTheSecretsAfterAClientSave(t *testing.T) {
 	require.NotNil(t, env.app.Settings, "the running settings were not refreshed")
 	assert.Equal(t, fakeSettingsSecrets, storedSettingsSecrets(env.app.Settings), "the running settings lost the secrets")
 }
+
+// Review of #288: a client can't read the qBittorrent password, so it must not be able to send it
+// to a host of its choice by changing only the host: the password is removed with that save.
+func TestChangingWhereAPasswordGoesRemovesIt(t *testing.T) {
+	env := newSettingsSecretsEnv(t)
+	code, res := env.rawCall("PATCH", "/api/v1/settings/path", "web", "", map[string]any{"path": "torrent.qbittorrentHost", "value": "198.51.100.3"})
+	require.Equal(t, http.StatusOK, code, res)
+	want := map[string]string{}
+	for k, v := range fakeSettingsSecrets {
+		want[k] = v
+	}
+	want["torrent.qbittorrentPassword"] = ""
+	assertStoredSettingsSecrets(t, env, want, "the password followed the new host")
+}
