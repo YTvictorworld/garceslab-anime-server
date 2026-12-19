@@ -28,9 +28,10 @@ func supportsPendingFiles(p debrid.Provider) bool {
 	return ok
 }
 
-// pendingFilesMessage is the status text while the service fetches the release's metadata.
-func pendingFilesMessage(provider string) string {
-	return fmt.Sprintf("Waiting for %s to find the release's files…", provider)
+// pendingFilesMessage is the status text while the service fetches the release's metadata. It
+// never names the service: clients mustn't learn which one the server uses.
+func pendingFilesMessage() string {
+	return "Waiting for the release's files…"
 }
 
 // errDownloadStalled is the cause of a wait for the file list that gave up because the

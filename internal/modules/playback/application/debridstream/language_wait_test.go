@@ -141,8 +141,8 @@ func TestLanguageWait_StallFallsBack(t *testing.T) {
 	assert.Equal(t, []string{"kotopi", "varyg"}, provider.addedHashes())
 
 	msgs := streamMessages(ws)
-	assert.Contains(t, msgs, "Waiting for TorBox to prepare the Spanish release… 0%")
-	assert.Contains(t, msgs, "Waiting for TorBox to prepare the Spanish release… 5%")
+	assert.Contains(t, msgs, "Downloading the Spanish release… 0%")
+	assert.Contains(t, msgs, "Downloading the Spanish release… 5%")
 	assert.Contains(t, msgs, "Spanish release not ready, starting another release…")
 	for _, m := range msgs {
 		assert.NotContains(t, m, "cdn.invalid", "no links in status texts")
@@ -228,6 +228,7 @@ func TestLanguageWait_Unit(t *testing.T) {
 		}
 	})
 	t.Run("status text", func(t *testing.T) {
-		assert.Equal(t, "Waiting for TorBox to prepare the Spanish release… 37%", waitingMessage(providerName("torbox"), "Spanish", 37))
+		assert.Equal(t, "Downloading the Spanish release… 37%", waitingMessage("Spanish", 37), "never the service's name")
+		assert.Equal(t, "TorBox", providerName("torbox"), "the logs may name it")
 	})
 }

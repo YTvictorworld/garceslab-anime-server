@@ -29,7 +29,7 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 	if err != nil {
 		// #278: the magnet link's trackers can hold a private tracker's passkey; log its hash only.
 		r.logger.Error().Err(logging.RedactError(err)).Str("magnet", logging.RedactMagnet(opts.Magnet)).Msgf("debridstream: Error adding torrent %s", opts.Torrent.InfoHash)
-		return nil, err
+		return nil, clientError(err) // shown on the file list: no link, no service name
 	}
 
 	fileMetadataMap := make(map[string]*habari.Metadata)

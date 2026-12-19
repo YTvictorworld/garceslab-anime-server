@@ -1,7 +1,7 @@
 # Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service
 
 Date: 2026-12
-Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/playback/application/debridstream/`, `internal/modules/debrid/contracts/pending_files.go`, `internal/modules/debrid/infrastructure/torbox/file_list.go`, `docs/architecture/debrid-stream-start.md`, `internal/modules/playback/README.md`
+Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/playback/domain/clienttext.go`, `internal/modules/playback/application/debridstream/`, `internal/modules/debrid/contracts/pending_files.go`, `internal/modules/debrid/infrastructure/torbox/file_list.go`, `docs/architecture/debrid-stream-start.md`, `docs/features/subtitle-autoselect.md`, `internal/modules/playback/README.md`
 
 ## 2026-12 (a stuck download stops at the stall, not after 10 minutes)
 
@@ -29,3 +29,17 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   waited-for language release (its file choice and "same work?" check need the list), keep the
   lookup. The flow golden loses the three `GetTorrentInfo` calls of uncached picks, on purpose.
   See `docs/architecture/debrid-stream-start.md`; tests in `debridstream/skip_lookup_test.go`.
+
+## 2026-12 (stream start messages don't name the debrid service)
+
+- **Neutral client texts** (`domain/clienttext.go`: `ClientText`; `debridstream/client_text.go`,
+  `start_stream.go`, `start_run.go`, `pending_files.go`, `language_wait.go`, `previews.go`):
+  the TV and the web read "Waiting for TorBox to find the release's files…" and "Waiting for
+  TorBox to prepare the Spanish release… 37%", and provider errors such as "torbox: Failed to
+  add torrent: Post "https://api.torbox.app/…"" in the "Failed to …" statuses, the player's
+  abort reason, an awaited start's HTTP answer, the step reasons and the file list's error.
+  Now they read "Waiting for the release's files…", "Downloading the Spanish release… 37%" and
+  "debrid service: Failed to add torrent: Post "(link)"": no service name, no link. The
+  server's logs keep the names. Both characterization goldens change only in these texts, on
+  purpose. See `docs/architecture/debrid-stream-start.md`; tests in `domain/clienttext_test.go`,
+  `debridstream/client_text_test.go`.
