@@ -18,6 +18,8 @@ type tunables struct {
 	downloadRetryDelay func(n int) time.Duration
 	// isMobile tells whether downloads run on a phone (temporary files in the app's folder).
 	isMobile func() bool
+	// addSettle is the pause after adding the release (domain.StartPolicy.AddSettle).
+	addSettle time.Duration
 	// languageStall is how long the download progress may stay unchanged before a language wait
 	// gives up.
 	languageStall time.Duration
@@ -37,6 +39,9 @@ const defaultDownloadAttempts = 3
 func (t tunables) startPolicy() domain.StartPolicy {
 	p := domain.DefaultStartPolicy()
 	p.LanguageWaitLimit = languageWaitLimit()
+	if t.addSettle > 0 {
+		p.AddSettle = t.addSettle
+	}
 	if t.languageStall > 0 {
 		p.LanguageStall = t.languageStall
 	}

@@ -7,7 +7,8 @@ type startFailedKey struct{}
 
 // WithStartFailedHook returns ctx with a hook that StartStream calls when the start fails after it
 // has already returned (the debrid link never came, the file can't be streamed, the player
-// couldn't open it). A failure before StartStream returns is its error instead. The viewer
+// couldn't open it). A failure before StartStream returns is its error instead (a "noneAndAwait"
+// start that fails while it waits for the link does both, #267). The viewer
 // sessions use it to free the relayed playback lane a failed start took. The hook may be called
 // from another goroutine and more than once.
 func WithStartFailedHook(ctx context.Context, f func()) context.Context {

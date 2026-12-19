@@ -26,6 +26,7 @@ type streamSlot struct {
 	currentStreamUrl      string
 
 	stopped bool
+	stopCh  chan struct{} // closed by stop (made by done)
 }
 
 // takeSlot gives the new stream its slot and stops the streams it replaces: a
@@ -188,9 +189,25 @@ func (sl *streamSlot) isStopped() bool {
 	return sl.stopped
 }
 
+// done returns a channel that is closed once the slot is stopped (already closed if it is).
+func (sl *streamSlot) done() <-chan struct{} {
+	sl.mu.Lock()
+	defer sl.mu.Unlock()
+	if sl.stopCh == nil {
+		sl.stopCh = make(chan struct{})
+		if sl.stopped {
+			close(sl.stopCh)
+		}
+	}
+	return sl.stopCh
+}
+
 // stop cancels the slot's goroutines and returns its torrent item id.
 func (sl *streamSlot) stop() string {
 	sl.mu.Lock()
+	if !sl.stopped && sl.stopCh != nil {
+		close(sl.stopCh)
+	}
 	sl.stopped = true
 	cancel := sl.downloadCtxCancelFunc
 	sl.downloadCtxCancelFunc = nil

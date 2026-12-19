@@ -102,6 +102,15 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   plays on the server); the native auto-watching does (step 6 above). A plugin's list
   writes about the session's anime act for the session's profile
   ([profiles-extensions.md](profiles-extensions.md)).
+- A `noneAndAwait` start answers only once its link step ended, whichever way it ended
+  (#267): with the link ready it answers OK; if it failed (no link, or a plugin asked to check
+  the file and it can't be streamed) it answers with that failure, like a start that failed
+  earlier (500), and its viewer session or relayed lane is freed as for any failed start; if it
+  was cancelled or replaced it answers OK, as a start cancelled earlier does. Before, a failed
+  or cancelled file check, or a plugin that changed the playback type, left the request waiting
+  forever.
+- The start's short waits (the pause after adding the release, the wait between a plugin's
+  file checks) end as soon as the start is cancelled or replaced, instead of running out first.
 
 ## Events routing
 

@@ -73,6 +73,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	// (ErrStartSuperseded, or ErrStartSessionEnded if its session ended for another reason: #263),
 	// without taking the newer start's stream. Only a start that got its slot records its options
 	// as the previous ones (in takeSlotFor, #263).
+	// linkStepStarted: the link step (the goroutine below) runs and owns how the start ends.
+	linkStepStarted := false
 	slot, err := s.takeSlotFor(opts, playback.ViewerSessionID(ctx), playback.ViewerSessionCurrent(ctx))
 	if err != nil {
 		run.move(domain.StartCancelled, refusedReason(err))
@@ -83,7 +85,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		ctx = releases.WithStatusClient(ctx, slot.clientId)
 	}
 	defer func() {
-		if err != nil {
+		// Once the link step started, it tells the viewer sessions how the start ended (#267: an
+		// awaited start that failed there returns its failure too).
+		if err != nil && !linkStepStarted {
 			s.notifyDirect(slot, DirectStreamFailed)
 		}
 	}()
@@ -91,12 +95,12 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	// Garceslab Anime: per-step durations, one INFO line per start (start_timings.go). The
 	// link step logs it when the stream URL arrives; an earlier failure logs it here.
 	timings := newStartTimings(opts.MediaId, opts.EpisodeNumber)
-	linkStepStarted := false
 	defer func() {
 		switch {
+		case linkStepStarted: // the link step logs its own
 		case err != nil:
 			timings.log(s.repository.logger, "failed")
-		case !linkStepStarted:
+		default:
 			timings.log(s.repository.logger, "cancelled") // replaced or closed before the add
 		}
 	}()
@@ -265,7 +269,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		return fmt.Errorf("debridstream: Failed to add torrent: %w", err)
 	}
 
-	time.Sleep(policy.AddSettle)
+	// The pause ends early if the start is cancelled or replaced meanwhile: begin then says so.
+	settle := time.NewTimer(policy.AddSettle)
+	select {
+	case <-settle.C:
+	case <-slot.done():
+		settle.Stop()
+	}
 
 	// Save the current torrent item id
 	ctx, cancelCtx := context.WithCancel(context.Background())
@@ -277,10 +287,14 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		return nil
 	}
 
+	// The answer of a "noneAndAwait" start: the link step closes readyCh once, at the latest when
+	// it ends, whichever way it ends (#267), with awaitErr set if the start failed.
 	readyCh := make(chan struct{})
+	var awaitErr error
 	readyOnce := sync.Once{}
 	ready := func() {
 		readyOnce.Do(func() {
+			awaitErr = run.failure()
 			close(readyCh)
 		})
 	}
@@ -288,6 +302,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	// Launch a goroutine that will listen to the added torrent's status
 	linkStepStarted = true
 	go func(ctx context.Context) {
+		// First, so it runs last: after a panic was recovered and moved the start to failed.
+		defer ready()
 		defer util.HandlePanicInModuleThen("debrid/client/StartStream", func() {
 			run.move(domain.StartFailed, "the start stopped on an internal error")
 			failedLate()
@@ -422,12 +438,10 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		if ctx.Err() != nil {
 			run.move(domain.StartCancelled, cancelledReason)
 			s.repository.logger.Debug().Msg("debridstream: Context cancelled, stopping stream")
-			ready()
 			return
 		}
 		if opts.PlaybackType == PlaybackTypeNativePlayer && !s.repository.directStreamManager.IsOpenActive(opts.ClientId) {
 			run.move(domain.StartCancelled, playerClosedReason)
-			ready()
 			return
 		}
 
@@ -447,7 +461,6 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 					Message:     fmt.Sprintf("Failed to get stream URL, %v", err),
 				})
 			}
-			ready()
 			return
 		}
 
@@ -501,7 +514,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 							Message:     "Checking stream file...",
 						})
 						retries++
-						time.Sleep(time.Duration(skipCheckEvent.RetryDelay) * time.Second)
+						// A cancel ends the wait; the loop then stops as cancelled.
+						retryWait := time.NewTimer(time.Duration(skipCheckEvent.RetryDelay) * time.Second)
+						select {
+						case <-retryWait.C:
+						case <-ctx.Done():
+							retryWait.Stop()
+						}
 						continue
 					}
 					break streamUrlCheckLoop
@@ -522,7 +541,6 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		if ctx.Err() != nil {
 			run.move(domain.StartCancelled, cancelledReason)
 			s.repository.logger.Debug().Msg("debridstream: Context cancelled, stopping stream")
-			ready()
 			return
 		}
 
@@ -548,7 +566,6 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		if event.DefaultPrevented {
 			s.repository.logger.Debug().Msg("debridstream: Stream prevented by hook")
-			ready()
 			return
 		}
 
@@ -661,6 +678,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		s.repository.logger.Debug().Msg("debridstream: Waiting for stream to be ready")
 		<-readyCh
 		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+		if awaitErr != nil {
+			return awaitErr // the link step already told the viewer sessions (#267)
+		}
 	}
 
 	return nil
