@@ -14,6 +14,7 @@ func TestDefaultStartPolicy(t *testing.T) {
 	assert.Equal(t, 2*time.Hour, p.FilesLimit, "only a safety net: the stall cuts a stuck download")
 	assert.Equal(t, 45*time.Second, p.FilesStall, "the same stall window as the language wait")
 	assert.Equal(t, 5*time.Minute, p.FilesSlowPhaseStall, "fetching the metadata, processing at 100 %")
+	assert.Equal(t, 10*time.Minute, p.FilesNoDataLimit, "peers coming and going without a byte")
 	assert.Equal(t, 5, p.FilesReadFailures)
 	assert.Equal(t, 3*time.Minute, p.LanguageWaitLimit)
 	assert.Equal(t, 45*time.Second, p.LanguageStall)
@@ -129,14 +130,51 @@ func TestFilesWaitGivesUp(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			reason, stalled, gaveUp := def.FilesWaitGivesUp(tt.elapsed, tt.sinceProgress, tt.last)
+			reason, stalled, gaveUp := def.FilesWaitGivesUp(tt.elapsed, tt.sinceProgress, tt.sinceProgress, tt.last)
 			assert.Equal(t, tt.want, reason)
 			assert.Equal(t, tt.stalled, stalled)
 			assert.Equal(t, tt.want != "", gaveUp)
 		})
 	}
 	short := StartPolicy{FilesLimit: time.Minute, FilesStall: 100*time.Millisecond + 300*time.Microsecond}
-	reason, stalled, _ := short.FilesWaitGivesUp(time.Second, time.Second, moving)
+	reason, stalled, _ := short.FilesWaitGivesUp(time.Second, time.Second, time.Second, moving)
 	assert.Equal(t, "the download stopped: no progress for 100ms (at 37%)", reason, "short test windows are rounded to ms")
 	assert.True(t, stalled)
+}
+
+// Final review of #289: weak signs (peers or seeders coming and going, a moment of speed) keep
+// the wait going only up to the no-data limit; real progress (bytes, fraction, state) resets it.
+func TestFilesWaitGivesUpOnWeakSignsAlone(t *testing.T) {
+	def := DefaultStartPolicy()
+	last := DownloadSnapshot{Reported: true, State: "downloading", Done: 0.12, Peers: 3}
+	tests := []struct {
+		name                        string
+		sinceProgress, sinceAdvance time.Duration
+		want                        string
+	}{
+		{"peers come and go, 9 min without a byte: not yet", 2 * time.Second, 9 * time.Minute, ""},
+		{"peers come and go, 10 min without a byte: cut", 2 * time.Second, 10 * time.Minute, "the download stopped: nothing downloaded for 10m0s (at 12%)"},
+		{"bytes keep coming: an hour is fine", time.Second, time.Second, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reason, stalled, gaveUp := def.FilesWaitGivesUp(time.Hour, tt.sinceProgress, tt.sinceAdvance, last)
+			assert.Equal(t, tt.want, reason)
+			assert.Equal(t, tt.want != "", stalled)
+			assert.Equal(t, tt.want != "", gaveUp)
+		})
+	}
+
+	prev := DownloadSnapshot{Reported: true, State: "downloading", Done: 0.12, Peers: 3}
+	peers := prev
+	peers.Peers = 2
+	assert.True(t, peers.Moved(prev), "a sign of life")
+	assert.False(t, peers.Advanced(prev), "but no progress")
+	speed := prev
+	speed.Speed = 4096
+	assert.True(t, speed.Moved(prev))
+	assert.False(t, speed.Advanced(prev))
+	bytes := prev
+	bytes.Done = 0.1201
+	assert.True(t, bytes.Advanced(prev))
 }

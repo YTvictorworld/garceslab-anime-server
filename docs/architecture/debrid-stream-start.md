@@ -245,6 +245,11 @@ continues with the usual download wait.
     size), `download_speed`, `seeds` and `peers` even while its file list is still `null`. A
     service that reports nothing about the download (only the file list) can't be judged
     stalled: only the ceiling applies to it.
+  - **Weak signs alone keep it going for 10 minutes at most** (`StartPolicy.FilesNoDataLimit`):
+    a moment of speed or peers and seeders coming and going reset the 45 s window, but when no
+    byte, fraction or state has moved for 10 minutes the wait gives up anyway ("The download
+    stopped: nothing downloaded for 10m0s (at 12%). Try another release."), so a dead torrent
+    whose peer count oscillates doesn't wait for the ceiling.
   - **Slow phases get 5 minutes instead of 45 s** (`StartPolicy.FilesSlowPhaseStall`): fetching
     the torrent's metadata (a state with "meta", TorBox's `metaDL`, often with no seeder yet)
     and processing the finished download (100 % or a "processing" state while the file list is

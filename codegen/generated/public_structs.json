@@ -60103,6 +60103,17 @@
         "comments": []
       },
       {
+        "name": "FilesNoDataLimit",
+        "jsonName": "FilesNoDataLimit",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "FilesReadFailures",
         "jsonName": "FilesReadFailures",
         "goType": "int",

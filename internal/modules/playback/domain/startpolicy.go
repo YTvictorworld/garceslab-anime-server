@@ -27,6 +27,10 @@ type StartPolicy struct {
 	// (TorBox's "metaDL", with no seeder yet) or processing the finished download (100 %, the
 	// file list still empty). Still bounded, so a dead torrent doesn't wait for the ceiling.
 	FilesSlowPhaseStall time.Duration
+	// FilesNoDataLimit bounds how long the wait goes on while only weak signs come (peers or
+	// seeders coming and going, a moment of speed) and no byte, fraction or state moves: a dead
+	// torrent whose peer count oscillates mustn't wait for the ceiling.
+	FilesNoDataLimit time.Duration
 	// FilesReadFailures is how many reads in a row may fail before the wait gives up.
 	FilesReadFailures int
 	// LanguageWaitLimit bounds the wait for an uncached release in the profile's subtitle
@@ -45,6 +49,8 @@ const (
 	DefaultStall = 45 * time.Second
 	// DefaultSlowPhaseStall is FilesSlowPhaseStall's default.
 	DefaultSlowPhaseStall = 5 * time.Minute
+	// DefaultNoDataLimit is FilesNoDataLimit's default.
+	DefaultNoDataLimit = 10 * time.Minute
 	// DefaultLanguageWait is LanguageWaitLimit's default.
 	DefaultLanguageWait = 3 * time.Minute
 	// MaxLanguageWait is the longest LanguageWaitLimit the server accepts.
@@ -59,6 +65,7 @@ func DefaultStartPolicy() StartPolicy {
 		FilesLimit:          DefaultFilesLimit,
 		FilesStall:          DefaultStall,
 		FilesSlowPhaseStall: DefaultSlowPhaseStall,
+		FilesNoDataLimit:    DefaultNoDataLimit,
 		FilesReadFailures:   5,
 		LanguageWaitLimit:   DefaultLanguageWait,
 		LanguageStall:       DefaultStall,
@@ -113,21 +120,32 @@ func (s DownloadSnapshot) Percent() int {
 	return int(s.Done * 100)
 }
 
-// Moved reports whether s shows progress since prev: a download speed above zero (bytes are
-// coming, even when the service rounds or refreshes the fraction slowly: a big pack can take
-// more than the stall window per percent), or a change of the downloaded fraction or bytes, of
-// the seeders, of the peers or of the service's state (the metadata found, the download
-// started). The first report counts too. Peers that stay connected without sending anything
-// don't count: a real TorBox torrent sat "incomplete" at 0.6 % with 2 peers and speed 0. A
-// snapshot the service didn't report never moves.
-func (s DownloadSnapshot) Moved(prev DownloadSnapshot) bool {
+// Advanced reports whether s shows real progress since prev: a change of the downloaded
+// fraction or bytes, or of the service's state (the metadata found, the download started). The
+// first report counts too. A snapshot the service didn't report never advances.
+func (s DownloadSnapshot) Advanced(prev DownloadSnapshot) bool {
 	if !s.Reported {
 		return false
 	}
-	if !prev.Reported || s.Speed > 0 {
+	if !prev.Reported {
 		return true
 	}
-	return s.Done != prev.Done || s.Bytes != prev.Bytes || s.Seeders != prev.Seeders || s.Peers != prev.Peers || s.State != prev.State
+	return s.Done != prev.Done || s.Bytes != prev.Bytes || s.State != prev.State
+}
+
+// Moved reports whether s shows any sign of life since prev: real progress (Advanced), or a weak
+// sign: a download speed above zero (bytes may be coming while the service refreshes or rounds
+// the fraction slowly), or a change of the seeders or peers. Peers that stay connected without
+// sending anything don't count: a real TorBox torrent sat "incomplete" at 0.6 % with 2 peers
+// and speed 0. Weak signs alone only keep the wait going for StartPolicy.FilesNoDataLimit.
+func (s DownloadSnapshot) Moved(prev DownloadSnapshot) bool {
+	if s.Advanced(prev) {
+		return true
+	}
+	if !s.Reported {
+		return false
+	}
+	return s.Speed > 0 || s.Seeders != prev.Seeders || s.Peers != prev.Peers
 }
 
 // SlowPhase reports whether the service is in a phase where nothing visibly moves for a while
@@ -141,10 +159,11 @@ func (s DownloadSnapshot) SlowPhase() bool {
 
 // FilesWaitGivesUp decides whether the wait for the file list of a release added without it
 // gives up, and says why in plain words: elapsed is the time since the wait began,
-// sinceProgress the time since the download last moved (or since the wait began), last the
-// service's last report. The ceiling is checked first; the stall only counts when the service
-// reports the download.
-func (p StartPolicy) FilesWaitGivesUp(elapsed, sinceProgress time.Duration, last DownloadSnapshot) (reason string, stalled, gaveUp bool) {
+// sinceProgress the time since the download last showed any sign of life (Moved),
+// sinceAdvance the time since it last really progressed (Advanced; both from the wait's start
+// when nothing came), last the service's last report. The ceiling is checked first; the stall
+// and the no-data limit only count when the service reports the download.
+func (p StartPolicy) FilesWaitGivesUp(elapsed, sinceProgress, sinceAdvance time.Duration, last DownloadSnapshot) (reason string, stalled, gaveUp bool) {
 	switch {
 	case elapsed >= p.FilesLimit:
 		return fmt.Sprintf("the release's files were not found within %s", p.FilesLimit.Round(time.Millisecond)), false, true
@@ -155,6 +174,9 @@ func (p StartPolicy) FilesWaitGivesUp(elapsed, sinceProgress time.Duration, last
 	}
 	if last.Reported && stall > 0 && sinceProgress >= stall {
 		return fmt.Sprintf("the download stopped: no progress for %s (at %d%%)", stall.Round(time.Millisecond), last.Percent()), true, true
+	}
+	if last.Reported && p.FilesNoDataLimit > 0 && sinceAdvance >= p.FilesNoDataLimit {
+		return fmt.Sprintf("the download stopped: nothing downloaded for %s (at %d%%)", p.FilesNoDataLimit.Round(time.Millisecond), last.Percent()), true, true
 	}
 	return "", false, false
 }

@@ -91,3 +91,12 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
 - **Documented** (`docs/architecture/debrid-stream-start.md`): a TV viewer session ends after
   15 minutes without requests, which cancels its start, so the 2 h ceiling applies mostly to
   the web and plugins. No code change.
+
+## 2026-12 (final review of #289: weak signs alone don't keep a dead download waiting)
+
+- **No-data limit** (`domain/startpolicy.go`: `DownloadSnapshot.Advanced`,
+  `StartPolicy.FilesNoDataLimit`; `debridstream/pending_files.go`): peers or seeders coming and
+  going, or a moment of speed, reset the 45 s window, so a dead torrent whose peer count
+  oscillated waited for the 2 h ceiling. Now, when no byte, fraction or state moves for 10
+  minutes, the wait gives up anyway. Tests in `domain/startpolicy_test.go` and
+  `debridstream/pending_files_stall_test.go`.

@@ -25,6 +25,7 @@ type statusProvider struct {
 	done  func(read int) float64
 	state func(read int) string // nil: "downloading"
 	speed func(read int) int64  // nil: 0
+	peers func(read int) int    // nil: 0
 }
 
 func (p *statusProvider) AddedTorrentStatus(id string) (*debrid.AddedTorrentStatus, error) {
@@ -44,7 +45,11 @@ func (p *statusProvider) AddedTorrentStatus(id string) (*debrid.AddedTorrentStat
 	if p.speed != nil {
 		speed = p.speed(n)
 	}
-	return &debrid.AddedTorrentStatus{Info: info, State: state, Done: done, DownloadedBytes: int64(done * 1000), Seeders: 1, DownloadSpeed: speed}, nil
+	peers := 0
+	if p.peers != nil {
+		peers = p.peers(n)
+	}
+	return &debrid.AddedTorrentStatus{Info: info, State: state, Done: done, DownloadedBytes: int64(done * 1000), Seeders: 1, Peers: peers, DownloadSpeed: speed}, nil
 }
 
 func stallTune(t *testing.T, stall, limit time.Duration) {
@@ -251,4 +256,26 @@ func TestManualSelection_UncachedDownloadShowsItsProgress(t *testing.T) {
 	for _, m := range msgs {
 		assertNeutral(t, "a debrid-stream-state message", m)
 	}
+}
+
+// Final review of #289: a dead torrent whose peer count oscillates (3, 2, 3, 4…) without a byte
+// coming kept resetting the stall and waited for the 2 h ceiling. Weak signs alone now keep the
+// wait going only up to the no-data limit.
+func TestManualSelection_OscillatingPeersWithoutBytesAreCutAtTheNoDataLimit(t *testing.T) {
+	stallTune(t, 50*time.Millisecond, time.Minute)
+	setTestTune(t, func(tu *tunables) { tu.pendingFilesNoDataLimit = 200 * time.Millisecond })
+	provider := &statusProvider{
+		pendingProvider: pendingProvider{
+			waitProvider: waitProvider{ready: map[string]bool{"nia": true}},
+			files:        map[string][]*debrid.TorrentItemFile{"nia": {torboxFile("x.mkv", 0)}},
+			after:        1 << 30,
+		},
+		done:  func(int) float64 { return 0.12 },
+		peers: func(n int) int { return []int{3, 2, 3, 4}[n%4] },
+	}
+	repo, ws, _ := newSessionTestRepo(t, provider)
+
+	require.NoError(t, repo.StartStream(context.Background(), manualStart("nia", niaMeGusta, nil)))
+
+	waitForMessage(t, ws, "The download stopped: nothing downloaded for 200ms (at 12%). Try another release.")
 }

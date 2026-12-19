@@ -64,7 +64,8 @@ func stalledMessage(err error) string {
 
 // waitForAddedFiles reads the file list of the account's torrent id every policy.FilesPoll until
 // it has files or ctx ends. It gives up when the download the service reports stops moving for
-// policy.FilesStall (a *stalledError), or after the policy.FilesLimit ceiling (plan §4.6 bis: no
+// policy.FilesStall, or when only weak signs (peers coming and going) come without a byte for
+// policy.FilesNoDataLimit (a *stalledError), or after the policy.FilesLimit ceiling (plan §4.6 bis: no
 // fixed short limit, a slow download that keeps moving isn't cut). Transient read errors are
 // retried (policy.FilesReadFailures in a row end the wait).
 //
@@ -74,7 +75,7 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata 
 		return nil, errNoAddedFileLister
 	}
 	began := time.Now()
-	lastMove := began
+	lastMove, lastAdvance := began, began
 	var last domain.DownloadSnapshot
 	tick := time.NewTicker(policy.FilesPoll)
 	defer tick.Stop()
@@ -96,6 +97,9 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata 
 			if files.Progress.Moved(last) {
 				lastMove = time.Now()
 			}
+			if files.Progress.Advanced(last) {
+				lastAdvance = time.Now()
+			}
 			if files.Progress.Reported {
 				last = files.Progress
 				if onProgress != nil {
@@ -103,7 +107,7 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata 
 				}
 			}
 		}
-		if reason, stalled, gaveUp := policy.FilesWaitGivesUp(time.Since(began), time.Since(lastMove), last); gaveUp {
+		if reason, stalled, gaveUp := policy.FilesWaitGivesUp(time.Since(began), time.Since(lastMove), time.Since(lastAdvance), last); gaveUp {
 			if stalled {
 				return nil, &stalledError{reason: reason}
 			}
