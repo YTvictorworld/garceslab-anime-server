@@ -6,6 +6,7 @@ import (
 
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/player"
+	"seanime/internal/testutil/leakcheck"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 
@@ -78,4 +79,25 @@ func TestVideoCoreRemoveEventListenerDuringEventsIsSafe(t *testing.T) {
 		// the two, as with a plugin's scheduler.
 		p.removeEventListener(goja.FunctionCall{Arguments: []goja.Value{vm.ToValue("video-paused")}})
 	}
+}
+
+// Calling addEventListener twice for the same event replaces the listener; the old one's goroutine
+// must end. It stayed forever (also after the plugin was unloaded, which only walks the listeners
+// that are still registered).
+func TestVideoCoreAddEventListenerTwiceLeavesNoGoroutineBehind(t *testing.T) {
+	appCtx, _, _ := newVideoCoreTestContext(t)
+	_, vm, scheduler := newRaceTestVideoCore(t, appCtx)
+	base := leakcheck.Baseline(t)
+
+	require.NoError(t, scheduler.Schedule(func() error {
+		_, err := vm.RunString(`
+			for (let i = 0; i < 10; i++) {
+				videoCore.addEventListener("video-paused", () => {})
+			}
+			videoCore.removeEventListener("video-paused")
+		`)
+		return err
+	}))
+
+	leakcheck.Goroutines(t, base)
 }

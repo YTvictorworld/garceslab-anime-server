@@ -590,6 +590,12 @@ func (p *VideoCore) addEventListener(call goja.FunctionCall) goja.Value {
 		p.subscribeToEvents()
 	}
 
+	// Garceslab Anime (#285): a second listener for the same event replaces the first, so end the
+	// first one's goroutine (it used to run forever, also after the plugin was unloaded, which
+	// only closes the listeners that are still registered).
+	if old, ok := p.listeners.Get(eventId); ok {
+		old.close()
+	}
 	p.listeners.Set(eventId, listener)
 
 	go func() {
