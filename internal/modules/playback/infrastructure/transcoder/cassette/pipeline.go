@@ -453,8 +453,14 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 		return nil
 	}
 
-	// acquire a slot from the governor
-	release, err := p.governor.Acquire(p.ctx)
+	// acquire a slot from the governor. The wait ends with the request (ctx: its client left, or
+	// its deadline passed) or with the pipeline: with every slot taken (a stuck ffmpeg holds one),
+	// waiting on the pipeline alone kept the request past its deadline, without end.
+	acquireCtx, cancelAcquire := context.WithCancel(ctx)
+	stopAcquireOnStop := context.AfterFunc(p.ctx, cancelAcquire)
+	release, err := p.governor.Acquire(acquireCtx)
+	stopAcquireOnStop()
+	cancelAcquire()
 	if err != nil {
 		return fmt.Errorf("cassette: governor denied slot: %w", err)
 	}
@@ -468,13 +474,27 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 
 	headCtx, headCancel := context.WithCancel(p.ctx)
 
+	// The head counts in activeHeadsWg from now on, before its ffmpeg starts: Stop's channel
+	// (closed once activeHeadsWg is done) must not close while an ffmpeg started here, but not
+	// registered yet, is still running. It used to be counted only at registration, so a stop
+	// in between said the pipeline had stopped while that ffmpeg still ran and held its governor
+	// slot. Added under headsMu and only while the pipeline isn't stopped: Stop cancels the
+	// context, then takes headsMu, then waits, so the Add never races with the Wait.
 	p.headsMu.Lock()
+	if p.ctx.Err() != nil {
+		p.headsMu.Unlock()
+		headCancel()
+		release()
+		return fmt.Errorf("cassette: pipeline cancelled")
+	}
+	p.activeHeadsWg.Add(1)
 	encoderID := len(p.heads)
 	p.heads = append(p.heads, head{segment: start, end: end, cancel: headCancel})
 	p.headsMu.Unlock()
 	// Until its ffmpeg is registered, any way out frees the head's slot: a slot left as
 	// {segment, end, cmd: nil} looks like an encoder working on that range, so requests for those
-	// segments would never start one again (they would wait 30 s and fail).
+	// segments would never start one again (they would wait 30 s and fail). Once registered, the
+	// reaper (reapProcess) frees it and marks the head done in activeHeadsWg.
 	registered := false
 	defer func() {
 		if !registered {
@@ -482,6 +502,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 			p.heads[encoderID] = deletedHead()
 			p.headsMu.Unlock()
 			headCancel()
+			p.activeHeadsWg.Done()
 		}
 	}()
 
@@ -606,8 +627,9 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 
 	// Register the process under headsMu, and only while the pipeline isn't stopped: Stop cancels
 	// the context, then takes headsMu to kill the heads, then waits on activeHeadsWg. A head
-	// registered first is killed and waited for; one that comes after sees the cancelled context
-	// and stops itself. Adding to the wait group after the wait started was a data race.
+	// registered first is killed by Stop; one that comes after sees the cancelled context and
+	// stops itself. Either way Stop's wait lasts until the process is reaped (the head was
+	// counted in activeHeadsWg before ffmpeg started).
 	p.headsMu.Lock()
 	if p.ctx.Err() != nil || headCtx.Err() != nil { // stopped, or this head cancelled (a seek) meanwhile
 		p.heads[encoderID] = deletedHead() // free the slot now (the deferred cleanup does it too)
@@ -621,7 +643,6 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	registered = true
 	p.heads[encoderID].cmd = cmd
 	p.heads[encoderID].stdin = stdin
-	p.activeHeadsWg.Add(1)
 	p.headsMu.Unlock()
 
 	// read segment list from stdout

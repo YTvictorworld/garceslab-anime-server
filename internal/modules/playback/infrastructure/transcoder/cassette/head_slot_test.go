@@ -40,11 +40,16 @@ func (w *seekCancelWriter) Write(b []byte) (int, error) {
 
 func newSlotTestPipeline(t *testing.T, ffmpeg string, logs *seekCancelWriter) (*Cassette, *Pipeline) {
 	t.Helper()
-	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
 	logger := zerolog.Nop()
 	if logs != nil {
 		logger = zerolog.New(logs).Level(zerolog.TraceLevel)
 	}
+	return newSlotTestPipelineWithLogger(t, ffmpeg, logger)
+}
+
+func newSlotTestPipelineWithLogger(t *testing.T, ffmpeg string, logger zerolog.Logger) (*Cassette, *Pipeline) {
+	t.Helper()
+	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
 	c, err := New(&NewCassetteOptions{
 		Logger:      &logger,
 		HwAccelKind: "cpu",

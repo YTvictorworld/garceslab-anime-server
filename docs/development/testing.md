@@ -761,6 +761,18 @@ and channels, never sleeps.
   and a stop at once, 30 times; it fails under `-race` before the fix. A head now registers
   (`activeHeadsWg.Add`) under `headsMu` and only if the pipeline's context isn't cancelled;
   otherwise it kills its own ffmpeg.
+- **"Stopped" means every process exited** (found when `TestStuckEncoderStopBlocksOnlyItsOwnPipeline`
+  hung on CI, about 1 run in 100 with 4 CPUs): a head counted in `activeHeadsWg` only once its
+  ffmpeg was registered, so a stop that came while the ffmpeg was starting closed the pipeline's
+  `stopped` channel at once, while that ffmpeg still ran and held its governor slot. The next
+  pipeline of the quality then stopped waiting for it, and with every slot taken its request
+  waited for a slot without end: `Governor.Acquire` waited on the pipeline's context, not the
+  request's. `TestStopWaitsForAnFfmpegStillStarting` holds `headsMu` from the "spawning ffmpeg"
+  log line until the fake ffmpeg runs, then stops the pipeline: `stopped` must stay open until
+  that ffmpeg exits (it fails on the code before). `TestSegmentRequestWaitingForAGovernorSlotEndsWithItsContext`
+  takes every slot and expects a 200 ms request to return (it hung before). A head now counts in
+  `activeHeadsWg` from the moment it takes its slot in the pipeline (under `headsMu`, only while
+  the pipeline isn't stopped), and the governor wait ends with the request or the pipeline.
 - **Signal everything first, then wait** (#255, second review): `Session.Kill` stopped its
   pipelines one after the other, waiting for each, so behind a stuck 480p stop the audio encoder
   was never stopped (its ffmpeg kept running and its governor slot). `TestStuckVideoStopStillStopsTheAudio`
