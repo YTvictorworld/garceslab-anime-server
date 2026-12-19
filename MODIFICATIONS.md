@@ -153,6 +153,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### privacy
 
 - [2026-12 · Debrid errors never show the service's link or API key (#272)](modifications/privacy/2026-12-debrid-errors-without-token-272.md)
+- [2026-12 · Download links, magnet passkeys and download file names stay private and contained (#278)](modifications/privacy/2026-12-links-passkeys-and-file-names-278.md)
 - [2026-12 · Provider links out of the logs (#79)](modifications/privacy/2026-12-provider-links-out-of-logs-79.md)
 
 ### profiles

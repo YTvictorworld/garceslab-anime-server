@@ -142,6 +142,22 @@ see the whole chain (`context.Canceled`, a sentinel wrapped next to the HTTP err
 an awaited start (the HTTP 500 body, a plugin's rejected promise), its step reasons and its
 logs; so do the debrid routes and the plugin debrid API.
 
+Since #278 the same rule covers the rest of the way to the player and the local download:
+
+- The direct stream logs the download link (TorBox's carries the token) only as its scheme and
+  host, the HTTP read seeker and the content type check redact their errors, and an error from
+  a stream that fails to load is redacted before it is shown on the player (the TV).
+- `RedactText` also hides URL-encoded parameters (`token%3D…`), JSON members (`"token":"…"`),
+  `X-Api-Key:` and `api_key:` values, `Authorization: Basic …` and `Token …` credentials and
+  JSON-escaped URLs (`https:\/\/…`), and leaves plain text alone ("the bearer of bad news",
+  `sort key=title`, the bracket after a URL).
+- A magnet link is logged as its info hash only (`logging.RedactMagnet`): the trackers of a
+  private tracker's release carry the user's passkey. A search plugin's error (its tracker's
+  download URL) is redacted before it is logged.
+- The local download names its file with the last part of the decoded name the service sends
+  (Content-Disposition or the link's path), so a name with `../` or `..%2F` stays inside the
+  download folder; a name with nothing usable left keeps the default name.
+
 ## Search time
 
 ## Releases whose file list TorBox can't read yet (#74)
