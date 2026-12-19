@@ -95,3 +95,33 @@ function init() {
 	require.Equal(t, true, next.store.Get("ran"), "the next load's hook didn't run")
 	require.Nil(t, old.store.Get("ran"), "the unloaded load's hook ran")
 }
+
+// A hook of an old load that still runs once the next load is registered (it was triggered before
+// the old load's hooks were unbound) runs on its own load's runtimes, with its own store. Looking
+// the pool up by plugin ID ran it on the next load's runtimes: the old code wrote into the next
+// load's store.
+func TestPluginHooksRunOnTheirOwnLoadsRuntimes(t *testing.T) {
+	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()}))
+	env := newPluginLeakEnv(t)
+	payload := `
+function init() {
+	$app.onGetAnime((e) => {
+		$store.set("hits", ($store.get("hits") || 0) + 1)
+		e.next()
+	})
+}`
+
+	old, err := env.load(t, "own-pool-plugin", payload)
+	require.NoError(t, err)
+	t.Cleanup(old.ClearInterrupt)
+	next, err := env.load(t, "own-pool-plugin", payload)
+	require.NoError(t, err)
+	t.Cleanup(next.ClearInterrupt)
+
+	// Both loads' hooks are bound: the old one's runs as a late hook would.
+	err = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
+	require.NoError(t, err)
+
+	require.EqualValues(t, 1, old.store.Get("hits"), "the old load's hook didn't run on its own runtimes")
+	require.EqualValues(t, 1, next.store.Get("hits"), "the next load's store got the old load's hook")
+}
