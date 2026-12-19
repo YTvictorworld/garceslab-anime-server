@@ -526,6 +526,32 @@ count goes back to where it was. The tests count goroutines and freed objects wi
 Tests: `goja/goja_bindings/{fetch,chromedp}_leak_test.go`, `hook/hook_leak_test.go`,
 `plugin/{store,videocore}_leak_test.go`, `extensionrepo/goja_plugin_leak_test.go`.
 
+## Plugin reloads: each load owns its state, late results are dropped (#285)
+
+Follow-ups of #271, found while fixing it. The rules for code that a plugin or extension runs:
+
+- **A result is applied on the runtime's owner, and dropped after unload.** `ctx.chromeDP` in the
+  plugin UI now runs its promise callbacks as jobs of the UI scheduler
+  (`NewChromeDPWithScheduler`) and drops the ones that arrive after `Close`; before, they went to a
+  channel nothing read (the promises never settled), and a late one panicked on the closed
+  channel. Tests: `plugin/ui/chromedp_test.go` (the scrape is given a timeout that has already
+  passed, so it fails at once without a browser), `goja/goja_bindings/chromedp_close_test.go`.
+- **Each load of an extension owns its runtime pool.** `Manager.NewPrivatePool` always creates the
+  load's pool; `DeletePool(id, pool)` closes it and unregisters it only if it is still the current
+  one; plugin hooks run on their own load's pool (`Pool.Run`). Extension providers delete their
+  pool on unload, and `reloadExtension` no longer deletes it by ID in a goroutine. Tests:
+  `TestProviderReloadRunsTheNewCode`, `TestPluginLateUnloadKeepsTheNextLoad`
+  (`extensionrepo/goja_reload_pool_test.go`), `TestDeletePoolKeepsTheNextLoadsPool`.
+- **`$storage` state belongs to one load** (its `*extension.Extension`), not to the plugin ID, and
+  its watcher list is changed under one lock (two watches at once lost one). Tests:
+  `plugin/storage_reload_test.go`, `plugin/storage_watch_race_test.go` (`-race`).
+- **Send and close of a listener channel go through the same lock** (`ctx.videoCore` listeners,
+  `$storage` watchers, the fake websocket manager): checking a closed flag and then sending
+  without the lock races with the close. A replaced `ctx.videoCore` listener is closed.
+  Tests: `plugin/videocore_listener_race_test.go`, `events/websocket_mock_test.go`.
+- **A panic while loading a plugin is a failed load**: `NewGojaPlugin` returns an error.
+  Test: `extensionrepo/goja_plugin_panic_test.go`.
+
 ## Custom sources during an extension reload (#72)
 
 `TestWatchPartyCustomSourceTranslation` failed now and then in the race detector job (about 1 run
