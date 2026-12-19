@@ -1626,7 +1626,7 @@
       "HandleGetDebridSettings",
       "",
       "\t@summary get debrid settings.",
-      "\t@desc This returns the debrid settings.",
+      "\t@desc This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored).",
       "\t@returns models.DebridSettings",
       "\t@route /api/v1/debrid/settings [GET]",
       ""
@@ -1636,7 +1636,7 @@
     "api": {
       "summary": "get debrid settings.",
       "descriptions": [
-        "This returns the debrid settings."
+        "This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored)."
       ],
       "endpoint": "/api/v1/debrid/settings",
       "methods": [
@@ -1658,6 +1658,8 @@
       "\t@summary save debrid settings.",
       "\t@desc This saves the debrid settings.",
       "\t@desc The client should refetch the server status.",
+      "\t@desc An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.",
+      "\t@desc The answer never holds the key (#277).",
       "\t@returns models.DebridSettings",
       "\t@route /api/v1/debrid/settings [PATCH]",
       ""
@@ -1668,7 +1670,9 @@
       "summary": "save debrid settings.",
       "descriptions": [
         "This saves the debrid settings.",
-        "The client should refetch the server status."
+        "The client should refetch the server status.",
+        "An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.",
+        "The answer never holds the key (#277)."
       ],
       "endpoint": "/api/v1/debrid/settings",
       "methods": [

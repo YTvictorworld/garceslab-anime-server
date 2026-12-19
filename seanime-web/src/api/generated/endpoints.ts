@@ -540,7 +540,7 @@ export const API_ENDPOINTS = {
         /**
          *  @description
          *  Route get debrid settings.
-         *  This returns the debrid settings.
+         *  This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored).
          */
         GetDebridSettings: {
             key: "DEBRID-get-debrid-settings",
@@ -552,6 +552,8 @@ export const API_ENDPOINTS = {
          *  Route save debrid settings.
          *  This saves the debrid settings.
          *  The client should refetch the server status.
+         *  An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.
+         *  The answer never holds the key (#277).
          */
         SaveDebridSettings: {
             key: "DEBRID-save-debrid-settings",

@@ -5,8 +5,11 @@ import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { AutoSelectProfileButton } from "@/app/(main)/settings/_components/autoselect-profile-form"
 import { SettingsCard, SettingsPageHeader } from "@/app/(main)/settings/_components/settings-card"
 import { SettingsIsDirty, SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
+import { buildDebridSettingsPayload } from "@/app/(main)/settings/_containers/debrid-settings-payload"
 import { SeaLink } from "@/components/shared/sea-link"
 import { Alert } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { defineSchema, Field, Form } from "@/components/ui/form"
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { WSEvents } from "@/lib/server/ws-events.ts"
@@ -19,7 +22,9 @@ import { toast } from "sonner"
 const debridSettingsSchema = defineSchema(({ z }) => z.object({
     enabled: z.boolean().default(false),
     provider: z.string().default(""),
+    // The server never sends the stored key (#277): empty keeps it, a new one replaces it.
     apiKey: z.string().optional().default(""),
+    clearApiKey: z.boolean().optional().default(false),
     includeDebridStreamInLibrary: z.boolean().default(false),
     streamAutoSelect: z.boolean().default(false),
     streamPreferredResolution: z.string(),
@@ -105,17 +110,11 @@ export function DebridSettings(props: DebridSettingsProps) {
                 onSubmit={data => {
                     if (settings) {
                         mutate({
-                                settings: {
-                                    ...settings,
-                                    ...data,
-                                    provider: data.provider === "-" ? "" : data.provider,
-                                    apiKey: data.provider === "dummy" ? "" : data.apiKey,
-                                    streamPreferredResolution: data.streamPreferredResolution === "-" ? "" : data.streamPreferredResolution,
-                                },
+                                settings: buildDebridSettingsPayload(settings, data),
                             },
                             {
                                 onSuccess: () => {
-                                    formRef.current?.reset(formRef.current.getValues())
+                                    formRef.current?.reset({ ...formRef.current.getValues(), apiKey: "", clearApiKey: false })
                                     toast.success("Settings saved")
                                 },
                             },
@@ -125,7 +124,8 @@ export function DebridSettings(props: DebridSettingsProps) {
                 defaultValues={{
                     enabled: settings?.enabled,
                     provider: settings?.provider || "-",
-                    apiKey: settings?.apiKey,
+                    apiKey: "",
+                    clearApiKey: false,
                     includeDebridStreamInLibrary: settings?.includeDebridStreamInLibrary,
                     streamAutoSelect: settings?.streamAutoSelect ?? false,
                     streamPreferredResolution: settings?.streamPreferredResolution || "-",
@@ -165,11 +165,45 @@ export function DebridSettings(props: DebridSettingsProps) {
                             />
 
                             {f.watch("provider") !== "dummy" && (
-                                <Field.Text
-                                    name="apiKey"
-                                    label="API Key"
-                                    type="password"
-                                />
+                                <>
+                                    {settings?.apiKeyConfigured && (
+                                        <div className="flex items-center gap-2 flex-wrap" data-testid="debrid-api-key-status">
+                                            {f.watch("clearApiKey") ? (
+                                                <>
+                                                    <Badge intent="warning">Will be removed when you save</Badge>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        intent="gray-basic"
+                                                        onClick={() => f.setValue("clearApiKey", false, { shouldDirty: true })}
+                                                    >
+                                                        Keep key
+                                                    </Button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Badge intent="success">API key configured</Badge>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        intent="alert-basic"
+                                                        onClick={() => f.setValue("clearApiKey", true, { shouldDirty: true })}
+                                                    >
+                                                        Remove key
+                                                    </Button>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
+                                    <Field.Text
+                                        name="apiKey"
+                                        label={settings?.apiKeyConfigured ? "Replace API key" : "API Key"}
+                                        type="password"
+                                        autoComplete="off"
+                                        placeholder={settings?.apiKeyConfigured ? "Leave empty to keep the saved key" : ""}
+                                        help="The key stays on the server. It is never shown again or sent to your devices or plugins."
+                                    />
+                                </>
                             )}
                         </SettingsCard>
 
