@@ -25,5 +25,7 @@ Files: `internal/modules/playback/application/debridstream/start_stream.go`, `in
   `TestAwaitedStartAnswersWhenCancelledDuringThePluginsFileCheck`,
   `TestAwaitedStartAnswersOnEveryWayOut`, `TestPauseAfterAddingEndsWhenTheStartIsCancelled`,
   `TestWaitBetweenFileChecksEndsWhenTheStartIsCancelled` (`start_await_test.go`); they hang
-  (or answer OK for the missing link) without the fix. See
+  (or answer OK for the missing link) without the fix. They follow the start by channels and
+  hooks only (the recorded events' `onSend` hook in `stream_sessions_test.go`), never by
+  polling. See
   [phase 2 direct play](../../docs/features/phase2-direct-play.md).

@@ -93,7 +93,6 @@ func checkFails(*flowScenario) {
 func TestAwaitedStartAnswersWhenThePluginsFileCheckFails(t *testing.T) {
 	t.Run("direct start with a viewer session", func(t *testing.T) {
 		a := startAwaited(t, "check fails", "sess-1", directOpts("af1"), nil, checkFails)
-		a.s.settle("item-af1")
 		close(a.s.provider.gate("item-af1"))
 
 		err := a.answer(t)
@@ -115,7 +114,6 @@ func TestAwaitedStartAnswersWhenThePluginsFileCheckFails(t *testing.T) {
 		opts := directOpts("af2")
 		opts.ClientId = "" // without a client the start takes the relayed lane
 		a := startAwaited(t, "check fails, relayed", "", opts, nil, checkFails)
-		a.s.settle("item-af2")
 		close(a.s.provider.gate("item-af2"))
 
 		err := a.answer(t)
@@ -135,7 +133,6 @@ func TestAwaitedStartAnswersWhenCancelledDuringThePluginsFileCheck(t *testing.T)
 			return e.Next()
 		})
 	})
-	a.s.settle("item-ac1")
 	close(a.s.provider.gate("item-ac1"))
 
 	require.NoError(t, a.answer(t), "a cancelled start isn't a failure")
@@ -151,7 +148,6 @@ func TestAwaitedStartAnswersOnEveryWayOut(t *testing.T) {
 		a := startAwaited(t, "no link", "sess-3", directOpts("an1"), func(p *flowProvider) {
 			p.fail["item-an1"] = errors.New("torrent is dead")
 		}, nil)
-		a.s.settle("item-an1")
 		close(a.s.provider.gate("item-an1"))
 
 		err := a.answer(t)
@@ -169,7 +165,6 @@ func TestAwaitedStartAnswersOnEveryWayOut(t *testing.T) {
 				return e.Next()
 			})
 		})
-		a.s.settle("item-ap1")
 		close(a.s.provider.gate("item-ap1"))
 
 		require.NoError(t, a.answer(t))
@@ -213,7 +208,17 @@ func TestPauseAfterAddingEndsWhenTheStartIsCancelled(t *testing.T) {
 // The wait between a plugin's file checks ends as soon as the start is cancelled: the start stops
 // then, as it did after the wait.
 func TestWaitBetweenFileChecksEndsWhenTheStartIsCancelled(t *testing.T) {
-	a := startAwaited(t, "cancelled between two checks", "sess-5", directOpts("rw1"), nil, func(*flowScenario) {
+	// The second "Checking stream file..." is sent right before the wait.
+	secondCheck := make(chan struct{})
+	a := startAwaited(t, "cancelled between two checks", "sess-5", directOpts("rw1"), nil, func(s *flowScenario) {
+		checks := 0
+		s.ws.onSend = func(e recordedEvent) {
+			if st, ok := e.payload.(StreamState); ok && e.kind == events.DebridStreamState && st.Message == "Checking stream file..." {
+				if checks++; checks == 2 {
+					close(secondCheck)
+				}
+			}
+		}
 		hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
 			ev := e.(*DebridSkipStreamCheckEvent)
 			ev.StreamURL = "https://cdn.invalid/archive.zip"
@@ -222,18 +227,12 @@ func TestWaitBetweenFileChecksEndsWhenTheStartIsCancelled(t *testing.T) {
 			return e.Next()
 		})
 	})
-	a.s.settle("item-rw1")
 	close(a.s.provider.gate("item-rw1"))
-	// The second "Checking stream file..." is sent right before the wait.
-	waitFor(t, "the wait before the second check", func() bool {
-		n := 0
-		for _, m := range streamMessages(a.s.ws) {
-			if m == "Checking stream file..." {
-				n++
-			}
-		}
-		return n >= 2
-	})
+	select {
+	case <-secondCheck:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the second file check never began")
+	}
 	a.s.repo.CancelDirectStream(tvClient, nil)
 
 	require.NoError(t, a.answer(t), "a cancelled start isn't a failure")
