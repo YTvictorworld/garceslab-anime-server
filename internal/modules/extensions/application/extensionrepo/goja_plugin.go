@@ -58,7 +58,8 @@ type GojaPlugin struct {
 	runtimeManager  *goja_runtime.Manager
 	sharedModules   *sharedModules
 	store           *plugin.Store[string, any]
-	storage         *plugin.Storage
+	storage         *plugin.Storage // guarded by storageMu
+	storageMu       sync.Mutex
 	ui              *plugin_ui.UI
 	scheduler       *gojautil.Scheduler
 	loader          *goja.Runtime
@@ -112,8 +113,8 @@ func (p *GojaPlugin) ClearInterrupt() {
 		p.store.Stop()
 	}
 	// Stop the storage
-	if p.storage != nil {
-		p.storage.Stop()
+	if storage := p.getStorage(); storage != nil {
+		storage.Stop()
 	}
 	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one; a plugin that
 	// failed to load before creating it must not delete the pool of the same plugin's next load)
@@ -243,7 +244,7 @@ func NewGojaPlugin(
 		WSManager: wsEventManager,
 		Scheduler: p.scheduler,
 		Store:     p.store,
-		Storage:   p.storage,
+		Storage:   p.getStorage(),
 		OnCrash:   onCrash,
 	})
 
@@ -287,6 +288,24 @@ func NewGojaPlugin(
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// Garceslab Anime (#271): the hook pool creates runtimes (and binds their storage) on the
+// goroutine of the hook that needs one, at the same time as other hooks and as an unload. The
+// storage of every runtime shares the plugin's state, so the plugin keeps the first one, to stop
+// that state when it unloads.
+func (p *GojaPlugin) setStorage(storage *plugin.Storage) {
+	p.storageMu.Lock()
+	defer p.storageMu.Unlock()
+	if p.storage == nil {
+		p.storage = storage
+	}
+}
+
+func (p *GojaPlugin) getStorage() *plugin.Storage {
+	p.storageMu.Lock()
+	defer p.storageMu.Unlock()
+	return p.storage
+}
+
 // BindPluginAPIs adds plugin-specific APIs
 //
 // Garceslab Anime (#154): scheduler runs the callbacks of these APIs on vm: the UI scheduler for
@@ -321,7 +340,7 @@ func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger, sc
 		for _, permission := range p.ext.Plugin.Permissions.Scopes {
 			switch permission {
 			case extension.PluginPermissionStorage: // Storage
-				p.storage = plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, scheduler)
+				p.setStorage(plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, scheduler))
 
 			case extension.PluginPermissionAnilist: // Anilist
 				plugin.GlobalAppContext.BindAnilist(vm, logger, p.ext, scheduler)

@@ -2,6 +2,7 @@ package extension_repo
 
 import (
 	"context"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -9,6 +10,8 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
+	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil/leakcheck"
 
@@ -191,5 +194,44 @@ function init() {
 			return hook.GlobalHookManager.OnGetAnime().Length() == hooks
 		}, leakcheck.Timeout, 10*time.Millisecond, "no hook of the unloaded plugin stays bound")
 	}
+	leakcheck.Goroutines(t, base+3)
+}
+
+// Hooks that run at the same time make the plugin's VM pool create runtimes on their goroutines,
+// and each one bound its storage into the plugin, at the same time as the other hooks and as an
+// unload reading it (go test -race).
+func TestPluginUnloadWhileHooksCreateRuntimesDoesNotRace(t *testing.T) {
+	env := newPluginLeakEnv(t)
+	opts := DefaultTestPluginOptions()
+	opts.ID = "leak-storage-plugin"
+	opts.Permissions = extension.PluginPermissions{Scopes: []extension.PluginPermissionScope{extension.PluginPermissionStorage}}
+	opts.Payload = `
+function init() {
+	$app.onGetAnime((e) => {
+		const start = Date.now()
+		while (Date.now() - start < 50) {}
+		e.next()
+	})
+}`
+	ext := newTestPluginExtension(opts)
+	base := leakcheck.Baseline(t)
+
+	p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+	require.NoError(t, err)
+
+	// More hooks at once than the pool has runtimes, so it creates new ones.
+	var wg sync.WaitGroup
+	for range 12 {
+		wg.Go(func() {
+			title := "Leak test"
+			_ = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{
+				Anime: &anilist.BaseAnime{ID: 1, Title: &anilist.BaseAnime_Title{English: &title}},
+			})
+		})
+	}
+	time.Sleep(25 * time.Millisecond) // no synchronisation with the hooks on purpose
+	p.ClearInterrupt()
+	wg.Wait()
+
 	leakcheck.Goroutines(t, base+3)
 }
