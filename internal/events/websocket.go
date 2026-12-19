@@ -1,6 +1,7 @@
 package events
 
 import (
+	"encoding/json"
 	"os"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -60,6 +61,7 @@ type (
 		Conns                              []*WSConn
 		Logger                             *zerolog.Logger
 		hasHadConnection                   bool
+		testWriteTimeout                   time.Duration // tests only: shorter write deadline
 		mu                                 sync.Mutex
 		eventMu                            sync.RWMutex
 		clientEventSubscribers             *result.Map[string, *ClientEventSubscriber]
@@ -80,6 +82,12 @@ type (
 		ID       string
 		Platform string
 		Conn     *websocket.Conn
+
+		send     chan []byte   // queued messages, written in order by writeLoop
+		stop     chan struct{} // closed when the connection is removed
+		stopOnce sync.Once
+		connMu   sync.Mutex // guards Conn and dropped
+		dropped  bool       // dropped by the manager: its websocket must be closed
 	}
 
 	WSEvent struct {
@@ -147,6 +155,146 @@ func (m *WSEventManager) ExitIfNoConnsAsDesktopSidecar() {
 	}()
 }
 
+// Garceslab Anime: events reach each connection through its own queue and writer goroutine, so
+// the manager lock is never held while writing to the network. A client that stops reading fills
+// its queue (or makes a write time out) and is disconnected; before, one stuck client blocked
+// every event and every connect and disconnect for everyone (#275).
+const (
+	// wsSendQueueSize is how many events can wait for one connection before it is dropped.
+	wsSendQueueSize = 1024
+	// wsWriteTimeout is how long one write to a connection may take before it is dropped.
+	wsWriteTimeout = 10 * time.Second
+)
+
+// newWSConn returns a connection that queues events until its websocket is started.
+func newWSConn(id string, platform string) *WSConn {
+	return &WSConn{
+		ID:       id,
+		Platform: platform,
+		send:     make(chan []byte, wsSendQueueSize),
+		stop:     make(chan struct{}),
+	}
+}
+
+// enqueue queues a message without blocking. It reports false when the queue is full.
+func (c *WSConn) enqueue(msg []byte) bool {
+	select {
+	case c.send <- msg:
+		return true
+	default:
+		return false
+	}
+}
+
+// close stops the writer and, when the connection was dropped by the manager, closes the
+// websocket too so the handler's read loop ends.
+func (c *WSConn) close(closeSocket bool) {
+	c.connMu.Lock()
+	if closeSocket {
+		c.dropped = true
+	}
+	ws := c.Conn
+	c.connMu.Unlock()
+	c.stopOnce.Do(func() {
+		close(c.stop)
+	})
+	if closeSocket && ws != nil {
+		_ = ws.Close()
+	}
+}
+
+// writeLoop sends the queued messages in order until the connection is removed or a write fails.
+func (m *WSEventManager) writeLoop(c *WSConn, ws *websocket.Conn) {
+	defer util.HandlePanicInModuleThen("events/writeLoop", func() {})
+	for {
+		select {
+		case <-c.stop:
+			return
+		case msg := <-c.send:
+			if ws == nil {
+				continue
+			}
+			_ = ws.SetWriteDeadline(time.Now().Add(m.writeTimeout()))
+			if err := ws.WriteMessage(websocket.TextMessage, msg); err != nil {
+				m.Logger.Debug().Str("id", c.ID).Err(err).Msg("ws: Write failed, dropping the connection")
+				m.dropConn(c)
+				return
+			}
+		}
+	}
+}
+
+func (m *WSEventManager) writeTimeout() time.Duration {
+	if m.testWriteTimeout > 0 {
+		return m.testWriteTimeout
+	}
+	return wsWriteTimeout
+}
+
+// removeLocked takes c out of the connection list. The caller holds m.mu.
+func (m *WSEventManager) removeLocked(c *WSConn) bool {
+	for i, conn := range m.Conns {
+		if conn == c {
+			m.Conns = append(m.Conns[:i], m.Conns[i+1:]...)
+			return true
+		}
+	}
+	return false
+}
+
+// dropConn removes a connection that can't keep up and closes its websocket.
+func (m *WSEventManager) dropConn(c *WSConn) {
+	m.mu.Lock()
+	m.removeLocked(c)
+	m.mu.Unlock()
+	c.close(true)
+}
+
+// RegisterConn adds a connection whose websocket is not open yet: events sent to it from now on
+// wait in its queue, behind the optional first events, until StartConn. The /events handler
+// registers before the upgrade so an event sent right after the client connects is not lost (#292).
+func (m *WSEventManager) RegisterConn(id string, platform string, first ...WSEvent) *WSConn {
+	c := newWSConn(id, platform)
+	for _, event := range first {
+		if msg, err := json.Marshal(event); err == nil {
+			c.enqueue(msg)
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.hasHadConnection = true
+	m.Conns = append(m.Conns, c)
+	return c
+}
+
+// StartConn attaches the open websocket to a registered connection and starts sending its queue.
+func (m *WSEventManager) StartConn(c *WSConn, conn *websocket.Conn) {
+	c.connMu.Lock()
+	c.Conn = conn
+	dropped := c.dropped
+	c.connMu.Unlock()
+	if dropped {
+		// Its queue overflowed before the websocket opened.
+		if conn != nil {
+			_ = conn.Close()
+		}
+		return
+	}
+	go m.writeLoop(c, conn)
+}
+
+// RemoveWSConn removes this exact connection (another one with the same id is left alone) and
+// stops its writer. The websocket itself is closed by its owner.
+func (m *WSEventManager) RemoveWSConn(c *WSConn) {
+	if c == nil {
+		return
+	}
+	m.mu.Lock()
+	m.removeLocked(c)
+	m.mu.Unlock()
+	c.close(false)
+}
+
 func (m *WSEventManager) AddConn(id string, conn *websocket.Conn, platform ...string) {
 	clientPlatform := ""
 	if len(platform) > 0 {
@@ -155,95 +303,99 @@ func (m *WSEventManager) AddConn(id string, conn *websocket.Conn, platform ...st
 
 	// Garceslab Anime: the connection list changes under the lock the senders hold (it changed
 	// without it, a data race with every event sent while a client connected or left).
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.hasHadConnection = true
-	m.Conns = append(m.Conns, &WSConn{
-		ID:       id,
-		Platform: clientPlatform,
-		Conn:     conn,
-	})
+	c := m.RegisterConn(id, clientPlatform)
+	m.StartConn(c, conn)
 }
 
 func (m *WSEventManager) RemoveConn(id string) {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	for i, conn := range m.Conns {
+	var removed *WSConn
+	for _, conn := range m.Conns {
 		if conn.ID == id {
-			m.Conns = append(m.Conns[:i], m.Conns[i+1:]...)
+			removed = conn
 			break
 		}
 	}
+	if removed != nil {
+		m.removeLocked(removed)
+	}
+	m.mu.Unlock()
+	if removed != nil {
+		removed.close(false)
+	}
+}
+
+// enqueueTo queues msg on every connection accepted by match, under the lock and without
+// blocking, drops the connections whose queue is full and returns how many matched.
+func (m *WSEventManager) enqueueTo(match func(*WSConn) bool, msg []byte) (matched int) {
+	var dropped []*WSConn
+	m.mu.Lock()
+	for _, conn := range m.Conns {
+		if !match(conn) {
+			continue
+		}
+		matched++
+		if !conn.enqueue(msg) {
+			dropped = append(dropped, conn)
+		}
+	}
+	for _, conn := range dropped {
+		m.removeLocked(conn)
+	}
+	m.mu.Unlock()
+	for _, conn := range dropped {
+		m.Logger.Warn().Str("id", conn.ID).Msg("ws: Client is not reading its events, dropping the connection")
+		conn.close(true)
+	}
+	return matched
+}
+
+func marshalWSEvent(t string, payload interface{}) ([]byte, bool) {
+	msg, err := json.Marshal(WSEvent{
+		Type:    t,
+		Payload: payload,
+	})
+	if err != nil {
+		// Note: NaN error coming from [progress_tracking.go]
+		return nil, false
+	}
+	return msg, true
 }
 
 // SendEvent sends a websocket event to the client.
 func (m *WSEventManager) SendEvent(t string, payload interface{}) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	// If there's no connection, do nothing
-	//if m.Conn == nil {
-	//	return
-	//}
-
 	if t != PlaybackManagerProgressPlaybackState && payload == nil {
 		m.Logger.Trace().Str("type", t).Msg("ws: Sending message")
 	}
 
-	for _, conn := range m.Conns {
-		err := conn.Conn.WriteJSON(WSEvent{
-			Type:    t,
-			Payload: payload,
-		})
-		if err != nil {
-			// Note: NaN error coming from [progress_tracking.go]
-			//m.Logger.Err(err).Msg("ws: Failed to send message")
-		}
-		//m.Logger.Trace().Str("type", t).Msg("ws: Sent message")
+	msg, ok := marshalWSEvent(t, payload)
+	if !ok {
+		return
 	}
-
-	//err := m.Conn.WriteJSON(WSEvent{
-	//	Type:    t,
-	//	Payload: payload,
-	//})
-	//if err != nil {
-	//	m.Logger.Err(err).Msg("ws: Failed to send message")
-	//}
-	//m.Logger.Trace().Str("type", t).Msg("ws: Sent message")
+	m.enqueueTo(func(*WSConn) bool { return true }, msg)
 }
 
 // SendEventTo sends a websocket event to the specified client.
 func (m *WSEventManager) SendEventTo(clientId string, t string, payload interface{}, noLog ...bool) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	msg, ok := marshalWSEvent(t, payload)
+	if !ok {
+		return
+	}
+	matched := m.enqueueTo(func(conn *WSConn) bool { return conn.ID == clientId }, msg)
 
-	for _, conn := range m.Conns {
-		if conn.ID == clientId {
-			if t != "pong" {
-				if len(noLog) == 0 || !noLog[0] {
-					truncated := spew.Sprint(payload)
-					if len(truncated) > 500 {
-						truncated = truncated[:500] + "..."
-					}
-					m.Logger.Trace().Str("to", clientId).Str("type", t).Str("payload", truncated).Msg("ws: Sending message")
-				}
+	if matched > 0 && t != "pong" && (len(noLog) == 0 || !noLog[0]) {
+		if e := m.Logger.Trace(); e.Enabled() {
+			truncated := spew.Sprint(payload)
+			if len(truncated) > 500 {
+				truncated = truncated[:500] + "..."
 			}
-			_ = conn.Conn.WriteJSON(WSEvent{
-				Type:    t,
-				Payload: payload,
-			})
+			e.Str("to", clientId).Str("type", t).Str("payload", truncated).Msg("ws: Sending message")
 		}
 	}
 }
 
 func (m *WSEventManager) SendStringTo(clientId string, s string) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	for _, conn := range m.Conns {
-		if conn.ID == clientId {
-			_ = conn.Conn.WriteMessage(websocket.TextMessage, []byte(s))
-		}
-	}
+	m.enqueueTo(func(conn *WSConn) bool { return conn.ID == clientId }, []byte(s))
 }
 
 func (m *WSEventManager) GetClientIds() []string {
