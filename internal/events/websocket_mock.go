@@ -123,11 +123,27 @@ func (m *MockWSEventManager) SubscribeToClientPlaylistEvents(id string) *ClientE
 	return subscriber
 }
 
+// Garceslab Anime (#271): like WSEventManager.UnsubscribeFromClientEvents, this closes the
+// subscriber's channel, so the goroutine that reads it ends (it used to stay, and tests that count
+// goroutines saw it as a leak).
 func (m *MockWSEventManager) UnsubscribeFromClientEvents(id string) {
-	m.ClientEventSubscribers.Delete(id)
-	m.videoCoreSubscribers.Delete(id)
-	m.mpvCoreSubscribers.Delete(id)
-	m.nativePlayerSubscribers.Delete(id)
+	for _, subscribers := range []*result.Map[string, *ClientEventSubscriber]{
+		m.ClientEventSubscribers,
+		m.videoCoreSubscribers,
+		m.mpvCoreSubscribers,
+		m.nativePlayerSubscribers,
+	} {
+		subscriber, ok := subscribers.Pop(id)
+		if !ok {
+			continue
+		}
+		subscriber.mu.Lock()
+		if !subscriber.closed {
+			subscriber.closed = true
+			close(subscriber.Channel)
+		}
+		subscriber.mu.Unlock()
+	}
 }
 
 ////
@@ -143,7 +159,16 @@ func (m *MockWSEventManager) MockSendClientEvent(event *WebsocketClientEvent) {
 		subscribers = m.nativePlayerSubscribers
 	}
 	subscribers.Range(func(key string, subscriber *ClientEventSubscriber) bool {
-		subscriber.Channel <- event
+		subscriber.mu.RLock()
+		closed := subscriber.closed
+		subscriber.mu.RUnlock()
+		if !closed {
+			func() {
+				// Unsubscribed while this was sending: the event is dropped, as the real manager does.
+				defer func() { _ = recover() }()
+				subscriber.Channel <- event
+			}()
+		}
 		return true
 	})
 }
