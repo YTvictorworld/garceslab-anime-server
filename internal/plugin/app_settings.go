@@ -8,6 +8,7 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/plugin/prompt"
 	gojautil "seanime/internal/util/goja"
+	"seanime/internal/util/result"
 	"sort"
 	"strings"
 	"time"
@@ -134,6 +135,11 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			}
 
 			details := []string{settingDetail(path, value)}
+			pathInput := map[string]interface{}{}
+			if err := setPath(pathInput, path, value); err == nil && changesForPath(path).debrid {
+				// One line per debrid field, so the API key gets its own hidden line (#277).
+				details = settingDetails(settingPaths(pathInput), pathInput)
+			}
 
 			return a.settingsAction(vm, scheduler, ext, prompt.Options{
 				Kind:       "settings",
@@ -143,7 +149,7 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 				Details:    details,
 				AllowLabel: "Allow",
 				DenyLabel:  "Don't Allow",
-				Cache:      cache,
+				Cache:      promptCacheUnlessDebridKey(cache, pathInput),
 				CacheKey:   settingsCacheKey("edit", details...),
 			}, func() (interface{}, error) {
 				bundle, base, err := a.getSettingsBundleAndMap()
@@ -183,6 +189,11 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 		}
 
 		details := settingDetails(diffAppSettingsPaths(currentMap, nextMap), nextMap)
+		// The settings' JSON never holds the debrid API key (#277), so the diff can't show a new
+		// key or its removal: name them here, or the prompt would say "no setting changes".
+		if changes.debrid {
+			details = append(details, debridKeyDetails(nextBundle.Debrid)...)
+		}
 		if len(details) == 0 {
 			details = []string{"no setting changes"}
 		}
@@ -193,7 +204,7 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			Resource: "App settings",
 			Message:  "Allow \"" + ext.Name + "\" to edit these settings?",
 			Details:  details,
-			Cache:    cache,
+			Cache:    promptCacheUnlessDebridKey(cache, nextInput),
 			CacheKey: settingsCacheKey("edit", details...),
 		}, func() (interface{}, error) {
 			return a.saveSettings(nextBundle, changes)
@@ -212,7 +223,7 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			Resource: "App settings",
 			Message:  "Allow \"" + ext.Name + "\" to edit these settings?",
 			Details:  details,
-			Cache:    cache,
+			Cache:    promptCacheUnlessDebridKey(cache, patch),
 			CacheKey: settingsCacheKey("edit", details...),
 		}, func() (interface{}, error) {
 			bundle, base, err := a.getSettingsBundleAndMap()
@@ -235,8 +246,54 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 
 const maxSettingValueLen = 120
 
+const (
+	debridApiKeyPath      = appSettingsDebridRoot + ".apiKey"
+	debridClearApiKeyPath = appSettingsDebridRoot + ".clearApiKey"
+	debridNewKeyDetail    = debridApiKeyPath + " = (new key, hidden)"
+	debridRemoveKeyDetail = debridApiKeyPath + " = (will be removed)"
+)
+
 func settingDetail(path string, value interface{}) string {
+	switch strings.TrimSpace(path) {
+	case debridApiKeyPath: // the key itself is never shown (#277)
+		if key, _ := value.(string); key != "" {
+			return debridNewKeyDetail
+		}
+		return debridApiKeyPath + " = (empty: the saved key is kept)"
+	case debridClearApiKeyPath:
+		if on, _ := value.(bool); on {
+			return debridRemoveKeyDetail
+		}
+	}
 	return strings.TrimSpace(path) + " = " + settingValueStr(value)
+}
+
+// debridKeyDetails names, without the key, what a save of these debrid settings does to the
+// stored API key: a new key, its removal, or nothing.
+func debridKeyDetails(s *models.DebridSettings) []string {
+	switch {
+	case s == nil:
+		return nil
+	case s.ClearApiKey:
+		return []string{debridRemoveKeyDetail}
+	case s.ApiKey != "":
+		return []string{debridNewKeyDetail}
+	}
+	return nil
+}
+
+// promptCacheUnlessDebridKey returns the prompt cache, or nil (ask every time) when the plugin's
+// input sets or removes the debrid API key: an "allow" must not let the plugin change the key
+// again without asking, even with the same prompt text (#277).
+func promptCacheUnlessDebridKey(cache *result.Cache[string, bool], input map[string]interface{}) *result.Cache[string, bool] {
+	debrid, _ := input[appSettingsDebridRoot].(map[string]interface{})
+	if key, _ := debrid["apiKey"].(string); key != "" {
+		return nil
+	}
+	if clear, _ := debrid["clearApiKey"].(bool); clear {
+		return nil
+	}
+	return cache
 }
 
 func settingDetails(paths []string, source map[string]interface{}) []string {

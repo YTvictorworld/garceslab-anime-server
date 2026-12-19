@@ -16,6 +16,12 @@ Files: `internal/database/models/models.go`, `internal/database/models/debrid_se
 - **Saving**: `KeepStoredApiKey` applies the rules to every save from a client or a plugin
   (`PATCH /debrid/settings`, `$app.appSettings.set/patch`, the getting-started screen): an empty
   or missing `apiKey` keeps the stored key, a new one replaces it, `clearApiKey: true` removes it.
+- **Plugin prompts** (review): the settings' JSON hides the key, so `$app.appSettings.set(object)`
+  built its prompt from a diff that couldn't see a new key or its removal ("no setting changes"),
+  and that grant, cached for 3 minutes, let a second `set` remove the key without asking. Every
+  plugin write of the key (`set`, `set` by path, `patch`) now names it in the prompt without the
+  key ("debrid.apiKey = (new key, hidden)" / "(will be removed)"), and such a write is never
+  covered by a cached grant.
 - **Web**: the debrid form never shows the key; it shows "API key configured" with a "Remove
   key" button, and the field replaces the key only when something is typed
   (`debrid-settings-payload.ts`).
@@ -26,6 +32,7 @@ Files: `internal/database/models/models.go`, `internal/database/models/debrid_se
 - **Tests** (a fake key; each fails before the change): `internal/handlers/debrid_api_key_privacy_test.go`
   (`/status` for no client, web and TV, with and without a profile; GET and PATCH; empty keeps,
   new replaces, clear removes), `internal/plugin/debrid_api_key_privacy_test.go` (`getSettings`,
-  `appSettings.get/set/patch`, the prompts and websocket events),
+  `appSettings.get/set/patch`, the prompts and websocket events; `TestAppSettingsPromptsNameEveryDebridKeyChange`
+  for the prompts),
   `internal/database/models/debrid_settings_privacy_test.go` (JSON with both libraries) and
   `seanime-web/.../debrid-settings-payload.test.ts`.
