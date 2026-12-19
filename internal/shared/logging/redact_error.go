@@ -3,6 +3,7 @@ package logging
 import (
 	"errors"
 	"net/url"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -49,21 +50,51 @@ func RedactText(text string) string {
 	return text
 }
 
-// redactedError is an error whose text went through RedactText. It unwraps to the error it
-// came from (without the *url.Error, see RedactError), so errors.Is and errors.As keep working.
+// redactedError is an error whose text went through RedactText. It keeps the whole error it came
+// from: errors.Is and errors.As look through that error's chain (a sentinel wrapped next to a
+// *url.Error is still found, #278), but a *url.Error they find is a copy whose URL went through
+// RedactURL. It has no Unwrap on purpose: errors.As would then reach the original *url.Error.
 type redactedError struct {
-	msg   string
-	cause error
+	msg  string
+	orig error
 }
 
 func (e *redactedError) Error() string { return e.msg }
-func (e *redactedError) Unwrap() error { return e.cause }
 
-// RedactError returns err with a text that is safe to show and to log (RedactText). A
-// *url.Error in the chain (the HTTP client's or url.Parse's error, which holds the whole URL) is
-// replaced by its own cause: errors.Is(err, context.Canceled) still holds, but no caller can
-// reach the URL through errors.As. err is returned as it is when it needs no change; nil stays
-// nil.
+// Is reports whether the original error's chain matches target.
+func (e *redactedError) Is(target error) bool { return errors.Is(e.orig, target) }
+
+// As finds target in the original error's chain, the way errors.As does, and hides the link of
+// what it found: a *url.Error becomes a redacted copy; any other error put in an `error` (or
+// compatible interface) target whose text holds a link becomes its RedactError.
+func (e *redactedError) As(target any) bool {
+	if !errors.As(e.orig, target) {
+		return false
+	}
+	v := reflect.ValueOf(target).Elem()
+	found, ok := v.Interface().(error)
+	if !ok || found == nil {
+		return true
+	}
+	var safe error
+	if ue, isURLErr := found.(*url.Error); isURLErr {
+		safe = &url.Error{Op: ue.Op, URL: RedactURL(ue.URL), Err: RedactError(ue.Err)}
+	} else if v.Kind() == reflect.Interface {
+		if r := RedactError(found); r != found {
+			safe = r
+		}
+	}
+	if safe != nil && reflect.TypeOf(safe).AssignableTo(v.Type()) {
+		v.Set(reflect.ValueOf(safe))
+	}
+	return true
+}
+
+// RedactError returns err with a text that is safe to show and to log (RedactText; the text of
+// every *url.Error in the chain, which holds the whole URL, shows only RedactURL). Only the text
+// changes: errors.Is and errors.As still see the whole chain (errors.Is(err, context.Canceled),
+// a caller's sentinel), and a *url.Error they find has its URL redacted. err is returned as it
+// is when it needs no change; nil stays nil.
 func RedactError(err error) error {
 	if err == nil {
 		return nil
@@ -72,20 +103,39 @@ func RedactError(err error) error {
 		return err
 	}
 	msg := err.Error()
-	cause := err
-	var ue *url.Error
-	if errors.As(err, &ue) {
+	urlErrs := collectURLErrors(err, nil)
+	for _, ue := range urlErrs {
 		// Replace the url.Error's own text first: its URL is quoted with %q, but a URL that
 		// failed to parse can hold anything.
 		safe := ue.Op + " " + strconv.Quote(RedactURL(ue.URL)) + ": " + errText(ue.Err)
-		msg = strings.Replace(msg, ue.Error(), safe, 1)
-		cause = ue.Err
+		msg = strings.ReplaceAll(msg, ue.Error(), safe)
 	}
 	msg = RedactText(msg)
-	if msg == err.Error() && cause == err {
+	if msg == err.Error() && len(urlErrs) == 0 {
 		return err
 	}
-	return &redactedError{msg: msg, cause: cause}
+	return &redactedError{msg: msg, orig: err}
+}
+
+// collectURLErrors appends every *url.Error in err's tree (Unwrap() error and Unwrap() []error).
+func collectURLErrors(err error, out []*url.Error) []*url.Error {
+	for err != nil {
+		if ue, ok := err.(*url.Error); ok {
+			out = append(out, ue)
+		}
+		switch u := err.(type) {
+		case interface{ Unwrap() []error }:
+			for _, e := range u.Unwrap() {
+				out = collectURLErrors(e, out)
+			}
+			return out
+		case interface{ Unwrap() error }:
+			err = u.Unwrap()
+		default:
+			return out
+		}
+	}
+	return out
 }
 
 func errText(err error) string {

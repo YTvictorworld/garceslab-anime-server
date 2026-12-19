@@ -136,8 +136,9 @@ can carry the user's API key (TorBox's `requestdl?token=…`, its download links
 `apikey=…`). Every provider (TorBox, Real-Debrid, AllDebrid, Premiumize) passes its request
 errors through `logging.RedactError` (`internal/shared/logging`): each URL in the text keeps
 only its scheme and host (`Get "https://api.torbox.app/…": EOF`), token-like parameters and
-bearer tokens become `<hidden>`, and the `*url.Error` is dropped from the chain (`errors.Is`
-still works). The stream start redacts again before its "Failed to …" statuses, the answer of
+bearer tokens become `<hidden>`. Only the text changes (#278): `errors.Is` and `errors.As` still
+see the whole chain (`context.Canceled`, a sentinel wrapped next to the HTTP error), and a
+`*url.Error` that `errors.As` finds is a copy whose URL keeps only its scheme and host. The stream start redacts again before its "Failed to …" statuses, the answer of
 an awaited start (the HTTP 500 body, a plugin's rejected promise), its step reasons and its
 logs; so do the debrid routes and the plugin debrid API.
 

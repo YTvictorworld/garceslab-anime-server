@@ -78,9 +78,13 @@ func TestRedactErrorDropsTheURLOfHTTPAndParseErrors(t *testing.T) {
 			if !strings.HasPrefix(got.Error(), "torbox: Failed to get download URL: ") {
 				t.Errorf("the plain reason before the URL is kept, got %q", got.Error())
 			}
+			// The chain is kept (#278), but the *url.Error errors.As finds is a redacted copy.
 			var ue *url.Error
-			if errors.As(got, &ue) {
-				t.Errorf("the *url.Error (which holds the URL) is still reachable: %v", ue)
+			if !errors.As(got, &ue) {
+				t.Fatalf("errors.As(*url.Error) is lost: %v", got)
+			}
+			if strings.Contains(ue.URL, secret) || strings.Contains(ue.Error(), secret) {
+				t.Errorf("the *url.Error reached through errors.As holds the URL: %q", ue.Error())
 			}
 		})
 	}
@@ -115,5 +119,51 @@ func TestRedactErrorKeepsTheErrorChain(t *testing.T) {
 	}
 	if RedactError(got) != got {
 		t.Error("redacting twice changes nothing")
+	}
+}
+
+// errLinkExpired is a sentinel a caller wraps around the HTTP client's error.
+var errLinkExpired = errors.New("link expired")
+
+// #278: RedactError changes only the text. A sentinel wrapped between the outer error and the
+// *url.Error (fmt.Errorf("%w: %w", ErrX, urlErr)) is still found, and so is the *url.Error's own
+// cause; a *url.Error reached through errors.As shows no link either.
+func TestRedactErrorKeepsSentinelsAroundTheURLError(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:1/dl?token="+secret, nil)
+	_, urlErr := http.DefaultClient.Do(req)
+	if urlErr == nil || !strings.Contains(urlErr.Error(), secret) {
+		t.Fatalf("the setup should produce a *url.Error with the token, got %v", urlErr)
+	}
+
+	for name, raw := range map[string]error{
+		"two %w":         fmt.Errorf("%w: %w", errLinkExpired, urlErr),
+		"nested":         fmt.Errorf("stream: %w", fmt.Errorf("%w: %w", errLinkExpired, urlErr)),
+		"errors.Join":    errors.Join(errLinkExpired, urlErr),
+		"sentinel first": fmt.Errorf("torbox: %w (%w)", errLinkExpired, urlErr),
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := RedactError(raw)
+			if strings.Contains(got.Error(), secret) {
+				t.Fatalf("leak: %q", got.Error())
+			}
+			if !errors.Is(got, errLinkExpired) {
+				t.Errorf("errors.Is(errLinkExpired) is lost: %v", got)
+			}
+			if !errors.Is(got, context.Canceled) {
+				t.Errorf("errors.Is(context.Canceled) is lost: %v", got)
+			}
+			var ue *url.Error
+			if errors.As(got, &ue) && (strings.Contains(ue.URL, secret) || strings.Contains(ue.Error(), secret)) {
+				t.Errorf("the *url.Error reached through errors.As shows the link: %q", ue.Error())
+			}
+			var timeout interface{ Timeout() bool }
+			if errors.As(got, &timeout) {
+				if e, ok := timeout.(error); ok && strings.Contains(e.Error(), secret) {
+					t.Errorf("an interface target reaches the link: %q", e.Error())
+				}
+			}
+		})
 	}
 }
