@@ -32,14 +32,24 @@ type Storage struct {
 }
 
 type storageState struct {
-	keyDataCache   *result.Map[string, interface{}]
+	keyDataCache *result.Map[string, interface{}]
+	// Garceslab Anime (#285): subscribersMu serializes the changes to keySubscribers (each one
+	// reads a key's slice and stores a new one) and stop. Two $storage.watch of the same key from
+	// two runtimes at once (the UI and a hook) used to both read the old slice, and the second
+	// store dropped the first watcher (and both appended into the same array: a data race). The
+	// slices are never changed once stored, so notify reads them without the lock.
 	keySubscribers *result.Map[string, []*storageSubscriber]
+	subscribersMu  sync.Mutex
+	stopped        bool // guarded by subscribersMu
 	stopOnce       sync.Once
 }
 
+// Garceslab Anime (#285): mu orders notify's send with close, so cancelling a watch while a value
+// is being sent no longer closes the channel during the send (a recover hid the panic).
 type storageSubscriber struct {
-	channel   chan interface{}
-	closeOnce sync.Once
+	channel chan interface{}
+	mu      sync.Mutex
+	closed  bool // guarded by mu
 }
 
 var (
@@ -65,10 +75,11 @@ func getOrCreateStorageState(ext *extension.Extension) *storageState {
 }
 
 func (s *storageSubscriber) notify(value interface{}) {
-	defer func() {
-		_ = recover()
-	}()
-
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return
+	}
 	select {
 	case s.channel <- value:
 	default:
@@ -76,13 +87,19 @@ func (s *storageSubscriber) notify(value interface{}) {
 }
 
 func (s *storageSubscriber) close() {
-	s.closeOnce.Do(func() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.closed {
+		s.closed = true
 		close(s.channel)
-	})
+	}
 }
 
 func (s *storageState) stop() {
 	s.stopOnce.Do(func() {
+		s.subscribersMu.Lock()
+		defer s.subscribersMu.Unlock()
+		s.stopped = true
 		s.keySubscribers.Range(func(key string, subscribers []*storageSubscriber) bool {
 			for _, subscriber := range subscribers {
 				subscriber.close()
@@ -448,6 +465,8 @@ func (s *Storage) invalidateKeyAndChildren(key string) {
 }
 
 func (s *Storage) removeSubscriber(key string, target *storageSubscriber) {
+	s.state.subscribersMu.Lock()
+	defer s.state.subscribersMu.Unlock()
 	existingSubscribers, ok := s.state.keySubscribers.Get(key)
 	if !ok {
 		return
@@ -473,13 +492,21 @@ func (s *Storage) Watch(key string, callback goja.Callable) goja.Value {
 	// Create a channel to receive updates
 	subscriber := &storageSubscriber{channel: make(chan interface{}, 100)}
 
-	// Add this channel to the subscribers for this key
-	subscribers := []*storageSubscriber{}
-	if existingSubscribers, ok := s.state.keySubscribers.Get(key); ok {
-		subscribers = existingSubscribers
+	// Add this channel to the subscribers for this key (a new slice: notify reads the stored one
+	// without the lock)
+	s.state.subscribersMu.Lock()
+	if s.state.stopped {
+		// Garceslab Anime (#285): the plugin is unloaded; a watcher added now would never be
+		// stopped.
+		s.state.subscribersMu.Unlock()
+		return s.runtime.ToValue(func() {})
 	}
+	existingSubscribers, _ := s.state.keySubscribers.Get(key)
+	subscribers := make([]*storageSubscriber, 0, len(existingSubscribers)+1)
+	subscribers = append(subscribers, existingSubscribers...)
 	subscribers = append(subscribers, subscriber)
 	s.state.keySubscribers.Set(key, subscribers)
+	s.state.subscribersMu.Unlock()
 
 	// Start a goroutine to listen for updates
 	go func() {
