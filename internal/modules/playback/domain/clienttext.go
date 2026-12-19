@@ -17,6 +17,9 @@ const (
 	// clientServiceName is a debrid service's name as a whole word ("torbox: Failed to get
 	// torrent", "Real-Debrid is down").
 	clientServiceName = `(?i)^(?:torbox|real-?debrid|all-?debrid|premiumize|debrid-?link)$`
+	// clientSpacedName is a service's name written in two words ("Real Debrid", "All Debrid"),
+	// not inside a dotted name or a path.
+	clientSpacedName = `(?i)(^|[^A-Za-z0-9._/\-])(?:real|all)\s+debrid([^A-Za-z0-9._/\-]|$)`
 	// clientServiceHost is a host of a debrid service (its API or its CDN).
 	clientServiceHost = `(?i)^(?:[a-z0-9\-]+\.)*(?:torbox\.app|tb-cdn\.[a-z]+|real-debrid\.com|alldebrid\.(?:com|fr)|premiumize\.me|debrid-link\.(?:com|fr))$`
 )
@@ -36,6 +39,7 @@ func ClientText(text string) string {
 		trimmed := strings.TrimRight(link, ".,:;!?)")
 		return "(link)" + link[len(trimmed):]
 	})
+	text = regexp.MustCompile(clientSpacedName).ReplaceAllString(text, "${1}debrid service${2}")
 	name := regexp.MustCompile(clientServiceName)
 	host := regexp.MustCompile(clientServiceHost)
 	return regexp.MustCompile(clientTokenPattern).ReplaceAllStringFunc(text, func(token string) string {
@@ -43,6 +47,10 @@ func ClientText(text string) string {
 		core := strings.TrimRight(token, ".-")
 		if name.MatchString(core) || host.MatchString(core) {
 			return "debrid service" + token[len(core):]
+		}
+		// a service's host with a path but no scheme ("api.torbox.app/v1/api/torrents")
+		if h, _, found := strings.Cut(core, "/"); found && host.MatchString(h) {
+			return "debrid service"
 		}
 		return token
 	})

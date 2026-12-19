@@ -29,6 +29,12 @@ func TestClientText(t *testing.T) {
 		{"open /data/torbox-cache/x.mkv: no such file", "open /data/torbox-cache/x.mkv: no such file"},
 		{"Show_RealDebrid_Cut.mkv not found", "Show_RealDebrid_Cut.mkv not found"},
 		{"premiumize-fan.example.org refused", "premiumize-fan.example.org refused"},
+		// Final review of #289: two-word names and hosts with a path but no scheme.
+		{"Real Debrid is down", "debrid service is down"},
+		{"asked all debrid: no", "asked debrid service: no"},
+		{"Show.Real Debrid.Cut stays", "Show.Real Debrid.Cut stays"},
+		{"POST api.torbox.app/v1/api/torrents/createtorrent: EOF", "POST debrid service: EOF"},
+		{"open /data/api.torbox.app/x: no such file", "open /data/api.torbox.app/x: no such file"},
 	}
 	for _, tt := range tests {
 		assert.Equal(t, tt.want, ClientText(tt.in), tt.in)

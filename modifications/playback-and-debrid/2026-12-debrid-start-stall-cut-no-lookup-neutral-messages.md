@@ -100,3 +100,9 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   oscillated waited for the 2 h ceiling. Now, when no byte, fraction or state moves for 10
   minutes, the wait gives up anyway. Tests in `domain/startpolicy_test.go` and
   `debridstream/pending_files_stall_test.go`.
+
+## 2026-12 (final review of #289: two-word names and hosts without a scheme)
+
+- **More neutral texts** (`domain/clienttext.go`): "Real Debrid" or "All Debrid" written in two
+  words, and a service's host with a path but no scheme ("api.torbox.app/v1/…"), are replaced
+  too. Tests in `domain/clienttext_test.go`.
