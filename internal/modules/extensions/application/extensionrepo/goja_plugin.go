@@ -113,15 +113,15 @@ func (p *GojaPlugin) ClearInterrupt() {
 	if p.store != nil {
 		p.store.Stop()
 	}
+	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one. (#285): only
+	// this load's pool; the pool of the plugin's next load, already registered under the same ID,
+	// stays. Before the storage stops, so no hook starts on this load once its storage is gone)
+	if p.runtimeManager != nil && p.pool != nil {
+		p.runtimeManager.DeletePool(p.ext.ID, p.pool)
+	}
 	// Stop the storage
 	if storage := p.getStorage(); storage != nil {
 		storage.Stop()
-	}
-	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one. (#285): only
-	// this load's pool; the pool of the plugin's next load, already registered under the same ID,
-	// stays)
-	if p.runtimeManager != nil && p.pool != nil {
-		p.runtimeManager.DeletePool(p.ext.ID, p.pool)
 	}
 	p.hooksMu.Lock()
 	unbindHookFuncs := p.unbindHookFuncs

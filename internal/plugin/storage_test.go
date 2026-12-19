@@ -33,7 +33,12 @@ var testStorageExtensions sync.Map // extension ID -> *extension.Extension
 
 func bindTestStorage(t *testing.T, appCtx *AppContextImpl, logger *zerolog.Logger, extID string) (*Storage, *goja.Runtime, *gojautil.Scheduler) {
 	t.Helper()
-	ext, _ := testStorageExtensions.LoadOrStore(extID, &extension.Extension{ID: extID})
+	ext, loaded := testStorageExtensions.LoadOrStore(extID, &extension.Extension{ID: extID})
+	if !loaded {
+		// A run of the test (-count) is one load: the next run gets a new extension, since a
+		// stopped load's storage stays stopped.
+		t.Cleanup(func() { testStorageExtensions.Delete(extID) })
+	}
 	return bindTestStorageFor(t, appCtx, logger, ext.(*extension.Extension))
 }
 

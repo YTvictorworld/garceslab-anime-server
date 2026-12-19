@@ -3,12 +3,14 @@ package plugin
 import (
 	"encoding/json"
 	"errors"
+	"runtime"
 	"seanime/internal/database/models"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 	"strings"
 	"sync"
+	"weak"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
@@ -55,8 +57,21 @@ type storageSubscriber struct {
 var (
 	ErrDatabaseNotInitialized = errors.New("database is not initialized")
 	storageStates             = map[*extension.Extension]*storageState{} // guarded by storageStatesMu
-	storageStatesMu           sync.Mutex
+	// Garceslab Anime (#285): the loads whose storage was stopped (unloaded). A runtime of such a
+	// load bound later (a hook that got past its pool's closed check creates one) gets a stopped
+	// state that is not registered: a registered one would never be stopped, and the registry
+	// would keep it and the extension forever. Weak, so the marker doesn't keep the extension; it
+	// is removed once the extension is freed.
+	stoppedStorageLoads = map[weak.Pointer[extension.Extension]]struct{}{} // guarded by storageStatesMu
+	storageStatesMu     sync.Mutex
 )
+
+func newStorageState() *storageState {
+	return &storageState{
+		keyDataCache:   result.NewMap[string, interface{}](),
+		keySubscribers: result.NewMap[string, []*storageSubscriber](),
+	}
+}
 
 func getOrCreateStorageState(ext *extension.Extension) *storageState {
 	storageStatesMu.Lock()
@@ -66,12 +81,27 @@ func getOrCreateStorageState(ext *extension.Extension) *storageState {
 		return state
 	}
 
-	state := &storageState{
-		keyDataCache:   result.NewMap[string, interface{}](),
-		keySubscribers: result.NewMap[string, []*storageSubscriber](),
+	state := newStorageState()
+	if _, stopped := stoppedStorageLoads[weak.Make(ext)]; stopped {
+		state.stop()
+		return state
 	}
 	storageStates[ext] = state
 	return state
+}
+
+// markStorageLoadStopped records that ext's load is unloaded. Called with storageStatesMu held.
+func markStorageLoadStopped(ext *extension.Extension) {
+	key := weak.Make(ext)
+	if _, ok := stoppedStorageLoads[key]; ok {
+		return
+	}
+	stoppedStorageLoads[key] = struct{}{}
+	runtime.AddCleanup(ext, func(key weak.Pointer[extension.Extension]) {
+		storageStatesMu.Lock()
+		delete(stoppedStorageLoads, key)
+		storageStatesMu.Unlock()
+	}, key)
 }
 
 func (s *storageSubscriber) notify(value interface{}) {
@@ -153,6 +183,7 @@ func (s *Storage) Stop() {
 	if storageStates[s.ext] == s.state {
 		delete(storageStates, s.ext)
 	}
+	markStorageLoadStopped(s.ext)
 }
 
 // getDB returns the database instance or an error if not initialized
