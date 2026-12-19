@@ -70,6 +70,23 @@ func (p *flowProvider) progressOf(id string) chan int {
 	return ch
 }
 
+// GetInstantAvailability: a hash whose file list is known before adding (or whose lookup fails)
+// is cached on the service; one whose list is pending isn't, so a manual pick of it is added
+// without the lookup.
+func (p *flowProvider) GetInstantAvailability(hashes []string) map[string]debrid.TorrentItemInstantAvailability {
+	p.fmu.Lock()
+	defer p.fmu.Unlock()
+	out := map[string]debrid.TorrentItemInstantAvailability{}
+	for _, h := range hashes {
+		_, known := p.info[h]
+		_, failing := p.infoErr[h]
+		if known || failing {
+			out[h] = debrid.TorrentItemInstantAvailability{}
+		}
+	}
+	return out
+}
+
 func (p *flowProvider) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.TorrentInfo, error) {
 	p.call("GetTorrentInfo hash=" + opts.InfoHash)
 	p.fmu.Lock()

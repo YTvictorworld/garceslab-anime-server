@@ -172,8 +172,7 @@ aren't sent anywhere yet.
 
 - Behaviour changes that plan §4.6 bis describes and the refactor left out, each its own `fix` or
   `feat` PR if wanted: a stall cutoff for the link step's download (the file-list wait has its
-  own; the language wait keeps its limit), skipping the swarm lookup for a release
-  known to be uncached, the download progress and a Cancel button on the TV (from the states),
+  own; the language wait keeps its limit), the download progress and a Cancel button on the TV (from the states),
   auto-select's "metadata pending" candidates (#74).
 - The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account
   torrent routes (`internal/handlers/debrid.go`) into `webapi/` with their access checks.

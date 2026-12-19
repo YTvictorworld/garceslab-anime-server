@@ -29,9 +29,13 @@ type pendingProvider struct {
 	pmu      sync.Mutex
 	reads    map[string]int
 	streamed map[string]string // torrent item id -> file id asked for
+	lookups  int               // GetTorrentInfo calls (TorBox: the ~10 s swarm lookup)
 }
 
 func (p *pendingProvider) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.TorrentInfo, error) {
+	p.pmu.Lock()
+	p.lookups++
+	p.pmu.Unlock()
 	if _, ok := p.files[opts.InfoHash]; ok {
 		return nil, fmt.Errorf("torbox: torrent info timed out after 10s: context deadline exceeded (%w)", debrid.ErrFileListUnavailable)
 	}
@@ -65,6 +69,12 @@ func (p *pendingProvider) GetTorrentStreamUrl(ctx context.Context, opts debrid.S
 	p.streamed[opts.ID] = opts.FileId
 	p.pmu.Unlock()
 	return p.waitProvider.GetTorrentStreamUrl(ctx, opts, itemCh)
+}
+
+func (p *pendingProvider) lookupCount() int {
+	p.pmu.Lock()
+	defer p.pmu.Unlock()
+	return p.lookups
 }
 
 func (p *pendingProvider) streamedFile(id string) string {

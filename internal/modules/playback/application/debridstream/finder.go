@@ -147,11 +147,13 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 	r.logger.Debug().Msgf("debridstream: Analyzing torrent %q for %s", t.Name, media.GetTitleSafe())
 
 	// Check if the torrent is cached
+	notCached := false
 	if t.InfoHash != "" {
 		instantAvail := provider.GetInstantAvailability([]string{t.InfoHash})
 		if len(instantAvail) == 0 {
 			r.logger.Warn().Msg("debridstream: Torrent is not cached")
 			// We'll still continue since the user specifically selected this torrent
+			notCached = true
 		}
 	}
 
@@ -165,6 +167,18 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 
 	// Set the magnet link
 	t.MagnetLink = magnet
+
+	// Garceslab Anime (plan §4.6 bis): the service just said it has no cache for the release, so
+	// its file list could only come from the BitTorrent network, a lookup that takes about 10 s
+	// and almost never finishes for a fresh release. Skip it: add the release straight away and
+	// choose its file from the account's list (pending_files.go), with the same choice as below
+	// (the only file, the file picked by hand, or the analyzer). A service that can't list an
+	// added torrent's files still needs the lookup. If the release was cached after all (a
+	// failed availability check), the account lists its files at the first read.
+	if notCached && supportsPendingFiles(provider) {
+		r.logger.Info().Msgf("debridstream: %q is not cached, adding it without looking up its file list first", t.Name)
+		return &playbackTorrent{torrent: t, pendingFiles: true, fileIndex: chosenFileIndex}, nil
+	}
 
 	// Get the torrent info from the debrid provider
 	info, err := provider.GetTorrentInfo(debrid.GetTorrentInfoOptions{
