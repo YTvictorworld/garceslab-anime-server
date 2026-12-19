@@ -41,9 +41,14 @@ type (
 	}
 )
 
-var DefaultStoredPluginSettingsData = StoredPluginSettingsData{
-	PinnedTrayPluginIds:      []string{},
-	PluginGrantedPermissions: map[string]string{},
+// defaultStoredPluginSettingsData returns new default plugin settings.
+// Garceslab Anime: it was a package variable whose address GetPluginSettings returned, so callers
+// changed the shared default.
+func defaultStoredPluginSettingsData() StoredPluginSettingsData {
+	return StoredPluginSettingsData{
+		PinnedTrayPluginIds:      []string{},
+		PluginGrantedPermissions: map[string]string{},
+	}
 }
 
 // GetPluginSettings returns the stored plugin settings.
@@ -54,8 +59,9 @@ func (r *Repository) GetPluginSettings() *StoredPluginSettingsData {
 	var settings StoredPluginSettingsData
 	found, _ := r.fileCacher.GetPerm(bucket, PluginSettingsKey, &settings)
 	if !found {
-		r.fileCacher.SetPerm(bucket, PluginSettingsKey, DefaultStoredPluginSettingsData)
-		return &DefaultStoredPluginSettingsData
+		defaults := defaultStoredPluginSettingsData()
+		r.fileCacher.SetPerm(bucket, PluginSettingsKey, defaults)
+		return &defaults
 	}
 
 	return &settings
