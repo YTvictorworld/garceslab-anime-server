@@ -15,11 +15,19 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-type MalAuthResponse struct {
+// malTokenResponse is MyAnimeList's answer to the token request. Its tokens stay on the server.
+type malTokenResponse struct {
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token"`
 	ExpiresIn    int32  `json:"expires_in"`
 	TokenType    string `json:"token_type"`
+}
+
+// MalAuthResponse is what the client gets after signing in to MyAnimeList: whether it worked,
+// never the tokens (#288). The server keeps them and uses them for the client.
+type MalAuthResponse struct {
+	Authenticated bool  `json:"authenticated"`
+	ExpiresIn     int32 `json:"expires_in"`
 }
 
 // HandleMALAuth
@@ -27,6 +35,7 @@ type MalAuthResponse struct {
 //	@summary fetches the access and refresh tokens for the given code.
 //	@desc This is used to authenticate the user with MyAnimeList.
 //	@desc It will save the info in the database, effectively logging the user in.
+//	@desc The tokens stay on the server: the answer only says whether it worked (#288).
 //	@desc The client should re-fetch the server status after this.
 //	@route /api/v1/mal/auth [POST]
 //	@returns handlers.MalAuthResponse
@@ -67,7 +76,7 @@ func (h *Handler) HandleMALAuth(c echo.Context) error {
 	}
 	defer res.Body.Close()
 
-	ret := MalAuthResponse{}
+	ret := malTokenResponse{}
 	if err := json.NewDecoder(res.Body).Decode(&ret); err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -89,7 +98,7 @@ func (h *Handler) HandleMALAuth(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	return h.RespondWithData(c, ret)
+	return h.RespondWithData(c, MalAuthResponse{Authenticated: ret.AccessToken != "", ExpiresIn: ret.ExpiresIn})
 }
 
 // HandleEditMALListEntryProgress
