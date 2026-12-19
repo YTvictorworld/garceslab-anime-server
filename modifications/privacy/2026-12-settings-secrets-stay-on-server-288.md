@@ -25,10 +25,27 @@ for the debrid API key; this does the same for the rest.
   plugins, the Nakama helper): an empty or missing value keeps the stored one, a new value
   replaces it, the `clear...` flag (`clearVlcPassword`, `clearVcTranslateApiKey`,
   `clearQbittorrentPassword`, `clearTransmissionPassword`, `clearHostPassword`,
-  `clearRemoteServerPassword`) removes it. A save without a section keeps its secrets too. The
-  media-player and auto-downloader routes and `UpsertNakamaSettings` changed the cached settings
-  in place; they now save a changed copy, so the stored secrets can be read back (and readers are
-  not raced).
+  `clearRemoteServerPassword`) removes it. A save without a section keeps its secrets (and where
+  they are sent) too. The media-player and auto-downloader routes and `UpsertNakamaSettings`
+  changed the cached settings in place; they now save a changed copy, so the stored secrets can
+  be read back.
+- **Saves and readers** (review): those copies are shallow, so their sections are the ones every
+  reader holds, and `UpsertSettings` wrote into them (it cleans the torrent hosts and paths,
+  resolves the library paths and merges the secrets): a data race. `UpsertSettings` now gives the
+  settings their own copy of every section they share with the cached settings before changing
+  anything.
+- **Two saves at once** (review): a save reads the stored secrets, merges and writes, with no
+  lock, so a save with an empty password that read before a "remove password" save and wrote
+  after it brought the password back. `UpsertSettings` (and `UpsertNakamaSettings`, over its
+  read too) now holds a lock over the read, merge, write and cache update; the debrid key's save
+  (its route, plugins, getting started) goes through `Database.SaveDebridSettingsKeepingKey`,
+  under its own lock.
+- **Failed read** (review): `UpsertSettings` ignored a failed read of the stored settings, so an
+  empty save wiped the secrets; it now returns the error and saves nothing.
+- **Where a secret goes** (review): a client that can't see a password could still change where
+  it is sent (the qBittorrent or Transmission host, the player host, the Nakama server URL, the
+  translation provider or its openai-compatible endpoint). A save that changes a secret's
+  destination without sending the secret again now removes it; the forms say so.
 - **Server-side use**: the server still reads the real values (the translator gets
   `VcTranslateApiKey` from the saved settings, `InitOrRefreshModules` hands them on).
 - **Logs**: `vcTranslateApiKey` was missing from `Settings.GetSensitiveValues`, so the log viewer
@@ -60,5 +77,10 @@ for the debrid API key; this does the same for the rest.
   `internal/plugin/settings_secrets_privacy_test.go` (`appSettings.get/set/patch`, the prompts,
   websocket events and log), `internal/database/db/settings_secrets_test.go` (empty saves keep
   the secrets across a database reopen; no write to the cached sections under `-race`),
+  `internal/database/db/settings_shared_sections_race_test.go` (readers of the hosts and paths
+  under `-race`), `internal/database/db/settings_save_lock_test.go` (a save held after its merge
+  while a "remove" save runs, for the settings, Nakama and the debrid key),
+  `internal/database/db/settings_read_error_test.go`,
+  `internal/database/models/settings_secret_destination_test.go`,
   `internal/database/models/settings_privacy_test.go` (JSON with both libraries) and
   `seanime-web/src/lib/server/settings-secrets.test.ts`.
