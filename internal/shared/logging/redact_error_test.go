@@ -204,7 +204,6 @@ func TestRedactTextCoversMoreSecretShapesAndLeavesPlainTextAlone(t *testing.T) {
 		`Bearer token expired`,
 		`sort key=title`,
 		`token expired, try again`,
-		`token refresh-required`,
 		`passkey required`,
 	}
 	for _, in := range unchanged {

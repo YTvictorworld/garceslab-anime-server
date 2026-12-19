@@ -38,8 +38,8 @@ var (
 	jsonSecretPattern = regexp.MustCompile(`(?i)"(` + secretNames + `)"(\s*:\s*)"(?:[^"\\]|\\.)*"`)
 	// An Authorization header, with or without its scheme: "Authorization: Basic …".
 	authorizationPattern = regexp.MustCompile(`(?i)\b((?:proxy-)?authorization)\s*:\s*(?:(bearer|basic|token|digest)\s+)?[^\s"',;)\]]+`)
-	// Other secret headers and "name: value" pairs: "X-Api-Key: …", "api_key: …".
-	secretHeaderPattern = regexp.MustCompile(`(?i)\b(x-api-key|x-auth-token|api[_-]?key|api[_-]?token|apitoken|access[_-]?token|refresh[_-]?token|client[_-]?secret|passkey|password)\s*:\s*[^\s"',;)\]]+`)
+	// Other secret headers and "name: value" pairs: "X-Api-Key: …", "api_key: …", "token: …".
+	secretHeaderPattern = regexp.MustCompile(`(?i)\b(x-api-key|x-auth-token|token|api[_-]?key|api[_-]?token|apitoken|access[_-]?token|refresh[_-]?token|client[_-]?secret|passkey|password)\s*:\s*[^\s"',;)\]]+`)
 	// "Bearer …" or "Token …" outside a header; hidden only when the word after it looks like a
 	// credential (looksLikeCredential), so "the bearer of bad news" stays as it is.
 	schemeTokenPattern = regexp.MustCompile(`(?i)\b(bearer|token)(\s+)([A-Za-z0-9._~+/=\-]+)`)
@@ -113,10 +113,9 @@ func splitTrailing(u string) (string, string) {
 }
 
 // looksLikeCredential reports whether a word after "Bearer" or "Token" is a credential rather
-// than a word: at least 8 characters with a digit, or 20 characters ("refresh-required" is a
-// word).
+// than a word: at least 16 characters of any kind, or 8 with a digit.
 func looksLikeCredential(word string) bool {
-	if len(word) >= 20 {
+	if len(word) >= 16 {
 		return true
 	}
 	return len(word) >= 8 && strings.ContainsAny(word, "0123456789")
