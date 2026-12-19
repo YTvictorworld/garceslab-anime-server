@@ -1,7 +1,7 @@
 # Live updates, plugin settings and "reload all" extensions (#275, #292, #276, #291)
 
 Date: 2026-12
-Files: `internal/events/websocket.go`
+Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`
 
 ## 2026-12 (websocket sends, #275)
 
@@ -15,3 +15,14 @@ Files: `internal/events/websocket.go`
   ends when the connection is removed, and an event that can't be encoded (NaN) is skipped
   instead of sending an empty message. Tests: `TestStuckClientDoesNotDelayOthers`,
   `TestConnectionsLeaveNoWriterBehind` in `websocket_send_test.go`.
+
+## 2026-12 (event right after connecting, #292)
+
+- **An event sent right after a device connects reaches it** (`internal/handlers/websocket.go`):
+  the `/events` handler added the connection to the manager after the upgrade answer had
+  reached the client, so an event sent in between (the settings event of `POST /start` right
+  after the client connected) was lost. The handler now registers the connection, with its client
+  identity event queued first, before the upgrade; events wait in its queue until the websocket
+  is open. The profile tag is set before too. Tests: `TestEventSentRightAfterConnectIsNotLost`
+  in `websocket_register_test.go`, `TestRegisteredConnKeepsEarlyEventsInOrder` in
+  `internal/events/websocket_send_test.go`.

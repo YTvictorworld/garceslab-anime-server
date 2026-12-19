@@ -147,6 +147,34 @@ func TestStuckClientDoesNotDelayOthers(t *testing.T) {
 	leakcheck.Goroutines(t, baseline)
 }
 
+// Events sent to a registered connection before its websocket is open wait in its queue, behind
+// its first event, and are written in order once it starts (#292).
+func TestRegisteredConnKeepsEarlyEventsInOrder(t *testing.T) {
+	logger := zerolog.Nop()
+	m := NewWSEventManager(&logger)
+	s := newWSTestServer(t)
+	client, server := s.dial(t)
+	defer client.Close()
+
+	conn := m.RegisterConn("early", "web", WSEvent{Type: "identity", Payload: "me"})
+	m.SendEvent("broadcast", 1)
+	m.SendEventTo("early", "direct", 2)
+	m.SendEventTo("someone-else", "direct", 3)
+	m.StartConn(conn, server)
+	defer m.RemoveWSConn(conn)
+
+	var got []string
+	_ = client.SetReadDeadline(time.Now().Add(5 * time.Second))
+	for range 3 {
+		_, msg, err := client.ReadMessage()
+		require.NoError(t, err)
+		var event WSEvent
+		require.NoError(t, json.Unmarshal(msg, &event))
+		got = append(got, fmt.Sprintf("%s:%v", event.Type, event.Payload))
+	}
+	require.Equal(t, []string{"identity:me", "broadcast:1", "direct:2"}, got)
+}
+
 // Clients that connect and leave leave no writer goroutine behind.
 func TestConnectionsLeaveNoWriterBehind(t *testing.T) {
 	baseline := leakcheck.Baseline(t)
