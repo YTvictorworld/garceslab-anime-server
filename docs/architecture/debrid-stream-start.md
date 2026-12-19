@@ -169,7 +169,12 @@ their JSON without it (`models.DebridSettings.MarshalJSON`), with `apiKeyConfigu
 `/status`, `GET`/`PATCH /api/v1/debrid/settings`, websocket events and logs never hold it;
 plugins get `ForClient()` (`$app.debrid.getSettings()`) or that JSON (`$app.appSettings`). A
 save from a client or a plugin goes through `KeepStoredApiKey`: an empty or missing `apiKey`
-keeps the stored key, a new one replaces it, `clearApiKey: true` removes it.
+keeps the stored key, a new one replaces it, `clearApiKey: true` removes it. The web's debrid
+settings show whether a key is saved, never the key:
+
+| Before | After | After, "Remove key" clicked |
+|---|---|---|
+| ![Debrid settings before: the API key field holds the saved key](../images/debrid-settings-api-key-before.webp) | ![Debrid settings after: "API key configured", an empty "Replace API key" field](../images/debrid-settings-api-key-after.webp) | ![Debrid settings after "Remove key": "Will be removed when you save"](../images/debrid-settings-api-key-after-remove.webp) |
 
 ## Search time
 
