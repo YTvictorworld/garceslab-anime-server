@@ -1,6 +1,7 @@
 package plugin
 
 import (
+	"context"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
@@ -72,7 +73,7 @@ func newVideoCoreTestContext(t *testing.T) (*AppContextImpl, *mediacore.Coordina
 		Backends: backends,
 	})
 	t.Cleanup(func() {
-		coordinator.Close()
+		shutdownMediacore(t, coordinator)
 	})
 
 	appCtx := NewAppContext().(*AppContextImpl)
@@ -651,5 +652,15 @@ func TestVideoCoreEventListenersPluginFormat(t *testing.T) {
 		t.Fatalf("JS runtime execution error: %v", err)
 	case <-time.After(5 * time.Second):
 		t.Fatal("Timeout waiting for JS execution results")
+	}
+}
+
+// shutdownMediacore stops the media core and waits for its work, so nothing outlives the test.
+func shutdownMediacore(t *testing.T, c *mediacore.Coordinator) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := c.Shutdown(ctx); err != nil {
+		t.Errorf("media core shutdown: %v", err)
 	}
 }

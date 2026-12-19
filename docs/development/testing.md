@@ -68,14 +68,17 @@ A race is a real bug even when the test passes most of the time.
   `t.TempDir()` while Go removes it ("TempDir RemoveAll cleanup: directory not empty"). Give the
   type a `Close` that cancels the work and waits for it, and call it in `t.Cleanup` (registered
   after `t.TempDir()`, so it runs first).
-- **`Close` waits for every goroutine the type started, not only the first one** (playback media
-  core, #279): the coordinator's `Close` stopped its event loop but not the shared effects
-  goroutine, which was still saving and trimming the watch history when the test removed its
-  temp dir. Start each goroutine through one tracked helper (`goTracked` in `mediacore`), refuse
-  new ones once `Close` has begun, cancel a context their calls use, and wait for them all. If a
-  callback running on one of those goroutines may call `Close`, don't wait for the caller itself
-  (nor for another one closing at the same time), or `Close` deadlocks. Tests:
-  `TestCoordinatorCloseWaitsForWatchHistoryWrite`, `TestCoordinatorCloseFromEventCallbacks`.
+- **Wait for every goroutine the type started, not only the first one** (playback media core,
+  #279): the coordinator's `Close` stopped its event loop but not the shared effects goroutine,
+  which was still saving and trimming the watch history when the test removed its temp dir.
+  Start each goroutine through one tracked helper (`goTracked` in `mediacore`) and refuse new
+  ones once stopping has begun. Split stopping in two: `Close` only signals (cancels a context
+  their calls use, closes the channels they read) and never waits, so a callback running on one
+  of those goroutines can call it; `Shutdown(ctx)` calls `Close`, then waits for them until
+  `ctx` ends and logs what is still running. Give the server's shutdown a bounded context, so a
+  stuck callback can't hang it (the playback module waits 10 s); tests stop it with `Shutdown`.
+  Tests: `TestCoordinatorCloseWaitsForWatchHistoryWrite`, `TestCoordinatorCloseFromEventCallbacks`,
+  `TestCoordinatorShutdownGivesUpOnStuckCallback`.
 The race detector finds two goroutines touching the same memory without synchronisation. A race
 is a real bug even when the test passes most of the time: it is the usual reason a test is
 "flaky". Run the package you change with it before you open a pull request:

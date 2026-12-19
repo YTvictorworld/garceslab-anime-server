@@ -41,6 +41,7 @@ import (
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -98,7 +99,15 @@ type Module struct {
 	playlists *playlist.Manager
 	// deps are kept for what is built after New (the playlist manager).
 	deps Deps
+	// shutdownTimeout bounds how long Close waits for the media core's work to end (#279).
+	shutdownTimeout time.Duration
 }
+
+// defaultShutdownTimeout: what Close waits for normally ends in milliseconds (a watch history
+// save and trim, a progress update whose request is cancelled, a callback stopping a transcode).
+// Ten seconds leaves room for a slow disk or a transcoder that takes a while to stop, and still
+// bounds the server's shutdown and the restart for an update if a callback is stuck.
+const defaultShutdownTimeout = 10 * time.Second
 
 // Ports are what the module's routes need from legacy code (core.App and the request
 // middleware). core.NewApp builds the module before core.App is complete, so internal/host sets
@@ -221,11 +230,12 @@ func New(deps Deps) *Module {
 		Releases:            deps.Releases,
 	})
 	return &Module{
-		deps:          deps,
-		videoCore:     vc,
-		coordinator:   coordinator,
-		directStreams: directStreams,
-		debridClient:  debridClient,
+		deps:            deps,
+		shutdownTimeout: defaultShutdownTimeout,
+		videoCore:       vc,
+		coordinator:     coordinator,
+		directStreams:   directStreams,
+		debridClient:    debridClient,
 		// The transcoder (was internal/mediastream, refactor step S-15 (d)), on the media core's
 		// events (it stops a client's transcode when its playback ends).
 		transcoder: mediastream.NewRepository(&mediastream.NewRepositoryOptions{
@@ -285,8 +295,13 @@ func (m *Module) Transcoder() player.Transcoder { return m.transcoder }
 // DirectStreams is the direct stream manager.
 func (m *Module) DirectStreams() player.DirectStreams { return m.directStreams }
 
-// Close stops the media core (core runs it on shutdown, as before).
-func (m *Module) Close() error { return m.coordinator.Close() }
+// Close stops the media core and waits, at most shutdownTimeout, for the work it started (core
+// runs it on shutdown, and before restarting for an update).
+func (m *Module) Close() error {
+	ctx, cancel := context.WithTimeout(context.Background(), m.shutdownTimeout)
+	defer cancel()
+	return m.coordinator.Shutdown(ctx)
+}
 
 // InitializeDebridProvider sets the debrid provider from the debrid settings (called each time
 // they change). The settings are a legacy model, so this is not part of the contract.

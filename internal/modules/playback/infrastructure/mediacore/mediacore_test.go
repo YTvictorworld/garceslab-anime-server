@@ -1,6 +1,7 @@
 package mediacore
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"seanime/internal/database/models"
@@ -81,7 +82,7 @@ func TestCoordinatorRoutingAndStaleRejection(t *testing.T) {
 		Logger:   new(zerolog.Nop()),
 		Backends: backends,
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 
 	sub := coordinator.Subscribe("test")
 	defer coordinator.Unsubscribe("test")
@@ -214,7 +215,7 @@ func TestCoordinatorStaleCommandRejection(t *testing.T) {
 			secondTarget: mbMpv,
 		},
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 
 	coordinator.Watch(secondTarget, "client-1", &player.PlaybackInfo{ID: "play-1"})
 
@@ -258,7 +259,7 @@ func TestCoordinatorRestoresContinuityBeforeWatch(t *testing.T) {
 			secondTarget: backend,
 		},
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 
 	coordinator.Watch(secondTarget, "client-1", &player.PlaybackInfo{
 		ID:      "play-1",
@@ -289,7 +290,7 @@ func TestCoordinatorPersistsContinuityOnPause(t *testing.T) {
 			secondTarget: backend,
 		},
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 	coordinator.SetupSharedEffects()
 	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
 
@@ -341,7 +342,7 @@ func newProgressTestCoordinator(t *testing.T) (*Coordinator, *mockBackend, *test
 			player.TargetVideoCore: backend,
 		},
 	})
-	t.Cleanup(func() { _ = coordinator.Close() })
+	t.Cleanup(func() { shutdownCoordinator(t, coordinator) })
 
 	coordinator.SetSettings(&models.Settings{
 		Library: &models.LibrarySettings{AutoUpdateProgress: true},
@@ -523,9 +524,9 @@ func pauseEvents(target player.Target) []player.Event {
 	}
 }
 
-// Close must not return while the watch history write it started on its event goroutine is
-// still running (#279): the write here only ends once Close has begun (it waits for a
-// subscriber channel that Close closes), so Close has to wait for it.
+// Shutdown must not return while the watch history write the coordinator started on its event
+// goroutine is still running (#279): the write here only ends once Close has begun (it waits
+// for a subscriber channel that Close closes), so Shutdown has to wait for it.
 func TestCoordinatorCloseWaitsForWatchHistoryWrite(t *testing.T) {
 	backend := newMockBackend(secondTarget)
 	writes := &blockingContinuity{started: make(chan struct{})}
@@ -545,8 +546,8 @@ func TestCoordinatorCloseWaitsForWatchHistoryWrite(t *testing.T) {
 	}
 	waitClosed(t, writes.started, "the watch history write")
 
-	require.NoError(t, coordinator.Close())
-	require.True(t, writes.finished.Load(), "Close returned while the watch history write was still running")
+	require.NoError(t, coordinator.Shutdown(context.Background()))
+	require.True(t, writes.finished.Load(), "Shutdown returned while the watch history write was still running")
 }
 
 // cancellablePlatform blocks the progress update until its context is cancelled.
@@ -567,7 +568,7 @@ func (p *cancellablePlatform) UpdateEntryProgress(ctx context.Context, _ int, _ 
 	return ctx.Err()
 }
 
-// Close cancels the progress update it started after a completed episode, and waits for it.
+// Shutdown cancels the progress update started after a completed episode, and waits for it.
 func TestCoordinatorCloseCancelsProgressUpdate(t *testing.T) {
 	backend := newMockBackend(player.TargetVideoCore)
 	fake := &cancellablePlatform{
@@ -594,12 +595,13 @@ func TestCoordinatorCloseCancelsProgressUpdate(t *testing.T) {
 	backend.eventsCh <- webPlayerCompletedEvent("/library/episode-13.mkv")
 	waitClosed(t, fake.started, "the progress update")
 
-	require.NoError(t, coordinator.Close())
-	require.True(t, fake.cancelled.Load(), "Close returned without cancelling the progress update")
+	require.NoError(t, coordinator.Shutdown(context.Background()))
+	require.True(t, fake.cancelled.Load(), "Shutdown returned without cancelling the progress update")
 }
 
-// An event callback may close the coordinator: Close then doesn't wait for the callback that
-// called it, two callbacks closing at once don't wait for each other, and a later Close returns.
+// An event callback may close the coordinator: Close returns at once, even while another
+// callback is stuck and while a second callback closes at the same time; a later Close returns
+// too, and Shutdown waits for the stuck callback once it is released.
 func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
 	backend := newMockBackend(secondTarget)
 	coordinator := NewCoordinator(NewCoordinatorOptions{
@@ -607,12 +609,27 @@ func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
 		Backends: map[player.Target]Backend{secondTarget: backend},
 	})
 
-	// Both callbacks get the paused event, then close the coordinator at the same time.
-	bothPaused := make(chan struct{})
+	// The three callbacks get the paused event before anyone closes the coordinator.
+	allPaused := make(chan struct{})
 	var paused sync.WaitGroup
-	paused.Add(2)
-	go func() { paused.Wait(); close(bothPaused) }()
+	paused.Add(3)
+	go func() { paused.Wait(); close(allPaused) }()
 
+	// One callback is stuck until the test releases it.
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseStuck := func() { releaseOnce.Do(func() { close(release) }) }
+	t.Cleanup(releaseStuck)
+	coordinator.RegisterEventCallback(func(ev player.Event) bool {
+		if _, ok := ev.(*player.PausedEvent); !ok {
+			return true
+		}
+		paused.Done()
+		<-release
+		return false
+	})
+
+	// Two callbacks close the coordinator at the same time.
 	closedFromCallback := make([]chan struct{}, 2)
 	for i := range closedFromCallback {
 		done := make(chan struct{})
@@ -622,7 +639,7 @@ func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
 				return true
 			}
 			paused.Done()
-			<-bothPaused
+			<-allPaused
 			_ = coordinator.Close()
 			close(done)
 			return false
@@ -634,12 +651,12 @@ func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
 		backend.eventsCh <- ev
 	}
 	for i, done := range closedFromCallback {
-		waitClosed(t, done, fmt.Sprintf("Close called from callback %d", i))
+		waitClosed(t, done, fmt.Sprintf("Close called from callback %d to return", i))
 	}
 
 	closedAgain := make(chan struct{})
 	go func() { _ = coordinator.Close(); close(closedAgain) }()
-	waitClosed(t, closedAgain, "a second Close")
+	waitClosed(t, closedAgain, "a second Close to return")
 
 	// After Close, a new subscriber gets a closed channel.
 	select {
@@ -648,4 +665,73 @@ func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
 	default:
 		t.Fatal("a subscriber created after Close is never closed")
 	}
+
+	releaseStuck()
+	shutdownCoordinator(t, coordinator)
+}
+
+// syncBuffer is a log destination safe for concurrent writes.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+// A stuck event callback must not hang the coordinator's stop (#279): Close returns at once and
+// Shutdown gives up when its deadline passes, logging what is still running.
+func TestCoordinatorShutdownGivesUpOnStuckCallback(t *testing.T) {
+	logs := &syncBuffer{}
+	logger := zerolog.New(logs)
+	backend := newMockBackend(secondTarget)
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:   &logger,
+		Backends: map[player.Target]Backend{secondTarget: backend},
+	})
+
+	stuck := make(chan struct{})
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	coordinator.RegisterEventCallback(func(ev player.Event) bool {
+		if _, ok := ev.(*player.PausedEvent); !ok {
+			return true
+		}
+		close(stuck)
+		<-release
+		return false
+	})
+	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
+	for _, ev := range pauseEvents(secondTarget) {
+		backend.eventsCh <- ev
+	}
+	waitClosed(t, stuck, "the callback to get stuck")
+
+	closed := make(chan struct{})
+	go func() { _ = coordinator.Close(); close(closed) }()
+	waitClosed(t, closed, "Close to return while a callback is stuck")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	err := coordinator.Shutdown(ctx)
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	require.Contains(t, logs.String(), "event callback x1")
+}
+
+// shutdownCoordinator stops the coordinator and waits for its work, so nothing writes into the
+// test's temp dir after the test.
+func shutdownCoordinator(t *testing.T, c *Coordinator) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	require.NoError(t, c.Shutdown(ctx))
 }

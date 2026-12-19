@@ -1,10 +1,8 @@
 package mediacore
 
 import (
-	"bytes"
 	"context"
 	"fmt"
-	"runtime"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -12,7 +10,7 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
-	"strconv"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -51,15 +49,14 @@ type Coordinator struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 
-	// lifeMu guards the goroutines the coordinator owns (see goTracked): Close waits until
-	// none is left, except the ones that are themselves inside Close (#279).
-	lifeMu       sync.Mutex
-	lifeCond     *sync.Cond
-	closing      bool
-	active       int
-	owned        map[uint64]struct{}
-	closingOwned int
-	closeOnce    sync.Once
+	// lifeMu guards the goroutines the coordinator owns (see goTracked). Close signals them to
+	// stop; Shutdown also waits until none is left (#279).
+	lifeMu    sync.Mutex
+	closing   bool
+	active    int
+	running   map[string]int // the owned goroutines still running, by name (for Shutdown's log)
+	idle      chan struct{}  // closed once Close has been called and no owned goroutine is left
+	closeOnce sync.Once
 }
 
 type Subscriber struct {
@@ -68,10 +65,19 @@ type Subscriber struct {
 	// mu makes closing the channel and sending to it exclusive: a send never hits a closed channel.
 	mu     sync.RWMutex
 	closed atomic.Bool
+	// done is closed first by close: a send waiting for a full channel gives up at once, so
+	// close (and Unsubscribe) never wait for it.
+	done     chan struct{}
+	doneOnce sync.Once
+}
+
+func newSubscriber(id string) *Subscriber {
+	return &Subscriber{id: id, eventCh: make(chan player.Event, 100), done: make(chan struct{})}
 }
 
 // close closes the subscriber's channel once.
 func (s *Subscriber) close() {
+	s.doneOnce.Do(func() { close(s.done) })
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed.Swap(true) {
@@ -80,8 +86,9 @@ func (s *Subscriber) close() {
 	close(s.eventCh)
 }
 
-// send delivers the event; a critical event waits up to a second (or until stop is closed).
-// It reports false when a critical event could not be delivered in time.
+// send delivers the event; a critical event waits up to a second (or until stop is closed, or
+// the subscriber is closed). It reports false when a critical event could not be delivered in
+// time.
 func (s *Subscriber) send(event player.Event, stop <-chan struct{}) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -101,6 +108,8 @@ func (s *Subscriber) send(event player.Event, stop <-chan struct{}) bool {
 	case s.eventCh <- event:
 		return true
 	case <-stop:
+		return true
+	case <-s.done:
 		return true
 	case <-timer.C:
 		return false
@@ -132,9 +141,9 @@ func NewCoordinator(opts NewCoordinatorOptions) *Coordinator {
 		subscribers:                result.NewMap[string, *Subscriber](),
 		eventBus:                   make(chan player.Event, 100),
 		stopCh:                     make(chan struct{}),
-		owned:                      make(map[uint64]struct{}),
+		running:                    make(map[string]int),
+		idle:                       make(chan struct{}),
 	}
-	c.lifeCond = sync.NewCond(&c.lifeMu)
 	c.ctx, c.cancel = context.WithCancel(context.Background())
 
 	c.Start()
@@ -145,10 +154,10 @@ func (c *Coordinator) Start() {
 	c.startOnce.Do(func() {
 		// Listen to each backend's events in a separate goroutine
 		for _, b := range c.backends {
-			c.goTracked(func() { c.listenToBackendEvents(b) })
+			c.goTracked("backend listener", func() { c.listenToBackendEvents(b) })
 		}
 
-		c.goTracked(func() {
+		c.goTracked("event loop", func() {
 			for {
 				select {
 				case <-c.stopCh:
@@ -161,28 +170,28 @@ func (c *Coordinator) Start() {
 	})
 }
 
-// goTracked runs fn on a goroutine Close waits for. Once Close has started it runs nothing and
-// returns false.
-func (c *Coordinator) goTracked(fn func()) bool {
+// goTracked runs fn on a goroutine Shutdown waits for; name says what it is in Shutdown's log.
+// Once Close has been called it runs nothing and returns false.
+func (c *Coordinator) goTracked(name string, fn func()) bool {
 	c.lifeMu.Lock()
 	if c.closing {
 		c.lifeMu.Unlock()
 		return false
 	}
 	c.active++
+	c.running[name]++
 	c.lifeMu.Unlock()
 
 	go func() {
-		id := goroutineID()
-		c.lifeMu.Lock()
-		c.owned[id] = struct{}{}
-		c.lifeMu.Unlock()
-
 		defer func() {
 			c.lifeMu.Lock()
-			delete(c.owned, id)
 			c.active--
-			c.lifeCond.Broadcast()
+			if c.running[name]--; c.running[name] == 0 {
+				delete(c.running, name)
+			}
+			if c.closing && c.active == 0 {
+				close(c.idle)
+			}
 			c.lifeMu.Unlock()
 		}()
 		fn()
@@ -190,15 +199,18 @@ func (c *Coordinator) goTracked(fn func()) bool {
 	return true
 }
 
-// Close stops the coordinator: it cancels the work it started, closes the backends and the
-// subscribers, then waits for every goroutine it owns (the backend listeners, the event loop,
-// the shared effects with their watch history writes, the progress updates and the event
-// callbacks). It can be called more than once and from one of those goroutines (an event
-// callback): it then waits for the others, not for itself (#279).
+// Close tells the coordinator to stop and returns at once: it cancels the work it started (the
+// progress updates), stops the event loop and the backend listeners, and closes the backends
+// and every subscriber, which ends the shared effects and the event callbacks. It never waits,
+// so any goroutine can call it, an event callback included, and more than once. Shutdown also
+// waits for that work to end (#279).
 func (c *Coordinator) Close() error {
 	c.closeOnce.Do(func() {
 		c.lifeMu.Lock()
 		c.closing = true
+		if c.active == 0 {
+			close(c.idle)
+		}
 		c.lifeMu.Unlock()
 
 		c.cancel()
@@ -215,43 +227,34 @@ func (c *Coordinator) Close() error {
 			sub.close()
 		}
 	})
-
-	c.waitOwnedGoroutines()
 	return nil
 }
 
-// waitOwnedGoroutines returns once every goroutine the coordinator owns has ended. Called from
-// one of them, it doesn't wait for itself nor for the others blocked in Close: two event
-// callbacks closing the coordinator at the same time must not wait for each other.
-func (c *Coordinator) waitOwnedGoroutines() {
-	id := goroutineID()
-	c.lifeMu.Lock()
-	defer c.lifeMu.Unlock()
-	if _, isOwned := c.owned[id]; !isOwned {
-		for c.active > 0 {
-			c.lifeCond.Wait()
-		}
-		return
+// Shutdown calls Close, then waits until every goroutine the coordinator owns has ended (the
+// backend listeners, the event loop, the shared effects with their watch history writes, the
+// progress updates and the event callbacks), or until ctx is done. In that case it logs what is
+// still running and returns ctx's error: a stuck event callback must not hang the server's
+// shutdown. Don't call it from an event callback: it would wait for that callback until ctx ends.
+func (c *Coordinator) Shutdown(ctx context.Context) error {
+	_ = c.Close()
+	select {
+	case <-c.idle:
+		return nil
+	case <-ctx.Done():
 	}
-	c.closingOwned++
-	c.lifeCond.Broadcast()
-	for c.active > c.closingOwned {
-		c.lifeCond.Wait()
-	}
-	c.closingOwned--
-}
 
-// goroutineID returns the current goroutine's id, read from the header of its stack trace
-// ("goroutine 18 [running]:"). Close uses it to tell whether it runs on one of its own goroutines.
-func goroutineID() uint64 {
-	var buf [64]byte
-	b := buf[:runtime.Stack(buf[:], false)]
-	b = bytes.TrimPrefix(b, []byte("goroutine "))
-	if i := bytes.IndexByte(b, ' '); i >= 0 {
-		b = b[:i]
+	c.lifeMu.Lock()
+	still := make([]string, 0, len(c.running))
+	for name, n := range c.running {
+		still = append(still, fmt.Sprintf("%s x%d", name, n))
 	}
-	id, _ := strconv.ParseUint(string(b), 10, 64)
-	return id
+	c.lifeMu.Unlock()
+	if len(still) == 0 { // ended right as ctx did
+		return nil
+	}
+	slices.Sort(still)
+	c.logger.Warn().Strs("stillRunning", still).Msg("mediacore: gave up waiting for the coordinator to stop")
+	return ctx.Err()
 }
 
 func (c *Coordinator) SetSettings(settings *models.Settings) {
@@ -267,7 +270,7 @@ func (c *Coordinator) Subscribe(id string) player.Subscriber {
 }
 
 func (c *Coordinator) subscribe(id string) *Subscriber {
-	sub := &Subscriber{id: id, eventCh: make(chan player.Event, 100)}
+	sub := newSubscriber(id)
 
 	// Under lifeMu: Close either sees this subscriber or it is created closed.
 	c.lifeMu.Lock()
@@ -294,7 +297,7 @@ func (c *Coordinator) RegisterEventCallback(callback func(player.Event) bool) fu
 	sub := c.subscribe(id)
 	var once sync.Once
 	cancel := func() { once.Do(func() { c.Unsubscribe(id) }) }
-	c.goTracked(func() {
+	c.goTracked("event callback", func() {
 		defer cancel()
 		for event := range sub.Events() {
 			if !callback(event) {
@@ -598,7 +601,7 @@ func (c *Coordinator) handleBackendEvent(ev player.Event) {
 
 	if completedState != nil {
 		state := *completedState
-		c.goTracked(func() { c.updateProgressOnCompletion(state) })
+		c.goTracked("progress update", func() { c.updateProgressOnCompletion(state) })
 	}
 
 	select {
@@ -611,7 +614,7 @@ func (c *Coordinator) handleBackendEvent(ev player.Event) {
 func (c *Coordinator) SetupSharedEffects() {
 	c.effectsOnce.Do(func() {
 		sub := c.subscribe("coordinator:effects")
-		c.goTracked(func() {
+		c.goTracked("shared effects", func() {
 			for {
 				var event player.Event
 				select {
@@ -623,7 +626,7 @@ func (c *Coordinator) SetupSharedEffects() {
 					}
 					event = ev
 				}
-				// The watch history write (and the trim after it) runs here: Close waits for it.
+				// The watch history write (and the trim after it) runs here: Shutdown waits for it.
 				switch value := event.(type) {
 				case *player.PausedEvent:
 					c.updateContinuity(value.CurrentTime, value.Duration)

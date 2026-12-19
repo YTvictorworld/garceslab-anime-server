@@ -61758,17 +61758,6 @@
         "comments": []
       },
       {
-        "name": "lifeCond",
-        "jsonName": "lifeCond",
-        "goType": "sync.Cond",
-        "typescriptType": "Cond",
-        "usedTypescriptType": "Cond",
-        "usedStructName": "sync.Cond",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "closing",
         "jsonName": "closing",
         "goType": "bool",
@@ -61787,24 +61776,26 @@
         "comments": []
       },
       {
-        "name": "owned",
-        "jsonName": "owned",
-        "goType": "map[uint64]__STRUCT__",
-        "inlineStructType": "map[uint64]struct{\n}",
-        "typescriptType": "Record\u003cnumber, { }\u003e",
-        "usedTypescriptType": "{ }",
+        "name": "running",
+        "jsonName": "running",
+        "goType": "map[string]int",
+        "typescriptType": "Record\u003cstring, number\u003e",
         "required": false,
         "public": false,
-        "comments": []
+        "comments": [
+          " the owned goroutines still running, by name (for Shutdown's log)"
+        ]
       },
       {
-        "name": "closingOwned",
-        "jsonName": "closingOwned",
-        "goType": "int",
-        "typescriptType": "number",
+        "name": "idle",
+        "jsonName": "idle",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
         "public": false,
-        "comments": []
+        "comments": [
+          " closed once Close has been called and no owned goroutine is left"
+        ]
       },
       {
         "name": "closeOnce",
@@ -61863,6 +61854,26 @@
         "typescriptType": "Bool",
         "usedTypescriptType": "Bool",
         "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "doneOnce",
+        "jsonName": "doneOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
         "required": false,
         "public": false,
         "comments": []
@@ -67546,6 +67557,17 @@
         "usedTypescriptType": "Playback_Deps",
         "usedStructName": "modules/playback.Deps",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "shutdownTimeout",
+        "jsonName": "shutdownTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
         "public": false,
         "comments": []
       }
