@@ -75,9 +75,24 @@ func TestClientMessages_AddFailureDoesNotNameTheService(t *testing.T) {
 	for _, m := range streamMessages(ws) {
 		assertNeutral(t, "a debrid-stream-state message", m)
 	}
-	for _, st := range rec.last().steps() {
-		assertNeutral(t, "a step's reason", st.Reason)
-	}
+	// Review of #289: the step reasons go to the server's log, which keeps the service's name
+	// (never a token); only what the client reads is neutral.
+	steps := rec.last().steps()
+	assert.Contains(t, steps[len(steps)-1].Reason, "torbox: Failed to add torrent", "the log keeps the service's name")
+	assertNeutral(t, "the failure a client reads", rec.last().failure().Error())
+}
+
+// Review of #289: the server's log keeps the service's name; the client's texts don't.
+func TestClientMessages_ServerLogKeepsTheServiceName(t *testing.T) {
+	repo, ws, _ := newSessionTestRepo(t, &failingLinkProvider{&waitProvider{}})
+	logs := captureLogs(repo)
+
+	err := repo.StartStream(context.Background(), neutralStart("log", PlaybackTypeNoneAndAwait))
+	require.Error(t, err)
+	assertNeutral(t, "the awaited start's answer", err.Error())
+	waitForMessage(t, ws, "Failed to get stream URL, debrid service: Failed to get torrent")
+	assert.Contains(t, logs.String(), "torbox: Failed to get torrent", "the log names the service")
+	assert.NotContains(t, logs.String(), "mylist?id=7", "the log holds no link's path or query (#272)")
 }
 
 // A link step that fails: the "Failed to get stream URL" message and an awaited start's answer.

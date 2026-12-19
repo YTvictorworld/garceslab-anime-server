@@ -62,3 +62,12 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   finished download (100 %, no file list yet) gets 5 minutes instead of 45 s. Tests in
   `domain/startpolicy_test.go`, `debridstream/pending_files_stall_test.go`,
   `torbox/pending_files_test.go`.
+
+## 2026-12 (review of #289: the server's log keeps the service's name)
+
+- **Neutral texts only for clients** (`debridstream/start_stream.go`, `start_run.go`): the
+  "Failed to get stream URL" and "player couldn't prepare the stream" log lines and the step
+  reasons (which reach the log) had lost the service's name too. They now keep the redacted
+  error; `domain.ClientText` is applied only to the client's statuses, the player's abort
+  reason and an awaited start's answer (`failure()`). Tests in
+  `debridstream/client_text_test.go`.
