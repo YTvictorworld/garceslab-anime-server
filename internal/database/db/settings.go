@@ -47,6 +47,13 @@ func (db *Database) SettingsStore() *sharedsettings.Store[models.Settings] {
 // stored one, a new one replaces it and a Clear... flag removes it (models.Settings.KeepStoredSecrets),
 // for every caller.
 func (db *Database) UpsertSettings(settings *models.Settings) (*models.Settings, error) {
+	db.settingsSaveMu.Lock()
+	defer db.settingsSaveMu.Unlock()
+	return db.upsertSettingsLocked(settings)
+}
+
+// upsertSettingsLocked is UpsertSettings for a caller that holds settingsSaveMu.
+func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Settings, error) {
 	if settings != nil {
 		prev, _ := db.GetSettings()
 		// The callers often save a shallow copy of the cached settings (the auto-downloader and
@@ -54,6 +61,9 @@ func (db *Database) UpsertSettings(settings *models.Settings) (*models.Settings,
 		// holds. Everything below writes into the sections, so they get their own copy first.
 		settings = detachSharedSections(settings, prev)
 		settings.KeepStoredSecrets(prev)
+		if testHookSettingsMerged != nil {
+			testHookSettingsMerged()
+		}
 	}
 	if settings != nil && settings.Torrent != nil {
 		settings.Torrent.QBittorrentHost = strings.TrimSpace(strings.Trim(settings.Torrent.QBittorrentHost, "\""))
@@ -80,6 +90,12 @@ func (db *Database) UpsertSettings(settings *models.Settings) (*models.Settings,
 	db.Logger.Debug().Msg("db: Settings saved")
 	return settings, nil
 }
+
+// Test hooks: called by a save right after it merged the stored secrets into what it saves.
+var (
+	testHookSettingsMerged func()
+	testHookDebridMerged   func()
+)
 
 // detachSharedSections returns s with its own copy of every section it shares with the cached
 // settings (and s itself copied if it is the cached value), so a save never writes into a value
@@ -327,7 +343,29 @@ func (db *Database) DummyDebridSettingsStore() *sharedsettings.Store[models.Dumm
 	return db.dummyDebridSettings
 }
 
+// SaveDebridSettingsKeepingKey saves debrid settings a client or a plugin sent, which never hold
+// the stored API key (#277): an empty key keeps the stored one, a new one replaces it and
+// ClearApiKey removes it (models.DebridSettings.KeepStoredApiKey).
+// The read, the merge and the write happen under one lock, so two saves never interleave.
+func (db *Database) SaveDebridSettingsKeepingKey(settings *models.DebridSettings) (*models.DebridSettings, error) {
+	db.debridSaveMu.Lock()
+	defer db.debridSaveMu.Unlock()
+	prev, _ := db.GetDebridSettings()
+	settings.KeepStoredApiKey(prev)
+	if testHookDebridMerged != nil {
+		testHookDebridMerged()
+	}
+	return db.upsertDebridSettingsLocked(settings)
+}
+
 func (db *Database) UpsertDebridSettings(settings *models.DebridSettings) (*models.DebridSettings, error) {
+	db.debridSaveMu.Lock()
+	defer db.debridSaveMu.Unlock()
+	return db.upsertDebridSettingsLocked(settings)
+}
+
+// upsertDebridSettingsLocked is UpsertDebridSettings for a caller that holds debridSaveMu.
+func (db *Database) upsertDebridSettingsLocked(settings *models.DebridSettings) (*models.DebridSettings, error) {
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
 		UpdateAll: true,

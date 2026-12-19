@@ -5,6 +5,9 @@ import (
 )
 
 func (db *Database) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) (*models.NakamaSettings, error) {
+	// The read and the save happen under the settings' save lock, so no other save comes between.
+	db.settingsSaveMu.Lock()
+	defer db.settingsSaveMu.Unlock()
 
 	// Get current settings
 	currentSettings, err := db.GetSettings()
@@ -18,7 +21,7 @@ func (db *Database) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) 
 	nakama := *nakamaSettings
 	next.Nakama = &nakama
 
-	_, err = db.UpsertSettings(&next)
+	_, err = db.upsertSettingsLocked(&next)
 	if err != nil {
 		return nil, err
 	}

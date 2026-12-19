@@ -163,9 +163,8 @@ func enableDebridFromGettingStarted(database *db.Database, provider, apiKey stri
 		next.Enabled = true
 		next.Provider = provider
 		next.ApiKey = apiKey
-		next.KeepStoredApiKey(prev) // an empty key keeps the stored one (#277)
 		next.IncludeDebridStreamInLibrary = true
-		_, _ = database.UpsertDebridSettings(&next)
+		_, _ = database.SaveDebridSettingsKeepingKey(&next) // an empty key keeps the stored one (#277)
 	}
 }
 

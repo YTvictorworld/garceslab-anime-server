@@ -6510,6 +6510,28 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "settingsSaveMu",
+        "jsonName": "settingsSaveMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "debridSaveMu",
+        "jsonName": "debridSaveMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []

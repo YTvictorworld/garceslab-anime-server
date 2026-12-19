@@ -573,9 +573,7 @@ func (a *AppContextImpl) saveSettings(bundle *appSettingsBundle, changes appSett
 		bundle.Debrid.BaseModel = models.BaseModel{ID: 1, UpdatedAt: now}
 		// The plugin never sees the API key (the settings map is JSON, see models.DebridSettings), so
 		// an empty key keeps the stored one and only clearApiKey removes it (#277).
-		prevDebrid, _ := database.GetDebridSettings()
-		bundle.Debrid.KeepStoredApiKey(prevDebrid)
-		savedDebrid, err = database.UpsertDebridSettings(bundle.Debrid)
+		savedDebrid, err = database.SaveDebridSettingsKeepingKey(bundle.Debrid)
 		if err != nil {
 			return nil, err
 		}
