@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"path/filepath"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"slices"
 	"strconv"
@@ -121,16 +122,18 @@ func (t *RealDebrid) doQuery(method, uri string, body io.Reader, contentType str
 		return nil, debrid.ErrNotAuthenticated
 	}
 
+	// Garceslab Anime (#272): Go's HTTP client puts the whole URL in its errors (a link to
+	// unrestrict, a redirect's target); they leave here without it.
 	req, err := http.NewRequest(method, uri, body)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 	req.Header.Add("Content-Type", contentType)
 	req.Header.Add("Authorization", "Bearer "+apiKey)
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 	defer resp.Body.Close()
 

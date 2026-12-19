@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -12,6 +13,7 @@ import (
 	"net/url"
 	"seanime/internal/constants"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"slices"
 	"strconv"
@@ -136,9 +138,11 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 		return nil, debrid.ErrNotAuthenticated
 	}
 
+	// Garceslab Anime (#272): uri can carry the API token (requestdl?token=…), and Go's HTTP
+	// client puts the whole URL in its errors. They leave here without it (cleanErr).
 	req, err := http.NewRequestWithContext(ctx, method, uri, body)
 	if err != nil {
-		return nil, err
+		return nil, cleanErr(err)
 	}
 	req.Header.Add("Content-Type", contentType)
 	req.Header.Add("Authorization", "Bearer "+apiKey)
@@ -146,7 +150,7 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, cleanErr(err)
 	}
 	defer resp.Body.Close()
 
@@ -171,7 +175,8 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 		if len(trimmedBody) > 2000 {
 			trimmedBody = trimmedBody[:2000] + "..."
 		}
-		t.logger.Error().Err(err).Msg("torbox: Failed to decode response, response body: " + trimmedBody)
+		// Garceslab Anime (#272): a requestdl answer holds the download link and its token.
+		t.logger.Error().Err(err).Msg("torbox: Failed to decode response, response body: " + logging.RedactText(trimmedBody))
 		return nil, err
 	}
 
@@ -430,12 +435,17 @@ func (t *TorBox) downloadUrl(opts debrid.DownloadTorrentOptions, known *Torrent)
 	return d, nil
 }
 
+// errBadDownloadLink is a download link TorBox sent that isn't a valid URL. It never holds the
+// link: the link carries the API token (#272).
+var errBadDownloadLink = errors.New("the service sent a download link that isn't a valid URL")
+
 func normalizeDownloadUrl(downloadUrl string) (string, error) {
 	downloadUrl = encodeFilename(downloadUrl)
 
 	parsedUrl, err := url.Parse(downloadUrl)
 	if err != nil {
-		return "", err
+		// Garceslab Anime (#272): url.Parse's error holds the whole link (and its token).
+		return "", errBadDownloadLink
 	}
 
 	return parsedUrl.String(), nil

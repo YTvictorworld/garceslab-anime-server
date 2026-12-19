@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/logging"
 	"strconv"
 	"strings"
 	"sync"
@@ -40,7 +41,7 @@ type statusError struct {
 }
 
 func (e *statusError) Error() string {
-	return fmt.Sprintf("request failed: code %d, body: %s", e.code, e.body)
+	return fmt.Sprintf("request failed: code %d, body: %s", e.code, logging.RedactText(e.body))
 }
 
 // isNotFound tells whether TorBox answered 404 (e.g. ITEM_NOT_FOUND).
@@ -189,7 +190,8 @@ func (t *TorBox) waitReady(ctx context.Context, id int) (*Torrent, error) {
 	return nil, debrid.ErrNotCached
 }
 
-// cleanErr drops the request URL (it can carry the API token) from errors.
+// cleanErr drops the request URL (it can carry the API token) from errors. doQueryCtx applies it
+// to every request error (#272); the rest of the text goes through logging.RedactError too.
 func cleanErr(err error) error {
 	var ue *url.Error
 	if errors.As(err, &ue) {
@@ -199,7 +201,7 @@ func cleanErr(err error) error {
 		if errors.Is(ue.Err, context.Canceled) {
 			return context.Canceled
 		}
-		return fmt.Errorf("torbox: request failed: %s", ue.Err.Error())
+		return fmt.Errorf("torbox: request failed: %w", logging.RedactError(ue.Err))
 	}
-	return err
+	return logging.RedactError(err)
 }
