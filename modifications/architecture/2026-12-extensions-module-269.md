@@ -1,7 +1,7 @@
 # The extension repository and its routes move into the extensions module (#269)
 
 Date: 2026-12
-Files: `internal/modules/extensions/` (`module.go`, `contracts/repository.go`, `application/extensionrepo/` (was `internal/extension_repo/`), `webapi/extensions.go` (was `internal/handlers/extensions.go`), `webapi/handler.go`), `internal/plugin/prompt/` (was `internal/extension_repo/prompt/`), `internal/handlers/routes.go`, `internal/handlers/extensions_ports.go`, `internal/core/app.go`, `internal/core/config.go`, `internal/core/extensions.go`, `internal/core/modules.go`, `internal/host/`, `mobile/mobile_test.go`, `codegen/`, `seanime-web/src/api/generated/`, `docs/`, `AGENTS.md`
+Files: `internal/modules/extensions/` (`module.go`, `contracts/repository.go`, `application/extensionrepo/` (was `internal/extension_repo/`), `webapi/extensions.go` (was `internal/handlers/extensions.go`), `webapi/handler.go`), `internal/plugin/prompt/` (was `internal/extension_repo/prompt/`), `internal/handlers/routes.go`, `internal/handlers/extensions_ports.go`, `internal/core/app.go`, `internal/core/config.go`, `internal/core/extensions.go`, `internal/core/modules.go`, `internal/events/websocket.go`, `internal/host/`, `mobile/mobile_test.go`, `codegen/`, `seanime-web/src/api/generated/`, `docs/`, `AGENTS.md`
 
 ## 2026-12 (refactor step S-18b (a), #269)
 
@@ -27,4 +27,6 @@ answers, plugin API, hooks and generated TypeScript, locked by a characterizatio
 - **Fixed on the way** (own commits, with regression tests): the background update check raced
   with the extension list (unlocked update data, a first-load signal cleared from another
   goroutine) and never stopped (it stops on core's cleanup now); granting plugin permissions or
-  pinning a tray without saved plugin settings wrote into a shared package-level default.
+  pinning a tray without saved plugin settings wrote into a shared package-level default; the
+  websocket event manager changed its connection list without the senders' lock
+  (`internal/events/websocket.go`).
