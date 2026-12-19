@@ -56,14 +56,16 @@ func newExternalExtensionTestRepository(t *testing.T) (*Repository, string) {
 
 	logger := util.NewLogger()
 	extensionDir := t.TempDir()
-	return NewRepository(&NewRepositoryOptions{
+	repo := NewRepository(&NewRepositoryOptions{
 		Logger:           logger,
 		ExtensionDir:     extensionDir,
 		WSEventManager:   events.NewMockWSEventManager(logger),
 		FileCacher:       lo.Must(filecache.NewCacher(t.TempDir())),
 		HookManager:      hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger}),
 		ExtensionBankRef: util.NewRef(extension.NewUnifiedBank()),
-	}), extensionDir
+	})
+	t.Cleanup(repo.Close)
+	return repo, extensionDir
 }
 
 func testExternalExtension() extension.Extension {

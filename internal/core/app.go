@@ -465,6 +465,8 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	if profilesParts != nil && profilesParts.Close != nil {
 		app.AddCleanupFunction(func() { _ = profilesParts.Close() }) // profiles-hook
 	}
+	// Garceslab Anime: stop the extension repository's background update check.
+	app.AddCleanupFunction(extensionRepository.Close)
 	// Garceslab Anime (#118): stop the background work of the AniList cache layers on stop and
 	// restart (self-update), so the old app doesn't keep syncing queued list updates next to
 	// the new one. Platforms switched later are closed by UpdatePlatform; Close is idempotent.
