@@ -538,13 +538,16 @@ Follow-ups of #271, found while fixing it. The rules for code that a plugin or e
   passed, so it fails at once without a browser), `goja/goja_bindings/chromedp_close_test.go`.
 - **Each load of an extension owns its runtime pool.** `Manager.NewPrivatePool` always creates the
   load's pool; `DeletePool(id, pool)` closes it and unregisters it only if it is still the current
-  one; plugin hooks run on their own load's pool (`Pool.Run`). Extension providers delete their
+  one; plugin hooks run on their own load's pool (`Pool.Run`, `TestPluginHooksRunOnTheirOwnLoadsRuntimes`). Extension providers delete their
   pool on unload, and `reloadExtension` no longer deletes it by ID in a goroutine. Tests:
   `TestProviderReloadRunsTheNewCode`, `TestPluginLateUnloadKeepsTheNextLoad`
   (`extensionrepo/goja_reload_pool_test.go`), `TestDeletePoolKeepsTheNextLoadsPool`.
 - **`$storage` state belongs to one load** (its `*extension.Extension`), not to the plugin ID, and
-  its watcher list is changed under one lock (two watches at once lost one). Tests:
-  `plugin/storage_reload_test.go`, `plugin/storage_watch_race_test.go` (`-race`).
+  its watcher list is changed under one lock (two watches at once lost one). An unload closes the
+  runtime pool before the storage, and a runtime of a stopped load (a late hook) gets a stopped
+  state that is not registered (it would never be stopped). Tests:
+  `plugin/storage_reload_test.go`, `plugin/storage_watch_race_test.go` (`-race`),
+  `plugin/storage_after_stop_test.go`, `TestPluginLateHookRuntimeAfterUnloadLeavesNoStorageBehind`.
 - **Send and close of a listener channel go through the same lock** (`ctx.videoCore` listeners,
   `$storage` watchers, the fake websocket manager): checking a closed flag and then sending
   without the lock races with the close. A replaced `ctx.videoCore` listener is closed.
