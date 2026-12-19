@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/dop251/goja"
@@ -57,13 +58,19 @@ type GojaPlugin struct {
 	runtimeManager  *goja_runtime.Manager
 	sharedModules   *sharedModules
 	store           *plugin.Store[string, any]
-	storage         *plugin.Storage
+	storage         *plugin.Storage // guarded by storageMu
+	storageMu       sync.Mutex
 	ui              *plugin_ui.UI
 	scheduler       *gojautil.Scheduler
 	loader          *goja.Runtime
-	unbindHookFuncs []func()
-	interrupted     bool
-	wsEventManager  events.WSEventManagerInterface
+	unbindHookFuncs []func() // guarded by hooksMu
+	hooksMu         sync.Mutex
+	// Garceslab Anime (#271): interrupted makes ClearInterrupt run once, also when the plugin is
+	// unloaded and its UI crashes at the same time; unloaded is closed when it runs, so the
+	// goroutine waiting for the UI to crash ends after a normal unload too.
+	interrupted    atomic.Bool
+	unloaded       chan struct{}
+	wsEventManager events.WSEventManagerInterface
 }
 
 func (p *GojaPlugin) GetExtension() *extension.Extension {
@@ -84,16 +91,18 @@ func (p *GojaPlugin) PutVM(vm *goja.Runtime) {
 // ClearInterrupt stops the UI VM and other modules.
 // It is called when the extension is unloaded.
 func (p *GojaPlugin) ClearInterrupt() {
-	if p.interrupted {
+	if !p.interrupted.CompareAndSwap(false, true) {
 		return
 	}
-
-	p.interrupted = true
+	close(p.unloaded)
 
 	p.logger.Debug().Msg("plugin: Interrupting plugin")
-	// Unload the UI
+	// Unload the UI (this stops the scheduler)
 	if p.ui != nil {
 		p.ui.Unload(false)
+	} else if p.scheduler != nil {
+		// Garceslab Anime (#271): a plugin that failed to load before it had a UI
+		p.scheduler.Stop()
 	}
 	// Clear the interrupt
 	if p.loader != nil {
@@ -104,16 +113,21 @@ func (p *GojaPlugin) ClearInterrupt() {
 		p.store.Stop()
 	}
 	// Stop the storage
-	if p.storage != nil {
-		p.storage.Stop()
+	if storage := p.getStorage(); storage != nil {
+		storage.Stop()
 	}
-	// Delete the plugin pool
-	if p.runtimeManager != nil {
+	// Delete the plugin pool (Garceslab Anime (#271): only if this plugin has one; a plugin that
+	// failed to load before creating it must not delete the pool of the same plugin's next load)
+	if p.runtimeManager != nil && p.pool != nil {
 		p.runtimeManager.DeletePluginPool(p.ext.ID)
 	}
-	p.logger.Debug().Msgf("plugin: Unbinding hooks (%d)", len(p.unbindHookFuncs))
+	p.hooksMu.Lock()
+	unbindHookFuncs := p.unbindHookFuncs
+	p.unbindHookFuncs = nil
+	p.hooksMu.Unlock()
+	p.logger.Debug().Msgf("plugin: Unbinding hooks (%d)", len(unbindHookFuncs))
 	// Unbind all hooks
-	for _, unbindHookFunc := range p.unbindHookFuncs {
+	for _, unbindHookFunc := range unbindHookFuncs {
 		unbindHookFunc()
 	}
 	// Run garbage collection
@@ -132,6 +146,19 @@ func NewGojaPlugin(
 	onCrash func(reason string),
 ) (*GojaPlugin, GojaExtension, error) {
 	logger := new(mLogger.With().Str("id", ext.ID).Logger())
+
+	// Garceslab Anime (#271): a plugin that fails to load (its code or its init throws, or it
+	// panics) is unloaded like any other: its UI and scheduler stop, its hook VM pool is deleted
+	// and the hooks its init registered before failing are unbound. They used to stay, running
+	// on every event, and the next load of the plugin reused the dead plugin's pool. Registered
+	// before the panic handler, so it runs after it.
+	var p *GojaPlugin
+	loaded := false
+	defer func() {
+		if !loaded && p != nil {
+			p.ClearInterrupt()
+		}
+	}()
 	defer util.HandlePanicInModuleThen("extension_repo/NewGojaPlugin", func() {
 		logger.Error().Msg("extensions: Failed to create Goja plugin")
 	})
@@ -139,7 +166,7 @@ func NewGojaPlugin(
 	logger.Trace().Msg("extensions: Loading plugin")
 
 	// 1. Create a new plugin instance
-	p := &GojaPlugin{
+	p = &GojaPlugin{
 		ext:             ext,
 		logger:          logger,
 		runtimeManager:  runtimeManager,
@@ -149,6 +176,7 @@ func NewGojaPlugin(
 		ui:              nil,                               // To be initialized
 		loader:          goja.New(),                        // To be initialized
 		unbindHookFuncs: []func(){},
+		unloaded:        make(chan struct{}),
 		wsEventManager:  wsEventManager,
 	}
 
@@ -199,7 +227,7 @@ func NewGojaPlugin(
 	// Bind shared APIs
 	ShareBinds(uiVM, logger, ext, wsEventManager)
 	// Garceslab Anime (#154): the UI runtime is owned by its scheduler, so fetch settles its
-	// promises with scheduler jobs (BindFetch's loop would run them under RuntimeLock, at the
+	// promises with scheduler jobs (BindFetch would run them under RuntimeLock, at the
 	// same time as the scheduler's jobs).
 	goja_bindings.BindFetchScheduled(ext.ID, uiVM, p.scheduler, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
 	// Same for ChromeDP, which ShareBinds bound without a scheduler.
@@ -216,14 +244,19 @@ func NewGojaPlugin(
 		WSManager: wsEventManager,
 		Scheduler: p.scheduler,
 		Store:     p.store,
-		Storage:   p.storage,
+		Storage:   p.getStorage(),
 		OnCrash:   onCrash,
 	})
 
+	// Garceslab Anime (#271): a normal unload stops the UI without closing Destroyed (it calls
+	// Unload(false)), so this goroutine also ends when the plugin is unloaded.
 	go func() {
-		<-p.ui.Destroyed()
-		p.logger.Warn().Msg("plugin: UI interrupted, interrupting plugin")
-		p.ClearInterrupt()
+		select {
+		case <-p.ui.Destroyed():
+			p.logger.Warn().Msg("plugin: UI interrupted, interrupting plugin")
+			p.ClearInterrupt()
+		case <-p.unloaded:
+		}
 	}()
 
 	// 6. Bind the UI API to the loader so the plugin can register a new UI
@@ -249,10 +282,29 @@ func NewGojaPlugin(
 		logger.Debug().Msg("extensions: Plugin initialized")
 	}
 
+	loaded = true
 	return p, p, nil
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Garceslab Anime (#271): the hook pool creates runtimes (and binds their storage) on the
+// goroutine of the hook that needs one, at the same time as other hooks and as an unload. The
+// storage of every runtime shares the plugin's state, so the plugin keeps the first one, to stop
+// that state when it unloads.
+func (p *GojaPlugin) setStorage(storage *plugin.Storage) {
+	p.storageMu.Lock()
+	defer p.storageMu.Unlock()
+	if p.storage == nil {
+		p.storage = storage
+	}
+}
+
+func (p *GojaPlugin) getStorage() *plugin.Storage {
+	p.storageMu.Lock()
+	defer p.storageMu.Unlock()
+	return p.storage
+}
 
 // BindPluginAPIs adds plugin-specific APIs
 //
@@ -288,7 +340,7 @@ func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger, sc
 		for _, permission := range p.ext.Plugin.Permissions.Scopes {
 			switch permission {
 			case extension.PluginPermissionStorage: // Storage
-				p.storage = plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, scheduler)
+				p.setStorage(plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, scheduler))
 
 			case extension.PluginPermissionAnilist: // Anilist
 				plugin.GlobalAppContext.BindAnilist(vm, logger, p.ext, scheduler)
@@ -413,8 +465,15 @@ func (p *GojaPlugin) bindHooks() {
 				return []reflect.Value{reflect.ValueOf(&err).Elem()}
 			})
 
+			// Garceslab Anime (#271): checking, binding and recording the hook under hooksMu,
+			// which ClearInterrupt takes to unbind them, means a hook is either unbound by the
+			// unload or not bound at all (init may still be running when the UI crashes and the
+			// plugin is unloaded from another goroutine).
+			p.hooksMu.Lock()
+			defer p.hooksMu.Unlock()
+
 			// Bind the hook if the plugin is not interrupted
-			if p.interrupted {
+			if p.interrupted.Load() {
 				return
 			}
 

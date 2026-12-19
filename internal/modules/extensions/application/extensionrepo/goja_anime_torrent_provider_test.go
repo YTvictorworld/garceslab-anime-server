@@ -143,8 +143,8 @@ func TestGojaAnimeTorrentProviderAsyncMethods(t *testing.T) {
 
 }
 
-// Garceslab Anime: the provider's promise is settled by BindFetch's response loop on another
-// goroutine; callClassMethod must not read or export it while that loop is using the runtime.
+// Garceslab Anime: the provider's promise is settled by BindFetch's request goroutine, another
+// goroutine; callClassMethod must not read or export it while that goroutine is using the runtime.
 func TestGojaAnimeTorrentProviderCallClassMethodWithFetch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

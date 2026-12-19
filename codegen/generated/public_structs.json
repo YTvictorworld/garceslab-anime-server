@@ -10011,6 +10011,26 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "deliver",
+        "jsonName": "deliver",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -10217,6 +10237,15 @@
         "usedTypescriptType": "Once",
         "usedStructName": "sync.Once",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "deliver",
+        "jsonName": "deliver",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       }
@@ -48780,6 +48809,19 @@
         "usedStructName": "plugin.Storage",
         "required": false,
         "public": false,
+        "comments": [
+          " guarded by storageMu"
+        ]
+      },
+      {
+        "name": "storageMu",
+        "jsonName": "storageMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {
@@ -48822,13 +48864,37 @@
         "typescriptType": "Array\u003cany\u003e",
         "required": false,
         "public": false,
+        "comments": [
+          " guarded by hooksMu"
+        ]
+      },
+      {
+        "name": "hooksMu",
+        "jsonName": "hooksMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {
         "name": "interrupted",
         "jsonName": "interrupted",
-        "goType": "bool",
-        "typescriptType": "boolean",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "unloaded",
+        "jsonName": "unloaded",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
         "public": false,
         "comments": []
@@ -87253,6 +87319,17 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "watchMu",
+        "jsonName": "watchMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -87285,6 +87362,26 @@
         "typescriptType": "any",
         "required": true,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
         "comments": []
       }
     ],
@@ -98825,7 +98922,7 @@
     "comments": [
       " RuntimeQueue runs callbacks for one runtime that is not driven by a Scheduler (a plugin hook",
       " pool runtime, an extension provider runtime). Those runtimes are owned by whoever holds their",
-      " RuntimeLock: the hook or provider call that borrowed the runtime, BindFetch's response loop, and",
+      " RuntimeLock: the hook or provider call that borrowed the runtime, BindFetch's request goroutines, and",
       " this queue. A callback runs only while the queue holds the lock, so it never runs at the same",
       " time as a hook on the same runtime; it waits until the hook is done (or releases the lock in",
       " $await).",

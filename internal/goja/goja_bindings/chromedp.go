@@ -8,6 +8,7 @@ import (
 	gojautil "seanime/internal/util/goja"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/chromedp/cdproto/cdp/jsonv2"
@@ -31,6 +32,14 @@ type ChromeDP struct {
 	browsers   map[string]*Browser
 	browserMu  sync.RWMutex
 	closeOnce  sync.Once
+
+	// Garceslab Anime (#271): deliver, when set, runs a response callback on the runtime from the
+	// goroutine that has the result (BindChromeDP, BindChromeDPWithScheduler). Without it the
+	// callbacks go to responseCh (NewChromeDP). The response loop it replaces ran once per
+	// runtime (every extension and plugin runtime binds ChromeDP) and never ended, because
+	// nothing closes the channel when a pool drops its runtime.
+	deliver func(fn func())
+	closed  atomic.Bool
 }
 
 // Browser represents a browser instance
@@ -57,6 +66,18 @@ func (c *ChromeDP) ResponseChannel() <-chan func() {
 	return c.responseCh
 }
 
+// respond hands fn to the runtime: through deliver when it is set, else on responseCh.
+func (c *ChromeDP) respond(fn func()) {
+	if c.deliver != nil {
+		if c.closed.Load() {
+			return
+		}
+		c.deliver(fn)
+		return
+	}
+	c.responseCh <- fn
+}
+
 func (c *ChromeDP) Close() {
 	defer func() {
 		if r := recover(); r != nil {
@@ -71,6 +92,7 @@ func (c *ChromeDP) Close() {
 	c.browserMu.Unlock()
 
 	c.closeOnce.Do(func() {
+		c.closed.Store(true)
 		close(c.responseCh)
 	})
 }
@@ -105,38 +127,36 @@ func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) 
 
 	vm.Set("ChromeDP", chromeDPObj)
 
-	// Start response handler
-	go func() {
-		for fn := range c.ResponseChannel() {
-			if scheduler != nil {
-				scheduler.ScheduleAsync(func() error {
-					defer func() {
-						if r := recover(); r != nil {
-							log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
-						}
-					}()
-					fn()
-					return nil
-				})
-			} else {
-				// Garceslab Anime (#154): without a scheduler the runtime is owned through its
-				// RuntimeLock (a provider call or a plugin hook holds it while it uses vm), so the
-				// callback runs only while holding it. The recover is per callback (a deferred
-				// recover in the loop ended the loop on the first panic), as in BindFetch.
-				func() {
-					lock := gojautil.RuntimeLock(vm)
-					lock.Lock()
-					defer lock.Unlock()
-					defer func() {
-						if r := recover(); r != nil {
-							log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
-						}
-					}()
-					fn()
+	// (#271) The goroutine that has the result runs the callback itself; no loop outlives the
+	// runtime.
+	if scheduler != nil {
+		c.deliver = func(fn func()) {
+			scheduler.ScheduleAsync(func() error {
+				defer func() {
+					if r := recover(); r != nil {
+						log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
+					}
 				}()
-			}
+				fn()
+				return nil
+			})
 		}
-	}()
+	} else {
+		// Garceslab Anime (#154): without a scheduler the runtime is owned through its
+		// RuntimeLock (a provider call or a plugin hook holds it while it uses vm), so the
+		// callback runs only while holding it. The recover is per callback, as in BindFetch.
+		c.deliver = func(fn func()) {
+			lock := gojautil.RuntimeLock(vm)
+			lock.Lock()
+			defer lock.Unlock()
+			defer func() {
+				if r := recover(); r != nil {
+					log.Warn().Msgf("extension: chromedp response channel panic: %v", r)
+				}
+			}()
+			fn()
+		}
+	}
 
 	return c
 }
@@ -171,9 +191,9 @@ func (c *ChromeDP) NewBrowser(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				c.responseCh <- func() {
+				c.respond(func() {
 					reject(NewErrorString(c.vm, fmt.Sprintf("chromedp panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -182,15 +202,15 @@ func (c *ChromeDP) NewBrowser(call goja.FunctionCall) goja.Value {
 		browser, err := c.createBrowser(opts)
 		if err != nil {
 			<-c.chromeSem
-			c.responseCh <- func() {
+			c.respond(func() {
 				reject(NewError(c.vm, err))
-			}
+			})
 			return
 		}
 
-		c.responseCh <- func() {
+		c.respond(func() {
 			resolve(c.newBrowserObject(browser))
-		}
+		})
 	}()
 
 	return c.vm.ToValue(promise)
@@ -278,9 +298,9 @@ func (b *Browser) Navigate(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("navigate panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -289,15 +309,15 @@ func (b *Browser) Navigate(call goja.FunctionCall) goja.Value {
 
 		err := chromedp.Do(ctx, chromedp.Navigate(url))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -315,9 +335,9 @@ func (b *Browser) WaitVisible(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("waitVisible panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -326,15 +346,15 @@ func (b *Browser) WaitVisible(call goja.FunctionCall) goja.Value {
 
 		err := chromedp.Do(ctx, chromedp.WaitVisible(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -352,9 +372,9 @@ func (b *Browser) WaitReady(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("waitReady panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -363,15 +383,15 @@ func (b *Browser) WaitReady(call goja.FunctionCall) goja.Value {
 
 		err := chromedp.Do(ctx, chromedp.WaitReady(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -389,9 +409,9 @@ func (b *Browser) Click(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("click panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -400,15 +420,15 @@ func (b *Browser) Click(call goja.FunctionCall) goja.Value {
 
 		err := chromedp.Do(ctx, chromedp.Click(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -427,9 +447,9 @@ func (b *Browser) SendKeys(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("sendKeys panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -438,15 +458,15 @@ func (b *Browser) SendKeys(call goja.FunctionCall) goja.Value {
 
 		err := chromedp.Do(ctx, chromedp.SendKeys(selector, keys))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -464,9 +484,9 @@ func (b *Browser) EvaluateJS(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("evaluate panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -482,15 +502,15 @@ func (b *Browser) EvaluateJS(call goja.FunctionCall) goja.Value {
 		// ErrJSNull), as the old Evaluate(expr, &result) did.
 		result, err := chromedp.Run(ctx, chromedp.Evaluate[any](wrappedJS))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(result))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -508,9 +528,9 @@ func (b *Browser) InnerHTML(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("innerHTML panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -519,15 +539,15 @@ func (b *Browser) InnerHTML(call goja.FunctionCall) goja.Value {
 
 		html, err := chromedp.Run(ctx, chromedp.InnerHTML(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(html))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -545,9 +565,9 @@ func (b *Browser) OuterHTML(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("outerHTML panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -556,15 +576,15 @@ func (b *Browser) OuterHTML(call goja.FunctionCall) goja.Value {
 
 		html, err := chromedp.Run(ctx, chromedp.OuterHTML(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(html))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -582,9 +602,9 @@ func (b *Browser) Text(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("text panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -593,15 +613,15 @@ func (b *Browser) Text(call goja.FunctionCall) goja.Value {
 
 		text, err := chromedp.Run(ctx, chromedp.Text(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(text))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -620,9 +640,9 @@ func (b *Browser) Attribute(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("attribute panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -631,19 +651,19 @@ func (b *Browser) Attribute(call goja.FunctionCall) goja.Value {
 
 		attr, err := chromedp.Run(ctx, chromedp.AttributeValue(selector, attrName))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			if attr.Exists {
 				resolve(b.chromedp.vm.ToValue(attr.Value))
 			} else {
 				resolve(goja.Null())
 			}
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -661,9 +681,9 @@ func (b *Browser) Screenshot(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("screenshot panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -672,15 +692,15 @@ func (b *Browser) Screenshot(call goja.FunctionCall) goja.Value {
 
 		buf, err := chromedp.Run(ctx, chromedp.Screenshot(selector))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(buf))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -693,9 +713,9 @@ func (b *Browser) FullScreenshot(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("fullScreenshot panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -704,15 +724,15 @@ func (b *Browser) FullScreenshot(call goja.FunctionCall) goja.Value {
 
 		buf, err := chromedp.Run(ctx, chromedp.FullScreenshot(100))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(buf))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -730,9 +750,9 @@ func (b *Browser) Sleep(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("sleep panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -741,15 +761,15 @@ func (b *Browser) Sleep(call goja.FunctionCall) goja.Value {
 
 		err := chromedp.Do(ctx, chromedp.Sleep(time.Duration(duration)*time.Millisecond))
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -767,9 +787,9 @@ func (b *Browser) Close(call goja.FunctionCall) goja.Value {
 		b.close()
 		<-b.chromedp.chromeSem
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(goja.Undefined())
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -790,7 +810,7 @@ func (b *Browser) ListenBrowser(call goja.FunctionCall) goja.Value {
 		method := getEventMethod(ev)
 		params := eventParams(ev)
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			defer func() {
 				if r := recover(); r != nil {
 					log.Warn().Msgf("extension: chromedp listenBrowser callback panic: %v", r)
@@ -800,7 +820,7 @@ func (b *Browser) ListenBrowser(call goja.FunctionCall) goja.Value {
 			_ = eventObj.Set("method", method)
 			_ = eventObj.Set("params", params)
 			_, _ = callback(goja.Undefined(), eventObj)
-		}
+		})
 	})
 	if err != nil {
 		// v0.24 returns an error when it can't reach the browser or tab (the old func
@@ -828,7 +848,7 @@ func (b *Browser) ListenTarget(call goja.FunctionCall) goja.Value {
 		method := getEventMethod(ev)
 		params := eventParams(ev)
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			defer func() {
 				if r := recover(); r != nil {
 					log.Warn().Msgf("extension: chromedp listenTarget callback panic: %v", r)
@@ -838,7 +858,7 @@ func (b *Browser) ListenTarget(call goja.FunctionCall) goja.Value {
 			_ = eventObj.Set("method", method)
 			_ = eventObj.Set("params", params)
 			_, _ = callback(goja.Undefined(), eventObj)
-		}
+		})
 	})
 	if err != nil {
 		// v0.24 returns an error when it can't reach the browser or tab (the old func
@@ -866,9 +886,9 @@ func (b *Browser) ExecuteCDP(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				b.chromedp.responseCh <- func() {
+				b.chromedp.respond(func() {
 					reject(NewErrorString(b.chromedp.vm, fmt.Sprintf("executeCDP panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -882,15 +902,15 @@ func (b *Browser) ExecuteCDP(call goja.FunctionCall) goja.Value {
 		})
 
 		if err != nil {
-			b.chromedp.responseCh <- func() {
+			b.chromedp.respond(func() {
 				reject(NewError(b.chromedp.vm, err))
-			}
+			})
 			return
 		}
 
-		b.chromedp.responseCh <- func() {
+		b.chromedp.respond(func() {
 			resolve(b.chromedp.vm.ToValue(resVal))
-		}
+		})
 	}()
 
 	return b.chromedp.vm.ToValue(promise)
@@ -1004,9 +1024,9 @@ func (c *ChromeDP) Scrape(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				c.responseCh <- func() {
+				c.respond(func() {
 					reject(NewErrorString(c.vm, fmt.Sprintf("chromedp panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -1015,15 +1035,15 @@ func (c *ChromeDP) Scrape(call goja.FunctionCall) goja.Value {
 
 		html, err := c.scrapeURL(url, opts)
 		if err != nil {
-			c.responseCh <- func() {
+			c.respond(func() {
 				reject(NewError(c.vm, err))
-			}
+			})
 			return
 		}
 
-		c.responseCh <- func() {
+		c.respond(func() {
 			resolve(c.vm.ToValue(html))
-		}
+		})
 	}()
 
 	return c.vm.ToValue(promise)
@@ -1067,9 +1087,9 @@ func (c *ChromeDP) Screenshot(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				c.responseCh <- func() {
+				c.respond(func() {
 					reject(NewErrorString(c.vm, fmt.Sprintf("chromedp panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -1078,15 +1098,15 @@ func (c *ChromeDP) Screenshot(call goja.FunctionCall) goja.Value {
 
 		screenshot, err := c.screenshotURL(url, opts)
 		if err != nil {
-			c.responseCh <- func() {
+			c.respond(func() {
 				reject(NewError(c.vm, err))
-			}
+			})
 			return
 		}
 
-		c.responseCh <- func() {
+		c.respond(func() {
 			resolve(c.vm.ToValue(screenshot))
-		}
+		})
 	}()
 
 	return c.vm.ToValue(promise)
@@ -1131,9 +1151,9 @@ func (c *ChromeDP) Evaluate(call goja.FunctionCall) goja.Value {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				c.responseCh <- func() {
+				c.respond(func() {
 					reject(NewErrorString(c.vm, fmt.Sprintf("chromedp panic: %v", r)))
-				}
+				})
 			}
 		}()
 
@@ -1142,15 +1162,15 @@ func (c *ChromeDP) Evaluate(call goja.FunctionCall) goja.Value {
 
 		result, err := c.evaluateJS(url, jsCode, opts)
 		if err != nil {
-			c.responseCh <- func() {
+			c.respond(func() {
 				reject(NewError(c.vm, err))
-			}
+			})
 			return
 		}
 
-		c.responseCh <- func() {
+		c.respond(func() {
 			resolve(c.vm.ToValue(result))
-		}
+		})
 	}()
 
 	return c.vm.ToValue(promise)

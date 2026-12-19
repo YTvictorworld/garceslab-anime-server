@@ -10,7 +10,7 @@ import (
 
 // Garceslab Anime: a goja.Runtime is not goroutine-safe. Runtimes that are not driven by a Scheduler
 // (the extension provider pools) run JS on the goroutine that called into them and also on the
-// goroutine that delivers async results (BindFetch's response loop). RuntimeLock returns the mutex
+// goroutines that deliver async results (BindFetch's requests). RuntimeLock returns the mutex
 // that every one of those goroutines holds while it runs code on, or reads values from, the runtime.
 //
 // The registry holds the runtime weakly, so the lock goes away with the runtime.

@@ -73,7 +73,7 @@ func TestFetchRedirectOptions(t *testing.T) {
 			fetch := BindFetch("", vm, []string{"*"})
 			defer fetch.Close()
 
-			// BindFetch settles the promise from its response loop, so this goroutine uses vm only
+			// BindFetch settles the promise from the request goroutine, so this goroutine uses vm only
 			// while holding the runtime lock, like the extension providers do.
 			lock := gojautil.RuntimeLock(vm)
 			lock.Lock()

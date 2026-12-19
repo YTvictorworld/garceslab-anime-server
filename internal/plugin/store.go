@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
+	"slices"
 	"sync"
 
 	"github.com/dop251/goja"
@@ -21,11 +22,40 @@ type Store[K comparable, T any] struct {
 	mu             sync.RWMutex
 	keySubscribers *result.Map[K, []*StoreKeySubscriber[K, T]]
 	deleted        int64
+	// Garceslab Anime (#271): watchMu serialises the changes to keySubscribers (a new watcher,
+	// a cancelled one, Stop).
+	watchMu sync.Mutex
 }
 
 type StoreKeySubscriber[K comparable, T any] struct {
 	Key     K
 	Channel chan T
+
+	// Garceslab Anime (#271): mu and closed let the watcher be closed more than once (Stop, its
+	// cancel function, a new watcher on the same key) and keep values from being sent on it
+	// once it is closed (a "send on closed channel" panic).
+	mu     sync.RWMutex
+	closed bool
+}
+
+// send hands value to the watcher, or drops it once the watcher is closed. The watcher's
+// goroutine reads until its channel is closed, so the send doesn't wait for long.
+func (s *StoreKeySubscriber[K, T]) send(value T) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if !s.closed {
+		s.Channel <- value
+	}
+}
+
+// close stops the watcher's goroutine. It can be called more than once.
+func (s *StoreKeySubscriber[K, T]) close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.closed {
+		s.closed = true
+		close(s.Channel)
+	}
 }
 
 // New creates a new Store[T] instance with a shallow copy of the provided data (if any).
@@ -45,10 +75,12 @@ func NewStore[K comparable, T any](data map[K]T) *Store[K, T] {
 func (s *Store[K, T]) Stop() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.watchMu.Lock()
+	defer s.watchMu.Unlock()
 
 	s.keySubscribers.Range(func(key K, subscribers []*StoreKeySubscriber[K, T]) bool {
 		for _, subscriber := range subscribers {
-			close(subscriber.Channel)
+			subscriber.close()
 		}
 		return true
 	})
@@ -112,7 +144,15 @@ func (s *Store[K, T]) bindWatch(storeObj *goja.Object, vm *goja.Runtime, schedul
 			Key:     key,
 			Channel: make(chan T),
 		}
+		// Garceslab Anime (#271): the new watcher replaces the key's watchers; stop their
+		// goroutines, which nothing else would stop.
+		s.watchMu.Lock()
+		replaced, _ := s.keySubscribers.Get(key)
 		s.keySubscribers.Set(key, []*StoreKeySubscriber[K, T]{subscriber})
+		s.watchMu.Unlock()
+		for _, old := range replaced {
+			old.close()
+		}
 
 		// Listen for changes
 		go func() {
@@ -126,8 +166,13 @@ func (s *Store[K, T]) bindWatch(storeObj *goja.Object, vm *goja.Runtime, schedul
 		}()
 
 		cancelFn := func() {
-			close(subscriber.Channel)
-			s.keySubscribers.Delete(key)
+			subscriber.close()
+			// Forget the key only if this watcher is still the one watching it.
+			s.watchMu.Lock()
+			if current, ok := s.keySubscribers.Get(key); ok && slices.Contains(current, subscriber) {
+				s.keySubscribers.Delete(key)
+			}
+			s.watchMu.Unlock()
 		}
 		return vm.ToValue(cancelFn)
 	})
@@ -358,7 +403,7 @@ func (s *Store[K, T]) notifySubscribers(key K, value T) {
 			return true
 		}
 		for _, subscriber := range subscribers {
-			subscriber.Channel <- value
+			subscriber.send(value)
 		}
 		return true
 	})
