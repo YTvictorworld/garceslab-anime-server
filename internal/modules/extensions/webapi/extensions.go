@@ -209,6 +209,12 @@ func (h *Handler) HandleReloadExternalExtension(c echo.Context) error {
 		return httpx.Error(c, err)
 	}
 
+	// Garceslab Anime (#291): "reload all" (HandleReloadExternalExtensions) is a POST to the same
+	// path without an id: the route is registered once and dispatches here.
+	if strings.TrimSpace(b.ID) == "" {
+		return h.HandleReloadExternalExtensions(c)
+	}
+
 	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}

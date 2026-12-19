@@ -1,7 +1,7 @@
 # Live updates, plugin settings and "reload all" extensions (#275, #292, #276, #291)
 
 Date: 2026-12
-Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `internal/modules/extensions/application/extensionrepo/external_plugin.go`, `internal/modules/extensions/application/extensionrepo/repository.go`
+Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `internal/modules/extensions/application/extensionrepo/external_plugin.go`, `internal/modules/extensions/application/extensionrepo/repository.go`, `internal/modules/extensions/webapi/handler.go`, `internal/modules/extensions/webapi/extensions.go`
 
 ## 2026-12 (websocket sends, #275)
 
@@ -35,3 +35,13 @@ Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `intern
   through `updatePluginSettings`, which reads, changes and saves under one lock (the settings
   are one record for all plugins); `GetPluginSettings` takes the same lock. Test:
   `TestConcurrentGrantAndPinKeepBothChanges` in `plugin_settings_concurrent_test.go`.
+
+## 2026-12 ("reload all" extensions, #291)
+
+- **"Reload all" extensions works over HTTP** (`internal/modules/extensions/webapi/handler.go`,
+  `extensions.go`): Seanime registered `POST /api/v1/extensions/external/reload` twice, for
+  "reload all" and for "reload one", and only the second answered, so the web's "reload all" (no
+  body) reloaded an extension with an empty id and nothing changed. The route is registered once;
+  without an id it reloads every extension, with an id only that one. The web endpoint names and
+  the path are unchanged. Tests: `TestReloadAllExtensionsOverHTTP` and
+  `TestWebReloadEndpointsShareOnePath` in `internal/host/extensions_reload_all_test.go`.
