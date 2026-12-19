@@ -1,6 +1,7 @@
 package playlist
 
 import (
+	"context"
 	"encoding/json"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
@@ -516,7 +517,7 @@ func newPlaylistTestWrapperWithStore(t *testing.T, withStore bool) *playlistTest
 			player.TargetVideoCore: backend,
 		},
 	})
-	t.Cleanup(func() { _ = mediacoreCoordinator.Close() })
+	t.Cleanup(func() { shutdownMediacore(t, mediacoreCoordinator) })
 
 	var store anime.PlaylistStore
 	if withStore {
@@ -765,5 +766,15 @@ func newStreamPlaylistEpisode(mediaID int, episodeNumber int, aniDBEpisode strin
 			DisplayTitle:   "Episode",
 		},
 		WatchType: anime.WatchTypeTorrent,
+	}
+}
+
+// shutdownMediacore stops the media core and waits for its work, so nothing outlives the test.
+func shutdownMediacore(t *testing.T, c *mediacore.Coordinator) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := c.Shutdown(ctx); err != nil {
+		t.Errorf("media core shutdown: %v", err)
 	}
 }

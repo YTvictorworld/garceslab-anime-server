@@ -121,6 +121,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The library size is stored and read without a data race (#233)](modifications/concurrency/2026-12-library-size-race-233.md)
 - [2026-12 · The cached list of local files has a lock (#213)](modifications/concurrency/2026-12-local-files-cache-lock-213.md)
 - [2026-12 · Stopping the manual progress tracking right after starting it works (#212)](modifications/concurrency/2026-12-manual-tracking-stop-212.md)
+- [2026-12 · Stopping the playback coordinator waits, for a bounded time, for the work it started (#279)](modifications/concurrency/2026-12-playback-coordinator-close-waits-279.md)
 - [2026-12 · Data races: playback progress and video core (#66)](modifications/concurrency/2026-12-playback-progress-video-core-66.md)
 - [2026-12 · A watched finished download always reports no speed (#236)](modifications/concurrency/2026-12-plugin-download-final-speed-236.md)
 - [2026-12 · Data race: plugins reading the progress of a download (#161)](modifications/concurrency/2026-12-plugin-download-progress-161.md)

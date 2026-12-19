@@ -111,7 +111,7 @@ func TestDirectStreamAlwaysOpensTheVideoCore(t *testing.T) {
 	})
 	t.Cleanup(videoCore.Shutdown)
 	t.Cleanup(func() {
-		_ = coordinator.Close()
+		shutdownMediacore(t, coordinator)
 	})
 
 	// BeginOpen always opens the video core (the web and TV player): the "MpvPrism" setting no
@@ -305,7 +305,7 @@ func newDirectstreamMpvTestManager(t *testing.T) (*Manager, *testBackend, *media
 		MediacoreCoordinator: coordinator,
 	})
 	t.Cleanup(func() {
-		_ = coordinator.Close()
+		shutdownMediacore(t, coordinator)
 	})
 	return manager, backend, coordinator
 }
@@ -581,5 +581,15 @@ func TestStream_listenToPlayerEventsIgnoresStalePlaybackTermination(t *testing.T
 	case <-stream.terminatedCh:
 	case <-time.After(250 * time.Millisecond):
 		t.Fatal("expected matching terminated event to stop the stream")
+	}
+}
+
+// shutdownMediacore stops the media core and waits for its work, so nothing outlives the test.
+func shutdownMediacore(t *testing.T, c *mediacore.Coordinator) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := c.Shutdown(ctx); err != nil {
+		t.Errorf("media core shutdown: %v", err)
 	}
 }

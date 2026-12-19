@@ -1,15 +1,21 @@
 package mediacore
 
 import (
+	"bytes"
+	"context"
+	"fmt"
 	"seanime/internal/database/models"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library/application/continuity"
+	continuitycontract "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/player"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -76,7 +82,7 @@ func TestCoordinatorRoutingAndStaleRejection(t *testing.T) {
 		Logger:   new(zerolog.Nop()),
 		Backends: backends,
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 
 	sub := coordinator.Subscribe("test")
 	defer coordinator.Unsubscribe("test")
@@ -209,7 +215,7 @@ func TestCoordinatorStaleCommandRejection(t *testing.T) {
 			secondTarget: mbMpv,
 		},
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 
 	coordinator.Watch(secondTarget, "client-1", &player.PlaybackInfo{ID: "play-1"})
 
@@ -253,7 +259,7 @@ func TestCoordinatorRestoresContinuityBeforeWatch(t *testing.T) {
 			secondTarget: backend,
 		},
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 
 	coordinator.Watch(secondTarget, "client-1", &player.PlaybackInfo{
 		ID:      "play-1",
@@ -284,7 +290,7 @@ func TestCoordinatorPersistsContinuityOnPause(t *testing.T) {
 			secondTarget: backend,
 		},
 	})
-	defer coordinator.Close()
+	defer shutdownCoordinator(t, coordinator)
 	coordinator.SetupSharedEffects()
 	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
 
@@ -336,7 +342,7 @@ func newProgressTestCoordinator(t *testing.T) (*Coordinator, *mockBackend, *test
 			player.TargetVideoCore: backend,
 		},
 	})
-	t.Cleanup(func() { _ = coordinator.Close() })
+	t.Cleanup(func() { shutdownCoordinator(t, coordinator) })
 
 	coordinator.SetSettings(&models.Settings{
 		Library: &models.LibrarySettings{AutoUpdateProgress: true},
@@ -467,3 +473,265 @@ func TestCoordinatorDoesNotUpdateProgressWhenDisabled(t *testing.T) {
 // secondTarget is a second player for the tests that switch between backends (the desktop mpv
 // core, the other real target, is parked).
 const secondTarget player.Target = "second"
+
+// blockingContinuity is a continuity manager whose watch history write blocks until unblock is
+// closed, like a slow trim of the history after the save (#279).
+type blockingContinuity struct {
+	continuitycontract.Manager // only the methods below are called
+	unblock                    <-chan player.Event
+	started                    chan struct{}
+	startOnce                  sync.Once
+	finished                   atomic.Bool
+}
+
+func (b *blockingContinuity) GetSettings() *continuitycontract.Settings {
+	return &continuitycontract.Settings{WatchContinuityEnabled: true}
+}
+
+func (b *blockingContinuity) UpdateWatchHistoryItem(*continuitycontract.UpdateWatchHistoryItemOptions) error {
+	b.startOnce.Do(func() { close(b.started) })
+	for range b.unblock {
+	}
+	b.finished.Store(true)
+	return nil
+}
+
+func waitClosed(t *testing.T, ch <-chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("timed out waiting for %s", what)
+	}
+}
+
+func pauseEvents(target player.Target) []player.Event {
+	session := player.SessionKey{Target: target, ClientID: "client-1", PlaybackID: "play-1"}
+	return []player.Event{
+		&player.PlaybackLoadedEvent{
+			BaseEvent: player.BaseEvent{Session: session},
+			State: player.PlaybackState{
+				ClientID: "client-1",
+				PlaybackInfo: &player.PlaybackInfo{
+					ID:           "play-1",
+					PlaybackType: player.PlaybackTypeLocalFile,
+					Media:        &anilist.BaseAnime{ID: 84},
+					Episode:      &anime.Episode{EpisodeNumber: 6},
+				},
+			},
+		},
+		&player.PausedEvent{BaseEvent: player.BaseEvent{Session: session}, CurrentTime: 61, Duration: 100},
+	}
+}
+
+// Shutdown must not return while the watch history write the coordinator started on its event
+// goroutine is still running (#279): the write here only ends once Close has begun (it waits
+// for a subscriber channel that Close closes), so Shutdown has to wait for it.
+func TestCoordinatorCloseWaitsForWatchHistoryWrite(t *testing.T) {
+	backend := newMockBackend(secondTarget)
+	writes := &blockingContinuity{started: make(chan struct{})}
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:            new(zerolog.Nop()),
+		ContinuityManager: writes,
+		Backends:          map[player.Target]Backend{secondTarget: backend},
+	})
+	writes.unblock = coordinator.Subscribe("close-watcher").Events()
+	// Before the fix Close never closes the watcher: release the write when the test ends.
+	t.Cleanup(func() { coordinator.Unsubscribe("close-watcher") })
+
+	coordinator.SetupSharedEffects()
+	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
+	for _, ev := range pauseEvents(secondTarget) {
+		backend.eventsCh <- ev
+	}
+	waitClosed(t, writes.started, "the watch history write")
+
+	require.NoError(t, coordinator.Shutdown(context.Background()))
+	require.True(t, writes.finished.Load(), "Shutdown returned while the watch history write was still running")
+}
+
+// cancellablePlatform blocks the progress update until its context is cancelled.
+type cancellablePlatform struct {
+	*testmocks.FakePlatform
+	started   chan struct{}
+	release   chan struct{}
+	cancelled atomic.Bool
+}
+
+func (p *cancellablePlatform) UpdateEntryProgress(ctx context.Context, _ int, _ int, _ *int) error {
+	close(p.started)
+	select {
+	case <-ctx.Done():
+		p.cancelled.Store(true)
+	case <-p.release:
+	}
+	return ctx.Err()
+}
+
+// Shutdown cancels the progress update started after a completed episode, and waits for it.
+func TestCoordinatorCloseCancelsProgressUpdate(t *testing.T) {
+	backend := newMockBackend(player.TargetVideoCore)
+	fake := &cancellablePlatform{
+		FakePlatform: testmocks.NewFakePlatformBuilder().
+			WithAnimeCollection(&anilist.AnimeCollection{
+				MediaListCollection: &anilist.AnimeCollection_MediaListCollection{},
+			}).
+			Build(),
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	// Before the fix the update is never cancelled: release it when the test ends.
+	t.Cleanup(func() { close(fake.release) })
+	var platformImpl platform.Platform = fake
+
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:      new(zerolog.Nop()),
+		PlatformRef: util.NewRef(platformImpl),
+		Backends:    map[player.Target]Backend{player.TargetVideoCore: backend},
+	})
+	coordinator.SetSettings(&models.Settings{Library: &models.LibrarySettings{AutoUpdateProgress: true}})
+
+	backend.eventsCh <- webPlayerLoadedEvent("/library/episode-13.mkv", 13)
+	backend.eventsCh <- webPlayerCompletedEvent("/library/episode-13.mkv")
+	waitClosed(t, fake.started, "the progress update")
+
+	require.NoError(t, coordinator.Shutdown(context.Background()))
+	require.True(t, fake.cancelled.Load(), "Shutdown returned without cancelling the progress update")
+}
+
+// An event callback may close the coordinator: Close returns at once, even while another
+// callback is stuck and while a second callback closes at the same time; a later Close returns
+// too, and Shutdown waits for the stuck callback once it is released.
+func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
+	backend := newMockBackend(secondTarget)
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:   new(zerolog.Nop()),
+		Backends: map[player.Target]Backend{secondTarget: backend},
+	})
+
+	// The three callbacks get the paused event before anyone closes the coordinator.
+	allPaused := make(chan struct{})
+	var paused sync.WaitGroup
+	paused.Add(3)
+	go func() { paused.Wait(); close(allPaused) }()
+
+	// One callback is stuck until the test releases it.
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseStuck := func() { releaseOnce.Do(func() { close(release) }) }
+	t.Cleanup(releaseStuck)
+	coordinator.RegisterEventCallback(func(ev player.Event) bool {
+		if _, ok := ev.(*player.PausedEvent); !ok {
+			return true
+		}
+		paused.Done()
+		<-release
+		return false
+	})
+
+	// Two callbacks close the coordinator at the same time.
+	closedFromCallback := make([]chan struct{}, 2)
+	for i := range closedFromCallback {
+		done := make(chan struct{})
+		closedFromCallback[i] = done
+		coordinator.RegisterEventCallback(func(ev player.Event) bool {
+			if _, ok := ev.(*player.PausedEvent); !ok {
+				return true
+			}
+			paused.Done()
+			<-allPaused
+			_ = coordinator.Close()
+			close(done)
+			return false
+		})
+	}
+
+	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
+	for _, ev := range pauseEvents(secondTarget) {
+		backend.eventsCh <- ev
+	}
+	for i, done := range closedFromCallback {
+		waitClosed(t, done, fmt.Sprintf("Close called from callback %d to return", i))
+	}
+
+	closedAgain := make(chan struct{})
+	go func() { _ = coordinator.Close(); close(closedAgain) }()
+	waitClosed(t, closedAgain, "a second Close to return")
+
+	// After Close, a new subscriber gets a closed channel.
+	select {
+	case _, open := <-coordinator.Subscribe("late").Events():
+		require.False(t, open)
+	default:
+		t.Fatal("a subscriber created after Close is never closed")
+	}
+
+	releaseStuck()
+	shutdownCoordinator(t, coordinator)
+}
+
+// syncBuffer is a log destination safe for concurrent writes.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+// A stuck event callback must not hang the coordinator's stop (#279): Close returns at once and
+// Shutdown gives up when its deadline passes, logging what is still running.
+func TestCoordinatorShutdownGivesUpOnStuckCallback(t *testing.T) {
+	logs := &syncBuffer{}
+	logger := zerolog.New(logs)
+	backend := newMockBackend(secondTarget)
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:   &logger,
+		Backends: map[player.Target]Backend{secondTarget: backend},
+	})
+
+	stuck := make(chan struct{})
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	coordinator.RegisterEventCallback(func(ev player.Event) bool {
+		if _, ok := ev.(*player.PausedEvent); !ok {
+			return true
+		}
+		close(stuck)
+		<-release
+		return false
+	})
+	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
+	for _, ev := range pauseEvents(secondTarget) {
+		backend.eventsCh <- ev
+	}
+	waitClosed(t, stuck, "the callback to get stuck")
+
+	closed := make(chan struct{})
+	go func() { _ = coordinator.Close(); close(closed) }()
+	waitClosed(t, closed, "Close to return while a callback is stuck")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	err := coordinator.Shutdown(ctx)
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	require.Contains(t, logs.String(), "event callback x1")
+}
+
+// shutdownCoordinator stops the coordinator and waits for its work, so nothing writes into the
+// test's temp dir after the test.
+func shutdownCoordinator(t *testing.T, c *Coordinator) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	require.NoError(t, c.Shutdown(ctx))
+}
