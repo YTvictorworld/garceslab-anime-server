@@ -23,7 +23,8 @@ func TestChromeDPResponsesWaitForTheRuntimeOwner(t *testing.T) {
 	lock.Lock() // the owner is using vm
 
 	ran := make(chan struct{})
-	c.responseCh <- func() { close(ran) }
+	// The result arrives on another goroutine, which waits for the owner.
+	go c.respond(func() { close(ran) })
 
 	select {
 	case <-ran:
@@ -45,7 +46,7 @@ func TestChromeDPResponsesRunOnTheScheduler(t *testing.T) {
 
 	ran := make(chan struct{})
 	require.NoError(t, s.Schedule(func() error {
-		c.responseCh <- func() { close(ran) }
+		c.respond(func() { close(ran) })
 		select {
 		case <-ran:
 			t.Error("the ChromeDP response ran during another scheduler job")
