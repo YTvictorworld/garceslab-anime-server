@@ -32,6 +32,9 @@ type recordingWS struct {
 	*events.MockWSEventManager
 	mu   sync.Mutex
 	sent []recordedEvent
+	// onSend, if set before the start runs, sees each event right after it was recorded
+	// (outside the lock).
+	onSend func(recordedEvent)
 }
 
 type recordedEvent struct {
@@ -41,15 +44,20 @@ type recordedEvent struct {
 }
 
 func (w *recordingWS) SendEvent(t string, payload interface{}) {
-	w.mu.Lock()
-	w.sent = append(w.sent, recordedEvent{"*", t, payload})
-	w.mu.Unlock()
+	w.record(recordedEvent{"*", t, payload})
 }
 
 func (w *recordingWS) SendEventTo(clientId string, t string, payload interface{}, _ ...bool) {
+	w.record(recordedEvent{clientId, t, payload})
+}
+
+func (w *recordingWS) record(e recordedEvent) {
 	w.mu.Lock()
-	w.sent = append(w.sent, recordedEvent{clientId, t, payload})
+	w.sent = append(w.sent, e)
 	w.mu.Unlock()
+	if w.onSend != nil {
+		w.onSend(e)
+	}
 }
 
 func (w *recordingWS) all() []recordedEvent {
