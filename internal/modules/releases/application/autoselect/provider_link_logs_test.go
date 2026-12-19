@@ -65,3 +65,39 @@ func TestSelectFileFromTorrentClient_ProviderLinkNotLogged(t *testing.T) {
 		})
 	}
 }
+
+// passkeyMagnetErrorProvider fails its magnet lookup with its private tracker's download URL,
+// which holds the passkey.
+type passkeyMagnetErrorProvider struct{ *TestSearchProvider }
+
+func (p *passkeyMagnetErrorProvider) GetTorrentMagnetLink(*hibiketorrent.AnimeTorrent) (string, error) {
+	return "", errors.New(`Get "https://tracker.example/download/1.torrent?passkey=FAKEPASSKEY278": EOF`)
+}
+
+// #278: the search plugin's magnet error is redacted before it is logged, for the torrent client
+// and for the debrid service.
+func TestMagnetErrorNeverLogsThePasskey(t *testing.T) {
+	ext := extension.NewAnimeTorrentProviderExtension(&extension.Extension{ID: "tracker", Type: extension.TypeAnimeTorrentProvider},
+		&passkeyMagnetErrorProvider{&TestSearchProvider{}})
+	tr := &hibiketorrent.AnimeTorrent{Name: "Show 09", InfoHash: "abc"}
+
+	for name, run := range map[string]func(s *AutoSelect) error{
+		"torrent client": func(s *AutoSelect) error {
+			_, err := s.selectFileFromTorrentClient(context.Background(), createTestMedia(t), 1, tr, ext, failingTorrentClient{})
+			return err
+		},
+		"debrid": func(s *AutoSelect) error {
+			_, err := s.selectFileFromDebrid(context.Background(), createTestMedia(t), 1, tr, ext, nil)
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var logs bytes.Buffer
+			logger := zerolog.New(&logs).Level(zerolog.TraceLevel)
+			s := &AutoSelect{logger: &logger}
+			require.Error(t, run(s))
+			assert.Contains(t, logs.String(), "Error scraping magnet link", "the failure is still logged")
+			assert.NotContains(t, logs.String(), "FAKEPASSKEY278")
+		})
+	}
+}

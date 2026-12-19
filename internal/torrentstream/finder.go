@@ -9,6 +9,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"seanime/internal/util/torrentutil"
 
@@ -109,7 +110,8 @@ func (r *Repository) findBestTorrentFromManualSelection(ctx context.Context, t *
 	// First, add the torrent
 	magnet, err := r.torrentRepository.ResolveMagnetLink(t)
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("torrentstream: Error scraping magnet link for %q", t.Name)
+		// #278: a search plugin's error can quote its tracker's download URL, with the passkey.
+		r.logger.Error().Err(logging.RedactError(err)).Msgf("torrentstream: Error scraping magnet link for %q", t.Name)
 		return nil, fmt.Errorf("could not get magnet link of %q", t.Name)
 	}
 	t.MagnetLink = magnet
