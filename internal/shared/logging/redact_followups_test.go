@@ -53,3 +53,18 @@ func TestRedactTextPrefixedSecretNames(t *testing.T) {
 		}
 	}
 }
+
+// A magnet link with a pair url.ParseQuery rejects (a ";" or a stray "%") keeps the info hash
+// it could read; the rejected pair counts as "something followed".
+func TestRedactMagnetKeepsTheHashWhenAPairIsMalformed(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"magnet:?xt=urn:btih:abc123&dn=a;b&tr=https%3A%2F%2Ftracker.example%2FFAKEPASS", "magnet:?xt=urn:btih:abc123&…"},
+		{"magnet:?xt=urn:btih:abc123&tr=https://tracker.example/FAKEPASS%zz", "magnet:?xt=urn:btih:abc123&…"},
+		{"magnet:?xt=urn:btih:abc123;tr=FAKEPASS", "magnet:…"},
+	}
+	for _, tc := range cases {
+		if got := RedactMagnet(tc.in); got != tc.want {
+			t.Errorf("RedactMagnet(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}

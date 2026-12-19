@@ -54,10 +54,9 @@ func RedactMagnet(raw string) string {
 	if len(raw) < len(prefix) || !strings.EqualFold(raw[:len(prefix)], prefix) {
 		return RedactURL(raw)
 	}
+	// ParseQuery keeps the pairs it could read when another one is malformed (a ";", a stray
+	// "%"): the info hash survives, and the rejected pair counts as something that followed.
 	query, err := url.ParseQuery(raw[len(prefix):])
-	if err != nil {
-		return "magnet:…"
-	}
 	var hashes []string
 	for _, xt := range query["xt"] {
 		if isInfoHashURN(xt) {
@@ -68,7 +67,7 @@ func RedactMagnet(raw string) string {
 		return "magnet:…"
 	}
 	out := prefix + "xt=" + strings.Join(hashes, "&xt=")
-	if len(query) > 1 || len(query["xt"]) != len(hashes) {
+	if err != nil || len(query) > 1 || len(query["xt"]) != len(hashes) {
 		out += "&…"
 	}
 	return out
