@@ -23,6 +23,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 func (r *Repository) launchDownloadLoop(ctx context.Context) {
@@ -574,18 +575,62 @@ func (r *Repository) sendDownloadCompletedEvent(tId string, torrentName string, 
 // safeDownloadFilename turns a file name the debrid service chose (a Content-Disposition name,
 // the last part of the link's path) into a name for a file inside the download's temp folder
 // (#278). The name is URL-decoded first ("..%2F" is "../"), backslashes count as separators,
-// and only its last part is kept; a name with nothing usable left ("", ".", "..", "/") is
-// refused, and the caller keeps its default name.
+// and only its last part is kept. A name Windows can't use is refused too: only dots, a
+// control character or one of :<>"|?*, or a device name (CON, PRN, AUX, NUL, COM1-9, LPT1-9,
+// with or without an extension). The caller then keeps its default name. A name longer than
+// maxDownloadFilenameBytes is cut, keeping its extension.
 func safeDownloadFilename(name string) (string, bool) {
 	if decoded, err := url.PathUnescape(name); err == nil {
 		name = decoded
 	}
 	name = strings.ReplaceAll(name, `\`, "/")
 	name = strings.TrimSpace(path.Base(name))
-	if name == "" || name == "." || name == ".." || name == "/" || strings.ContainsRune(name, 0) {
+	if name == "/" || strings.Trim(name, ". ") == "" {
 		return "", false
 	}
+	for _, c := range name {
+		if c < 0x20 || c == 0x7f || strings.ContainsRune(`:<>"|?*`, c) {
+			return "", false
+		}
+	}
+	stem, _, _ := strings.Cut(name, ".")
+	if isWindowsDeviceName(strings.TrimRight(stem, " ")) {
+		return "", false
+	}
+	if len(name) > maxDownloadFilenameBytes {
+		ext := path.Ext(name)
+		if len(ext) > 16 {
+			ext = ""
+		}
+		cut := maxDownloadFilenameBytes - len(ext)
+		for cut > 0 && !utf8.RuneStart(name[cut]) {
+			cut--
+		}
+		base := strings.TrimRight(name[:cut], ". ")
+		if base == "" {
+			return "", false
+		}
+		name = base + ext
+	}
 	return name, true
+}
+
+// maxDownloadFilenameBytes keeps a download's file name well under the 255 bytes most file
+// systems allow, with room for the folders' own limits on Windows.
+const maxDownloadFilenameBytes = 200
+
+// isWindowsDeviceName reports whether stem (a file name without its extension) names a device
+// on Windows: CON, PRN, AUX, NUL, COM1-9 or LPT1-9, in any case.
+func isWindowsDeviceName(stem string) bool {
+	switch strings.ToUpper(stem) {
+	case "CON", "PRN", "AUX", "NUL":
+		return true
+	}
+	if len(stem) == 4 && stem[3] >= '1' && stem[3] <= '9' {
+		prefix := strings.ToUpper(stem[:3])
+		return prefix == "COM" || prefix == "LPT"
+	}
+	return false
 }
 
 func getFilenameFromHeaders(url string) (string, error) {
