@@ -15,6 +15,7 @@ import (
 	"sync/atomic"
 
 	"github.com/dop251/goja"
+	"github.com/google/uuid"
 	"github.com/rs/zerolog"
 )
 
@@ -500,10 +501,37 @@ func (p *VideoCore) subscribeToEvents() {
 	if !ok {
 		return
 	}
-	sub := coordinator.Subscribe("__plugin_videocore_subscriber__" + p.ext.ID)
+	// Garceslab Anime (#271): the subscription id is unique to this subscription, so that the
+	// cleanup below can never end the subscription of the plugin's next load.
+	sub := coordinator.Subscribe("__plugin_videocore_subscriber__" + p.ext.ID + ":" + uuid.NewString())
 	p.mediacoreSubscriber = sub
 	go func() {
-		for event := range sub.Events() {
+		// Garceslab Anime (#271): when the plugin is unloaded (its scheduler stops), end the
+		// subscription and the listeners' goroutines. They used to stay, and the player kept
+		// sending events to the unloaded plugin.
+		var done <-chan struct{}
+		if p.scheduler != nil {
+			done = p.scheduler.Done()
+		}
+		for {
+			var event player.Event
+			var ok bool
+			select {
+			case event, ok = <-sub.Events():
+				if !ok {
+					return
+				}
+			case <-done:
+				coordinator.Unsubscribe(sub.GetID())
+				p.listeners.Range(func(eventId string, listener *VideoCoreEventListener) bool {
+					listener.closed.Store(true)
+					listener.closeOnce.Do(func() {
+						close(listener.listenerCh)
+					})
+					return true
+				})
+				return
+			}
 			p.listeners.Range(func(eventId string, listener *VideoCoreEventListener) bool {
 				if listener.closed.Load() {
 					return true
