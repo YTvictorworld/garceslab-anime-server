@@ -79,10 +79,8 @@ func DefaultTestPluginOptions() TestPluginOptions {
 	}
 }
 
-// InitTestPlugin initializes a test plugin with the given options
-func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog.Logger, *goja_runtime.Manager, *anilist_platform.AnilistPlatform, events.WSEventManagerInterface, error) {
-	env := testutil.NewTestEnv(t)
-
+// newTestPluginExtension returns the extension of a test plugin with the given options.
+func newTestPluginExtension(opts TestPluginOptions) *extension.Extension {
 	ext := &extension.Extension{
 		ID:            opts.ID,
 		Payload:       opts.Payload,
@@ -98,6 +96,14 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	}
 
 	ext.Plugin.Permissions.Allow = opts.Permissions.Allow
+	return ext
+}
+
+// InitTestPlugin initializes a test plugin with the given options
+func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog.Logger, *goja_runtime.Manager, *anilist_platform.AnilistPlatform, events.WSEventManagerInterface, error) {
+	env := testutil.NewTestEnv(t)
+
+	ext := newTestPluginExtension(opts)
 
 	logger := util.NewLogger()
 	database := opts.Database

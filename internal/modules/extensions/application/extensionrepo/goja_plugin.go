@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/dop251/goja"
@@ -62,8 +63,12 @@ type GojaPlugin struct {
 	scheduler       *gojautil.Scheduler
 	loader          *goja.Runtime
 	unbindHookFuncs []func()
-	interrupted     bool
-	wsEventManager  events.WSEventManagerInterface
+	// Garceslab Anime (#271): interrupted makes ClearInterrupt run once, also when the plugin is
+	// unloaded and its UI crashes at the same time; unloaded is closed when it runs, so the
+	// goroutine waiting for the UI to crash ends after a normal unload too.
+	interrupted    atomic.Bool
+	unloaded       chan struct{}
+	wsEventManager events.WSEventManagerInterface
 }
 
 func (p *GojaPlugin) GetExtension() *extension.Extension {
@@ -84,11 +89,10 @@ func (p *GojaPlugin) PutVM(vm *goja.Runtime) {
 // ClearInterrupt stops the UI VM and other modules.
 // It is called when the extension is unloaded.
 func (p *GojaPlugin) ClearInterrupt() {
-	if p.interrupted {
+	if !p.interrupted.CompareAndSwap(false, true) {
 		return
 	}
-
-	p.interrupted = true
+	close(p.unloaded)
 
 	p.logger.Debug().Msg("plugin: Interrupting plugin")
 	// Unload the UI
@@ -149,6 +153,7 @@ func NewGojaPlugin(
 		ui:              nil,                               // To be initialized
 		loader:          goja.New(),                        // To be initialized
 		unbindHookFuncs: []func(){},
+		unloaded:        make(chan struct{}),
 		wsEventManager:  wsEventManager,
 	}
 
@@ -220,10 +225,15 @@ func NewGojaPlugin(
 		OnCrash:   onCrash,
 	})
 
+	// Garceslab Anime (#271): a normal unload stops the UI without closing Destroyed (it calls
+	// Unload(false)), so this goroutine also ends when the plugin is unloaded.
 	go func() {
-		<-p.ui.Destroyed()
-		p.logger.Warn().Msg("plugin: UI interrupted, interrupting plugin")
-		p.ClearInterrupt()
+		select {
+		case <-p.ui.Destroyed():
+			p.logger.Warn().Msg("plugin: UI interrupted, interrupting plugin")
+			p.ClearInterrupt()
+		case <-p.unloaded:
+		}
 	}()
 
 	// 6. Bind the UI API to the loader so the plugin can register a new UI
@@ -414,7 +424,7 @@ func (p *GojaPlugin) bindHooks() {
 			})
 
 			// Bind the hook if the plugin is not interrupted
-			if p.interrupted {
+			if p.interrupted.Load() {
 				return
 			}
 
