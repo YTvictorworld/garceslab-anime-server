@@ -162,6 +162,20 @@ Since #278 the same rule covers the rest of the way to the player and the local 
 - `RedactText` keeps only the first 8 KB of a text (the cut is marked), so a whole answer body
   costs little to redact.
 
+### The debrid API key never leaves the server (#277)
+
+The key is read only by the server (the provider's `Authenticate`). The debrid settings write
+their JSON without it (`models.DebridSettings.MarshalJSON`), with `apiKeyConfigured` instead, so
+`/status`, `GET`/`PATCH /api/v1/debrid/settings`, websocket events and logs never hold it;
+plugins get `ForClient()` (`$app.debrid.getSettings()`) or that JSON (`$app.appSettings`). A
+save from a client or a plugin goes through `KeepStoredApiKey`: an empty or missing `apiKey`
+keeps the stored key, a new one replaces it, `clearApiKey: true` removes it. The web's debrid
+settings show whether a key is saved, never the key:
+
+| Before | After | After, "Remove key" clicked |
+|---|---|---|
+| ![Debrid settings before: the API key field holds the saved key](../images/debrid-settings-api-key-before.webp) | ![Debrid settings after: "API key configured", an empty "Replace API key" field](../images/debrid-settings-api-key-after.webp) | ![Debrid settings after "Remove key": "Will be removed when you save"](../images/debrid-settings-api-key-after-remove.webp) |
+
 ## Search time
 
 ## Releases whose file list TorBox can't read yet (#74)
