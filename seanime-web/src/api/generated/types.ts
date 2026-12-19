@@ -882,11 +882,18 @@ export type Models_AutoDownloaderSettings = {
  * - Filepath: internal/database/models/models.go
  * - Filename: models.go
  * - Package: models
+ * @description
+ *  DebridSettings are the debrid settings. The API key stays on the server (#277): the JSON of these
+ *  settings (MarshalJSON, debrid_settings_privacy.go) never holds it, only ApiKeyConfigured. A client
+ *  that saves them sends an empty ApiKey to keep the stored key, a new one to replace it, or
+ *  ClearApiKey to remove it (KeepStoredApiKey).
  */
 export type Models_DebridSettings = {
     enabled: boolean
     provider: string
-    apiKey: string
+    apiKey?: string
+    apiKeyConfigured: boolean
+    clearApiKey?: boolean
     includeDebridStreamInLibrary: boolean
     streamAutoSelect: boolean
     streamPreferredResolution: string

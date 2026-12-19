@@ -77,7 +77,8 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 		if settings == nil {
 			return goja.Undefined()
 		}
-		return vm.ToValue(settings)
+		// Plugins never get the API key (#277): apiKeyConfigured tells whether one is stored.
+		return vm.ToValue(settings.ForClient())
 	})
 
 	_ = debridObj.Set("getQueuedDownloads", func() goja.Value {

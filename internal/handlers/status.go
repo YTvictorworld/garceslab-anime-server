@@ -127,7 +127,7 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 		IsOffline:             h.App.Config.Server.Offline,
 		MediastreamSettings:   h.App.SecondarySettings.Mediastream,
 		TorrentstreamSettings: h.App.SecondarySettings.Torrentstream,
-		DebridSettings:        h.App.SecondarySettings.Debrid,
+		DebridSettings:        h.App.SecondarySettings.Debrid.ForClient(), // never the API key (#277)
 		AnilistClientID:       h.App.Config.Anilist.ClientID,
 		Updating:              false,
 		IsDesktopSidecar:      h.App.IsDesktopSidecar,

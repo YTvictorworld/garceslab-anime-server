@@ -476,11 +476,20 @@ type MediaFiller struct {
 // |       Debrid        |
 // +---------------------+
 
+// DebridSettings are the debrid settings. The API key stays on the server (#277): the JSON of these
+// settings (MarshalJSON, debrid_settings_privacy.go) never holds it, only ApiKeyConfigured. A client
+// that saves them sends an empty ApiKey to keep the stored key, a new one to replace it, or
+// ClearApiKey to remove it (KeepStoredApiKey).
 type DebridSettings struct {
 	BaseModel
 	Enabled  bool   `gorm:"column:enabled" json:"enabled"`
 	Provider string `gorm:"column:provider" json:"provider"`
-	ApiKey   string `gorm:"column:api_key" json:"apiKey"`
+	// ApiKey is only read from clients (to set a new key); it is never written back to them.
+	ApiKey string `gorm:"column:api_key" json:"apiKey,omitempty"`
+	// ApiKeyConfigured is true when a key is stored. Computed, not saved.
+	ApiKeyConfigured bool `gorm:"-" json:"apiKeyConfigured"`
+	// ClearApiKey asks a save to remove the stored key. Not saved.
+	ClearApiKey bool `gorm:"-" json:"clearApiKey,omitempty"`
 	//FallbackToDebridStreamingView bool   `gorm:"column:fallback_to_debrid_streaming_view" json:"fallbackToDebridStreamingView"` // DEPRECATED
 	IncludeDebridStreamInLibrary bool   `gorm:"column:include_debrid_stream_in_library" json:"includeDebridStreamInLibrary"`
 	StreamAutoSelect             bool   `gorm:"column:stream_auto_select" json:"streamAutoSelect"`
