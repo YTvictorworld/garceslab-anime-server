@@ -2,6 +2,7 @@ package nativeplayer
 
 import (
 	mkvparser "seanime/internal/modules/playback/infrastructure/matroska"
+	"seanime/internal/shared/logging"
 )
 
 type ServerEvent string
@@ -70,12 +71,13 @@ func (p *NativePlayer) SetTracks(clientId string, tracks []*mkvparser.TrackInfo)
 	p.sendPlayerEventTo(clientId, string(ServerEventSetTracks), tracks)
 }
 
-// Error stops the playback and displays an error message.
+// Error stops the playback and displays an error message. The message goes through
+// logging.RedactText: a debrid download link in it carries the service's token (#278).
 func (p *NativePlayer) Error(clientId string, err error) {
 	p.sendPlayerEventTo(clientId, string(ServerEventError), struct {
 		Error string `json:"error"`
 	}{
-		Error: err.Error(),
+		Error: logging.RedactText(err.Error()),
 	})
 	p.VideoCore().Reset()
 }
