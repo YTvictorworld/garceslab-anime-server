@@ -13,10 +13,13 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/extension_repo/prompt"
+	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	extension "seanime/internal/modules/extensions/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
 	playback "seanime/internal/modules/playback/contracts"
@@ -153,6 +156,32 @@ type ConfigOptions struct {
 	// and, through host.MobileConfigOptions, mobile/): the players are not optional. nil (tests
 	// only): the app has no players and no debrid client.
 	NewPlayback func(deps PlaybackDeps) *PlaybackParts
+	// NewExtensions builds the extensions module (refactor step S-18b): the extension repository,
+	// on the app's extension folder, websocket events, file cache, hook manager and extension
+	// bank. Every server passes it (internal/host and, through host.MobileConfigOptions, mobile/):
+	// the extensions are not optional, so NewApp stops without it.
+	NewExtensions func(deps ExtensionsDeps) *ExtensionsParts
+}
+
+// ExtensionsDeps are what core gives the extensions module.
+type ExtensionsDeps struct {
+	Logger           *zerolog.Logger
+	ExtensionDir     string
+	WSEventManager   events.WSEventManagerInterface
+	FileCacher       *filecache.Cacher
+	HookManager      hook.Manager
+	ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+}
+
+// ExtensionsParts are the extensions module's parts core uses: the extension repository through
+// the module's contract (loading the extensions at startup, the plugins' extension actions, the
+// custom source routes) and the plugin prompt manager, which core gives the plugin API.
+type ExtensionsParts struct {
+	Repository    extension.Repository
+	PromptManager *prompt.Manager
+	// Module is the extensions module (*extensions.Module), which internal/host adds to its
+	// modules once core.App exists (its routes need core.App).
+	Module any
 }
 
 // PlaybackDeps are what core gives the playback module: the legacy parts its players and the

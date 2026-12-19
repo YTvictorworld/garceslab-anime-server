@@ -62,6 +62,8 @@ func appConfigOptions(flags core.SeanimeFlags, embeddedLogo []byte) *core.Config
 		NewEpisodeAvailability: newEpisodeAvailability,
 		// The debrid stream start is the playback module's (S-15).
 		NewPlayback: newPlayback,
+		// The extension repository is the extensions module's (S-18b).
+		NewExtensions: newExtensions,
 	}
 }
 

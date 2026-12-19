@@ -816,7 +816,7 @@ export type OpenInExplorer_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/fetch
  * @description
@@ -827,7 +827,7 @@ export type FetchExternalExtensionData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/install
  * @description
@@ -838,7 +838,7 @@ export type InstallExternalExtension_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/install-repository
  * @description
@@ -850,7 +850,7 @@ export type InstallExternalExtensionRepository_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/uninstall
  * @description
@@ -861,7 +861,7 @@ export type UninstallExternalExtension_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/edit-payload
  * @description
@@ -873,7 +873,7 @@ export type UpdateExtensionCode_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/reload
  * @description
@@ -884,7 +884,7 @@ export type ReloadExternalExtension_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/external/disabled
  * @description
@@ -896,7 +896,7 @@ export type SetExternalExtensionDisabled_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/all
  * @description
@@ -907,7 +907,7 @@ export type GetAllExtensions_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/plugin-settings/pinned-trays
  * @description
@@ -918,7 +918,7 @@ export type SetPluginSettingsPinnedTrays_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/plugin-permissions/grant
  * @description
@@ -930,7 +930,7 @@ export type GrantPluginPermissions_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/extensions.go
+ * - Filepath: internal/modules/extensions/webapi/extensions.go
  * - Filename: extensions.go
  * - Endpoint: /api/v1/extensions/user-config
  * @description

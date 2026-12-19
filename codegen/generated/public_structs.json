@@ -3972,10 +3972,10 @@
       {
         "name": "ExtensionRepository",
         "jsonName": "ExtensionRepository",
-        "goType": "extension_repo.Repository",
-        "typescriptType": "ExtensionRepo_Repository",
-        "usedTypescriptType": "ExtensionRepo_Repository",
-        "usedStructName": "extension_repo.Repository",
+        "goType": "extension.Repository",
+        "typescriptType": "Extension_Repository",
+        "usedTypescriptType": "Extension_Repository",
+        "usedStructName": "modules/extensions/contracts.Repository",
         "required": false,
         "public": true,
         "comments": []
@@ -4447,6 +4447,17 @@
         "typescriptType": "INTERNAL_PlaybackParts",
         "usedTypescriptType": "INTERNAL_PlaybackParts",
         "usedStructName": "core.PlaybackParts",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionsParts",
+        "jsonName": "extensionsParts",
+        "goType": "ExtensionsParts",
+        "typescriptType": "INTERNAL_ExtensionsParts",
+        "usedTypescriptType": "INTERNAL_ExtensionsParts",
+        "usedStructName": "core.ExtensionsParts",
         "required": false,
         "public": false,
         "comments": []
@@ -5230,9 +5241,139 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "NewExtensions",
+        "jsonName": "NewExtensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "ExtensionsDeps",
+    "formattedName": "INTERNAL_ExtensionsDeps",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionDir",
+        "jsonName": "ExtensionDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ExtensionsDeps are what core gives the extensions module."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "ExtensionsParts",
+    "formattedName": "INTERNAL_ExtensionsParts",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Repository",
+        "jsonName": "Repository",
+        "goType": "extension.Repository",
+        "typescriptType": "Extension_Repository",
+        "usedTypescriptType": "Extension_Repository",
+        "usedStructName": "modules/extensions/contracts.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PromptManager",
+        "jsonName": "PromptManager",
+        "goType": "prompt.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "prompt.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Module",
+        "jsonName": "Module",
+        "goType": "any",
+        "typescriptType": "INTERNAL_any",
+        "usedTypescriptType": "INTERNAL_any",
+        "usedStructName": "core.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ExtensionsParts are the extensions module's parts core uses: the extension repository through",
+      " the module's contract (loading the extensions at startup, the plugins' extension actions, the",
+      " custom source routes) and the plugin prompt manager, which core gives the plugin API."
+    ]
   },
   {
     "filepath": "../internal/core/config.go",
@@ -10746,6 +10887,35 @@
         "comments": []
       },
       {
+        "name": "stopUpdateCheck",
+        "jsonName": "stopUpdateCheck",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopUpdateCheckOnce",
+        "jsonName": "stopUpdateCheckOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "updateCheckDone",
+        "jsonName": "updateCheckDone",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "loadOnlyType",
         "jsonName": "loadOnlyType",
         "goType": "atomic.Value",
@@ -14188,6 +14358,28 @@
         "typescriptType": "Playback_Ports",
         "usedTypescriptType": "Playback_Ports",
         "usedStructName": "modules/playback.Ports",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extensions",
+        "jsonName": "Extensions",
+        "goType": "extensionsmodule.Module",
+        "typescriptType": "Extensions_Module",
+        "usedTypescriptType": "Extensions_Module",
+        "usedStructName": "modules/extensions.Module",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionsPorts",
+        "jsonName": "ExtensionsPorts",
+        "goType": "extensionsmodule.Ports",
+        "typescriptType": "Extensions_Ports",
+        "usedTypescriptType": "Extensions_Ports",
+        "usedStructName": "modules/extensions.Ports",
         "required": false,
         "public": true,
         "comments": []
@@ -52884,6 +53076,235 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/module.go",
+    "filename": "module.go",
+    "name": "Deps",
+    "formattedName": "Extensions_Deps",
+    "package": "modules/extensions",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionDir",
+        "jsonName": "ExtensionDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps is what the module needs. core.NewApp builds them (the extension bank is shared with the",
+      " catalog's platforms and metadata provider), so internal/host passes New to core as a",
+      " constructor (core.ConfigOptions.NewExtensions)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Extensions_Module",
+    "package": "modules/extensions",
+    "fields": [
+      {
+        "name": "repository",
+        "jsonName": "repository",
+        "goType": "extension_repo.Repository",
+        "typescriptType": "ExtensionRepo_Repository",
+        "usedTypescriptType": "ExtensionRepo_Repository",
+        "usedStructName": "extension_repo.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/extensions/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the extensions module. Its routes are the extension routes; its only background work",
+      " is the repository's update check, which core stops on cleanup (Repository().Close), as before."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Ports",
+    "formattedName": "Ports",
+    "package": "modules/extensions/webapi",
+    "fields": [
+      {
+        "name": "PrivilegedExtensionManagementGuard",
+        "jsonName": "PrivilegedExtensionManagementGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ContextClientID",
+        "jsonName": "ContextClientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ManageExtensionsDisabled",
+        "jsonName": "ManageExtensionsDisabled",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Ports are what the routes need from the legacy request handling (internal/handlers and",
+      " core.App), set by internal/host."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/extensions/webapi",
+    "fields": [
+      {
+        "name": "repository",
+        "jsonName": "repository",
+        "goType": "extension_repo.Repository",
+        "typescriptType": "ExtensionRepo_Repository",
+        "usedTypescriptType": "ExtensionRepo_Repository",
+        "usedStructName": "extension_repo.Repository",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wsEventManager",
+        "jsonName": "wsEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ports",
+        "jsonName": "ports",
+        "goType": "Ports",
+        "typescriptType": "Ports",
+        "usedTypescriptType": "Ports",
+        "usedStructName": "modules/extensions/webapi.Ports",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "grantChallengesMu",
+        "jsonName": "grantChallengesMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "grantChallenges",
+        "jsonName": "grantChallenges",
+        "goType": "map[string]pluginGrantChallenge",
+        "typescriptType": "Record\u003cstring, pluginGrantChallenge\u003e",
+        "usedTypescriptType": "pluginGrantChallenge",
+        "usedStructName": "modules/extensions/webapi.pluginGrantChallenge",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the extension routes."
+    ]
   },
   {
     "filepath": "../internal/modules/library/application/continuity/hook_events.go",

@@ -110,3 +110,38 @@ func TestMobileRoutesIncludeTheStreamRoutes(t *testing.T) {
 	assert.Equal(t, http.StatusNotImplemented, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), "feature_parked")
 }
+
+// The extension routes were legacy handlers, mounted for mobile too; since S-18b they are the
+// extensions module's, and the mobile server still mounts them.
+func TestMobileRoutesIncludeTheExtensionRoutes(t *testing.T) {
+	t.Setenv("TEST_ENV", "true")
+	dataDir := t.TempDir()
+	t.Setenv("SEANIME_DATA_DIR", dataDir)
+	t.Setenv("SEANIME_WORKING_DIR", dataDir)
+
+	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	t.Cleanup(app.Cleanup)
+	require.NotNil(t, app.ExtensionRepository, "extension repository")
+	e := core.NewEchoApp(app, &WebFS)
+	initRoutes(app, e)
+
+	mounted := map[string]bool{}
+	for _, r := range e.Routes() {
+		mounted[r.Method+" "+r.Path] = true
+	}
+	for _, route := range []string{
+		"GET /api/v1/extensions/list",
+		"POST /api/v1/extensions/all",
+		"POST /api/v1/extensions/external/install",
+		"POST /api/v1/extensions/plugin-permissions/grant",
+		"GET /api/v1/extensions/plugin-settings",
+	} {
+		assert.True(t, mounted[route], route)
+	}
+	req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:43211/api/v1/extensions/plugin-settings", nil)
+	req.RemoteAddr = "127.0.0.1:50000"
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), "pinnedTrayPluginIds")
+}

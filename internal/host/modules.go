@@ -56,5 +56,11 @@ func activeModules(deps Deps) []Module {
 		deps.Playback.SetPorts(deps.PlaybackPorts)
 		mods = append(mods, deps.Playback)
 	}
+	// The extensions module (refactor step S-18b): core.NewApp built it (newExtensions); its routes
+	// (the extension routes) get their ports now that core.App exists.
+	if deps.Extensions != nil {
+		deps.Extensions.SetPorts(deps.ExtensionsPorts)
+		mods = append(mods, deps.Extensions)
+	}
 	return mods
 }

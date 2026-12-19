@@ -1,19 +1,23 @@
-package handlers
+package webapi
 
 import (
 	"fmt"
 	"net/url"
 	"seanime/internal/constants"
-	"seanime/internal/core"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/security"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/labstack/echo/v4"
 )
+
+// The extension routes (/api/v1/extensions/...): installing, updating, enabling and listing the
+// extensions, their user config and the plugin settings and permissions. Refactor step S-18b moved
+// them here from internal/handlers/extensions.go; the file keeps that name, so the web's endpoint
+// group (EXTENSIONS) doesn't change.
 
 // HandleFetchExternalExtensionData
 //
@@ -27,19 +31,19 @@ func (h *Handler) HandleFetchExternalExtensionData(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	ext, err := h.App.ExtensionRepository.FetchExternalExtensionData(b.ManifestURI)
+	ext, err := h.repository.FetchExternalExtensionData(b.ManifestURI)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, ext)
+	return httpx.Data(c, ext)
 }
 
 // HandleInstallExternalExtension
@@ -54,19 +58,19 @@ func (h *Handler) HandleInstallExternalExtension(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	res, err := h.App.ExtensionRepository.InstallExternalExtension(b.ManifestURI)
+	res, err := h.repository.InstallExternalExtension(b.ManifestURI)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, res)
+	return httpx.Data(c, res)
 }
 
 // HandleInstallExternalExtensionRepository
@@ -82,19 +86,19 @@ func (h *Handler) HandleInstallExternalExtensionRepository(c echo.Context) error
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	res, err := h.App.ExtensionRepository.InstallExternalExtensions(b.RepositoryURI, b.Install)
+	res, err := h.repository.InstallExternalExtensions(b.RepositoryURI, b.Install)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, res)
+	return httpx.Data(c, res)
 }
 
 // HandleUninstallExternalExtension
@@ -109,19 +113,19 @@ func (h *Handler) HandleUninstallExternalExtension(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	err := h.App.ExtensionRepository.UninstallExternalExtension(b.ID)
+	err := h.repository.UninstallExternalExtension(b.ID)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleUpdateExtensionCode
@@ -137,19 +141,19 @@ func (h *Handler) HandleUpdateExtensionCode(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	err := h.App.ExtensionRepository.UpdateExtensionCode(b.ID, b.Payload)
+	err := h.repository.UpdateExtensionCode(b.ID, b.Payload)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleReloadExternalExtensions
@@ -158,12 +162,12 @@ func (h *Handler) HandleUpdateExtensionCode(c echo.Context) error {
 //	@route /api/v1/extensions/external/reload [POST]
 //	@returns bool
 func (h *Handler) HandleReloadExternalExtensions(c echo.Context) error {
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	h.App.ExtensionRepository.ReloadExternalExtensions()
-	return h.RespondWithData(c, true)
+	h.repository.ReloadExternalExtensions()
+	return httpx.Data(c, true)
 }
 
 // HandleReloadExternalExtension
@@ -178,15 +182,15 @@ func (h *Handler) HandleReloadExternalExtension(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	h.App.ExtensionRepository.ReloadExternalExtension(b.ID)
-	return h.RespondWithData(c, true)
+	h.repository.ReloadExternalExtension(b.ID)
+	return httpx.Data(c, true)
 }
 
 // HandleSetExternalExtensionDisabled
@@ -202,18 +206,18 @@ func (h *Handler) HandleSetExternalExtensionDisabled(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	if err := h.App.ExtensionRepository.SetExternalExtensionDisabled(b.ID, b.Disabled); err != nil {
-		return h.RespondWithError(c, err)
+	if err := h.repository.SetExternalExtensionDisabled(b.ID, b.Disabled); err != nil {
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleListExtensionData
@@ -222,8 +226,8 @@ func (h *Handler) HandleSetExternalExtensionDisabled(c echo.Context) error {
 //	@route /api/v1/extensions/list [GET]
 //	@returns []extension.Extension
 func (h *Handler) HandleListExtensionData(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListExtensionData()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListExtensionData()
+	return httpx.Data(c, extensions)
 }
 
 // HandleGetExtensionPayload
@@ -232,8 +236,8 @@ func (h *Handler) HandleListExtensionData(c echo.Context) error {
 //	@route /api/v1/extensions/payload/{id} [GET]
 //	@returns string
 func (h *Handler) HandleGetExtensionPayload(c echo.Context) error {
-	payload := h.App.ExtensionRepository.GetExtensionPayload(c.Param("id"))
-	return h.RespondWithData(c, payload)
+	payload := h.repository.GetExtensionPayload(c.Param("id"))
+	return httpx.Data(c, payload)
 }
 
 // HandleListDevelopmentModeExtensions
@@ -242,8 +246,8 @@ func (h *Handler) HandleGetExtensionPayload(c echo.Context) error {
 //	@route /api/v1/extensions/list/development [GET]
 //	@returns []extension.Extension
 func (h *Handler) HandleListDevelopmentModeExtensions(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListDevelopmentModeExtensions()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListDevelopmentModeExtensions()
+	return httpx.Data(c, extensions)
 }
 
 // HandleGetAllExtensions
@@ -258,15 +262,15 @@ func (h *Handler) HandleGetAllExtensions(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if h.App.FeatureManager.IsDisabled(core.ManageExtensions) {
+	if h.ports.ManageExtensionsDisabled() {
 		b.WithUpdates = false
 	}
 
-	extensions := h.App.ExtensionRepository.GetAllExtensions(b.WithUpdates)
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.GetAllExtensions(b.WithUpdates)
+	return httpx.Data(c, extensions)
 }
 
 // HandleGetExtensionUpdateData
@@ -275,7 +279,7 @@ func (h *Handler) HandleGetAllExtensions(c echo.Context) error {
 //	@route /api/v1/extensions/updates [GET]
 //	@returns []extension_repo.UpdateData
 func (h *Handler) HandleGetExtensionUpdateData(c echo.Context) error {
-	return h.RespondWithData(c, h.App.ExtensionRepository.GetUpdateData())
+	return httpx.Data(c, h.repository.GetUpdateData())
 }
 
 // HandleListMangaProviderExtensions
@@ -284,8 +288,8 @@ func (h *Handler) HandleGetExtensionUpdateData(c echo.Context) error {
 //	@route /api/v1/extensions/list/manga-provider [GET]
 //	@returns []extension_repo.MangaProviderExtensionItem
 func (h *Handler) HandleListMangaProviderExtensions(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListMangaProviderExtensions()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListMangaProviderExtensions()
+	return httpx.Data(c, extensions)
 }
 
 // HandleListOnlinestreamProviderExtensions
@@ -294,8 +298,8 @@ func (h *Handler) HandleListMangaProviderExtensions(c echo.Context) error {
 //	@route /api/v1/extensions/list/onlinestream-provider [GET]
 //	@returns []extension_repo.OnlinestreamProviderExtensionItem
 func (h *Handler) HandleListOnlinestreamProviderExtensions(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListOnlinestreamProviderExtensions()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListOnlinestreamProviderExtensions()
+	return httpx.Data(c, extensions)
 }
 
 // HandleListAnimeTorrentProviderExtensions
@@ -304,8 +308,8 @@ func (h *Handler) HandleListOnlinestreamProviderExtensions(c echo.Context) error
 //	@route /api/v1/extensions/list/anime-torrent-provider [GET]
 //	@returns []extension_repo.AnimeTorrentProviderExtensionItem
 func (h *Handler) HandleListAnimeTorrentProviderExtensions(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListAnimeTorrentProviderExtensions()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListAnimeTorrentProviderExtensions()
+	return httpx.Data(c, extensions)
 }
 
 // HandleListAnimeEntryEpisodeTabExtensions
@@ -314,8 +318,8 @@ func (h *Handler) HandleListAnimeTorrentProviderExtensions(c echo.Context) error
 //	@route /api/v1/extensions/list/anime-entry-episode-tabs [GET]
 //	@returns []extension_repo.PluginEpisodeTabExtensionItem
 func (h *Handler) HandleListAnimeEntryEpisodeTabExtensions(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListAnimeEntryEpisodeTabExtensions()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListAnimeEntryEpisodeTabExtensions()
+	return httpx.Data(c, extensions)
 }
 
 // HandleListCustomSourceExtensions
@@ -324,8 +328,8 @@ func (h *Handler) HandleListAnimeEntryEpisodeTabExtensions(c echo.Context) error
 //	@route /api/v1/extensions/list/custom-source [GET]
 //	@returns []extension_repo.CustomSourceExtensionItem
 func (h *Handler) HandleListCustomSourceExtensions(c echo.Context) error {
-	extensions := h.App.ExtensionRepository.ListCustomSourceExtensions()
-	return h.RespondWithData(c, extensions)
+	extensions := h.repository.ListCustomSourceExtensions()
+	return httpx.Data(c, extensions)
 }
 
 // HandleGetPluginSettings
@@ -334,8 +338,8 @@ func (h *Handler) HandleListCustomSourceExtensions(c echo.Context) error {
 //	@route /api/v1/extensions/plugin-settings [GET]
 //	@returns extension_repo.StoredPluginSettingsData
 func (h *Handler) HandleGetPluginSettings(c echo.Context) error {
-	settings := h.App.ExtensionRepository.GetPluginSettings()
-	return h.RespondWithData(c, settings)
+	settings := h.repository.GetPluginSettings()
+	return httpx.Data(c, settings)
 }
 
 // HandleSetPluginSettingsPinnedTrays
@@ -350,11 +354,11 @@ func (h *Handler) HandleSetPluginSettingsPinnedTrays(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.ExtensionRepository.SetPluginSettingsPinnedTrays(b.PinnedTrayPluginIds)
-	return h.RespondWithData(c, true)
+	h.repository.SetPluginSettingsPinnedTrays(b.PinnedTrayPluginIds)
+	return httpx.Data(c, true)
 }
 
 type pluginGrantChallenge struct {
@@ -364,11 +368,8 @@ type pluginGrantChallenge struct {
 	createdAt   time.Time
 }
 
-var (
-	grantChallenges   = make(map[string]*pluginGrantChallenge) // keyed by challenge ID
-	grantChallengesMu sync.Mutex
-	grantChallengeTTL = 2 * time.Minute
-)
+// grantChallengeTTL is how long a plugin permission challenge can be answered.
+const grantChallengeTTL = 2 * time.Minute
 
 // HandleGrantPluginPermissions
 //
@@ -383,16 +384,16 @@ func (h *Handler) HandleGrantPluginPermissions(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedExtensionManagement(c); err != nil {
+	if err := h.ports.PrivilegedExtensionManagementGuard(c); err != nil {
 		return err
 	}
 
-	contextClientId := getContextClientId(c)
+	contextClientId := h.ports.ContextClientID(c)
 	if contextClientId == "" {
-		return h.RespondWithError(c, fmt.Errorf("client session not found"))
+		return httpx.Error(c, fmt.Errorf("client session not found"))
 	}
 
 	// client requests a challenge code
@@ -400,67 +401,67 @@ func (h *Handler) HandleGrantPluginPermissions(c echo.Context) error {
 		challengeID := util.RandomStringWithAlphabet(16, "abcdefghijklmnopqrstuvwxyz0123456789")
 		randomCode := util.RandomStringWithAlphabet(32, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 
-		grantChallengesMu.Lock()
+		h.grantChallengesMu.Lock()
 		// Clean up expired challenges
-		for k, ch := range grantChallenges {
+		for k, ch := range h.grantChallenges {
 			if time.Since(ch.createdAt) > grantChallengeTTL {
-				delete(grantChallenges, k)
+				delete(h.grantChallenges, k)
 			}
 		}
-		grantChallenges[challengeID] = &pluginGrantChallenge{
+		h.grantChallenges[challengeID] = &pluginGrantChallenge{
 			code:        randomCode,
 			clientId:    contextClientId,
 			extensionId: b.ID,
 			createdAt:   time.Now(),
 		}
-		grantChallengesMu.Unlock()
+		h.grantChallengesMu.Unlock()
 
 		// Send challenge ID and code to the client via WebSocket
 		// Format: {extensionId}$$${challengeID}:{code}
-		h.App.WSEventManager.SendEventTo(contextClientId, "grant-plugin-permission-check", b.ID+"$$$"+challengeID+":"+randomCode)
-		return h.RespondWithData(c, false)
+		h.wsEventManager.SendEventTo(contextClientId, "grant-plugin-permission-check", b.ID+"$$$"+challengeID+":"+randomCode)
+		return httpx.Data(c, false)
 	}
 
 	// client responds with "CODE:{challengeID}:{code}"
 	payload := strings.TrimPrefix(b.ClientId, "CODE:")
 	parts := strings.SplitN(payload, ":", 2)
 	if len(parts) != 2 {
-		return h.RespondWithError(c, fmt.Errorf("invalid verification format"))
+		return httpx.Error(c, fmt.Errorf("invalid verification format"))
 	}
 	challengeID := parts[0]
 	submittedCode := parts[1]
 
-	grantChallengesMu.Lock()
-	challenge, exists := grantChallenges[challengeID]
+	h.grantChallengesMu.Lock()
+	challenge, exists := h.grantChallenges[challengeID]
 	if exists {
 		// delete immediately
-		delete(grantChallenges, challengeID)
+		delete(h.grantChallenges, challengeID)
 	}
-	grantChallengesMu.Unlock()
+	h.grantChallengesMu.Unlock()
 
 	if !exists {
-		return h.RespondWithError(c, fmt.Errorf("no pending verification found"))
+		return httpx.Error(c, fmt.Errorf("no pending verification found"))
 	}
 
 	if time.Since(challenge.createdAt) > grantChallengeTTL {
-		return h.RespondWithError(c, fmt.Errorf("verification code expired"))
+		return httpx.Error(c, fmt.Errorf("verification code expired"))
 	}
 
 	if challenge.code != submittedCode {
-		return h.RespondWithError(c, fmt.Errorf("invalid verification code"))
+		return httpx.Error(c, fmt.Errorf("invalid verification code"))
 	}
 
 	if challenge.clientId != contextClientId {
-		return h.RespondWithError(c, fmt.Errorf("verification code does not belong to this client session"))
+		return httpx.Error(c, fmt.Errorf("verification code does not belong to this client session"))
 	}
 
 	// ensure the code was issued for this specific extension
 	if challenge.extensionId != b.ID {
-		return h.RespondWithError(c, fmt.Errorf("verification code does not match the requested extension"))
+		return httpx.Error(c, fmt.Errorf("verification code does not match the requested extension"))
 	}
 
-	h.App.ExtensionRepository.GrantPluginPermissions(b.ID)
-	return h.RespondWithData(c, true)
+	h.repository.GrantPluginPermissions(b.ID)
+	return httpx.Data(c, true)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -473,10 +474,10 @@ func (h *Handler) HandleGrantPluginPermissions(c echo.Context) error {
 func (h *Handler) HandleGetExtensionUserConfig(c echo.Context) error {
 	id := c.Param("id")
 	if id == "" {
-		return h.RespondWithError(c, fmt.Errorf("id is required"))
+		return httpx.Error(c, fmt.Errorf("id is required"))
 	}
-	config := h.App.ExtensionRepository.GetExtensionUserConfig(id)
-	return h.RespondWithData(c, config)
+	config := h.repository.GetExtensionUserConfig(id)
+	return httpx.Data(c, config)
 }
 
 // HandleSaveExtensionUserConfig
@@ -493,7 +494,7 @@ func (h *Handler) HandleSaveExtensionUserConfig(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	config := &extension.SavedUserConfig{
@@ -501,12 +502,12 @@ func (h *Handler) HandleSaveExtensionUserConfig(c echo.Context) error {
 		Values:  b.Values,
 	}
 
-	err := h.App.ExtensionRepository.SaveExtensionUserConfig(b.ID, config)
+	err := h.repository.SaveExtensionUserConfig(b.ID, config)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -524,7 +525,7 @@ func (h *Handler) HandleGetMarketplaceExtensions(c echo.Context) error {
 		marketplaceUrl, _ = url.PathUnescape(encodedMarketplaceUrl)
 	}
 
-	if h.App.FeatureManager.IsDisabled(core.ManageExtensions) {
+	if h.ports.ManageExtensionsDisabled() {
 		marketplaceUrl = ""
 	}
 
@@ -533,13 +534,13 @@ func (h *Handler) HandleGetMarketplaceExtensions(c echo.Context) error {
 		targetMarketplaceUrl = constants.DefaultExtensionMarketplaceURL
 	}
 	if err := security.ValidateOutboundUrl(targetMarketplaceUrl); err != nil {
-		return h.RespondWithStatusError(c, echo.ErrForbidden.Code, err)
+		return httpx.StatusError(c, echo.ErrForbidden.Code, err)
 	}
 
-	extensions, err := h.App.ExtensionRepository.GetMarketplaceExtensions(marketplaceUrl)
+	extensions, err := h.repository.GetMarketplaceExtensions(marketplaceUrl)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, extensions)
+	return httpx.Data(c, extensions)
 }

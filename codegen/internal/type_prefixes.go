@@ -50,6 +50,9 @@ type typePrefixRule struct {
 	// TSPrefix is put before every type name of the matching packages. When a module takes over a
 	// package that already has a prefix, use that same prefix so the generated names don't change.
 	TSPrefix string
+	// Exact makes the row match only ImportPath itself, not the packages below it: a package
+	// added below it later needs its own row instead of silently taking this prefix.
+	Exact bool
 }
 
 // moduleTypePrefixes has one row per module in internal/modules and per parked feature in
@@ -64,7 +67,11 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/tvupdates", TSPrefix: "TVUpdates_"},
 	// The extension contracts (S-18a) keep the prefixes of internal/extension, its hibike
 	// packages and internal/hook_resolver.
-	{ImportPath: modulesImportPath + "/extensions", TSPrefix: "Extension_"},
+	// S-18b: the module's root and webapi have their own exact rows, so a new package of the module
+	// needs a row (the whole-module row gave every package the contracts' Extension_ prefix).
+	{ImportPath: modulesImportPath + "/extensions", TSPrefix: "Extensions_", Exact: true},
+	{ImportPath: modulesImportPath + "/extensions/contracts", TSPrefix: "Extension_"},
+	{ImportPath: modulesImportPath + "/extensions/webapi", TSPrefix: "", Exact: true}, // internal/handlers had no prefix
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike", TSPrefix: ""}, // hibikextension had no prefix
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/manga", TSPrefix: "HibikeManga_"},
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/onlinestream", TSPrefix: "HibikeOnlinestream_"},
@@ -195,7 +202,7 @@ func tsPrefixForPackage(importPath string, pkgName string) (string, error) {
 	}
 	best := -1
 	for i, rule := range moduleTypePrefixes {
-		if importPath != rule.ImportPath && !strings.HasPrefix(importPath, rule.ImportPath+"/") {
+		if importPath != rule.ImportPath && (rule.Exact || !strings.HasPrefix(importPath, rule.ImportPath+"/")) {
 			continue
 		}
 		if best == -1 || len(rule.ImportPath) > len(moduleTypePrefixes[best].ImportPath) {

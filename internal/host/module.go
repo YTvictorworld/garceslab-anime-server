@@ -5,6 +5,7 @@ import (
 	catalogmodule "seanime/internal/modules/catalog"
 	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/platform"
+	extensionsmodule "seanime/internal/modules/extensions"
 	lists "seanime/internal/modules/library/contracts/lists"
 	playbackmodule "seanime/internal/modules/playback"
 	profilesmodule "seanime/internal/modules/profiles"
@@ -74,4 +75,8 @@ type Deps struct {
 	// PlaybackPorts what its routes need from core.App.
 	Playback      *playbackmodule.Module
 	PlaybackPorts playbackmodule.Ports
+	// Extensions is the extensions module core.NewApp built (refactor step S-18b; nil: none) and
+	// ExtensionsPorts what its routes need from core.App.
+	Extensions      *extensionsmodule.Module
+	ExtensionsPorts extensionsmodule.Ports
 }
