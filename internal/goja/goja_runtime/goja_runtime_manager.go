@@ -105,7 +105,7 @@ func (m *Manager) GetOrCreateSharedPool(initFn func() *goja.Runtime) (*Pool, err
 // Run borrows a runtime from the extension's pool and runs fn on it (plugin hooks).
 //
 // Garceslab Anime (#154): fn runs while holding the runtime's gojautil.RuntimeLock, the lock that
-// callbacks bound to that runtime (its RuntimeQueue, BindFetch's response loop) take too, so they
+// callbacks bound to that runtime (its RuntimeQueue, BindFetch's request goroutines) take too, so they
 // never run on it at the same time as fn. A pooled runtime whose lock is taken (one of those
 // callbacks is running on it, maybe on this very goroutine, e.g. a watch callback that triggers a
 // hook) is skipped rather than waited for, so a hook never blocks on a callback.

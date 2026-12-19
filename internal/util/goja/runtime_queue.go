@@ -19,7 +19,7 @@ var _ AsyncScheduler = (*RuntimeQueue)(nil)
 
 // RuntimeQueue runs callbacks for one runtime that is not driven by a Scheduler (a plugin hook
 // pool runtime, an extension provider runtime). Those runtimes are owned by whoever holds their
-// RuntimeLock: the hook or provider call that borrowed the runtime, BindFetch's response loop, and
+// RuntimeLock: the hook or provider call that borrowed the runtime, BindFetch's request goroutines, and
 // this queue. A callback runs only while the queue holds the lock, so it never runs at the same
 // time as a hook on the same runtime; it waits until the hook is done (or releases the lock in
 // $await).

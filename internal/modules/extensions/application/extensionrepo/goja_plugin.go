@@ -227,7 +227,7 @@ func NewGojaPlugin(
 	// Bind shared APIs
 	ShareBinds(uiVM, logger, ext, wsEventManager)
 	// Garceslab Anime (#154): the UI runtime is owned by its scheduler, so fetch settles its
-	// promises with scheduler jobs (BindFetch's loop would run them under RuntimeLock, at the
+	// promises with scheduler jobs (BindFetch would run them under RuntimeLock, at the
 	// same time as the scheduler's jobs).
 	goja_bindings.BindFetchScheduled(ext.ID, uiVM, p.scheduler, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
 	// Same for ChromeDP, which ShareBinds bound without a scheduler.

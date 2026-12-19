@@ -112,7 +112,7 @@ func (g *gojaProviderBase) callClassMethod(ctx context.Context, methodName strin
 		g.pool.Put(vm)
 	}()
 
-	// Garceslab Anime: BindFetch's loop runs promise callbacks on vm from its own goroutine. Hold
+	// Garceslab Anime: BindFetch runs promise callbacks on vm from the request goroutines. Hold
 	// the runtime lock while this goroutine uses vm, and release it while waiting for the result.
 	vmLock := gojautil.RuntimeLock(vm)
 	vmLock.Lock()

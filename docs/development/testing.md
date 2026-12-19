@@ -40,9 +40,9 @@ A race is a real bug even when the test passes most of the time.
 - **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
   run every JS call through `scheduler.Schedule`. Provider runtimes from the pools have no
   scheduler: code that runs JS on them, or reads promise state and results, holds
-  `gojautil.RuntimeLock(vm)` and waits with `gojautil.WaitForPromiseLocked`, so `BindFetch`'s
-  loop can settle promises in between. Read JS values (like an `AbortSignal`) before handing work
-  to another goroutine.
+  `gojautil.RuntimeLock(vm)` and waits with `gojautil.WaitForPromiseLocked`, so the request
+  goroutine of a `fetch` (which settles its promise under that lock, #271) can run in between.
+  Read JS values (like an `AbortSignal`) before handing work to another goroutine.
 - **A goja runtime is used by one goroutine at a time** (plugins, #62): everything that touches a
   plugin's JavaScript runtime runs through its scheduler (`scheduler.Schedule`), including the
   `$ui.register` callback. Tests that read JS values, promise state or cancel watchers do it
@@ -116,6 +116,13 @@ Races fixed so far, and the pattern to avoid:
   (library size, #233): `UpdateLibrarySize` wrote `App.TotalLibrarySize` from a goroutine while
   the library collection read it. It is an `atomic.Uint64` behind `App.LibrarySize()` now.
   Regression test: `core/watcher_test.go` (`-race`).
+- **A plugin can be unloaded from another goroutine while it starts** (#271): a UI that crashes
+  unloads the plugin from the goroutine that waits for the UI, while `init` may still register
+  hooks on the loader. The list of hooks to unbind is changed under one lock (`hooksMu`), and
+  the hook pool, which creates runtimes on the goroutine of the hook that needs one, records the
+  plugin's storage under another (`storageMu`). Regression tests (`-race`):
+  `TestPluginUICrashDuringInitUnbindsEveryHook` and
+  `TestPluginUnloadWhileHooksCreateRuntimesDoesNotRace` in `extensionrepo/goja_plugin_leak_test.go`.
 
 ## Keeping tests deterministic
 
@@ -476,6 +483,37 @@ which is kept out of git. They never needed that config.
   `async` `onGetAnime` hook's `await` resolves, so wait for its effect with `require.Eventually`.
 - **Removed:** `TestGojaPluginMpv` and `TestGojaPluginPlaybackEvents` drove a real `mpv`
   with a sample video; `ctx.mpv` and `ctx.playback` are parked with the desktop media players (#143).
+
+## Plugin reloads leave nothing running (#271)
+
+Loading and unloading a plugin left about 16 goroutines behind, and a plugin whose init failed
+about 9 more, with the JavaScript VMs some of them held: a goroutine per runtime for `fetch` and
+for ChromeDP waiting on channels nothing closed, the goroutine waiting for the plugin's UI, and
+everything a failed plugin had started (its scheduler, UI, timers, hook pool and hooks). Now the
+count goes back to where it was. The tests count goroutines and freed objects with
+`internal/testutil/leakcheck`:
+
+- `leakcheck.Baseline(t)` takes the goroutine count once it stops going down (goroutines that
+  earlier tests left ending are not counted); `leakcheck.Goroutines(t, base+n)` waits, with a
+  deadline, until at most that many run, and prints the ones still running when it fails.
+- `leakcheck.Track(obj, &counter)` counts `obj` once the garbage collector frees it, and
+  `leakcheck.Collected(t, &counter, want)` waits for it: a goroutine that still references a
+  plugin or a VM keeps it alive.
+- Set up the test environment once and load the plugin in a loop (`newPluginLeakEnv` in
+  `goja_plugin_leak_test.go`): `InitTestPlugin` opens a new database each time, whose goroutines
+  would count as leaks. The fake websocket manager closes a subscription on unsubscribe, like the
+  real one, or the UI's event goroutine would count too.
+- What runs for a plugin and what stops it on unload: the hook pool runtimes and the UI runtime
+  (no goroutine of their own; a `fetch` or ChromeDP call has one only while it runs); the UI
+  scheduler (stopped with the UI, or directly when the plugin failed before it had one); timers,
+  intervals, `ctx.jobs`, cron, state and event subscriptions, `ctx.fetch` (the UI context's
+  cleanup); `$store.watch` (`Store.Stop`, and a new watch of the same key stops the old one);
+  `$storage.watch` (`Storage.Stop`); `ctx.videoCore` listeners (when the scheduler stops); the
+  client event goroutine (closed by the websocket manager on unsubscribe); the goroutine waiting
+  for the UI (closed by `ClearInterrupt`).
+
+Tests: `goja/goja_bindings/{fetch,chromedp}_leak_test.go`, `hook/hook_leak_test.go`,
+`plugin/{store,videocore}_leak_test.go`, `extensionrepo/goja_plugin_leak_test.go`.
 
 ## Custom sources during an extension reload (#72)
 

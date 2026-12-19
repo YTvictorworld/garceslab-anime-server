@@ -55,7 +55,7 @@ func promiseState(promise *goja.Promise, mu sync.Locker) goja.PromiseState {
 // Garceslab Anime (#154): BindAwaitLocked binds $await for a runtime owned through its RuntimeLock
 // (mu), such as a plugin hook pool runtime. JS on such a runtime always runs with mu held, so
 // $await releases mu while it waits: the promise is settled by a callback that needs the runtime
-// (BindFetch's response loop, the runtime's RuntimeQueue), and holding mu would deadlock. The state
+// (BindFetch's request goroutines, the runtime's RuntimeQueue), and holding mu would deadlock. The state
 // is read with mu held, and mu is held again when $await returns to the script.
 func BindAwaitLocked(vm *goja.Runtime, mu sync.Locker) {
 	vm.Set("$await", func(promise goja.Value) (goja.Value, error) {

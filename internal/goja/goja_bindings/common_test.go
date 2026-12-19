@@ -180,7 +180,7 @@ func TestGojaDocument(t *testing.T) {
 			source, err := extension_repo.JSVMTypescriptToJS(string(fileB))
 			require.NoError(t, err)
 
-			// fetch settles promises from BindFetch's response loop, so use vm only while holding
+			// fetch settles promises from BindFetch's request goroutines, so use vm only while holding
 			// the runtime lock, as the extension providers do.
 			lock := gojautil.RuntimeLock(vm)
 			promise := func() *goja.Promise {
