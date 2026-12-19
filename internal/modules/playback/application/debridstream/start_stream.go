@@ -404,7 +404,22 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     msg,
 			})
-			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, ports, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex)
+			// The download's progress on each read, as for the link step ("Downloading… 37%").
+			onFilesProgress := func(p domain.DownloadSnapshot) {
+				progress := downloadingMessage(p.Percent())
+				if wait != nil {
+					progress = waitingMessage(waitLanguage, p.Percent())
+				}
+				if opts.PlaybackType == PlaybackTypeNativePlayer {
+					s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, progress)
+				}
+				ws.SendEvent(events.DebridStreamState, StreamState{
+					Status:      StreamStatusDownloading,
+					TorrentName: selectedTorrent.Name,
+					Message:     progress,
+				})
+			}
+			fileId, filepath, err = s.repository.resolvePendingFile(linkCtx, policy, ports, torrentItemId, selectedTorrent, media, episodeNumber, pendingFileIndex, onFilesProgress)
 			if wait != nil {
 				wait.pauseStall(false)
 			}

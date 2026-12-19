@@ -77,3 +77,11 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
 - **No mangled release names or paths** (`domain/clienttext.go`): "Show.TorBox.Edition" or
   "/data/torbox-cache/" in an error became "debrid service". Now only a whole word, a
   service's host and links are replaced. Tests in `domain/clienttext_test.go`.
+
+## 2026-12 (review of #289: the download's progress while the files are awaited)
+
+- **"Downloading… 37%"** (`debridstream/pending_files.go`, `start_stream.go`): while a release
+  added without its file list downloads, the client only saw "Waiting for the release's
+  files…" for minutes. Now each read that reports the download sends its percentage, without
+  the service's name. Test `TestManualSelection_UncachedDownloadShowsItsProgress` in
+  `debridstream/pending_files_stall_test.go`.

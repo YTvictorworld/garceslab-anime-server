@@ -45,6 +45,12 @@ type stalledError struct{ reason string }
 func (e *stalledError) Error() string { return e.reason }
 func (e *stalledError) Unwrap() error { return errDownloadStalled }
 
+// downloadingMessage is the status text while the service downloads a release added without
+// its file list: "Downloading… 37%". It never names the service.
+func downloadingMessage(percent int) string {
+	return fmt.Sprintf("Downloading… %d%%", percent)
+}
+
 // stalledMessage is the client's text when the start gave up on a stalled download: plain
 // words and what to do ("The download stopped: no progress for 45s (at 12%). Try another
 // release.").
@@ -61,7 +67,9 @@ func stalledMessage(err error) string {
 // policy.FilesStall (a *stalledError), or after the policy.FilesLimit ceiling (plan §4.6 bis: no
 // fixed short limit, a slow download that keeps moving isn't cut). Transient read errors are
 // retried (policy.FilesReadFailures in a row end the wait).
-func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata TorrentMetadata, id string) (*debrid.TorrentInfo, error) {
+//
+// onProgress (may be nil) hears every read on which the service reported the download.
+func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata TorrentMetadata, id string, onProgress func(domain.DownloadSnapshot)) (*debrid.TorrentInfo, error) {
 	if metadata == nil {
 		return nil, errNoAddedFileLister
 	}
@@ -90,6 +98,9 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata 
 			}
 			if files.Progress.Reported {
 				last = files.Progress
+				if onProgress != nil {
+					onProgress(files.Progress)
+				}
 			}
 		}
 		if reason, stalled, gaveUp := policy.FilesWaitGivesUp(time.Since(began), time.Since(lastMove), last); gaveUp {
@@ -112,9 +123,9 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata 
 // resolvePendingFile waits for the file list of the added torrent id (TorrentMetadata) and
 // chooses the episode's file in it (FilePicker), as for a release whose list was known before
 // adding it.
-func (r *Repository) resolvePendingFile(ctx context.Context, policy domain.StartPolicy, ports startPorts, id string, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, fileIndex *int) (fileId, filepath string, err error) {
+func (r *Repository) resolvePendingFile(ctx context.Context, policy domain.StartPolicy, ports startPorts, id string, t *hibiketorrent.AnimeTorrent, media *anilist.CompleteAnime, episodeNumber int, fileIndex *int, onProgress func(domain.DownloadSnapshot)) (fileId, filepath string, err error) {
 	start := time.Now()
-	info, err := waitForAddedFiles(ctx, policy, ports.metadata, id)
+	info, err := waitForAddedFiles(ctx, policy, ports.metadata, id, onProgress)
 	if err != nil {
 		return "", "", err
 	}

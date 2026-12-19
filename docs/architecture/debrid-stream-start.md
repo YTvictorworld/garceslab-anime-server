@@ -205,8 +205,9 @@ analyze torrent, torbox: torrent info timed out after 10s") and was never added.
 
 Now, when TorBox can't read the list (`debrid.ErrFileListUnavailable`: the lookup failed or
 timed out, or it answered without files), the release is **added first**. The TV shows
-"Waiting for the release's files…", the server reads the account's file list
-every 2 s (TorBox lists an added torrent's files as soon as it has the metadata), then picks
+"Waiting for the release's files…", then the download's progress on each read
+("Downloading… 37%", "Downloading the Spanish release… 37%" in a language wait), the server
+reads the account's file list every 2 s (TorBox lists an added torrent's files as soon as it has the metadata), then picks
 the file as for a manual pick (single file, the file chosen by hand, or the analyzer) and
 continues with the usual download wait.
 

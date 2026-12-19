@@ -224,3 +224,31 @@ func pendingSpanishWithFallback(context.Context, debrid.Provider, *anilist.Compl
 		waitLanguage: "Spanish",
 	}, nil
 }
+
+// Review of #289: while a release added without its file list downloads, the client sees its
+// progress ("Downloading… 37%"), without the service's name; before, only "Waiting for the
+// release's files…" for minutes.
+func TestManualSelection_UncachedDownloadShowsItsProgress(t *testing.T) {
+	stallTune(t, time.Second, time.Minute)
+	provider := &statusProvider{
+		pendingProvider: pendingProvider{
+			waitProvider: waitProvider{ready: map[string]bool{"nia": true}},
+			files:        map[string][]*debrid.TorrentItemFile{"nia": {torboxFile("nia.mkv", 0)}},
+			after:        4,
+		},
+		done: func(n int) float64 { return float64(n) * 0.185 }, // 18 %, 37 %, 55 %, 74 %
+	}
+	repo, ws, _ := newSessionTestRepo(t, provider)
+
+	require.NoError(t, repo.StartStream(context.Background(), manualStart("nia", niaMeGusta, nil)))
+
+	linkPayload(t, ws)
+	msgs := streamMessages(ws)
+	assert.Contains(t, msgs, "Waiting for the release's files…")
+	assert.Contains(t, msgs, "Downloading… 18%")
+	assert.Contains(t, msgs, "Downloading… 37%")
+	assert.Contains(t, msgs, "Downloading… 74%")
+	for _, m := range msgs {
+		assertNeutral(t, "a debrid-stream-state message", m)
+	}
+}
