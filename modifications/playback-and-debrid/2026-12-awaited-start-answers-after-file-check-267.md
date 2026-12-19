@@ -15,7 +15,10 @@ Files: `internal/modules/playback/application/debridstream/start_stream.go`, `in
   start's state machine (`startRun.failure` in `start_run.go`): a failed start answers with its
   reason (also when the link never came, which answered OK before), a cancelled or replaced
   one answers OK as before. The viewer session (by its id, #256) or the relayed lane (#250) is
-  freed once, by the link step, as for any failed start.
+  freed once, by the link step, as for any failed start. A failed link step sends one
+  `DirectStreamFailed`; a panic in the link step sends none (the recovered start only calls the
+  start-failed hook), which `TestPanicInTheLinkStepAnswersAnAwaitedStartWithAFailure` checks
+  (#272).
 - **Waits that a cancel ends** (`start_stream.go`, `slots.go`): the 150 ms pause after adding
   the release and the wait between a plugin's file checks (8 s by default, the plugin's
   `RetryDelay`) were plain sleeps, so a start cancelled or replaced meanwhile only stopped once

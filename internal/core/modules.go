@@ -17,6 +17,7 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/plugin"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/logging"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/user"
@@ -464,7 +465,7 @@ func (a *App) InitOrRefreshDebridSettings() {
 	}
 	err := a.playbackParts.InitializeDebridProvider(settings)
 	if err != nil {
-		a.Logger.Error().Err(err).Msg("app: Failed to initialize debrid provider")
+		a.Logger.Error().Err(logging.RedactError(err)).Msg("app: Failed to initialize debrid provider") // #272
 		return
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"seanime/internal/constants"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"strconv"
@@ -239,9 +240,11 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 		body = strings.NewReader(params.Encode())
 	}
 
+	// Garceslab Anime (#272): Go's HTTP client puts the whole URL (and its query) in its
+	// errors; they leave here without it.
 	req, err := http.NewRequestWithContext(ctx, method, fullUrl, body)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 
 	req.Header.Set("Authorization", "Bearer "+apiKey)
@@ -252,7 +255,7 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 	defer resp.Body.Close()
 

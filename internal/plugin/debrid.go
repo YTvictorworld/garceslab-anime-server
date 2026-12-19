@@ -11,6 +11,7 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/torrentstream"
 	gojautil "seanime/internal/util/goja"
 
@@ -112,7 +113,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 
 		addOpts, err := a.normalizeDebridAddTorrentOptions(opts)
 		if err != nil {
-			reject(vm.NewGoError(err))
+			reject(vm.NewGoError(logging.RedactError(err)))
 			return vm.ToValue(promise)
 		}
 
@@ -125,7 +126,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			provider, err := repo.GetProvider()
 			if err != nil {
 				scheduler.ScheduleAsync(func() error {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 					return nil
 				})
 				return
@@ -134,7 +135,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			torrentItemID, err := provider.AddTorrent(addOpts)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(vm.ToValue(torrentItemID))
 				}
@@ -149,7 +150,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 		promise, resolve, reject := vm.NewPromise()
 
 		if err := validateDebridDestination(a, ext, opts.Destination); err != nil {
-			reject(vm.NewGoError(err))
+			reject(vm.NewGoError(logging.RedactError(err)))
 			return vm.ToValue(promise)
 		}
 
@@ -160,7 +161,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			SelectFileId: opts.SelectFileId,
 		})
 		if err != nil {
-			reject(vm.NewGoError(err))
+			reject(vm.NewGoError(logging.RedactError(err)))
 			return vm.ToValue(promise)
 		}
 
@@ -173,7 +174,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			torrentItemID, err := repo.AddAndQueueTorrent(addOpts, opts.Destination, opts.MediaId)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(vm.ToValue(torrentItemID))
 				}
@@ -196,7 +197,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			info, err := repo.GetTorrentInfo(opts)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(vm.ToValue(info))
 				}
@@ -219,7 +220,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			provider, err := repo.GetProvider()
 			if err != nil {
 				scheduler.ScheduleAsync(func() error {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 					return nil
 				})
 				return
@@ -228,7 +229,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			torrents, err := provider.GetTorrents()
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(vm.ToValue(torrents))
 				}
@@ -256,7 +257,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			provider, err := repo.GetProvider()
 			if err != nil {
 				scheduler.ScheduleAsync(func() error {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 					return nil
 				})
 				return
@@ -265,7 +266,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			err = provider.DeleteTorrent(torrentID)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(goja.Undefined())
 				}
@@ -293,7 +294,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			err := repo.CancelDownload(itemID)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(goja.Undefined())
 				}
@@ -313,7 +314,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 		}
 
 		if err := validateDebridDestination(a, ext, opts.Destination); err != nil {
-			reject(vm.NewGoError(err))
+			reject(vm.NewGoError(logging.RedactError(err)))
 			return vm.ToValue(promise)
 		}
 
@@ -330,7 +331,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			err := repo.DownloadTorrent(*opts.TorrentItem, opts.Destination)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(goja.Undefined())
 				}
@@ -367,7 +368,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			magnet, err := torrentRepo.ResolveMagnetLink(opts.Torrent)
 			if err != nil {
 				scheduler.ScheduleAsync(func() error {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 					return nil
 				})
 				return
@@ -390,7 +391,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			})
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(vm.ToValue(previews))
 				}
@@ -440,7 +441,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 		}
 
 		if err := validatePlaybackTarget(string(opts.PlaybackType), opts.ClientId); err != nil {
-			reject(vm.NewGoError(err))
+			reject(vm.NewGoError(logging.RedactError(err)))
 			return vm.ToValue(promise)
 		}
 
@@ -448,7 +449,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 			err := repo.StartStream(context.Background(), &opts)
 			scheduler.ScheduleAsync(func() error {
 				if err != nil {
-					reject(vm.NewGoError(err))
+					reject(vm.NewGoError(logging.RedactError(err)))
 				} else {
 					resolve(goja.Undefined())
 				}

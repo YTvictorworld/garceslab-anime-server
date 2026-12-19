@@ -15,6 +15,7 @@ import (
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/shared/parking"
 	"seanime/internal/util"
 	"strconv"
@@ -40,6 +41,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	run := s.newStartRun()
 	defer func() {
 		if err != nil {
+			// #272: what the caller shows (an HTTP answer, a plugin's promise) never holds a
+			// provider's link or token. The providers redact their errors already.
+			err = logging.RedactError(err)
 			run.move(domain.StartFailed, err.Error())
 		}
 	}()
@@ -173,6 +177,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		}
 		pt, err := findBest(ctx, provider, media, opts.EpisodeNumber, onProgress)
 		if err != nil {
+			err = logging.RedactError(err) // #272: shown to the client
 			if opts.PlaybackType == PlaybackTypeNativePlayer {
 				s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
 			}
@@ -213,6 +218,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			pt, err := s.repository.findBestTorrentFromManualSelection(provider, selectedTorrent, media, opts.EpisodeNumber, chosenFileIndex)
 			timings.setManual(time.Since(manualStart))
 			if err != nil {
+				err = logging.RedactError(err) // #272: shown to the client
 				if opts.PlaybackType == PlaybackTypeNativePlayer {
 					s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
 				}
@@ -260,6 +266,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	})
 	timings.setAdd(time.Since(addStart))
 	if err != nil {
+		err = logging.RedactError(err) // #272: shown to the client
 		ws.SendEvent(events.DebridStreamState, StreamState{
 			Status:      StreamStatusFailed,
 			TorrentName: selectedTorrent.Name,
@@ -422,6 +429,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			}
 		}
 		timings.setLink(time.Since(linkStart))
+		// #272: the failure goes to the log, the start's reason (an awaited start's answer) and
+		// the client's "Failed to get stream URL" message: never with a provider's link or token.
+		err = logging.RedactError(err)
 		switch {
 		case ctx.Err() != nil:
 			timings.log(s.repository.logger, "cancelled")
@@ -649,6 +659,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				},
 			})
 			if err != nil {
+				err = logging.RedactError(err)
 				run.move(domain.StartFailed, "the player couldn't prepare the stream: "+err.Error())
 				s.repository.logger.Error().Err(err).Msg("directstream: Failed to prepare new stream")
 				failedLate()

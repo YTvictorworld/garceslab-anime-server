@@ -21,6 +21,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/playback/domain"
+	"seanime/internal/shared/logging"
 	"strings"
 	"sync"
 	"time"
@@ -187,7 +188,7 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	if gaveUp {
 		f.run.move(domain.StartStalled, reason)
 	} else {
-		reason = err.Error()
+		reason = logging.RedactText(err.Error()) // #272: logged below
 	}
 	f.run.move(domain.StartAdding, fmt.Sprintf("the %s release wasn't ready (%s): adding another release", f.waitLanguage, reason))
 	s.repository.logger.Info().Msgf("debridstream: %s did not prepare the %s release %q (%s); starting %q instead",

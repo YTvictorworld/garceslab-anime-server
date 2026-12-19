@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"seanime/internal/constants"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"slices"
 	"strconv"
@@ -169,7 +170,7 @@ func (a *AllDebrid) doQuery(method, endpoint string, body io.Reader, contentType
 	}
 
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err) // Garceslab Anime (#272): never the URL
 	}
 	q := u.Query()
 	q.Set("agent", "Seanime")
@@ -177,10 +178,10 @@ func (a *AllDebrid) doQuery(method, endpoint string, body io.Reader, contentType
 
 	req, err := http.NewRequest(method, u.String(), body)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 
-	a.logger.Debug().Str("method", method).Str("url", u.String()).Msg("alldebrid: doQuery")
+	a.logger.Debug().Str("method", method).Str("url", logging.RedactURL(u.String())).Msg("alldebrid: doQuery")
 
 	req.Header.Set("Authorization", "Bearer "+apiKey)
 	if contentType != "" {
@@ -196,9 +197,11 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 		return nil, debrid.ErrNotAuthenticated
 	}
 
+	// Garceslab Anime (#272): Go's HTTP client puts the whole URL in its errors (a link to unlock,
+	// the API key on some calls); they leave here without it.
 	req, err := http.NewRequestWithContext(ctx, method, endpoint, body)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 	req.Header.Add("Content-Type", contentType)
 	req.Header.Add("Authorization", "Bearer "+apiKey)
@@ -206,7 +209,7 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 
 	resp, err := a.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, logging.RedactError(err)
 	}
 	defer resp.Body.Close()
 
@@ -289,7 +292,7 @@ func (a *AllDebrid) addTorrentFile(urlStr string) (string, error) {
 	// Download the .torrent file
 	resp, err := http.Get(urlStr)
 	if err != nil {
-		return "", fmt.Errorf("failed to download torrent file: %w", err)
+		return "", fmt.Errorf("failed to download torrent file: %w", logging.RedactError(err))
 	}
 	defer resp.Body.Close()
 
@@ -650,7 +653,7 @@ func (a *AllDebrid) DeleteTorrent(id string) error {
 	req, _ := http.NewRequest("GET", u.String(), nil)
 	resp, err := a.client.Do(req)
 	if err != nil {
-		return err
+		return logging.RedactError(err) // Garceslab Anime (#272): the URL holds the API key
 	}
 	defer resp.Body.Close()
 	return nil
