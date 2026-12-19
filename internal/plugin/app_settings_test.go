@@ -13,10 +13,23 @@ import (
 	"time"
 
 	"github.com/dop251/goja"
+	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
 
 func newAppSettingsTestContext(t *testing.T, actions SettingsActions) (*AppContextImpl, *databasepkg.Database, *events.MockWSEventManager) {
+	t.Helper()
+	return newAppSettingsTestContextWith(t, actions, util.NewLogger())
+}
+
+// newAppSettingsTestContextWithLogger is newAppSettingsTestContext with no settings actions and
+// the given logger (for the websocket manager and the prompts).
+func newAppSettingsTestContextWithLogger(t *testing.T, logger *zerolog.Logger) (*AppContextImpl, *databasepkg.Database, *events.MockWSEventManager) {
+	t.Helper()
+	return newAppSettingsTestContextWith(t, SettingsActions{}, logger)
+}
+
+func newAppSettingsTestContextWith(t *testing.T, actions SettingsActions, logger *zerolog.Logger) (*AppContextImpl, *databasepkg.Database, *events.MockWSEventManager) {
 	t.Helper()
 
 	// The transcoding settings are cached in each database's own store (S-15 (d)).
@@ -25,7 +38,6 @@ func newAppSettingsTestContext(t *testing.T, actions SettingsActions) (*AppConte
 		databasepkg.CurrTorrentstreamSettings = nil
 	})
 
-	logger := util.NewLogger()
 	env := testutil.NewTestEnv(t)
 	database := env.MustNewDatabase(logger)
 	ws := events.NewMockWSEventManager(logger)

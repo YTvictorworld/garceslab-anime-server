@@ -1,7 +1,7 @@
 # The debrid API key stays on the server (#277)
 
 Date: 2026-12
-Files: `internal/database/models/models.go`, `internal/database/models/debrid_settings_privacy.go`, `internal/handlers/status.go`, `internal/handlers/debrid.go`, `internal/handlers/settings.go`, `internal/plugin/debrid.go`, `internal/plugin/app_settings.go`, `internal/modules/extensions/application/extensionrepo/goja_plugin_types/plugin.d.ts`, `seanime-web/src/app/(main)/settings/_containers/debrid-settings.tsx`, `seanime-web/src/app/(main)/settings/_containers/debrid-settings-payload.ts`, `seanime-web/src/api/generated/types.ts`
+Files: `internal/database/models/models.go`, `internal/plugin/app_settings_keys.go`, `internal/database/models/debrid_settings_privacy.go`, `internal/handlers/status.go`, `internal/handlers/debrid.go`, `internal/handlers/settings.go`, `internal/plugin/debrid.go`, `internal/plugin/app_settings.go`, `internal/modules/extensions/application/extensionrepo/goja_plugin_types/plugin.d.ts`, `seanime-web/src/app/(main)/settings/_containers/debrid-settings.tsx`, `seanime-web/src/app/(main)/settings/_containers/debrid-settings-payload.ts`, `seanime-web/src/api/generated/types.ts`
 
 ## 2026-12 (the debrid API key stays on the server, #277)
 
@@ -22,6 +22,12 @@ Files: `internal/database/models/models.go`, `internal/database/models/debrid_se
   plugin write of the key (`set`, `set` by path, `patch`) now names it in the prompt without the
   key ("debrid.apiKey = (new key, hidden)" / "(will be removed)"), and such a write is never
   covered by a cached grant.
+- **Keys spelled exactly** (second review): the settings are decoded without regard to case, so
+  `set("debrid.APIKEY", k)` or `patch({debrid: {APIKey: k}})` set the key while the prompt looked
+  for `apiKey`: the prompt (and its websocket payload and trace log) showed the key and the grant
+  was cached. A plugin's settings key that matches a field only when case is ignored is now
+  refused before any prompt, in every section (`internal/plugin/app_settings_keys.go`), and the
+  prompt wording and the "ask every time" rule also ignore case.
 - **Web**: the debrid form never shows the key; it shows "API key configured" with a "Remove
   key" button, and the field replaces the key only when something is typed
   (`debrid-settings-payload.ts`).
@@ -33,6 +39,7 @@ Files: `internal/database/models/models.go`, `internal/database/models/debrid_se
   (`/status` for no client, web and TV, with and without a profile; GET and PATCH; empty keeps,
   new replaces, clear removes), `internal/plugin/debrid_api_key_privacy_test.go` (`getSettings`,
   `appSettings.get/set/patch`, the prompts and websocket events; `TestAppSettingsPromptsNameEveryDebridKeyChange`
-  for the prompts),
+  for the prompts, `TestAppSettingsRefuseCaseVariantsOfSettingKeys` and `TestDebridKeyPromptRulesIgnoreCase`
+  for keys in another case),
   `internal/database/models/debrid_settings_privacy_test.go` (JSON with both libraries) and
   `seanime-web/.../debrid-settings-payload.test.ts`.

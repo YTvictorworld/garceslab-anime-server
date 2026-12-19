@@ -133,6 +133,9 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			if strings.TrimSpace(path) == "" {
 				return rejectNow(vm, errors.New("settings path is empty"))
 			}
+			if err := checkSettingPath(path, value); err != nil {
+				return rejectNow(vm, err)
+			}
 
 			details := []string{settingDetail(path, value)}
 			pathInput := map[string]interface{}{}
@@ -177,6 +180,9 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 		if err := decodeValue(call.Argument(0), &nextInput); err != nil {
 			return rejectNow(vm, err)
 		}
+		if err := checkSettingKeys(nextInput); err != nil {
+			return rejectNow(vm, err)
+		}
 
 		changes := changesForMap(nextInput)
 		nextBundle, err := mapToSettingsBundle(nextInput, currentBundle, changes)
@@ -212,6 +218,9 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 	})
 
 	_ = settingsObj.Set("patch", func(patch map[string]interface{}) goja.Value {
+		if err := checkSettingKeys(patch); err != nil {
+			return rejectNow(vm, err)
+		}
 		details := settingDetails(settingPaths(patch), patch)
 		if len(details) == 0 {
 			details = []string{"app settings"}
@@ -254,13 +263,16 @@ const (
 )
 
 func settingDetail(path string, value interface{}) string {
-	switch strings.TrimSpace(path) {
-	case debridApiKeyPath: // the key itself is never shown (#277)
+	// Compared ignoring case and spaces, as the settings are decoded (a second layer behind
+	// checkSettingKeys).
+	normalized := strings.Join(splitPath(path), ".")
+	switch {
+	case strings.EqualFold(normalized, debridApiKeyPath): // the key itself is never shown (#277)
 		if key, _ := value.(string); key != "" {
 			return debridNewKeyDetail
 		}
 		return debridApiKeyPath + " = (empty: the saved key is kept)"
-	case debridClearApiKeyPath:
+	case strings.EqualFold(normalized, debridClearApiKeyPath):
 		if on, _ := value.(bool); on {
 			return debridRemoveKeyDetail
 		}
@@ -286,12 +298,24 @@ func debridKeyDetails(s *models.DebridSettings) []string {
 // input sets or removes the debrid API key: an "allow" must not let the plugin change the key
 // again without asking, even with the same prompt text (#277).
 func promptCacheUnlessDebridKey(cache *result.Cache[string, bool], input map[string]interface{}) *result.Cache[string, bool] {
-	debrid, _ := input[appSettingsDebridRoot].(map[string]interface{})
-	if key, _ := debrid["apiKey"].(string); key != "" {
-		return nil
-	}
-	if clear, _ := debrid["clearApiKey"].(bool); clear {
-		return nil
+	// Keys compared ignoring case, as the settings are decoded (behind checkSettingKeys).
+	for root, section := range input {
+		debrid, ok := section.(map[string]interface{})
+		if !ok || !strings.EqualFold(root, appSettingsDebridRoot) {
+			continue
+		}
+		for key, value := range debrid {
+			switch {
+			case strings.EqualFold(key, "apiKey"):
+				if k, _ := value.(string); k != "" {
+					return nil
+				}
+			case strings.EqualFold(key, "clearApiKey"):
+				if on, _ := value.(bool); on {
+					return nil
+				}
+			}
+		}
 	}
 	return cache
 }

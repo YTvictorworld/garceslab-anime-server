@@ -1,6 +1,7 @@
 package plugin
 
 import (
+	"bytes"
 	"seanime/internal/database/models"
 	"seanime/internal/plugin/prompt"
 	"testing"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/goccy/go-json"
+	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
 
@@ -229,4 +231,127 @@ func TestAppSettingsPromptsNameEveryDebridKeyChange(t *testing.T) {
 	require.Equal(t, newKey, storedKey())
 	require.Equal(t, []string{wantRemoveKey}, write("patch", map[string]interface{}{appSettingsDebridRoot: map[string]interface{}{"clearApiKey": true}}))
 	require.Empty(t, storedKey())
+}
+
+// Second review of #277: the settings are decoded without regard to case, so "debrid.APIKEY" or
+// {debrid: {APIKey: …}} set the key while the prompt looked for "apiKey" exactly: the prompt (its
+// websocket payload and the trace log of it) showed the key, the grant was cached, and
+// "debrid.CLEARAPIKEY" removed the key behind a prompt that said "= true". A key spelled
+// differently from its field is now refused before any prompt.
+func TestAppSettingsRefuseCaseVariantsOfSettingKeys(t *testing.T) {
+	var logs bytes.Buffer
+	logger := zerolog.New(&logs).Level(zerolog.TraceLevel)
+	appCtx, database, ws := newAppSettingsTestContextWithLogger(t, &logger)
+	seedAppSettings(t, database)
+	prev, found := database.GetDebridSettings()
+	require.True(t, found)
+	next := *prev
+	next.ApiKey = fakePluginDebridKey
+	_, err := database.UpsertDebridSettings(&next)
+	require.NoError(t, err)
+	const newKey = "fake-debrid-key-277-case-variant"
+
+	vm, obj, scheduler := bindTestAppSettings(t, appCtx)
+	settingsObj := obj.Get("appSettings").ToObject(vm)
+	base, err := appCtx.getSettingsMap()
+	require.NoError(t, err)
+	wholeWith := func(debrid map[string]interface{}) map[string]interface{} {
+		b, _ := json.Marshal(base)
+		var cp map[string]interface{}
+		require.NoError(t, json.Unmarshal(b, &cp))
+		for k, v := range debrid {
+			cp[appSettingsDebridRoot].(map[string]interface{})[k] = v
+		}
+		return cp
+	}
+
+	cases := []struct {
+		name string
+		fn   string
+		args []interface{}
+	}{
+		{"set by path, upper case", "set", []interface{}{"debrid.APIKEY", newKey}},
+		{"set by path, lower case", "set", []interface{}{"debrid.apikey", newKey}},
+		{"set by path, clear in upper case", "set", []interface{}{"debrid.CLEARAPIKEY", true}},
+		{"set by path, object", "set", []interface{}{"debrid", map[string]interface{}{"APIKey": newKey}}},
+		{"set by path, root in upper case", "set", []interface{}{"DEBRID.apiKey", newKey}},
+		{"set whole object", "set", []interface{}{wholeWith(map[string]interface{}{"APIKey": newKey})}},
+		{"set whole object, clear", "set", []interface{}{wholeWith(map[string]interface{}{"ClearApiKey": true})}},
+		{"patch", "patch", []interface{}{map[string]interface{}{appSettingsDebridRoot: map[string]interface{}{"APIKey": newKey}}}},
+		{"patch, clear", "patch", []interface{}{map[string]interface{}{appSettingsDebridRoot: map[string]interface{}{"clearapikey": true}}}},
+		{"patch, another section", "patch", []interface{}{map[string]interface{}{"torrent": map[string]interface{}{"QBittorrentPassword": "x"}}}},
+	}
+	for _, tc := range cases {
+		// Twice: a refused call never leaves a grant behind.
+		for range 2 {
+			from := len(ws.Events())
+			var ret goja.Value
+			require.NoError(t, scheduler.Schedule(func() error {
+				fn, ok := goja.AssertFunction(settingsObj.Get(tc.fn))
+				require.True(t, ok)
+				values := make([]goja.Value, 0, len(tc.args))
+				for _, a := range tc.args {
+					values = append(values, vm.ToValue(a))
+				}
+				var err error
+				ret, err = fn(settingsObj, values...)
+				return err
+			}))
+			var state goja.PromiseState
+			var reason string
+			require.Eventually(t, func() bool {
+				done := false
+				_ = scheduler.Schedule(func() error {
+					p := ret.Export().(*goja.Promise)
+					state = p.State()
+					if state == goja.PromiseStateRejected {
+						reason = p.Result().String()
+					}
+					done = state != goja.PromiseStatePending
+					return nil
+				})
+				if !done {
+					// A prompt was asked: allow it, so the test sees what the call would do.
+					for _, ev := range ws.Events()[from:] {
+						if r, ok := ev.Payload.(prompt.Request); ok && ev.Type == prompt.EventRequest {
+							allowSettingsPrompt(ws, r.ID)
+						}
+					}
+				}
+				return done
+			}, 3*time.Second, 10*time.Millisecond, tc.name)
+			require.Equal(t, goja.PromiseStateRejected, state, "%s: a key spelled differently from its field was accepted", tc.name)
+			require.Contains(t, reason, "use the exact name", tc.name)
+			for _, ev := range ws.Events()[from:] {
+				require.NotEqual(t, prompt.EventRequest, ev.Type, "%s: asked a prompt for a refused key", tc.name)
+			}
+		}
+		require.Equal(t, fakePluginDebridKey, func() string { s, _ := database.GetDebridSettings(); return s.ApiKey }(), "%s changed the key", tc.name)
+	}
+
+	for _, ev := range ws.Events() {
+		b, err := json.Marshal(ev)
+		require.NoError(t, err)
+		require.NotContains(t, string(b), newKey, "a websocket event holds the key")
+	}
+	require.NotContains(t, logs.String(), newKey, "the log holds the key")
+	require.NotContains(t, logs.String(), fakePluginDebridKey, "the log holds the key")
+}
+
+// The second layer: the prompt wording and the "ask every time" rule ignore case too.
+func TestDebridKeyPromptRulesIgnoreCase(t *testing.T) {
+	const k = "fake-debrid-key-277-layer-two"
+	for _, path := range []string{"debrid.apiKey", "debrid.APIKEY", "Debrid.apikey", " debrid . apiKey "} {
+		require.Equal(t, "debrid.apiKey = (new key, hidden)", settingDetail(path, k), path)
+	}
+	require.Equal(t, "debrid.apiKey = (will be removed)", settingDetail("debrid.CLEARAPIKEY", true))
+	cache := newPromptCache()
+	for _, in := range []map[string]interface{}{
+		{"debrid": map[string]interface{}{"APIKEY": k}},
+		{"DEBRID": map[string]interface{}{"apiKey": k}},
+		{"debrid": map[string]interface{}{"ClearApiKey": true}},
+	} {
+		require.Nil(t, promptCacheUnlessDebridKey(cache, in), "%v", in)
+	}
+	require.NotNil(t, promptCacheUnlessDebridKey(cache, map[string]interface{}{"debrid": map[string]interface{}{"provider": "torbox"}}))
 }
