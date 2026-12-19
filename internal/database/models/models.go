@@ -137,10 +137,17 @@ type NakamaSettings struct {
 	// Username is the name used to identify a peer or host.
 	Username string `gorm:"column:username" json:"username"`
 	// IsHost allows the server to act as a host for other clients. This requires a password to be set.
-	IsHost               bool   `gorm:"column:is_host" json:"isHost"`
-	HostPassword         string `gorm:"column:host_password" json:"hostPassword"`
-	RemoteServerURL      string `gorm:"column:remote_server_url" json:"remoteServerURL"`
-	RemoteServerPassword string `gorm:"column:remote_server_password" json:"remoteServerPassword"`
+	IsHost bool `gorm:"column:is_host" json:"isHost"`
+	// HostPassword and RemoteServerPassword stay on the server (#288): only read from clients, never
+	// written back (settings_privacy.go). The ...Configured flags tell whether one is stored, the
+	// Clear... flags ask a save to remove it; neither is saved.
+	HostPassword                   string `gorm:"column:host_password" json:"hostPassword,omitempty"`
+	HostPasswordConfigured         bool   `gorm:"-" json:"hostPasswordConfigured"`
+	ClearHostPassword              bool   `gorm:"-" json:"clearHostPassword,omitempty"`
+	RemoteServerURL                string `gorm:"column:remote_server_url" json:"remoteServerURL"`
+	RemoteServerPassword           string `gorm:"column:remote_server_password" json:"remoteServerPassword,omitempty"`
+	RemoteServerPasswordConfigured bool   `gorm:"-" json:"remoteServerPasswordConfigured"`
+	ClearRemoteServerPassword      bool   `gorm:"-" json:"clearRemoteServerPassword,omitempty"`
 	// IncludeNakamaAnimeLibrary adds the local anime library of the host to the connected clients.
 	IncludeNakamaAnimeLibrary bool `gorm:"column:include_nakama_anime_library" json:"includeNakamaAnimeLibrary"`
 	// HostShareLocalAnimeLibrary shares the local anime library to connected clients
@@ -183,50 +190,64 @@ type MangaSettings struct {
 }
 
 type MediaPlayerSettings struct {
-	Default                   string `gorm:"column:default_player" json:"defaultPlayer"` // "vlc" or "mpc-hc"
-	Host                      string `gorm:"column:player_host" json:"host"`
-	VlcUsername               string `gorm:"column:vlc_username" json:"vlcUsername"`
-	VlcPassword               string `gorm:"column:vlc_password" json:"vlcPassword"`
-	VlcPort                   int    `gorm:"column:vlc_port" json:"vlcPort"`
-	VlcPath                   string `gorm:"column:vlc_path" json:"vlcPath"`
-	MpcPort                   int    `gorm:"column:mpc_port" json:"mpcPort"`
-	MpcPath                   string `gorm:"column:mpc_path" json:"mpcPath"`
-	MpvSocket                 string `gorm:"column:mpv_socket" json:"mpvSocket"`
-	MpvPath                   string `gorm:"column:mpv_path" json:"mpvPath"`
-	MpvArgs                   string `gorm:"column:mpv_args" json:"mpvArgs"`
-	IinaSocket                string `gorm:"column:iina_socket" json:"iinaSocket"`
-	IinaPath                  string `gorm:"column:iina_path" json:"iinaPath"`
-	IinaArgs                  string `gorm:"column:iina_args" json:"iinaArgs"`
-	VcTranslate               bool   `gorm:"column:vc_translate" json:"vcTranslate"`
-	VcTranslateTargetLanguage string `gorm:"column:vc_translate_target_language" json:"vcTranslateTargetLanguage"`
-	VcTranslateProvider       string `gorm:"column:vc_translate_provider" json:"vcTranslateProvider"`
-	VcTranslateApiKey         string `gorm:"column:vc_translate_api_key" json:"vcTranslateApiKey"`
-	VcTranslateBaseUrl        string `gorm:"column:vc_translate_base_url" json:"vcTranslateBaseUrl"`
-	VcTranslateModel          string `gorm:"column:vc_translate_model" json:"vcTranslateModel"`
-	MpvPrismLogging           bool   `gorm:"column:mpv_prism_logging" json:"mpvPrismLogging"`
-	MpvPrismEnabled           bool   `gorm:"column:mpv_prism_enabled" json:"mpvPrismEnabled"`
-	ScreenshotDir             string `gorm:"column:screenshot_dir" json:"screenshotDir"`
+	Default     string `gorm:"column:default_player" json:"defaultPlayer"` // "vlc" or "mpc-hc"
+	Host        string `gorm:"column:player_host" json:"host"`
+	VlcUsername string `gorm:"column:vlc_username" json:"vlcUsername"`
+	// VlcPassword and VcTranslateApiKey stay on the server (#288): only read from clients, never
+	// written back (settings_privacy.go). The ...Configured flags tell whether one is stored, the
+	// Clear... flags ask a save to remove it; neither is saved.
+	VlcPassword                 string `gorm:"column:vlc_password" json:"vlcPassword,omitempty"`
+	VlcPasswordConfigured       bool   `gorm:"-" json:"vlcPasswordConfigured"`
+	ClearVlcPassword            bool   `gorm:"-" json:"clearVlcPassword,omitempty"`
+	VlcPort                     int    `gorm:"column:vlc_port" json:"vlcPort"`
+	VlcPath                     string `gorm:"column:vlc_path" json:"vlcPath"`
+	MpcPort                     int    `gorm:"column:mpc_port" json:"mpcPort"`
+	MpcPath                     string `gorm:"column:mpc_path" json:"mpcPath"`
+	MpvSocket                   string `gorm:"column:mpv_socket" json:"mpvSocket"`
+	MpvPath                     string `gorm:"column:mpv_path" json:"mpvPath"`
+	MpvArgs                     string `gorm:"column:mpv_args" json:"mpvArgs"`
+	IinaSocket                  string `gorm:"column:iina_socket" json:"iinaSocket"`
+	IinaPath                    string `gorm:"column:iina_path" json:"iinaPath"`
+	IinaArgs                    string `gorm:"column:iina_args" json:"iinaArgs"`
+	VcTranslate                 bool   `gorm:"column:vc_translate" json:"vcTranslate"`
+	VcTranslateTargetLanguage   string `gorm:"column:vc_translate_target_language" json:"vcTranslateTargetLanguage"`
+	VcTranslateProvider         string `gorm:"column:vc_translate_provider" json:"vcTranslateProvider"`
+	VcTranslateApiKey           string `gorm:"column:vc_translate_api_key" json:"vcTranslateApiKey,omitempty"`
+	VcTranslateApiKeyConfigured bool   `gorm:"-" json:"vcTranslateApiKeyConfigured"`
+	ClearVcTranslateApiKey      bool   `gorm:"-" json:"clearVcTranslateApiKey,omitempty"`
+	VcTranslateBaseUrl          string `gorm:"column:vc_translate_base_url" json:"vcTranslateBaseUrl"`
+	VcTranslateModel            string `gorm:"column:vc_translate_model" json:"vcTranslateModel"`
+	MpvPrismLogging             bool   `gorm:"column:mpv_prism_logging" json:"mpvPrismLogging"`
+	MpvPrismEnabled             bool   `gorm:"column:mpv_prism_enabled" json:"mpvPrismEnabled"`
+	ScreenshotDir               string `gorm:"column:screenshot_dir" json:"screenshotDir"`
 }
 
 type TorrentSettings struct {
-	Default                   string `gorm:"column:default_torrent_client" json:"defaultTorrentClient"`
-	QBittorrentPath           string `gorm:"column:qbittorrent_path" json:"qbittorrentPath"`
-	QBittorrentHost           string `gorm:"column:qbittorrent_host" json:"qbittorrentHost"`
-	QBittorrentPort           int    `gorm:"column:qbittorrent_port" json:"qbittorrentPort"`
-	QBittorrentUsername       string `gorm:"column:qbittorrent_username" json:"qbittorrentUsername"`
-	QBittorrentPassword       string `gorm:"column:qbittorrent_password" json:"qbittorrentPassword"`
-	QBittorrentTags           string `gorm:"column:qbittorrent_tags" json:"qbittorrentTags"`
-	QBittorrentCategory       string `gorm:"column:qbittorrent_category" json:"qbittorrentCategory"`
-	TransmissionPath          string `gorm:"column:transmission_path" json:"transmissionPath"`
-	TransmissionHost          string `gorm:"column:transmission_host" json:"transmissionHost"`
-	TransmissionPort          int    `gorm:"column:transmission_port" json:"transmissionPort"`
-	TransmissionUsername      string `gorm:"column:transmission_username" json:"transmissionUsername"`
-	TransmissionPassword      string `gorm:"column:transmission_password" json:"transmissionPassword"`
-	SeanimePort               int    `gorm:"column:seanime_port" json:"seanimePort"`
-	SeanimeMaxConnections     int    `gorm:"column:seanime_max_connections" json:"seanimeMaxConnections"`
-	SeanimeDownloadLimit      int    `gorm:"column:seanime_download_limit" json:"seanimeDownloadLimit"`
-	SeanimeUploadLimit        int    `gorm:"column:seanime_upload_limit" json:"seanimeUploadLimit"`
-	SeanimeMaxActiveDownloads int    `gorm:"column:seanime_max_active_downloads" json:"seanimeMaxActiveDownloads"`
+	Default             string `gorm:"column:default_torrent_client" json:"defaultTorrentClient"`
+	QBittorrentPath     string `gorm:"column:qbittorrent_path" json:"qbittorrentPath"`
+	QBittorrentHost     string `gorm:"column:qbittorrent_host" json:"qbittorrentHost"`
+	QBittorrentPort     int    `gorm:"column:qbittorrent_port" json:"qbittorrentPort"`
+	QBittorrentUsername string `gorm:"column:qbittorrent_username" json:"qbittorrentUsername"`
+	// QBittorrentPassword and TransmissionPassword stay on the server (#288): only read from
+	// clients, never written back (settings_privacy.go). The ...Configured flags tell whether one is
+	// stored, the Clear... flags ask a save to remove it; neither is saved.
+	QBittorrentPassword            string `gorm:"column:qbittorrent_password" json:"qbittorrentPassword,omitempty"`
+	QBittorrentPasswordConfigured  bool   `gorm:"-" json:"qbittorrentPasswordConfigured"`
+	ClearQBittorrentPassword       bool   `gorm:"-" json:"clearQbittorrentPassword,omitempty"`
+	QBittorrentTags                string `gorm:"column:qbittorrent_tags" json:"qbittorrentTags"`
+	QBittorrentCategory            string `gorm:"column:qbittorrent_category" json:"qbittorrentCategory"`
+	TransmissionPath               string `gorm:"column:transmission_path" json:"transmissionPath"`
+	TransmissionHost               string `gorm:"column:transmission_host" json:"transmissionHost"`
+	TransmissionPort               int    `gorm:"column:transmission_port" json:"transmissionPort"`
+	TransmissionUsername           string `gorm:"column:transmission_username" json:"transmissionUsername"`
+	TransmissionPassword           string `gorm:"column:transmission_password" json:"transmissionPassword,omitempty"`
+	TransmissionPasswordConfigured bool   `gorm:"-" json:"transmissionPasswordConfigured"`
+	ClearTransmissionPassword      bool   `gorm:"-" json:"clearTransmissionPassword,omitempty"`
+	SeanimePort                    int    `gorm:"column:seanime_port" json:"seanimePort"`
+	SeanimeMaxConnections          int    `gorm:"column:seanime_max_connections" json:"seanimeMaxConnections"`
+	SeanimeDownloadLimit           int    `gorm:"column:seanime_download_limit" json:"seanimeDownloadLimit"`
+	SeanimeUploadLimit             int    `gorm:"column:seanime_upload_limit" json:"seanimeUploadLimit"`
+	SeanimeMaxActiveDownloads      int    `gorm:"column:seanime_max_active_downloads" json:"seanimeMaxActiveDownloads"`
 	// v2.1+
 	ShowActiveTorrentCount bool `gorm:"column:show_active_torrent_count" json:"showActiveTorrentCount"`
 	// v2.2+

@@ -42,7 +42,15 @@ func (db *Database) SettingsStore() *sharedsettings.Store[models.Settings] {
 	return db.settings
 }
 
+// UpsertSettings saves the app settings and caches them. Clients and plugins never get the
+// settings' passwords and API keys (#288), so they save them back empty: an empty secret keeps the
+// stored one, a new one replaces it and a Clear... flag removes it (models.Settings.KeepStoredSecrets),
+// for every caller.
 func (db *Database) UpsertSettings(settings *models.Settings) (*models.Settings, error) {
+	if settings != nil {
+		prev, _ := db.GetSettings()
+		settings.KeepStoredSecrets(prev)
+	}
 	if settings != nil && settings.Torrent != nil {
 		settings.Torrent.QBittorrentHost = strings.TrimSpace(strings.Trim(settings.Torrent.QBittorrentHost, "\""))
 		settings.Torrent.TransmissionHost = strings.TrimSpace(strings.Trim(settings.Torrent.TransmissionHost, "\""))

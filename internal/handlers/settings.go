@@ -19,6 +19,7 @@ import (
 // HandleGetSettings
 //
 //	@summary returns the app settings.
+//	@desc The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored.
 //	@route /api/v1/settings [GET]
 //	@returns models.Settings
 func (h *Handler) HandleGetSettings(c echo.Context) error {
@@ -31,7 +32,7 @@ func (h *Handler) HandleGetSettings(c echo.Context) error {
 		return h.RespondWithError(c, errors.New(runtime.GOOS))
 	}
 
-	clientSettings := db.CloneSettings(settings)
+	clientSettings := db.CloneSettings(settings).ForClient() // never the passwords or API keys (#288)
 	db.VirtualizeSettingsPaths(clientSettings)
 	clientSettings = h.App.EffectiveSettings(c.Request().Context(), clientSettings) // profiles-hook: global + profile overrides
 
@@ -141,7 +142,7 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 		}()
 	}
 
-	h.App.WSEventManager.SendEvent("settings", settings)
+	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
 	status := h.NewStatus(c)
 
@@ -173,6 +174,7 @@ func enableDebridFromGettingStarted(database *db.Database, provider, apiKey stri
 //	@summary updates the app settings.
 //	@desc This will update the app settings.
 //	@desc The client should re-fetch the server status after this.
+//	@desc An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288).
 //	@route /api/v1/settings [PATCH]
 //	@returns handlers.Status
 func (h *Handler) HandleSaveSettings(c echo.Context) error {
@@ -292,7 +294,7 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	h.App.WSEventManager.SendEvent("settings", settings)
+	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
 	status := h.NewStatus(c)
 
@@ -355,7 +357,7 @@ func (h *Handler) HandlePatchSetting(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	h.App.WSEventManager.SendEvent("settings", settings)
+	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
 	status := h.NewStatus(c)
 
@@ -407,13 +409,16 @@ func (h *Handler) HandleSaveAutoDownloaderSettings(c echo.Context) error {
 		UseDebrid:             b.UseDebrid,
 	}
 
-	currSettings.AutoDownloader = autoDownloaderSettings
-	currSettings.BaseModel = models.BaseModel{
+	// A changed copy: the settings GetSettings returns are cached and shared, and UpsertSettings
+	// reads them to keep the stored passwords and API keys (#288).
+	nextSettings := *currSettings
+	nextSettings.AutoDownloader = autoDownloaderSettings
+	nextSettings.BaseModel = models.BaseModel{
 		ID:        1,
 		UpdatedAt: time.Now(),
 	}
 
-	_, err = h.App.Database.UpsertSettings(currSettings)
+	_, err = h.App.Database.UpsertSettings(&nextSettings)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -427,6 +432,7 @@ func (h *Handler) HandleSaveAutoDownloaderSettings(c echo.Context) error {
 // HandleSaveMediaPlayerSettings
 //
 //	@summary updates the media player settings.
+//	@desc An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288).
 //	@route /api/v1/settings/media-player [PATCH]
 //	@returns bool
 func (h *Handler) HandleSaveMediaPlayerSettings(c echo.Context) error {
@@ -450,13 +456,17 @@ func (h *Handler) HandleSaveMediaPlayerSettings(c echo.Context) error {
 		return err
 	}
 
-	currSettings.MediaPlayer = b.MediaPlayer
-	currSettings.BaseModel = models.BaseModel{
+	// A changed copy: the settings GetSettings returns are cached and shared, and UpsertSettings
+	// reads them to keep the stored VLC password and translation API key, which this body never
+	// holds unless the user typed a new one (#288).
+	nextSettings := *currSettings
+	nextSettings.MediaPlayer = b.MediaPlayer
+	nextSettings.BaseModel = models.BaseModel{
 		ID:        1,
 		UpdatedAt: time.Now(),
 	}
 
-	_, err = h.App.Database.UpsertSettings(currSettings)
+	_, err = h.App.Database.UpsertSettings(&nextSettings)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}

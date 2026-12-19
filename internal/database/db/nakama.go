@@ -12,10 +12,13 @@ func (db *Database) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) 
 		return nil, err
 	}
 
-	// Update the settings
-	*(currentSettings.Nakama) = *nakamaSettings
+	// Update a copy: the settings GetSettings returns are cached and shared, and UpsertSettings
+	// reads them to keep the stored Nakama passwords when nakamaSettings has none (#288).
+	next := *currentSettings
+	nakama := *nakamaSettings
+	next.Nakama = &nakama
 
-	_, err = db.UpsertSettings(currentSettings)
+	_, err = db.UpsertSettings(&next)
 	if err != nil {
 		return nil, err
 	}
