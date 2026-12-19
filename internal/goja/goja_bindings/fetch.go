@@ -56,6 +56,13 @@ type Fetch struct {
 	respMu    sync.RWMutex
 	done      chan struct{}
 	closeOnce sync.Once
+
+	// Garceslab Anime (#271): deliver, when set, runs a response callback on the runtime from the
+	// request goroutine that has the response (BindFetch, BindFetchScheduled). Without it the
+	// callbacks go to vmResponseCh for the caller's own loop (NewFetch, plugin ctx.fetch). A
+	// loop per runtime never ended, because nothing closes the channel when a pool drops its
+	// runtime, and it kept the runtime alive.
+	deliver func(fn func())
 }
 
 func (f *Fetch) SetAnilistToken(token string) {
@@ -171,8 +178,16 @@ func (f *Fetch) Close() {
 	})
 }
 
-// Garceslab Anime: respond hands fn to the runtime's loop, or drops it once the Fetch is closed.
+// Garceslab Anime: respond hands fn to the runtime's loop (or runs it through deliver), or drops
+// it once the Fetch is closed.
 func (f *Fetch) respond(fn func()) {
+	if f.deliver != nil {
+		if f.closed.Load() {
+			return
+		}
+		f.deliver(fn)
+		return
+	}
 	f.respMu.RLock()
 	defer f.respMu.RUnlock()
 	if f.closed.Load() {
@@ -212,26 +227,23 @@ func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string)
 
 	// Create a new Fetch instance
 	f := NewFetch(extensionId, vm, ad)
-	_ = vm.Set("fetch", f.Fetch)
 
-	// Garceslab Anime: this goroutine runs the promise callbacks on vm while the goroutine that
-	// called into vm may still be using it, so both hold gojautil.RuntimeLock(vm). The recover is
-	// per callback: a deferred recover in the loop ended the loop on the first panic.
-	go func() {
+	// Garceslab Anime: the request goroutine runs the promise callbacks on vm while the goroutine
+	// that called into vm may still be using it, so both hold gojautil.RuntimeLock(vm). The recover
+	// is per callback. (#271) There is no response loop: a runtime that is no longer used keeps no
+	// goroutine, and it is freed once its requests have finished.
+	f.deliver = func(fn func()) {
 		lock := gojautil.RuntimeLock(vm)
-		for fn := range f.ResponseChannel() {
-			func() {
-				lock.Lock()
-				defer lock.Unlock()
-				defer func() {
-					if r := recover(); r != nil {
-						log.Warn().Msgf("extension: response channel panic: %v", r)
-					}
-				}()
-				fn()
-			}()
-		}
-	}()
+		lock.Lock()
+		defer lock.Unlock()
+		defer func() {
+			if r := recover(); r != nil {
+				log.Warn().Msgf("extension: response channel panic: %v", r)
+			}
+		}()
+		fn()
+	}
+	_ = vm.Set("fetch", f.Fetch)
 
 	return f
 }
@@ -241,16 +253,15 @@ func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string)
 // under RuntimeLock, which the scheduler doesn't hold.
 func BindFetchScheduled(extensionId string, vm *goja.Runtime, scheduler gojautil.AsyncScheduler, allowedDomains []string) *Fetch {
 	f := NewFetch(extensionId, vm, allowedDomains)
-	_ = vm.Set("fetch", f.Fetch)
 
-	go func() {
-		for fn := range f.ResponseChannel() {
-			scheduler.ScheduleAsync(func() error {
-				fn()
-				return nil
-			})
-		}
-	}()
+	// (#271) The request goroutine queues the callback itself; no loop outlives the runtime.
+	f.deliver = func(fn func()) {
+		scheduler.ScheduleAsync(func() error {
+			fn()
+			return nil
+		})
+	}
+	_ = vm.Set("fetch", f.Fetch)
 
 	return f
 }
