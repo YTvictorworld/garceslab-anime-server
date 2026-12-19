@@ -1,6 +1,8 @@
 package logging
 
 import (
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -109,5 +111,34 @@ func BenchmarkRedactTextLargeBody(b *testing.B) {
 	b.ResetTimer()
 	for b.Loop() {
 		_ = RedactText(body)
+	}
+}
+
+// linkError is an error type of a caller's own that holds a link.
+type linkError struct{ link string }
+
+func (e *linkError) Error() string { return "fetch " + e.link + " failed" }
+func (e *linkError) Timeout() bool { return true }
+
+// The errors.As caveat documented on RedactError: a non-*url.Error is handed over as it is to a
+// target of its own type or of an interface the redacted wrapper doesn't satisfy; an `error`
+// target gets the redacted text.
+func TestRedactErrorAsCaveatForOtherErrorTypes(t *testing.T) {
+	got := RedactError(fmt.Errorf("wrapped: %w", &linkError{link: "https://dl.example/x?token=FAKE123"}))
+	if strings.Contains(got.Error(), "FAKE") {
+		t.Fatalf("the text leaks: %q", got.Error())
+	}
+
+	var concrete *linkError
+	if !errors.As(got, &concrete) || !strings.Contains(concrete.link, "FAKE") {
+		t.Errorf("a concrete target gets the original error (documented caveat), got %v", concrete)
+	}
+	var timeout interface{ Timeout() bool }
+	if !errors.As(got, &timeout) {
+		t.Errorf("an interface target still finds the error")
+	}
+	var plain interface{ Error() string } // an `error` target, as vet allows it
+	if errors.As(got, &plain) && strings.Contains(plain.Error(), "FAKE") {
+		t.Errorf("an error target gets the redacted text, got %q", plain.Error())
 	}
 }

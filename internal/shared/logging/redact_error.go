@@ -205,6 +205,14 @@ func (e *redactedError) As(target any) bool {
 // changes: errors.Is and errors.As still see the whole chain (errors.Is(err, context.Canceled),
 // a caller's sentinel), and a *url.Error they find has its URL redacted. err is returned as it
 // is when it needs no change; nil stays nil.
+//
+// Caveat for errors.As: only a *url.Error is replaced by a redacted copy. Any other error type
+// found in the chain is handed over as it is when the target has that concrete type (a
+// *MyError target gets the original *MyError, whose fields or text may still hold a link). With
+// an interface target, such an error is replaced by its RedactError only when that satisfies
+// the interface (an `error` target does); otherwise, for example with
+// interface{ Timeout() bool }, the original is handed over too. Callers that reach an error
+// through errors.As must redact what they show from it themselves.
 func RedactError(err error) error {
 	if err == nil {
 		return nil
