@@ -181,6 +181,17 @@ every 2 s (TorBox lists an added torrent's files as soon as it has the metadata)
 the file as for a manual pick (single file, the file chosen by hand, or the analyzer) and
 continues with the usual download wait.
 
+- **No useless lookup for a release known to be uncached** (plan §4.6 bis): a manual pick first
+  asks the service whether it has the release cached. When it says no, the start no longer asks
+  it for the file list anyway (TorBox's `torrentinfo` swarm lookup: about 10 s, and it almost
+  never finishes for a fresh release): it adds the release straight away and chooses the file
+  from the account's list, with the same choice (the only file, the file picked by hand, or the
+  analyzer). In the real #75 test this saves the ~10 s the answer took before the add. A service
+  without `debrid.AddedTorrentFileLister` still does the lookup (it has no other way to choose
+  the file), and so does auto-select's waited-for language release (`resolveWaiting`): its file
+  is chosen with auto-select's own fallbacks (the single video file, the season/episode mapping,
+  the absolute marker) and its "same work?" check, which need the list; only when the lookup
+  fails does it go to the account's list.
 - **Stall cutoff, not a fixed limit** (plan §4.6 bis): the wait for the file list gives up when
   the download **stops making progress for 45 s** (`StartPolicy.FilesStall`): the start goes
   through `stalled`, then `failed`, and the client reads "The download stopped: no progress for

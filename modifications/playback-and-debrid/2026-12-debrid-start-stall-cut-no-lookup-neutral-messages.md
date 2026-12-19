@@ -18,3 +18,14 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   and only a safety net, so a slow download that keeps moving isn't cut (plan §4.6 bis). See
   `docs/architecture/debrid-stream-start.md`; tests in `domain/startpolicy_test.go`,
   `debridstream/pending_files_stall_test.go`, `torbox/pending_files_test.go`.
+
+## 2026-12 (an uncached release picked by hand skips the ~10 s metadata lookup)
+
+- **Straight to adding a release the service has no cache for** (`debridstream/finder.go`):
+  a manual pick that the service had just reported as not cached was still looked up on the
+  BitTorrent network for its file list (TorBox: about 10 s, almost never successful for a fresh
+  release) before being added. Now it is added at once and its file is chosen from the
+  account's list with the same rules. Services without an account file list, and auto-select's
+  waited-for language release (its file choice and "same work?" check need the list), keep the
+  lookup. The flow golden loses the three `GetTorrentInfo` calls of uncached picks, on purpose.
+  See `docs/architecture/debrid-stream-start.md`; tests in `debridstream/skip_lookup_test.go`.

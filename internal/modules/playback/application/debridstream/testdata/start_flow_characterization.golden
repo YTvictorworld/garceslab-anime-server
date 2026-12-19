@@ -67,7 +67,6 @@ to=tv-a hide-indefinite-loader "debridstream"
 -- start-failed hook calls: 0
 -- previous options: client=tv-a media=1 episode=9 type=externalPlayerLink
 -- service calls
-GetTorrentInfo hash=un
 AddTorrent hash=un file=
 GetTorrentStreamUrl id=item-un file=Show - 09.mkv
 -- viewer session observer
@@ -90,7 +89,6 @@ to=tv-a show-indefinite-loader "debridstream"
 -- start-failed hook calls: 1
 -- previous options: client=tv-a media=1 episode=9 type=externalPlayerLink
 -- service calls
-GetTorrentInfo hash=nf
 AddTorrent hash=nf file=
 -- viewer session observer
 tv-a resolving media=1 episode=9 title="Show 1"
@@ -335,7 +333,6 @@ to=tv-a show-indefinite-loader "debridstream"
 -- start-failed hook calls: 0
 -- previous options: client=tv-a media=1 episode=9 type=externalPlayerLink
 -- service calls
-GetTorrentInfo hash=cw
 AddTorrent hash=cw file=
 DeleteTorrent id=item-cw
 -- viewer session observer
