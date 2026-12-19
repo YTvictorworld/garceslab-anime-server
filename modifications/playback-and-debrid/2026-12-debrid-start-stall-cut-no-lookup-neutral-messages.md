@@ -71,3 +71,9 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   error; `domain.ClientText` is applied only to the client's statuses, the player's abort
   reason and an awaited start's answer (`failure()`). Tests in
   `debridstream/client_text_test.go`.
+
+## 2026-12 (review of #289: only whole service names are replaced)
+
+- **No mangled release names or paths** (`domain/clienttext.go`): "Show.TorBox.Edition" or
+  "/data/torbox-cache/" in an error became "debrid service". Now only a whole word, a
+  service's host and links are replaced. Tests in `domain/clienttext_test.go`.

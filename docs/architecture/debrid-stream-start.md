@@ -184,9 +184,10 @@ files…" and "Downloading the Spanish release… 37%" (they were "Waiting for T
 release's files…" and "Waiting for TorBox to prepare the Spanish release… 37%"), and every error
 text a client reads (the "Failed to …" statuses, the player's abort reason, an awaited start's
 answer, the step reasons, the file list's error) goes through `domain.ClientText`
-(`internal/modules/playback/domain/clienttext.go`): a service name, alone ("torbox: Failed to
-add torrent") or in a host name, becomes "debrid service", and every link becomes "(link)"
-(its host names the service). The server's logs keep the names. Outside the stream start, the
+(`internal/modules/playback/domain/clienttext.go`): a service name as a whole word ("torbox:
+Failed to add torrent") or a service's host (`api.torbox.app`, its CDN) becomes "debrid
+service", and every link becomes "(link)" (its host names the service). A name inside a
+release name or a path ("Show.TorBox.Edition", "/data/torbox-cache/") is left alone. The server's logs keep the names. Outside the stream start, the
 debrid settings (where the service is chosen) and the debrid account page still name it, and
 `/status` still tells the provider id (the TV's batch history relies on it).
 

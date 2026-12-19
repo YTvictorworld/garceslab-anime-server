@@ -22,6 +22,13 @@ func TestClientText(t *testing.T) {
 		{"failed to load playback info: read https://store-031.weur.tb-cdn.st/dl/x.mkv: reset", "failed to load playback info: read (link): reset"},
 		{"host store-031.weur.tb-cdn.st refused", "host debrid service refused"},
 		{"a debrid service error", "a debrid service error"},
+		{"the service said no. Ask TorBox.", "the service said no. Ask debrid service."},
+		{"timeout talking to api.torbox.app:443", "timeout talking to debrid service:443"},
+		// Review of #289: only whole words and hosts, never inside a release name or a path.
+		{"could not find episode 9 in Show.TorBox.Edition.S01", "could not find episode 9 in Show.TorBox.Edition.S01"},
+		{"open /data/torbox-cache/x.mkv: no such file", "open /data/torbox-cache/x.mkv: no such file"},
+		{"Show_RealDebrid_Cut.mkv not found", "Show_RealDebrid_Cut.mkv not found"},
+		{"premiumize-fan.example.org refused", "premiumize-fan.example.org refused"},
 	}
 	for _, tt := range tests {
 		assert.Equal(t, tt.want, ClientText(tt.in), tt.in)
