@@ -413,153 +413,6 @@ export type INTERNAL_FeatureKey = "ManageOfflineMode" |
     "PushRequests"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// ExtensionRepo
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/extension_repo/repository.go
- * - Filename: repository.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_AllExtensions = {
-    extensions?: Array<Extension_Extension>
-    invalidExtensions?: Array<Extension_InvalidExtension>
-    disabledExtensions?: Array<Extension_Extension>
-    invalidUserConfigExtensions?: Array<Extension_InvalidExtension>
-    hasUpdate?: Array<ExtensionRepo_UpdateData>
-    unsafeExtensions?: Record<string, boolean>
-}
-
-/**
- * - Filepath: internal/extension_repo/repository.go
- * - Filename: repository.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_AnimeTorrentProviderExtensionItem = {
-    id: string
-    name: string
-    /**
-     * ISO 639-1 language code
-     */
-    lang: string
-    settings?: HibikeTorrent_AnimeProviderSettings
-}
-
-/**
- * - Filepath: internal/extension_repo/repository.go
- * - Filename: repository.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_CustomSourceExtensionItem = {
-    id: string
-    extensionIdentifier: number
-    name: string
-    /**
-     * ISO 639-1 language code
-     */
-    lang: string
-    settings?: HibikeCustomSource_Settings
-}
-
-/**
- * - Filepath: internal/extension_repo/external.go
- * - Filename: external.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_ExtensionInstallResponse = {
-    message: string
-}
-
-/**
- * - Filepath: internal/extension_repo/userconfig.go
- * - Filename: userconfig.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_ExtensionUserConfig = {
-    userConfig?: Extension_UserConfig
-    savedUserConfig?: Extension_SavedUserConfig
-}
-
-/**
- * - Filepath: internal/extension_repo/repository.go
- * - Filename: repository.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_MangaProviderExtensionItem = {
-    id: string
-    name: string
-    /**
-     * ISO 639-1 language code
-     */
-    lang: string
-    settings?: HibikeManga_Settings
-}
-
-/**
- * - Filepath: internal/extension_repo/repository.go
- * - Filename: repository.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_OnlinestreamProviderExtensionItem = {
-    id: string
-    name: string
-    /**
-     * ISO 639-1 language code
-     */
-    lang: string
-    episodeServers?: Array<string>
-    supportsDub: boolean
-}
-
-/**
- * - Filepath: internal/extension_repo/external_plugin.go
- * - Filename: external_plugin.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_PluginEpisodeTabExtensionItem = {
-    id: string
-    name: string
-    icon?: string
-    tabName: string
-    tabIcon?: string
-}
-
-/**
- * - Filepath: internal/extension_repo/external.go
- * - Filename: external.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_RepositoryInstallResponse = {
-    extensions?: Array<Extension_Extension>
-    message: string
-}
-
-/**
- * - Filepath: internal/extension_repo/external_plugin.go
- * - Filename: external_plugin.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_StoredPluginSettingsData = {
-    pinnedTrayPluginIds?: Array<string>
-    /**
-     * Extension ID -> Permission Hash
-     */
-    pluginGrantedPermissions?: Record<string, string>
-}
-
-/**
- * - Filepath: internal/extension_repo/repository.go
- * - Filename: repository.go
- * - Package: extension_repo
- */
-export type ExtensionRepo_UpdateData = {
-    extensionID: string
-    manifestURI: string
-    version: string
-    payload: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Handlers
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3173,6 +3026,153 @@ export type EpisodeTags_Status = "ready" | "pending" | "unavailable"
  *  Kind is what an episode is.
  */
 export type EpisodeTags_Kind = "canon" | "filler" | "recap" | "mixed"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Application/Extensionrepo
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/repository.go
+ * - Filename: repository.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_AllExtensions = {
+    extensions?: Array<Extension_Extension>
+    invalidExtensions?: Array<Extension_InvalidExtension>
+    disabledExtensions?: Array<Extension_Extension>
+    invalidUserConfigExtensions?: Array<Extension_InvalidExtension>
+    hasUpdate?: Array<ExtensionRepo_UpdateData>
+    unsafeExtensions?: Record<string, boolean>
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/repository.go
+ * - Filename: repository.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_AnimeTorrentProviderExtensionItem = {
+    id: string
+    name: string
+    /**
+     * ISO 639-1 language code
+     */
+    lang: string
+    settings?: HibikeTorrent_AnimeProviderSettings
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/repository.go
+ * - Filename: repository.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_CustomSourceExtensionItem = {
+    id: string
+    extensionIdentifier: number
+    name: string
+    /**
+     * ISO 639-1 language code
+     */
+    lang: string
+    settings?: HibikeCustomSource_Settings
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/external.go
+ * - Filename: external.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_ExtensionInstallResponse = {
+    message: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/userconfig.go
+ * - Filename: userconfig.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_ExtensionUserConfig = {
+    userConfig?: Extension_UserConfig
+    savedUserConfig?: Extension_SavedUserConfig
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/repository.go
+ * - Filename: repository.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_MangaProviderExtensionItem = {
+    id: string
+    name: string
+    /**
+     * ISO 639-1 language code
+     */
+    lang: string
+    settings?: HibikeManga_Settings
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/repository.go
+ * - Filename: repository.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_OnlinestreamProviderExtensionItem = {
+    id: string
+    name: string
+    /**
+     * ISO 639-1 language code
+     */
+    lang: string
+    episodeServers?: Array<string>
+    supportsDub: boolean
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/external_plugin.go
+ * - Filename: external_plugin.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_PluginEpisodeTabExtensionItem = {
+    id: string
+    name: string
+    icon?: string
+    tabName: string
+    tabIcon?: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/external.go
+ * - Filename: external.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_RepositoryInstallResponse = {
+    extensions?: Array<Extension_Extension>
+    message: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/external_plugin.go
+ * - Filename: external_plugin.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_StoredPluginSettingsData = {
+    pinnedTrayPluginIds?: Array<string>
+    /**
+     * Extension ID -> Permission Hash
+     */
+    pluginGrantedPermissions?: Record<string, string>
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/extensionrepo/repository.go
+ * - Filename: repository.go
+ * - Package: modules/extensions/application/extensionrepo
+ */
+export type ExtensionRepo_UpdateData = {
+    extensionID: string
+    manifestURI: string
+    version: string
+    payload: string
+}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Extensions/Contracts

@@ -33,8 +33,6 @@ type GojaExtension interface {
 	GetExtension() *extension.Extension
 }
 
-var cachedArrayOfTypes = plugin.NewStore[reflect.Type, reflect.Type](nil)
-
 func BindUserConfig(vm *goja.Runtime, ext *extension.Extension, logger *zerolog.Logger) {
 	vm.Set("$getUserPreference", func(call goja.FunctionCall) goja.Value {
 		if ext.SavedUserConfig == nil {
@@ -160,9 +158,9 @@ func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extensi
 
 	vm.Set("$arrayOf", func(model any) any {
 		mt := reflect.TypeOf(model)
-		st := cachedArrayOfTypes.GetOrSet(mt, func() reflect.Type {
-			return reflect.SliceOf(mt)
-		})
+		// reflect.SliceOf caches the slice types itself (a package-level cache here before S-18b:
+		// modules have no package variables).
+		st := reflect.SliceOf(mt)
 
 		return reflect.New(st).Elem().Addr().Interface()
 	})

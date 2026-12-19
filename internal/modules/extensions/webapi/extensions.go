@@ -4,11 +4,14 @@ import (
 	"fmt"
 	"net/url"
 	"seanime/internal/constants"
+	"seanime/internal/events"
+	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/security"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -18,6 +21,27 @@ import (
 // extensions, their user config and the plugin settings and permissions. Refactor step S-18b moved
 // them here from internal/handlers/extensions.go; the file keeps that name, so the web's endpoint
 // group (EXTENSIONS) doesn't change.
+
+// Handler serves the extension routes.
+type Handler struct {
+	repository     *extension_repo.Repository
+	wsEventManager events.WSEventManagerInterface
+	ports          Ports
+
+	// The pending plugin permission challenges, by challenge id (HandleGrantPluginPermissions).
+	grantChallengesMu sync.Mutex
+	grantChallenges   map[string]*pluginGrantChallenge
+}
+
+// NewHandler returns the handler of the extension routes.
+func NewHandler(repository *extension_repo.Repository, wsEventManager events.WSEventManagerInterface, ports Ports) *Handler {
+	return &Handler{
+		repository:      repository,
+		wsEventManager:  wsEventManager,
+		ports:           ports,
+		grantChallenges: make(map[string]*pluginGrantChallenge),
+	}
+}
 
 // HandleFetchExternalExtensionData
 //

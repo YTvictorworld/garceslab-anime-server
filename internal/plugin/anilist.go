@@ -4,11 +4,11 @@ import (
 	"errors"
 	"seanime/internal/catalog/anilistapi"
 	cataloganime "seanime/internal/catalog/anime"
-	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/goja/goja_bindings"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/plugin/prompt"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

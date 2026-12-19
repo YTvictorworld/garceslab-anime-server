@@ -6001,8 +6001,8 @@
           "descriptions": []
         }
       ],
-      "returns": "extension_repo.ExtensionInstallResponse",
-      "returnGoType": "extension_repo.ExtensionInstallResponse",
+      "returns": "modules/extensions/application/extensionrepo.ExtensionInstallResponse",
+      "returnGoType": "modules/extensions/application/extensionrepo.ExtensionInstallResponse",
       "returnTypescriptType": "ExtensionRepo_ExtensionInstallResponse"
     }
   },
@@ -6047,8 +6047,8 @@
           "descriptions": []
         }
       ],
-      "returns": "extension_repo.RepositoryInstallResponse",
-      "returnGoType": "extension_repo.RepositoryInstallResponse",
+      "returns": "modules/extensions/application/extensionrepo.RepositoryInstallResponse",
+      "returnGoType": "modules/extensions/application/extensionrepo.RepositoryInstallResponse",
       "returnTypescriptType": "ExtensionRepo_RepositoryInstallResponse"
     }
   },
@@ -6358,8 +6358,8 @@
           "descriptions": []
         }
       ],
-      "returns": "extension_repo.AllExtensions",
-      "returnGoType": "extension_repo.AllExtensions",
+      "returns": "modules/extensions/application/extensionrepo.AllExtensions",
+      "returnGoType": "modules/extensions/application/extensionrepo.AllExtensions",
       "returnTypescriptType": "ExtensionRepo_AllExtensions"
     }
   },
@@ -6385,8 +6385,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension_repo.UpdateData",
-      "returnGoType": "extension_repo.UpdateData",
+      "returns": "[]modules/extensions/application/extensionrepo.UpdateData",
+      "returnGoType": "modules/extensions/application/extensionrepo.UpdateData",
       "returnTypescriptType": "Array\u003cExtensionRepo_UpdateData\u003e"
     }
   },
@@ -6412,8 +6412,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension_repo.MangaProviderExtensionItem",
-      "returnGoType": "extension_repo.MangaProviderExtensionItem",
+      "returns": "[]modules/extensions/application/extensionrepo.MangaProviderExtensionItem",
+      "returnGoType": "modules/extensions/application/extensionrepo.MangaProviderExtensionItem",
       "returnTypescriptType": "Array\u003cExtensionRepo_MangaProviderExtensionItem\u003e"
     }
   },
@@ -6439,8 +6439,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension_repo.OnlinestreamProviderExtensionItem",
-      "returnGoType": "extension_repo.OnlinestreamProviderExtensionItem",
+      "returns": "[]modules/extensions/application/extensionrepo.OnlinestreamProviderExtensionItem",
+      "returnGoType": "modules/extensions/application/extensionrepo.OnlinestreamProviderExtensionItem",
       "returnTypescriptType": "Array\u003cExtensionRepo_OnlinestreamProviderExtensionItem\u003e"
     }
   },
@@ -6466,8 +6466,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension_repo.AnimeTorrentProviderExtensionItem",
-      "returnGoType": "extension_repo.AnimeTorrentProviderExtensionItem",
+      "returns": "[]modules/extensions/application/extensionrepo.AnimeTorrentProviderExtensionItem",
+      "returnGoType": "modules/extensions/application/extensionrepo.AnimeTorrentProviderExtensionItem",
       "returnTypescriptType": "Array\u003cExtensionRepo_AnimeTorrentProviderExtensionItem\u003e"
     }
   },
@@ -6493,8 +6493,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension_repo.PluginEpisodeTabExtensionItem",
-      "returnGoType": "extension_repo.PluginEpisodeTabExtensionItem",
+      "returns": "[]modules/extensions/application/extensionrepo.PluginEpisodeTabExtensionItem",
+      "returnGoType": "modules/extensions/application/extensionrepo.PluginEpisodeTabExtensionItem",
       "returnTypescriptType": "Array\u003cExtensionRepo_PluginEpisodeTabExtensionItem\u003e"
     }
   },
@@ -6520,8 +6520,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "[]extension_repo.CustomSourceExtensionItem",
-      "returnGoType": "extension_repo.CustomSourceExtensionItem",
+      "returns": "[]modules/extensions/application/extensionrepo.CustomSourceExtensionItem",
+      "returnGoType": "modules/extensions/application/extensionrepo.CustomSourceExtensionItem",
       "returnTypescriptType": "Array\u003cExtensionRepo_CustomSourceExtensionItem\u003e"
     }
   },
@@ -6547,8 +6547,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "extension_repo.StoredPluginSettingsData",
-      "returnGoType": "extension_repo.StoredPluginSettingsData",
+      "returns": "modules/extensions/application/extensionrepo.StoredPluginSettingsData",
+      "returnGoType": "modules/extensions/application/extensionrepo.StoredPluginSettingsData",
       "returnTypescriptType": "ExtensionRepo_StoredPluginSettingsData"
     }
   },
@@ -6657,8 +6657,8 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "extension_repo.ExtensionUserConfig",
-      "returnGoType": "extension_repo.ExtensionUserConfig",
+      "returns": "modules/extensions/application/extensionrepo.ExtensionUserConfig",
+      "returnGoType": "modules/extensions/application/extensionrepo.ExtensionUserConfig",
       "returnTypescriptType": "ExtensionRepo_ExtensionUserConfig"
     }
   },

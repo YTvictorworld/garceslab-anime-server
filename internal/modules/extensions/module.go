@@ -10,11 +10,11 @@ package extensions
 import (
 	"context"
 	"seanime/internal/events"
-	"seanime/internal/extension_repo"
-	"seanime/internal/extension_repo/prompt"
 	"seanime/internal/hook"
+	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/webapi"
+	"seanime/internal/plugin/prompt"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 

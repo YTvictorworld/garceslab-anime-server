@@ -2,10 +2,6 @@
 package webapi
 
 import (
-	"seanime/internal/events"
-	"seanime/internal/extension_repo"
-	"sync"
-
 	"github.com/labstack/echo/v4"
 )
 
@@ -20,27 +16,6 @@ type Ports struct {
 	ContextClientID func(c echo.Context) string
 	// ManageExtensionsDisabled reports whether the server's "ManageExtensions" feature is off.
 	ManageExtensionsDisabled func() bool
-}
-
-// Handler serves the extension routes.
-type Handler struct {
-	repository     *extension_repo.Repository
-	wsEventManager events.WSEventManagerInterface
-	ports          Ports
-
-	// The pending plugin permission challenges, by challenge id (HandleGrantPluginPermissions).
-	grantChallengesMu sync.Mutex
-	grantChallenges   map[string]*pluginGrantChallenge
-}
-
-// NewHandler returns the handler of the extension routes.
-func NewHandler(repository *extension_repo.Repository, wsEventManager events.WSEventManagerInterface, ports Ports) *Handler {
-	return &Handler{
-		repository:      repository,
-		wsEventManager:  wsEventManager,
-		ports:           ports,
-		grantChallenges: make(map[string]*pluginGrantChallenge),
-	}
 }
 
 // Routes adds the extension routes, as internal/handlers/routes.go did (the parked extension

@@ -51,7 +51,7 @@ func main() {
 	}
 
 	if !skipHookEvents {
-		codegen.GeneratePluginHooksDefinitionFile("../internal/extension_repo/goja_plugin_types", "./generated/public_structs.json", "./generated")
+		codegen.GeneratePluginHooksDefinitionFile("../internal/modules/extensions/application/extensionrepo/goja_plugin_types", "./generated/public_structs.json", "./generated")
 	}
 
 }
