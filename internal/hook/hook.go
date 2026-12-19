@@ -2,6 +2,7 @@ package hook
 
 import (
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
+	"slices"
 	"sort"
 	"sync"
 
@@ -127,7 +128,10 @@ func (h *Hook[T]) Unbind(idsToRemove ...string) {
 	for _, id := range idsToRemove {
 		for i := len(h.handlers) - 1; i >= 0; i-- {
 			if h.handlers[i].Id == id {
-				h.handlers = append(h.handlers[:i], h.handlers[i+1:]...)
+				// Garceslab Anime (#271): slices.Delete clears the freed slot. append left the
+				// last handler in the slice's spare capacity, which kept a removed plugin
+				// handler, and the whole unloaded plugin it belongs to, in memory.
+				h.handlers = slices.Delete(h.handlers, i, i+1)
 				break // for now stop on the first occurrence since we don't allow handlers with duplicated ids
 			}
 		}
