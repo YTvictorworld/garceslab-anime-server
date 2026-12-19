@@ -2,6 +2,7 @@ package extension_repo
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"seanime/internal/events"
@@ -145,7 +146,7 @@ func NewGojaPlugin(
 	runtimeManager *goja_runtime.Manager,
 	wsEventManager events.WSEventManagerInterface,
 	onCrash func(reason string),
-) (*GojaPlugin, GojaExtension, error) {
+) (_ *GojaPlugin, _ GojaExtension, err error) {
 	logger := new(mLogger.With().Str("id", ext.ID).Logger())
 
 	// Garceslab Anime (#271): a plugin that fails to load (its code or its init throws, or it
@@ -160,8 +161,11 @@ func NewGojaPlugin(
 			p.ClearInterrupt()
 		}
 	}()
+	// Garceslab Anime (#285): a panic is a failed load: it returns an error (it returned nil, nil,
+	// nil, and the caller registered a nil plugin as loaded).
 	defer util.HandlePanicInModuleThen("extension_repo/NewGojaPlugin", func() {
 		logger.Error().Msg("extensions: Failed to create Goja plugin")
+		err = errors.New("the plugin crashed while loading, please report this issue")
 	})
 
 	logger.Trace().Msg("extensions: Loading plugin")
@@ -192,7 +196,6 @@ func NewGojaPlugin(
 	// 3. Convert the payload to JavaScript if necessary
 	source := ext.Payload
 	if language == extension.LanguageTypescript {
-		var err error
 		source, err = JSVMTypescriptToJS(ext.Payload)
 		if err != nil {
 			logger.Error().Err(err).Msg("extensions: Failed to convert typescript")
@@ -201,7 +204,6 @@ func NewGojaPlugin(
 	}
 
 	// 4. Create a new pool for the plugin hooks (must be deleted when unloading)
-	var err error
 	p.pool, err = runtimeManager.NewPrivatePool(ext.ID, func() *goja.Runtime {
 		runtime := goja.New()
 		ShareBinds(runtime, logger, ext, wsEventManager)
