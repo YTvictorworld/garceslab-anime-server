@@ -136,10 +136,31 @@ can carry the user's API key (TorBox's `requestdl?token=…`, its download links
 `apikey=…`). Every provider (TorBox, Real-Debrid, AllDebrid, Premiumize) passes its request
 errors through `logging.RedactError` (`internal/shared/logging`): each URL in the text keeps
 only its scheme and host (`Get "https://api.torbox.app/…": EOF`), token-like parameters and
-bearer tokens become `<hidden>`, and the `*url.Error` is dropped from the chain (`errors.Is`
-still works). The stream start redacts again before its "Failed to …" statuses, the answer of
+bearer tokens become `<hidden>`. Only the text changes (#278): `errors.Is` and `errors.As` still
+see the whole chain (`context.Canceled`, a sentinel wrapped next to the HTTP error), and a
+`*url.Error` that `errors.As` finds is a copy whose URL keeps only its scheme and host. The stream start redacts again before its "Failed to …" statuses, the answer of
 an awaited start (the HTTP 500 body, a plugin's rejected promise), its step reasons and its
 logs; so do the debrid routes and the plugin debrid API.
+
+Since #278 the same rule covers the rest of the way to the player and the local download:
+
+- The direct stream logs the download link (TorBox's carries the token) only as its scheme and
+  host, the HTTP read seeker and the content type check redact their errors, and an error from
+  a stream that fails to load is redacted before it is shown on the player (the TV).
+- `RedactText` also hides URL-encoded parameters (`token%3D…`), JSON members (`"token":"…"`),
+  `X-Api-Key:` and `api_key:` values, `Authorization: Basic …` and `Token …` credentials and
+  JSON-escaped URLs (`https:\/\/…`), and leaves plain text alone ("the bearer of bad news",
+  `sort key=title`, the bracket after a URL).
+- A magnet link is logged as its info hash only (`logging.RedactMagnet`): the trackers of a
+  private tracker's release carry the user's passkey. A search plugin's error (its tracker's
+  download URL) is redacted before it is logged.
+- The local download names its file with the last part of the decoded name the service sends
+  (Content-Disposition or the link's path), so a name with `../` or `..%2F` stays inside the
+  download folder; a name with nothing usable left, or one Windows can't use (a device name
+  such as `CON`, a `:`, a control character), keeps the default name, and a name over 200
+  bytes is cut, keeping its extension.
+- `RedactText` keeps only the first 8 KB of a text (the cut is marked), so a whole answer body
+  costs little to redact.
 
 ## Search time
 

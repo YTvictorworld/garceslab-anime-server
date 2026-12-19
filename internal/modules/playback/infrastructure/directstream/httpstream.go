@@ -8,6 +8,7 @@ import (
 	anime "seanime/internal/library/entries"
 	mkvparser "seanime/internal/modules/playback/infrastructure/matroska"
 	"seanime/internal/player"
+	"seanime/internal/shared/logging"
 	httputil "seanime/internal/util/http"
 	"sync"
 	"time"
@@ -83,10 +84,10 @@ func (s *httpBaseStream) LoadContentType() string {
 
 		info, ok := s.manager.FetchStreamInfoWithHeaders(s.streamUrl, s.requestHeaders)
 		if !ok {
-			s.logger.Warn().Str("url", s.streamUrl).Msg("directstream(http): Failed to fetch stream info for content type")
+			s.logger.Warn().Str("url", logging.RedactURL(s.streamUrl)).Msg("directstream(http): Failed to fetch stream info for content type")
 			return
 		}
-		s.logger.Debug().Str("url", s.streamUrl).Str("contentType", info.ContentType).Int64("contentLength", info.ContentLength).Msg("directstream(http): Fetched content type and length")
+		s.logger.Debug().Str("url", logging.RedactURL(s.streamUrl)).Str("contentType", info.ContentType).Int64("contentLength", info.ContentLength).Msg("directstream(http): Fetched content type and length")
 		s.contentType = info.ContentType
 		if s.contentType == "application/force-download" {
 			s.contentType = "application/octet-stream"
@@ -169,6 +170,7 @@ func (s *httpBaseStream) loadPlaybackInfo(streamType player.PlaybackType) (ret *
 		if isEbmlContent(s.LoadContentType()) || s.LoadContentType() == "application/octet-stream" || s.LoadContentType() == "application/force-download" {
 			reader, readErr := s.newMetadataReader()
 			if readErr != nil {
+				readErr = logging.RedactError(readErr)
 				err = fmt.Errorf("failed to create reader for stream url: %w", readErr)
 				s.logger.Error().Err(readErr).Msg("directstream(http): Failed to create reader for stream url")
 				s.playbackInfoErr = err
@@ -177,7 +179,7 @@ func (s *httpBaseStream) loadPlaybackInfo(streamType player.PlaybackType) (ret *
 			defer reader.Close() // Close this specific reader instance
 
 			_, _ = reader.Seek(0, io.SeekStart)
-			s.logger.Trace().Msgf("directstream(http): Loading metadata for stream url: %s", s.streamUrl)
+			s.logger.Trace().Msgf("directstream(http): Loading metadata for stream url: %s", logging.RedactURL(s.streamUrl))
 
 			parser := mkvparser.NewMetadataParser(reader, s.logger)
 			metadataCtx := s.manager.playbackCtx
@@ -186,8 +188,9 @@ func (s *httpBaseStream) loadPlaybackInfo(streamType player.PlaybackType) (ret *
 			}
 			metadata := parser.GetMetadata(metadataCtx)
 			if metadata.Error != nil {
-				err = fmt.Errorf("failed to get metadata: %w", metadata.Error)
-				s.logger.Error().Err(metadata.Error).Msg("directstream(http): Failed to get metadata")
+				metadataErr := logging.RedactError(metadata.Error)
+				err = fmt.Errorf("failed to get metadata: %w", metadataErr)
+				s.logger.Error().Err(metadataErr).Msg("directstream(http): Failed to get metadata")
 				s.playbackInfoErr = err
 				return
 			}
@@ -287,7 +290,7 @@ func (s *httpBaseStream) getStreamHandler(outer Stream) http.Handler {
 
 		resp, err := s.manager.videoProxyClient().Do(req)
 		if err != nil {
-			s.logger.Error().Err(err).Str("range", rangeHeader).Msg("directstream(http): CDN proxy request failed")
+			s.logger.Error().Err(logging.RedactError(err)).Str("range", rangeHeader).Msg("directstream(http): CDN proxy request failed")
 			http.Error(w, "Failed to proxy request", http.StatusInternalServerError)
 			return
 		}
@@ -338,7 +341,7 @@ func (s *httpBaseStream) initializeStream() error {
 		s.contentLength = info.ContentLength
 	}
 
-	s.logger.Debug().Msgf("directstream(http): Initializing FileStream for stream URL: %s", s.streamUrl)
+	s.logger.Debug().Msgf("directstream(http): Initializing FileStream for stream URL: %s", logging.RedactURL(s.streamUrl))
 
 	// Create a file-backed stream with the known content length
 	cache, err := httputil.NewFileStream(s.manager.playbackCtx, s.logger, s.contentLength)

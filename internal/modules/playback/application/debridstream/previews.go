@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"slices"
@@ -26,7 +27,8 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 		InfoHash:   opts.Torrent.InfoHash,
 	})
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("debridstream: Error adding torrent %s", opts.Magnet)
+		// #278: the magnet link's trackers can hold a private tracker's passkey; log its hash only.
+		r.logger.Error().Err(logging.RedactError(err)).Str("magnet", logging.RedactMagnet(opts.Magnet)).Msgf("debridstream: Error adding torrent %s", opts.Torrent.InfoHash)
 		return nil, err
 	}
 

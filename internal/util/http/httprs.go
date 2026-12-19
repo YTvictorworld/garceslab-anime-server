@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util/limiter"
 	"strconv"
 	"strings"
@@ -90,13 +91,13 @@ func overrideHeaders(dst http.Header, src http.Header) {
 func NewHttpReadSeekerFromURLWithHeaders(url string, headers http.Header) (*HttpReadSeeker, error) {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("httprs: failed to create request for URL %s: %w", url, err)
+		return nil, fmt.Errorf("httprs: failed to create request for URL %s: %w", logging.RedactURL(url), logging.RedactError(err))
 	}
 	overrideHeaders(req.Header, headers)
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("httprs: failed to get URL %s: %w", url, err)
+		return nil, fmt.Errorf("httprs: failed to get URL %s: %w", logging.RedactURL(url), logging.RedactError(err))
 	}
 
 	return NewHttpReadSeeker(resp), nil
@@ -107,7 +108,7 @@ func NewHttpReadSeekerFromURLWithHeaders(url string, headers http.Header) (*Http
 func NewLazyHttpReadSeekerFromURLWithHeaders(url string, headers http.Header) (*HttpReadSeeker, error) {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("httprs: failed to create request for URL %s: %w", url, err)
+		return nil, fmt.Errorf("httprs: failed to create request for URL %s: %w", logging.RedactURL(url), logging.RedactError(err))
 	}
 
 	return &HttpReadSeeker{
@@ -229,7 +230,7 @@ func (hrs *HttpReadSeeker) Close() error {
 func (hrs *HttpReadSeeker) makeRangeRequest() error {
 	req, err := http.NewRequest("GET", hrs.url, nil)
 	if err != nil {
-		return err
+		return logging.RedactError(err)
 	}
 
 	overrideHeaders(req.Header, hrs.headers)
@@ -239,7 +240,7 @@ func (hrs *HttpReadSeeker) makeRangeRequest() error {
 	// Make the request
 	resp, err := hrs.client.Do(req)
 	if err != nil {
-		return err
+		return logging.RedactError(err)
 	}
 
 	// Check if the server supports range requests
@@ -276,13 +277,13 @@ func (hrs *HttpReadSeeker) makeRangeRequest() error {
 func (hrs *HttpReadSeeker) determineSize() error {
 	req, err := http.NewRequest("HEAD", hrs.url, nil)
 	if err != nil {
-		return err
+		return logging.RedactError(err)
 	}
 	overrideHeaders(req.Header, hrs.headers)
 
 	resp, err := hrs.client.Do(req)
 	if err != nil {
-		return err
+		return logging.RedactError(err)
 	}
 	defer resp.Body.Close()
 

@@ -235,7 +235,7 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 
 // AddTorrent uploads a magnet link or a torrent file from a URL
 func (a *AllDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
-	a.logger.Debug().Msgf("alldebrid: AddTorrent called with: %s", opts.MagnetLink)
+	a.logger.Debug().Msgf("alldebrid: AddTorrent called with: %s", logging.RedactMagnet(opts.MagnetLink))
 
 	if opts.InfoHash != "" {
 		torrents, err := a.GetTorrents()
@@ -315,7 +315,7 @@ func (a *AllDebrid) addTorrentFile(urlStr string) (string, error) {
 			if endIdx != -1 {
 				magnet := sContent[idx : idx+endIdx]
 				magnet = strings.ReplaceAll(magnet, "&amp;", "&")
-				a.logger.Debug().Msgf("alldebrid: found magnet link in HTML: %s", magnet)
+				a.logger.Debug().Msgf("alldebrid: found magnet link in HTML: %s", logging.RedactMagnet(magnet))
 				return a.AddTorrent(debrid.AddTorrentOptions{MagnetLink: magnet})
 			}
 		}

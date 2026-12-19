@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -22,6 +23,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 func (r *Repository) launchDownloadLoop(ctx context.Context) {
@@ -300,10 +302,15 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 
 	// Try to get the file name from the Content-Disposition header
 	// Probably doesn't work for any provider
+	// #278: the name comes from the service; safeDownloadFilename keeps it inside the temp folder.
 	hFilename, err := getFilenameFromHeaders(downloadUrl)
 	if err == nil {
-		r.logger.Warn().Str("newFilename", hFilename).Str("defaultFilename", filename).Msg("debrid: Filename found in headers, overriding default")
-		filename = hFilename
+		if safe, ok := safeDownloadFilename(hFilename); ok {
+			r.logger.Warn().Str("newFilename", safe).Str("defaultFilename", filename).Msg("debrid: Filename found in headers, overriding default")
+			filename = safe
+		} else {
+			r.logger.Warn().Str("defaultFilename", filename).Msg("debrid: Filename in headers is not a usable file name, keeping the default")
+		}
 	}
 
 	// The case for TorBox(?)
@@ -335,9 +342,9 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 		urlPath = u.EscapedPath()
 	}
 	urlExt := filepath.Ext(urlPath)
-	if filename == "downloaded_torrent" && urlExt != "" {
-		filename = filepath.Base(urlPath)
-		filename, _ = url.PathUnescape(filename)
+	urlFilename, urlFilenameOK := safeDownloadFilename(path.Base(urlPath))
+	if filename == "downloaded_torrent" && urlExt != "" && urlFilenameOK {
+		filename = urlFilename
 		ext = urlExt
 		r.logger.Debug().Str("urlExt", urlExt).Str("filename", filename).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Extension found in URL, using it as file extension and file name")
 	}
@@ -563,6 +570,67 @@ func (r *Repository) sendDownloadCompletedEvent(tId string, torrentName string, 
 	if err := hook.GlobalHookManager.OnDebridLocalDownloadCompleted().Trigger(event); err != nil {
 		r.logger.Err(err).Str("torrentItemId", tId).Msg("debrid: Failed to trigger local download completed hook")
 	}
+}
+
+// safeDownloadFilename turns a file name the debrid service chose (a Content-Disposition name,
+// the last part of the link's path) into a name for a file inside the download's temp folder
+// (#278). The name is URL-decoded first ("..%2F" is "../"), backslashes count as separators,
+// and only its last part is kept. A name Windows can't use is refused too: only dots, a
+// control character or one of :<>"|?*, or a device name (CON, PRN, AUX, NUL, COM1-9, LPT1-9,
+// with or without an extension). The caller then keeps its default name. A name longer than
+// maxDownloadFilenameBytes is cut, keeping its extension.
+func safeDownloadFilename(name string) (string, bool) {
+	if decoded, err := url.PathUnescape(name); err == nil {
+		name = decoded
+	}
+	name = strings.ReplaceAll(name, `\`, "/")
+	name = strings.TrimSpace(path.Base(name))
+	if name == "/" || strings.Trim(name, ". ") == "" {
+		return "", false
+	}
+	for _, c := range name {
+		if c < 0x20 || c == 0x7f || strings.ContainsRune(`:<>"|?*`, c) {
+			return "", false
+		}
+	}
+	stem, _, _ := strings.Cut(name, ".")
+	if isWindowsDeviceName(strings.TrimRight(stem, " ")) {
+		return "", false
+	}
+	if len(name) > maxDownloadFilenameBytes {
+		ext := path.Ext(name)
+		if len(ext) > 16 {
+			ext = ""
+		}
+		cut := maxDownloadFilenameBytes - len(ext)
+		for cut > 0 && !utf8.RuneStart(name[cut]) {
+			cut--
+		}
+		base := strings.TrimRight(name[:cut], ". ")
+		if base == "" {
+			return "", false
+		}
+		name = base + ext
+	}
+	return name, true
+}
+
+// maxDownloadFilenameBytes keeps a download's file name well under the 255 bytes most file
+// systems allow, with room for the folders' own limits on Windows.
+const maxDownloadFilenameBytes = 200
+
+// isWindowsDeviceName reports whether stem (a file name without its extension) names a device
+// on Windows: CON, PRN, AUX, NUL, COM1-9 or LPT1-9, in any case.
+func isWindowsDeviceName(stem string) bool {
+	switch strings.ToUpper(stem) {
+	case "CON", "PRN", "AUX", "NUL":
+		return true
+	}
+	if len(stem) == 4 && stem[3] >= '1' && stem[3] <= '9' {
+		prefix := strings.ToUpper(stem[:3])
+		return prefix == "COM" || prefix == "LPT"
+	}
+	return false
 }
 
 func getFilenameFromHeaders(url string) (string, error) {

@@ -47,3 +47,32 @@ func TestRedactURL(t *testing.T) {
 		}
 	}
 }
+
+// #278: a magnet link's trackers can carry a private tracker's passkey; only the info hash is
+// logged, alone or inside a text.
+func TestRedactMagnetKeepsOnlyTheInfoHash(t *testing.T) {
+	const passkey = "FAKEPASSKEY278"
+	magnet := "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Show+-+09" +
+		"&tr=https%3A%2F%2Ftracker.example%2F" + passkey + "%2Fannounce&tr=udp://open.example:1337/announce?passkey=" + passkey
+	cases := []struct{ in, want string }{
+		{magnet, "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&…"},
+		{"magnet:?xt=urn:btih:abc", "magnet:?xt=urn:btih:abc"},
+		{"magnet:?tr=https%3A%2F%2Ftracker.example%2F" + passkey, "magnet:…"},
+		{"magnet:?xt=urn:btih:abc%zz&tr=" + passkey, "magnet:…"},
+		{"https://tracker.example/" + passkey + "/dl.torrent", "https://tracker.example/…"},
+	}
+	for _, tc := range cases {
+		if got := RedactMagnet(tc.in); got != tc.want {
+			t.Errorf("RedactMagnet(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+
+	text := "could not add " + magnet + ", try again"
+	got := RedactText(text)
+	if strings.Contains(got, passkey) {
+		t.Fatalf("RedactText leaks the passkey: %q", got)
+	}
+	if want := "could not add magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&…, try again"; got != want {
+		t.Errorf("RedactText(%q) = %q, want %q", text, got, want)
+	}
+}

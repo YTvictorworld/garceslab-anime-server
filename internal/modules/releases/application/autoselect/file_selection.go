@@ -8,6 +8,7 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	torrentanalyzer "seanime/internal/modules/releases/application/analyzer"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"time"
 
@@ -112,7 +113,8 @@ func (s *AutoSelect) selectFileFromTorrentClient(
 	magnet, err := providerExt.GetProvider().GetTorrentMagnetLink(t)
 	if err != nil {
 		// Garceslab Anime: name the release, not the provider's link (it can hold private config, #79).
-		s.logger.Warn().Err(err).Msgf("autoselect: Error scraping magnet link for %q", t.Name)
+		// #278: the plugin's error can quote its tracker's download URL, with the passkey.
+		s.logger.Warn().Err(logging.RedactError(err)).Msgf("autoselect: Error scraping magnet link for %q", t.Name)
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
@@ -218,7 +220,7 @@ func (s *AutoSelect) selectFileFromDebrid(
 	s.logger.Trace().Msgf("autoselect: Getting torrent magnet")
 	magnet, err := providerExt.GetProvider().GetTorrentMagnetLink(t)
 	if err != nil {
-		s.logger.Warn().Err(err).Msgf("autoselect: Error scraping magnet link for %s", t.Name)
+		s.logger.Warn().Err(logging.RedactError(err)).Msgf("autoselect: Error scraping magnet link for %s", t.Name) // #278
 		return nil, err
 	}
 

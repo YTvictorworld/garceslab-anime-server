@@ -630,7 +630,7 @@ type addMagnetResponse struct {
 }
 
 func (t *RealDebrid) addMagnet(magnet string) (ret *addMagnetResponse, err error) {
-	t.logger.Trace().Str("magnetLink", magnet).Msg("realdebrid: Adding torrent")
+	t.logger.Trace().Str("magnetLink", logging.RedactMagnet(magnet)).Msg("realdebrid: Adding torrent")
 	values := url.Values{"magnet": []string{magnet}}
 	resp, err := t.doQuery("POST", t.baseUrl+"/torrents/addMagnet", strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {

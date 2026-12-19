@@ -127,3 +127,20 @@ func TestCachedFileLinkNeverShowsTheToken(t *testing.T) {
 	assert.NotContains(t, err.Error(), leakKey)
 	assert.NotContains(t, logs.String(), leakKey)
 }
+
+// #278: the magnet link of a release from a private tracker carries its passkey in the trackers;
+// adding it never logs it.
+func TestAddTorrentNeverLogsTheMagnetPasskey(t *testing.T) {
+	const passkey = "FAKEPASSKEY278"
+	f, tb, logs := newLeakTorBox(t)
+	f.on("/torrents/createtorrent", hangUp)
+	_, err := tb.AddTorrent(debrid.AddTorrentOptions{
+		MagnetLink: "magnet:?xt=urn:btih:abc&tr=https%3A%2F%2Ftracker.example%2F" + passkey + "%2Fannounce",
+		InfoHash:   "abc",
+	})
+	if err != nil {
+		assert.NotContains(t, err.Error(), passkey, "the error shows the passkey")
+	}
+	assert.Contains(t, logs.String(), "Adding torrent", "the step is still logged")
+	assert.NotContains(t, logs.String(), passkey, "the log shows the passkey")
+}

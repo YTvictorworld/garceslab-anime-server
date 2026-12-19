@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"slices"
@@ -46,7 +47,7 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 
 	selectedTorrent, err := r.client.AddTorrent(context.Background(), opts.Magnet)
 	if err != nil {
-		r.logger.Error().Err(err).Msgf("torrentstream: Error adding torrent %s", opts.Magnet)
+		r.logger.Error().Err(logging.RedactError(err)).Str("magnet", logging.RedactMagnet(opts.Magnet)).Msg("torrentstream: Error adding torrent") // #278: no tracker passkey
 		return nil, err
 	}
 
