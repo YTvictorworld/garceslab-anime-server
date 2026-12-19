@@ -63,25 +63,46 @@ func TestManualSelection_UncachedSkipsTheMetadataLookup(t *testing.T) {
 	assert.Equal(t, niaMeGusta+"/"+niaMeGusta+".mkv", provider.streamedFile("item-nia"), "the episode's file is still chosen")
 }
 
-// The file picked by hand in an uncached pack is still the one streamed without the lookup.
-func TestManualSelection_UncachedPackSkipsTheLookupAndKeepsTheChosenFile(t *testing.T) {
+// reorderedProvider is an uncached release whose file list the previews already read (the
+// lookup answers, as TorBox's remembered swarm lookup does), while the account lists the same
+// files in another order.
+type reorderedProvider struct {
+	pendingProvider
+	preview []*debrid.TorrentItemFile
+}
+
+func (p *reorderedProvider) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.TorrentInfo, error) {
+	p.pmu.Lock()
+	p.lookups++
+	p.pmu.Unlock()
+	return &debrid.TorrentInfo{Hash: opts.InfoHash, Files: p.preview}, nil
+}
+
+// Review of #289: the file picked by hand is a position in the list the user was shown (the
+// previews). Skipping the lookup applied it to the account's list instead, which can come in
+// another order, and the wrong episode played. A pick with a chosen file keeps the lookup and
+// streams the file the user chose.
+func TestManualSelection_UncachedPackWithChosenFileKeepsTheLookup(t *testing.T) {
 	fastPendingFiles(t, 5*time.Second)
-	provider := &pendingProvider{
-		waitProvider: waitProvider{ready: map[string]bool{"pack": true}},
-		files: map[string][]*debrid.TorrentItemFile{"pack": {
-			torboxFile("Show S01/Show - 08.mkv", 0),
-			torboxFile("Show S01/Show - 09.mkv", 1),
-		}},
-		after: 1,
+	e08, e09 := torboxFile("Show S01/Show - 08.mkv", 0), torboxFile("Show S01/Show - 09.mkv", 1)
+	provider := &reorderedProvider{
+		pendingProvider: pendingProvider{
+			waitProvider: waitProvider{ready: map[string]bool{"pack": true}},
+			files: map[string][]*debrid.TorrentItemFile{"pack": { // the account: 09 first
+				torboxFile("Show S01/Show - 09.mkv", 0),
+				torboxFile("Show S01/Show - 08.mkv", 1),
+			}},
+		},
+		preview: []*debrid.TorrentItemFile{e08, e09}, // what the user saw: 08, 09
 	}
 	repo, ws, _ := newSessionTestRepo(t, provider)
 
-	idx := 1
+	idx := 1 // "Show - 09" in the previews
 	require.NoError(t, repo.StartStream(context.Background(), manualStart("pack", "Show S01", &idx)))
 
 	linkPayload(t, ws)
-	assert.Zero(t, provider.lookupCount())
-	assert.Equal(t, "Show S01/Show - 09.mkv", provider.streamedFile("item-pack"))
+	assert.Equal(t, "Show S01/Show - 09.mkv", provider.streamedFile("item-pack"), "the file the user chose")
+	assert.Equal(t, 1, provider.lookupCount())
 }
 
 // A cached release keeps the lookup (its list comes from the service's cache at once) and its

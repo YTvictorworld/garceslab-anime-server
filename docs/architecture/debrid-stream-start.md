@@ -213,8 +213,11 @@ continues with the usual download wait.
   asks the service whether it has the release cached. When it says no, the start no longer asks
   it for the file list anyway (TorBox's `torrentinfo` swarm lookup: about 10 s, and it almost
   never finishes for a fresh release): it adds the release straight away and chooses the file
-  from the account's list, with the same choice (the only file, the file picked by hand, or the
-  analyzer). In the real #75 test this saves the ~10 s the answer took before the add. A service
+  from the account's list, with the same choice (the only file, or the analyzer). In the real
+  #75 test this saves the ~10 s the answer took before the add. **Not when the user picked a
+  file:** its index is a position in the file list they were shown (the previews, read by this
+  lookup, which TorBox's adapter remembers, so it costs nothing then), and the account's list
+  can come in another order and leaves out nameless entries. A service
   without `debrid.AddedTorrentFileLister` still does the lookup (it has no other way to choose
   the file), and so does auto-select's waited-for language release (`resolveWaiting`): its file
   is chosen with auto-select's own fallbacks (the single video file, the season/episode mapping,

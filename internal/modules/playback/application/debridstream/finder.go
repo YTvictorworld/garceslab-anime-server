@@ -172,10 +172,15 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 	// its file list could only come from the BitTorrent network, a lookup that takes about 10 s
 	// and almost never finishes for a fresh release. Skip it: add the release straight away and
 	// choose its file from the account's list (pending_files.go), with the same choice as below
-	// (the only file, the file picked by hand, or the analyzer). A service that can't list an
-	// added torrent's files still needs the lookup. If the release was cached after all (a
-	// failed availability check), the account lists its files at the first read.
-	if notCached && supportsPendingFiles(provider) {
+	// (the only file, or the analyzer). A service that can't list an added torrent's files still
+	// needs the lookup. If the release was cached after all (a failed availability check), the
+	// account lists its files at the first read.
+	//
+	// Not when the user picked a file: its index is a position in the file list they were shown
+	// (the previews, from this lookup, which the service remembers, so it costs nothing now),
+	// and the account's list can come in another order and leaves out nameless entries (files
+	// are matched by path, never by position).
+	if notCached && chosenFileIndex == nil && supportsPendingFiles(provider) {
 		r.logger.Info().Msgf("debridstream: %q is not cached, adding it without looking up its file list first", t.Name)
 		return &playbackTorrent{torrent: t, pendingFiles: true, fileIndex: chosenFileIndex}, nil
 	}

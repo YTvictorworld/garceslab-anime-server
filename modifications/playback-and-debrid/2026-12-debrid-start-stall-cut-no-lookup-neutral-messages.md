@@ -43,3 +43,12 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   server's logs keep the names. Both characterization goldens change only in these texts, on
   purpose. See `docs/architecture/debrid-stream-start.md`; tests in `domain/clienttext_test.go`,
   `debridstream/client_text_test.go`.
+
+## 2026-12 (review of #289: a file picked by hand keeps the lookup)
+
+- **The skipped lookup no longer applies to a pick with a chosen file**
+  (`debridstream/finder.go`): the chosen index is a position in the previews' file list, and
+  the account's list can come in another order, so the wrong episode could play. Such a pick
+  keeps the lookup (remembered from the previews, so it costs nothing). Test
+  `TestManualSelection_UncachedPackWithChosenFileKeepsTheLookup` in
+  `debridstream/skip_lookup_test.go`.
