@@ -27,19 +27,21 @@ var (
 	magnetPattern = regexp.MustCompile(`(?i)\bmagnet:\?[^\s"'<>]+`)
 
 	// The names of secret parameters. A bare "key" is not one: "sort key=title" is plain text.
-	secretNames = `token|access_token|refresh_token|api_?key|apitoken|api_token|auth|authorization|secret|client_secret|password|passkey`
+	// The patterns below accept them after a "_" or "-" prefix too (id_token, x-api-key): the
+	// "(^|[^A-Za-z0-9])" prefix stands for \b, which fails after "_".
+	secretNames = `token|access_token|refresh_token|api[_-]?key|apitoken|api_token|auth|authorization|secret|client_secret|password|passkey`
 	// "token=…" outside a URL; the value stops at "&", a space, a quote or closing punctuation.
-	secretParamPattern = regexp.MustCompile(`(?i)\b(` + secretNames + `)=[^&\s"'<>)\],;]+`)
+	secretParamPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9])(` + secretNames + `)=[^&\s"'<>)\],;]+`)
 	// "token%3D…": a parameter URL-encoded inside another value; the value stops at "%26" (an
 	// encoded "&"). The prefix stands for \b, which "%3Ftoken" doesn't have.
 	encodedSecretParamPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9_]|%[0-9A-Fa-f]{2})(` + secretNames +
 		`)(%3D)(?:[^%&\s"'<>)\],;]|%(?:[013-9A-Fa-f][0-9A-Fa-f]|2[0-57-9A-Fa-f]))+`)
 	// A JSON member holding a secret: "token":"…".
-	jsonSecretPattern = regexp.MustCompile(`(?i)"(` + secretNames + `)"(\s*:\s*)"(?:[^"\\]|\\.)*"`)
+	jsonSecretPattern = regexp.MustCompile(`(?i)"((?:[A-Za-z0-9]+[_-])*(?:` + secretNames + `))"(\s*:\s*)"(?:[^"\\]|\\.)*"`)
 	// An Authorization header, with or without its scheme: "Authorization: Basic …".
 	authorizationPattern = regexp.MustCompile(`(?i)\b((?:proxy-)?authorization)\s*:\s*(?:(bearer|basic|token|digest)\s+)?[^\s"',;)\]]+`)
 	// Other secret headers and "name: value" pairs: "X-Api-Key: …", "api_key: …", "token: …".
-	secretHeaderPattern = regexp.MustCompile(`(?i)\b(x-api-key|x-auth-token|token|api[_-]?key|api[_-]?token|apitoken|access[_-]?token|refresh[_-]?token|client[_-]?secret|passkey|password)\s*:\s*[^\s"',;)\]]+`)
+	secretHeaderPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9])(x-api-key|x-auth-token|token|api[_-]?key|api[_-]?token|apitoken|access[_-]?token|refresh[_-]?token|client[_-]?secret|passkey|password)\s*:\s*[^\s"',;)\]]+`)
 	// "Bearer …" or "Token …" outside a header; hidden only when the word after it looks like a
 	// credential (looksLikeCredential), so "the bearer of bad news" stays as it is.
 	schemeTokenPattern = regexp.MustCompile(`(?i)\b(bearer|token)(\s+)([A-Za-z0-9._~+/=\-]+)`)
@@ -88,8 +90,8 @@ func RedactText(text string) string {
 		}
 		return sub[1] + ": " + Hidden
 	})
-	text = secretHeaderPattern.ReplaceAllString(text, "${1}: "+Hidden)
-	text = secretParamPattern.ReplaceAllString(text, "${1}="+Hidden)
+	text = secretHeaderPattern.ReplaceAllString(text, "${1}${2}: "+Hidden)
+	text = secretParamPattern.ReplaceAllString(text, "${1}${2}="+Hidden)
 	text = encodedSecretParamPattern.ReplaceAllString(text, "${1}${2}${3}"+Hidden)
 	text = schemeTokenPattern.ReplaceAllStringFunc(text, func(m string) string {
 		sub := schemeTokenPattern.FindStringSubmatch(m)

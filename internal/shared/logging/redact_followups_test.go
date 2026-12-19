@@ -35,3 +35,21 @@ func TestRedactTextCredentialThresholdAndTokenHeader(t *testing.T) {
 		}
 	}
 }
+
+// A secret name with a prefix joined by "_" or "-" (id_token, user_token, x-api-key) is still a
+// secret name, outside URLs and in JSON.
+func TestRedactTextPrefixedSecretNames(t *testing.T) {
+	checkRedacted(t, []struct{ in, want string }{
+		{`id_token=FAKE123&x=1`, `id_token=<hidden>&x=1`},
+		{`failed user_token=FAKE123`, `failed user_token=<hidden>`},
+		{`x-api-key=FAKE123`, `x-api-key=<hidden>`},
+		{`{"id_token":"FAKE123","ok":true}`, `{"id_token":"<hidden>","ok":true}`},
+		{`{"x-api-key": "FAKE123"}`, `{"x-api-key": "<hidden>"}`},
+		{`id_token: FAKE123`, `id_token: <hidden>`},
+	})
+	for _, in := range []string{`sort key=title`, `monkey=banana`, `tokens=3`} {
+		if got := RedactText(in); got != in {
+			t.Errorf("RedactText(%q) = %q, want it unchanged", in, got)
+		}
+	}
+}
