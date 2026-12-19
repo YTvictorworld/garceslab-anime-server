@@ -56,6 +56,13 @@ type (
 		updateData   []UpdateData
 		updateDataMu sync.Mutex
 
+		// pluginSettingsMu serialises every read-modify-write of the stored plugin settings
+		// (granted permissions and pinned trays share one record).
+		pluginSettingsMu sync.Mutex
+		// pluginSettingsLoadedHook runs after the settings are read, before they are changed.
+		// Tests only.
+		pluginSettingsLoadedHook func()
+
 		// Called when the external extensions are loaded for the first time
 		firstExternalExtensionLoadedFunc context.CancelFunc
 		// stopUpdateCheck stops the background update check (Close); updateCheckDone is closed

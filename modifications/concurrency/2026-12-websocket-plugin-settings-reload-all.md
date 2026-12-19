@@ -1,7 +1,7 @@
 # Live updates, plugin settings and "reload all" extensions (#275, #292, #276, #291)
 
 Date: 2026-12
-Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`
+Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `internal/modules/extensions/application/extensionrepo/external_plugin.go`, `internal/modules/extensions/application/extensionrepo/repository.go`
 
 ## 2026-12 (websocket sends, #275)
 
@@ -26,3 +26,12 @@ Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`
   is open. The profile tag is set before too. Tests: `TestEventSentRightAfterConnectIsNotLost`
   in `websocket_register_test.go`, `TestRegisteredConnKeepsEarlyEventsInOrder` in
   `internal/events/websocket_send_test.go`.
+
+## 2026-12 (plugin settings, #276)
+
+- **Two plugin settings changes at once keep both** (`internal/modules/extensions/application/extensionrepo/external_plugin.go`):
+  granting a plugin's permissions, pinning trays and removing a plugin each read the settings,
+  changed them and saved them without a lock, so two at the same time lost one. They now go
+  through `updatePluginSettings`, which reads, changes and saves under one lock (the settings
+  are one record for all plugins); `GetPluginSettings` takes the same lock. Test:
+  `TestConcurrentGrantAndPinKeepBothChanges` in `plugin_settings_concurrent_test.go`.
