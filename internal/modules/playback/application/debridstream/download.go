@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -300,10 +301,15 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 
 	// Try to get the file name from the Content-Disposition header
 	// Probably doesn't work for any provider
+	// #278: the name comes from the service; safeDownloadFilename keeps it inside the temp folder.
 	hFilename, err := getFilenameFromHeaders(downloadUrl)
 	if err == nil {
-		r.logger.Warn().Str("newFilename", hFilename).Str("defaultFilename", filename).Msg("debrid: Filename found in headers, overriding default")
-		filename = hFilename
+		if safe, ok := safeDownloadFilename(hFilename); ok {
+			r.logger.Warn().Str("newFilename", safe).Str("defaultFilename", filename).Msg("debrid: Filename found in headers, overriding default")
+			filename = safe
+		} else {
+			r.logger.Warn().Str("defaultFilename", filename).Msg("debrid: Filename in headers is not a usable file name, keeping the default")
+		}
 	}
 
 	// The case for TorBox(?)
@@ -335,9 +341,9 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 		urlPath = u.EscapedPath()
 	}
 	urlExt := filepath.Ext(urlPath)
-	if filename == "downloaded_torrent" && urlExt != "" {
-		filename = filepath.Base(urlPath)
-		filename, _ = url.PathUnescape(filename)
+	urlFilename, urlFilenameOK := safeDownloadFilename(path.Base(urlPath))
+	if filename == "downloaded_torrent" && urlExt != "" && urlFilenameOK {
+		filename = urlFilename
 		ext = urlExt
 		r.logger.Debug().Str("urlExt", urlExt).Str("filename", filename).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Extension found in URL, using it as file extension and file name")
 	}
@@ -563,6 +569,23 @@ func (r *Repository) sendDownloadCompletedEvent(tId string, torrentName string, 
 	if err := hook.GlobalHookManager.OnDebridLocalDownloadCompleted().Trigger(event); err != nil {
 		r.logger.Err(err).Str("torrentItemId", tId).Msg("debrid: Failed to trigger local download completed hook")
 	}
+}
+
+// safeDownloadFilename turns a file name the debrid service chose (a Content-Disposition name,
+// the last part of the link's path) into a name for a file inside the download's temp folder
+// (#278). The name is URL-decoded first ("..%2F" is "../"), backslashes count as separators,
+// and only its last part is kept; a name with nothing usable left ("", ".", "..", "/") is
+// refused, and the caller keeps its default name.
+func safeDownloadFilename(name string) (string, bool) {
+	if decoded, err := url.PathUnescape(name); err == nil {
+		name = decoded
+	}
+	name = strings.ReplaceAll(name, `\`, "/")
+	name = strings.TrimSpace(path.Base(name))
+	if name == "" || name == "." || name == ".." || name == "/" || strings.ContainsRune(name, 0) {
+		return "", false
+	}
+	return name, true
 }
 
 func getFilenameFromHeaders(url string) (string, error) {
