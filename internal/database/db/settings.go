@@ -55,7 +55,13 @@ func (db *Database) UpsertSettings(settings *models.Settings) (*models.Settings,
 // upsertSettingsLocked is UpsertSettings for a caller that holds settingsSaveMu.
 func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Settings, error) {
 	if settings != nil {
-		prev, _ := db.GetSettings()
+		// Without the stored settings, a save with empty secrets (what every client sends) would
+		// wipe them: fail instead.
+		prev, err := db.GetSettings()
+		if err != nil {
+			db.Logger.Error().Err(err).Msg("db: Failed to read the settings before saving them")
+			return nil, err
+		}
 		// The callers often save a shallow copy of the cached settings (the auto-downloader and
 		// media-player routes, UpsertNakamaSettings): its sections are the ones every reader
 		// holds. Everything below writes into the sections, so they get their own copy first.
