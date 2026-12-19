@@ -53,9 +53,9 @@ type TorrentFiles struct {
 	// Ready: Info has the release's files. Otherwise the service is still fetching them.
 	Ready bool
 	Info  *debrid.TorrentInfo
-	// Progress is what the service tells about the download while the files are pending (zero
-	// when it tells nothing, as TorBox's file list doesn't).
-	Progress domain.DownloadProgress
+	// Progress is what the service tells about the download while the files are pending (not
+	// Reported when it tells nothing: the stall cutoff can't apply then).
+	Progress domain.DownloadSnapshot
 }
 
 // FilePicker chooses the episode's file in a release's file list. It never waits.
