@@ -406,6 +406,11 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			if wait != nil {
 				wait.pauseStall(false)
 			}
+			if errors.Is(err, errDownloadStalled) {
+				// The download stopped making progress (pending_files.go): the start gave up
+				// on it; a waited-for language release then falls back to another one below.
+				run.move(domain.StartStalled, err.Error())
+			}
 		}
 		if err == nil {
 			reason := "asking the service for the link"
@@ -457,18 +462,25 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		if err != nil {
 			s.repository.logger.Err(err).Msg("debridstream: Failed to get stream URL")
-			if errors.Is(err, context.Canceled) {
+			switch {
+			case errors.Is(err, context.Canceled):
 				run.move(domain.StartCancelled, cancelledReason)
-			} else {
+			case errors.Is(err, errDownloadStalled):
+				run.move(domain.StartFailed, err.Error()) // stalled, then failed
+			default:
 				run.move(domain.StartFailed, "no link: "+err.Error())
 			}
 			if !errors.Is(err, context.Canceled) {
 				s.notifyDirect(slot, DirectStreamFailed)
 				failedLate()
+				message := fmt.Sprintf("Failed to get stream URL, %v", err)
+				if errors.Is(err, errDownloadStalled) {
+					message = stalledMessage(err)
+				}
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusFailed,
 					TorrentName: selectedTorrent.Name,
-					Message:     fmt.Sprintf("Failed to get stream URL, %v", err),
+					Message:     message,
 				})
 			}
 			return

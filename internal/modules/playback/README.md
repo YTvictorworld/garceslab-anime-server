@@ -40,8 +40,9 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   playback info. TypeScript names keep `MKVParser_`.
 - `domain/`: rules without network, database or clock. `startstream.go` is the stream start as
   the state machine of plan §4.6 bis (see "The stream start's states" below); `startpolicy.go`
-  holds its waits (`StartPolicy`: the pause after adding, the file-list poll, limit and read
-  failures, the language wait's limit and stall) and decides when the language wait gives up.
+  holds its waits (`StartPolicy`: the pause after adding, the file-list poll, stall, ceiling and
+  read failures, the language wait's limit and stall) and decides when the language wait and the
+  wait for a file list give up (`DownloadSnapshot.Moved`: what counts as download progress).
 - `application/debridstream`: the debrid stream start (was `internal/debrid/client`): `start_stream.go`,
   `cancel_stream.go`, `slots.go`, `language_wait.go`, the local download queue, the file previews.
   `start_run.go` records each start's steps in the domain's state machine. `ports.go` declares
@@ -157,6 +158,7 @@ selecting → adding → downloading_in_debrid → choosing_file → waiting_lin
 | "Waiting for TorBox to find the release's files…" (a release added without its file list, #75) | `choosing_file` |
 | asking the service for the link (TorBox answers only when the download ends) | `waiting_link`; a progress report ("Downloading torrent: 45%") goes back to `downloading_in_debrid` |
 | the language wait gives up (#54) | `stalled`, then `adding` for the other release (a failed waited-for release goes straight to `adding`) |
+| the download of a release added without its file list makes no progress for 45 s | `stalled`, then `failed` ("The download stopped: no progress for 45s (at 12%). Try another release."), or `adding` for the fallback of a language wait |
 | "Checking stream file..." (a plugin asked) | `waiting_link` |
 | "Ready to stream the file" | `ready`; the server's player can still fail after it (`failed`, #257) |
 
@@ -169,8 +171,8 @@ aren't sent anywhere yet.
 ## TODO (after S-15)
 
 - Behaviour changes that plan §4.6 bis describes and the refactor left out, each its own `fix` or
-  `feat` PR if wanted: a stall cutoff for every download instead of today's fixed limits (the
-  10-minute file-list limit, the language wait's limit), skipping the swarm lookup for a release
+  `feat` PR if wanted: a stall cutoff for the link step's download (the file-list wait has its
+  own; the language wait keeps its limit), skipping the swarm lookup for a release
   known to be uncached, the download progress and a Cancel button on the TV (from the states),
   auto-select's "metadata pending" candidates (#74).
 - The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account

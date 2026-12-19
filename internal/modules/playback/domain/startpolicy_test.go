@@ -7,11 +7,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestDefaultStartPolicyKeepsTodaysWaits(t *testing.T) {
+func TestDefaultStartPolicy(t *testing.T) {
 	p := DefaultStartPolicy()
 	assert.Equal(t, 150*time.Millisecond, p.AddSettle)
 	assert.Equal(t, 2*time.Second, p.FilesPoll)
-	assert.Equal(t, 10*time.Minute, p.FilesLimit)
+	assert.Equal(t, 2*time.Hour, p.FilesLimit, "only a safety net: the stall cuts a stuck download")
+	assert.Equal(t, 45*time.Second, p.FilesStall, "the same stall window as the language wait")
 	assert.Equal(t, 5, p.FilesReadFailures)
 	assert.Equal(t, 3*time.Minute, p.LanguageWaitLimit)
 	assert.Equal(t, 45*time.Second, p.LanguageStall)
@@ -59,4 +60,74 @@ func TestLanguageWaitGivesUp(t *testing.T) {
 			assert.Equal(t, tt.want != "", gaveUp)
 		})
 	}
+}
+
+// What counts as download progress for the stall cutoff of a release added without its file
+// list.
+func TestDownloadSnapshotMoved(t *testing.T) {
+	base := DownloadSnapshot{Reported: true, State: "downloading", Done: 0.25, Bytes: 250, Seeders: 3}
+	with := func(change func(*DownloadSnapshot)) DownloadSnapshot {
+		s := base
+		change(&s)
+		return s
+	}
+	tests := []struct {
+		name string
+		prev DownloadSnapshot
+		next DownloadSnapshot
+		want bool
+	}{
+		{"nothing changed", base, base, false},
+		{"the fraction moved", base, with(func(s *DownloadSnapshot) { s.Done = 0.2501 }), true},
+		{"the bytes moved", base, with(func(s *DownloadSnapshot) { s.Bytes = 251 }), true},
+		{"a seeder came", base, with(func(s *DownloadSnapshot) { s.Seeders = 4 }), true},
+		{"a seeder left", base, with(func(s *DownloadSnapshot) { s.Seeders = 2 }), true},
+		{"the service's state changed", base, with(func(s *DownloadSnapshot) { s.State = "stalled (no seeds)" }), true},
+		{"the first report", DownloadSnapshot{}, base, true},
+		{"the service tells nothing", DownloadSnapshot{}, DownloadSnapshot{}, false},
+		{"the service stopped telling", base, DownloadSnapshot{}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, tt.next.Moved(tt.prev))
+		})
+	}
+	assert.Equal(t, 25, base.Percent())
+}
+
+// The wait for the file list of a release added without it: cut when the download stops
+// moving, not at a fixed limit; the ceiling is only a safety net. Decided without a clock, so
+// an hour of downloading is tested in microseconds (#78).
+func TestFilesWaitGivesUp(t *testing.T) {
+	def := DefaultStartPolicy()
+	moving := DownloadSnapshot{Reported: true, State: "downloading", Done: 0.37}
+	tests := []struct {
+		name          string
+		elapsed       time.Duration
+		sinceProgress time.Duration
+		last          DownloadSnapshot
+		want          string
+		stalled       bool
+	}{
+		{"downloading and moving", time.Minute, 10 * time.Second, moving, "", false},
+		{"no progress for 45 s", time.Minute, 45 * time.Second, moving, "the download stopped: no progress for 45s (at 37%)", true},
+		{"stuck from the start", 45 * time.Second, 45 * time.Second, DownloadSnapshot{Reported: true, State: "metaDL"}, "the download stopped: no progress for 45s (at 0%)", true},
+		{"one hour downloading and still moving: not cut", time.Hour, time.Second, moving, "", false},
+		{"past the old 10 min limit and still moving: not cut", 11 * time.Minute, 2 * time.Second, moving, "", false},
+		{"the ceiling", 2 * time.Hour, time.Second, moving, "the release's files were not found within 2h0m0s", false},
+		{"the ceiling comes first", 2 * time.Hour, 2 * time.Hour, moving, "the release's files were not found within 2h0m0s", false},
+		{"a service that tells nothing: only the ceiling", time.Hour, time.Hour, DownloadSnapshot{}, "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reason, stalled, gaveUp := def.FilesWaitGivesUp(tt.elapsed, tt.sinceProgress, tt.last)
+			assert.Equal(t, tt.want, reason)
+			assert.Equal(t, tt.stalled, stalled)
+			assert.Equal(t, tt.want != "", gaveUp)
+		})
+	}
+	short := StartPolicy{FilesLimit: time.Minute, FilesStall: 100*time.Millisecond + 300*time.Microsecond}
+	reason, stalled, _ := short.FilesWaitGivesUp(time.Second, time.Second, moving)
+	assert.Equal(t, "the download stopped: no progress for 100ms (at 37%)", reason, "short test windows are rounded to ms")
+	assert.True(t, stalled)
 }
