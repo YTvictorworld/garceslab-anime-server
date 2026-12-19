@@ -167,3 +167,61 @@ func TestRedactErrorKeepsSentinelsAroundTheURLError(t *testing.T) {
 		})
 	}
 }
+
+// #278: secrets RedactText used to miss, and plain text it used to mangle.
+func TestRedactTextCoversMoreSecretShapesAndLeavesPlainTextAlone(t *testing.T) {
+	hidden := []struct{ in, want string }{
+		// URL-encoded parameters outside a URL.
+		{`next=%2Fdl%3Ftoken%3DSECRET123%26id%3D1`, `next=%2Fdl%3Ftoken%3D<hidden>%26id%3D1`},
+		{`state token%3DSECRET123 rejected`, `state token%3D<hidden> rejected`},
+		// JSON bodies.
+		{`body: {"token":"SECRET123","id":1}`, `body: {"token":"<hidden>","id":1}`},
+		{`{"api_key": "SECRET123"}`, `{"api_key": "<hidden>"}`},
+		{`{"access_token":"SECRET\"123"}`, `{"access_token":"<hidden>"}`},
+		// Header-style secrets.
+		{`X-Api-Key: SECRET123`, `X-Api-Key: <hidden>`},
+		{`api_key: SECRET123`, `api_key: <hidden>`},
+		{`Authorization: Basic U0VDUkVUMTIzOnB3`, `Authorization: Basic <hidden>`},
+		{`Authorization: Token SECRET123`, `Authorization: Token <hidden>`},
+		{`authorization:SECRET123`, `authorization: <hidden>`},
+		{`sent Token SECRET123abc to the API`, `sent Token <hidden> to the API`},
+		{`Bearer SECRET123`, `Bearer <hidden>`},
+		// JSON-escaped URLs.
+		{`{"link":"https:\/\/store.example\/dl?token=SECRET123"}`, `{"link":"https:\/\/store.example\/…"}`},
+	}
+	for _, tc := range hidden {
+		got := RedactText(tc.in)
+		if got != tc.want {
+			t.Errorf("RedactText(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+		if strings.Contains(got, "SECRET") || strings.Contains(got, "U0VDUkVU") {
+			t.Errorf("RedactText(%q) leaks the secret: %q", tc.in, got)
+		}
+	}
+
+	unchanged := []string{
+		`the bearer of bad news`,
+		`Bearer token expired`,
+		`sort key=title`,
+		`token expired, try again`,
+		`token refresh-required`,
+		`passkey required`,
+	}
+	for _, in := range unchanged {
+		if got := RedactText(in); got != in {
+			t.Errorf("RedactText(%q) = %q, want it unchanged", in, got)
+		}
+	}
+
+	kept := []struct{ in, want string }{
+		{`(see https://store.example/dl?token=SECRET123)`, `(see https://store.example/…)`},
+		{`[https://store.example/dl?token=SECRET123]`, `[https://store.example/…]`},
+		{`failed (token=SECRET123)`, `failed (token=<hidden>)`},
+		{`links: https://a.example/x?token=SECRET123, https://b.example.`, `links: https://a.example/…, https://b.example.`},
+	}
+	for _, tc := range kept {
+		if got := RedactText(tc.in); got != tc.want {
+			t.Errorf("RedactText(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}

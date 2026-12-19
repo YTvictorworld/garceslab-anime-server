@@ -18,16 +18,35 @@ var (
 	// A double-quoted string that holds a URL: Go quotes the URL in url.Error and %q, and the
 	// quotes are what bound it when the URL itself holds spaces (a failed url.Parse).
 	quotedURLPattern = regexp.MustCompile(`"[a-zA-Z][a-zA-Z0-9+.\-]*://(?:[^"\\]|\\.)*"`)
-	// A bare URL, up to the first space or quote.
+	// A URL whose slashes are escaped, as JSON may write them (`https:\/\/host\/path`).
+	escapedURLPattern = regexp.MustCompile(`\b[a-zA-Z][a-zA-Z0-9+.\-]*:\\/\\/[^\s"'<>]+`)
+	// A bare URL, up to the first space or quote (trailing punctuation is given back, see
+	// splitTrailing).
 	bareURLPattern = regexp.MustCompile(`\b[a-zA-Z][a-zA-Z0-9+.\-]*://[^\s"'<>]+`)
-	// Secrets outside a URL: "token=…", "apikey=…", "Bearer …".
-	secretParamPattern = regexp.MustCompile(`(?i)\b(token|access_token|api_?key|apitoken|auth|authorization|key|secret|password|passkey)=[^&\s"']+`)
-	bearerPattern      = regexp.MustCompile(`(?i)\b(bearer)\s+[A-Za-z0-9._~+/=\-]+`)
+
+	// The names of secret parameters. A bare "key" is not one: "sort key=title" is plain text.
+	secretNames = `token|access_token|refresh_token|api_?key|apitoken|api_token|auth|authorization|secret|client_secret|password|passkey`
+	// "token=…" outside a URL; the value stops at "&", a space, a quote or closing punctuation.
+	secretParamPattern = regexp.MustCompile(`(?i)\b(` + secretNames + `)=[^&\s"'<>)\],;]+`)
+	// "token%3D…": a parameter URL-encoded inside another value; the value stops at "%26" (an
+	// encoded "&"). The prefix stands for \b, which "%3Ftoken" doesn't have.
+	encodedSecretParamPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9_]|%[0-9A-Fa-f]{2})(` + secretNames +
+		`)(%3D)(?:[^%&\s"'<>)\],;]|%(?:[013-9A-Fa-f][0-9A-Fa-f]|2[0-57-9A-Fa-f]))+`)
+	// A JSON member holding a secret: "token":"…".
+	jsonSecretPattern = regexp.MustCompile(`(?i)"(` + secretNames + `)"(\s*:\s*)"(?:[^"\\]|\\.)*"`)
+	// An Authorization header, with or without its scheme: "Authorization: Basic …".
+	authorizationPattern = regexp.MustCompile(`(?i)\b((?:proxy-)?authorization)\s*:\s*(?:(bearer|basic|token|digest)\s+)?[^\s"',;)\]]+`)
+	// Other secret headers and "name: value" pairs: "X-Api-Key: …", "api_key: …".
+	secretHeaderPattern = regexp.MustCompile(`(?i)\b(x-api-key|x-auth-token|api[_-]?key|api[_-]?token|apitoken|access[_-]?token|refresh[_-]?token|client[_-]?secret|passkey|password)\s*:\s*[^\s"',;)\]]+`)
+	// "Bearer …" or "Token …" outside a header; hidden only when the word after it looks like a
+	// credential (looksLikeCredential), so "the bearer of bad news" stays as it is.
+	schemeTokenPattern = regexp.MustCompile(`(?i)\b(bearer|token)(\s+)([A-Za-z0-9._~+/=\-]+)`)
 )
 
 // RedactText returns text with every URL in it reduced to RedactURL (scheme and host: no user
-// name, password, path, query or fragment) and with token-like parameters and bearer tokens
-// replaced by Hidden.
+// name, password, path, query or fragment), JSON-escaped URLs included, and with secrets outside
+// URLs replaced by Hidden: token-like parameters (also URL-encoded, "token%3D…"), JSON members
+// ("token":"…"), Authorization and API key headers, and bearer tokens.
 func RedactText(text string) string {
 	if text == "" {
 		return text
@@ -39,15 +58,60 @@ func RedactText(text string) string {
 		}
 		return strconv.Quote(RedactURL(raw))
 	})
-	text = bareURLPattern.ReplaceAllStringFunc(text, func(u string) string {
-		if strings.HasSuffix(u, "…") || strings.HasSuffix(u, "://") {
-			return u // already redacted above
+	text = escapedURLPattern.ReplaceAllStringFunc(text, func(u string) string {
+		u, tail := splitTrailing(u)
+		if strings.HasSuffix(u, "…") {
+			return u + tail
 		}
-		return RedactURL(u)
+		return strings.ReplaceAll(RedactURL(strings.ReplaceAll(u, `\/`, "/")), "/", `\/`) + tail
 	})
+	text = bareURLPattern.ReplaceAllStringFunc(text, func(u string) string {
+		u, tail := splitTrailing(u)
+		if strings.HasSuffix(u, "…") || strings.HasSuffix(u, "://") {
+			return u + tail // already redacted above
+		}
+		return RedactURL(u) + tail
+	})
+	text = jsonSecretPattern.ReplaceAllString(text, `"${1}"${2}"`+Hidden+`"`)
+	text = authorizationPattern.ReplaceAllStringFunc(text, func(m string) string {
+		sub := authorizationPattern.FindStringSubmatch(m)
+		if sub[2] != "" {
+			return sub[1] + ": " + sub[2] + " " + Hidden
+		}
+		return sub[1] + ": " + Hidden
+	})
+	text = secretHeaderPattern.ReplaceAllString(text, "${1}: "+Hidden)
 	text = secretParamPattern.ReplaceAllString(text, "${1}="+Hidden)
-	text = bearerPattern.ReplaceAllString(text, "${1} "+Hidden)
+	text = encodedSecretParamPattern.ReplaceAllString(text, "${1}${2}${3}"+Hidden)
+	text = schemeTokenPattern.ReplaceAllStringFunc(text, func(m string) string {
+		sub := schemeTokenPattern.FindStringSubmatch(m)
+		if !looksLikeCredential(sub[3]) {
+			return m
+		}
+		return sub[1] + sub[2] + Hidden
+	})
 	return text
+}
+
+// splitTrailing splits off the punctuation that ends a sentence or closes a bracket after a bare
+// URL ("(see https://host/x)", "https://host/x, …"), and a backslash left by an escaped quote,
+// so the redacted URL gives it back.
+func splitTrailing(u string) (string, string) {
+	end := len(u)
+	for end > 0 && strings.ContainsRune(`.,;:!?)]}\`, rune(u[end-1])) {
+		end--
+	}
+	return u[:end], u[end:]
+}
+
+// looksLikeCredential reports whether a word after "Bearer" or "Token" is a credential rather
+// than a word: at least 8 characters with a digit, or 20 characters ("refresh-required" is a
+// word).
+func looksLikeCredential(word string) bool {
+	if len(word) >= 20 {
+		return true
+	}
+	return len(word) >= 8 && strings.ContainsAny(word, "0123456789")
 }
 
 // redactedError is an error whose text went through RedactText. It keeps the whole error it came
