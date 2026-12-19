@@ -62,7 +62,8 @@ type GojaPlugin struct {
 	ui              *plugin_ui.UI
 	scheduler       *gojautil.Scheduler
 	loader          *goja.Runtime
-	unbindHookFuncs []func()
+	unbindHookFuncs []func() // guarded by hooksMu
+	hooksMu         sync.Mutex
 	// Garceslab Anime (#271): interrupted makes ClearInterrupt run once, also when the plugin is
 	// unloaded and its UI crashes at the same time; unloaded is closed when it runs, so the
 	// goroutine waiting for the UI to crash ends after a normal unload too.
@@ -119,9 +120,13 @@ func (p *GojaPlugin) ClearInterrupt() {
 	if p.runtimeManager != nil && p.pool != nil {
 		p.runtimeManager.DeletePluginPool(p.ext.ID)
 	}
-	p.logger.Debug().Msgf("plugin: Unbinding hooks (%d)", len(p.unbindHookFuncs))
+	p.hooksMu.Lock()
+	unbindHookFuncs := p.unbindHookFuncs
+	p.unbindHookFuncs = nil
+	p.hooksMu.Unlock()
+	p.logger.Debug().Msgf("plugin: Unbinding hooks (%d)", len(unbindHookFuncs))
 	// Unbind all hooks
-	for _, unbindHookFunc := range p.unbindHookFuncs {
+	for _, unbindHookFunc := range unbindHookFuncs {
 		unbindHookFunc()
 	}
 	// Run garbage collection
@@ -440,6 +445,13 @@ func (p *GojaPlugin) bindHooks() {
 				// Return the error as a reflect.Value
 				return []reflect.Value{reflect.ValueOf(&err).Elem()}
 			})
+
+			// Garceslab Anime (#271): checking, binding and recording the hook under hooksMu,
+			// which ClearInterrupt takes to unbind them, means a hook is either unbound by the
+			// unload or not bound at all (init may still be running when the UI crashes and the
+			// plugin is unloaded from another goroutine).
+			p.hooksMu.Lock()
+			defer p.hooksMu.Unlock()
 
 			// Bind the hook if the plugin is not interrupted
 			if p.interrupted.Load() {

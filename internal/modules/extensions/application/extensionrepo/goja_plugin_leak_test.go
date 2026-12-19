@@ -157,3 +157,39 @@ function init() {}`},
 		})
 	}
 }
+
+// A UI that crashes unloads the plugin from another goroutine, possibly while init is still
+// running and registering hooks. Unbinding the hooks there raced with init adding to the same
+// list (go test -race), and a hook added during the unload could stay bound. The race detector
+// sees the race only when the crash lands between two registrations, so the test crashes a few
+// plugins.
+func TestPluginUICrashDuringInitUnbindsEveryHook(t *testing.T) {
+	env := newPluginLeakEnv(t)
+	payload := `
+function init() {
+	$ui.register((ctx) => {
+		for (let i = 0; i < 5; i++) {
+			ctx.setTimeout(() => { throw new Error("boom") }, 1)
+		}
+	})
+	// Keep registering hooks while the crash unloads the plugin on the other goroutine.
+	const start = Date.now()
+	while (Date.now() - start < 100) {
+		$app.onGetAnime((e) => { e.next() })
+	}
+}`
+	hooks := hook.GlobalHookManager.OnGetAnime().Length()
+	base := leakcheck.Baseline(t)
+
+	for range 8 {
+		p, err := env.load(t, "leak-ui-crash-init-plugin", payload)
+		require.NoError(t, err)
+		require.Eventually(t, p.interrupted.Load, leakcheck.Timeout, 10*time.Millisecond, "the crashed UI unloads the plugin")
+		p.ClearInterrupt()
+
+		require.Eventually(t, func() bool {
+			return hook.GlobalHookManager.OnGetAnime().Length() == hooks
+		}, leakcheck.Timeout, 10*time.Millisecond, "no hook of the unloaded plugin stays bound")
+	}
+	leakcheck.Goroutines(t, base+3)
+}
