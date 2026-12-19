@@ -1,8 +1,10 @@
 package mediacore
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"runtime"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -10,6 +12,7 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -43,13 +46,65 @@ type Coordinator struct {
 	stopCh      chan struct{}
 	startOnce   sync.Once
 	effectsOnce sync.Once
+
+	// ctx is cancelled by Close; the work the coordinator starts (progress updates) uses it.
+	ctx    context.Context
+	cancel context.CancelFunc
+
+	// lifeMu guards the goroutines the coordinator owns (see goTracked): Close waits until
+	// none is left, except the ones that are themselves inside Close (#279).
+	lifeMu       sync.Mutex
+	lifeCond     *sync.Cond
+	closing      bool
+	active       int
+	owned        map[uint64]struct{}
+	closingOwned int
+	closeOnce    sync.Once
 }
 
 type Subscriber struct {
-	id        string
-	eventCh   chan player.Event
-	closed    atomic.Bool
-	closeOnce sync.Once
+	id      string
+	eventCh chan player.Event
+	// mu makes closing the channel and sending to it exclusive: a send never hits a closed channel.
+	mu     sync.RWMutex
+	closed atomic.Bool
+}
+
+// close closes the subscriber's channel once.
+func (s *Subscriber) close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed.Swap(true) {
+		return
+	}
+	close(s.eventCh)
+}
+
+// send delivers the event; a critical event waits up to a second (or until stop is closed).
+// It reports false when a critical event could not be delivered in time.
+func (s *Subscriber) send(event player.Event, stop <-chan struct{}) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed.Load() {
+		return true
+	}
+	if !event.IsCritical() {
+		select {
+		case s.eventCh <- event:
+		default:
+		}
+		return true
+	}
+	timer := time.NewTimer(time.Second)
+	defer timer.Stop()
+	select {
+	case s.eventCh <- event:
+		return true
+	case <-stop:
+		return true
+	case <-timer.C:
+		return false
+	}
 }
 
 func (s *Subscriber) Events() <-chan player.Event { return s.eventCh }
@@ -77,7 +132,10 @@ func NewCoordinator(opts NewCoordinatorOptions) *Coordinator {
 		subscribers:                result.NewMap[string, *Subscriber](),
 		eventBus:                   make(chan player.Event, 100),
 		stopCh:                     make(chan struct{}),
+		owned:                      make(map[uint64]struct{}),
 	}
+	c.lifeCond = sync.NewCond(&c.lifeMu)
+	c.ctx, c.cancel = context.WithCancel(context.Background())
 
 	c.Start()
 	return c
@@ -86,11 +144,11 @@ func NewCoordinator(opts NewCoordinatorOptions) *Coordinator {
 func (c *Coordinator) Start() {
 	c.startOnce.Do(func() {
 		// Listen to each backend's events in a separate goroutine
-		for target, b := range c.backends {
-			go c.listenToBackendEvents(target, b)
+		for _, b := range c.backends {
+			c.goTracked(func() { c.listenToBackendEvents(b) })
 		}
 
-		go func() {
+		c.goTracked(func() {
 			for {
 				select {
 				case <-c.stopCh:
@@ -99,24 +157,101 @@ func (c *Coordinator) Start() {
 					c.dispatch(event)
 				}
 			}
-		}()
+		})
 	})
 }
 
+// goTracked runs fn on a goroutine Close waits for. Once Close has started it runs nothing and
+// returns false.
+func (c *Coordinator) goTracked(fn func()) bool {
+	c.lifeMu.Lock()
+	if c.closing {
+		c.lifeMu.Unlock()
+		return false
+	}
+	c.active++
+	c.lifeMu.Unlock()
+
+	go func() {
+		id := goroutineID()
+		c.lifeMu.Lock()
+		c.owned[id] = struct{}{}
+		c.lifeMu.Unlock()
+
+		defer func() {
+			c.lifeMu.Lock()
+			delete(c.owned, id)
+			c.active--
+			c.lifeCond.Broadcast()
+			c.lifeMu.Unlock()
+		}()
+		fn()
+	}()
+	return true
+}
+
+// Close stops the coordinator: it cancels the work it started, closes the backends and the
+// subscribers, then waits for every goroutine it owns (the backend listeners, the event loop,
+// the shared effects with their watch history writes, the progress updates and the event
+// callbacks). It can be called more than once and from one of those goroutines (an event
+// callback): it then waits for the others, not for itself (#279).
 func (c *Coordinator) Close() error {
-	select {
-	case <-c.stopCh:
-		return nil
-	default:
+	c.closeOnce.Do(func() {
+		c.lifeMu.Lock()
+		c.closing = true
+		c.lifeMu.Unlock()
+
+		c.cancel()
 		close(c.stopCh)
-	}
 
-	// Close all backends
-	for _, b := range c.backends {
-		_ = b.Close()
-	}
+		// Close all backends
+		for _, b := range c.backends {
+			_ = b.Close()
+		}
 
+		// The effects and the event callbacks read a subscriber: closing it ends them.
+		for _, sub := range c.subscribers.Values() {
+			c.subscribers.Delete(sub.id)
+			sub.close()
+		}
+	})
+
+	c.waitOwnedGoroutines()
 	return nil
+}
+
+// waitOwnedGoroutines returns once every goroutine the coordinator owns has ended. Called from
+// one of them, it doesn't wait for itself nor for the others blocked in Close: two event
+// callbacks closing the coordinator at the same time must not wait for each other.
+func (c *Coordinator) waitOwnedGoroutines() {
+	id := goroutineID()
+	c.lifeMu.Lock()
+	defer c.lifeMu.Unlock()
+	if _, isOwned := c.owned[id]; !isOwned {
+		for c.active > 0 {
+			c.lifeCond.Wait()
+		}
+		return
+	}
+	c.closingOwned++
+	c.lifeCond.Broadcast()
+	for c.active > c.closingOwned {
+		c.lifeCond.Wait()
+	}
+	c.closingOwned--
+}
+
+// goroutineID returns the current goroutine's id, read from the header of its stack trace
+// ("goroutine 18 [running]:"). Close uses it to tell whether it runs on one of its own goroutines.
+func goroutineID() uint64 {
+	var buf [64]byte
+	b := buf[:runtime.Stack(buf[:], false)]
+	b = bytes.TrimPrefix(b, []byte("goroutine "))
+	if i := bytes.IndexByte(b, ' '); i >= 0 {
+		b = b[:i]
+	}
+	id, _ := strconv.ParseUint(string(b), 10, 64)
+	return id
 }
 
 func (c *Coordinator) SetSettings(settings *models.Settings) {
@@ -125,11 +260,24 @@ func (c *Coordinator) SetSettings(settings *models.Settings) {
 	c.settingsMu.Unlock()
 }
 
+// Subscribe returns a subscriber for the coordinator's events. After Close, its channel is
+// already closed.
 func (c *Coordinator) Subscribe(id string) player.Subscriber {
+	return c.subscribe(id)
+}
+
+func (c *Coordinator) subscribe(id string) *Subscriber {
 	sub := &Subscriber{id: id, eventCh: make(chan player.Event, 100)}
+
+	// Under lifeMu: Close either sees this subscriber or it is created closed.
+	c.lifeMu.Lock()
+	defer c.lifeMu.Unlock()
+	if c.closing {
+		sub.close()
+		return sub
+	}
 	if previous, ok := c.subscribers.Pop(id); ok {
-		previous.closed.Store(true)
-		previous.closeOnce.Do(func() { close(previous.eventCh) })
+		previous.close()
 	}
 	c.subscribers.Set(id, sub)
 	return sub
@@ -137,24 +285,23 @@ func (c *Coordinator) Subscribe(id string) player.Subscriber {
 
 func (c *Coordinator) Unsubscribe(id string) {
 	if sub, ok := c.subscribers.Pop(id); ok {
-		sub.closed.Store(true)
-		sub.closeOnce.Do(func() { close(sub.eventCh) })
+		sub.close()
 	}
 }
 
 func (c *Coordinator) RegisterEventCallback(callback func(player.Event) bool) func() {
 	id := uuid.NewString()
-	sub := c.Subscribe(id)
+	sub := c.subscribe(id)
 	var once sync.Once
 	cancel := func() { once.Do(func() { c.Unsubscribe(id) }) }
-	go func() {
+	c.goTracked(func() {
 		defer cancel()
 		for event := range sub.Events() {
 			if !callback(event) {
 				return
 			}
 		}
-	}()
+	})
 	return cancel
 }
 
@@ -340,129 +487,143 @@ func (c *Coordinator) ClearSkipData() {
 
 func (c *Coordinator) dispatch(event player.Event) {
 	c.subscribers.Range(func(id string, sub *Subscriber) bool {
-		if sub.closed.Load() {
-			return true
-		}
-		if event.IsCritical() {
-			select {
-			case sub.eventCh <- event:
-			case <-time.After(time.Second):
-				c.logger.Warn().Str("subscriber", id).Msg("mediacore: subscriber blocked a critical event")
-			}
-		} else {
-			select {
-			case sub.eventCh <- event:
-			default:
-			}
+		if !sub.send(event, c.stopCh) {
+			c.logger.Warn().Str("subscriber", id).Msg("mediacore: subscriber blocked a critical event")
 		}
 		return true
 	})
 }
 
-func (c *Coordinator) listenToBackendEvents(target player.Target, b Backend) {
-	for ev := range b.Events() {
-		key := ev.GetSessionKey()
-		var finalState *player.PlaybackState
-		var finalStatus *player.PlaybackStatus
-		var completedState *player.PlaybackState
-
-		c.mu.Lock()
-		_, isLoaded := ev.(*player.PlaybackLoadedEvent)
-		if c.session.Target != key.Target || c.session.ClientID != key.ClientID {
-			if c.session.Target == "" && isLoaded {
-				c.activeTarget = key.Target
-				c.session = player.SessionKey{
-					Target:     key.Target,
-					ClientID:   key.ClientID,
-					PlaybackID: key.PlaybackID,
-				}
-			} else {
-				c.mu.Unlock()
-				continue
-			}
-		}
-
-		// A PlaybackLoadedEvent starts a new session, it takes over instead of being rejected as stale.
-		// Otherwise a client that plays the next episode without terminating the previous one is ignored.
-		if isLoaded && key.PlaybackID != "" && c.session.PlaybackID != key.PlaybackID {
-			c.session.PlaybackID = key.PlaybackID
-			c.activePlaybackState = nil
-			c.activePlaybackStatus = nil
-			c.activePlaybackInfo = nil
-		}
-
-		if c.session.PlaybackID != "" && key.PlaybackID != "" && c.session.PlaybackID != key.PlaybackID {
-			c.mu.Unlock()
-			continue
-		}
-
-		if c.session.PlaybackID == "" && key.PlaybackID != "" {
-			c.session.PlaybackID = key.PlaybackID
-		}
-
-		// Update cached state/status
-		switch event := ev.(type) {
-		case *player.PlaybackLoadedEvent:
-			c.populatePluginFields(&event.State)
-			c.activePlaybackState = &event.State
-			c.activePlaybackInfo = event.State.PlaybackInfo
-		case *player.LoadedMetadataEvent:
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
-		case *player.CanPlayEvent:
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
-		case *player.PausedEvent:
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, true)
-		case *player.ResumedEvent:
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, false)
-		case *player.StatusEvent:
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
-		case *player.SeekedEvent:
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
-		case *player.CompletedEvent:
-			paused := false
-			if c.activePlaybackStatus != nil {
-				paused = c.activePlaybackStatus.Paused
-			}
-			c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, paused)
-			// devnote: snapshot the state, a TerminatedEvent can clear it before the update below runs
-			if c.activePlaybackState != nil {
-				completedState = new(*c.activePlaybackState)
-			}
-		case *player.TerminatedEvent:
-			if c.activePlaybackState != nil {
-				finalState = new(*c.activePlaybackState)
-			}
-			if c.activePlaybackStatus != nil {
-				finalStatus = new(*c.activePlaybackStatus)
-			}
-			c.activePlaybackState = nil
-			c.activePlaybackStatus = nil
-			c.activePlaybackInfo = nil
-			c.session = player.SessionKey{}
-		}
-		c.mu.Unlock()
-
-		if finalState != nil && finalStatus != nil {
-			c.updateContinuityState(*finalState, finalStatus.CurrentTime, finalStatus.Duration)
-		}
-
-		if completedState != nil {
-			go c.updateProgressOnCompletion(*completedState)
-		}
-
+// listenToBackendEvents handles the backend's events until its channel closes or Close is called.
+func (c *Coordinator) listenToBackendEvents(b Backend) {
+	events := b.Events()
+	for {
 		select {
-		case c.eventBus <- ev:
-		default:
-			c.logger.Warn().Msg("mediacore: coordinator event bus full")
+		case <-c.stopCh:
+			return
+		case ev, ok := <-events:
+			if !ok {
+				return
+			}
+			c.handleBackendEvent(ev)
 		}
+	}
+}
+
+func (c *Coordinator) handleBackendEvent(ev player.Event) {
+	key := ev.GetSessionKey()
+	var finalState *player.PlaybackState
+	var finalStatus *player.PlaybackStatus
+	var completedState *player.PlaybackState
+
+	c.mu.Lock()
+	_, isLoaded := ev.(*player.PlaybackLoadedEvent)
+	if c.session.Target != key.Target || c.session.ClientID != key.ClientID {
+		if c.session.Target == "" && isLoaded {
+			c.activeTarget = key.Target
+			c.session = player.SessionKey{
+				Target:     key.Target,
+				ClientID:   key.ClientID,
+				PlaybackID: key.PlaybackID,
+			}
+		} else {
+			c.mu.Unlock()
+			return
+		}
+	}
+
+	// A PlaybackLoadedEvent starts a new session, it takes over instead of being rejected as stale.
+	// Otherwise a client that plays the next episode without terminating the previous one is ignored.
+	if isLoaded && key.PlaybackID != "" && c.session.PlaybackID != key.PlaybackID {
+		c.session.PlaybackID = key.PlaybackID
+		c.activePlaybackState = nil
+		c.activePlaybackStatus = nil
+		c.activePlaybackInfo = nil
+	}
+
+	if c.session.PlaybackID != "" && key.PlaybackID != "" && c.session.PlaybackID != key.PlaybackID {
+		c.mu.Unlock()
+		return
+	}
+
+	if c.session.PlaybackID == "" && key.PlaybackID != "" {
+		c.session.PlaybackID = key.PlaybackID
+	}
+
+	// Update cached state/status
+	switch event := ev.(type) {
+	case *player.PlaybackLoadedEvent:
+		c.populatePluginFields(&event.State)
+		c.activePlaybackState = &event.State
+		c.activePlaybackInfo = event.State.PlaybackInfo
+	case *player.LoadedMetadataEvent:
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
+	case *player.CanPlayEvent:
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
+	case *player.PausedEvent:
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, true)
+	case *player.ResumedEvent:
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, false)
+	case *player.StatusEvent:
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
+	case *player.SeekedEvent:
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, event.Paused)
+	case *player.CompletedEvent:
+		paused := false
+		if c.activePlaybackStatus != nil {
+			paused = c.activePlaybackStatus.Paused
+		}
+		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, paused)
+		// devnote: snapshot the state, a TerminatedEvent can clear it before the update below runs
+		if c.activePlaybackState != nil {
+			completedState = new(*c.activePlaybackState)
+		}
+	case *player.TerminatedEvent:
+		if c.activePlaybackState != nil {
+			finalState = new(*c.activePlaybackState)
+		}
+		if c.activePlaybackStatus != nil {
+			finalStatus = new(*c.activePlaybackStatus)
+		}
+		c.activePlaybackState = nil
+		c.activePlaybackStatus = nil
+		c.activePlaybackInfo = nil
+		c.session = player.SessionKey{}
+	}
+	c.mu.Unlock()
+
+	if finalState != nil && finalStatus != nil && c.ctx.Err() == nil {
+		c.updateContinuityState(*finalState, finalStatus.CurrentTime, finalStatus.Duration)
+	}
+
+	if completedState != nil {
+		state := *completedState
+		c.goTracked(func() { c.updateProgressOnCompletion(state) })
+	}
+
+	select {
+	case c.eventBus <- ev:
+	default:
+		c.logger.Warn().Msg("mediacore: coordinator event bus full")
 	}
 }
 
 func (c *Coordinator) SetupSharedEffects() {
 	c.effectsOnce.Do(func() {
-		sub := c.Subscribe("coordinator:effects")
-		go func() {
-			for event := range sub.Events() {
+		sub := c.subscribe("coordinator:effects")
+		c.goTracked(func() {
+			for {
+				var event player.Event
+				select {
+				case <-c.ctx.Done():
+					return
+				case ev, ok := <-sub.Events():
+					if !ok || c.ctx.Err() != nil {
+						return
+					}
+					event = ev
+				}
+				// The watch history write (and the trim after it) runs here: Close waits for it.
 				switch value := event.(type) {
 				case *player.PausedEvent:
 					c.updateContinuity(value.CurrentTime, value.Duration)
@@ -476,7 +637,7 @@ func (c *Coordinator) SetupSharedEffects() {
 					c.updateContinuity(value.CurrentTime, value.Duration)
 				}
 			}
-		}()
+		})
 	})
 }
 
@@ -498,7 +659,7 @@ func (c *Coordinator) updateProgressOnCompletion(state player.PlaybackState) {
 	progress := state.PlaybackInfo.Episode.GetProgressNumber()
 	total := state.PlaybackInfo.Media.Episodes
 
-	collection, err := c.platformRef.Get().GetAnimeCollection(context.Background(), false)
+	collection, err := c.platformRef.Get().GetAnimeCollection(c.ctx, false)
 	if err == nil {
 		if listEntry, hasEntry := collection.GetListEntryFromAnimeId(mediaID); hasEntry {
 			if listEntry.Progress != nil && progress <= *listEntry.Progress {
@@ -509,7 +670,10 @@ func (c *Coordinator) updateProgressOnCompletion(state player.PlaybackState) {
 
 	c.logger.Debug().Int("mediaId", mediaID).Int("progress", progress).Msg("mediacore: Updating entry progress")
 
-	err = c.platformRef.Get().UpdateEntryProgress(context.Background(), mediaID, progress, total)
+	if c.ctx.Err() != nil {
+		return
+	}
+	err = c.platformRef.Get().UpdateEntryProgress(c.ctx, mediaID, progress, total)
 	if err == nil && c.refreshAnimeCollectionFunc != nil {
 		c.refreshAnimeCollectionFunc()
 	} else if err != nil {

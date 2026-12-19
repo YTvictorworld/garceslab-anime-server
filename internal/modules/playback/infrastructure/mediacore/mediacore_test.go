@@ -1,15 +1,20 @@
 package mediacore
 
 import (
+	"context"
+	"fmt"
 	"seanime/internal/database/models"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library/application/continuity"
+	continuitycontract "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/player"
 	"seanime/internal/testmocks"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -467,3 +472,180 @@ func TestCoordinatorDoesNotUpdateProgressWhenDisabled(t *testing.T) {
 // secondTarget is a second player for the tests that switch between backends (the desktop mpv
 // core, the other real target, is parked).
 const secondTarget player.Target = "second"
+
+// blockingContinuity is a continuity manager whose watch history write blocks until unblock is
+// closed, like a slow trim of the history after the save (#279).
+type blockingContinuity struct {
+	continuitycontract.Manager // only the methods below are called
+	unblock                    <-chan player.Event
+	started                    chan struct{}
+	startOnce                  sync.Once
+	finished                   atomic.Bool
+}
+
+func (b *blockingContinuity) GetSettings() *continuitycontract.Settings {
+	return &continuitycontract.Settings{WatchContinuityEnabled: true}
+}
+
+func (b *blockingContinuity) UpdateWatchHistoryItem(*continuitycontract.UpdateWatchHistoryItemOptions) error {
+	b.startOnce.Do(func() { close(b.started) })
+	for range b.unblock {
+	}
+	b.finished.Store(true)
+	return nil
+}
+
+func waitClosed(t *testing.T, ch <-chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("timed out waiting for %s", what)
+	}
+}
+
+func pauseEvents(target player.Target) []player.Event {
+	session := player.SessionKey{Target: target, ClientID: "client-1", PlaybackID: "play-1"}
+	return []player.Event{
+		&player.PlaybackLoadedEvent{
+			BaseEvent: player.BaseEvent{Session: session},
+			State: player.PlaybackState{
+				ClientID: "client-1",
+				PlaybackInfo: &player.PlaybackInfo{
+					ID:           "play-1",
+					PlaybackType: player.PlaybackTypeLocalFile,
+					Media:        &anilist.BaseAnime{ID: 84},
+					Episode:      &anime.Episode{EpisodeNumber: 6},
+				},
+			},
+		},
+		&player.PausedEvent{BaseEvent: player.BaseEvent{Session: session}, CurrentTime: 61, Duration: 100},
+	}
+}
+
+// Close must not return while the watch history write it started on its event goroutine is
+// still running (#279): the write here only ends once Close has begun (it waits for a
+// subscriber channel that Close closes), so Close has to wait for it.
+func TestCoordinatorCloseWaitsForWatchHistoryWrite(t *testing.T) {
+	backend := newMockBackend(secondTarget)
+	writes := &blockingContinuity{started: make(chan struct{})}
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:            new(zerolog.Nop()),
+		ContinuityManager: writes,
+		Backends:          map[player.Target]Backend{secondTarget: backend},
+	})
+	writes.unblock = coordinator.Subscribe("close-watcher").Events()
+	// Before the fix Close never closes the watcher: release the write when the test ends.
+	t.Cleanup(func() { coordinator.Unsubscribe("close-watcher") })
+
+	coordinator.SetupSharedEffects()
+	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
+	for _, ev := range pauseEvents(secondTarget) {
+		backend.eventsCh <- ev
+	}
+	waitClosed(t, writes.started, "the watch history write")
+
+	require.NoError(t, coordinator.Close())
+	require.True(t, writes.finished.Load(), "Close returned while the watch history write was still running")
+}
+
+// cancellablePlatform blocks the progress update until its context is cancelled.
+type cancellablePlatform struct {
+	*testmocks.FakePlatform
+	started   chan struct{}
+	release   chan struct{}
+	cancelled atomic.Bool
+}
+
+func (p *cancellablePlatform) UpdateEntryProgress(ctx context.Context, _ int, _ int, _ *int) error {
+	close(p.started)
+	select {
+	case <-ctx.Done():
+		p.cancelled.Store(true)
+	case <-p.release:
+	}
+	return ctx.Err()
+}
+
+// Close cancels the progress update it started after a completed episode, and waits for it.
+func TestCoordinatorCloseCancelsProgressUpdate(t *testing.T) {
+	backend := newMockBackend(player.TargetVideoCore)
+	fake := &cancellablePlatform{
+		FakePlatform: testmocks.NewFakePlatformBuilder().
+			WithAnimeCollection(&anilist.AnimeCollection{
+				MediaListCollection: &anilist.AnimeCollection_MediaListCollection{},
+			}).
+			Build(),
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	// Before the fix the update is never cancelled: release it when the test ends.
+	t.Cleanup(func() { close(fake.release) })
+	var platformImpl platform.Platform = fake
+
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:      new(zerolog.Nop()),
+		PlatformRef: util.NewRef(platformImpl),
+		Backends:    map[player.Target]Backend{player.TargetVideoCore: backend},
+	})
+	coordinator.SetSettings(&models.Settings{Library: &models.LibrarySettings{AutoUpdateProgress: true}})
+
+	backend.eventsCh <- webPlayerLoadedEvent("/library/episode-13.mkv", 13)
+	backend.eventsCh <- webPlayerCompletedEvent("/library/episode-13.mkv")
+	waitClosed(t, fake.started, "the progress update")
+
+	require.NoError(t, coordinator.Close())
+	require.True(t, fake.cancelled.Load(), "Close returned without cancelling the progress update")
+}
+
+// An event callback may close the coordinator: Close then doesn't wait for the callback that
+// called it, two callbacks closing at once don't wait for each other, and a later Close returns.
+func TestCoordinatorCloseFromEventCallbacks(t *testing.T) {
+	backend := newMockBackend(secondTarget)
+	coordinator := NewCoordinator(NewCoordinatorOptions{
+		Logger:   new(zerolog.Nop()),
+		Backends: map[player.Target]Backend{secondTarget: backend},
+	})
+
+	// Both callbacks get the paused event, then close the coordinator at the same time.
+	bothPaused := make(chan struct{})
+	var paused sync.WaitGroup
+	paused.Add(2)
+	go func() { paused.Wait(); close(bothPaused) }()
+
+	closedFromCallback := make([]chan struct{}, 2)
+	for i := range closedFromCallback {
+		done := make(chan struct{})
+		closedFromCallback[i] = done
+		coordinator.RegisterEventCallback(func(ev player.Event) bool {
+			if _, ok := ev.(*player.PausedEvent); !ok {
+				return true
+			}
+			paused.Done()
+			<-bothPaused
+			_ = coordinator.Close()
+			close(done)
+			return false
+		})
+	}
+
+	coordinator.OpenAndAwait(secondTarget, "client-1", "Opening...")
+	for _, ev := range pauseEvents(secondTarget) {
+		backend.eventsCh <- ev
+	}
+	for i, done := range closedFromCallback {
+		waitClosed(t, done, fmt.Sprintf("Close called from callback %d", i))
+	}
+
+	closedAgain := make(chan struct{})
+	go func() { _ = coordinator.Close(); close(closedAgain) }()
+	waitClosed(t, closedAgain, "a second Close")
+
+	// After Close, a new subscriber gets a closed channel.
+	select {
+	case _, open := <-coordinator.Subscribe("late").Events():
+		require.False(t, open)
+	default:
+		t.Fatal("a subscriber created after Close is never closed")
+	}
+}
