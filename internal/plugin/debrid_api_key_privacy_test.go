@@ -351,7 +351,7 @@ func TestDebridKeyPromptRulesIgnoreCase(t *testing.T) {
 		{"DEBRID": map[string]interface{}{"apiKey": k}},
 		{"debrid": map[string]interface{}{"ClearApiKey": true}},
 	} {
-		require.Nil(t, promptCacheUnlessDebridKey(cache, in), "%v", in)
+		require.Nil(t, promptCacheUnlessSecret(cache, in), "%v", in)
 	}
-	require.NotNil(t, promptCacheUnlessDebridKey(cache, map[string]interface{}{"debrid": map[string]interface{}{"provider": "torbox"}}))
+	require.NotNil(t, promptCacheUnlessSecret(cache, map[string]interface{}{"debrid": map[string]interface{}{"provider": "torbox"}}))
 }
