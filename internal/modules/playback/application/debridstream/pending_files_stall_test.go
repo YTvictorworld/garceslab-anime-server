@@ -22,7 +22,9 @@ import (
 // (debrid.AddedTorrentStatusReader): done(n) is the fraction reported at the n-th read.
 type statusProvider struct {
 	pendingProvider
-	done func(read int) float64
+	done  func(read int) float64
+	state func(read int) string // nil: "downloading"
+	speed func(read int) int64  // nil: 0
 }
 
 func (p *statusProvider) AddedTorrentStatus(id string) (*debrid.AddedTorrentStatus, error) {
@@ -35,13 +37,94 @@ func (p *statusProvider) AddedTorrentStatus(id string) (*debrid.AddedTorrentStat
 	n := p.reads[hash]
 	p.pmu.Unlock()
 	done := p.done(n)
-	return &debrid.AddedTorrentStatus{Info: info, State: "downloading", Done: done, DownloadedBytes: int64(done * 1000), Seeders: 1}, nil
+	state, speed := "downloading", int64(0)
+	if p.state != nil {
+		state = p.state(n)
+	}
+	if p.speed != nil {
+		speed = p.speed(n)
+	}
+	return &debrid.AddedTorrentStatus{Info: info, State: state, Done: done, DownloadedBytes: int64(done * 1000), Seeders: 1, DownloadSpeed: speed}, nil
 }
 
 func stallTune(t *testing.T, stall, limit time.Duration) {
 	setTestTune(t, func(tu *tunables) {
 		tu.pendingFilesPoll, tu.pendingFilesStall, tu.pendingFilesLimit = 10*time.Millisecond, stall, limit
+		tu.pendingFilesSlowPhaseStall = time.Minute
 	})
+}
+
+// Review of #289: phases where the fraction doesn't move although the release is fine must not
+// be cut at the stall window. Each start below lasts 4 to 8 stall windows, then plays.
+func TestManualSelection_PhasesWithoutVisibleProgressAreNotCut(t *testing.T) {
+	tests := []struct {
+		name  string
+		done  func(int) float64
+		state func(int) string
+		speed func(int) int64
+	}{
+		{
+			// TorBox refreshes or rounds the fraction slowly; bytes are coming (speed > 0).
+			name:  "a big pack whose fraction moves slower than the stall window",
+			done:  func(int) float64 { return 0.37 },
+			speed: func(int) int64 { return 250_000 },
+		},
+		{
+			// metaDL with no seeder yet: nothing moves until the metadata is found.
+			name:  "fetching the metadata",
+			done:  func(int) float64 { return 0 },
+			state: func(int) string { return "metaDL" },
+		},
+		{
+			// The download is finished but the service is still processing it: 100 %, no files.
+			name:  "processing the finished download",
+			done:  func(int) float64 { return 1 },
+			state: func(int) string { return "completed" },
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stallTune(t, 50*time.Millisecond, time.Minute)
+			provider := &statusProvider{
+				pendingProvider: pendingProvider{
+					waitProvider: waitProvider{ready: map[string]bool{"nia": true}},
+					files:        map[string][]*debrid.TorrentItemFile{"nia": {torboxFile("nia.mkv", 0)}},
+					after:        30, // ~300 ms without visible progress, six stall windows
+				},
+				done: tt.done, state: tt.state, speed: tt.speed,
+			}
+			repo, ws, _ := newSessionTestRepo(t, provider)
+
+			require.NoError(t, repo.StartStream(context.Background(), manualStart("nia", niaMeGusta, nil)))
+
+			link := linkPayload(t, ws)
+			assert.Equal(t, "https://cdn.invalid/item-nia/episode.mkv", link.Url)
+			for _, m := range streamMessages(ws) {
+				assert.NotContains(t, m, "stopped")
+			}
+		})
+	}
+}
+
+// The slow phases still have a bound: a torrent whose metadata never comes is cut at the longer
+// window, not at the ceiling.
+func TestManualSelection_MetadataThatNeverComesIsCutAtTheLongerWindow(t *testing.T) {
+	stallTune(t, 50*time.Millisecond, time.Minute)
+	setTestTune(t, func(tu *tunables) { tu.pendingFilesSlowPhaseStall = 150 * time.Millisecond })
+	provider := &statusProvider{
+		pendingProvider: pendingProvider{
+			waitProvider: waitProvider{ready: map[string]bool{"nia": true}},
+			files:        map[string][]*debrid.TorrentItemFile{"nia": {torboxFile("x.mkv", 0)}},
+			after:        1 << 30,
+		},
+		done:  func(int) float64 { return 0 },
+		state: func(int) string { return "metaDL" },
+	}
+	repo, ws, _ := newSessionTestRepo(t, provider)
+
+	require.NoError(t, repo.StartStream(context.Background(), manualStart("nia", niaMeGusta, nil)))
+
+	waitForMessage(t, ws, "The download stopped: no progress for 150ms (at 0%). Try another release.")
 }
 
 // Before: a release picked by hand whose download stopped (no one sharing it) kept the start,

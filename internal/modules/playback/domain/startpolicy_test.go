@@ -13,6 +13,7 @@ func TestDefaultStartPolicy(t *testing.T) {
 	assert.Equal(t, 2*time.Second, p.FilesPoll)
 	assert.Equal(t, 2*time.Hour, p.FilesLimit, "only a safety net: the stall cuts a stuck download")
 	assert.Equal(t, 45*time.Second, p.FilesStall, "the same stall window as the language wait")
+	assert.Equal(t, 5*time.Minute, p.FilesSlowPhaseStall, "fetching the metadata, processing at 100 %")
 	assert.Equal(t, 5, p.FilesReadFailures)
 	assert.Equal(t, 3*time.Minute, p.LanguageWaitLimit)
 	assert.Equal(t, 45*time.Second, p.LanguageStall)
@@ -83,6 +84,9 @@ func TestDownloadSnapshotMoved(t *testing.T) {
 		{"a seeder came", base, with(func(s *DownloadSnapshot) { s.Seeders = 4 }), true},
 		{"a seeder left", base, with(func(s *DownloadSnapshot) { s.Seeders = 2 }), true},
 		{"the service's state changed", base, with(func(s *DownloadSnapshot) { s.State = "stalled (no seeds)" }), true},
+		{"bytes are coming although the fraction didn't move (slow refresh, big pack)", base, with(func(s *DownloadSnapshot) { s.Speed = 120_000 }), true},
+		{"a peer came", base, with(func(s *DownloadSnapshot) { s.Peers = 1 }), true},
+		{"peers that stay connected sending nothing (real TorBox: 0.6 %, 2 peers, speed 0)", with(func(s *DownloadSnapshot) { s.Peers = 2 }), with(func(s *DownloadSnapshot) { s.Peers = 2 }), false},
 		{"the first report", DownloadSnapshot{}, base, true},
 		{"the service tells nothing", DownloadSnapshot{}, DownloadSnapshot{}, false},
 		{"the service stopped telling", base, DownloadSnapshot{}, false},
@@ -111,7 +115,12 @@ func TestFilesWaitGivesUp(t *testing.T) {
 	}{
 		{"downloading and moving", time.Minute, 10 * time.Second, moving, "", false},
 		{"no progress for 45 s", time.Minute, 45 * time.Second, moving, "the download stopped: no progress for 45s (at 37%)", true},
-		{"stuck from the start", 45 * time.Second, 45 * time.Second, DownloadSnapshot{Reported: true, State: "metaDL"}, "the download stopped: no progress for 45s (at 0%)", true},
+		{"stuck from the start", 45 * time.Second, 45 * time.Second, DownloadSnapshot{Reported: true, State: "downloading"}, "the download stopped: no progress for 45s (at 0%)", true},
+		{"fetching the metadata for 2 min with no seeder: not cut", 2 * time.Minute, 2 * time.Minute, DownloadSnapshot{Reported: true, State: "metaDL"}, "", false},
+		{"fetching the metadata for 5 min: cut", 5 * time.Minute, 5 * time.Minute, DownloadSnapshot{Reported: true, State: "metaDL"}, "the download stopped: no progress for 5m0s (at 0%)", true},
+		{"processing at 100 % for 2 min, no file list yet: not cut", 30 * time.Minute, 2 * time.Minute, DownloadSnapshot{Reported: true, State: "completed", Done: 1}, "", false},
+		{"processing state: not cut at 45 s", 30 * time.Minute, time.Minute, DownloadSnapshot{Reported: true, State: "processing", Done: 0.99}, "", false},
+		{"at 100 % for 5 min: cut", 30 * time.Minute, 5 * time.Minute, DownloadSnapshot{Reported: true, State: "completed", Done: 1}, "the download stopped: no progress for 5m0s (at 100%)", true},
 		{"one hour downloading and still moving: not cut", time.Hour, time.Second, moving, "", false},
 		{"past the old 10 min limit and still moving: not cut", 11 * time.Minute, 2 * time.Second, moving, "", false},
 		{"the ceiling", 2 * time.Hour, time.Second, moving, "the release's files were not found within 2h0m0s", false},

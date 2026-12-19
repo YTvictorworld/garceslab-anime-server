@@ -360,5 +360,7 @@ func (t *TorBox) AddedTorrentStatus(id string) (*debrid.AddedTorrentStatus, erro
 		Done:            done,
 		DownloadedBytes: int64(done * float64(tr.Size)),
 		Seeders:         tr.Seeds,
+		Peers:           tr.Peers,
+		DownloadSpeed:   int64(max(tr.DownloadSpeed, 0)),
 	}, nil
 }

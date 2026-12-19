@@ -231,12 +231,21 @@ continues with the usual download wait.
   ("the release's files were not found within 2h0m0s (no one sharing it?)"). The release stays
   in the account either way.
   - **What counts as progress:** what the service reports on each read of the account
-    (`debrid.AddedTorrentStatusReader`): a change of the downloaded fraction or bytes, of the
-    number of seeders, or of the service's own state (`metaDL` → `downloading`: the metadata was
-    found). The first report counts. Peers and speed don't (they come and go without a byte
-    moving). TorBox reports `download_state`, `progress` (the bytes are progress × size) and
-    `seeds` even while its file list is still `null`. A service that reports nothing about the
-    download (only the file list) can't be judged stalled: only the ceiling applies to it.
+    (`debrid.AddedTorrentStatusReader`): a download speed above zero (bytes are coming even when
+    the fraction is refreshed or rounded slowly: a big pack can take more than 45 s per
+    percent), or a change of the downloaded fraction or bytes, of the number of seeders or peers,
+    or of the service's own state (`metaDL` → `downloading`: the metadata was found). The first
+    report counts. Peers that stay connected without sending anything don't: a real TorBox
+    torrent sat `incomplete` at 0.6 % with 2 peers and speed 0. TorBox reports
+    `download_state`, `progress` (about seven significant digits; the bytes are progress ×
+    size), `download_speed`, `seeds` and `peers` even while its file list is still `null`. A
+    service that reports nothing about the download (only the file list) can't be judged
+    stalled: only the ceiling applies to it.
+  - **Slow phases get 5 minutes instead of 45 s** (`StartPolicy.FilesSlowPhaseStall`): fetching
+    the torrent's metadata (a state with "meta", TorBox's `metaDL`, often with no seeder yet)
+    and processing the finished download (100 % or a "processing" state while the file list is
+    still empty). Nothing visibly moves then although the release is fine; a torrent whose
+    metadata never comes is still cut after 5 minutes, not at the ceiling.
 - **"Wait for the release with my language":** when the waited-for release's list can't be
   read, auto-select still waits for it instead of dropping it, and the stream start uses the
   same steps within `SEANIME_AUTOSELECT_LANGUAGE_WAIT`. The language wait's own "45 s without

@@ -45953,6 +45953,24 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Peers",
+        "jsonName": "Peers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DownloadSpeed",
+        "jsonName": "DownloadSpeed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -60074,6 +60092,17 @@
         "comments": []
       },
       {
+        "name": "FilesSlowPhaseStall",
+        "jsonName": "FilesSlowPhaseStall",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "FilesReadFailures",
         "jsonName": "FilesReadFailures",
         "goType": "int",
@@ -60162,12 +60191,31 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Peers",
+        "jsonName": "Peers",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Speed",
+        "jsonName": "Speed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " DownloadSnapshot is one report of the debrid service about a release it is downloading, as",
-      " far as the service tells (TorBox: its state, the done fraction, the bytes derived from it and",
-      " the seeders; zero fields when it doesn't tell)."
+      " far as the service tells (TorBox: its state, the done fraction with about seven significant",
+      " digits, the bytes derived from it, the speed, the seeders and the peers; zero fields when it",
+      " doesn't tell)."
     ]
   },
   {

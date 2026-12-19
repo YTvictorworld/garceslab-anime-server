@@ -52,3 +52,13 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   keeps the lookup (remembered from the previews, so it costs nothing). Test
   `TestManualSelection_UncachedPackWithChosenFileKeepsTheLookup` in
   `debridstream/skip_lookup_test.go`.
+
+## 2026-12 (review of #289: no false stalls)
+
+- **Speed, peers and slow phases** (`domain/startpolicy.go`: `DownloadSnapshot.Speed`, `Peers`,
+  `SlowPhase`, `FilesSlowPhaseStall`; `debrid/contracts/pending_files.go`; `torbox/file_list.go`):
+  a download speed above zero and a change of peers now count as progress (a big pack's
+  fraction can move slower than 45 s per percent), and fetching the metadata or processing the
+  finished download (100 %, no file list yet) gets 5 minutes instead of 45 s. Tests in
+  `domain/startpolicy_test.go`, `debridstream/pending_files_stall_test.go`,
+  `torbox/pending_files_test.go`.

@@ -31,6 +31,9 @@ type tunables struct {
 	// pendingFilesStall is how long that release's download may make no progress before the
 	// wait gives up (domain.StartPolicy.FilesStall).
 	pendingFilesStall time.Duration
+	// pendingFilesSlowPhaseStall replaces it while the service fetches the metadata or processes
+	// the finished download (domain.StartPolicy.FilesSlowPhaseStall).
+	pendingFilesSlowPhaseStall time.Duration
 	// rename moves a downloaded file or folder (os.Rename).
 	rename func(oldpath, newpath string) error
 }
@@ -56,6 +59,9 @@ func (t tunables) startPolicy() domain.StartPolicy {
 	}
 	if t.pendingFilesStall > 0 {
 		p.FilesStall = t.pendingFilesStall
+	}
+	if t.pendingFilesSlowPhaseStall > 0 {
+		p.FilesSlowPhaseStall = t.pendingFilesSlowPhaseStall
 	}
 	return p
 }

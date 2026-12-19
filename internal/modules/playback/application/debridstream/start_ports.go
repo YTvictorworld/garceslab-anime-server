@@ -57,6 +57,8 @@ func (m providerMetadata) AddedFiles(id string) (TorrentFiles, error) {
 				Done:     st.Done,
 				Bytes:    st.DownloadedBytes,
 				Seeders:  st.Seeders,
+				Peers:    st.Peers,
+				Speed:    st.DownloadSpeed,
 			},
 		}, nil
 	}

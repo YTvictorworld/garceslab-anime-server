@@ -101,7 +101,7 @@ func TestAddedTorrentStatusTellsTheDownloadProgress(t *testing.T) {
 
 	f := &fakeFileListTorBox{
 		cache:   map[string]cachedItem{},
-		account: &Torrent{ID: 7, Hash: "ccc", Name: "Show S01", Size: 1000, DownloadState: "downloading", Progress: 0.375, Seeds: 4},
+		account: &Torrent{ID: 7, Hash: "ccc", Name: "Show S01", Size: 1000, DownloadState: "downloading", Progress: 0.375, Seeds: 4, Peers: 9, DownloadSpeed: 2048.5},
 	}
 	tb := newFileListTorBox(t, f)
 
@@ -112,4 +112,6 @@ func TestAddedTorrentStatusTellsTheDownloadProgress(t *testing.T) {
 	assert.InDelta(t, 0.375, status.Done, 1e-9)
 	assert.EqualValues(t, 375, status.DownloadedBytes)
 	assert.Equal(t, 4, status.Seeders)
+	assert.Equal(t, 9, status.Peers)
+	assert.EqualValues(t, 2048, status.DownloadSpeed)
 }

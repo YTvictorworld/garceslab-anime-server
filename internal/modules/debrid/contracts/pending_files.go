@@ -46,4 +46,8 @@ type AddedTorrentStatus struct {
 	DownloadedBytes int64
 	// Seeders is how many seeders the service sees.
 	Seeders int
+	// Peers is how many peers the service is connected to.
+	Peers int
+	// DownloadSpeed is in bytes per second.
+	DownloadSpeed int64
 }
