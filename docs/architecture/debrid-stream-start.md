@@ -28,7 +28,7 @@ in Seanime.
 
 With the profile's "Wait for the release with my language", auto-select may pick an uncached
 release for its subtitle language and hands over the best cached release as a fallback. The
-link step then shows "Waiting for TorBox to prepare the Spanish release… N%" and gives up
+link step then shows "Downloading the Spanish release… N%" and gives up
 after `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min) or 45 s without progress: it adds the
 fallback, streams it ("Spanish release not ready, starting another release…") and logs why.
 The `linkMs` of the timing line then includes the wait. Details:
@@ -162,6 +162,20 @@ Since #278 the same rule covers the rest of the way to the player and the local 
 - `RedactText` keeps only the first 8 KB of a text (the cut is marked), so a whole answer body
   costs little to redact.
 
+### Clients don't learn which debrid service is used
+
+The owner wants the TV and the web never to learn which debrid service the server uses. What a
+stream start sends them never names it: the status texts are "Waiting for the release's
+files…" and "Downloading the Spanish release… 37%" (they were "Waiting for TorBox to find the
+release's files…" and "Waiting for TorBox to prepare the Spanish release… 37%"), and every error
+text a client reads (the "Failed to …" statuses, the player's abort reason, an awaited start's
+answer, the step reasons, the file list's error) goes through `domain.ClientText`
+(`internal/modules/playback/domain/clienttext.go`): a service name, alone ("torbox: Failed to
+add torrent") or in a host name, becomes "debrid service", and every link becomes "(link)"
+(its host names the service). The server's logs keep the names. Outside the stream start, the
+debrid settings (where the service is chosen) and the debrid account page still name it, and
+`/status` still tells the provider id (the TV's batch history relies on it).
+
 ## Search time
 
 ## Releases whose file list TorBox can't read yet (#74)
@@ -176,7 +190,7 @@ analyze torrent, torbox: torrent info timed out after 10s") and was never added.
 
 Now, when TorBox can't read the list (`debrid.ErrFileListUnavailable`: the lookup failed or
 timed out, or it answered without files), the release is **added first**. The TV shows
-"Waiting for TorBox to find the release's files…", the server reads the account's file list
+"Waiting for the release's files…", the server reads the account's file list
 every 2 s (TorBox lists an added torrent's files as soon as it has the metadata), then picks
 the file as for a manual pick (single file, the file chosen by hand, or the analyzer) and
 continues with the usual download wait.

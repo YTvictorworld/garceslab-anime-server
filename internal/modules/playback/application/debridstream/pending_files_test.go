@@ -134,7 +134,7 @@ func TestManualSelection_UncachedWithoutFileListIsAddedThenStreamed(t *testing.T
 	assert.Equal(t, "https://cdn.invalid/item-nia/episode.mkv", link.Url)
 	assert.Equal(t, []string{"nia"}, provider.addedHashes(), "added once")
 	assert.Equal(t, niaMeGusta+"/"+niaMeGusta+".mkv", provider.streamedFile("item-nia"))
-	assert.Contains(t, streamMessages(ws), "Waiting for TorBox to find the release's files…")
+	assert.Contains(t, streamMessages(ws), "Waiting for the release's files…")
 	for _, m := range streamMessages(ws) {
 		assert.NotContains(t, m, "Failed")
 	}

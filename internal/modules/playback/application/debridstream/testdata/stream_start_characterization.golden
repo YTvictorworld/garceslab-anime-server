@@ -174,7 +174,7 @@ StartStream: ok
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"-","message":"Checking subtitles…"}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"-","message":"Selecting best torrent..."}
 to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Adding torrent..."}
-to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Waiting for TorBox to prepare the Spanish release… 0%"}
+to=tv-a debrid-stream-state {"status":"downloading","torrentName":"Show - 01 [spa]","message":"Downloading the Spanish release… 0%"}
 to=tv-a debrid-stream-state {"status":"started","torrentName":"Show - 01 [spa]","message":"Stream started"}
 to=tv-a show-indefinite-loader "debridstream"
 -- after the fallback link

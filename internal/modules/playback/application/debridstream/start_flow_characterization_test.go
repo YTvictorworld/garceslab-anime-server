@@ -472,7 +472,7 @@ func TestCharacterizationDebridStreamStartFlow(t *testing.T) {
 		p.after = 1 << 30
 	})
 	s.start(&StartStreamOptions{MediaId: 1, EpisodeNumber: 9, AniDBEpisode: "9", Torrent: charTorrent("cw"), ClientId: "tv-a", PlaybackType: PlaybackTypeExternalPlayer})
-	s.waitMessage("find the release's files")
+	s.waitMessage("the release's files…")
 	fmt.Fprintf(&out, "CancelDirectStream: %v\n", s.repo.CancelDirectStream("tv-a", &CancelStreamOptions{RemoveTorrent: true}))
 	s.hides(2)
 	s.writeSorted("after cancel")

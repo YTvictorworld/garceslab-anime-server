@@ -47,8 +47,9 @@ func (r *startRun) moveOnce(to domain.StartState, reason string) {
 
 func (r *startRun) moveIf(to domain.StartState, reason string, unlessThere bool) {
 	// #272: reasons reach the client (an awaited start's answer: failure) and the log; they never
-	// hold a provider's link or token, whatever error text they were built from.
-	reason = logging.RedactText(reason)
+	// hold a provider's link or token, whatever error text they were built from, nor the debrid
+	// service's name (domain.ClientText).
+	reason = domain.ClientText(logging.RedactText(reason))
 	r.mu.Lock()
 	from := r.machine.State()
 	if unlessThere && from == to {

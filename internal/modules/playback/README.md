@@ -154,8 +154,8 @@ selecting → adding → downloading_in_debrid → choosing_file → waiting_lin
 |---|---|
 | taking the device's slot, the anime's information, auto-select or analysing the release picked by hand (its file, when the list is known) | `selecting` (refused for the slot: `cancelled`, "a newer start on this device replaced it" / "the device's viewing session ended") |
 | "Adding torrent..." | `adding` (replaced meanwhile: `cancelled`) |
-| "Downloading torrent..." / "Waiting for TorBox to prepare the Spanish release…" | `downloading_in_debrid` |
-| "Waiting for TorBox to find the release's files…" (a release added without its file list, #75) | `choosing_file` |
+| "Downloading torrent..." / "Downloading the Spanish release…" | `downloading_in_debrid` |
+| "Waiting for the release's files…" (a release added without its file list, #75) | `choosing_file` |
 | asking the service for the link (TorBox answers only when the download ends) | `waiting_link`; a progress report ("Downloading torrent: 45%") goes back to `downloading_in_debrid` |
 | the language wait gives up (#54) | `stalled`, then `adding` for the other release (a failed waited-for release goes straight to `adding`) |
 | the download of a release added without its file list makes no progress for 45 s | `stalled`, then `failed` ("The download stopped: no progress for 45s (at 12%). Try another release."), or `adding` for the fallback of a language wait |
