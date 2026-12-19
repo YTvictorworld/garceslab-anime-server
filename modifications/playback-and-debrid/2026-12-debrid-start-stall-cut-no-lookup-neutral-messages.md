@@ -85,3 +85,9 @@ Files: `internal/modules/playback/domain/startpolicy.go`, `internal/modules/play
   files…" for minutes. Now each read that reports the download sends its percentage, without
   the service's name. Test `TestManualSelection_UncachedDownloadShowsItsProgress` in
   `debridstream/pending_files_stall_test.go`.
+
+## 2026-12 (review of #289: the ceiling and the TV's viewer sessions)
+
+- **Documented** (`docs/architecture/debrid-stream-start.md`): a TV viewer session ends after
+  15 minutes without requests, which cancels its start, so the 2 h ceiling applies mostly to
+  the web and plugins. No code change.

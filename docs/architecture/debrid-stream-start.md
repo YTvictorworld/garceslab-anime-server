@@ -231,7 +231,9 @@ continues with the usual download wait.
   45s (at 12%). Try another release.". A slow download that keeps moving isn't cut; a ceiling of
   2 hours (`StartPolicy.FilesLimit`, it was a fixed 10 minutes before) is only a safety net
   ("the release's files were not found within 2h0m0s (no one sharing it?)"). The release stays
-  in the account either way.
+  in the account either way. On the TV the ceiling rarely matters: a viewer session ends after
+  15 minutes without requests from its device (`sessions.DefaultIdleTimeout`), which cancels
+  its start, so the 2 hours apply mostly to the web and to plugins.
   - **What counts as progress:** what the service reports on each read of the account
     (`debrid.AddedTorrentStatusReader`): a download speed above zero (bytes are coming even when
     the fraction is refreshed or rounded slowly: a big pack can take more than 45 s per
