@@ -42,3 +42,56 @@ func RedactURL(raw string) string {
 	}
 	return out
 }
+
+// RedactMagnet returns the part of a magnet link that is safe to log: its info hashes
+// ("magnet:?xt=urn:btih:<hash>", with "&…" when anything followed). The trackers ("tr=") of a
+// private tracker's release carry the user's passkey, so they, the name and every other
+// parameter are left out (#278). A magnet link without a readable info hash becomes "magnet:…";
+// anything that isn't a magnet link goes through RedactURL.
+func RedactMagnet(raw string) string {
+	raw = strings.TrimSpace(raw)
+	const prefix = "magnet:?"
+	if len(raw) < len(prefix) || !strings.EqualFold(raw[:len(prefix)], prefix) {
+		return RedactURL(raw)
+	}
+	query, err := url.ParseQuery(raw[len(prefix):])
+	if err != nil {
+		return "magnet:…"
+	}
+	var hashes []string
+	for _, xt := range query["xt"] {
+		if isInfoHashURN(xt) {
+			hashes = append(hashes, xt)
+		}
+	}
+	if len(hashes) == 0 {
+		return "magnet:…"
+	}
+	out := prefix + "xt=" + strings.Join(hashes, "&xt=")
+	if len(query) > 1 || len(query["xt"]) != len(hashes) {
+		out += "&…"
+	}
+	return out
+}
+
+// isInfoHashURN reports whether xt is "urn:btih:<hash>" or "urn:btmh:<hash>" with a hash of
+// letters and digits only.
+func isInfoHashURN(xt string) bool {
+	lower := strings.ToLower(xt)
+	var hash string
+	switch {
+	case strings.HasPrefix(lower, "urn:btih:"), strings.HasPrefix(lower, "urn:btmh:"):
+		hash = xt[len("urn:btih:"):]
+	default:
+		return false
+	}
+	if hash == "" {
+		return false
+	}
+	for _, c := range hash {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') {
+			return false
+		}
+	}
+	return true
+}

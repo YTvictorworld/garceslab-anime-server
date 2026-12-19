@@ -287,7 +287,7 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 // transfer (see hashCache), the only way to avoid creating duplicate transfers for a torrent we
 // already added is to check our own in-memory hashCache first.
 func (p *Premiumize) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
-	p.logger.Debug().Str("src", opts.MagnetLink).Msg("premiumize: AddTorrent called")
+	p.logger.Debug().Str("src", logging.RedactMagnet(opts.MagnetLink)).Msg("premiumize: AddTorrent called")
 
 	hash := opts.InfoHash
 	if hash == "" {

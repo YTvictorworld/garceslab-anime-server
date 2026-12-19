@@ -23,6 +23,8 @@ var (
 	// A bare URL, up to the first space or quote (trailing punctuation is given back, see
 	// splitTrailing).
 	bareURLPattern = regexp.MustCompile(`\b[a-zA-Z][a-zA-Z0-9+.\-]*://[^\s"'<>]+`)
+	// A magnet link: its trackers can carry a private tracker's passkey (RedactMagnet).
+	magnetPattern = regexp.MustCompile(`(?i)\bmagnet:\?[^\s"'<>]+`)
 
 	// The names of secret parameters. A bare "key" is not one: "sort key=title" is plain text.
 	secretNames = `token|access_token|refresh_token|api_?key|apitoken|api_token|auth|authorization|secret|client_secret|password|passkey`
@@ -44,13 +46,19 @@ var (
 )
 
 // RedactText returns text with every URL in it reduced to RedactURL (scheme and host: no user
-// name, password, path, query or fragment), JSON-escaped URLs included, and with secrets outside
+// name, password, path, query or fragment), JSON-escaped URLs included, every magnet link reduced
+// to RedactMagnet (its info hash), and with secrets outside
 // URLs replaced by Hidden: token-like parameters (also URL-encoded, "token%3D…"), JSON members
 // ("token":"…"), Authorization and API key headers, and bearer tokens.
 func RedactText(text string) string {
 	if text == "" {
 		return text
 	}
+	// Magnet links first: a tracker URL inside one is part of the link, not a URL of its own.
+	text = magnetPattern.ReplaceAllStringFunc(text, func(m string) string {
+		m, tail := splitTrailing(m)
+		return RedactMagnet(m) + tail
+	})
 	text = quotedURLPattern.ReplaceAllStringFunc(text, func(q string) string {
 		raw, err := strconv.Unquote(q)
 		if err != nil {

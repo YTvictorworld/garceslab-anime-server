@@ -55,3 +55,22 @@ func TestFailedRequestsNeverShowTheToken(t *testing.T) {
 	}
 	assert.NotContains(t, logs.String(), leakKey, "the log shows the token")
 }
+
+// #278: the magnet link of a release from a private tracker carries its passkey in the trackers;
+// adding it never logs it.
+func TestAddTorrentNeverLogsTheMagnetPasskey(t *testing.T) {
+	const passkey = "FAKEPASSKEY278"
+	p, _ := newFake(t, &fakeHashStore{rows: map[string]string{}}, func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "unavailable", http.StatusServiceUnavailable)
+	})
+	logs := &syncBuffer{}
+	logger := zerolog.New(logs).Level(zerolog.TraceLevel)
+	p.logger = &logger
+	p.apiKey = mo.Some(leakKey)
+
+	_, err := p.AddTorrent(debrid.AddTorrentOptions{MagnetLink: "magnet:?xt=urn:btih:abc&tr=https%3A%2F%2Ftracker.example%2F" + passkey + "%2Fannounce"})
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), passkey, "the error shows the passkey")
+	assert.Contains(t, logs.String(), "AddTorrent called", "the step is still logged")
+	assert.NotContains(t, logs.String(), passkey, "the log shows the passkey")
+}

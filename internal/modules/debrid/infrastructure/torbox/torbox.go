@@ -248,7 +248,7 @@ func (t *TorBox) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
 
-	t.logger.Trace().Str("magnetLink", opts.MagnetLink).Msg("torbox: Adding torrent")
+	t.logger.Trace().Str("magnetLink", logging.RedactMagnet(opts.MagnetLink)).Msg("torbox: Adding torrent")
 
 	err := writer.WriteField("magnet", opts.MagnetLink)
 	if err != nil {
