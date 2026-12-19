@@ -14,6 +14,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/shared/logging"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -190,7 +191,7 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 	// Authenticate the provider
 	err := r.provider.MustGet().Authenticate(r.settings.ApiKey)
 	if err != nil {
-		r.logger.Err(err).Msg("debrid: Failed to authenticate")
+		r.logger.Err(logging.RedactError(err)).Msg("debrid: Failed to authenticate")
 		r.provider = mo.None[debrid.Provider]()
 		// Cancel the download loop if it's running
 		if r.downloadLoopCancelFunc != nil {
