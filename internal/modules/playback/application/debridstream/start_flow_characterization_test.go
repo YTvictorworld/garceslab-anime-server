@@ -70,6 +70,23 @@ func (p *flowProvider) progressOf(id string) chan int {
 	return ch
 }
 
+// GetInstantAvailability: a hash whose file list is known before adding (or whose lookup fails)
+// is cached on the service; one whose list is pending isn't, so a manual pick of it is added
+// without the lookup.
+func (p *flowProvider) GetInstantAvailability(hashes []string) map[string]debrid.TorrentItemInstantAvailability {
+	p.fmu.Lock()
+	defer p.fmu.Unlock()
+	out := map[string]debrid.TorrentItemInstantAvailability{}
+	for _, h := range hashes {
+		_, known := p.info[h]
+		_, failing := p.infoErr[h]
+		if known || failing {
+			out[h] = debrid.TorrentItemInstantAvailability{}
+		}
+	}
+	return out
+}
+
 func (p *flowProvider) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.TorrentInfo, error) {
 	p.call("GetTorrentInfo hash=" + opts.InfoHash)
 	p.fmu.Lock()
@@ -455,7 +472,7 @@ func TestCharacterizationDebridStreamStartFlow(t *testing.T) {
 		p.after = 1 << 30
 	})
 	s.start(&StartStreamOptions{MediaId: 1, EpisodeNumber: 9, AniDBEpisode: "9", Torrent: charTorrent("cw"), ClientId: "tv-a", PlaybackType: PlaybackTypeExternalPlayer})
-	s.waitMessage("find the release's files")
+	s.waitMessage("the release's files…")
 	fmt.Fprintf(&out, "CancelDirectStream: %v\n", s.repo.CancelDirectStream("tv-a", &CancelStreamOptions{RemoveTorrent: true}))
 	s.hides(2)
 	s.writeSorted("after cancel")

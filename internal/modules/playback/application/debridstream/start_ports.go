@@ -9,6 +9,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/playback/domain"
 )
 
 // startPorts are the ports one start uses, on its provider.
@@ -26,18 +27,39 @@ func (r *Repository) startPortsFor(provider debrid.Provider) startPorts {
 		links: providerLinks{provider: provider},
 	}
 	if lister, ok := provider.(debrid.AddedTorrentFileLister); ok {
-		ports.metadata = providerMetadata{lister: lister}
+		status, _ := provider.(debrid.AddedTorrentStatusReader)
+		ports.metadata = providerMetadata{lister: lister, status: status}
 	}
 	return ports
 }
 
 // providerMetadata reads the file list from the account (services with
-// debrid.AddedTorrentFileLister, TorBox).
+// debrid.AddedTorrentFileLister, TorBox), and the download progress with it when the service
+// tells it (debrid.AddedTorrentStatusReader, nil otherwise).
 type providerMetadata struct {
 	lister debrid.AddedTorrentFileLister
+	status debrid.AddedTorrentStatusReader
 }
 
 func (m providerMetadata) AddedFiles(id string) (TorrentFiles, error) {
+	if m.status != nil {
+		st, err := m.status.AddedTorrentStatus(id)
+		if err != nil {
+			return TorrentFiles{}, err
+		}
+		info := st.Info
+		return TorrentFiles{
+			Ready: info != nil && len(info.Files) > 0,
+			Info:  info,
+			Progress: domain.DownloadSnapshot{
+				Reported: true,
+				State:    st.State,
+				Done:     st.Done,
+				Bytes:    st.DownloadedBytes,
+				Seeders:  st.Seeders,
+			},
+		}, nil
+	}
 	info, err := m.lister.AddedTorrentFiles(id)
 	if err != nil {
 		return TorrentFiles{}, err

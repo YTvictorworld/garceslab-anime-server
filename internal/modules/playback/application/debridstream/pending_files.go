@@ -12,11 +12,13 @@ package debridstream
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/playback/domain"
+	"strings"
 	"time"
 )
 
@@ -26,21 +28,46 @@ func supportsPendingFiles(p debrid.Provider) bool {
 	return ok
 }
 
-// pendingFilesMessage is the status text while the service fetches the release's metadata.
-func pendingFilesMessage(provider string) string {
-	return fmt.Sprintf("Waiting for %s to find the release's files…", provider)
+// pendingFilesMessage is the status text while the service fetches the release's metadata. It
+// never names the service: clients mustn't learn which one the server uses.
+func pendingFilesMessage() string {
+	return "Waiting for the release's files…"
+}
+
+// errDownloadStalled is the cause of a wait for the file list that gave up because the
+// download stopped making progress (domain.StartPolicy.FilesWaitGivesUp).
+var errDownloadStalled = errors.New("the download stopped making progress")
+
+// stalledError is a wait that gave up on a stalled download, with the reason in plain words
+// ("the download stopped: no progress for 45s (at 12%)").
+type stalledError struct{ reason string }
+
+func (e *stalledError) Error() string { return e.reason }
+func (e *stalledError) Unwrap() error { return errDownloadStalled }
+
+// stalledMessage is the client's text when the start gave up on a stalled download: plain
+// words and what to do ("The download stopped: no progress for 45s (at 12%). Try another
+// release.").
+func stalledMessage(err error) string {
+	reason := err.Error()
+	if reason != "" {
+		reason = strings.ToUpper(reason[:1]) + reason[1:]
+	}
+	return reason + ". Try another release."
 }
 
 // waitForAddedFiles reads the file list of the account's torrent id every policy.FilesPoll until
-// it has files, ctx ends or policy.FilesLimit passes. Transient read errors are retried
-// (policy.FilesReadFailures in a row end the wait).
+// it has files or ctx ends. It gives up when the download the service reports stops moving for
+// policy.FilesStall (a *stalledError), or after the policy.FilesLimit ceiling (plan §4.6 bis: no
+// fixed short limit, a slow download that keeps moving isn't cut). Transient read errors are
+// retried (policy.FilesReadFailures in a row end the wait).
 func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata TorrentMetadata, id string) (*debrid.TorrentInfo, error) {
 	if metadata == nil {
 		return nil, errNoAddedFileLister
 	}
-	parent := ctx
-	ctx, cancel := context.WithTimeout(ctx, policy.FilesLimit)
-	defer cancel()
+	began := time.Now()
+	lastMove := began
+	var last domain.DownloadSnapshot
 	tick := time.NewTicker(policy.FilesPoll)
 	defer tick.Stop()
 	var lastErr error
@@ -58,16 +85,25 @@ func waitForAddedFiles(ctx context.Context, policy domain.StartPolicy, metadata 
 			}
 		default:
 			failures = 0
+			if files.Progress.Moved(last) {
+				lastMove = time.Now()
+			}
+			if files.Progress.Reported {
+				last = files.Progress
+			}
+		}
+		if reason, stalled, gaveUp := policy.FilesWaitGivesUp(time.Since(began), time.Since(lastMove), last); gaveUp {
+			if stalled {
+				return nil, &stalledError{reason: reason}
+			}
+			if lastErr != nil {
+				return nil, fmt.Errorf("%s: %w", reason, lastErr)
+			}
+			return nil, fmt.Errorf("%s (no one sharing it?)", reason)
 		}
 		select {
 		case <-ctx.Done():
-			if parent.Err() == nil { // our limit, not the stream's end
-				if lastErr != nil {
-					return nil, fmt.Errorf("the release's files were not found within %s: %w", policy.FilesLimit, lastErr)
-				}
-				return nil, fmt.Errorf("the release's files were not found within %s (no one sharing it?)", policy.FilesLimit)
-			}
-			return nil, parent.Err()
+			return nil, ctx.Err()
 		case <-tick.C:
 		}
 	}

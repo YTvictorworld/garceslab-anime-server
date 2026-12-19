@@ -323,9 +323,24 @@ func swarmUnavailable(err error) error {
 // while TorBox is still fetching the torrent's metadata. A non-empty list is remembered for the
 // torrent's hash, like a cached one.
 func (t *TorBox) AddedTorrentFiles(id string) (*debrid.TorrentInfo, error) {
+	status, err := t.AddedTorrentStatus(id)
+	if err != nil {
+		return nil, err
+	}
+	return status.Info, nil
+}
+
+// AddedTorrentStatus reads the account's torrent id once (debrid.AddedTorrentStatusReader): its
+// files, as AddedTorrentFiles, and its download progress. TorBox has no file list while it
+// downloads an uncached torrent (`files: null` until the download ends), but it tells the
+// state, the done fraction and the seeders: the stream start gives up when they stop moving.
+func (t *TorBox) AddedTorrentStatus(id string) (*debrid.AddedTorrentStatus, error) {
 	tr, err := t.getTorrent(id)
 	if err != nil {
 		return nil, err
+	}
+	if tr == nil {
+		return nil, fmt.Errorf("torbox: torrent %s not found", id)
 	}
 	files := make([]*TorrentInfoFile, 0, len(tr.Files))
 	for _, f := range tr.Files {
@@ -338,5 +353,12 @@ func (t *TorBox) AddedTorrentFiles(id string) (*debrid.TorrentInfo, error) {
 	if len(info.Files) > 0 && tr.Hash != "" {
 		t.fileLists().put(tr.Hash, info)
 	}
-	return info, nil
+	done := min(max(tr.Progress, 0), 1)
+	return &debrid.AddedTorrentStatus{
+		Info:            info,
+		State:           tr.DownloadState,
+		Done:            done,
+		DownloadedBytes: int64(done * float64(tr.Size)),
+		Seeders:         tr.Seeds,
+	}, nil
 }

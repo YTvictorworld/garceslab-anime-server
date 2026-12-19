@@ -28,7 +28,7 @@ in Seanime.
 
 With the profile's "Wait for the release with my language", auto-select may pick an uncached
 release for its subtitle language and hands over the best cached release as a fallback. The
-link step then shows "Waiting for TorBox to prepare the Spanish release… N%" and gives up
+link step then shows "Downloading the Spanish release… N%" and gives up
 after `SEANIME_AUTOSELECT_LANGUAGE_WAIT` (default 3 min) or 45 s without progress: it adds the
 fallback, streams it ("Spanish release not ready, starting another release…") and logs why.
 The `linkMs` of the timing line then includes the wait. Details:
@@ -162,6 +162,20 @@ Since #278 the same rule covers the rest of the way to the player and the local 
 - `RedactText` keeps only the first 8 KB of a text (the cut is marked), so a whole answer body
   costs little to redact.
 
+### Clients don't learn which debrid service is used
+
+The owner wants the TV and the web never to learn which debrid service the server uses. What a
+stream start sends them never names it: the status texts are "Waiting for the release's
+files…" and "Downloading the Spanish release… 37%" (they were "Waiting for TorBox to find the
+release's files…" and "Waiting for TorBox to prepare the Spanish release… 37%"), and every error
+text a client reads (the "Failed to …" statuses, the player's abort reason, an awaited start's
+answer, the step reasons, the file list's error) goes through `domain.ClientText`
+(`internal/modules/playback/domain/clienttext.go`): a service name, alone ("torbox: Failed to
+add torrent") or in a host name, becomes "debrid service", and every link becomes "(link)"
+(its host names the service). The server's logs keep the names. Outside the stream start, the
+debrid settings (where the service is chosen) and the debrid account page still name it, and
+`/status` still tells the provider id (the TV's batch history relies on it).
+
 ## Search time
 
 ## Releases whose file list TorBox can't read yet (#74)
@@ -176,17 +190,42 @@ analyze torrent, torbox: torrent info timed out after 10s") and was never added.
 
 Now, when TorBox can't read the list (`debrid.ErrFileListUnavailable`: the lookup failed or
 timed out, or it answered without files), the release is **added first**. The TV shows
-"Waiting for TorBox to find the release's files…", the server reads the account's file list
+"Waiting for the release's files…", the server reads the account's file list
 every 2 s (TorBox lists an added torrent's files as soon as it has the metadata), then picks
 the file as for a manual pick (single file, the file chosen by hand, or the analyzer) and
 continues with the usual download wait.
 
-- **Manual pick:** the wait for the file list is limited to 10 minutes ("the release's files
-  were not found within 10m0s (no one sharing it?)"); the release stays in the account.
+- **No useless lookup for a release known to be uncached** (plan §4.6 bis): a manual pick first
+  asks the service whether it has the release cached. When it says no, the start no longer asks
+  it for the file list anyway (TorBox's `torrentinfo` swarm lookup: about 10 s, and it almost
+  never finishes for a fresh release): it adds the release straight away and chooses the file
+  from the account's list, with the same choice (the only file, the file picked by hand, or the
+  analyzer). In the real #75 test this saves the ~10 s the answer took before the add. A service
+  without `debrid.AddedTorrentFileLister` still does the lookup (it has no other way to choose
+  the file), and so does auto-select's waited-for language release (`resolveWaiting`): its file
+  is chosen with auto-select's own fallbacks (the single video file, the season/episode mapping,
+  the absolute marker) and its "same work?" check, which need the list; only when the lookup
+  fails does it go to the account's list.
+- **Stall cutoff, not a fixed limit** (plan §4.6 bis): the wait for the file list gives up when
+  the download **stops making progress for 45 s** (`StartPolicy.FilesStall`): the start goes
+  through `stalled`, then `failed`, and the client reads "The download stopped: no progress for
+  45s (at 12%). Try another release.". A slow download that keeps moving isn't cut; a ceiling of
+  2 hours (`StartPolicy.FilesLimit`, it was a fixed 10 minutes before) is only a safety net
+  ("the release's files were not found within 2h0m0s (no one sharing it?)"). The release stays
+  in the account either way.
+  - **What counts as progress:** what the service reports on each read of the account
+    (`debrid.AddedTorrentStatusReader`): a change of the downloaded fraction or bytes, of the
+    number of seeders, or of the service's own state (`metaDL` → `downloading`: the metadata was
+    found). The first report counts. Peers and speed don't (they come and go without a byte
+    moving). TorBox reports `download_state`, `progress` (the bytes are progress × size) and
+    `seeds` even while its file list is still `null`. A service that reports nothing about the
+    download (only the file list) can't be judged stalled: only the ceiling applies to it.
 - **"Wait for the release with my language":** when the waited-for release's list can't be
   read, auto-select still waits for it instead of dropping it, and the stream start uses the
-  same steps within `SEANIME_AUTOSELECT_LANGUAGE_WAIT`. Fetching the metadata isn't counted
-  as "45 s without progress"; the time limit still applies, then the fallback starts.
+  same steps within `SEANIME_AUTOSELECT_LANGUAGE_WAIT`. The language wait's own "45 s without
+  progress" isn't counted while the files are awaited (that wait reads only the link step's
+  progress), but the file-list stall cutoff above is: a stalled download falls back to the
+  other release as soon as it stalls; the time limit still applies too.
 - A missing API key or a rate limit (429) is still an error. Other services keep Seanime's
   behaviour (only TorBox implements `debrid.AddedTorrentFileLister`).
 - Normal auto-select (no language wait) still skips a candidate whose list can't be read and
@@ -221,9 +260,13 @@ go test ./internal/modules/debrid/infrastructure/torbox/ ./internal/modules/rele
 - `client/start_timings_test.go`: the log line's fields, written once, no secrets.
 - `client/pending_files_test.go`, `torbox/pending_files_test.go` (#74): an uncached release
   whose file list TorBox can't read is added, its file is chosen from the account's list (also
-  the one picked by hand in a pack) and streamed; the 10 min limit; a service without the
+  the one picked by hand in a pack) and streamed; the ceiling; a service without the
   account file list keeps the error; with "wait for my language", metadata fetching isn't a
-  stall and the time limit still falls back. `autoselect/language_hints_test.go`: the
+  stall and the time limit still falls back. `debridstream/pending_files_stall_test.go`: a
+  download stuck at 12% gives up at the stall (`stalled`, then `failed`, the plain message), a
+  slow one that keeps moving isn't cut, a stalled waited-for language release falls back;
+  `domain/startpolicy_test.go`: what counts as progress and when the wait gives up (an hour of
+  downloading in microseconds). `autoselect/language_hints_test.go`: the
   waited-for release stays picked when its list can't be read.
 - `client/provider_link_logs_test.go`, `torrentstream/provider_link_logs_test.go`,
   `autoselect/provider_link_logs_test.go` (#79): with a provider link holding a fake secret, a
