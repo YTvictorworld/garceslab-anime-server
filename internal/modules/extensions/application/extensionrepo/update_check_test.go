@@ -26,9 +26,6 @@ func TestUpdateCheckDoesNotRaceWithReaders(t *testing.T) {
 }
 
 // Close stops the background update check, which otherwise runs for the life of the process
-// (one goroutine per repository).
-
-// Close stops the background update check, which otherwise runs for the life of the process
 // (one goroutine per repository), both while it waits for the first load and between checks.
 func TestCloseStopsTheUpdateCheck(t *testing.T) {
 	repo, _ := newExternalExtensionTestRepository(t)

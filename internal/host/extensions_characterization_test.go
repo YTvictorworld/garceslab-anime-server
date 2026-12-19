@@ -457,6 +457,10 @@ func (r *extCharRecorder) connectEvents() *extEventsClient {
 			c.mu.Unlock()
 		}
 	}()
+	// The dial returns after the upgrade, but the server registers the connection (and only then
+	// sends it the client identity) a moment later: wait for it, or an event sent to this client
+	// right away could be lost.
+	_ = c.waitFor(r.t, "client-identity")
 	return c
 }
 

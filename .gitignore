@@ -79,8 +79,8 @@ codegen/generated/hooks.mdx
 
 native-builds
 
-internal/extension_repo/**/test*.*
-internal/extension_repo/goja_plugin_test
+internal/modules/extensions/application/extensionrepo/**/test*.*
+internal/modules/extensions/application/extensionrepo/goja_plugin_test
 
 *.sh
 !branding/export.sh

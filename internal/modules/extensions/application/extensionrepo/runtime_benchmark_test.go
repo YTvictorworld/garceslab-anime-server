@@ -3,7 +3,7 @@ package extension_repo
 // Benchmarks of the extension runtime (refactor step S-18b moves it; run them before and after a
 // move to see it costs nothing):
 //
-//	go test ./internal/extension_repo -run '^$' -bench 'GojaProviderStartup|PluginHookDispatch' -benchmem
+//	go test ./internal/modules/extensions/application/extensionrepo -run '^$' -bench 'GojaProviderStartup|PluginHookDispatch' -benchmem
 
 import (
 	"seanime/internal/events"
