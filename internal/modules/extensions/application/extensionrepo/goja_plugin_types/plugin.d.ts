@@ -2090,7 +2090,10 @@ declare namespace $ui {
     interface DebridSettings {
         enabled: boolean
         provider: string
-        apiKey: string
+        /**
+         * Whether a debrid API key is stored. The key itself stays on the server and is never given to plugins.
+         */
+        apiKeyConfigured: boolean
         includeDebridStreamInLibrary: boolean
         streamAutoSelect: boolean
         streamPreferredResolution: string

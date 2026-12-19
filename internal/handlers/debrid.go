@@ -22,7 +22,7 @@ import (
 // HandleGetDebridSettings
 //
 //	@summary get debrid settings.
-//	@desc This returns the debrid settings.
+//	@desc This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored).
 //	@returns models.DebridSettings
 //	@route /api/v1/debrid/settings [GET]
 func (h *Handler) HandleGetDebridSettings(c echo.Context) error {
@@ -31,7 +31,7 @@ func (h *Handler) HandleGetDebridSettings(c echo.Context) error {
 		return h.RespondWithError(c, errors.New("debrid settings not found"))
 	}
 
-	return h.RespondWithData(c, debridSettings)
+	return h.RespondWithData(c, debridSettings.ForClient())
 }
 
 // HandleSaveDebridSettings
@@ -39,6 +39,8 @@ func (h *Handler) HandleGetDebridSettings(c echo.Context) error {
 //	@summary save debrid settings.
 //	@desc This saves the debrid settings.
 //	@desc The client should refetch the server status.
+//	@desc An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.
+//	@desc The answer never holds the key (#277).
 //	@returns models.DebridSettings
 //	@route /api/v1/debrid/settings [PATCH]
 func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
@@ -52,6 +54,9 @@ func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
 		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
+	prev, _ := h.App.Database.GetDebridSettings()
+	b.Settings.KeepStoredApiKey(prev)
+
 	settings, err := h.App.Database.UpsertDebridSettings(&b.Settings)
 	if err != nil {
 		return h.RespondWithError(c, logging.RedactError(err))
@@ -59,7 +64,7 @@ func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
 
 	h.App.InitOrRefreshDebridSettings()
 
-	return h.RespondWithData(c, settings)
+	return h.RespondWithData(c, settings.ForClient())
 }
 
 // HandleGetDummyDebridSettings

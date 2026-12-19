@@ -8986,7 +8986,25 @@
         "jsonName": "apiKey",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ApiKeyConfigured",
+        "jsonName": "apiKeyConfigured",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClearApiKey",
+        "jsonName": "clearApiKey",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -9018,7 +9036,12 @@
         "comments": []
       }
     ],
-    "comments": [],
+    "comments": [
+      " DebridSettings are the debrid settings. The API key stays on the server (#277): the JSON of these",
+      " settings (MarshalJSON, debrid_settings_privacy.go) never holds it, only ApiKeyConfigured. A client",
+      " that saves them sends an empty ApiKey to keep the stored key, a new one to replace it, or",
+      " ClearApiKey to remove it (KeepStoredApiKey)."
+    ],
     "embeddedStructNames": [
       "models.BaseModel"
     ]
