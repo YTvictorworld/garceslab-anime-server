@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"sync/atomic"
 
 	"github.com/goccy/go-json"
 	"github.com/labstack/echo/v4"
@@ -48,7 +49,9 @@ type (
 	}
 )
 
-var cachedDocs []*ApiDocsGroup
+// cachedDocs are the grouped API docs, downloaded once. Concurrent requests read and write it
+// (Garceslab Anime: it was a plain variable, a data race).
+var cachedDocs atomic.Pointer[[]*ApiDocsGroup]
 
 // HandleGetDocs
 //
@@ -57,8 +60,8 @@ var cachedDocs []*ApiDocsGroup
 //	@returns []handlers.ApiDocsGroup
 func (h *Handler) HandleGetDocs(c echo.Context) error {
 
-	if len(cachedDocs) > 0 {
-		return h.RespondWithData(c, cachedDocs)
+	if docs := cachedDocs.Load(); docs != nil && len(*docs) > 0 {
+		return h.RespondWithData(c, *docs)
 	}
 
 	// Read the file
@@ -95,10 +98,11 @@ func (h *Handler) HandleGetDocs(c echo.Context) error {
 		group.Handlers = append(group.Handlers, handler)
 	}
 
-	cachedDocs = make([]*ApiDocsGroup, 0, len(groups))
+	docs := make([]*ApiDocsGroup, 0, len(groups))
 	for _, group := range groups {
-		cachedDocs = append(cachedDocs, group)
+		docs = append(docs, group)
 	}
+	cachedDocs.Store(&docs)
 
 	return h.RespondWithData(c, groups)
 }

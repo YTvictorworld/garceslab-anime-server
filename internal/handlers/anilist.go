@@ -7,6 +7,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/util/result"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -64,7 +65,9 @@ func (h *Handler) HandleGetRawAnimeCollection(c echo.Context) error {
 	return h.RespondWithData(c, animeCollection)
 }
 
-var tagsCache *anilist.MediaTagMap
+// tagsCache is the tag list of the raw anime collection; requests read and write it while an
+// AniList refresh clears it (Garceslab Anime: it was a plain variable, a data race).
+var tagsCache atomic.Pointer[anilist.MediaTagMap]
 
 // HandleGetRawAnimeCollectionTags
 //
@@ -74,11 +77,11 @@ var tagsCache *anilist.MediaTagMap
 //	@route /api/v1/anilist/collection/raw/tags [GET]
 func (h *Handler) HandleGetRawAnimeCollectionTags(c echo.Context) error {
 	h.App.OnRefreshAnilistCollectionFuncs.Set("HandleGetRawAnimeCollectionTags", func() {
-		tagsCache = nil
+		tagsCache.Store(nil)
 	})
 
-	if tagsCache != nil {
-		return h.RespondWithData(c, *tagsCache)
+	if tags := tagsCache.Load(); tags != nil {
+		return h.RespondWithData(c, *tags)
 	}
 
 	userName := h.App.GetUsername()
@@ -92,7 +95,7 @@ func (h *Handler) HandleGetRawAnimeCollectionTags(c echo.Context) error {
 	}
 
 	tags := anilist.MediaTagMapFromAnimeCollectionTags(ret)
-	tagsCache = &tags
+	tagsCache.Store(&tags)
 
 	return h.RespondWithData(c, tags)
 }

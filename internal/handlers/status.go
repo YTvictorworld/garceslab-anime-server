@@ -18,6 +18,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -204,7 +205,10 @@ func (h *Handler) HandleGetLogContent(c echo.Context) error {
 	return h.RespondWithData(c, content)
 }
 
-var newestLogFilename = ""
+// newestLogFilename is the newest server log (it can't be deleted). Listing the logs writes it
+// while deleting logs reads it, from concurrent requests (Garceslab Anime: it was a plain
+// variable, a data race).
+var newestLogFilename atomic.Pointer[string]
 
 // HandleGetLogFilenames
 //
@@ -248,7 +252,7 @@ func (h *Handler) HandleGetLogFilenames(c echo.Context) error {
 		})
 		for _, filename := range filenames {
 			if strings.HasPrefix(strings.ToLower(filename), "seanime-") {
-				newestLogFilename = filename
+				newestLogFilename.Store(&filename)
 				break
 			}
 		}
@@ -302,7 +306,7 @@ func (h *Handler) HandleDeleteLogs(c echo.Context) error {
 
 		for _, filename := range b.Filenames {
 			if util.NormalizePath(filepath.Base(path)) == util.NormalizePath(filename) {
-				if util.NormalizePath(newestLogFilename) == util.NormalizePath(filename) {
+				if newest := newestLogFilename.Load(); newest != nil && util.NormalizePath(*newest) == util.NormalizePath(filename) {
 					return fmt.Errorf("cannot delete the newest log file")
 				}
 				if err := os.Remove(path); err != nil {
