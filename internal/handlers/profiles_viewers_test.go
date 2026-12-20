@@ -25,6 +25,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gorilla/websocket"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
@@ -333,10 +334,23 @@ func TestDirectSessionDisconnectGraceThroughTheWebsocketHooks(t *testing.T) {
 	_, token := env.session("Ana", "tv-ana")
 	code, _ := startDirect(env, "tv-ana", token, 1)
 	require.Equal(t, 200, code)
-	h := &Handler{App: env.app}
-	h.viewerWebsocketDisconnected("tv-ana")
-	_, ok := env.app.ViewerSessions().Get("tv-ana")
-	require.False(t, ok)
+	// The device's websocket (/events, the system module's since refactor step S-19 (b)) opens
+	// and closes: its disconnect starts the grace, which is none here.
+	srv := httptest.NewServer(env.e)
+	t.Cleanup(srv.Close)
+	header := http.Header{}
+	header.Set(clientIdHeaderName, "tv-ana")
+	header.Set(clientIdProofHeaderName, generateClientIdentityProof(env.app, "tv-ana"))
+	conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(srv.URL, "http")+"/events", header)
+	require.NoError(t, err)
+	_ = conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+	_, _, err = conn.ReadMessage() // its identity event: the handler is past the upgrade
+	require.NoError(t, err)
+	require.NoError(t, conn.Close())
+	require.Eventually(t, func() bool {
+		_, ok := env.app.ViewerSessions().Get("tv-ana")
+		return !ok
+	}, 5*time.Second, 10*time.Millisecond)
 	require.True(t, ws.has("tv-ana", sessions.EventSessionEnded, "disconnected"))
 }
 

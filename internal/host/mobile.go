@@ -26,11 +26,18 @@ func MobileConfigOptions(flags core.SeanimeFlags) *core.ConfigOptions {
 	}
 }
 
-// MobileModuleRoutes are the modules' routes the mobile server mounts: the playback module's
+// MobileModuleRoutes are the modules' routes the mobile server mounts: the routes that moved from
+// internal/handlers into modules (refactor step S-19 (b), newWebModules), the playback module's
 // (the per-device manual tracking) and the extensions module's (the extension routes, refactor
 // step S-18b), with the same ports as in the normal server (playbackPorts, extensionsPorts).
 func MobileModuleRoutes(app *core.App) handlers.ModuleRoutes {
+	// The modules whose routes moved from internal/handlers (refactor step S-19 (b)) first, as in
+	// the normal server.
+	web := newWebModules(app)
 	var routes []func(v1 *echo.Group)
+	for _, m := range web.list() {
+		routes = append(routes, m.Routes)
+	}
 	if m := playbackModuleOf(app); m != nil {
 		m.SetPorts(playbackPorts(app))
 		routes = append(routes, m.Routes)
@@ -39,14 +46,11 @@ func MobileModuleRoutes(app *core.App) handlers.ModuleRoutes {
 		m.SetPorts(extensionsPorts(app))
 		routes = append(routes, m.Routes)
 	}
-	if len(routes) == 0 {
-		return handlers.ModuleRoutes{}
-	}
-	return handlers.ModuleRoutes{V1: func(v1 *echo.Group) {
+	return web.routeSetup(handlers.ModuleRoutes{V1: func(v1 *echo.Group) {
 		for _, add := range routes {
 			add(v1)
 		}
-	}}
+	}})
 }
 
 // MobileApp is the mobile server's app. The mobile server (mobile/) builds and runs it through

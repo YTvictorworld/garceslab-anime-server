@@ -1,90 +1,54 @@
-package handlers
+package webapi
 
 import (
-	"net/http"
 	"seanime/internal/events"
-	"seanime/internal/security"
 
 	"github.com/goccy/go-json"
 	"github.com/gorilla/websocket"
 	"github.com/labstack/echo/v4"
 )
 
-var (
-	upgrader = websocket.Upgrader{
-		CheckOrigin: func(*http.Request) bool { return false },
-	}
-)
-
-// beforeWebsocketUpgradeHook runs after the connection is registered, before the upgrade. Tests only.
-var beforeWebsocketUpgradeHook func(clientID string)
-
-// afterWebsocketUpgradeHook runs right after the upgrade, before the connection starts sending.
-// Tests only: it widens the window in which an event could reach a connection not yet registered.
-var afterWebsocketUpgradeHook func(clientID string)
-
 // webSocketEventHandler creates a new websocket handler for real-time event communication
 func (h *Handler) webSocketEventHandler(c echo.Context) error {
-	req := c.Request()
-	if !websocketUpgradeRateLimits.allow(websocketUpgradeRateLimitKey(req), maxWebsocketAttemptsPerWindow, websocketUpgradeWindow) {
-		return c.JSON(http.StatusTooManyRequests, NewErrorResponse(errTooManyRequests))
+	// The access checks (the upgrade and failed-login rate limits, the server password and the
+	// page's origin) are the security module's (refactor step S-19 (b)); they answer the request
+	// themselves when they refuse it.
+	if handled, err := h.Security.GuardWebsocket(c); handled {
+		return err
 	}
 
-	// When a server password is set, require auth via query param
-	if h.App.Config.Server.Password != "" {
-		token := c.QueryParam("token")
-		if token != h.App.ServerPasswordHash {
-			authKey := authFailureRateLimitKey(req)
-			if !authFailureRateLimits.allow(authKey, maxAuthFailuresPerWindow, authFailureWindow) {
-				return c.JSON(http.StatusTooManyRequests, NewErrorResponse(errTooManyAuthenticationAttempts))
-			}
-			return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-		}
+	contextClientId := h.Security.ContextClientID(c)
 
-		authFailureRateLimits.reset(authFailureRateLimitKey(req))
-	}
-
-	contextClientId := getContextClientId(c)
-
-	if h.App.Config.Server.Password == "" {
-		if !security.IsLax() && reqHasOriginMetadata(req) && !isRequestFromTrustedOrigin(req) && !isRequestFromAllowlistedOrigin(req, h.App.Config.Server.AccessAllowlist) {
-			return c.JSON(http.StatusForbidden, NewErrorResponse(errPrivilegedExecutionDenied))
-		}
-	}
-
-	requestUpgrader := upgrader
-	requestUpgrader.CheckOrigin = func(r *http.Request) bool {
-		return isRequestPermitted(r, h.App.Config.Server.Password, h.App.Config.Server.AccessAllowlist)
-	}
+	requestUpgrader := websocket.Upgrader{CheckOrigin: h.Security.WebsocketOriginPermitted}
 
 	// Get connection ID from query parameter
 	id := contextClientId
 	if id == "" {
 		id = "0"
 	}
-	platform := getClientPlatformFromContext(c)
+	platform := h.Security.ContextClientPlatform(c)
 
 	// Garceslab Anime: register the connection before the upgrade answer reaches the client, with
 	// its identity event queued first. It was added after the upgrade, so an event sent right
 	// after the client connected could be lost (#292). Events wait in the queue until the
 	// websocket is open.
-	h.tagWebsocketProfile(c, id) // profiles-hook: route per-profile events to this connection
-	conn := h.App.WSEventManager.RegisterConn(id, platform, events.WSEvent{
+	h.Profiles.TagWebsocketProfile(c, id) // profiles-hook: route per-profile events to this connection
+	conn := h.App.WSEventManager().RegisterConn(id, platform, events.WSEvent{
 		Type: events.ClientIdentity,
 		Payload: map[string]string{
 			"clientId": id,
-			"proof":    generateClientIdentityProof(h.App, id),
+			"proof":    h.Security.ClientIdentityProof(id),
 			"platform": platform,
 		},
 	})
 
-	if beforeWebsocketUpgradeHook != nil {
-		beforeWebsocketUpgradeHook(id)
+	if h.beforeWebsocketUpgradeHook != nil {
+		h.beforeWebsocketUpgradeHook(id)
 	}
 
 	ws, err := requestUpgrader.Upgrade(c.Response(), c.Request(), nil)
 	if err != nil {
-		h.App.WSEventManager.RemoveWSConn(conn)
+		h.App.WSEventManager().RemoveWSConn(conn)
 		// The registered connection counted as open: another connection of this client that
 		// closed meanwhile left its viewer session to this one (#294 review). Start the
 		// disconnect grace now if no other connection of the client is open.
@@ -92,30 +56,30 @@ func (h *Handler) webSocketEventHandler(c echo.Context) error {
 		return err
 	}
 	defer ws.Close()
-	if afterWebsocketUpgradeHook != nil {
-		afterWebsocketUpgradeHook(id)
+	if h.afterWebsocketUpgradeHook != nil {
+		h.afterWebsocketUpgradeHook(id)
 	}
 
-	h.App.WSEventManager.StartConn(conn, ws)
+	h.App.WSEventManager().StartConn(conn, ws)
 	h.viewerWebsocketConnected(id) // profiles-hook (phase 2): cancel a pending disconnect release
-	h.App.Logger.Debug().Str("id", id).Str("platform", platform).Msg("ws: Client connected")
+	h.App.Logger().Debug().Str("id", id).Str("platform", platform).Msg("ws: Client connected")
 
 	for {
 		_, msg, err := ws.ReadMessage()
 		if err != nil {
 			if websocket.IsCloseError(err, websocket.CloseNormalClosure) {
-				h.App.Logger.Debug().Str("id", id).Msg("ws: Client disconnected")
+				h.App.Logger().Debug().Str("id", id).Msg("ws: Client disconnected")
 			} else {
-				h.App.Logger.Debug().Str("id", id).Msg("ws: Client disconnection")
+				h.App.Logger().Debug().Str("id", id).Msg("ws: Client disconnection")
 			}
-			h.App.WSEventManager.RemoveWSConn(conn)
+			h.App.WSEventManager().RemoveWSConn(conn)
 			h.viewerWebsocketDisconnected(id) // profiles-hook (phase 2): start the disconnect grace
 			break
 		}
 
 		event, err := UnmarshalWebsocketClientEvent(msg)
 		if err != nil {
-			h.App.Logger.Error().Err(err).Msg("ws: Failed to unmarshal message sent from webview")
+			h.App.Logger().Error().Err(err).Msg("ws: Failed to unmarshal message sent from webview")
 			continue
 		}
 
@@ -136,23 +100,23 @@ func (h *Handler) webSocketEventHandler(c echo.Context) error {
 			}
 
 			// Send pong response back to the same client
-			h.App.WSEventManager.SendEventTo(id, "pong", map[string]int64{"timestamp": timestamp})
+			h.App.WSEventManager().SendEventTo(id, "pong", map[string]int64{"timestamp": timestamp})
 			continue // Skip further processing for ping messages
 		}
 
 		// Handle main-tab-claim messages by broadcasting to all clients
 		if event.Type == "main-tab-claim" {
-			h.App.WSEventManager.SendEvent("main-tab-claim", event.Payload)
+			h.App.WSEventManager().SendEvent("main-tab-claim", event.Payload)
 			continue
 		}
 
-		h.HandleClientEvents(event)
+		h.handleClientEvent(event)
 
-		// h.App.Logger.Debug().Msgf("ws: message received: %+v", msg)
+		// h.App.Logger().Debug().Msgf("ws: message received: %+v", msg)
 
 		// // Echo the message back
 		// if err = ws.WriteMessage(messageType, msg); err != nil {
-		// 	h.App.Logger.Err(err).Msg("ws: Failed to send message")
+		// 	h.App.Logger().Err(err).Msg("ws: Failed to send message")
 		// 	break
 		// }
 	}

@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"fmt"
@@ -8,17 +8,16 @@ import (
 	"runtime"
 	"runtime/pprof"
 	"seanime/internal/constants"
-	"seanime/internal/core"
 	"seanime/internal/database/models"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/system/contracts/features"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/user"
 	"seanime/internal/util"
 	"seanime/internal/util/anonymize"
-	"seanime/internal/util/result"
 	"slices"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -46,8 +45,8 @@ type Status struct {
 	AnilistClientID       string                        `json:"anilistClientId"`
 	Updating              bool                          `json:"updating"`         // If true, a new screen will be displayed
 	IsDesktopSidecar      bool                          `json:"isDesktopSidecar"` // The server is running as a desktop sidecar
-	FeatureFlags          core.FeatureFlags             `json:"featureFlags"`
-	DisabledFeatures      []core.FeatureKey             `json:"disabledFeatures"`
+	FeatureFlags          features.FeatureFlags         `json:"featureFlags"`
+	DisabledFeatures      []features.FeatureKey         `json:"disabledFeatures"`
 	ServerReady           bool                          `json:"serverReady"`
 	ServerHasPassword     bool                          `json:"serverHasPassword"`
 	ShowChangelogTour     string                        `json:"showChangelogTour"`
@@ -57,13 +56,11 @@ type Status struct {
 	CurrentProfile *profiles.Profile        `json:"currentProfile"`
 }
 
-var clientInfoCache = result.NewMap[string, util.ClientInfo]()
-
 func (h *Handler) newRestrictedStatus() *Status {
 	return &Status{
 		User:              user.NewSimulatedUser(),
-		ServerReady:       h.App.ServerReady,
-		ServerHasPassword: h.App.Config.Server.Password != "",
+		ServerReady:       h.App.ServerReady(),
+		ServerHasPassword: h.App.ServerPassword() != "",
 	}
 }
 
@@ -83,12 +80,12 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 		return status
 	}
 
-	if isStrictModeSensitive(c.Request(), h.App.Config.Server.Password) {
+	if h.Security.IsStrictModeSensitive(c.Request()) {
 		return h.newRestrictedStatus()
 	}
 
 	// Get the user from the database (if logged in)
-	if dbAcc, _ = h.App.Database.GetAccount(); dbAcc != nil {
+	if dbAcc, _ = h.App.Database().GetAccount(); dbAcc != nil {
 		currentUser, _ = user.NewUser(dbAcc)
 		if currentUser != nil {
 			currentUser.Token = "HIDDEN"
@@ -98,46 +95,45 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 		currentUser = user.NewSimulatedUser()
 	}
 
-	if settings, _ = h.App.Database.GetSettings(); settings != nil {
+	if settings, _ = h.App.Database().GetSettings(); settings != nil {
 		if settings.ID == 0 || settings.Library == nil || settings.Torrent == nil || settings.MediaPlayer == nil {
 			settings = nil
 		}
 	}
 
-	clientInfo, found := clientInfoCache.Get(c.Request().UserAgent())
+	clientInfo, found := h.clientInfoCache.Get(c.Request().UserAgent())
 	if !found {
 		clientInfo = util.GetClientInfo(c.Request().UserAgent())
-		clientInfoCache.Set(c.Request().UserAgent(), clientInfo)
+		h.clientInfoCache.Set(c.Request().UserAgent(), clientInfo)
 	}
 
-	theme, _ = h.App.Database.GetThemeCopy()
+	theme, _ = h.App.Database().GetThemeCopy()
 	theme.HomeItems = nil
 
-	secondary := h.App.SecondarySettings()
 	status := &Status{
 		OS:                    runtime.GOOS,
 		ClientDevice:          clientInfo.Device,
 		ClientPlatform:        clientInfo.Platform,
-		DataDir:               h.App.Config.Data.AppDataDir,
+		DataDir:               h.App.AppDataDir(),
 		ClientUserAgent:       c.Request().UserAgent(),
 		User:                  currentUser,
 		Settings:              settings.ForClient(), // never the passwords or API keys (#288)
-		Version:               h.App.Version,
+		Version:               h.App.Version(),
 		VersionName:           constants.VersionName,
 		GarceslabVersion:      constants.GarceslabVersion,
 		ThemeSettings:         theme,
-		IsOffline:             h.App.Config.Server.Offline,
-		MediastreamSettings:   secondary.Mediastream,
-		TorrentstreamSettings: secondary.Torrentstream,
-		DebridSettings:        secondary.Debrid.ForClient(), // never the API key (#277)
-		AnilistClientID:       h.App.Config.Anilist.ClientID,
+		IsOffline:             h.App.ServerOffline(),
+		MediastreamSettings:   h.App.MediastreamSettings(),
+		TorrentstreamSettings: h.App.TorrentstreamSettings(),
+		DebridSettings:        h.App.DebridSettings().ForClient(), // never the API key (#277)
+		AnilistClientID:       h.App.AnilistClientID(),
 		Updating:              false,
-		IsDesktopSidecar:      h.App.IsDesktopSidecar,
-		FeatureFlags:          h.App.FeatureFlags,
-		ServerReady:           h.App.ServerReady,
-		ServerHasPassword:     h.App.Config.Server.Password != "",
-		DisabledFeatures:      h.App.FeatureManager.DisabledFeatures,
-		ShowChangelogTour:     h.App.ShowTour,
+		IsDesktopSidecar:      h.App.IsDesktopSidecar(),
+		FeatureFlags:          h.App.FeatureFlags(),
+		ServerReady:           h.App.ServerReady(),
+		ServerHasPassword:     h.App.ServerPassword() != "",
+		DisabledFeatures:      h.App.FeatureManager().DisabledFeatures,
+		ShowChangelogTour:     h.App.ShowTour(),
 	}
 
 	h.fillProfilesStatus(c, status) // profiles-hook
@@ -153,62 +149,57 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 //	@desc It is called on every page load to get the most up-to-date data.
 //	@desc It should be called right after updating the settings.
 //	@route /api/v1/status [GET]
-//	@returns handlers.Status
+//	@returns webapi.Status
 func (h *Handler) HandleGetStatus(c echo.Context) error {
 
 	status := h.NewStatus(c)
 
-	return h.RespondWithData(c, status)
+	return httpx.Data(c, status)
 
 }
 
 func (h *Handler) HandleGetLogContent(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	if h.App.Config == nil || h.App.Config.Logs.Dir == "" {
-		return h.RespondWithData(c, "")
+	if h.App.LogsDir() == "" {
+		return httpx.Data(c, "")
 	}
 
 	filename := c.Param("*")
 	if filepath.Base(filename) != filename {
-		h.App.Logger.Error().Msg("handlers: Invalid filename")
-		return h.RespondWithError(c, fmt.Errorf("invalid filename"))
+		h.App.Logger().Error().Msg("handlers: Invalid filename")
+		return httpx.Error(c, fmt.Errorf("invalid filename"))
 	}
 
-	fp := filepath.Join(h.App.Config.Logs.Dir, filename)
+	fp := filepath.Join(h.App.LogsDir(), filename)
 
 	if filepath.Ext(fp) != ".log" {
-		h.App.Logger.Error().Msg("handlers: Unsupported file extension")
-		return h.RespondWithError(c, fmt.Errorf("unsupported file extension"))
+		h.App.Logger().Error().Msg("handlers: Unsupported file extension")
+		return httpx.Error(c, fmt.Errorf("unsupported file extension"))
 	}
 
 	if _, err := os.Stat(fp); err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Stat error")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Stat error")
+		return httpx.Error(c, err)
 	}
 
 	contentB, err := os.ReadFile(fp)
 	if err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Failed to read log file")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Failed to read log file")
+		return httpx.Error(c, err)
 	}
 
 	content := anonymize.Anonymize(anonymize.Options{
 		Content:        contentB,
 		Settings:       h.App.Settings(),
-		DebridSettings: h.App.SecondarySettings().Debrid,
+		DebridSettings: h.App.DebridSettings(),
 		Username:       h.App.GetUsername(),
 	})
 
-	return h.RespondWithData(c, content)
+	return httpx.Data(c, content)
 }
-
-// newestLogFilename is the newest server log (it can't be deleted). Listing the logs writes it
-// while deleting logs reads it, from concurrent requests (Garceslab Anime: it was a plain
-// variable, a data race).
-var newestLogFilename atomic.Pointer[string]
 
 // HandleGetLogFilenames
 //
@@ -217,16 +208,16 @@ var newestLogFilename atomic.Pointer[string]
 //	@route /api/v1/logs/filenames [GET]
 //	@returns []string
 func (h *Handler) HandleGetLogFilenames(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	if h.App.Config == nil || h.App.Config.Logs.Dir == "" {
-		return h.RespondWithData(c, []string{})
+	if h.App.LogsDir() == "" {
+		return httpx.Data(c, []string{})
 	}
 
 	var filenames []string
-	if err := filepath.WalkDir(h.App.Config.Logs.Dir, func(path string, d fs.DirEntry, err error) error {
+	if err := filepath.WalkDir(h.App.LogsDir(), func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -242,7 +233,7 @@ func (h *Handler) HandleGetLogFilenames(c echo.Context) error {
 		filenames = append(filenames, filepath.Base(path))
 		return nil
 	}); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Sort from newest to oldest & store the newest log filename
@@ -252,13 +243,13 @@ func (h *Handler) HandleGetLogFilenames(c echo.Context) error {
 		})
 		for _, filename := range filenames {
 			if strings.HasPrefix(strings.ToLower(filename), "seanime-") {
-				newestLogFilename.Store(&filename)
+				h.newestLogFilename.Store(&filename)
 				break
 			}
 		}
 	}
 
-	return h.RespondWithData(c, filenames)
+	return httpx.Data(c, filenames)
 }
 
 // HandleDeleteLogs
@@ -268,7 +259,7 @@ func (h *Handler) HandleGetLogFilenames(c echo.Context) error {
 //	@route /api/v1/logs [DELETE]
 //	@returns bool
 func (h *Handler) HandleDeleteLogs(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -276,22 +267,22 @@ func (h *Handler) HandleDeleteLogs(c echo.Context) error {
 		Filenames []string `json:"filenames"`
 	}
 
-	if h.App.Config == nil || h.App.Config.Logs.Dir == "" {
-		return h.RespondWithData(c, false)
+	if h.App.LogsDir() == "" {
+		return httpx.Data(c, false)
 	}
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	for _, filename := range b.Filenames {
 		if filepath.Base(filename) != filename || filepath.Ext(filename) != ".log" {
-			return h.RespondWithError(c, fmt.Errorf("invalid filename"))
+			return httpx.Error(c, fmt.Errorf("invalid filename"))
 		}
 	}
 
-	deleteErr := filepath.WalkDir(h.App.Config.Logs.Dir, func(path string, d fs.DirEntry, err error) error {
+	deleteErr := filepath.WalkDir(h.App.LogsDir(), func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -306,7 +297,7 @@ func (h *Handler) HandleDeleteLogs(c echo.Context) error {
 
 		for _, filename := range b.Filenames {
 			if util.NormalizePath(filepath.Base(path)) == util.NormalizePath(filename) {
-				if newest := newestLogFilename.Load(); newest != nil && util.NormalizePath(*newest) == util.NormalizePath(filename) {
+				if newest := h.newestLogFilename.Load(); newest != nil && util.NormalizePath(*newest) == util.NormalizePath(filename) {
 					return fmt.Errorf("cannot delete the newest log file")
 				}
 				if err := os.Remove(path); err != nil {
@@ -317,10 +308,10 @@ func (h *Handler) HandleDeleteLogs(c echo.Context) error {
 		return nil
 	})
 	if deleteErr != nil {
-		return h.RespondWithError(c, deleteErr)
+		return httpx.Error(c, deleteErr)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleGetLatestLogContent
@@ -330,25 +321,25 @@ func (h *Handler) HandleDeleteLogs(c echo.Context) error {
 //	@route /api/v1/logs/latest [GET]
 //	@returns string
 func (h *Handler) HandleGetLatestLogContent(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	if h.App.Config == nil || h.App.Config.Logs.Dir == "" {
-		return h.RespondWithData(c, "")
+	if h.App.LogsDir() == "" {
+		return httpx.Data(c, "")
 	}
 
 	// Flush logs first
-	if h.App.OnFlushLogs != nil {
-		h.App.OnFlushLogs()
+	if flush := h.App.OnFlushLogs(); flush != nil {
+		flush()
 		// Small delay to ensure logs are written
 		time.Sleep(100 * time.Millisecond)
 	}
 
-	dirEntries, err := os.ReadDir(h.App.Config.Logs.Dir)
+	dirEntries, err := os.ReadDir(h.App.LogsDir())
 	if err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Failed to read log directory")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Failed to read log directory")
+		return httpx.Error(c, err)
 	}
 
 	var logFiles []string
@@ -360,12 +351,12 @@ func (h *Handler) HandleGetLatestLogContent(c echo.Context) error {
 		if filepath.Ext(name) != ".log" || !strings.HasPrefix(strings.ToLower(name), "seanime-") {
 			continue
 		}
-		logFiles = append(logFiles, filepath.Join(h.App.Config.Logs.Dir, name))
+		logFiles = append(logFiles, filepath.Join(h.App.LogsDir(), name))
 	}
 
 	if len(logFiles) == 0 {
-		h.App.Logger.Warn().Msg("handlers: No log files found")
-		return h.RespondWithData(c, "")
+		h.App.Logger().Warn().Msg("handlers: No log files found")
+		return httpx.Data(c, "")
 	}
 
 	// Sort files in descending order based on filename
@@ -377,18 +368,18 @@ func (h *Handler) HandleGetLatestLogContent(c echo.Context) error {
 
 	contentB, err := os.ReadFile(latestLogFile)
 	if err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Failed to read latest log file")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Failed to read latest log file")
+		return httpx.Error(c, err)
 	}
 
 	content := anonymize.Anonymize(anonymize.Options{
 		Content:        contentB,
 		Settings:       h.App.Settings(),
-		DebridSettings: h.App.SecondarySettings().Debrid,
+		DebridSettings: h.App.DebridSettings(),
 		Username:       h.App.GetUsername(),
 	})
 
-	return h.RespondWithData(c, content)
+	return httpx.Data(c, content)
 }
 
 // HandleGetAnnouncements
@@ -404,14 +395,14 @@ func (h *Handler) HandleGetAnnouncements(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	settings, _ := h.App.Database.GetSettings()
+	settings, _ := h.App.Database().GetSettings()
 
-	announcements := h.App.Updater.GetAnnouncements(h.App.Version, b.Platform, settings)
+	announcements := h.App.Updater().GetAnnouncements(h.App.Version(), b.Platform, settings)
 
-	return h.RespondWithData(c, announcements)
+	return httpx.Data(c, announcements)
 
 }
 
@@ -454,7 +445,7 @@ type MemoryStatsResponse struct {
 //	@summary returns current memory statistics.
 //	@desc This returns real-time memory usage statistics from the Go runtime.
 //	@route /api/v1/memory/stats [GET]
-//	@returns handlers.MemoryStatsResponse
+//	@returns webapi.MemoryStatsResponse
 func (h *Handler) HandleGetMemoryStats(c echo.Context) error {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
@@ -497,7 +488,7 @@ func (h *Handler) HandleGetMemoryStats(c echo.Context) error {
 		NumGoroutine:  runtime.NumGoroutine(),
 	}
 
-	return h.RespondWithData(c, response)
+	return httpx.Data(c, response)
 }
 
 // HandleGetMemoryProfile
@@ -508,7 +499,7 @@ func (h *Handler) HandleGetMemoryStats(c echo.Context) error {
 //	@route /api/v1/memory/profile [GET]
 //	@returns nil
 func (h *Handler) HandleGetMemoryProfile(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -536,8 +527,8 @@ func (h *Handler) HandleGetMemoryProfile(c echo.Context) error {
 	}
 
 	if profile == nil {
-		h.App.Logger.Error().Msg("handlers: Failed to lookup memory profile")
-		return h.RespondWithError(c, fmt.Errorf("failed to lookup memory profile"))
+		h.App.Logger().Error().Msg("handlers: Failed to lookup memory profile")
+		return httpx.Error(c, fmt.Errorf("failed to lookup memory profile"))
 	}
 
 	c.Response().Header().Set("Content-Type", "application/octet-stream")
@@ -548,8 +539,8 @@ func (h *Handler) HandleGetMemoryProfile(c echo.Context) error {
 
 	// Write profile to response
 	if err = profile.WriteTo(c.Response().Writer, 0); err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Failed to write memory profile")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Failed to write memory profile")
+		return httpx.Error(c, err)
 	}
 
 	return nil
@@ -562,7 +553,7 @@ func (h *Handler) HandleGetMemoryProfile(c echo.Context) error {
 //	@route /api/v1/memory/goroutine [GET]
 //	@returns nil
 func (h *Handler) HandleGetGoRoutineProfile(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -571,16 +562,16 @@ func (h *Handler) HandleGetGoRoutineProfile(c echo.Context) error {
 
 	profile := pprof.Lookup("goroutine")
 	if profile == nil {
-		h.App.Logger.Error().Msg("handlers: Failed to lookup goroutine profile")
-		return h.RespondWithError(c, fmt.Errorf("failed to lookup goroutine profile"))
+		h.App.Logger().Error().Msg("handlers: Failed to lookup goroutine profile")
+		return httpx.Error(c, fmt.Errorf("failed to lookup goroutine profile"))
 	}
 
 	c.Response().Header().Set("Content-Type", "application/octet-stream")
 	c.Response().Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", filename))
 
 	if err := profile.WriteTo(c.Response().Writer, 0); err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Failed to write goroutine profile")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Failed to write goroutine profile")
+		return httpx.Error(c, err)
 	}
 
 	return nil
@@ -594,7 +585,7 @@ func (h *Handler) HandleGetGoRoutineProfile(c echo.Context) error {
 //	@route /api/v1/memory/cpu [GET]
 //	@returns nil
 func (h *Handler) HandleGetCPUProfile(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -615,17 +606,17 @@ func (h *Handler) HandleGetCPUProfile(c echo.Context) error {
 
 	// Start CPU profiling
 	if err := pprof.StartCPUProfile(c.Response().Writer); err != nil {
-		h.App.Logger.Error().Err(err).Msg("handlers: Failed to start CPU profile")
-		return h.RespondWithError(c, err)
+		h.App.Logger().Error().Err(err).Msg("handlers: Failed to start CPU profile")
+		return httpx.Error(c, err)
 	}
 
 	// Profile for the specified duration
-	h.App.Logger.Info().Msgf("handlers: Starting CPU profile for %v", duration)
+	h.App.Logger().Info().Msgf("handlers: Starting CPU profile for %v", duration)
 	time.Sleep(duration)
 
 	// Stop CPU profiling
 	pprof.StopCPUProfile()
-	h.App.Logger.Info().Msg("handlers: CPU profile completed")
+	h.App.Logger().Info().Msg("handlers: CPU profile completed")
 
 	return nil
 }
@@ -635,13 +626,13 @@ func (h *Handler) HandleGetCPUProfile(c echo.Context) error {
 //	@summary forces garbage collection and returns memory stats.
 //	@desc This forces a garbage collection cycle and returns the updated memory statistics.
 //	@route /api/v1/memory/gc [POST]
-//	@returns handlers.MemoryStatsResponse
+//	@returns webapi.MemoryStatsResponse
 func (h *Handler) HandleForceGC(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	h.App.Logger.Info().Msg("handlers: Forcing garbage collection")
+	h.App.Logger().Info().Msg("handlers: Forcing garbage collection")
 
 	// Force garbage collection
 	runtime.GC()
@@ -685,9 +676,9 @@ func (h *Handler) HandleForceGC(c echo.Context) error {
 		NumGoroutine:  runtime.NumGoroutine(),
 	}
 
-	h.App.Logger.Info().Msgf("handlers: GC completed, heap size: %d bytes", response.HeapAlloc)
+	h.App.Logger().Info().Msgf("handlers: GC completed, heap size: %d bytes", response.HeapAlloc)
 
-	return h.RespondWithData(c, response)
+	return httpx.Data(c, response)
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -699,18 +690,18 @@ func (h *Handler) HandleForceGC(c echo.Context) error {
 //	@returns []models.HomeItem
 func (h *Handler) HandleGetHomeItems(c echo.Context) error {
 
-	theme, err := h.App.Database.GetTheme()
-	if t, ok := h.profileTheme(c); ok { // profiles-hook
+	theme, err := h.App.Database().GetTheme()
+	if t, ok := h.Profiles.ProfileTheme(c); ok { // profiles-hook
 		theme, err = t, nil
 	}
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	var items []*models.HomeItem
 	_ = json.Unmarshal(theme.HomeItems, &items)
 
-	return h.RespondWithData(c, items)
+	return httpx.Data(c, items)
 }
 
 // HandleUpdateHomeItems
@@ -726,23 +717,23 @@ func (h *Handler) HandleUpdateHomeItems(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	theme, err := h.App.Database.GetTheme()
+	theme, err := h.App.Database().GetTheme()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	if t, ok := h.profileTheme(c); ok { // profiles-hook
+	if t, ok := h.Profiles.ProfileTheme(c); ok { // profiles-hook
 		theme = t
 	}
 
 	theme.HomeItems, err = json.Marshal(b.Items)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if handled, err := h.saveProfileTheme(c, theme); handled { // profiles-hook
+	if handled, err := h.Profiles.SaveProfileTheme(c, theme); handled { // profiles-hook
 		if err != nil {
 			return err
 		}
@@ -750,9 +741,9 @@ func (h *Handler) HandleUpdateHomeItems(c echo.Context) error {
 	}
 
 	// update the settings
-	_, err = h.App.Database.UpsertTheme(theme)
+	_, err = h.App.Database().UpsertTheme(theme)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	return nil

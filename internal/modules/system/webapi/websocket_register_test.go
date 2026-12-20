@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"encoding/json"
@@ -12,6 +12,7 @@ import (
 
 	"seanime/internal/core"
 	"seanime/internal/events"
+	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/profiles/contracts/sessions"
 
 	"github.com/gorilla/websocket"
@@ -33,12 +34,11 @@ func TestEventSentRightAfterConnectIsNotLost(t *testing.T) {
 		ClientIdentitySecret: "test-client-identity-secret",
 	}
 	app.WSEventManager = events.NewWSEventManager(&logger)
-	h := &Handler{App: app}
+	h := NewHandler(Deps{App: legacyapp.New(app), Security: noSecurity{}, Profiles: noProfileHooks{}})
 
-	afterWebsocketUpgradeHook = func(string) {
+	h.afterWebsocketUpgradeHook = func(string) {
 		app.WSEventManager.SendEvent("settings", "right-after-connect")
 	}
-	t.Cleanup(func() { afterWebsocketUpgradeHook = nil })
 
 	e := echo.New()
 	e.GET("/events", func(c echo.Context) error {
@@ -101,7 +101,7 @@ func TestFailedUpgradeStartsTheViewerDisconnectGrace(t *testing.T) {
 		ProfilesRuntime:      &core.ProfilesRuntime{Viewers: viewers},
 	}
 	app.WSEventManager = events.NewWSEventManager(&logger)
-	h := &Handler{App: app}
+	h := NewHandler(Deps{App: legacyapp.New(app), Security: noSecurity{}, Profiles: noProfileHooks{}})
 
 	handlerDone := make(chan string, 4)
 	e := echo.New()
@@ -126,7 +126,7 @@ func TestFailedUpgradeStartsTheViewerDisconnectGrace(t *testing.T) {
 
 	// A second connection of device-1 is registered; before its upgrade, the first one closes.
 	var calls atomic.Int32
-	beforeWebsocketUpgradeHook = func(string) {
+	h.beforeWebsocketUpgradeHook = func(string) {
 		if calls.Add(1) != 1 {
 			return
 		}
@@ -138,7 +138,6 @@ func TestFailedUpgradeStartsTheViewerDisconnectGrace(t *testing.T) {
 			t.Error("the first connection's handler never ended")
 		}
 	}
-	t.Cleanup(func() { beforeWebsocketUpgradeHook = nil })
 
 	// Its upgrade fails (a plain GET, not a websocket handshake).
 	req, err := http.NewRequest(http.MethodGet, srv.URL+"/events", nil)

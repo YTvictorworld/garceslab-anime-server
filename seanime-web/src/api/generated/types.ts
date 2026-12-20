@@ -363,69 +363,8 @@ export type Anime_UpcomingEpisodes = {
 export type Anime_WatchType = "localfile" | "debrid" | "torrent" | "nakama" | "online"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Core
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/core/feature_flags.go
- * - Filename: feature_flags.go
- * - Package: core
- */
-export type INTERNAL_FeatureFlags = {
-    builtinTorrentClient: boolean
-    dummyDebrid: boolean
-}
-
-/**
- * - Filepath: internal/core/feature_flags.go
- * - Filename: feature_flags.go
- * - Package: core
- */
-export type INTERNAL_FeatureKey = "ManageOfflineMode" |
-    "ViewSettings" |
-    "ViewLogs" |
-    "UpdateSettings" |
-    "ManagePlaylist" |
-    "ManageLocalAnimeLibrary" |
-    "ManageAccount" |
-    "ViewAccount" |
-    "ManageLists" |
-    "RefreshMetadata" |
-    "ManageMangaDownloads" |
-    "WatchingLocalAnime" |
-    "TorrentStreaming" |
-    "DebridStreaming" |
-    "OnlineStreaming" |
-    "Transcode" |
-    "Reading" |
-    "ViewAutoDownloader" |
-    "ManageAutoDownloader" |
-    "ViewScanSummaries" |
-    "ViewExtensions" |
-    "ManageExtensions" |
-    "ManageHomeScreen" |
-    "OpenInExplorer" |
-    "PluginTray" |
-    "ManageNakama" |
-    "ManageDebrid" |
-    "Proxy" |
-    "ManageMangaSource" |
-    "PushRequests"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Handlers
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/handlers/docs.go
- * - Filename: docs.go
- * - Package: handlers
- */
-export type ApiDocsGroup = {
-    filename: string
-    name: string
-    handlers?: Array<RouteHandler>
-}
 
 /**
  * - Filepath: internal/handlers/directory_selector.go
@@ -451,16 +390,6 @@ export type DirectorySelectorResponse = {
 }
 
 /**
- * - Filepath: internal/handlers/download.go
- * - Filename: download.go
- * - Package: handlers
- */
-export type DownloadReleaseResponse = {
-    destination: string
-    error?: string
-}
-
-/**
  * - Filepath: internal/handlers/mal.go
  * - Filename: mal.go
  * - Package: handlers
@@ -471,238 +400,6 @@ export type DownloadReleaseResponse = {
 export type MalAuthResponse = {
     authenticated: boolean
     expires_in: number
-}
-
-/**
- * - Filepath: internal/handlers/status.go
- * - Filename: status.go
- * - Package: handlers
- */
-export type MemoryStatsResponse = {
-    /**
-     * bytes allocated and not yet freed
-     */
-    alloc: number
-    /**
-     * bytes allocated (even if freed)
-     */
-    totalAlloc: number
-    /**
-     * bytes obtained from system
-     */
-    sys: number
-    /**
-     * number of pointer lookups
-     */
-    lookups: number
-    /**
-     * number of mallocs
-     */
-    mallocs: number
-    /**
-     * number of frees
-     */
-    frees: number
-    /**
-     * bytes allocated and not yet freed
-     */
-    heapAlloc: number
-    /**
-     * bytes obtained from system
-     */
-    heapSys: number
-    /**
-     * bytes in idle spans
-     */
-    heapIdle: number
-    /**
-     * bytes in non-idle span
-     */
-    heapInuse: number
-    /**
-     * bytes released to OS
-     */
-    heapReleased: number
-    /**
-     * total number of allocated objects
-     */
-    heapObjects: number
-    /**
-     * bytes used by stack allocator
-     */
-    stackInuse: number
-    /**
-     * bytes obtained from system for stack allocator
-     */
-    stackSys: number
-    /**
-     * bytes used by mspan structures
-     */
-    mSpanInuse: number
-    /**
-     * bytes obtained from system for mspan structures
-     */
-    mSpanSys: number
-    /**
-     * bytes used by mcache structures
-     */
-    mCacheInuse: number
-    /**
-     * bytes obtained from system for mcache structures
-     */
-    mCacheSys: number
-    /**
-     * bytes used by the profiling bucket hash table
-     */
-    buckHashSys: number
-    /**
-     * bytes used for garbage collection system metadata
-     */
-    gcSys: number
-    /**
-     * bytes used for other system allocations
-     */
-    otherSys: number
-    /**
-     * next collection will happen when HeapAlloc ≥ this amount
-     */
-    nextGC: number
-    /**
-     * time the last garbage collection finished
-     */
-    lastGC: number
-    /**
-     * cumulative nanoseconds in GC stop-the-world pauses
-     */
-    pauseTotalNs: number
-    /**
-     * nanoseconds in recent GC stop-the-world pause
-     */
-    pauseNs: number
-    /**
-     * number of completed GC cycles
-     */
-    numGC: number
-    /**
-     * number of GC cycles that were forced by the application calling the GC function
-     */
-    numForcedGC: number
-    /**
-     * fraction of this program's available CPU time used by the GC since the program started
-     */
-    gcCPUFraction: number
-    /**
-     * boolean that indicates GC is enabled
-     */
-    enableGC: boolean
-    /**
-     * boolean that indicates GC debug mode is enabled
-     */
-    debugGC: boolean
-    /**
-     * number of goroutines
-     */
-    numGoroutine: number
-}
-
-/**
- * - Filepath: internal/handlers/docs.go
- * - Filename: docs.go
- * - Package: handlers
- */
-export type RouteHandler = {
-    name: string
-    trimmedName: string
-    comments?: Array<string>
-    filepath: string
-    filename: string
-    api?: RouteHandlerApi
-}
-
-/**
- * - Filepath: internal/handlers/docs.go
- * - Filename: docs.go
- * - Package: handlers
- */
-export type RouteHandlerApi = {
-    summary: string
-    descriptions?: Array<string>
-    endpoint: string
-    methods?: Array<string>
-    params?: Array<RouteHandlerParam>
-    bodyFields?: Array<RouteHandlerParam>
-    returns: string
-    returnGoType: string
-    returnTypescriptType: string
-}
-
-/**
- * - Filepath: internal/handlers/docs.go
- * - Filename: docs.go
- * - Package: handlers
- */
-export type RouteHandlerParam = {
-    name: string
-    jsonName: string
-    /**
-     * e.g., []models.User
-     */
-    goType: string
-    /**
-     * e.g., models.User
-     */
-    usedStructType: string
-    /**
-     * e.g., Array<User>
-     */
-    typescriptType: string
-    required: boolean
-    descriptions?: Array<string>
-}
-
-/**
- * - Filepath: internal/handlers/status.go
- * - Filename: status.go
- * - Package: handlers
- * @description
- *  Status is a struct containing the user data, settings, and OS.
- *  It is used by the client in various places to access necessary information.
- */
-export type Status = {
-    os: string
-    clientDevice: string
-    clientPlatform: string
-    clientUserAgent: string
-    dataDir: string
-    user?: User
-    settings?: Models_Settings
-    version: string
-    versionName: string
-    /**
-     * Garceslab Anime's own version; Version stays Seanime's for compatibility
-     */
-    garceslabVersion: string
-    themeSettings?: Models_Theme
-    isOffline: boolean
-    mediastreamSettings?: Models_MediastreamSettings
-    torrentstreamSettings?: Models_TorrentstreamSettings
-    debridSettings?: Models_DebridSettings
-    anilistClientId: string
-    /**
-     * If true, a new screen will be displayed
-     */
-    updating: boolean
-    /**
-     * The server is running as a desktop sidecar
-     */
-    isDesktopSidecar: boolean
-    featureFlags?: INTERNAL_FeatureFlags
-    disabledFeatures?: Array<INTERNAL_FeatureKey>
-    serverReady: boolean
-    serverHasPassword: boolean
-    showChangelogTour: string
-    profiles?: ProfilesStatus
-    currentProfile?: Profile
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -5194,6 +4891,313 @@ export type StreamAutoSelectStatusPayload = {
     stepDetail: string
     candidates?: Array<AutoSelectCandidate>
     selectedFile: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/System/Contracts/Features
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/system/contracts/features/features.go
+ * - Filename: features.go
+ * - Package: modules/system/contracts/features
+ */
+export type INTERNAL_FeatureFlags = {
+    builtinTorrentClient: boolean
+    dummyDebrid: boolean
+}
+
+/**
+ * - Filepath: internal/modules/system/contracts/features/features.go
+ * - Filename: features.go
+ * - Package: modules/system/contracts/features
+ */
+export type INTERNAL_FeatureKey = "ManageOfflineMode" |
+    "ViewSettings" |
+    "ViewLogs" |
+    "UpdateSettings" |
+    "ManagePlaylist" |
+    "ManageLocalAnimeLibrary" |
+    "ManageAccount" |
+    "ViewAccount" |
+    "ManageLists" |
+    "RefreshMetadata" |
+    "ManageMangaDownloads" |
+    "WatchingLocalAnime" |
+    "TorrentStreaming" |
+    "DebridStreaming" |
+    "OnlineStreaming" |
+    "Transcode" |
+    "Reading" |
+    "ViewAutoDownloader" |
+    "ManageAutoDownloader" |
+    "ViewScanSummaries" |
+    "ViewExtensions" |
+    "ManageExtensions" |
+    "ManageHomeScreen" |
+    "OpenInExplorer" |
+    "PluginTray" |
+    "ManageNakama" |
+    "ManageDebrid" |
+    "Proxy" |
+    "ManageMangaSource" |
+    "PushRequests"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/System/Webapi
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/system/webapi/docs.go
+ * - Filename: docs.go
+ * - Package: modules/system/webapi
+ */
+export type ApiDocsGroup = {
+    filename: string
+    name: string
+    handlers?: Array<RouteHandler>
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/download.go
+ * - Filename: download.go
+ * - Package: modules/system/webapi
+ */
+export type DownloadReleaseResponse = {
+    destination: string
+    error?: string
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/status.go
+ * - Filename: status.go
+ * - Package: modules/system/webapi
+ */
+export type MemoryStatsResponse = {
+    /**
+     * bytes allocated and not yet freed
+     */
+    alloc: number
+    /**
+     * bytes allocated (even if freed)
+     */
+    totalAlloc: number
+    /**
+     * bytes obtained from system
+     */
+    sys: number
+    /**
+     * number of pointer lookups
+     */
+    lookups: number
+    /**
+     * number of mallocs
+     */
+    mallocs: number
+    /**
+     * number of frees
+     */
+    frees: number
+    /**
+     * bytes allocated and not yet freed
+     */
+    heapAlloc: number
+    /**
+     * bytes obtained from system
+     */
+    heapSys: number
+    /**
+     * bytes in idle spans
+     */
+    heapIdle: number
+    /**
+     * bytes in non-idle span
+     */
+    heapInuse: number
+    /**
+     * bytes released to OS
+     */
+    heapReleased: number
+    /**
+     * total number of allocated objects
+     */
+    heapObjects: number
+    /**
+     * bytes used by stack allocator
+     */
+    stackInuse: number
+    /**
+     * bytes obtained from system for stack allocator
+     */
+    stackSys: number
+    /**
+     * bytes used by mspan structures
+     */
+    mSpanInuse: number
+    /**
+     * bytes obtained from system for mspan structures
+     */
+    mSpanSys: number
+    /**
+     * bytes used by mcache structures
+     */
+    mCacheInuse: number
+    /**
+     * bytes obtained from system for mcache structures
+     */
+    mCacheSys: number
+    /**
+     * bytes used by the profiling bucket hash table
+     */
+    buckHashSys: number
+    /**
+     * bytes used for garbage collection system metadata
+     */
+    gcSys: number
+    /**
+     * bytes used for other system allocations
+     */
+    otherSys: number
+    /**
+     * next collection will happen when HeapAlloc ≥ this amount
+     */
+    nextGC: number
+    /**
+     * time the last garbage collection finished
+     */
+    lastGC: number
+    /**
+     * cumulative nanoseconds in GC stop-the-world pauses
+     */
+    pauseTotalNs: number
+    /**
+     * nanoseconds in recent GC stop-the-world pause
+     */
+    pauseNs: number
+    /**
+     * number of completed GC cycles
+     */
+    numGC: number
+    /**
+     * number of GC cycles that were forced by the application calling the GC function
+     */
+    numForcedGC: number
+    /**
+     * fraction of this program's available CPU time used by the GC since the program started
+     */
+    gcCPUFraction: number
+    /**
+     * boolean that indicates GC is enabled
+     */
+    enableGC: boolean
+    /**
+     * boolean that indicates GC debug mode is enabled
+     */
+    debugGC: boolean
+    /**
+     * number of goroutines
+     */
+    numGoroutine: number
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/docs.go
+ * - Filename: docs.go
+ * - Package: modules/system/webapi
+ */
+export type RouteHandler = {
+    name: string
+    trimmedName: string
+    comments?: Array<string>
+    filepath: string
+    filename: string
+    api?: RouteHandlerApi
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/docs.go
+ * - Filename: docs.go
+ * - Package: modules/system/webapi
+ */
+export type RouteHandlerApi = {
+    summary: string
+    descriptions?: Array<string>
+    endpoint: string
+    methods?: Array<string>
+    params?: Array<RouteHandlerParam>
+    bodyFields?: Array<RouteHandlerParam>
+    returns: string
+    returnGoType: string
+    returnTypescriptType: string
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/docs.go
+ * - Filename: docs.go
+ * - Package: modules/system/webapi
+ */
+export type RouteHandlerParam = {
+    name: string
+    jsonName: string
+    /**
+     * e.g., []models.User
+     */
+    goType: string
+    /**
+     * e.g., models.User
+     */
+    usedStructType: string
+    /**
+     * e.g., Array<User>
+     */
+    typescriptType: string
+    required: boolean
+    descriptions?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/status.go
+ * - Filename: status.go
+ * - Package: modules/system/webapi
+ * @description
+ *  Status is a struct containing the user data, settings, and OS.
+ *  It is used by the client in various places to access necessary information.
+ */
+export type Status = {
+    os: string
+    clientDevice: string
+    clientPlatform: string
+    clientUserAgent: string
+    dataDir: string
+    user?: User
+    settings?: Models_Settings
+    version: string
+    versionName: string
+    /**
+     * Garceslab Anime's own version; Version stays Seanime's for compatibility
+     */
+    garceslabVersion: string
+    themeSettings?: Models_Theme
+    isOffline: boolean
+    mediastreamSettings?: Models_MediastreamSettings
+    torrentstreamSettings?: Models_TorrentstreamSettings
+    debridSettings?: Models_DebridSettings
+    anilistClientId: string
+    /**
+     * If true, a new screen will be displayed
+     */
+    updating: boolean
+    /**
+     * The server is running as a desktop sidecar
+     */
+    isDesktopSidecar: boolean
+    featureFlags?: INTERNAL_FeatureFlags
+    disabledFeatures?: Array<INTERNAL_FeatureKey>
+    serverReady: boolean
+    serverHasPassword: boolean
+    showChangelogTour: string
+    profiles?: ProfilesStatus
+    currentProfile?: Profile
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

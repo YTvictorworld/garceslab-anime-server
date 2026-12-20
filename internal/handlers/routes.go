@@ -19,6 +19,8 @@ import (
 
 type Handler struct {
 	App *core.App
+	// status builds the server status of a request (the system module's, ModuleRoutes.Status).
+	status func(c echo.Context) any
 }
 
 // ModuleRoutes are what internal/host adds to the legacy routes (refactor steps S-06, S-12).
@@ -32,6 +34,12 @@ type ModuleRoutes struct {
 	// /events and, right after the server password check, on every /api/v1 route. nil: the
 	// server has no profiles (mobile/).
 	Profiles echo.MiddlewareFunc
+	// Events is the event websocket's handler (the system module's, refactor step S-19 (b)),
+	// mounted on /events behind the profiles middleware. nil: no /events route.
+	Events echo.HandlerFunc
+	// Status builds the server status of a request (the system module's), which the legacy routes
+	// that answer with it (the login, a settings save) use.
+	Status func(c echo.Context) any
 }
 
 func InitRoutes(app *core.App, e *echo.Echo) {
@@ -42,7 +50,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app}
+	h := &Handler{App: app, status: mods.Status}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
@@ -143,7 +151,9 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	e.Use(headMethodMiddleware)
 
-	e.GET("/events", h.webSocketEventHandler, profilesMiddleware) // profiles-hook: ?profile= on the websocket
+	if mods.Events != nil {
+		e.GET("/events", mods.Events, profilesMiddleware) // profiles-hook: ?profile= on the websocket
+	}
 
 	v1 := e.Group("/api").Group("/v1")
 
@@ -157,30 +167,11 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	imageProxy := &util.ImageProxy{}
 	v1.GET("/image-proxy", imageProxy.ProxyImage)
 
-	v1.GET("/internal/docs", h.HandleGetDocs)
-
-	v1.GET("/proxy", h.VideoProxy)
-	v1.HEAD("/proxy", h.VideoProxy)
-
-	v1.GET("/status", h.HandleGetStatus)
-
+	// The status, the logs, the memory profiles, the announcements, the API docs, the video proxy,
+	// the app updates and the torrent file download are the system module's routes
+	// (internal/modules/system, refactor step S-19 (b)).
 	// Garceslab Anime: the profile routes are the profiles module's (internal/modules/profiles).
 	// Garceslab Anime: the TV app updates are the tvupdates module's routes (internal/modules/tvupdates).
-	v1.GET("/status/home-items", h.HandleGetHomeItems)
-	v1.POST("/status/home-items", h.HandleUpdateHomeItems)
-
-	v1.GET("/log/*", h.HandleGetLogContent)
-	v1.GET("/logs/filenames", h.HandleGetLogFilenames)
-	v1.DELETE("/logs", h.HandleDeleteLogs)
-	v1.GET("/logs/latest", h.HandleGetLatestLogContent)
-
-	v1.GET("/memory/stats", h.HandleGetMemoryStats)
-	v1.GET("/memory/profile", h.HandleGetMemoryProfile)
-	v1.GET("/memory/goroutine", h.HandleGetGoRoutineProfile)
-	v1.GET("/memory/cpu", h.HandleGetCPUProfile)
-	v1.POST("/memory/gc", h.HandleForceGC)
-
-	v1.POST("/announcements", h.HandleGetAnnouncements)
 
 	// Auth
 	v1.POST("/auth/login", h.HandleLogin)
@@ -310,23 +301,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	v1.GET("/auto-select/profile", h.HandleGetAutoSelectProfile)
 	v1.POST("/auto-select/profile", h.HandleSaveAutoSelectProfile)
 	v1.DELETE("/auto-select/profile", h.HandleDeleteAutoSelectProfile)
-
-	//
-	// Download
-	//
-
-	v1.POST("/download-torrent-file", h.HandleDownloadTorrentFile)
-
-	//
-	// Updates
-	//
-
-	v1.GET("/latest-update", h.HandleGetLatestUpdate)
-	v1.GET("/changelog", h.HandleGetChangelog)
-	v1.POST("/install-update", h.HandleInstallLatestUpdate)
-	v1.POST("/download-release", h.HandleDownloadRelease)
-	v1.POST("/download-mac-denshi-update", h.HandleDownloadMacDenshiUpdate)
-	v1.POST("/check-for-updates", h.HandleCheckForUpdates)
 
 	//
 	// Theme

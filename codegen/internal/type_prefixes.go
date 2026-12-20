@@ -167,6 +167,12 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/playback/infrastructure/transcoder", TSPrefix: "Mediastream_"},
 	{ImportPath: modulesImportPath + "/playback/infrastructure/transcoder/cassette", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/playback/infrastructure/transcoder/videofile", TSPrefix: ""},
+	// The system module (S-19 (b)): the status, the logs, the app updates, the docs, the event
+	// websocket and the video proxy keep the names they had in internal/handlers (no prefix); the
+	// features that can be switched off keep the prefix of internal/core.
+	{ImportPath: modulesImportPath + "/system", TSPrefix: "System_"},
+	{ImportPath: modulesImportPath + "/system/webapi", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/system/contracts/features", TSPrefix: "INTERNAL_", Exact: true},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

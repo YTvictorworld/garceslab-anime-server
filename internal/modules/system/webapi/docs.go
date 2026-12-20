@@ -1,10 +1,10 @@
-package handlers
+package webapi
 
 import (
 	"io"
 	"net/http"
+	"seanime/internal/shared/httpx"
 	"strings"
-	"sync/atomic"
 
 	"github.com/goccy/go-json"
 	"github.com/labstack/echo/v4"
@@ -49,39 +49,35 @@ type (
 	}
 )
 
-// cachedDocs are the grouped API docs, downloaded once. Concurrent requests read and write it
-// (Garceslab Anime: it was a plain variable, a data race).
-var cachedDocs atomic.Pointer[[]*ApiDocsGroup]
-
 // HandleGetDocs
 //
 //	@summary returns the API documentation
 //	@route /api/v1/internal/docs [GET]
-//	@returns []handlers.ApiDocsGroup
+//	@returns []webapi.ApiDocsGroup
 func (h *Handler) HandleGetDocs(c echo.Context) error {
 
-	if docs := cachedDocs.Load(); docs != nil && len(*docs) > 0 {
-		return h.RespondWithData(c, *docs)
+	if docs := h.cachedDocs.Load(); docs != nil && len(*docs) > 0 {
+		return httpx.Data(c, *docs)
 	}
 
 	// Read the file
 	url := "https://raw.githubusercontent.com/YTvictorworld/garceslab-anime-server/refs/heads/main/codegen/generated/handlers.json?t=1"
 	res, err := http.Get(url)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 	defer res.Body.Close()
 
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	var data []*RouteHandler
 	// Unmarshal the data
 	err = json.Unmarshal(body, &data)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Group the data
@@ -102,7 +98,7 @@ func (h *Handler) HandleGetDocs(c echo.Context) error {
 	for _, group := range groups {
 		docs = append(docs, group)
 	}
-	cachedDocs.Store(&docs)
+	h.cachedDocs.Store(&docs)
 
-	return h.RespondWithData(c, groups)
+	return httpx.Data(c, groups)
 }

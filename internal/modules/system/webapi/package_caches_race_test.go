@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"io"
@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/core"
-	"seanime/internal/util/result"
+	"seanime/internal/host/legacyapp"
 	"strings"
 	"sync"
 	"testing"
@@ -17,10 +17,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// The caches the handlers keep between requests (the AniList tag lists, the API docs, the newest
-// log file name) were plain variables: requests read and wrote them from many goroutines at once,
-// and an AniList refresh cleared the tag lists from yet another one. Run with -race: each test
-// fails on the old code with "DATA RACE".
+// The caches the handlers kept between requests (the API docs, the newest log file name) were
+// plain variables: requests read and wrote them from many goroutines at once. Run with -race:
+// each test failed on the old code with "DATA RACE". They are fields of the handler now.
 
 func serveConcurrently(t *testing.T, n int, fn func(i int)) {
 	t.Helper()
@@ -45,31 +44,6 @@ func newCacheRaceContext(method, target string, body io.Reader) (echo.Context, *
 	return e.NewContext(req, rec), rec
 }
 
-// The anime and manga tag lists: requests read them while an AniList refresh clears them.
-func TestTagListCachesAreSafeForConcurrentRequests(t *testing.T) {
-	refreshFuncs := result.NewMap[string, func()]()
-	h := &Handler{App: &core.App{OnRefreshAnilistCollectionFuncs: refreshFuncs}}
-
-	serveConcurrently(t, 40, func(i int) {
-		switch i % 4 {
-		case 0:
-			c, rec := newCacheRaceContext(http.MethodGet, "/api/v1/anilist/collection/raw/tags", nil)
-			require.NoError(t, h.HandleGetRawAnimeCollectionTags(c))
-			require.Equal(t, http.StatusOK, rec.Code)
-		case 1:
-			c, rec := newCacheRaceContext(http.MethodGet, "/api/v1/manga/anilist/collection/raw/tags", nil)
-			require.NoError(t, h.HandleGetRawAnilistMangaCollectionTags(c))
-			require.Equal(t, http.StatusOK, rec.Code)
-		default:
-			// An AniList refresh runs every registered callback.
-			refreshFuncs.Range(func(_ string, f func()) bool {
-				f()
-				return true
-			})
-		}
-	})
-}
-
 // fakeDocsTransport answers the API docs download with a small handlers.json.
 type fakeDocsTransport struct{}
 
@@ -90,7 +64,7 @@ func TestDocsCacheIsSafeForConcurrentRequests(t *testing.T) {
 	http.DefaultTransport = fakeDocsTransport{}
 	t.Cleanup(func() { http.DefaultTransport = prev })
 
-	h := &Handler{App: &core.App{}}
+	h := NewHandler(Deps{App: legacyapp.New(&core.App{})})
 	serveConcurrently(t, 20, func(int) {
 		c, rec := newCacheRaceContext(http.MethodGet, "/api/v1/internal/docs", nil)
 		require.NoError(t, h.HandleGetDocs(c))
@@ -108,7 +82,7 @@ func TestNewestLogFilenameIsSafeForConcurrentRequests(t *testing.T) {
 	logger := zerolog.Nop()
 	cfg := &core.Config{}
 	cfg.Logs.Dir = dir
-	h := &Handler{App: &core.App{Config: cfg, Logger: &logger}}
+	h := NewHandler(Deps{App: legacyapp.New(&core.App{Config: cfg, Logger: &logger}), Security: noSecurity{}})
 
 	serveConcurrently(t, 40, func(i int) {
 		if i%2 == 0 {

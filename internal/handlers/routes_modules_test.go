@@ -6,6 +6,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
 	"testing"
 
@@ -29,7 +30,7 @@ func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T
 		Config:               &core.Config{},
 		Logger:               &logger,
 		Database:             database,
-		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
+		FeatureManager:       features.NewFeatureManager(&logger, nil, false),
 		ClientIdentitySecret: "test-client-identity-secret",
 		Profiles:             parts.Service,
 		ProfilesParts:        parts,
@@ -84,7 +85,7 @@ func TestInitRoutesStillServesTheLegacyRoutes(t *testing.T) {
 	withModules := echo.New()
 	InitRoutesWithModules(app, withModules, ModuleRoutes{})
 	assert.Equal(t, len(e.Routes()), len(withModules.Routes()))
-	// A sanity floor: the parked features' routes (Nakama's 25 since S-16c (b)) are mounted by
-	// internal/host, not here.
-	assert.Greater(t, len(e.Routes()), 150)
+	// The routes still here (refactor step S-19 (b) moves them into their modules, group by group;
+	// the parked features' routes are mounted by internal/host).
+	assert.NotEmpty(t, e.Routes())
 }

@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"bufio"
@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"runtime"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/updater"
-	"seanime/internal/util/result"
 	"strings"
 	"time"
 
@@ -21,17 +21,17 @@ import (
 //	@summary installs the latest update.
 //	@desc This will install the latest update and launch the new version.
 //	@route /api/v1/install-update [POST]
-//	@returns handlers.Status
+//	@returns webapi.Status
 func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
-		return h.RespondWithError(c, errors.New("self-updating is not supported on mobile platforms"))
+		return httpx.Error(c, errors.New("self-updating is not supported on mobile platforms"))
 	}
 
-	if h.App.Updater.IsDisabled() {
-		return h.RespondWithError(c, errors.New("self-updating is disabled in Garceslab Anime"))
+	if h.App.Updater().IsDisabled() {
+		return httpx.Error(c, errors.New("self-updating is disabled in Garceslab Anime"))
 	}
 
-	if err := h.guardPrivilegedLocalExecution(c); err != nil {
+	if err := h.Security.GuardPrivilegedLocalExecution(c); err != nil {
 		return err
 	}
 
@@ -40,12 +40,12 @@ func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	go func() {
 		time.Sleep(2 * time.Second)
-		h.App.SelfUpdater.StartSelfUpdate(b.FallbackDestination, h.App.Updater.UpdateChannel())
+		h.App.SelfUpdater().StartSelfUpdate(b.FallbackDestination, h.App.Updater().UpdateChannel())
 	}()
 
 	status := h.NewStatus(c)
@@ -53,7 +53,7 @@ func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 
 	time.Sleep(1 * time.Second)
 
-	return h.RespondWithData(c, status)
+	return httpx.Data(c, status)
 }
 
 // HandleCheckForUpdates
@@ -65,17 +65,17 @@ func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 //	@returns updater.Update
 func (h *Handler) HandleCheckForUpdates(c echo.Context) error {
 	// Temporarily enable update checking (bypasses disableUpdateCheck setting)
-	h.App.Updater.SetEnabled(true)
-	defer h.App.Updater.SetEnabled(!h.App.Settings().Library.DisableUpdateCheck)
+	h.App.Updater().SetEnabled(true)
+	defer h.App.Updater().SetEnabled(!h.App.Settings().Library.DisableUpdateCheck)
 
-	h.App.Updater.ShouldRefetchReleases()
+	h.App.Updater().ShouldRefetchReleases()
 
-	update, err := h.App.Updater.GetLatestUpdate()
+	update, err := h.App.Updater().GetLatestUpdate()
 	if err != nil {
-		return h.RespondWithData(c, &updater.Update{})
+		return httpx.Data(c, &updater.Update{})
 	}
 
-	return h.RespondWithData(c, update)
+	return httpx.Data(c, update)
 }
 
 // HandleGetLatestUpdate
@@ -86,20 +86,18 @@ func (h *Handler) HandleCheckForUpdates(c echo.Context) error {
 //	@route /api/v1/latest-update [GET]
 //	@returns updater.Update
 func (h *Handler) HandleGetLatestUpdate(c echo.Context) error {
-	update, err := h.App.Updater.GetLatestUpdate()
+	update, err := h.App.Updater().GetLatestUpdate()
 	if err != nil {
-		return h.RespondWithData(c, &updater.Update{})
+		return httpx.Data(c, &updater.Update{})
 	}
 
-	return h.RespondWithData(c, update)
+	return httpx.Data(c, update)
 }
 
 type changelogItem struct {
 	Version string   `json:"version"`
 	Lines   []string `json:"lines"`
 }
-
-var changelogCache = result.NewCache[string, []*changelogItem]()
 
 // HandleGetChangelog
 //
@@ -113,14 +111,14 @@ func (h *Handler) HandleGetChangelog(c echo.Context) error {
 
 	key := fmt.Sprintf("%s-%s", before, after)
 
-	cached, ok := changelogCache.Get(key)
+	cached, ok := h.changelogCache.Get(key)
 	if ok {
-		return h.RespondWithData(c, cached)
+		return httpx.Data(c, cached)
 	}
 
 	changelogBody, err := http.Get("https://raw.githubusercontent.com/YTvictorworld/garceslab-anime-server/main/CHANGELOG.md")
 	if err != nil {
-		return h.RespondWithData(c, []*changelogItem{})
+		return httpx.Data(c, []*changelogItem{})
 	}
 	defer changelogBody.Body.Close()
 
@@ -197,7 +195,7 @@ func (h *Handler) HandleGetChangelog(c echo.Context) error {
 		})
 	}
 
-	changelogCache.Set(key, changelog)
+	h.changelogCache.Set(key, changelog)
 
-	return h.RespondWithData(c, changelog)
+	return httpx.Data(c, changelog)
 }

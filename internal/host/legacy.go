@@ -23,6 +23,7 @@ import (
 	"seanime/internal/modules/profiles"
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/profiles/store"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
@@ -337,7 +338,7 @@ func extensionsPorts(app *core.App) extensions.Ports {
 	return extensions.Ports{
 		PrivilegedExtensionManagementGuard: handlers.PrivilegedExtensionManagementGuard(app),
 		ContextClientID:                    handlers.ContextClientID,
-		ManageExtensionsDisabled:           func() bool { return app.FeatureManager.IsDisabled(core.ManageExtensions) },
+		ManageExtensionsDisabled:           func() bool { return app.FeatureManager.IsDisabled(features.ManageExtensions) },
 	}
 }
 

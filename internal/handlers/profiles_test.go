@@ -22,6 +22,7 @@ import (
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/player"
 	"seanime/internal/profiles/store"
 	"seanime/internal/releases/localfile"
@@ -118,7 +119,7 @@ func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 		Config:               &core.Config{},
 		Logger:               &logger,
 		Database:             database,
-		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
+		FeatureManager:       features.NewFeatureManager(&logger, nil, false),
 		ClientIdentitySecret: "test-client-identity-secret",
 		Profiles:             parts.Service,
 		ProfilesParts:        parts,
@@ -199,8 +200,10 @@ func (env *profilesTestEnv) mount() {
 			return lfs, err
 		},
 	})
-	InitRoutesWithModules(app, env.e, ModuleRoutes{
+	web := newTestWebModules(app)
+	InitRoutesWithModules(app, env.e, web.setup(ModuleRoutes{
 		V1: func(v1 *echo.Group) {
+			web.routes(v1)
 			lib.Routes(v1)
 			env.mod.Routes(v1)
 			playbackRoutes.Routes(v1)
@@ -210,7 +213,7 @@ func (env *profilesTestEnv) mount() {
 		},
 		Root:     env.mod.RootRoutes,
 		Profiles: env.mod.Middleware(RequestClientID, RequestClientPlatform, func() bool { return app.ProfilesRuntime != nil }),
-	})
+	}))
 }
 
 // mountModules rebuilds the test server with a module's routes mounted under /api/v1 too, as

@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"archive/zip"

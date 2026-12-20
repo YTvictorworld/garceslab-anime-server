@@ -759,7 +759,7 @@ export type UpdateDiscordAnimeActivityWithProgress_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/download.go
+ * - Filepath: internal/modules/system/webapi/download.go
  * - Filename: download.go
  * - Endpoint: /api/v1/download-torrent-file
  * @description
@@ -773,7 +773,7 @@ export type DownloadTorrentFile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/download.go
+ * - Filepath: internal/modules/system/webapi/download.go
  * - Filename: download.go
  * - Endpoint: /api/v1/download-release
  * @description
@@ -785,7 +785,7 @@ export type DownloadRelease_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/download.go
+ * - Filepath: internal/modules/system/webapi/download.go
  * - Filename: download.go
  * - Endpoint: /api/v1/download-mac-denshi-update
  * @description
@@ -2111,7 +2111,7 @@ export type StopViewerSession_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/releases.go
+ * - Filepath: internal/modules/system/webapi/releases.go
  * - Filename: releases.go
  * - Endpoint: /api/v1/install-update
  * @description
@@ -2263,7 +2263,7 @@ export type SaveMediaPlayerSettings_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/status.go
+ * - Filepath: internal/modules/system/webapi/status.go
  * - Filename: status.go
  * - Endpoint: /api/v1/logs
  * @description
@@ -2274,7 +2274,7 @@ export type DeleteLogs_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/status.go
+ * - Filepath: internal/modules/system/webapi/status.go
  * - Filename: status.go
  * - Endpoint: /api/v1/announcements
  * @description
@@ -2285,7 +2285,7 @@ export type GetAnnouncements_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/status.go
+ * - Filepath: internal/modules/system/webapi/status.go
  * - Filename: status.go
  * - Endpoint: /api/v1/status/home-items
  * @description

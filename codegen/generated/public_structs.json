@@ -4221,21 +4221,21 @@
       {
         "name": "FeatureFlags",
         "jsonName": "FeatureFlags",
-        "goType": "FeatureFlags",
+        "goType": "features.FeatureFlags",
         "typescriptType": "INTERNAL_FeatureFlags",
         "usedTypescriptType": "INTERNAL_FeatureFlags",
-        "usedStructName": "core.FeatureFlags",
-        "required": true,
+        "usedStructName": "modules/system/contracts/features.FeatureFlags",
+        "required": false,
         "public": true,
         "comments": []
       },
       {
         "name": "FeatureManager",
         "jsonName": "FeatureManager",
-        "goType": "FeatureManager",
+        "goType": "features.FeatureManager",
         "typescriptType": "INTERNAL_FeatureManager",
         "usedTypescriptType": "INTERNAL_FeatureManager",
-        "usedStructName": "core.FeatureManager",
+        "usedStructName": "modules/system/contracts/features.FeatureManager",
         "required": false,
         "public": true,
         "comments": []
@@ -6332,129 +6332,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/core/feature_flags.go",
-    "filename": "feature_flags.go",
-    "name": "FeatureKey",
-    "formattedName": "INTERNAL_FeatureKey",
-    "package": "core",
-    "fields": [],
-    "aliasOf": {
-      "goType": "string",
-      "typescriptType": "string",
-      "declaredValues": [
-        "\"ManageOfflineMode\"",
-        "\"ViewSettings\"",
-        "\"ViewLogs\"",
-        "\"UpdateSettings\"",
-        "\"ManagePlaylist\"",
-        "\"ManageLocalAnimeLibrary\"",
-        "\"ManageAccount\"",
-        "\"ViewAccount\"",
-        "\"ManageLists\"",
-        "\"RefreshMetadata\"",
-        "\"ManageMangaDownloads\"",
-        "\"WatchingLocalAnime\"",
-        "\"TorrentStreaming\"",
-        "\"DebridStreaming\"",
-        "\"OnlineStreaming\"",
-        "\"Transcode\"",
-        "\"Reading\"",
-        "\"ViewAutoDownloader\"",
-        "\"ManageAutoDownloader\"",
-        "\"ViewScanSummaries\"",
-        "\"ViewExtensions\"",
-        "\"ManageExtensions\"",
-        "\"ManageHomeScreen\"",
-        "\"OpenInExplorer\"",
-        "\"PluginTray\"",
-        "\"ManageNakama\"",
-        "\"ManageDebrid\"",
-        "\"Proxy\"",
-        "\"ManageMangaSource\"",
-        "\"PushRequests\""
-      ]
-    },
-    "comments": []
-  },
-  {
-    "filepath": "../internal/core/feature_flags.go",
-    "filename": "feature_flags.go",
-    "name": "FeatureManager",
-    "formattedName": "INTERNAL_FeatureManager",
-    "package": "core",
-    "fields": [
-      {
-        "name": "disabledFeatures",
-        "jsonName": "disabledFeatures",
-        "goType": "map[FeatureKey]bool",
-        "typescriptType": "Record\u003cFeatureKey, boolean\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "DisabledFeatures",
-        "jsonName": "DisabledFeatures",
-        "goType": "[]FeatureKey",
-        "typescriptType": "Array\u003cINTERNAL_FeatureKey\u003e",
-        "usedTypescriptType": "INTERNAL_FeatureKey",
-        "usedStructName": "core.FeatureKey",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/core/feature_flags.go",
-    "filename": "feature_flags.go",
-    "name": "FeatureFlags",
-    "formattedName": "INTERNAL_FeatureFlags",
-    "package": "core",
-    "fields": [
-      {
-        "name": "BuiltinTorrentClient",
-        "jsonName": "builtinTorrentClient",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DummyDebrid",
-        "jsonName": "dummyDebrid",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/core/feature_flags.go",
-    "filename": "feature_flags.go",
-    "name": "ExperimentalFeatureFlags",
-    "formattedName": "INTERNAL_ExperimentalFeatureFlags",
-    "package": "core",
-    "fields": [],
-    "comments": []
-  },
-  {
     "filepath": "../internal/core/flags.go",
     "filename": "flags.go",
     "name": "SeanimeFlags",
@@ -6509,10 +6386,10 @@
       {
         "name": "DisableFeatures",
         "jsonName": "DisableFeatures",
-        "goType": "[]FeatureKey",
+        "goType": "[]features.FeatureKey",
         "typescriptType": "Array\u003cINTERNAL_FeatureKey\u003e",
         "usedTypescriptType": "INTERNAL_FeatureKey",
-        "usedStructName": "core.FeatureKey",
+        "usedStructName": "modules/system/contracts/features.FeatureKey",
         "required": false,
         "public": true,
         "comments": []
@@ -10804,313 +10681,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/handlers/docs.go",
-    "filename": "docs.go",
-    "name": "ApiDocsGroup",
-    "formattedName": "ApiDocsGroup",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Handlers",
-        "jsonName": "handlers",
-        "goType": "[]RouteHandler",
-        "typescriptType": "Array\u003cRouteHandler\u003e",
-        "usedTypescriptType": "RouteHandler",
-        "usedStructName": "handlers.RouteHandler",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/handlers/docs.go",
-    "filename": "docs.go",
-    "name": "RouteHandler",
-    "formattedName": "RouteHandler",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TrimmedName",
-        "jsonName": "trimmedName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Comments",
-        "jsonName": "comments",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filepath",
-        "jsonName": "filepath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Filename",
-        "jsonName": "filename",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Api",
-        "jsonName": "api",
-        "goType": "RouteHandlerApi",
-        "typescriptType": "RouteHandlerApi",
-        "usedTypescriptType": "RouteHandlerApi",
-        "usedStructName": "handlers.RouteHandlerApi",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/handlers/docs.go",
-    "filename": "docs.go",
-    "name": "RouteHandlerApi",
-    "formattedName": "RouteHandlerApi",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Summary",
-        "jsonName": "summary",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Descriptions",
-        "jsonName": "descriptions",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Endpoint",
-        "jsonName": "endpoint",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Methods",
-        "jsonName": "methods",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Params",
-        "jsonName": "params",
-        "goType": "[]RouteHandlerParam",
-        "typescriptType": "Array\u003cRouteHandlerParam\u003e",
-        "usedTypescriptType": "RouteHandlerParam",
-        "usedStructName": "handlers.RouteHandlerParam",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BodyFields",
-        "jsonName": "bodyFields",
-        "goType": "[]RouteHandlerParam",
-        "typescriptType": "Array\u003cRouteHandlerParam\u003e",
-        "usedTypescriptType": "RouteHandlerParam",
-        "usedStructName": "handlers.RouteHandlerParam",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Returns",
-        "jsonName": "returns",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReturnGoType",
-        "jsonName": "returnGoType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ReturnTypescriptType",
-        "jsonName": "returnTypescriptType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/handlers/docs.go",
-    "filename": "docs.go",
-    "name": "RouteHandlerParam",
-    "formattedName": "RouteHandlerParam",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Name",
-        "jsonName": "name",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "JsonName",
-        "jsonName": "jsonName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GoType",
-        "jsonName": "goType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g., []models.User"
-        ]
-      },
-      {
-        "name": "UsedStructType",
-        "jsonName": "usedStructType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g., models.User"
-        ]
-      },
-      {
-        "name": "TypescriptType",
-        "jsonName": "typescriptType",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " e.g., Array\u003cUser\u003e"
-        ]
-      },
-      {
-        "name": "Required",
-        "jsonName": "required",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Descriptions",
-        "jsonName": "descriptions",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/handlers/download.go",
-    "filename": "download.go",
-    "name": "DownloadReleaseResponse",
-    "formattedName": "DownloadReleaseResponse",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Destination",
-        "jsonName": "destination",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Error",
-        "jsonName": "error",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/handlers/mal.go",
     "filename": "mal.go",
     "name": "MalAuthResponse",
@@ -11139,6 +10709,54 @@
     "comments": [
       " MalAuthResponse is what the client gets after signing in to MyAnimeList: whether it worked,",
       " never the tokens (#288). The server keeps them and uses them for the client."
+    ]
+  },
+  {
+    "filepath": "../internal/handlers/module_bridges.go",
+    "filename": "module_bridges.go",
+    "name": "LegacySecurity",
+    "formattedName": "LegacySecurity",
+    "package": "handlers",
+    "fields": [
+      {
+        "name": "h",
+        "jsonName": "h",
+        "goType": "Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "handlers.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " LegacySecurity is the legacy request checks (local_security.go, strict_security.go,",
+      " abuse_limits.go, client_identity.go) as the modules' routes ask for them."
+    ]
+  },
+  {
+    "filepath": "../internal/handlers/module_bridges.go",
+    "filename": "module_bridges.go",
+    "name": "LegacyProfileHooks",
+    "formattedName": "LegacyProfileHooks",
+    "package": "handlers",
+    "fields": [
+      {
+        "name": "h",
+        "jsonName": "h",
+        "goType": "Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "handlers.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " LegacyProfileHooks is the per-profile parts of the global routes (profiles_hooks.go) as the",
+      " modules' routes ask for them."
     ]
   },
   {
@@ -11191,6 +10809,15 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "status",
+        "jsonName": "status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -11230,6 +10857,26 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Events",
+        "jsonName": "Events",
+        "goType": "echo.HandlerFunc",
+        "typescriptType": "HandlerFunc",
+        "usedTypescriptType": "HandlerFunc",
+        "usedStructName": "echo.HandlerFunc",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -11237,619 +10884,20 @@
     ]
   },
   {
-    "filepath": "../internal/handlers/status.go",
-    "filename": "status.go",
-    "name": "Status",
-    "formattedName": "Status",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "OS",
-        "jsonName": "os",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientDevice",
-        "jsonName": "clientDevice",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientPlatform",
-        "jsonName": "clientPlatform",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ClientUserAgent",
-        "jsonName": "clientUserAgent",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DataDir",
-        "jsonName": "dataDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "User",
-        "jsonName": "user",
-        "goType": "user.User",
-        "typescriptType": "User",
-        "usedTypescriptType": "User",
-        "usedStructName": "user.User",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Settings",
-        "jsonName": "settings",
-        "goType": "models.Settings",
-        "typescriptType": "Models_Settings",
-        "usedTypescriptType": "Models_Settings",
-        "usedStructName": "models.Settings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Version",
-        "jsonName": "version",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "VersionName",
-        "jsonName": "versionName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GarceslabVersion",
-        "jsonName": "garceslabVersion",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": [
-          " Garceslab Anime's own version; Version stays Seanime's for compatibility"
-        ]
-      },
-      {
-        "name": "ThemeSettings",
-        "jsonName": "themeSettings",
-        "goType": "models.Theme",
-        "typescriptType": "Models_Theme",
-        "usedTypescriptType": "Models_Theme",
-        "usedStructName": "models.Theme",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "IsOffline",
-        "jsonName": "isOffline",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediastreamSettings",
-        "jsonName": "mediastreamSettings",
-        "goType": "models.MediastreamSettings",
-        "typescriptType": "Models_MediastreamSettings",
-        "usedTypescriptType": "Models_MediastreamSettings",
-        "usedStructName": "models.MediastreamSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TorrentstreamSettings",
-        "jsonName": "torrentstreamSettings",
-        "goType": "models.TorrentstreamSettings",
-        "typescriptType": "Models_TorrentstreamSettings",
-        "usedTypescriptType": "Models_TorrentstreamSettings",
-        "usedStructName": "models.TorrentstreamSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DebridSettings",
-        "jsonName": "debridSettings",
-        "goType": "models.DebridSettings",
-        "typescriptType": "Models_DebridSettings",
-        "usedTypescriptType": "Models_DebridSettings",
-        "usedStructName": "models.DebridSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AnilistClientID",
-        "jsonName": "anilistClientId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Updating",
-        "jsonName": "updating",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " If true, a new screen will be displayed"
-        ]
-      },
-      {
-        "name": "IsDesktopSidecar",
-        "jsonName": "isDesktopSidecar",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " The server is running as a desktop sidecar"
-        ]
-      },
-      {
-        "name": "FeatureFlags",
-        "jsonName": "featureFlags",
-        "goType": "core.FeatureFlags",
-        "typescriptType": "INTERNAL_FeatureFlags",
-        "usedTypescriptType": "INTERNAL_FeatureFlags",
-        "usedStructName": "core.FeatureFlags",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DisabledFeatures",
-        "jsonName": "disabledFeatures",
-        "goType": "[]core.FeatureKey",
-        "typescriptType": "Array\u003cINTERNAL_FeatureKey\u003e",
-        "usedTypescriptType": "INTERNAL_FeatureKey",
-        "usedStructName": "core.FeatureKey",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ServerReady",
-        "jsonName": "serverReady",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ServerHasPassword",
-        "jsonName": "serverHasPassword",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ShowChangelogTour",
-        "jsonName": "showChangelogTour",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Profiles",
-        "jsonName": "profiles",
-        "goType": "profiles.ProfilesStatus",
-        "typescriptType": "ProfilesStatus",
-        "usedTypescriptType": "ProfilesStatus",
-        "usedStructName": "modules/profiles/contracts.ProfilesStatus",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CurrentProfile",
-        "jsonName": "currentProfile",
-        "goType": "profiles.Profile",
-        "typescriptType": "Profile",
-        "usedTypescriptType": "Profile",
-        "usedStructName": "modules/profiles/contracts.Profile",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
+    "filepath": "../internal/host/legacyapp/app.go",
+    "filename": "app.go",
+    "name": "App",
+    "formattedName": "App",
+    "package": "legacyapp",
+    "fields": [],
     "comments": [
-      " Status is a struct containing the user data, settings, and OS.",
-      " It is used by the client in various places to access necessary information."
-    ]
-  },
-  {
-    "filepath": "../internal/handlers/status.go",
-    "filename": "status.go",
-    "name": "MemoryStatsResponse",
-    "formattedName": "MemoryStatsResponse",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Alloc",
-        "jsonName": "alloc",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes allocated and not yet freed"
-        ]
-      },
-      {
-        "name": "TotalAlloc",
-        "jsonName": "totalAlloc",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes allocated (even if freed)"
-        ]
-      },
-      {
-        "name": "Sys",
-        "jsonName": "sys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes obtained from system"
-        ]
-      },
-      {
-        "name": "Lookups",
-        "jsonName": "lookups",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " number of pointer lookups"
-        ]
-      },
-      {
-        "name": "Mallocs",
-        "jsonName": "mallocs",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " number of mallocs"
-        ]
-      },
-      {
-        "name": "Frees",
-        "jsonName": "frees",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " number of frees"
-        ]
-      },
-      {
-        "name": "HeapAlloc",
-        "jsonName": "heapAlloc",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes allocated and not yet freed"
-        ]
-      },
-      {
-        "name": "HeapSys",
-        "jsonName": "heapSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes obtained from system"
-        ]
-      },
-      {
-        "name": "HeapIdle",
-        "jsonName": "heapIdle",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes in idle spans"
-        ]
-      },
-      {
-        "name": "HeapInuse",
-        "jsonName": "heapInuse",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes in non-idle span"
-        ]
-      },
-      {
-        "name": "HeapReleased",
-        "jsonName": "heapReleased",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes released to OS"
-        ]
-      },
-      {
-        "name": "HeapObjects",
-        "jsonName": "heapObjects",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " total number of allocated objects"
-        ]
-      },
-      {
-        "name": "StackInuse",
-        "jsonName": "stackInuse",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes used by stack allocator"
-        ]
-      },
-      {
-        "name": "StackSys",
-        "jsonName": "stackSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes obtained from system for stack allocator"
-        ]
-      },
-      {
-        "name": "MSpanInuse",
-        "jsonName": "mSpanInuse",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes used by mspan structures"
-        ]
-      },
-      {
-        "name": "MSpanSys",
-        "jsonName": "mSpanSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes obtained from system for mspan structures"
-        ]
-      },
-      {
-        "name": "MCacheInuse",
-        "jsonName": "mCacheInuse",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes used by mcache structures"
-        ]
-      },
-      {
-        "name": "MCacheSys",
-        "jsonName": "mCacheSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes obtained from system for mcache structures"
-        ]
-      },
-      {
-        "name": "BuckHashSys",
-        "jsonName": "buckHashSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes used by the profiling bucket hash table"
-        ]
-      },
-      {
-        "name": "GCSys",
-        "jsonName": "gcSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes used for garbage collection system metadata"
-        ]
-      },
-      {
-        "name": "OtherSys",
-        "jsonName": "otherSys",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " bytes used for other system allocations"
-        ]
-      },
-      {
-        "name": "NextGC",
-        "jsonName": "nextGC",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " next collection will happen when HeapAlloc ≥ this amount"
-        ]
-      },
-      {
-        "name": "LastGC",
-        "jsonName": "lastGC",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " time the last garbage collection finished"
-        ]
-      },
-      {
-        "name": "PauseTotalNs",
-        "jsonName": "pauseTotalNs",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " cumulative nanoseconds in GC stop-the-world pauses"
-        ]
-      },
-      {
-        "name": "PauseNs",
-        "jsonName": "pauseNs",
-        "goType": "uint64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " nanoseconds in recent GC stop-the-world pause"
-        ]
-      },
-      {
-        "name": "NumGC",
-        "jsonName": "numGC",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " number of completed GC cycles"
-        ]
-      },
-      {
-        "name": "NumForcedGC",
-        "jsonName": "numForcedGC",
-        "goType": "uint32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " number of GC cycles that were forced by the application calling the GC function"
-        ]
-      },
-      {
-        "name": "GCCPUFraction",
-        "jsonName": "gcCPUFraction",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " fraction of this program's available CPU time used by the GC since the program started"
-        ]
-      },
-      {
-        "name": "EnableGC",
-        "jsonName": "enableGC",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " boolean that indicates GC is enabled"
-        ]
-      },
-      {
-        "name": "DebugGC",
-        "jsonName": "debugGC",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": [
-          " boolean that indicates GC debug mode is enabled"
-        ]
-      },
-      {
-        "name": "NumGoroutine",
-        "jsonName": "numGoroutine",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": [
-          " number of goroutines"
-        ]
-      }
+      " App is the legacy app as the modules' routes see it. The methods of core.App (the settings in",
+      " use, the collections, the AniList account...) are promoted; the fields are read by the getters",
+      " below. (A getter shadows the core.App field of the same name.)"
     ],
-    "comments": []
+    "embeddedStructNames": [
+      "core.App"
+    ]
   },
   {
     "filepath": "../internal/host/module.go",
@@ -83967,6 +83015,1269 @@
       " auto-select profile routes are still in internal/handlers, and the availability monitor is",
       " started and stopped by its user (core)."
     ]
+  },
+  {
+    "filepath": "../internal/modules/system/contracts/features/features.go",
+    "filename": "features.go",
+    "name": "FeatureKey",
+    "formattedName": "INTERNAL_FeatureKey",
+    "package": "modules/system/contracts/features",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"ManageOfflineMode\"",
+        "\"ViewSettings\"",
+        "\"ViewLogs\"",
+        "\"UpdateSettings\"",
+        "\"ManagePlaylist\"",
+        "\"ManageLocalAnimeLibrary\"",
+        "\"ManageAccount\"",
+        "\"ViewAccount\"",
+        "\"ManageLists\"",
+        "\"RefreshMetadata\"",
+        "\"ManageMangaDownloads\"",
+        "\"WatchingLocalAnime\"",
+        "\"TorrentStreaming\"",
+        "\"DebridStreaming\"",
+        "\"OnlineStreaming\"",
+        "\"Transcode\"",
+        "\"Reading\"",
+        "\"ViewAutoDownloader\"",
+        "\"ManageAutoDownloader\"",
+        "\"ViewScanSummaries\"",
+        "\"ViewExtensions\"",
+        "\"ManageExtensions\"",
+        "\"ManageHomeScreen\"",
+        "\"OpenInExplorer\"",
+        "\"PluginTray\"",
+        "\"ManageNakama\"",
+        "\"ManageDebrid\"",
+        "\"Proxy\"",
+        "\"ManageMangaSource\"",
+        "\"PushRequests\""
+      ]
+    },
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/contracts/features/features.go",
+    "filename": "features.go",
+    "name": "FeatureManager",
+    "formattedName": "INTERNAL_FeatureManager",
+    "package": "modules/system/contracts/features",
+    "fields": [
+      {
+        "name": "disabledFeatures",
+        "jsonName": "disabledFeatures",
+        "goType": "map[FeatureKey]bool",
+        "typescriptType": "Record\u003cFeatureKey, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "DisabledFeatures",
+        "jsonName": "DisabledFeatures",
+        "goType": "[]FeatureKey",
+        "typescriptType": "Array\u003cINTERNAL_FeatureKey\u003e",
+        "usedTypescriptType": "INTERNAL_FeatureKey",
+        "usedStructName": "modules/system/contracts/features.FeatureKey",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/contracts/features/features.go",
+    "filename": "features.go",
+    "name": "FeatureFlags",
+    "formattedName": "INTERNAL_FeatureFlags",
+    "package": "modules/system/contracts/features",
+    "fields": [
+      {
+        "name": "BuiltinTorrentClient",
+        "jsonName": "builtinTorrentClient",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DummyDebrid",
+        "jsonName": "dummyDebrid",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/contracts/features/features.go",
+    "filename": "features.go",
+    "name": "ExperimentalFeatureFlags",
+    "formattedName": "INTERNAL_ExperimentalFeatureFlags",
+    "package": "modules/system/contracts/features",
+    "fields": [],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "System_Module",
+    "package": "modules/system",
+    "fields": [
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/system/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the system module. It has no background work of its own."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/docs.go",
+    "filename": "docs.go",
+    "name": "ApiDocsGroup",
+    "formattedName": "ApiDocsGroup",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Handlers",
+        "jsonName": "handlers",
+        "goType": "[]RouteHandler",
+        "typescriptType": "Array\u003cRouteHandler\u003e",
+        "usedTypescriptType": "RouteHandler",
+        "usedStructName": "modules/system/webapi.RouteHandler",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/docs.go",
+    "filename": "docs.go",
+    "name": "RouteHandler",
+    "formattedName": "RouteHandler",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TrimmedName",
+        "jsonName": "trimmedName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Comments",
+        "jsonName": "comments",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filepath",
+        "jsonName": "filepath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Filename",
+        "jsonName": "filename",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Api",
+        "jsonName": "api",
+        "goType": "RouteHandlerApi",
+        "typescriptType": "RouteHandlerApi",
+        "usedTypescriptType": "RouteHandlerApi",
+        "usedStructName": "modules/system/webapi.RouteHandlerApi",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/docs.go",
+    "filename": "docs.go",
+    "name": "RouteHandlerApi",
+    "formattedName": "RouteHandlerApi",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "Summary",
+        "jsonName": "summary",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Descriptions",
+        "jsonName": "descriptions",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Endpoint",
+        "jsonName": "endpoint",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Methods",
+        "jsonName": "methods",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Params",
+        "jsonName": "params",
+        "goType": "[]RouteHandlerParam",
+        "typescriptType": "Array\u003cRouteHandlerParam\u003e",
+        "usedTypescriptType": "RouteHandlerParam",
+        "usedStructName": "modules/system/webapi.RouteHandlerParam",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BodyFields",
+        "jsonName": "bodyFields",
+        "goType": "[]RouteHandlerParam",
+        "typescriptType": "Array\u003cRouteHandlerParam\u003e",
+        "usedTypescriptType": "RouteHandlerParam",
+        "usedStructName": "modules/system/webapi.RouteHandlerParam",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Returns",
+        "jsonName": "returns",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReturnGoType",
+        "jsonName": "returnGoType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReturnTypescriptType",
+        "jsonName": "returnTypescriptType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/docs.go",
+    "filename": "docs.go",
+    "name": "RouteHandlerParam",
+    "formattedName": "RouteHandlerParam",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "JsonName",
+        "jsonName": "jsonName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GoType",
+        "jsonName": "goType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g., []models.User"
+        ]
+      },
+      {
+        "name": "UsedStructType",
+        "jsonName": "usedStructType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g., models.User"
+        ]
+      },
+      {
+        "name": "TypescriptType",
+        "jsonName": "typescriptType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " e.g., Array\u003cUser\u003e"
+        ]
+      },
+      {
+        "name": "Required",
+        "jsonName": "required",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Descriptions",
+        "jsonName": "descriptions",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/download.go",
+    "filename": "download.go",
+    "name": "DownloadReleaseResponse",
+    "formattedName": "DownloadReleaseResponse",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "Destination",
+        "jsonName": "destination",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Error",
+        "jsonName": "error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/system/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "modules/system/webapi.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "modules/system/webapi.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientEvents",
+        "jsonName": "ClientEvents",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/system/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "modules/system/webapi.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "modules/system/webapi.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "clientEvents",
+        "jsonName": "clientEvents",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "clientInfoCache",
+        "jsonName": "clientInfoCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "newestLogFilename",
+        "jsonName": "newestLogFilename",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "changelogCache",
+        "jsonName": "changelogCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cachedDocs",
+        "jsonName": "cachedDocs",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "videoProxy",
+        "jsonName": "videoProxy",
+        "goType": "videoProxy",
+        "typescriptType": "videoProxy",
+        "usedTypescriptType": "videoProxy",
+        "usedStructName": "modules/system/webapi.videoProxy",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "downloadGrantChallengesMu",
+        "jsonName": "downloadGrantChallengesMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "downloadGrantChallenges",
+        "jsonName": "downloadGrantChallenges",
+        "goType": "map[string]downloadGrantChallenge",
+        "typescriptType": "Record\u003cstring, downloadGrantChallenge\u003e",
+        "usedTypescriptType": "downloadGrantChallenge",
+        "usedStructName": "modules/system/webapi.downloadGrantChallenge",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "beforeWebsocketUpgradeHook",
+        "jsonName": "beforeWebsocketUpgradeHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "afterWebsocketUpgradeHook",
+        "jsonName": "afterWebsocketUpgradeHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the system routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/status.go",
+    "filename": "status.go",
+    "name": "Status",
+    "formattedName": "Status",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "OS",
+        "jsonName": "os",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientDevice",
+        "jsonName": "clientDevice",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientPlatform",
+        "jsonName": "clientPlatform",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientUserAgent",
+        "jsonName": "clientUserAgent",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "dataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "User",
+        "jsonName": "user",
+        "goType": "user.User",
+        "typescriptType": "User",
+        "usedTypescriptType": "User",
+        "usedStructName": "user.User",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "settings",
+        "goType": "models.Settings",
+        "typescriptType": "Models_Settings",
+        "usedTypescriptType": "Models_Settings",
+        "usedStructName": "models.Settings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Version",
+        "jsonName": "version",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VersionName",
+        "jsonName": "versionName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GarceslabVersion",
+        "jsonName": "garceslabVersion",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Garceslab Anime's own version; Version stays Seanime's for compatibility"
+        ]
+      },
+      {
+        "name": "ThemeSettings",
+        "jsonName": "themeSettings",
+        "goType": "models.Theme",
+        "typescriptType": "Models_Theme",
+        "usedTypescriptType": "Models_Theme",
+        "usedStructName": "models.Theme",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IsOffline",
+        "jsonName": "isOffline",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediastreamSettings",
+        "jsonName": "mediastreamSettings",
+        "goType": "models.MediastreamSettings",
+        "typescriptType": "Models_MediastreamSettings",
+        "usedTypescriptType": "Models_MediastreamSettings",
+        "usedStructName": "models.MediastreamSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentstreamSettings",
+        "jsonName": "torrentstreamSettings",
+        "goType": "models.TorrentstreamSettings",
+        "typescriptType": "Models_TorrentstreamSettings",
+        "usedTypescriptType": "Models_TorrentstreamSettings",
+        "usedStructName": "models.TorrentstreamSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridSettings",
+        "jsonName": "debridSettings",
+        "goType": "models.DebridSettings",
+        "typescriptType": "Models_DebridSettings",
+        "usedTypescriptType": "Models_DebridSettings",
+        "usedStructName": "models.DebridSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnilistClientID",
+        "jsonName": "anilistClientId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Updating",
+        "jsonName": "updating",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " If true, a new screen will be displayed"
+        ]
+      },
+      {
+        "name": "IsDesktopSidecar",
+        "jsonName": "isDesktopSidecar",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " The server is running as a desktop sidecar"
+        ]
+      },
+      {
+        "name": "FeatureFlags",
+        "jsonName": "featureFlags",
+        "goType": "features.FeatureFlags",
+        "typescriptType": "INTERNAL_FeatureFlags",
+        "usedTypescriptType": "INTERNAL_FeatureFlags",
+        "usedStructName": "modules/system/contracts/features.FeatureFlags",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DisabledFeatures",
+        "jsonName": "disabledFeatures",
+        "goType": "[]features.FeatureKey",
+        "typescriptType": "Array\u003cINTERNAL_FeatureKey\u003e",
+        "usedTypescriptType": "INTERNAL_FeatureKey",
+        "usedStructName": "modules/system/contracts/features.FeatureKey",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ServerReady",
+        "jsonName": "serverReady",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ServerHasPassword",
+        "jsonName": "serverHasPassword",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ShowChangelogTour",
+        "jsonName": "showChangelogTour",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "profiles",
+        "goType": "profiles.ProfilesStatus",
+        "typescriptType": "ProfilesStatus",
+        "usedTypescriptType": "ProfilesStatus",
+        "usedStructName": "modules/profiles/contracts.ProfilesStatus",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentProfile",
+        "jsonName": "currentProfile",
+        "goType": "profiles.Profile",
+        "typescriptType": "Profile",
+        "usedTypescriptType": "Profile",
+        "usedStructName": "modules/profiles/contracts.Profile",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Status is a struct containing the user data, settings, and OS.",
+      " It is used by the client in various places to access necessary information."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/status.go",
+    "filename": "status.go",
+    "name": "MemoryStatsResponse",
+    "formattedName": "MemoryStatsResponse",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "Alloc",
+        "jsonName": "alloc",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes allocated and not yet freed"
+        ]
+      },
+      {
+        "name": "TotalAlloc",
+        "jsonName": "totalAlloc",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes allocated (even if freed)"
+        ]
+      },
+      {
+        "name": "Sys",
+        "jsonName": "sys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes obtained from system"
+        ]
+      },
+      {
+        "name": "Lookups",
+        "jsonName": "lookups",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " number of pointer lookups"
+        ]
+      },
+      {
+        "name": "Mallocs",
+        "jsonName": "mallocs",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " number of mallocs"
+        ]
+      },
+      {
+        "name": "Frees",
+        "jsonName": "frees",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " number of frees"
+        ]
+      },
+      {
+        "name": "HeapAlloc",
+        "jsonName": "heapAlloc",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes allocated and not yet freed"
+        ]
+      },
+      {
+        "name": "HeapSys",
+        "jsonName": "heapSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes obtained from system"
+        ]
+      },
+      {
+        "name": "HeapIdle",
+        "jsonName": "heapIdle",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes in idle spans"
+        ]
+      },
+      {
+        "name": "HeapInuse",
+        "jsonName": "heapInuse",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes in non-idle span"
+        ]
+      },
+      {
+        "name": "HeapReleased",
+        "jsonName": "heapReleased",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes released to OS"
+        ]
+      },
+      {
+        "name": "HeapObjects",
+        "jsonName": "heapObjects",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " total number of allocated objects"
+        ]
+      },
+      {
+        "name": "StackInuse",
+        "jsonName": "stackInuse",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes used by stack allocator"
+        ]
+      },
+      {
+        "name": "StackSys",
+        "jsonName": "stackSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes obtained from system for stack allocator"
+        ]
+      },
+      {
+        "name": "MSpanInuse",
+        "jsonName": "mSpanInuse",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes used by mspan structures"
+        ]
+      },
+      {
+        "name": "MSpanSys",
+        "jsonName": "mSpanSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes obtained from system for mspan structures"
+        ]
+      },
+      {
+        "name": "MCacheInuse",
+        "jsonName": "mCacheInuse",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes used by mcache structures"
+        ]
+      },
+      {
+        "name": "MCacheSys",
+        "jsonName": "mCacheSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes obtained from system for mcache structures"
+        ]
+      },
+      {
+        "name": "BuckHashSys",
+        "jsonName": "buckHashSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes used by the profiling bucket hash table"
+        ]
+      },
+      {
+        "name": "GCSys",
+        "jsonName": "gcSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes used for garbage collection system metadata"
+        ]
+      },
+      {
+        "name": "OtherSys",
+        "jsonName": "otherSys",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " bytes used for other system allocations"
+        ]
+      },
+      {
+        "name": "NextGC",
+        "jsonName": "nextGC",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " next collection will happen when HeapAlloc ≥ this amount"
+        ]
+      },
+      {
+        "name": "LastGC",
+        "jsonName": "lastGC",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " time the last garbage collection finished"
+        ]
+      },
+      {
+        "name": "PauseTotalNs",
+        "jsonName": "pauseTotalNs",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " cumulative nanoseconds in GC stop-the-world pauses"
+        ]
+      },
+      {
+        "name": "PauseNs",
+        "jsonName": "pauseNs",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " nanoseconds in recent GC stop-the-world pause"
+        ]
+      },
+      {
+        "name": "NumGC",
+        "jsonName": "numGC",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " number of completed GC cycles"
+        ]
+      },
+      {
+        "name": "NumForcedGC",
+        "jsonName": "numForcedGC",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " number of GC cycles that were forced by the application calling the GC function"
+        ]
+      },
+      {
+        "name": "GCCPUFraction",
+        "jsonName": "gcCPUFraction",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " fraction of this program's available CPU time used by the GC since the program started"
+        ]
+      },
+      {
+        "name": "EnableGC",
+        "jsonName": "enableGC",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " boolean that indicates GC is enabled"
+        ]
+      },
+      {
+        "name": "DebugGC",
+        "jsonName": "debugGC",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": [
+          " boolean that indicates GC debug mode is enabled"
+        ]
+      },
+      {
+        "name": "NumGoroutine",
+        "jsonName": "numGoroutine",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " number of goroutines"
+        ]
+      }
+    ],
+    "comments": []
   },
   {
     "filepath": "../internal/modules/titleindex/contracts/contracts.go",

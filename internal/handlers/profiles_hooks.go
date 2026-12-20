@@ -214,26 +214,5 @@ func RequestClientPlatform(c echo.Context) string { return requestPlatform(c) }
 // (the Secure flag of the cookies).
 func RequestUsesTrustedHTTPS(r *http.Request) bool { return requestUsesTrustedHTTPS(r) }
 
-// fillProfilesStatus adds the profiles block and the current profile to /status.
-func (h *Handler) fillProfilesStatus(c echo.Context, status *Status) {
-	if h.App == nil || h.App.Profiles == nil || status == nil {
-		return
-	}
-	st := h.App.Profiles.Status(c.Request().Context())
-	status.Profiles = &st
-	status.CurrentProfile = profiles.FromContext(c.Request().Context())
-
-	if h.App.ProfilesRuntime == nil {
-		return
-	}
-	// The server's AniList account is never exposed: the user is the profile.
-	status.User = core.ProfileUser(status.CurrentProfile)
-	if status.Settings != nil {
-		status.Settings = h.App.EffectiveSettings(c.Request().Context(), status.Settings)
-	}
-	if t, ok := h.profileTheme(c); ok {
-		cp := *t
-		cp.HomeItems = nil
-		status.ThemeSettings = &cp
-	}
-}
+// The profiles block of the status (fillProfilesStatus) is the system module's since refactor
+// step S-19 (b) (internal/modules/system/webapi/status_profiles.go).

@@ -19,26 +19,8 @@ func requestPlatform(c echo.Context) string {
 	return p
 }
 
-// viewerWebsocketConnected / viewerWebsocketDisconnected: the disconnect grace of
-// a session starts when its client's last websocket closes.
-func (h *Handler) viewerWebsocketConnected(clientID string) {
-	if viewers := h.App.ViewerSessions(); viewers != nil {
-		viewers.ClientConnected(clientID)
-	}
-}
-
-func (h *Handler) viewerWebsocketDisconnected(clientID string) {
-	viewers := h.App.ViewerSessions()
-	if viewers == nil {
-		return
-	}
-	for _, id := range h.App.WSEventManager.GetClientIds() {
-		if id == clientID {
-			return // another connection of the same client is still open
-		}
-	}
-	viewers.ClientDisconnected(clientID)
-}
+// The websocket side of the viewer sessions (the disconnect grace) is the system module's since
+// refactor step S-19 (b) (internal/modules/system/webapi/websocket_viewers.go).
 
 // The per-device manual progress tracking moved to the playback module (refactor step S-15 (c):
 // internal/modules/playback/application/manualtracking and webapi/playback_manager.go).

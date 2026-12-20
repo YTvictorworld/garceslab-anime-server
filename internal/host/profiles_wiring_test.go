@@ -9,6 +9,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/handlers"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -41,7 +42,7 @@ func newWiredServer(t *testing.T) *wiredServer {
 		Config:               &core.Config{},
 		Logger:               &logger,
 		Database:             database,
-		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
+		FeatureManager:       features.NewFeatureManager(&logger, nil, false),
 		ClientIdentitySecret: "test-client-identity-secret",
 		Profiles:             parts.Service,
 		ProfilesParts:        parts,

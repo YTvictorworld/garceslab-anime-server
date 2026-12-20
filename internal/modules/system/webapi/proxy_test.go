@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"encoding/base64"
@@ -228,17 +228,20 @@ func TestProxyKeyDecodesBase64(t *testing.T) {
 func initTestClients(t *testing.T, client *http.Client, fallbackClient *http.Client) {
 	t.Helper()
 
-	previous := *defaultVideoProxy
+	proxy := newVideoProxy()
+	proxy.client = client
+	proxy.fallbackClient = fallbackClient
+	proxy.secureClient = client
+	proxy.secureFallback = fallbackClient
 
-	defaultVideoProxy.client = client
-	defaultVideoProxy.fallbackClient = fallbackClient
-	defaultVideoProxy.secureClient = client
-	defaultVideoProxy.secureFallback = fallbackClient
-
+	testVideoProxy = proxy
 	t.Cleanup(func() {
-		*defaultVideoProxy = previous
+		testVideoProxy = nil
 	})
 }
+
+// testVideoProxy is the proxy of the test's requests (initTestClients; nil: a new one).
+var testVideoProxy *videoProxy
 
 func newResp(req *http.Request, status int, header http.Header, body string) *http.Response {
 	return &http.Response{
@@ -272,7 +275,11 @@ func runProxy(t *testing.T, method string, targetURL string, upstreamHeaders map
 	}
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
-	h := &Handler{}
+	proxy := testVideoProxy
+	if proxy == nil {
+		proxy = newVideoProxy()
+	}
+	h := &Handler{videoProxy: proxy}
 
 	require.NoError(t, h.VideoProxy(c))
 	return rec

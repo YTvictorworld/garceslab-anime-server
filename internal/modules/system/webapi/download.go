@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"archive/zip"
@@ -12,11 +12,11 @@ import (
 	"path"
 	"path/filepath"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/updater"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
-	"sync"
 	"syscall"
 	"time"
 
@@ -29,11 +29,8 @@ type downloadGrantChallenge struct {
 	createdAt time.Time
 }
 
-var (
-	downloadGrantChallenges   = make(map[string]*downloadGrantChallenge) // keyed by challenge ID
-	downloadGrantChallengesMu sync.Mutex
-	downloadGrantChallengeTTL = 2 * time.Minute
-)
+// downloadGrantChallengeTTL is how long a torrent file download's verification code is valid.
+const downloadGrantChallengeTTL = 2 * time.Minute
 
 // HandleDownloadTorrentFile
 //
@@ -51,80 +48,80 @@ func (h *Handler) HandleDownloadTorrentFile(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
 	if b.Destination == "" {
-		return h.RespondWithError(c, errors.New("destination not found"))
+		return httpx.Error(c, errors.New("destination not found"))
 	}
 
 	if !filepath.IsAbs(b.Destination) {
-		return h.RespondWithError(c, errors.New("destination path must be absolute"))
+		return httpx.Error(c, errors.New("destination path must be absolute"))
 	}
 
-	if err := h.guardStrictFilesystemPath(c, b.Destination); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, b.Destination); err != nil {
 		return err
 	}
 
-	contextClientId := getContextClientId(c)
+	contextClientId := h.Security.ContextClientID(c)
 	if contextClientId == "" {
-		return h.RespondWithError(c, fmt.Errorf("client session not found"))
+		return httpx.Error(c, fmt.Errorf("client session not found"))
 	}
 
 	if !strings.HasPrefix(b.ClientId, "CODE:") {
 		challengeID := util.RandomStringWithAlphabet(16, "abcdefghijklmnopqrstuvwxyz0123456789")
 		randomCode := util.RandomStringWithAlphabet(32, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 
-		downloadGrantChallengesMu.Lock()
-		for k, ch := range downloadGrantChallenges {
+		h.downloadGrantChallengesMu.Lock()
+		for k, ch := range h.downloadGrantChallenges {
 			if time.Since(ch.createdAt) > downloadGrantChallengeTTL {
-				delete(downloadGrantChallenges, k)
+				delete(h.downloadGrantChallenges, k)
 			}
 		}
-		downloadGrantChallenges[challengeID] = &downloadGrantChallenge{
+		h.downloadGrantChallenges[challengeID] = &downloadGrantChallenge{
 			code:      randomCode,
 			clientId:  contextClientId,
 			createdAt: time.Now(),
 		}
-		downloadGrantChallengesMu.Unlock()
+		h.downloadGrantChallengesMu.Unlock()
 
-		h.App.WSEventManager.SendEventTo(contextClientId, "download-torrent-file-permission-check", challengeID+":"+randomCode)
-		return h.RespondWithData(c, false)
+		h.App.WSEventManager().SendEventTo(contextClientId, "download-torrent-file-permission-check", challengeID+":"+randomCode)
+		return httpx.Data(c, false)
 	}
 
 	payload := strings.TrimPrefix(b.ClientId, "CODE:")
 	parts := strings.SplitN(payload, ":", 2)
 	if len(parts) != 2 {
-		return h.RespondWithError(c, fmt.Errorf("invalid verification format"))
+		return httpx.Error(c, fmt.Errorf("invalid verification format"))
 	}
 	challengeID := parts[0]
 	submittedCode := parts[1]
 
-	downloadGrantChallengesMu.Lock()
-	challenge, exists := downloadGrantChallenges[challengeID]
+	h.downloadGrantChallengesMu.Lock()
+	challenge, exists := h.downloadGrantChallenges[challengeID]
 	if exists {
-		delete(downloadGrantChallenges, challengeID)
+		delete(h.downloadGrantChallenges, challengeID)
 	}
-	downloadGrantChallengesMu.Unlock()
+	h.downloadGrantChallengesMu.Unlock()
 
 	if !exists {
-		return h.RespondWithError(c, fmt.Errorf("no pending verification found"))
+		return httpx.Error(c, fmt.Errorf("no pending verification found"))
 	}
 
 	if time.Since(challenge.createdAt) > downloadGrantChallengeTTL {
-		return h.RespondWithError(c, fmt.Errorf("verification code expired"))
+		return httpx.Error(c, fmt.Errorf("verification code expired"))
 	}
 
 	if challenge.code != submittedCode {
-		return h.RespondWithError(c, fmt.Errorf("invalid verification code"))
+		return httpx.Error(c, fmt.Errorf("invalid verification code"))
 	}
 
 	if challenge.clientId != contextClientId {
-		return h.RespondWithError(c, fmt.Errorf("verification code does not belong to this client session"))
+		return httpx.Error(c, fmt.Errorf("verification code does not belong to this client session"))
 	}
 
 	errs := make([]error, 0)
@@ -136,12 +133,12 @@ func (h *Handler) HandleDownloadTorrentFile(c echo.Context) error {
 	}
 
 	if len(errs) == 1 {
-		return h.RespondWithError(c, errs[0])
+		return httpx.Error(c, errs[0])
 	} else if len(errs) > 1 {
-		return h.RespondWithError(c, errors.New("failed to download multiple files"))
+		return httpx.Error(c, errors.New("failed to download multiple files"))
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 func downloadTorrentFile(url string, dest string) (err error) {
@@ -240,7 +237,7 @@ type DownloadReleaseResponse struct {
 //	@desc The successful response will contain the destination path of the extracted files.
 //	@desc It only returns an error if the download fails.
 //	@route /api/v1/download-release [POST]
-//	@returns handlers.DownloadReleaseResponse
+//	@returns webapi.DownloadReleaseResponse
 func (h *Handler) HandleDownloadRelease(c echo.Context) error {
 
 	type body struct {
@@ -250,53 +247,53 @@ func (h *Handler) HandleDownloadRelease(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	if err := h.guardStrictFilesystemPath(c, b.Destination); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, b.Destination); err != nil {
 		return err
 	}
 
 	if err := util.ValidateReleaseUrl(b.DownloadUrl); err != nil {
-		return h.RespondWithError(c, fmt.Errorf("invalid download URL: %w", err))
+		return httpx.Error(c, fmt.Errorf("invalid download URL: %w", err))
 	}
 
 	if b.Destination == "" {
-		return h.RespondWithError(c, errors.New("destination not found"))
+		return httpx.Error(c, errors.New("destination not found"))
 	}
 
 	if !filepath.IsAbs(b.Destination) {
-		return h.RespondWithError(c, errors.New("destination path must be absolute"))
+		return httpx.Error(c, errors.New("destination path must be absolute"))
 	}
 
-	if err := h.guardStrictFilesystemPath(c, b.Destination); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, b.Destination); err != nil {
 		return err
 	}
 
-	path, err := h.App.Updater.DownloadLatestRelease(b.DownloadUrl, b.Destination)
+	path, err := h.App.Updater().DownloadLatestRelease(b.DownloadUrl, b.Destination)
 
 	if err != nil {
 		if errors.Is(err, updater.ErrExtractionFailed) {
-			return h.RespondWithData(c, DownloadReleaseResponse{Destination: path, Error: err.Error()})
+			return httpx.Data(c, DownloadReleaseResponse{Destination: path, Error: err.Error()})
 		}
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Return success - Electron will handle closing the app
-	return h.RespondWithData(c, DownloadReleaseResponse{Destination: path})
+	return httpx.Data(c, DownloadReleaseResponse{Destination: path})
 }
 
 // HandleDownloadMacDenshiUpdate
 //
 //	@summary downloads, extracts, and installs macOS update, then closes the app
 //	@route /api/v1/download-mac-denshi-update [POST]
-//	@returns handlers.DownloadReleaseResponse
+//	@returns webapi.DownloadReleaseResponse
 func (h *Handler) HandleDownloadMacDenshiUpdate(c echo.Context) error {
-	if err := h.guardPrivilegedLocalExecution(c); err != nil {
+	if err := h.Security.GuardPrivilegedLocalExecution(c); err != nil {
 		return err
 	}
 
@@ -307,101 +304,101 @@ func (h *Handler) HandleDownloadMacDenshiUpdate(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if err := util.ValidateReleaseUrl(b.DownloadUrl); err != nil {
-		return h.RespondWithError(c, fmt.Errorf("invalid download URL: %w", err))
+		return httpx.Error(c, fmt.Errorf("invalid download URL: %w", err))
 	}
 
 	if strings.ContainsAny(b.Version, "/\\") || strings.Contains(b.Version, "..") || b.Version == "" {
-		return h.RespondWithError(c, fmt.Errorf("invalid version string"))
+		return httpx.Error(c, fmt.Errorf("invalid version string"))
 	}
 
 	stageDir, err := os.MkdirTemp("", "seanime-denshi-update-")
 	if err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to create update staging directory: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to create update staging directory: %w", err))
 	}
 	defer os.RemoveAll(stageDir)
 
 	// Download the file
-	h.App.Logger.Info().Str("url", b.DownloadUrl).Msg("app: Downloading macOS update")
+	h.App.Logger().Info().Str("url", b.DownloadUrl).Msg("app: Downloading macOS update")
 	resp, err := http.Get(b.DownloadUrl)
 	if err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to download update: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to download update: %w", err))
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return h.RespondWithError(c, fmt.Errorf("failed to download update: status %d", resp.StatusCode))
+		return httpx.Error(c, fmt.Errorf("failed to download update: status %d", resp.StatusCode))
 	}
 
 	// Create temp file for download
 	zipPath := filepath.Join(stageDir, fmt.Sprintf("seanime-denshi-%s_MacOS_arm64.zip", b.Version))
 	zipFile, err := os.OpenFile(zipPath, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
 	if err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to create zip file: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to create zip file: %w", err))
 	}
 
 	// Copy download to file
 	_, err = io.Copy(zipFile, resp.Body)
 	if err != nil {
 		_ = zipFile.Close()
-		return h.RespondWithError(c, fmt.Errorf("failed to write zip file: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to write zip file: %w", err))
 	}
 	if err := zipFile.Close(); err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to finalize zip file: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to finalize zip file: %w", err))
 	}
 
-	h.App.Logger.Info().Str("path", zipPath).Msg("app: Downloaded update")
+	h.App.Logger().Info().Str("path", zipPath).Msg("app: Downloaded update")
 	if err := validateMacAppArchive(zipPath, "Seanime Denshi.app"); err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to validate update archive: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to validate update archive: %w", err))
 	}
 
 	// Extract the zip file
 	extractDir := filepath.Join(stageDir, "extracted")
 	err = os.MkdirAll(extractDir, 0755)
 	if err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to create extract directory: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to create extract directory: %w", err))
 	}
 
-	h.App.Logger.Info().Str("path", extractDir).Msg("app: Extracting update")
+	h.App.Logger().Info().Str("path", extractDir).Msg("app: Extracting update")
 	if err := extractMacAppArchive(zipPath, extractDir, "Seanime Denshi.app"); err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to extract zip: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to extract zip: %w", err))
 	}
 
 	// Find the .app bundle
 	appPath := filepath.Join(extractDir, "Seanime Denshi.app")
 	appInfo, err := os.Stat(appPath)
 	if os.IsNotExist(err) {
-		return h.RespondWithError(c, fmt.Errorf("app: Seanime Denshi.app not found in extracted files"))
+		return httpx.Error(c, fmt.Errorf("app: Seanime Denshi.app not found in extracted files"))
 	} else if err != nil {
-		return h.RespondWithError(c, fmt.Errorf("failed to inspect extracted app: %w", err))
+		return httpx.Error(c, fmt.Errorf("failed to inspect extracted app: %w", err))
 	}
 	if !appInfo.IsDir() {
-		return h.RespondWithError(c, fmt.Errorf("app: Seanime Denshi.app is not a directory"))
+		return httpx.Error(c, fmt.Errorf("app: Seanime Denshi.app is not a directory"))
 	}
 
 	// Run xattr -c to remove quarantine attributes
-	h.App.Logger.Info().Str("path", appPath).Msg("app: Removing quarantine attributes")
+	h.App.Logger().Info().Str("path", appPath).Msg("app: Removing quarantine attributes")
 	if err := util.ClearMacAppQuarantine(appPath); err != nil {
-		h.App.Logger.Warn().Err(err).Msg("app: Failed to remove quarantine attributes natively, falling back to xattr")
+		h.App.Logger().Warn().Err(err).Msg("app: Failed to remove quarantine attributes natively, falling back to xattr")
 		xattrCmd := util.NewCmd("xattr", "-cr", appPath)
 		if err := xattrCmd.Run(); err != nil {
-			h.App.Logger.Warn().Err(err).Msg("app: Failed to remove quarantine attributes, continuing anyway")
+			h.App.Logger().Warn().Err(err).Msg("app: Failed to remove quarantine attributes, continuing anyway")
 		}
 	}
 
 	// Move to Applications folder
 	applicationsPath := "/Applications/Seanime Denshi.app"
-	h.App.Logger.Info().Str("destination", applicationsPath).Msg("app: Installing update into Applications")
+	h.App.Logger().Info().Str("destination", applicationsPath).Msg("app: Installing update into Applications")
 	if err := installMacAppBundle(appPath, applicationsPath, nil); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.Logger.Info().Msg("app: macOS update installed successfully")
+	h.App.Logger().Info().Msg("app: macOS update installed successfully")
 
-	return h.RespondWithData(c, DownloadReleaseResponse{Destination: applicationsPath})
+	return httpx.Data(c, DownloadReleaseResponse{Destination: applicationsPath})
 }
 
 func validateMacAppArchive(archivePath string, bundleName string) error {

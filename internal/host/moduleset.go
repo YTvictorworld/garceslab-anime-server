@@ -24,6 +24,9 @@ type moduleSet struct {
 	started []Module
 	// profiles is the profiles module's middleware (nil: no profiles).
 	profiles echo.MiddlewareFunc
+	// web are the modules whose routes moved from internal/handlers (S-19 (b)); they are in
+	// modules too.
+	web *webModules
 }
 
 // newModuleSet builds the active modules (from core.App) and the parked features' skeletons, on
@@ -37,10 +40,13 @@ func newModuleSet(app *core.App) *moduleSet {
 		bus = eventbus.New(*app.Logger)
 	}
 	deps := legacyDeps(app, bus)
-	set, err := buildModuleSet(*app.Logger, bus, append(activeModules(deps), parkedModules()...))
+	web := newWebModules(app)
+	mods := append(web.list(), activeModules(deps)...)
+	set, err := buildModuleSet(*app.Logger, bus, append(mods, parkedModules()...))
 	if err != nil {
 		app.Logger.Fatal().Err(err).Msg("host: Invalid module list")
 	}
+	set.web = web
 	if deps.Profiles != nil {
 		set.profiles = deps.Profiles.Middleware(handlers.RequestClientID, handlers.RequestClientPlatform, deps.ProfilesRuntimeReady)
 	}
@@ -50,7 +56,11 @@ func newModuleSet(app *core.App) *moduleSet {
 // routeSetup is what the legacy route setup mounts besides its own routes: the modules' routes
 // and the profiles module's middleware.
 func (s *moduleSet) routeSetup() handlers.ModuleRoutes {
-	return handlers.ModuleRoutes{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
+	mods := handlers.ModuleRoutes{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
+	if s.web != nil {
+		mods = s.web.routeSetup(mods)
+	}
+	return mods
 }
 
 // buildModuleSet checks the list: every module has a name and no two share one.

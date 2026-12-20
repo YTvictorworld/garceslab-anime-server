@@ -45,6 +45,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/handlers"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/security"
 	"sort"
 	"strings"
@@ -362,7 +363,7 @@ func setPassword(app *core.App) {
 }
 
 func lockDown(app *core.App) {
-	app.FeatureManager = core.NewFeatureManager(app.Logger, core.SeanimeFlags{LockDown: true})
+	app.FeatureManager = features.NewFeatureManager(app.Logger, nil, true)
 }
 
 func TestCharacterizationRouteResponses(t *testing.T) {

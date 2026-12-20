@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"bytes"
@@ -12,6 +12,7 @@ import (
 	"net/http"
 	url2 "net/url"
 	"seanime/internal/security"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -42,27 +43,28 @@ type videoProxyRewriter struct {
 	authToken string
 }
 
-var (
-	defaultVideoProxy            = newVideoProxy()
-	errVideoProxyRedirectBlocked = errors.New("proxy redirect blocked")
-)
+// errVideoProxyRedirectBlocked is the error of a redirect to an address the proxy refuses.
+var errVideoProxyRedirectBlocked = errors.New("proxy redirect blocked")
 
-var videoProxyHopHeaders = map[string]struct{}{
-	"connection":          {},
-	"keep-alive":          {},
-	"proxy-authenticate":  {},
-	"proxy-authorization": {},
-	"proxy-connection":    {},
-	"te":                  {},
-	"trailer":             {},
-	"transfer-encoding":   {},
-	"upgrade":             {},
+// isVideoProxyHopHeader reports whether key (lower case) is a hop-by-hop header, which the proxy
+// never forwards.
+func isVideoProxyHopHeader(key string) bool {
+	switch key {
+	case "connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "proxy-connection",
+		"te", "trailer", "transfer-encoding", "upgrade":
+		return true
+	}
+	return false
 }
 
-var videoProxyBlockedRequestHeaders = map[string]struct{}{
-	"accept-encoding": {},
-	"content-length":  {},
-	"host":            {},
+// isVideoProxyBlockedRequestHeader reports whether key (lower case) is a request header the
+// proxy never forwards.
+func isVideoProxyBlockedRequestHeader(key string) bool {
+	switch key {
+	case "accept-encoding", "content-length", "host":
+		return true
+	}
+	return false
 }
 
 func newVideoProxy() *videoProxy {
@@ -205,7 +207,7 @@ func (p *videoProxy) normalizeKey(bodyBytes []byte) ([]byte, bool) {
 
 func (h *Handler) VideoProxy(c echo.Context) (err error) {
 	defer util.HandlePanicInModuleWithError("util/VideoProxy", &err)
-	proxy := defaultVideoProxy
+	proxy := h.videoProxy
 
 	rawURL := c.QueryParam("url")
 	headers := c.QueryParam("headers")
@@ -214,18 +216,18 @@ func (h *Handler) VideoProxy(c echo.Context) (err error) {
 
 	parsedURL, err := proxy.parseURL(rawURL)
 	if err != nil {
-		return h.RespondWithStatusError(c, http.StatusBadRequest, err)
+		return httpx.StatusError(c, http.StatusBadRequest, err)
 	}
 
 	if err := security.ValidateOutboundUrl(parsedURL.String()); err != nil {
-		return h.RespondWithStatusError(c, http.StatusForbidden, err)
+		return httpx.StatusError(c, http.StatusForbidden, err)
 	}
 
 	var headerMap map[string]string
 	if headers != "" {
 		if err := json.Unmarshal([]byte(headers), &headerMap); err != nil {
 			log.Error().Err(err).Msg("proxy: Error unmarshalling headers")
-			return h.RespondWithStatusError(c, http.StatusBadRequest, err)
+			return httpx.StatusError(c, http.StatusBadRequest, err)
 		}
 	}
 
@@ -242,7 +244,7 @@ func (h *Handler) VideoProxy(c echo.Context) (err error) {
 			log.Error().Err(err).Msg("proxy: Error sending request")
 		}
 		if errors.Is(err, errVideoProxyRedirectBlocked) {
-			return h.RespondWithStatusError(c, http.StatusForbidden, err)
+			return httpx.StatusError(c, http.StatusForbidden, err)
 		}
 		return echo.NewHTTPError(http.StatusBadGateway)
 	}
@@ -505,16 +507,14 @@ func (p *videoProxy) isBlockedHeader(key string) bool {
 	if key == "" {
 		return true
 	}
-	if _, ok := videoProxyHopHeaders[key]; ok {
+	if isVideoProxyHopHeader(key) {
 		return true
 	}
-	_, ok := videoProxyBlockedRequestHeaders[key]
-	return ok
+	return isVideoProxyBlockedRequestHeader(key)
 }
 
 func (p *videoProxy) isHopHeader(key string) bool {
-	_, ok := videoProxyHopHeaders[strings.ToLower(strings.TrimSpace(key))]
-	return ok
+	return isVideoProxyHopHeader(strings.ToLower(strings.TrimSpace(key)))
 }
 
 func (r videoProxyRewriter) proxyURL(targetURL string, isHLSKey bool) string {
