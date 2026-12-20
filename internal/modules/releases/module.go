@@ -41,9 +41,9 @@ type Deps struct {
 	HookManager hook.Manager
 }
 
-// Module is the releases module. It has no routes and no background work of its own: the
-// auto-select profile routes are still in internal/handlers, and the availability monitor is
-// started and stopped by its user (core).
+// Module is the releases module. It has no routes and no background work of its own: the torrent
+// search and auto-select profile routes are its Web (NewWeb, refactor step S-19 (b)), which host
+// mounts, and the availability monitor is started and stopped by its user (core).
 type Module struct {
 	deps Deps
 	// franchises is the "same work?" check's relations cache, shared by every auto-select (it was

@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization test of the debrid stream routes (start, cancel) and the direct stream routes
 // (refactor step S-15 (d)): the answers the TV and the web get, recorded before the viewer
@@ -7,7 +7,7 @@ package handlers
 // that frees the slot, and the direct stream routes without a stream. Regenerate the golden file
 // only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"fmt"
@@ -99,7 +99,7 @@ func TestCharacterizationPlaybackRoutes(t *testing.T) {
 // it. The test environment needs a *testing.T, so it is a test that runs a benchmark, only with
 // PLAYBACK_ROUTE_BENCH=1 (refactor step S-15 (d) compares it before and after the move):
 //
-//	PLAYBACK_ROUTE_BENCH=1 go test ./internal/handlers -run TestBenchmarkDebridStreamStartRoute -v
+//	PLAYBACK_ROUTE_BENCH=1 go test ./internal/host -run TestBenchmarkDebridStreamStartRoute -v
 func TestBenchmarkDebridStreamStartRoute(t *testing.T) {
 	if os.Getenv("PLAYBACK_ROUTE_BENCH") != "1" {
 		t.Skip("set PLAYBACK_ROUTE_BENCH=1 to run the benchmark")

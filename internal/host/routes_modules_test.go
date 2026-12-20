@@ -1,4 +1,4 @@
-package handlers
+package host
 
 import (
 	"net/http"
@@ -41,7 +41,7 @@ func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T
 	mounted := 0
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
-	InitRoutesWithModules(app, e, ModuleRoutes{Security: testGuards(app), V1: func(v1 *echo.Group) {
+	initRoutes(app, e, routeModules{Security: testGuards(app), V1: func(v1 *echo.Group) {
 		mounted++
 		v1.GET("/module-probe", func(c echo.Context) error {
 			moduleCalls++

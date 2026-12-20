@@ -87,8 +87,8 @@ type Deps struct {
 }
 
 // Module is the playback module. Its routes are the per-device manual tracking, the debrid stream
-// start and cancel and the direct stream routes (the transcoder's routes are still in
-// internal/handlers); it has no
+// start and cancel and the direct stream routes (the transcoder's, video core, playlist and torrent
+// streaming routes are its Web, refactor step S-19 (b)); it has no
 // background work of its own: the players work on request (the viewer sessions' checks are the
 // profiles module's registry's).
 type Module struct {

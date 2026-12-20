@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // #209: a hand-made request without "media" (the TV and the web always send it) made the debrid
 // "add torrent" route dereference a nil pointer; Echo recovered the panic into a 500. The two

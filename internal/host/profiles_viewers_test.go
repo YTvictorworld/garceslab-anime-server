@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Phase 2 (docs/features/phase2-direct-play.md): three profiles on three devices start
 // direct debrid streams through the HTTP routes at the same time; a fourth gets

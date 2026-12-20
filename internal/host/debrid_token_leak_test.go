@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // #272: a debrid provider error can carry the service's URL with the user's API token (Go's HTTP
 // client quotes the whole URL in its errors). The debrid routes never answer or log it: not the

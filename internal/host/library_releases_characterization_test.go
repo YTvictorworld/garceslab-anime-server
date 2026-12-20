@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization tests of the routes that stay when the auto-select moves into the releases
 // module and the local library scanner is parked (refactor steps S-14 and S-16b, PR 2 of the
@@ -7,7 +7,7 @@ package handlers
 // files list), with files already in the database, recorded before any move. Parking the
 // scanner must not change them. Regenerate only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"testing"

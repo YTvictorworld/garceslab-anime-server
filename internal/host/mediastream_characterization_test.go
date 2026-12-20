@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization test of the mediastream routes (refactor step S-15, PR 3b of the grouped
 // refactor): the transcoder's settings, the stream requests and the file routes the TV and the web
@@ -6,7 +6,7 @@ package handlers
 // no-cache headers) before mediastream moves to the playback module as its transcoder adapter and
 // its settings cache becomes a settings store. Regenerate the golden file only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"fmt"

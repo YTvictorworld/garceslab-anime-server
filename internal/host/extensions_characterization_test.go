@@ -24,7 +24,6 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
 	"sort"
 	"strings"
 	"sync"
@@ -101,7 +100,7 @@ func TestCharacterizationExtensionRoutes(t *testing.T) {
 	t.Cleanup(func() { _ = set.stop() })
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
-	handlers.InitRoutesWithModules(app, e, set.routeSetup())
+	initRoutes(app, e, set.routeSetup())
 	srv := httptest.NewServer(e)
 	t.Cleanup(srv.Close)
 

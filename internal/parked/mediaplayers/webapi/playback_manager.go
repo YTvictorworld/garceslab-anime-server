@@ -12,7 +12,7 @@ import (
 var _ *localfile.LocalFile
 
 // The manual tracking routes (/playback-manager/manual-tracking/*) and
-// /playback-manager/sync-current-progress are not here: they stay in internal/handlers for the
+// /playback-manager/sync-current-progress are not here: they are the playback module's for the
 // TV's direct play (per-device tracking in internal/profiles/sessions); only their old global
 // tracking answers 501.
 

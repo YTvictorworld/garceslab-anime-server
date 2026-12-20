@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization test of the playlist episodes route (refactor step S-15, PR 3 of the grouped
 // refactor): the playlist editor lists the episodes of an anime from the local files (or, before
@@ -6,7 +6,7 @@ package handlers
 // before Nakama is parked and the playlists move with playback. Regenerate the golden file only
 // on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"seanime/internal/catalog/metadata_provider"

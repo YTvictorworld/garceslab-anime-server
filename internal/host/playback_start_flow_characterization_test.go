@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization test of the stream start through the routes, with what it leaves in "Now
 // watching" (the viewer sessions and the relayed playback lane), recorded before refactor step
@@ -8,7 +8,7 @@ package handlers
 // lane (#250, #257), a start that gets its link marks its session ready, a cancel frees the slot.
 // Regenerate the golden file only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"context"

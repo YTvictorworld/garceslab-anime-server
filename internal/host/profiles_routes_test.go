@@ -1,4 +1,4 @@
-package handlers
+package host
 
 import (
 	"context"
@@ -183,7 +183,7 @@ func (env *profilesTestEnv) mount() {
 		},
 	})
 	web := newTestWebModules(app)
-	InitRoutesWithModules(app, env.e, web.setup(ModuleRoutes{
+	initRoutes(app, env.e, web.setup(routeModules{
 		V1: func(v1 *echo.Group) {
 			web.routes(v1)
 			lib.Routes(v1)

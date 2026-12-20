@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization tests of the profiles through their HTTP routes (refactor step S-12, profiles
 // into their own module). They lock what the web and the TV get before the profiles move: the
@@ -8,7 +8,7 @@ package handlers
 // those settings, the "Now watching" viewer sessions and the single relayed playback lane. The
 // expected answers are golden files in testdata/; regenerate them only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"bytes"

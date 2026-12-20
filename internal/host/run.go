@@ -5,7 +5,6 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/cron"
 	"seanime/internal/database/db"
-	"seanime/internal/handlers"
 	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
 	"seanime/internal/updater"
@@ -97,8 +96,8 @@ appLoop:
 			// Garceslab Anime (refactor S-06): the modules of internal/modules (modules.go)
 			mods := newModuleSet(app)
 
-			// Initialize the routes, then the modules' routes under the same /api/v1 group
-			handlers.InitRoutesWithModules(app, echoApp, mods.routeSetup())
+			// Initialize the routes: every module's, under the same /api/v1 group
+			initRoutes(app, echoApp, mods.routeSetup())
 
 			// Start the modules before the server answers
 			mods.startOrExit()

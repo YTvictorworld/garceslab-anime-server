@@ -43,7 +43,6 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/security"
@@ -135,7 +134,7 @@ func newCharServer(t *testing.T, configure func(app *core.App)) *charServer {
 	e := core.NewEchoApp(app, &embed.FS{})
 	set := newModuleSet(app)
 	t.Cleanup(func() { _ = set.stop() })
-	handlers.InitRoutesWithModules(app, e, set.routeSetup())
+	initRoutes(app, e, set.routeSetup())
 	charServers++
 	lanAddr := fmt.Sprintf("192.168.%d.%d:51111", 1+charServers/200, 20+charServers%200)
 	return &charServer{t: t, app: app, e: e, dataDir: dataDir, lanAddr: lanAddr}

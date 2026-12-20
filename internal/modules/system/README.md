@@ -8,7 +8,8 @@ from `internal/handlers`; their paths, answers and file names didn't change):
 - `webapi/releases.go` and `webapi/download.go`: the app updates (latest update, changelog,
   install, check), the update downloads and the torrent file download to a folder;
 - `webapi/docs.go`: the API docs;
-- `webapi/proxy.go`: the video proxy (`/proxy`);
+- `webapi/proxy.go`: the video proxy (`/proxy`); `handler.go` also mounts the image proxy
+  (`/image-proxy`, `internal/util/proxies`), which the route setup mounted before;
 - `webapi/websocket.go` and `webapi/websocket_viewers.go`: the event websocket (`/events`), which
   `internal/host` mounts outside `/api/v1`, and its side of the viewer sessions (a session's
   disconnect grace starts when its client's last websocket closes);

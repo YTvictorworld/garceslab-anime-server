@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Issue #26: list writes made by plugins (no request context) in response to a
 // playback go to the profile that owns that playback. Before the fix, a direct

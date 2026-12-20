@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization test of the viewer-session side of playback (refactor step S-15 (b)–(d), PR 3b
 // of the grouped refactor): what the debrid stream start, the stream cancel, the per-device manual
@@ -8,7 +8,7 @@ package handlers
 // The stream events themselves are locked by the debrid stream start golden. Regenerate the golden
 // file only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"bytes"

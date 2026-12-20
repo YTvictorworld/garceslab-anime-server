@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization test of GET /api/v1/search/suggest (the local title index) before the title
 // index moves into its own module (refactor step S-09, PR 1 of the grouped refactor). It locks

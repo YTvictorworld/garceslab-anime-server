@@ -1,4 +1,4 @@
-package handlers
+package host
 
 import (
 	"net/http"

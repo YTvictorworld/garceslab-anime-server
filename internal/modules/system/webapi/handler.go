@@ -17,6 +17,7 @@ import (
 	"seanime/internal/updater"
 	"seanime/internal/user"
 	"seanime/internal/util"
+	proxies "seanime/internal/util/proxies"
 	"seanime/internal/util/result"
 	"sync"
 	"sync/atomic"
@@ -153,6 +154,11 @@ func NewHandler(deps Deps) *Handler {
 
 // Routes adds the system routes to the /api/v1 group, as internal/handlers/routes.go did.
 func (h *Handler) Routes(v1 *echo.Group) {
+	// The image proxy (internal/util/proxies; its route was the route setup's own until refactor
+	// step S-19 (b)).
+	imageProxy := &proxies.ImageProxy{}
+	v1.GET("/image-proxy", imageProxy.ProxyImage)
+
 	v1.GET("/internal/docs", h.HandleGetDocs)
 
 	v1.GET("/proxy", h.VideoProxy)

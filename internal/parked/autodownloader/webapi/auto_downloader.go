@@ -3,7 +3,7 @@
 // names, @route comments and request bodies, and the file keeps the name auto_downloader.go, so the
 // generated API types of the web (API_ENDPOINTS.AUTO_DOWNLOADER) don't change. Every route answers
 // 501 feature_parked. Saving the auto-downloader settings (PATCH /settings/auto-downloader) is not
-// here: it is part of the app settings and still works (internal/handlers/settings.go).
+// here: it is part of the app settings and still works (the settings module's webapi/settings.go).
 package webapi
 
 import (

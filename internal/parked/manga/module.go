@@ -2,7 +2,7 @@
 // sources (manga provider extensions), matching them by hand, keeping source preferences and
 // downloading chapters to the server. It is switched off: its routes answer 501 feature_parked and
 // Reader returns ErrParked. Its tables stay, in models/. The manga list and entry pages (AniList
-// data) are not parked: they stay in internal/manga and internal/handlers/manga.go. README.md has
+// data) are not parked: they stay in internal/manga and the catalog module's webapi/manga.go. README.md has
 // what it did, the TODO list to bring it back and where the old code is (git tag before-parking).
 //
 // Only internal/host imports this package: it lists the module and registers the models.

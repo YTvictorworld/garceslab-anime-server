@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
 	"seanime/internal/modules/security"
 	"seanime/internal/shared/eventbus"
 	"time"
@@ -54,10 +53,9 @@ func newModuleSet(app *core.App) *moduleSet {
 	return set
 }
 
-// routeSetup is what the legacy route setup mounts besides its own routes: the modules' routes
-// and the profiles module's middleware.
-func (s *moduleSet) routeSetup() handlers.ModuleRoutes {
-	mods := handlers.ModuleRoutes{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
+// routeSetup is what the route setup mounts: the modules' routes and middleware.
+func (s *moduleSet) routeSetup() routeModules {
+	mods := routeModules{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
 	if s.web != nil {
 		mods = s.web.routeSetup(mods)
 	}

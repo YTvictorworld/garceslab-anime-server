@@ -335,6 +335,11 @@ func (h *Handler) HandleDecompressIssueReport() error {
 }
 
 func TestHandlerDirs(t *testing.T) {
+	// Without internal/handlers (the server's tree since refactor step S-19 (b)): only the
+	// modules' and parked features' webapi folders.
+	bare := filepath.Join(writeFiles(t, map[string]string{"internal/modules/titleindex/webapi/a.go": "package webapi\n"}), "internal")
+	require.Equal(t, []string{filepath.Join(bare, "modules/titleindex/webapi")}, HandlerDirs(bare))
+
 	root := writeFiles(t, map[string]string{"internal/handlers/a.go": "package handlers\n"})
 	internal := filepath.Join(root, "internal")
 	// No internal/modules yet: only internal/handlers.

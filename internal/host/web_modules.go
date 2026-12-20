@@ -3,7 +3,6 @@ package host
 import (
 	"seanime/internal/core"
 	"seanime/internal/events"
-	"seanime/internal/handlers"
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/debrid"
@@ -91,7 +90,7 @@ func (w *webModules) webRoutes(v1 *echo.Group) {
 
 // routeSetup adds what the route setup takes from these modules (the security checks and
 // server-wide middleware, the event websocket) to mods.
-func (w *webModules) routeSetup(mods handlers.ModuleRoutes) handlers.ModuleRoutes {
+func (w *webModules) routeSetup(mods routeModules) routeModules {
 	mods.Security = w.guards()
 	mods.Events = w.system.Events
 	return mods

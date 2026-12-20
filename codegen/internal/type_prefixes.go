@@ -468,11 +468,15 @@ func isLayoutKey(key string) bool {
 	return strings.HasPrefix(key, "modules/") || strings.HasPrefix(key, "parked/")
 }
 
-// HandlerDirs returns the folders with route handlers: internalDir/handlers, every
-// internalDir/modules/<module>/webapi and every internalDir/parked/<feature>/webapi, in a stable
-// order. Missing internal/modules or internal/parked folders are fine.
+// HandlerDirs returns the folders with route handlers: every internalDir/modules/<module>/webapi
+// and every internalDir/parked/<feature>/webapi, in a stable order, after internalDir/handlers if
+// it exists (the legacy route handlers; refactor step S-19 (b) emptied and deleted it, so the
+// server's tree has none). Missing folders are fine.
 func HandlerDirs(internalDir string) []string {
-	dirs := []string{filepath.Join(internalDir, "handlers")}
+	var dirs []string
+	if info, err := os.Stat(filepath.Join(internalDir, "handlers")); err == nil && info.IsDir() {
+		dirs = append(dirs, filepath.Join(internalDir, "handlers"))
+	}
 	for _, root := range []string{"modules", "parked"} {
 		webapis, _ := filepath.Glob(filepath.Join(internalDir, root, "*", "webapi"))
 		for _, dir := range webapis { // Glob returns them sorted

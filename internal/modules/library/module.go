@@ -46,7 +46,8 @@ type Deps struct {
 }
 
 // Module is the library module. Its routes are the current profile's lists (refactor step S-12);
-// the rest of the library endpoints are still legacy code (internal/handlers).
+// the rest of the library routes are its Web (NewWeb, refactor step S-19 (b)), which host mounts
+// on both servers.
 type Module struct {
 	deps    Deps
 	handler *webapi.Handler

@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // Characterization tests of the per-profile lists through their HTTP routes (refactor step
 // S-17d, PR 1 of the grouped refactor). They lock the exact JSON the web and the TV get from the
@@ -6,12 +6,11 @@ package handlers
 // endpoints, and the playlist endpoints, before the lists move into the library module. The
 // expected answers are golden files in testdata/; regenerate them only on purpose:
 //
-//	go test ./internal/handlers -run Characterization -update-golden
+//	go test ./internal/host -run Characterization -update-golden
 
 import (
 	"bytes"
 	"encoding/json"
-	"flag"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -26,8 +25,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 )
-
-var updateGolden = flag.Bool("update-golden", false, "rewrite the golden files of the characterization tests")
 
 // volatileKeys are JSON keys whose values are times or random: they are replaced by a marker
 // (keeping whether they were empty) so the golden files don't depend on the clock.

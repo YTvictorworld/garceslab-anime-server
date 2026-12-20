@@ -1,4 +1,4 @@
-package handlers
+package host
 
 // TV app updates (docs/features/tv-updates.md, issue #18): the /api/v1/tv-updates routes
 // against a fake updater (httptest), the playback refusal and the token, which
