@@ -20,6 +20,9 @@ import (
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	gojautil "seanime/internal/util/goja"
+	"slices"
+	"sync"
+	"sync/atomic"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
@@ -202,6 +205,24 @@ type AppContext interface {
 type AppContextImpl struct {
 	logger *zerolog.Logger
 
+	// modules is the current set of the app's modules, an immutable snapshot (#298).
+	// SetModulesPartial builds a new snapshot and swaps it in; plugin code reads it with mods(),
+	// lock-free, so a refresh during a plugin call is not a data race and a plugin callback never
+	// waits on (or deadlocks with) a refresh.
+	modules atomic.Pointer[appModules]
+	// modulesMu serializes the writers (SetModulesPartial), so two refreshes don't lose each
+	// other's fields. Readers never take it.
+	modulesMu sync.Mutex
+
+	// storages holds the plugins' shared $storage state (storage.go).
+	storages *storageRegistry
+	// pluginData keeps the plugins\' $storage data (SetPluginDataStore).
+	pluginData PluginDataStore
+}
+
+// appModules are the app's modules and actions the plugin API uses. A snapshot is never modified
+// once it is stored in AppContextImpl.modules.
+type appModules struct {
 	animeLibraryPaths mo.Option[[]string]
 
 	wsEventManager                  mo.Option[events.WSEventManagerInterface]
@@ -225,49 +246,35 @@ type AppContextImpl struct {
 	isOfflineRef                    *util.Ref[bool]
 	autoSelect                      mo.Option[releases.AutoSelect]
 	promptManager                   mo.Option[*prompt.Manager]
-	// storages holds the plugins' shared $storage state (storage.go).
-	storages *storageRegistry
-	// pluginData keeps the plugins\' $storage data (SetPluginDataStore).
-	pluginData        PluginDataStore
-	profileContext    func() context.Context
-	profileContextFor func(mediaID int) (ctx context.Context, reason string)
-	auth              AuthActions
-	anilist           AnilistActions
-	settings          SettingsActions
-	extensions        ExtensionActions
+	profileContext                  func() context.Context
+	profileContextFor               func(mediaID int) (ctx context.Context, reason string)
+	auth                            AuthActions
+	anilist                         AnilistActions
+	settings                        SettingsActions
+	extensions                      ExtensionActions
 }
 
 func NewAppContext() AppContext {
 	appCtx := &AppContextImpl{
-		logger:                          new(zerolog.Nop()),
-		database:                        mo.None[*db.Database](),
-		anilistPlatformRef:              mo.None[*util.Ref[platform.Platform]](),
-		metadataProviderRef:             mo.None[*util.Ref[metadata_provider.Provider]](),
-		wsEventManager:                  mo.None[events.WSEventManagerInterface](),
-		fillerManager:                   mo.None[*fillermanager.FillerManager](),
-		torrentRepository:               mo.None[*torrent.Repository](),
-		debridClientRepository:          mo.None[playback.DebridClient](),
-		debridSettings:                  mo.None[func() *models.DebridSettings](),
-		torrentstreamRepository:         mo.None[*torrentstream.Repository](),
-		mediastreamRepository:           mo.None[player.Transcoder](),
-		continuityManager:               mo.None[continuity.Manager](),
-		fileCacher:                      mo.None[*filecache.Cacher](),
-		onRefreshAnilistAnimeCollection: mo.None[func()](),
-		onRefreshAnilistMangaCollection: mo.None[func()](),
-		videoCore:                       mo.None[player.VideoCore](),
-		mediacoreCoordinator:            mo.None[player.Coordinator](),
-		directStreamManager:             mo.None[player.DirectStreams](),
-		isOfflineRef:                    util.NewRef(false),
-		autoSelect:                      mo.None[releases.AutoSelect](),
-		promptManager:                   mo.None[*prompt.Manager](),
-		storages:                        newStorageRegistry(),
+		logger:   new(zerolog.Nop()),
+		storages: newStorageRegistry(),
 	}
+	appCtx.modules.Store(&appModules{isOfflineRef: util.NewRef(false)})
 
 	return appCtx
 }
 
+// mods returns the current modules snapshot. Read it once per call where the call uses several
+// modules; never modify it.
+func (a *AppContextImpl) mods() *appModules {
+	if m := a.modules.Load(); m != nil {
+		return m
+	}
+	return &appModules{} // a context never given modules (a zero AppContextImpl in tests): none set
+}
+
 func (a *AppContextImpl) IsOffline() bool {
-	return a.isOfflineRef.Get()
+	return a.mods().isOfflineRef.Get()
 }
 
 func (a *AppContextImpl) SetLogger(logger *zerolog.Logger) {
@@ -275,161 +282,177 @@ func (a *AppContextImpl) SetLogger(logger *zerolog.Logger) {
 }
 
 func (a *AppContextImpl) Database() mo.Option[*db.Database] {
-	return a.database
+	return a.mods().database
 }
 
 func (a *AppContextImpl) VideoCore() mo.Option[player.VideoCore] {
-	return a.videoCore
+	return a.mods().videoCore
 }
 
 func (a *AppContextImpl) MediacoreCoordinator() mo.Option[player.Coordinator] {
-	return a.mediacoreCoordinator
+	return a.mods().mediacoreCoordinator
 }
 
 func (a *AppContextImpl) DirectStreamManager() mo.Option[player.DirectStreams] {
-	return a.directStreamManager
+	return a.mods().directStreamManager
 }
 
 func (a *AppContextImpl) AnilistPlatformRef() mo.Option[*util.Ref[platform.Platform]] {
-	return a.anilistPlatformRef
+	return a.mods().anilistPlatformRef
 }
 
 func (a *AppContextImpl) MetadataProviderRef() mo.Option[*util.Ref[metadata_provider.Provider]] {
-	return a.metadataProviderRef
+	return a.mods().metadataProviderRef
 }
 
 func (a *AppContextImpl) WSEventManager() mo.Option[events.WSEventManagerInterface] {
-	return a.wsEventManager
+	return a.mods().wsEventManager
 }
 
+// SetModulesPartial sets the given modules (a nil field keeps the current one). It builds a new
+// snapshot from the current one and swaps it in, so calls already running keep the snapshot they
+// read.
 func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
+	// Read the torrent stream's auto select before taking the lock: no outside code runs under it.
+	var autoSelect releases.AutoSelect
+	if modules.TorrentstreamRepository != nil {
+		autoSelect = modules.TorrentstreamRepository.GetAutoSelect() // nil without the releases module (mobile/)
+	}
+
+	a.modulesMu.Lock()
+	defer a.modulesMu.Unlock()
+	next := *a.mods() // a copy: the current snapshot is never modified
+	m := &next
+
 	if modules.IsOfflineRef != nil {
-		a.isOfflineRef = modules.IsOfflineRef
+		m.isOfflineRef = modules.IsOfflineRef
 	}
 
 	if modules.Database != nil {
-		a.database = mo.Some(modules.Database)
+		m.database = mo.Some(modules.Database)
 	}
 
 	if modules.AnimeLibraryPaths != nil {
-		a.animeLibraryPaths = mo.Some(*modules.AnimeLibraryPaths)
+		m.animeLibraryPaths = mo.Some(slices.Clone(*modules.AnimeLibraryPaths)) // the snapshot owns its copy
 	}
 
 	if modules.MetadataProviderRef.IsPresent() {
-		a.metadataProviderRef = mo.Some(modules.MetadataProviderRef)
+		m.metadataProviderRef = mo.Some(modules.MetadataProviderRef)
 	}
 
 	if modules.AnilistPlatformRef.IsPresent() {
-		a.anilistPlatformRef = mo.Some(modules.AnilistPlatformRef)
+		m.anilistPlatformRef = mo.Some(modules.AnilistPlatformRef)
 	}
 
 	if modules.AnilistTransport != nil {
-		a.anilistTransport = modules.AnilistTransport
+		m.anilistTransport = modules.AnilistTransport
 	}
 
 	if modules.FillerManager != nil {
-		a.fillerManager = mo.Some(modules.FillerManager)
+		m.fillerManager = mo.Some(modules.FillerManager)
 	}
 
 	if modules.OnRefreshAnilistAnimeCollection != nil {
-		a.onRefreshAnilistAnimeCollection = mo.Some(modules.OnRefreshAnilistAnimeCollection)
+		m.onRefreshAnilistAnimeCollection = mo.Some(modules.OnRefreshAnilistAnimeCollection)
 	}
 
 	if modules.OnRefreshAnilistMangaCollection != nil {
-		a.onRefreshAnilistMangaCollection = mo.Some(modules.OnRefreshAnilistMangaCollection)
+		m.onRefreshAnilistMangaCollection = mo.Some(modules.OnRefreshAnilistMangaCollection)
 	}
 
 	if modules.WSEventManager != nil {
-		a.wsEventManager = mo.Some(modules.WSEventManager)
+		m.wsEventManager = mo.Some(modules.WSEventManager)
 	}
 
 	if modules.ContinuityManager != nil {
-		a.continuityManager = mo.Some(modules.ContinuityManager)
+		m.continuityManager = mo.Some(modules.ContinuityManager)
 	}
 
 	if modules.TorrentRepository != nil {
-		a.torrentRepository = mo.Some(modules.TorrentRepository)
+		m.torrentRepository = mo.Some(modules.TorrentRepository)
 	}
 
 	if modules.DebridClientRepository != nil {
-		a.debridClientRepository = mo.Some(modules.DebridClientRepository)
+		m.debridClientRepository = mo.Some(modules.DebridClientRepository)
 	}
 
 	if modules.DebridSettings != nil {
-		a.debridSettings = mo.Some(modules.DebridSettings)
+		m.debridSettings = mo.Some(modules.DebridSettings)
 	}
 
 	if modules.TorrentstreamRepository != nil {
-		a.torrentstreamRepository = mo.Some(modules.TorrentstreamRepository)
-		if autoSelect := modules.TorrentstreamRepository.GetAutoSelect(); autoSelect != nil { // nil without the releases module (mobile/)
-			a.autoSelect = mo.Some(autoSelect)
+		m.torrentstreamRepository = mo.Some(modules.TorrentstreamRepository)
+		if autoSelect != nil {
+			m.autoSelect = mo.Some(autoSelect)
 		}
 	}
 
 	if modules.MediastreamRepository != nil {
-		a.mediastreamRepository = mo.Some(modules.MediastreamRepository)
+		m.mediastreamRepository = mo.Some(modules.MediastreamRepository)
 	}
 
 	if modules.FileCacher != nil {
-		a.fileCacher = mo.Some(modules.FileCacher)
+		m.fileCacher = mo.Some(modules.FileCacher)
 	}
 
 	if modules.VideoCore != nil {
-		a.videoCore = mo.Some(modules.VideoCore)
+		m.videoCore = mo.Some(modules.VideoCore)
 	}
 
 	if modules.MediacoreCoordinator != nil {
-		a.mediacoreCoordinator = mo.Some(modules.MediacoreCoordinator)
+		m.mediacoreCoordinator = mo.Some(modules.MediacoreCoordinator)
 	}
 
 	if modules.DirectStreamManager != nil {
-		a.directStreamManager = mo.Some(modules.DirectStreamManager)
+		m.directStreamManager = mo.Some(modules.DirectStreamManager)
 	}
 
 	if modules.PromptManager != nil {
-		a.promptManager = mo.Some(modules.PromptManager)
+		m.promptManager = mo.Some(modules.PromptManager)
 	}
 
 	if modules.ProfileContext != nil {
-		a.profileContext = modules.ProfileContext
+		m.profileContext = modules.ProfileContext
 	}
 	if modules.ProfileContextFor != nil {
-		a.profileContextFor = modules.ProfileContextFor
+		m.profileContextFor = modules.ProfileContextFor
 	}
 
 	if modules.Auth.Login != nil {
-		a.auth.Login = modules.Auth.Login
+		m.auth.Login = modules.Auth.Login
 	}
 	if modules.Auth.Logout != nil {
-		a.auth.Logout = modules.Auth.Logout
+		m.auth.Logout = modules.Auth.Logout
 	}
 
 	if modules.Anilist.UseOfficialClient != nil {
-		a.anilist.UseOfficialClient = modules.Anilist.UseOfficialClient
+		m.anilist.UseOfficialClient = modules.Anilist.UseOfficialClient
 	}
 	if modules.Anilist.UseCustomClient != nil {
-		a.anilist.UseCustomClient = modules.Anilist.UseCustomClient
+		m.anilist.UseCustomClient = modules.Anilist.UseCustomClient
 	}
 
 	if modules.Settings.OnSaved != nil {
-		a.settings.OnSaved = modules.Settings.OnSaved
+		m.settings.OnSaved = modules.Settings.OnSaved
 	}
 	if modules.Settings.OnMediastreamSaved != nil {
-		a.settings.OnMediastreamSaved = modules.Settings.OnMediastreamSaved
+		m.settings.OnMediastreamSaved = modules.Settings.OnMediastreamSaved
 	}
 	if modules.Settings.OnTorrentstreamSaved != nil {
-		a.settings.OnTorrentstreamSaved = modules.Settings.OnTorrentstreamSaved
+		m.settings.OnTorrentstreamSaved = modules.Settings.OnTorrentstreamSaved
 	}
 	if modules.Settings.OnDebridSaved != nil {
-		a.settings.OnDebridSaved = modules.Settings.OnDebridSaved
+		m.settings.OnDebridSaved = modules.Settings.OnDebridSaved
 	}
 
 	if modules.Extensions.SetDisabled != nil {
-		a.extensions.SetDisabled = modules.Extensions.SetDisabled
+		m.extensions.SetDisabled = modules.Extensions.SetDisabled
 	}
 	if modules.Extensions.GetName != nil {
-		a.extensions.GetName = modules.Extensions.GetName
+		m.extensions.GetName = modules.Extensions.GetName
 	}
+
+	a.modules.Store(m)
 }
 
 func (a *AppContextImpl) SetPluginDataStore(store PluginDataStore) {
@@ -437,7 +460,7 @@ func (a *AppContextImpl) SetPluginDataStore(store PluginDataStore) {
 }
 
 func (a *AppContextImpl) DropPluginData(extId string) {
-	db, ok := a.database.Get()
+	db, ok := a.mods().database.Get()
 	if !ok {
 		return
 	}

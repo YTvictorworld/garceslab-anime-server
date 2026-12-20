@@ -40,7 +40,7 @@ func (a *AppContextImpl) BindAnimeToContextObj(vm *goja.Runtime, obj *goja.Objec
 	_ = animeObj.Set("getEntryDownloadInfo", m.getEntryDownloadInfo)
 	_ = animeObj.Set("getEpisodeCollection", m.getEpisodeCollection)
 	_ = animeObj.Set("clearEpisodeMetadataCache", func(call goja.FunctionCall) goja.Value {
-		metadataProviderRef, ok := a.metadataProviderRef.Get()
+		metadataProviderRef, ok := a.mods().metadataProviderRef.Get()
 		if ok {
 			metadataProviderRef.Get().ClearCache()
 			anime.ClearEpisodeCollectionCache()
@@ -68,7 +68,7 @@ func (m *Anime) getAnimeMetadata(call goja.FunctionCall) goja.Value {
 	from := gojautil.ExpectStringArg(m.vm, call, 0)
 	mediaId := int(gojautil.ExpectIntArg(m.vm, call, 1))
 
-	metadataProviderRef, ok := m.ctx.metadataProviderRef.Get()
+	metadataProviderRef, ok := m.ctx.mods().metadataProviderRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "metadata provider not found"))
 		return m.vm.ToValue(promise)
@@ -102,25 +102,25 @@ func (m *Anime) getAnimeEntry(call goja.FunctionCall) goja.Value {
 		return m.vm.ToValue(promise)
 	}
 
-	database, ok := m.ctx.database.Get()
+	database, ok := m.ctx.mods().database.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "database not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	anilistPlatformRef, ok := m.ctx.anilistPlatformRef.Get()
+	anilistPlatformRef, ok := m.ctx.mods().anilistPlatformRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "anilist platform not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	metadataProviderRef, ok := m.ctx.metadataProviderRef.Get()
+	metadataProviderRef, ok := m.ctx.mods().metadataProviderRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "metadata provider not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	fillerManager, ok := m.ctx.fillerManager.Get()
+	fillerManager, ok := m.ctx.mods().fillerManager.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "filler manager not found"))
 		return m.vm.ToValue(promise)
@@ -209,19 +209,19 @@ func (m *Anime) getEntryDownloadInfo(call goja.FunctionCall) goja.Value {
 		return m.vm.ToValue(promise)
 	}
 
-	database, ok := m.ctx.database.Get()
+	database, ok := m.ctx.mods().database.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "database not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	anilistPlatformRef, ok := m.ctx.anilistPlatformRef.Get()
+	anilistPlatformRef, ok := m.ctx.mods().anilistPlatformRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "anilist platform not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	metadataProviderRef, ok := m.ctx.metadataProviderRef.Get()
+	metadataProviderRef, ok := m.ctx.mods().metadataProviderRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "metadata provider not found"))
 		return m.vm.ToValue(promise)
@@ -316,13 +316,13 @@ func (m *Anime) getEpisodeCollection(call goja.FunctionCall) goja.Value {
 		return m.vm.ToValue(promise)
 	}
 
-	anilistPlatformRef, ok := m.ctx.anilistPlatformRef.Get()
+	anilistPlatformRef, ok := m.ctx.mods().anilistPlatformRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "anilist platform not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	metadataProviderRef, ok := m.ctx.metadataProviderRef.Get()
+	metadataProviderRef, ok := m.ctx.mods().metadataProviderRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "metadata provider not found"))
 		return m.vm.ToValue(promise)

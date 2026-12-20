@@ -18,8 +18,8 @@ import (
 // not about one anime (collection reads, refresh). Core sets it
 // (AppContextModules.ProfileContext); without it, the background context.
 func (a *AppContextImpl) ProfileContext() context.Context {
-	if a.profileContext != nil {
-		return a.profileContext()
+	if profileContext := a.mods().profileContext; profileContext != nil {
+		return profileContext()
 	}
 	return context.Background()
 }
@@ -29,8 +29,8 @@ func (a *AppContextImpl) ProfileContext() context.Context {
 // says how it was resolved (logs). Core sets it (AppContextModules.ProfileContextFor);
 // without it, ProfileContext.
 func (a *AppContextImpl) ProfileContextFor(mediaID int) (ctx context.Context, reason string) {
-	if a.profileContextFor != nil {
-		return a.profileContextFor(mediaID)
+	if profileContextFor := a.mods().profileContextFor; profileContextFor != nil {
+		return profileContextFor(mediaID)
 	}
 	return a.ProfileContext(), ""
 }

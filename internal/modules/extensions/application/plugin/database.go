@@ -73,7 +73,7 @@ func (a *AppContextImpl) BindDatabase(vm *goja.Runtime, logger *zerolog.Logger, 
 }
 
 func (d *Database) getAllLocalFiles() ([]*localfile.LocalFile, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
 	}
@@ -87,7 +87,7 @@ func (d *Database) getAllLocalFiles() ([]*localfile.LocalFile, error) {
 }
 
 func (d *Database) findLocalFilesBy(filterFn func(*localfile.LocalFile) bool) ([]*localfile.LocalFile, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
 	}
@@ -107,7 +107,7 @@ func (d *Database) findLocalFilesBy(filterFn func(*localfile.LocalFile) bool) ([
 }
 
 func (d *Database) saveLocalFiles(filesToSave []*localfile.LocalFile) error {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return errors.New("database not initialized")
 	}
@@ -133,7 +133,7 @@ func (d *Database) saveLocalFiles(filesToSave []*localfile.LocalFile) error {
 		return err
 	}
 
-	ws, ok := d.ctx.wsEventManager.Get()
+	ws, ok := d.ctx.mods().wsEventManager.Get()
 	if ok {
 		ws.SendEvent(events.InvalidateQueries, []string{events.GetLocalFilesEndpoint, events.GetAnimeEntryEndpoint, events.GetLibraryCollectionEndpoint, events.GetMissingEpisodesEndpoint})
 	}
@@ -142,7 +142,7 @@ func (d *Database) saveLocalFiles(filesToSave []*localfile.LocalFile) error {
 }
 
 func (d *Database) insertLocalFiles(files []*localfile.LocalFile) ([]*localfile.LocalFile, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
 	}
@@ -152,7 +152,7 @@ func (d *Database) insertLocalFiles(files []*localfile.LocalFile) ([]*localfile.
 		return nil, err
 	}
 
-	ws, ok := d.ctx.wsEventManager.Get()
+	ws, ok := d.ctx.mods().wsEventManager.Get()
 	if ok {
 		ws.SendEvent(events.InvalidateQueries, []string{events.GetLocalFilesEndpoint, events.GetAnimeEntryEndpoint, events.GetLibraryCollectionEndpoint, events.GetMissingEpisodesEndpoint})
 	}
@@ -169,7 +169,7 @@ func (d *Database) getAnilistToken() (string, error) {
 	if !util.Contains(d.ext.Plugin.Permissions.Scopes, extension.PluginPermissionAnilistToken) {
 		return "", errors.New("permission denied")
 	}
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return "", errors.New("database not initialized")
 	}
@@ -177,7 +177,7 @@ func (d *Database) getAnilistToken() (string, error) {
 }
 
 func (d *Database) getAnilistUsername() (string, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return "", errors.New("database not initialized")
 	}
@@ -191,7 +191,7 @@ func (d *Database) getAnilistUsername() (string, error) {
 }
 
 func (d *Database) getAnilistAvatarURL() (string, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return "", errors.New("database not initialized")
 	}
@@ -215,7 +215,7 @@ func (d *Database) getAnilistAvatarURL() (string, error) {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 func (d *Database) getAllSilencedMediaEntryIds() ([]int, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
 	}
@@ -229,7 +229,7 @@ func (d *Database) getAllSilencedMediaEntryIds() ([]int, error) {
 }
 
 func (d *Database) isSilenced(mediaId int) (bool, error) {
-	database, ok := d.ctx.database.Get()
+	database, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return false, errors.New("database not initialized")
 	}
@@ -246,7 +246,7 @@ func (d *Database) isSilenced(mediaId int) (bool, error) {
 }
 
 func (d *Database) setSilenced(mediaId int, silenced bool) error {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return errors.New("database not initialized")
 	}
@@ -263,7 +263,7 @@ func (d *Database) setSilenced(mediaId int, silenced bool) error {
 		}
 	}
 
-	ws, ok := d.ctx.wsEventManager.Get()
+	ws, ok := d.ctx.mods().wsEventManager.Get()
 	if ok {
 		ws.SendEvent(events.InvalidateQueries, []string{events.GetAnimeEntrySilenceStatusEndpoint})
 	}
@@ -274,7 +274,7 @@ func (d *Database) setSilenced(mediaId int, silenced bool) error {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 func (d *Database) getAllMediaFillers() (map[int]*db.MediaFillerItem, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
 	}
@@ -288,7 +288,7 @@ func (d *Database) getAllMediaFillers() (map[int]*db.MediaFillerItem, error) {
 }
 
 func (d *Database) getMediaFiller(mediaId int) (*db.MediaFillerItem, error) {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not initialized")
 	}
@@ -302,7 +302,7 @@ func (d *Database) getMediaFiller(mediaId int) (*db.MediaFillerItem, error) {
 }
 
 func (d *Database) insertMediaFiller(provider string, mediaId int, slug string, fillerEpisodes []string) error {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return errors.New("database not initialized")
 	}
@@ -312,7 +312,7 @@ func (d *Database) insertMediaFiller(provider string, mediaId int, slug string, 
 		return err
 	}
 
-	ws, ok := d.ctx.wsEventManager.Get()
+	ws, ok := d.ctx.mods().wsEventManager.Get()
 	if ok {
 		ws.SendEvent(events.InvalidateQueries, []string{events.GetAnimeEntryEndpoint})
 	}
@@ -321,7 +321,7 @@ func (d *Database) insertMediaFiller(provider string, mediaId int, slug string, 
 }
 
 func (d *Database) deleteMediaFiller(mediaId int) error {
-	db, ok := d.ctx.database.Get()
+	db, ok := d.ctx.mods().database.Get()
 	if !ok {
 		return errors.New("database not initialized")
 	}
@@ -331,7 +331,7 @@ func (d *Database) deleteMediaFiller(mediaId int) error {
 		return err
 	}
 
-	ws, ok := d.ctx.wsEventManager.Get()
+	ws, ok := d.ctx.mods().wsEventManager.Get()
 	if ok {
 		ws.SendEvent(events.InvalidateQueries, []string{events.GetAnimeEntryEndpoint})
 	}

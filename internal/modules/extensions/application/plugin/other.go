@@ -60,7 +60,7 @@ func (a *AppContextImpl) BindFillerManagerToContextObj(vm *goja.Runtime, obj *go
 
 	fillerManagerObj := vm.NewObject()
 	_ = fillerManagerObj.Set("getFillerEpisodes", func(mediaId int) goja.Value {
-		fillerManager, ok := a.fillerManager.Get()
+		fillerManager, ok := a.mods().fillerManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "fillerManager not set")
 		}
@@ -72,7 +72,7 @@ func (a *AppContextImpl) BindFillerManagerToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = fillerManagerObj.Set("removeFillerData", func(mediaId int) goja.Value {
-		fillerManager, ok := a.fillerManager.Get()
+		fillerManager, ok := a.mods().fillerManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "fillerManager not set")
 		}
@@ -81,7 +81,7 @@ func (a *AppContextImpl) BindFillerManagerToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = fillerManagerObj.Set("setFillerEpisodes", func(mediaId int, fillerEpisodes []string) goja.Value {
-		fillerManager, ok := a.fillerManager.Get()
+		fillerManager, ok := a.mods().fillerManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "fillerManager not set")
 		}
@@ -90,7 +90,7 @@ func (a *AppContextImpl) BindFillerManagerToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = fillerManagerObj.Set("isEpisodeFiller", func(mediaId int, episodeNumber int) goja.Value {
-		fillerManager, ok := a.fillerManager.Get()
+		fillerManager, ok := a.mods().fillerManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "fillerManager not set")
 		}
@@ -98,7 +98,7 @@ func (a *AppContextImpl) BindFillerManagerToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = fillerManagerObj.Set("hydrateFillerData", func(e *anime.Entry) goja.Value {
-		fillerManager, ok := a.fillerManager.Get()
+		fillerManager, ok := a.mods().fillerManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "fillerManager not set")
 		}
@@ -142,7 +142,7 @@ func (a *AppContextImpl) BindExternalPlayerLinkToContextObj(vm *goja.Runtime, ob
 
 	externalPlayerLinkObj := vm.NewObject()
 	_ = externalPlayerLinkObj.Set("open", func(url string, mediaId int, episodeNumber int, mediaTitle string) goja.Value {
-		wsEventManager, ok := a.wsEventManager.Get()
+		wsEventManager, ok := a.mods().wsEventManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "wsEventManager not set")
 		}

@@ -36,11 +36,11 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 	_ = anilistObj.Set("refreshAnimeCollection", al.RefreshAnimeCollection)
 	_ = anilistObj.Set("refreshMangaCollection", al.RefreshMangaCollection)
 	_ = anilistObj.Set("getRequestProvider", func() string {
-		return a.anilistTransport.CurrentRequestProviderName()
+		return a.mods().anilistTransport.CurrentRequestProviderName()
 	})
 
 	// Bind anilist platform
-	anilistPlatformRef, ok := a.anilistPlatformRef.Get()
+	anilistPlatformRef, ok := a.mods().anilistPlatformRef.Get()
 	if ok {
 		_ = anilistObj.Set("updateEntry", func(mediaID int, status *anilist.MediaListStatus, scoreRaw *int, progress *int, startedAt *anilist.FuzzyDateInput, completedAt *anilist.FuzzyDateInput) error {
 			return anilistPlatformRef.Get().UpdateEntry(a.listWriteContext(al.logger, "UpdateEntry", mediaID), mediaID, status, scoreRaw, progress, startedAt, completedAt)
@@ -109,7 +109,7 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 			cataloganime.ClearScheduleCache()
 		})
 		_ = anilistObj.Set("customQuery", func(body map[string]interface{}, token string) (interface{}, error) {
-			return a.anilistTransport.CustomQuery(body, a.logger, token)
+			return a.mods().anilistTransport.CustomQuery(body, a.logger, token)
 		})
 
 	}
@@ -129,7 +129,7 @@ func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerol
 	}
 	anilistObj := getAnilistObj(vm)
 	_ = anilistObj.Set("getRequestProvider", func() string {
-		return a.anilistTransport.CurrentRequestProviderName()
+		return a.mods().anilistTransport.CurrentRequestProviderName()
 	})
 	_ = anilistObj.Set("useOfficialApi", func() goja.Value {
 		return al.runAction(vm, func() error {
@@ -143,11 +143,12 @@ func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerol
 				return err
 			}
 
-			if al.ctx.anilist.UseOfficialClient == nil {
+			useOfficialClient := al.ctx.mods().anilist.UseOfficialClient
+			if useOfficialClient == nil {
 				return errors.New("anilist runtime switch is not configured")
 			}
 
-			return al.ctx.anilist.UseOfficialClient()
+			return useOfficialClient()
 		})
 	})
 	_ = anilistObj.Set("useCustomApi", func(value goja.Value) goja.Value {
@@ -160,11 +161,12 @@ func (a *AppContextImpl) BindAnilistCustomClient(vm *goja.Runtime, logger *zerol
 				return err
 			}
 
-			if al.ctx.anilist.UseCustomClient == nil {
+			useCustomClient := al.ctx.mods().anilist.UseCustomClient
+			if useCustomClient == nil {
 				return errors.New("anilist runtime switch is not configured")
 			}
 
-			return al.ctx.anilist.UseCustomClient(config)
+			return useCustomClient(config)
 		})
 	})
 
@@ -254,7 +256,7 @@ func readStringMap(vm *goja.Runtime, value goja.Value) map[string]string {
 
 func (a *Anilist) RefreshAnimeCollection() {
 	a.logger.Trace().Msg("plugin: Refreshing anime collection")
-	onRefreshAnilistAnimeCollection, ok := a.ctx.onRefreshAnilistAnimeCollection.Get()
+	onRefreshAnilistAnimeCollection, ok := a.ctx.mods().onRefreshAnilistAnimeCollection.Get()
 	if !ok {
 		return
 	}
@@ -264,7 +266,7 @@ func (a *Anilist) RefreshAnimeCollection() {
 
 func (a *Anilist) RefreshMangaCollection() {
 	a.logger.Trace().Msg("plugin: Refreshing manga collection")
-	onRefreshAnilistMangaCollection, ok := a.ctx.onRefreshAnilistMangaCollection.Get()
+	onRefreshAnilistMangaCollection, ok := a.ctx.mods().onRefreshAnilistMangaCollection.Get()
 	if !ok {
 		return
 	}

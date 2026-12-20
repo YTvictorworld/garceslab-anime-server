@@ -6,7 +6,6 @@ import (
 	extension "seanime/internal/modules/extensions/contracts"
 	"testing"
 
-	"github.com/samber/mo"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -22,11 +21,11 @@ func newMockAppContext(paths map[string][]string) *mockAppContext {
 		mockPaths: paths,
 	}
 	// Initialize the animeLibraryPaths field with mock data
-	if libraryPaths, ok := paths["SEANIME_ANIME_LIBRARY"]; ok {
-		ctx.animeLibraryPaths = mo.Some(libraryPaths)
-	} else {
-		ctx.animeLibraryPaths = mo.Some([]string{})
+	libraryPaths, ok := paths["SEANIME_ANIME_LIBRARY"]
+	if !ok {
+		libraryPaths = []string{}
 	}
+	ctx.SetModulesPartial(AppContextModules{AnimeLibraryPaths: &libraryPaths})
 	return ctx
 }
 

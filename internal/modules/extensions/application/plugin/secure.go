@@ -9,7 +9,7 @@ import (
 )
 
 func (a *AppContextImpl) secureOn() bool {
-	database, ok := a.database.Get()
+	database, ok := a.mods().database.Get()
 	if !ok {
 		return false
 	}

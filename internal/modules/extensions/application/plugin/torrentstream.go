@@ -15,7 +15,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	torrentstreamObj := vm.NewObject()
 
 	_ = torrentstreamObj.Set("isEnabled", func() goja.Value {
-		repo, ok := a.torrentstreamRepository.Get()
+		repo, ok := a.mods().torrentstreamRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 		}
@@ -23,7 +23,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = torrentstreamObj.Set("getPreviousStreamOptions", func() goja.Value {
-		repo, ok := a.torrentstreamRepository.Get()
+		repo, ok := a.mods().torrentstreamRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 		}
@@ -35,7 +35,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = torrentstreamObj.Set("getBatchHistory", func(mediaId int) goja.Value {
-		repo, ok := a.torrentstreamRepository.Get()
+		repo, ok := a.mods().torrentstreamRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 		}
@@ -49,7 +49,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	_ = torrentstreamObj.Set("startStream", func(opts torrentstream.StartStreamOptions) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.torrentstreamRepository.Get()
+		repo, ok := a.mods().torrentstreamRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 		}
@@ -77,7 +77,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	// _ = torrentstreamObj.Set("preloadStream", func(opts torrentstream.StartStreamOptions) goja.Value {
 	// 	promise, resolve, reject := vm.NewPromise()
 
-	// 	repo, ok := a.torrentstreamRepository.Get()
+	// 	repo, ok := a.mods().torrentstreamRepository.Get()
 	// 	if !ok {
 	// 		goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 	// 	}
@@ -105,7 +105,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	_ = torrentstreamObj.Set("stopStream", func() goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.torrentstreamRepository.Get()
+		repo, ok := a.mods().torrentstreamRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 		}
@@ -126,7 +126,7 @@ func (a *AppContextImpl) BindTorrentstreamToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = torrentstreamObj.Set("cancelPreparedStream", func() goja.Value {
-		repo, ok := a.torrentstreamRepository.Get()
+		repo, ok := a.mods().torrentstreamRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrentstream repository not set")
 		}

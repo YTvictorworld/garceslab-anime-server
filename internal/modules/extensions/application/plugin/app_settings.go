@@ -518,7 +518,7 @@ func (a *AppContextImpl) saveSettings(bundle *appSettingsBundle, changes appSett
 		return nil, errors.New("settings is nil")
 	}
 
-	database, ok := a.database.Get()
+	database, ok := a.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not set")
 	}
@@ -579,17 +579,18 @@ func (a *AppContextImpl) saveSettings(bundle *appSettingsBundle, changes appSett
 		}
 	}
 
-	if savedSettings != nil && a.settings.OnSaved != nil {
-		a.settings.OnSaved(savedSettings)
+	actions := a.mods().settings // one snapshot for the callbacks below
+	if savedSettings != nil && actions.OnSaved != nil {
+		actions.OnSaved(savedSettings)
 	}
-	if savedMediastream != nil && a.settings.OnMediastreamSaved != nil {
-		a.settings.OnMediastreamSaved(savedMediastream)
+	if savedMediastream != nil && actions.OnMediastreamSaved != nil {
+		actions.OnMediastreamSaved(savedMediastream)
 	}
-	if savedTorrentstream != nil && a.settings.OnTorrentstreamSaved != nil {
-		a.settings.OnTorrentstreamSaved(savedTorrentstream)
+	if savedTorrentstream != nil && actions.OnTorrentstreamSaved != nil {
+		actions.OnTorrentstreamSaved(savedTorrentstream)
 	}
-	if savedDebrid != nil && a.settings.OnDebridSaved != nil {
-		a.settings.OnDebridSaved(savedDebrid)
+	if savedDebrid != nil && actions.OnDebridSaved != nil {
+		actions.OnDebridSaved(savedDebrid)
 	}
 
 	if !changes.hasChanges() {
@@ -600,7 +601,7 @@ func (a *AppContextImpl) saveSettings(bundle *appSettingsBundle, changes appSett
 }
 
 func (a *AppContextImpl) getSettingsBundle() (*appSettingsBundle, error) {
-	database, ok := a.database.Get()
+	database, ok := a.mods().database.Get()
 	if !ok {
 		return nil, errors.New("database not set")
 	}

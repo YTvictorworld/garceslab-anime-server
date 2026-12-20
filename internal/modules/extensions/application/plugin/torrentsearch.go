@@ -16,7 +16,7 @@ func (a *AppContextImpl) BindTorrentSearchToContextObj(vm *goja.Runtime, obj *go
 	torrentSearchObj := vm.NewObject()
 
 	_ = torrentSearchObj.Set("getProviderIds", func() goja.Value {
-		repo, ok := a.torrentRepository.Get()
+		repo, ok := a.mods().torrentRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrent repository not set")
 		}
@@ -24,7 +24,7 @@ func (a *AppContextImpl) BindTorrentSearchToContextObj(vm *goja.Runtime, obj *go
 	})
 
 	_ = torrentSearchObj.Set("getDefaultProviderId", func() goja.Value {
-		repo, ok := a.torrentRepository.Get()
+		repo, ok := a.mods().torrentRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrent repository not set")
 		}
@@ -40,7 +40,7 @@ func (a *AppContextImpl) BindTorrentSearchToContextObj(vm *goja.Runtime, obj *go
 	_ = torrentSearchObj.Set("searchAnime", func(opts torrentsearch.AnimeSearchOptions) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.torrentRepository.Get()
+		repo, ok := a.mods().torrentRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrent repository not set")
 		}

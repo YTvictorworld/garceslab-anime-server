@@ -27,10 +27,11 @@ func (a *AppContextImpl) bindAuthObj(vm *goja.Runtime, ext *extension.Extension,
 			if token == "" {
 				return errors.New("token is empty")
 			}
-			if a.auth.Login == nil {
+			login := a.mods().auth.Login
+			if login == nil {
 				return errors.New("auth login not set")
 			}
-			return a.auth.Login(token)
+			return login(token)
 		})
 	})
 
@@ -43,10 +44,11 @@ func (a *AppContextImpl) bindAuthObj(vm *goja.Runtime, ext *extension.Extension,
 			Cache:    cache,
 			CacheKey: promptKey("auth", "logout", "anilist"),
 		}, func() error {
-			if a.auth.Logout == nil {
+			logout := a.mods().auth.Logout
+			if logout == nil {
 				return errors.New("auth logout not set")
 			}
-			return a.auth.Logout()
+			return logout()
 		})
 	})
 
