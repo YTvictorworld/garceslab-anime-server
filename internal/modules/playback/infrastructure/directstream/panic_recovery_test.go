@@ -170,3 +170,42 @@ func TestPanicLoadingAStreamFailsTheStart(t *testing.T) {
 	shutdownMediacore(t, core)
 	leakcheck.Goroutines(t, baseline)
 }
+
+// Review of #336: a panic while loadStream held the playback lock made the recovery's error path
+// (preStreamError) take that lock again; it isn't reentrant, so the start deadlocked instead of
+// failing. The lock must be released first, and the start must fail like a load error.
+func TestPanicWhileLoadingAStreamHoldsTheLockFailsTheStart(t *testing.T) {
+	baseline := leakcheck.Baseline(t)
+	manager, _, core := newDirectstreamMpvTestManager(t)
+	stream := &panickyStream{eventStream: eventStream{
+		clientID:     "player-client",
+		playbackInfo: &player.PlaybackInfo{ID: "playback-1", PlaybackType: player.PlaybackTypeTorrent},
+		terminatedCh: make(chan struct{}),
+	}}
+	manager.loadStreamLockedHook = func() { panic("test: injected panic") }
+	require.True(t, manager.BeginOpenWithTarget("player-client", "opening", nil, PlaybackTargetVideoCore))
+
+	go manager.loadStreamInBackground(stream)
+
+	select {
+	case <-stream.terminatedCh:
+	case <-time.After(promptly):
+		t.Fatal("the start never failed: the recovery is stuck on the playback lock")
+	}
+	locked := make(chan struct{})
+	go func() {
+		manager.playbackMu.Lock()
+		_, stillCurrent := manager.currentStream.Get()
+		manager.playbackMu.Unlock()
+		require.False(t, stillCurrent, "the stream whose load panicked is still the current one")
+		close(locked)
+	}()
+	select {
+	case <-locked:
+	case <-time.After(promptly):
+		t.Fatal("the playback lock was left held")
+	}
+
+	shutdownMediacore(t, core)
+	leakcheck.Goroutines(t, baseline)
+}

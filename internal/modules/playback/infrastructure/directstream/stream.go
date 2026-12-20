@@ -365,15 +365,50 @@ func (m *Manager) discardCurrentStreamLocked(stream Stream) {
 // loadStreamInBackground is loadStream for the goroutine a stream is loaded on: a panic (a file or
 // a stream in a state nobody expected) fails the start like a load error (the player shows it,
 // the stream is unloaded and its start hears it failed) instead of taking the server down.
+// playbackMu is released first if the panic came while it was held: preStreamError takes it again,
+// and it isn't reentrant.
 func (m *Manager) loadStreamInBackground(stream Stream) {
+	l := m.newPlaybackLock()
 	defer util.HandlePanicInModuleThen("directstream/loadStream", func() {
+		l.releaseIfHeld()
 		m.preStreamError(stream, errors.New("an unexpected error stopped the stream, please report it"))
 	})
-	m.loadStream(stream)
+	m.loadStreamWith(stream, l)
+}
+
+// playbackLock takes and releases the manager's playbackMu and remembers whether it holds it, so a
+// recovered panic can release it before anything takes it again (it isn't reentrant).
+type playbackLock struct {
+	mu   *sync.Mutex
+	held bool
+}
+
+func (m *Manager) newPlaybackLock() *playbackLock { return &playbackLock{mu: &m.playbackMu} }
+
+func (l *playbackLock) lock() {
+	l.mu.Lock()
+	l.held = true
+}
+
+func (l *playbackLock) unlock() {
+	l.held = false
+	l.mu.Unlock()
+}
+
+// releaseIfHeld releases playbackMu if this lock holds it (after a recovered panic).
+func (l *playbackLock) releaseIfHeld() {
+	if l.held {
+		l.unlock()
+	}
 }
 
 // loadStream loads a new stream and keeps the control paths responsive while metadata is being prepared.
 func (m *Manager) loadStream(stream Stream) {
+	m.loadStreamWith(stream, m.newPlaybackLock())
+}
+
+// loadStreamWith is loadStream taking playbackMu through l (see loadStreamInBackground).
+func (m *Manager) loadStreamWith(stream Stream, l *playbackLock) {
 	// Read once, outside playbackMu: no stream code runs while the lock is held.
 	clientID := stream.ClientId()
 	if !m.UpdateOpenStep(clientID, "Loading stream...") {
@@ -388,7 +423,7 @@ func (m *Manager) loadStream(stream Stream) {
 		setter.setPlaybackCancelFunc(cancel)
 	}
 
-	m.playbackMu.Lock()
+	l.lock()
 	target := m.preparingTarget
 	if target != PlaybackTargetVideoCore {
 		// Called with playbackMu held: GetPlaybackTarget must not lock playbackMu (sync.Mutex
@@ -399,7 +434,10 @@ func (m *Manager) loadStream(stream Stream) {
 	m.playbackCtx = ctx
 	m.playbackCtxCancelFunc = cancel
 	m.clearCurrentPlaybackIdentityLocked()
-	m.playbackMu.Unlock()
+	if m.loadStreamLockedHook != nil {
+		m.loadStreamLockedHook()
+	}
+	l.unlock()
 	if setter, ok := stream.(interface{ setPlaybackTarget(PlaybackTarget) }); ok {
 		setter.setPlaybackTarget(target)
 	}
@@ -421,9 +459,9 @@ func (m *Manager) loadStream(stream Stream) {
 		m.clearStreamLoadingState(stream)
 		return
 	}
-	m.playbackMu.Lock()
+	l.lock()
 	shouldStopOpening := ctx.Err() != nil || m.shouldStopOpeningLocked(clientID) || !m.isCurrentStreamLocked(stream)
-	m.playbackMu.Unlock()
+	l.unlock()
 	if shouldStopOpening {
 		m.clearStreamLoadingState(stream)
 		return
@@ -439,10 +477,10 @@ func (m *Manager) loadStream(stream Stream) {
 		m.preStreamError(stream, fmt.Errorf("failed to load playback info: %w", err))
 		return
 	}
-	m.playbackMu.Lock()
+	l.lock()
 	shouldStopOpening = ctx.Err() != nil || m.shouldStopOpeningLocked(clientID) || !m.isCurrentStreamLocked(stream)
 	if shouldStopOpening {
-		m.playbackMu.Unlock()
+		l.unlock()
 		m.clearStreamLoadingState(stream)
 		return
 	}
@@ -452,7 +490,7 @@ func (m *Manager) loadStream(stream Stream) {
 	m.clearPreparationLocked()
 	m.replacedPlaybackId = ""
 	m.replacedPlaybackClient = ""
-	m.playbackMu.Unlock()
+	l.unlock()
 
 	// Shut the mkv parser logger
 	//parser, ok := playbackInfo.MkvMetadataParser.Get()
@@ -485,20 +523,9 @@ func (m *Manager) listenToPlayerEvents() {
 // nobody expected) is logged and the loop goes on with the next event, with playbackMu released:
 // a dead loop would never stop or update a stream again, and a held lock would freeze playback.
 func (m *Manager) handlePlayerEvent(event player.Event) {
-	locked := false
-	lock := func() {
-		m.playbackMu.Lock()
-		locked = true
-	}
-	unlock := func() {
-		locked = false
-		m.playbackMu.Unlock()
-	}
-	defer util.HandlePanicInModuleThen("directstream/handlePlayerEvent", func() {
-		if locked {
-			unlock()
-		}
-	})
+	l := m.newPlaybackLock()
+	lock, unlock := l.lock, l.unlock
+	defer util.HandlePanicInModuleThen("directstream/handlePlayerEvent", l.releaseIfHeld)
 
 	key := event.GetSessionKey()
 
