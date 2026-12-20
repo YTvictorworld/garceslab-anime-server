@@ -14,7 +14,7 @@ import (
 // local_files, are still the app database's).
 func TestParkedScannerTablesStay(t *testing.T) {
 	logger := zerolog.Nop()
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "seanime", &logger, db.Options{Schemas: db.Schemas(parkedDatabaseModels()...)})
+	database, err := db.NewDatabaseWithOptions(t.TempDir(), "seanime", &logger, db.Options{Models: parkedDatabaseModels()})
 	require.NoError(t, err)
 	for _, table := range []string{"scan_summaries", "shelved_local_files", "local_files"} {
 		require.True(t, database.Gorm().Migrator().HasTable(table), table)

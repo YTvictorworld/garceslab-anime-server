@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"seanime/internal/database/models"
 	sharedsettings "seanime/internal/shared/settings"
-	"seanime/internal/shared/sqlitex"
 	"sync"
 	"time"
 
@@ -78,11 +77,11 @@ type Options struct {
 	// MediastreamSettingsStore is the store of the transcoding settings; nil means a new, empty
 	// one (refactor step S-15 (d)).
 	MediastreamSettingsStore *sharedsettings.Store[models.MediastreamSettings]
-	// Schemas are seanime.db's versioned migrations, one per owner module (refactor step S-20):
-	// internal/host passes Schemas(...) with the models of the modules' own tables and of the
-	// parked features, which this package can't import. nil: Schemas() (only the models of this
-	// package; tests).
-	Schemas []sqlitex.ModuleSchema
+	// Models are the GORM models of seanime.db's tables that this package can't import, by owner:
+	// the modules' own tables and the parked features' (internal/host passes them). Their owners'
+	// versioned migrations include them (Schemas), and they are in the additive AutoMigrate of
+	// every start (refactor step S-20). nil: only the models of this package (tests, mobile).
+	Models []OwnedModels
 }
 
 // NewDatabaseWithOptions opens the database with opts.
@@ -140,9 +139,10 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	// Migrate tables
-	err = migrateTables(db, opts.Schemas)
+	err = migrateTables(db, opts.Models)
 	if err != nil {
-		logger.Fatal().Err(err).Msg("db: Failed to perform auto migration")
+		// The caller decides: the server stops (core.NewApp), cmd/migrate-databases reports it.
+		logger.Error().Err(err).Msg("db: Failed to migrate the database")
 		return nil, err
 	}
 

@@ -87,9 +87,53 @@ func laterMigrations() map[string][]sqlitex.Migration {
 	}
 }
 
-func migrateTables(db *gorm.DB, schemas []sqlitex.ModuleSchema) error {
-	if schemas == nil {
-		schemas = Schemas()
+// legacyAutoMigrateList is this package's models in the order the server migrated them before
+// S-20 (the same models as legacyModels).
+func legacyAutoMigrateList() []any {
+	return []any{
+		&models.LocalFiles{},
+		&models.Settings{},
+		&models.Account{},
+		&models.Mal{},
+		&models.AutoSelectProfile{},
+		&models.SilencedMediaEntry{},
+		&models.Theme{},
+		&models.PlaylistEntry{}, // Legacy playlists
+		&models.Playlist{},
+		&models.TorrentstreamSettings{},
+		&models.TorrentstreamHistory{},
+		&models.MediastreamSettings{},
+		&models.MediaFiller{},
+		&models.DebridSettings{},
+		&models.DummyDebridSettings{},
+		&models.DebridTorrentItem{},
+		&models.PluginData{},
+		&models.CustomSourceCollection{},
+		&models.CustomSourceIdentifier{},
+		&models.MediaMetadataParent{},
+		//&models.MangaChapterContainer{},
 	}
-	return sqlitex.Migrate(context.Background(), db, schemas...)
+}
+
+// AllModels are every model of seanime.db, for the additive AutoMigrate of every start: the extra
+// models first, then this package's, the order of the single AutoMigrate call before S-20.
+func AllModels(extra ...OwnedModels) []any {
+	var all []any
+	for _, e := range extra {
+		all = append(all, e.Models...)
+	}
+	return append(all, legacyAutoMigrateList()...)
+}
+
+// migrateTables runs seanime.db's versioned migrations, then GORM's AutoMigrate of every model,
+// exactly as every start did before S-20. The versioned migrations record what has been done and
+// carry the changes AutoMigrate can't make or that must happen once (renames, data changes,
+// dropping a column DEFAULT like settings version 2); the AutoMigrate of every start keeps adding
+// what a model gains (a new field, a new model) on every existing file, so a model change can
+// never leave an install without a column a new install has.
+func migrateTables(db *gorm.DB, extra []OwnedModels) error {
+	if err := sqlitex.Migrate(context.Background(), db, Schemas(extra...)...); err != nil {
+		return err
+	}
+	return db.AutoMigrate(AllModels(extra...)...)
 }

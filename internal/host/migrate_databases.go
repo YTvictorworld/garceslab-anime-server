@@ -18,7 +18,7 @@ func MigrateDatabases(dataDir string, logger *zerolog.Logger) error {
 	if dataDir == "" {
 		return fmt.Errorf("migrate databases: no data folder")
 	}
-	database, err := db.NewDatabaseWithOptions(dataDir, "seanime", logger, db.Options{Schemas: db.Schemas(databaseModels()...)})
+	database, err := db.NewDatabaseWithOptions(dataDir, "seanime", logger, db.Options{Models: databaseModels()})
 	if err != nil {
 		return fmt.Errorf("seanime.db: %w", err)
 	}

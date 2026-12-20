@@ -2,6 +2,7 @@ package host
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -102,7 +103,7 @@ func TestSeanimeDBSchemasOnANewFileMatchTheOldAutoMigrate(t *testing.T) {
 	migrateTheOldWay(t, old)
 
 	logger := zerolog.Nop()
-	database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Schemas: db.Schemas(databaseModels()...)})
+	database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
 	require.NoError(t, err)
 	t.Cleanup(func() { closeDatabase(database) })
 
@@ -120,30 +121,60 @@ func TestSeanimeDBSchemasOnANewFileMatchTheOldAutoMigrate(t *testing.T) {
 
 // A seanime.db from the old code, with data, keeps its schema and its rows; only schema_versions
 // is added. A second start changes nothing.
+// expectedSchemaChanges removes from a schema dump the changes the migrations are meant to make
+// on a file from an older build (as scripts/migrations-check.sh does): #337 dropped the DEFAULT
+// true of settings.rich_presence_use_media_title_status, and GORM's rebuild of the table leaves
+// SQLite's text after the rename (CREATE TABLE "settings"  ().
+func expectedSchemaChanges(schema string) string {
+	schema = strings.ReplaceAll(schema, "CREATE TABLE \"settings\"  (", "CREATE TABLE `settings` (")
+	return strings.ReplaceAll(schema, "`rich_presence_use_media_title_status` numeric DEFAULT true", "`rich_presence_use_media_title_status` numeric")
+}
+
+// A seanime.db from the old code, with data, keeps its tables and its rows; only schema_versions
+// is added (and the expected #337 change). The old file is built from a fixed snapshot of the
+// schema release v1.1.0 created (testdata/seanime_db_v1.1.0_schema.sql), not from the current
+// models. Its schema then equals a new file's; a second start changes nothing.
 func TestSeanimeDBSchemasOnAFileFromTheOldCode(t *testing.T) {
+	snapshot, err := os.ReadFile(filepath.Join("testdata", "seanime_db_v1.1.0_schema.sql"))
+	require.NoError(t, err)
 	dir := t.TempDir()
 	old := openSeanimeFile(t, filepath.Join(dir, "seanime.db"))
-	migrateTheOldWay(t, old)
-	for _, row := range []any{
-		&models.Settings{BaseModel: models.BaseModel{ID: 1}, Library: &models.LibrarySettings{LibraryPath: "/anime"}},
-		&models.Theme{BaseModel: models.BaseModel{ID: 1}},
-		&models.LocalFiles{Value: []byte("[]")},
-		&models.SilencedMediaEntry{BaseModel: models.BaseModel{ID: 21}},
-		&models.AutoSelectProfile{Value: []byte("{}")},
-		&models.PluginData{PluginID: "p", Data: []byte("{}")},
-		&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox"},
-		&models.Playlist{Name: "list"},
+	for _, stmt := range strings.Split(string(snapshot), ";\n") {
+		if strings.TrimSpace(stmt) != "" {
+			require.NoError(t, old.Exec(stmt).Error, stmt)
+		}
+	}
+	for _, stmt := range []string{
+		"INSERT INTO settings (id, library_path, rich_presence_use_media_title_status, enable_rich_presence) VALUES (1, '/anime', 0, 1)",
+		"INSERT INTO themes (id) VALUES (1)",
+		"INSERT INTO local_files (value) VALUES (CAST('[]' AS BLOB))",
+		"INSERT INTO silenced_media_entries (id) VALUES (21)",
+		"INSERT INTO auto_select_profiles (value) VALUES (CAST('{}' AS BLOB))",
+		"INSERT INTO plugin_data (plugin_id, data) VALUES ('p', CAST('{}' AS BLOB))",
+		"INSERT INTO debrid_settings (id, provider) VALUES (1, 'torbox')",
+		"INSERT INTO playlists (name) VALUES ('list')",
 	} {
-		require.NoError(t, old.Create(row).Error)
+		require.NoError(t, old.Exec(stmt).Error, stmt)
 	}
 	schemaBefore, rowsBefore := sqliteSchema(t, old), tableRowCounts(t, old)
+	require.Contains(t, schemaBefore, "DEFAULT true", "the v1.1.0 snapshot still has the #337 DEFAULT")
 
 	logger := zerolog.Nop()
+	freshDB, err := db.NewDatabaseWithOptions(t.TempDir(), "seanime", &logger, db.Options{Models: databaseModels()})
+	require.NoError(t, err)
+	freshSchema := sqliteSchema(t, freshDB.Gorm())
+	closeDatabase(freshDB)
+
 	for range 2 {
-		database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Schemas: db.Schemas(databaseModels()...)})
+		database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
 		require.NoError(t, err)
-		assert.Equal(t, schemaBefore, sqliteSchema(t, database.Gorm()))
+		got := sqliteSchema(t, database.Gorm())
+		assert.Equal(t, expectedSchemaChanges(schemaBefore), expectedSchemaChanges(got), "only the expected change")
+		assert.Equal(t, freshSchema, expectedSchemaChanges(got), "the same schema as a new file")
 		assert.Equal(t, rowsBefore, tableRowCounts(t, database.Gorm()))
+		var flag bool
+		require.NoError(t, database.Gorm().Raw("SELECT rich_presence_use_media_title_status FROM settings WHERE id = 1").Scan(&flag).Error)
+		assert.False(t, flag, "a stored false stays false")
 		var versions int
 		require.NoError(t, database.Gorm().Raw("SELECT COUNT(*) FROM schema_versions").Scan(&versions).Error)
 		assert.Equal(t, seanimeMigrationCount(), versions, "one row per migration of every owner")
@@ -152,6 +183,30 @@ func TestSeanimeDBSchemasOnAFileFromTheOldCode(t *testing.T) {
 		assert.Equal(t, "ok", ok)
 		closeDatabase(database)
 	}
+}
+
+// A file whose debrid version 1 was recorded by a caller without the debrid module's own model
+// (mobile, tests: Models nil) still gets debrid_transfer_hashes when the full server opens it: the
+// additive AutoMigrate of every start creates it.
+func TestDebridTableAfterAStartWithoutTheModuleModels(t *testing.T) {
+	logger := zerolog.Nop()
+	dir := t.TempDir()
+	first, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{})
+	require.NoError(t, err)
+	v, err := sqlitex.ModuleVersion(first.Gorm(), "debrid")
+	require.NoError(t, err)
+	require.Equal(t, 1, v)
+	has, err := sqlitex.TableExists(first.Gorm(), "debrid_transfer_hashes")
+	require.NoError(t, err)
+	require.False(t, has)
+	closeDatabase(first)
+
+	full, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
+	require.NoError(t, err)
+	t.Cleanup(func() { closeDatabase(full) })
+	has, err = sqlitex.TableExists(full.Gorm(), "debrid_transfer_hashes")
+	require.NoError(t, err)
+	assert.True(t, has)
 }
 
 func closeDatabase(database *db.Database) {
@@ -190,7 +245,7 @@ func settingsColumns(t *testing.T, gdb *gorm.DB) []string {
 func TestSettingsV2DropsTheOldDefaultOnAFileFromTheFirstS20Code(t *testing.T) {
 	logger := zerolog.Nop()
 	open := func(dir string) *db.Database {
-		database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Schemas: db.Schemas(databaseModels()...)})
+		database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
 		require.NoError(t, err)
 		return database
 	}
