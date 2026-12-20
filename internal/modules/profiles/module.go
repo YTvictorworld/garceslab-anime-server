@@ -131,6 +131,26 @@ func (m *Module) ProfileWS(profileID int64) events.WSEventManagerInterface {
 // devices of the profile that owns the relayed lane.
 func (m *Module) LaneWS() events.WSEventManagerInterface { return m.laneWS }
 
+// Hooks are the per-profile parts of the global routes (a profile's own settings fields, theme
+// and torrent auto-select, the websocket's profile tag), which the other modules' routes call
+// through their ProfileHooks ports.
+type (
+	Hooks     = webapi.Hooks
+	HooksDeps = webapi.HooksDeps
+	HooksApp  = webapi.HooksApp
+)
+
+// NewHooks builds the profile hooks of m (m may be nil: a server without profiles, whose hooks
+// do nothing); status builds the server status a per-profile settings change answers with.
+func NewHooks(m *Module, app HooksApp, status func(c echo.Context) any) *Hooks {
+	deps := HooksDeps{App: app, Status: status}
+	if m != nil {
+		deps.Settings = m.settings
+		deps.Tags = m.tags
+	}
+	return webapi.NewHooks(deps)
+}
+
 // SetPorts gives the profile endpoints what they need from the rest of the server (internal/host,
 // once the legacy core.App exists).
 func (m *Module) SetPorts(p webapi.Ports) { m.handler.SetPorts(p) }

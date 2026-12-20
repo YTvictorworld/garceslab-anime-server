@@ -10712,30 +10712,6 @@
     ]
   },
   {
-    "filepath": "../internal/handlers/module_bridges.go",
-    "filename": "module_bridges.go",
-    "name": "LegacyProfileHooks",
-    "formattedName": "LegacyProfileHooks",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "h",
-        "jsonName": "h",
-        "goType": "Handler",
-        "typescriptType": "Handler",
-        "usedTypescriptType": "Handler",
-        "usedStructName": "handlers.Handler",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " LegacyProfileHooks is the per-profile parts of the global routes (profiles_hooks.go) as the",
-      " modules' routes ask for them."
-    ]
-  },
-  {
     "filepath": "../internal/handlers/response.go",
     "filename": "response.go",
     "name": "SeaResponse",
@@ -10787,10 +10763,12 @@
         "comments": []
       },
       {
-        "name": "status",
-        "jsonName": "status",
-        "goType": "",
-        "typescriptType": "any",
+        "name": "profileHooks",
+        "jsonName": "profileHooks",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "handlers.ProfileHooks",
         "required": true,
         "public": false,
         "comments": []
@@ -10863,6 +10841,17 @@
         "typescriptType": "Security",
         "usedTypescriptType": "Security",
         "usedStructName": "handlers.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileHooks",
+        "jsonName": "ProfileHooks",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "handlers.ProfileHooks",
         "required": true,
         "public": true,
         "comments": []
@@ -79354,6 +79343,116 @@
     ],
     "comments": [
       " Handler serves the profile endpoints."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/hooks.go",
+    "filename": "hooks.go",
+    "name": "HooksDeps",
+    "formattedName": "HooksDeps",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "HooksApp",
+        "typescriptType": "HooksApp",
+        "usedTypescriptType": "HooksApp",
+        "usedStructName": "modules/profiles/webapi.HooksApp",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "HookSettingsStore",
+        "typescriptType": "HookSettingsStore",
+        "usedTypescriptType": "HookSettingsStore",
+        "usedStructName": "modules/profiles/webapi.HookSettingsStore",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tags",
+        "jsonName": "Tags",
+        "goType": "profiles.ConnectionTags",
+        "typescriptType": "ConnectionTags",
+        "usedTypescriptType": "ConnectionTags",
+        "usedStructName": "modules/profiles/contracts.ConnectionTags",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HooksDeps are what the hooks need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/webapi/hooks.go",
+    "filename": "hooks.go",
+    "name": "Hooks",
+    "formattedName": "Hooks",
+    "package": "modules/profiles/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "HooksApp",
+        "typescriptType": "HooksApp",
+        "usedTypescriptType": "HooksApp",
+        "usedStructName": "modules/profiles/webapi.HooksApp",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "HookSettingsStore",
+        "typescriptType": "HookSettingsStore",
+        "usedTypescriptType": "HookSettingsStore",
+        "usedStructName": "modules/profiles/webapi.HookSettingsStore",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tags",
+        "jsonName": "tags",
+        "goType": "profiles.ConnectionTags",
+        "typescriptType": "ConnectionTags",
+        "usedTypescriptType": "ConnectionTags",
+        "usedStructName": "modules/profiles/contracts.ConnectionTags",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "status",
+        "jsonName": "status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Hooks are the per-profile parts of the global routes (profiles_hooks.go): the websocket's",
+      " profile tag, a profile's own settings fields, theme and torrent auto-select. Each method does",
+      " nothing (false) without the profiles runtime or a profile on the request."
     ]
   },
   {

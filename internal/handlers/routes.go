@@ -16,9 +16,8 @@ import (
 
 type Handler struct {
 	App *core.App
-	// status builds the server status of a request (the system module's; the profile hooks'
-	// per-profile settings change answers with it).
-	status func(c echo.Context) any
+	// profileHooks are the profiles module's hooks (ModuleRoutes.ProfileHooks).
+	profileHooks ProfileHooks
 	// security is the security module's checks (ModuleRoutes.Security).
 	security Security
 }
@@ -41,13 +40,16 @@ type ModuleRoutes struct {
 	// boundary, CORS, the client identity, the server password and features checks) and the
 	// legacy routes' guards (refactor step S-19 (b)). Required.
 	Security Security
+	// ProfileHooks are the profiles module's hooks (the per-profile torrent auto-select of the
+	// legacy routes, refactor step S-19 (b)). Required.
+	ProfileHooks ProfileHooks
 }
 
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, security: mods.Security}
+	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }

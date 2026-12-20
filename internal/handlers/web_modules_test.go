@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"seanime/internal/core"
 	"seanime/internal/host/legacyapp"
+	profilesmodule "seanime/internal/modules/profiles"
 	"seanime/internal/modules/security"
 	securitywebapi "seanime/internal/modules/security/webapi"
 	"seanime/internal/modules/settings"
@@ -16,6 +17,7 @@ import (
 // internal/host's newWebModules does (refactor step S-19 (b)): their /api/v1 routes, and what the
 // route setup takes from them (the security checks, the event websocket, the status).
 type testWebModules struct {
+	hooks    *profilesmodule.Hooks
 	security *security.Module
 	system   *system.Module
 	settings *settings.Module
@@ -25,7 +27,12 @@ func newTestWebModules(app *core.App) *testWebModules {
 	legacy := legacyapp.New(app)
 	w := &testWebModules{}
 	status := func(c echo.Context) any { return w.system.Status(c) }
-	hooks := NewLegacyProfileHooks(app, status)
+	var mod *profilesmodule.Module
+	if app.ProfilesParts != nil {
+		mod, _ = app.ProfilesParts.Module.(*profilesmodule.Module)
+	}
+	hooks := profilesmodule.NewHooks(mod, legacy, status)
+	w.hooks = hooks
 	w.security = security.New(security.Deps{App: legacy, Status: status})
 	w.system = system.New(system.Deps{
 		App:          legacy,
@@ -45,6 +52,7 @@ func (w *testWebModules) routes(v1 *echo.Group) {
 
 func (w *testWebModules) setup(mods ModuleRoutes) ModuleRoutes {
 	mods.Security = w.security.Guards()
+	mods.ProfileHooks = w.hooks
 	mods.Events = w.system.Events
 	return mods
 }

@@ -7,7 +7,8 @@ package handlers
 
 import (
 	"net/http"
-	"seanime/internal/core"
+	"seanime/internal/modules/catalog/contracts/anime"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/database/models"
 
 	"github.com/labstack/echo/v4"
@@ -85,55 +86,28 @@ func (h *Handler) getRequestClientId(c echo.Context, claimed string) string {
 	return h.security.RequestClientIDOr(c, claimed)
 }
 
-// LegacyProfileHooks is the per-profile parts of the global routes (profiles_hooks.go) as the
-// modules' routes ask for them.
-type LegacyProfileHooks struct {
-	h *Handler
+// ProfileHooks are what the legacy handlers use of the profiles module's hooks (the torrent
+// auto-select of the request's profile); internal/host passes them (ModuleRoutes.ProfileHooks).
+type ProfileHooks interface {
+	ProfileAutoSelect(c echo.Context) (bool, *anime.AutoSelectProfile, error)
+	SaveProfileAutoSelect(c echo.Context, p *anime.AutoSelectProfile) (bool, *anime.AutoSelectProfile, error)
+	DeleteProfileAutoSelect(c echo.Context) (bool, error)
 }
 
-// NewLegacyProfileHooks returns the profile hooks of app; status builds the server status a
-// per-profile settings change answers with (the system module's).
-func NewLegacyProfileHooks(app *core.App, status func(c echo.Context) any) *LegacyProfileHooks {
-	return &LegacyProfileHooks{h: &Handler{App: app, status: status}}
+func (h *Handler) profileAutoSelect(c echo.Context) (bool, *anime.AutoSelectProfile, error) {
+	return h.profileHooks.ProfileAutoSelect(c)
 }
 
-// TagWebsocketProfile routes the events of the request's profile to a new websocket.
-func (p *LegacyProfileHooks) TagWebsocketProfile(c echo.Context, connID string) {
-	p.h.tagWebsocketProfile(c, connID)
+func (h *Handler) saveProfileAutoSelect(c echo.Context, p *anime.AutoSelectProfile) (bool, *anime.AutoSelectProfile, error) {
+	return h.profileHooks.SaveProfileAutoSelect(c, p)
 }
 
-// ProfileTheme is the request's profile's theme (false: the global one applies).
-func (p *LegacyProfileHooks) ProfileTheme(c echo.Context) (*models.Theme, bool) {
-	return p.h.profileTheme(c)
+func (h *Handler) deleteProfileAutoSelect(c echo.Context) (bool, error) {
+	return h.profileHooks.DeleteProfileAutoSelect(c)
 }
 
-// SaveProfileTheme saves the theme for the request's profile and answers (false: none).
-func (p *LegacyProfileHooks) SaveProfileTheme(c echo.Context, t *models.Theme) (bool, error) {
-	return p.h.saveProfileTheme(c, t)
-}
-
-// SaveProfileSettingsFromBody moves the per-profile fields of a full settings body to the
-// request's profile and restores their global values in the body.
-func (p *LegacyProfileHooks) SaveProfileSettingsFromBody(c echo.Context, prev *models.Settings, lib *models.LibrarySettings, al *models.AnilistSettings) error {
-	return p.h.saveProfileSettingsFromBody(c, prev, lib, al)
-}
-
-// PatchProfileSetting changes one per-profile field and answers (false: not a profile field or
-// no profile).
-func (p *LegacyProfileHooks) PatchProfileSetting(c echo.Context, path string, value any) (bool, error) {
-	return p.h.patchProfileSetting(c, path, value)
-}
-
-// RespondProfileSettingsError answers an error of a profile's settings (400 for an invalid value).
-func (p *LegacyProfileHooks) RespondProfileSettingsError(c echo.Context, err error) error {
-	return p.h.respondProfileSettingsError(c, err)
-}
-
-// NewStatus returns the server status of the request, which the system module builds since
-// refactor step S-19 (b) (nil before the routes are mounted with it).
-func (h *Handler) NewStatus(c echo.Context) any {
-	if h.status == nil {
-		return nil
-	}
-	return h.status(c)
+// requestProfileID is the profile of the request (0 without one). Used as the key of the
+// per-profile package caches.
+func requestProfileID(c echo.Context) int64 {
+	return profiles.IDFromContext(c.Request().Context())
 }

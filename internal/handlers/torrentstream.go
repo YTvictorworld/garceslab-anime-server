@@ -275,3 +275,8 @@ func (h *Handler) HandleTorrentstreamServeStream(c echo.Context) error {
 	h.App.TorrentstreamRepository.HTTPStreamHandler().ServeHTTP(c.Response().Writer, c.Request())
 	return nil
 }
+
+// desktopMediaPlayersFeature is the name in the answer of a stream start that asks for the parked
+// desktop media player (playbackType "default"). (It was in profiles_viewers.go until refactor
+// step S-19 (b).)
+const desktopMediaPlayersFeature = "Desktop media players"
