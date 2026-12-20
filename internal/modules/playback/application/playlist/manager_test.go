@@ -414,6 +414,71 @@ func TestPlaylistManagerEpisodeEndedWhileItsLoadIsFinishingStillAdvances(t *test
 	h.manager.StopPlaylist("done")
 }
 
+// #307 review: an episode end reported while the playlist is still starting (no episode is
+// current yet: the start's first event is held here) must not advance anything. Once the start
+// plays episode 1, the playlist stays on it; the first fix treated that end as a playlist start
+// and moved on to episode 2, skipping episode 1.
+func TestPlaylistManagerEpisodeEndedBeforeAnyEpisodeIsCurrentDoesNotSkipTheFirst(t *testing.T) {
+	h := newPlaylistTestWrapper(t)
+	episodeOne := newStreamPlaylistEpisode(721, 1, "1")
+	episodeTwo := newStreamPlaylistEpisode(721, 2, "2")
+	playlist := newPlaylistFixture("queue", episodeOne, episodeTwo)
+	h.manager.clientId = "web"
+	h.persistPlaylist(t, playlist)
+
+	// Hold the start's first "playing episode" event: no episode is current yet.
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseStart := func() { releaseOnce.Do(func() { close(release) }) }
+	t.Cleanup(releaseStart)
+	held := make(chan struct{})
+	var holdOnce sync.Once
+	h.wsEventManager.beforeSend = func(eventType string, payload interface{}) {
+		if event, ok := payload.(ServerEvent); ok && eventType == string(events.PlaylistEvent) && event.Type == ServerEventPlayingEpisode {
+			holdOnce.Do(func() { close(held); <-release })
+		}
+	}
+
+	h.manager.startPlaylist(playlist, newClientPlaylistOptions("web"))
+	select {
+	case <-held:
+	case <-time.After(playlistTestDeadline):
+		t.Fatal("the playlist start never sent its first event")
+	}
+	require.Nil(t, h.currentEpisode())
+
+	// A player session reports loaded, completed and ended while the start is held.
+	h.sendNativeLoadedSequence(t, "web", episodeOne)
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateStarted
+	}, playlistTestDeadline, 5*time.Millisecond)
+	h.backend.send(&player.CompletedEvent{BaseEvent: h.backend.base("web"), CurrentTime: 1200, Duration: 1200})
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateCompleted
+	}, playlistTestDeadline, 5*time.Millisecond)
+	h.backend.send(&player.EndedEvent{BaseEvent: h.backend.base("web"), AutoNext: false})
+	// The end is handled (the listener goes idle after it) before the start goes on: released
+	// earlier, the start could make episode 1 current first, and that end would then be a real end
+	// of episode 1. The first fix never got here: it waited for the held start.
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateIdle
+	}, playlistTestDeadline, 5*time.Millisecond, "the end reported before the start waited for the start")
+
+	releaseStart()
+	h.wsEventManager.waitForPlayEpisode(t, episodeOne)
+
+	// The listener handles player events in order: once this later event is handled, the end was too.
+	h.backend.send(&player.LoadedMetadataEvent{BaseEvent: h.backend.base("web"), CurrentTime: 0, Duration: 1200})
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateStarted
+	}, playlistTestDeadline, 5*time.Millisecond)
+
+	require.Same(t, episodeOne, h.currentEpisode(), "the end reported before the start moved the playlist on")
+	require.False(t, episodeOne.IsCompleted)
+
+	h.manager.StopPlaylist("done")
+}
+
 // waitFor reports whether cond became true before the timeout.
 func waitFor(timeout time.Duration, cond func() bool) bool {
 	deadline := time.Now().Add(timeout)

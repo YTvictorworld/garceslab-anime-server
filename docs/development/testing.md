@@ -1021,7 +1021,10 @@ it takes):
   finished left the playlist stuck on it. It now waits for that load and only skips when the
   playlist already moved past the episode that ended, so one ending never advances twice
   (`TestPlaylistManagerEpisodeEndedWhileItsLoadIsFinishingStillAdvances` holds the load's "play
-  episode" event in `playlist/manager_test.go`). The current episode changes before the "play
+  episode" event in `playlist/manager_test.go`). An end reported before any episode is current
+  (the start still running) moves nothing, so the first episode is never skipped
+  (`TestPlaylistManagerEpisodeEndedBeforeAnyEpisodeIsCurrentDoesNotSkipTheFirst` holds the start's
+  first event). The current episode changes before the "play
   episode" event is sent, in the order a client receives them (the current playlist, then the
   event); `TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode` waits for the event itself
   (`waitForPlayEpisode`), not for the current episode.

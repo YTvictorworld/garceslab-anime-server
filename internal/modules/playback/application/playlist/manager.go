@@ -388,8 +388,11 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 					}
 					if m.state.Load() == StateCompleted {
 						m.markCurrentAsCompleted()
-						ended, _ := m.getCurrentEpisode()
-						m.playNextEpisodeAfter(ended)
+						// Only an episode that is playing can end: with none current yet (the
+						// playlist is still starting) there is nothing to move on from.
+						if ended, ok := m.getCurrentEpisode(); ok {
+							m.playNextEpisodeAfter(ended)
+						}
 					}
 					m.state.Store(StateIdle)
 
