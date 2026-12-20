@@ -156,7 +156,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 			case localfile.LocalFileTypeMain:
 				if foundAnimapEpisode {
 					entryEp.AniDBEpisode = aniDBEp
-					if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
+					if opts.Media.IsMovie() { // #316: nil-safe, a media without a format is not a movie
 						entryEp.DisplayTitle = opts.Media.GetPreferredTitle()
 						entryEp.EpisodeTitle = "Complete Movie"
 					} else {
@@ -164,7 +164,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 						entryEp.EpisodeTitle = episodeMetadata.GetTitle()
 					}
 				} else {
-					if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
+					if opts.Media.IsMovie() { // #316: nil-safe, a media without a format is not a movie
 						entryEp.DisplayTitle = opts.Media.GetPreferredTitle()
 						entryEp.EpisodeTitle = "Complete Movie"
 					} else {
@@ -231,7 +231,7 @@ func NewEpisode(opts *NewEpisodeOptions) *Episode {
 				entryEp.AbsoluteEpisodeNumber = entryEp.EpisodeNumber + opts.AnimeMetadata.GetOffset()
 				switch entryEp.Type {
 				case localfile.LocalFileTypeMain:
-					if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
+					if opts.Media.IsMovie() { // #316: nil-safe, a media without a format is not a movie
 						entryEp.DisplayTitle = opts.Media.GetPreferredTitle()
 						entryEp.EpisodeTitle = "Complete Movie"
 					} else {
@@ -341,7 +341,7 @@ func NewSimpleEpisode(opts *NewSimpleEpisodeOptions) *Episode {
 		if len(entryEp.DisplayTitle) == 0 {
 			switch opts.LocalFile.Metadata.Type {
 			case localfile.LocalFileTypeMain:
-				if *opts.Media.GetFormat() == anilist.MediaFormatMovie {
+				if opts.Media.IsMovie() { // #316: nil-safe, a media without a format is not a movie
 					entryEp.DisplayTitle = opts.Media.GetPreferredTitle()
 					entryEp.EpisodeTitle = "Complete Movie"
 				} else {

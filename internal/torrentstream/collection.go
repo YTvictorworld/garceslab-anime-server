@@ -225,7 +225,8 @@ func (r *Repository) HydrateStreamCollection(opts *HydrateStreamCollectionOption
 		if _, found := libraryAnimeMap[entry.GetMedia().GetID()]; found {
 			continue
 		}
-		if *entry.GetMedia().GetStatus() == anilist.MediaStatusNotYetReleased {
+		// #316: skip a media without a status, as the pass above does (this dereferenced it)
+		if entry.GetMedia().GetStatus() == nil || *entry.GetMedia().GetStatus() == anilist.MediaStatusNotYetReleased {
 			continue
 		}
 		animeAdded[entry.GetMedia().GetID()] = entry

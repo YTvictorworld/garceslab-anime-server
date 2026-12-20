@@ -73,7 +73,9 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 	opts.Progress = reqEvent.Progress
 	opts.Status = reqEvent.Status
 
-	if *opts.Media.Status == anilist.MediaStatusNotYetReleased {
+	// #316: a media can come without a status (a plugin, a custom source); it was dereferenced
+	// here and below. A missing status counts as released and not finished.
+	if st := opts.Media.GetStatus(); st != nil && *st == anilist.MediaStatusNotYetReleased {
 		return &EntryDownloadInfo{}, nil
 	}
 	if opts.AnimeMetadata == nil {
@@ -144,7 +146,7 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 	}
 
 	hasInaccurateSchedule := false
-	if opts.Media.NextAiringEpisode == nil && *opts.Media.Status == anilist.MediaStatusReleasing {
+	if opts.Media.NextAiringEpisode == nil && opts.Media.GetStatus() != nil && *opts.Media.GetStatus() == anilist.MediaStatusReleasing {
 		hasInaccurateSchedule = true
 	}
 
@@ -238,7 +240,7 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 	//--------------
 
 	canBatch := false
-	if *opts.Media.GetStatus() == anilist.MediaStatusFinished && opts.Media.GetTotalEpisodeCount() > 0 {
+	if opts.Media.IsFinished() && opts.Media.GetTotalEpisodeCount() > 0 {
 		canBatch = true
 	}
 	batchAll := false

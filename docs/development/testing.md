@@ -474,6 +474,31 @@ used to panic now and then (more often on the CI runner) with a nil `*mediaplaye
   `go test -race -count=200 ./internal/playlist/` passes (the package is
   `internal/modules/playback/application/playlist` since S-15 (d)).
 
+## Anime with missing details (#316)
+
+A media can arrive without its optional AniList fields: a hand-made request (`media: {id: 21}`), a
+plugin that builds its own media, a custom source. Code that dereferenced one of those fields
+panicked; the panic was recovered, so the symptom was missing data, not a crash.
+
+- **Torrent search previews:** every preview built its episode with `entries.NewEpisode`, which read
+  `*media.Format` to tell a movie apart. With no format, each preview panicked and was dropped: the
+  search answered with torrents but no previews. `NewEpisode` and `NewSimpleEpisode` now use
+  `BaseAnime.IsMovie()`, so a missing format counts as "not a movie" (the result for real AniList data
+  doesn't change).
+- **Episode list for downloading and streaming:** `NewEntryDownloadInfo` (also called for plugins)
+  dereferenced the media's status three times. A missing status now counts as released and not
+  finished: the episodes are listed, no batch is offered, the schedule isn't flagged as inaccurate.
+- **Streaming section of the library:** `HydrateStreamCollection` skipped a watched anime without a
+  status in its "next episode" pass but dereferenced the status in its "anime" pass, dropping the whole
+  section. Both passes now skip it.
+- **Tests (each fails before the fix):** `TestSearchAnimePreviewsWithMediaOnlyID`
+  (`internal/torrents/torrent`), `TestNewEpisodeWithMediaOnlyID` and
+  `TestNewEntryDownloadInfoWithoutMediaStatus` (`internal/library/entries`),
+  `TestHydrateStreamCollectionSkipsMediaWithoutStatus` (`internal/torrentstream`).
+- **Checked and already safe:** the search query itself (status, format, isAdult, start date), the
+  debrid and torrent streaming file previews (they only use the nil-safe episode count), and
+  auto-select's identity checks (format, dates, status, episodes are all guarded).
+
 ## Plugin tests run offline (#164)
 
 The plugin tests of the extension repository (`internal/modules/extensions/application/extensionrepo`, `internal/extension_repo` until S-18b: `goja_plugin_test.go`, `goja_plugin_system_test.go`)
