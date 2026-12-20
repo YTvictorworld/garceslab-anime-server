@@ -166,6 +166,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · After a far seek the transcoder serves the segment on the first request (#262)](modifications/playback-and-debrid/2026-12-transcoder-far-seek-waits-262.md)
 - [2026-12 · The transcoder no longer races on segment requests, reuses half-written segments or saves a cut-off file's keyframes as complete (#254, #255, #258)](modifications/playback-and-debrid/2026-12-transcoder-race-partial-segments-cut-off-files-254-255-258.md)
 - [2026-12 · Retrying right after a failed keyframe read reads the file again (#265)](modifications/playback-and-debrid/2026-12-transcoder-retry-after-failed-keyframe-read-265.md)
+- [2026-12 · Seeking while a video is still being analysed no longer crashes the transcoder (#332)](modifications/playback-and-debrid/2026-12-transcoder-seek-while-keyframes-arrive-332.md)
 - [2026-12 · A transcoding request never hangs after a stop that came while ffmpeg was starting (#284)](modifications/playback-and-debrid/2026-12-transcoder-stop-waits-starting-ffmpeg-284.md)
 - [2026-12 · The transcoder gives up on a stuck ffprobe, and going back to a file works again (#249, #251)](modifications/playback-and-debrid/2026-12-transcoder-stuck-ffprobe-and-file-switch-249-251.md)
 - [2026-12 · Releases TorBox hasn't cached yet (#74)](modifications/playback-and-debrid/2026-12-uncached-torbox-releases-74.md)

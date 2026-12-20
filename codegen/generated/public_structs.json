@@ -72459,6 +72459,15 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "afterLength",
+        "jsonName": "afterLength",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [

@@ -113,8 +113,17 @@ read -r _ || true`)
 		return err == nil
 	}, 5*time.Second, time.Millisecond, "ffmpeg never started its third segment")
 
+	// The pipeline is stopped once the server has read ffmpeg's line for segment 1, as in the
+	// test above (#326, #332): the marker file only says ffmpeg wrote that line, and a stop that
+	// lands before the server reads it rightly drops the segment.
 	s := c.getSessionByPath(testMediaPath)
 	require.NotNil(t, s)
+	first := pipelineOf(s, false)
+	require.NotNil(t, first)
+	require.Eventually(t, func() bool {
+		_, finished := s.finishedSegments(first.reuseKey)[1]
+		return first.segments.IsReady(1) && finished
+	}, 5*time.Second, time.Millisecond, "segment 1 was never marked ready")
 	killed := make(chan struct{})
 	go func() { defer close(killed); s.Kill() }()
 	require.Eventually(t, func() bool { return pipelineOf(s, false) == nil }, 5*time.Second, time.Millisecond,
