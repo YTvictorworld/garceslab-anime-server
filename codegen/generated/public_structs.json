@@ -4172,6 +4172,19 @@
         "typescriptType": "Array\u003cany\u003e",
         "required": false,
         "public": true,
+        "comments": [
+          " run when the server stops, last added first (#325)"
+        ]
+      },
+      {
+        "name": "cleanupsMu",
+        "jsonName": "cleanupsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {

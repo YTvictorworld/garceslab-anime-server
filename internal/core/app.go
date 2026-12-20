@@ -35,6 +35,7 @@ import (
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"seanime/internal/util/result"
+	"slices"
 	"sync"
 	"sync/atomic"
 
@@ -114,7 +115,9 @@ type (
 		ContinuityManager continuity.Manager
 
 		// Lifecycle management
+		// Cleanups run when the server stops (Cleanup), last added first (#325).
 		Cleanups                        []func()
+		cleanupsMu                      sync.Mutex
 		OnRefreshAnilistCollectionFuncs *result.Map[string, func()]
 		OnFlushLogs                     func()
 
@@ -484,18 +487,22 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ProfilesRuntime:                 profilesRuntime, // profiles-hook
 	}
 
+	// Garceslab Anime (#325): the cleanups run last added first, so profiles.db, added first,
+	// closes after everything added later is done with it: the playback module's Close (the media
+	// core's last progress and watch history saves), added in initModulesOnce, and the profiles
+	// runtime's background work just below.
+	if profilesParts != nil && profilesParts.Close != nil {
+		app.AddCleanupFunction(func() { _ = profilesParts.Close() }) // profiles-hook
+	}
 	// Garceslab Anime (#315): the profiles runtime's background work (the mark watching when a
 	// device's player opens an episode) writes to profiles.db, so it is stopped and waited for,
-	// at most profilesShutdownTimeout, before profiles.db closes just below.
+	// at most profilesShutdownTimeout, before profiles.db closes.
 	if profilesRuntime != nil {
 		app.AddCleanupFunction(func() {
 			ctx, cancel := context.WithTimeout(context.Background(), profilesShutdownTimeout)
 			defer cancel()
 			_ = profilesRuntime.Shutdown(ctx)
 		})
-	}
-	if profilesParts != nil && profilesParts.Close != nil {
-		app.AddCleanupFunction(func() { _ = profilesParts.Close() }) // profiles-hook
 	}
 	// Garceslab Anime: stop the extension repository's background update check.
 	app.AddCleanupFunction(extensionRepository.Close)
@@ -618,8 +625,13 @@ func (a *App) IsOfflineRef() *util.Ref[bool] {
 	return a.isOfflineRef
 }
 
+// AddCleanupFunction adds f to the work done when the server stops. Cleanup runs the functions
+// last added first, like defer: add a function that closes something before the functions of
+// the parts that use it, so it runs after them.
 func (a *App) AddCleanupFunction(f func()) {
+	a.cleanupsMu.Lock()
 	a.Cleanups = append(a.Cleanups, f)
+	a.cleanupsMu.Unlock()
 }
 func (a *App) AddOnRefreshAnilistCollectionFunc(key string, f func()) {
 	if key == "" {
@@ -628,8 +640,14 @@ func (a *App) AddOnRefreshAnilistCollectionFunc(key string, f func()) {
 	a.OnRefreshAnilistCollectionFuncs.Set(key, f)
 }
 
+// Cleanup runs the cleanup functions, last added first (#325): the modules, built after the
+// app, stop before the databases NewApp opened close. Before, they ran first added first, and
+// profiles.db closed before the playback module's Close finished its last progress save.
 func (a *App) Cleanup() {
-	for _, f := range a.Cleanups {
+	a.cleanupsMu.Lock()
+	cleanups := slices.Clone(a.Cleanups)
+	a.cleanupsMu.Unlock()
+	for _, f := range slices.Backward(cleanups) {
 		f()
 	}
 }

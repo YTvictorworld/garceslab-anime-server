@@ -87,6 +87,11 @@ A race is a real bug even when the test passes most of the time.
   server's cleanup before the database closes and in `t.Cleanup` registered after the database's
   (so it runs first). To reproduce such a failure, add a short random sleep at the start of the
   suspected goroutine and run the test with `-count=100`.
+- **The server's cleanup runs last added first** (#325): `core.App.Cleanup` runs its functions
+  like `defer`, so a database `NewApp` opens closes after the modules added later stop. Add a
+  function that closes something before the functions of the parts that use it. Before, the
+  playback module's last progress save ran after `profiles.db` had closed. Test:
+  `TestShutdownClosesProfilesDBAfterThePlaybackModuleFinishes` (`internal/host`).
 The race detector finds two goroutines touching the same memory without synchronisation. A race
 is a real bug even when the test passes most of the time: it is the usual reason a test is
 "flaky". Run the package you change with it before you open a pull request:
