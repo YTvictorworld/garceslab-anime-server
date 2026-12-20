@@ -869,7 +869,7 @@ func (h *playlistTestWrapper) persistPlaylist(t *testing.T, playlist *anime.Play
 		Name:  playlist.Name,
 		Value: data,
 	}
-	require.NoError(t, h.database.Gorm().Create(entry).Error)
+	require.NoError(t, h.database.Handle().Gorm().Create(entry).Error)
 	playlist.DbId = entry.ID
 }
 

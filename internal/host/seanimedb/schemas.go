@@ -10,8 +10,6 @@ import (
 	"seanime/internal/modules/releases"
 	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
-
-	"gorm.io/gorm"
 )
 
 // seanime.db's schema is versioned per owner module (refactor step S-20): each owner of tables in
@@ -101,9 +99,9 @@ func AllModels(extra ...sqlitex.OwnedModels) []any {
 // dropping a column DEFAULT like settings version 2); the AutoMigrate of every start keeps adding
 // what a model gains (a new field, a new model) on every existing file, so a model change can
 // never leave an install without a column a new install has.
-func migrateTables(db *gorm.DB, extra []sqlitex.OwnedModels) error {
-	if err := sqlitex.Migrate(context.Background(), db, Schemas(extra...)...); err != nil {
+func migrateTables(handle *sqlitex.DB, extra []sqlitex.OwnedModels) error {
+	if err := sqlitex.Migrate(context.Background(), handle.Gorm(), Schemas(extra...)...); err != nil {
 		return err
 	}
-	return db.AutoMigrate(AllModels(extra...)...)
+	return sqlitex.AutoMigrate(AllModels(extra...)...)(handle.Gorm())
 }

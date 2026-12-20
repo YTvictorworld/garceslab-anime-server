@@ -75,9 +75,9 @@ filler manager (`fillermanager`, was `internal/library/fillermanager`; `core` bu
 code may import a module only through its `contracts`, so they move into the module's
 `infrastructure/` once `core` stops building them. The catalog's tables (`accounts`, `mals`,
 `media_fillers`, `media_metadata_parents`, `custom_source_*` in seanime.db, `media_snapshots` in
-profiles.db) didn't move: their models and repositories are shared legacy code
-(`internal/database`, `internal/profiles/metadata`) until S-19; since S-20 their migrations are the
-catalog's own versioned lists ([database migrations](database-migrations.md)).
+profiles.db) are the catalog's: since S-19 (c) their code is in its `infrastructure/sqlite`, and
+since S-20 their migrations are the catalog's own versioned lists
+([database migrations](database-migrations.md)).
 The fixture client for tests is `internal/testutil/anilistfixture`.
 
 **The library (S-17c).** The watch history and "continue watching" (continuity) and the write of
@@ -121,8 +121,8 @@ passes the module's middleware to the legacy route setup (`handlers.ModuleRoutes
 endpoints (custom lists, favourites, entries, recently watched, activity) are the library's
 `webapi/`; `internal/handlers/profiles_data.go` was split between both modules under the same
 file name, so the web's endpoint group doesn't change. Two things stay where they are until their
-owners move: the metadata snapshots (`media_snapshots`, `internal/profiles/metadata`, the
-catalog's) and the per-profile auto-select (`profile_autoselect`, in the settings store, the
+owners move: the metadata snapshots service (`internal/profiles/metadata`; the table's code is the
+catalog's since S-19 (c)) and the per-profile auto-select (`profile_autoselect`, in the settings store, the
 releases'; [table_owners.txt](../../internal/archtest/table_owners.txt) names `profiles` its
 owner meanwhile).
 

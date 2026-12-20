@@ -26,7 +26,7 @@ func TestDatabaseCleanupManager(t *testing.T) {
 
 	// scan_summaries belongs to the parked scanner (internal/parked/scanner/models); the test
 	// creates it with a row type of its own.
-	if err := database.Gorm().AutoMigrate(&scanSummaryRow{}); err != nil {
+	if err := database.Handle().Gorm().AutoMigrate(&scanSummaryRow{}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -55,7 +55,7 @@ func TestDatabaseCleanupManager(t *testing.T) {
 	t.Log("Launching many write operations...")
 	time.Sleep(100 * time.Millisecond)
 	for i := 0; i < 1000; i++ {
-		go database.Gorm().Create(&scanSummaryRow{Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(5000)))})
+		go database.Handle().Gorm().Create(&scanSummaryRow{Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(5000)))})
 	}
 
 	time.Sleep(20 * time.Second)
@@ -76,7 +76,7 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 		scanSummary := &scanSummaryRow{
 			Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(50000))),
 		}
-		err := database.Gorm().Create(scanSummary).Error
+		err := database.Handle().Gorm().Create(scanSummary).Error
 		if err != nil {
 			t.Fatalf("Failed to create scan summary: %v", err)
 		}
@@ -86,7 +86,7 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 		localFiles := &models.LocalFiles{
 			Value: []byte(fmt.Sprintf("local files data %d - %s", i, generateCleanupTestData(500000))),
 		}
-		err := database.Gorm().Create(localFiles).Error
+		err := database.Handle().Gorm().Create(localFiles).Error
 		if err != nil {
 			t.Fatalf("Failed to create local files: %v", err)
 		}
@@ -97,7 +97,7 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 			MediaId: i % 10,
 			Torrent: []byte(fmt.Sprintf("torrent data %d - %s", i, generateCleanupTestData(50000))),
 		}
-		err := database.Gorm().Create(history).Error
+		err := database.Handle().Gorm().Create(history).Error
 		if err != nil {
 			t.Fatalf("Failed to create torrent stream history: %v", err)
 		}
@@ -107,17 +107,17 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 func checkTableCounts(t *testing.T, database *db.Database, phase string) {
 	var scanCount, localCount, torrentCount int64
 
-	err := database.Gorm().Model(&scanSummaryRow{}).Count(&scanCount).Error
+	err := database.Handle().Gorm().Model(&scanSummaryRow{}).Count(&scanCount).Error
 	if err != nil {
 		t.Errorf("Failed to count scan summaries: %v", err)
 	}
 
-	err = database.Gorm().Model(&models.LocalFiles{}).Count(&localCount).Error
+	err = database.Handle().Gorm().Model(&models.LocalFiles{}).Count(&localCount).Error
 	if err != nil {
 		t.Errorf("Failed to count local files: %v", err)
 	}
 
-	err = database.Gorm().Model(&playbacksqlite.TorrentstreamHistory{}).Count(&torrentCount).Error
+	err = database.Handle().Gorm().Model(&playbacksqlite.TorrentstreamHistory{}).Count(&torrentCount).Error
 	if err != nil {
 		t.Errorf("Failed to count torrent stream history: %v", err)
 	}
@@ -137,21 +137,21 @@ func checkTableCounts(t *testing.T, database *db.Database, phase string) {
 		}
 
 		//var minScanSummary scanSummaryRow
-		//if err := database.Gorm().Order("id asc").First(&minScanSummary).Error; err != nil {
+		//if err := database.Handle().Gorm().Order("id asc").First(&minScanSummary).Error; err != nil {
 		//	t.Errorf("Failed to get min scan summary: %v", err)
 		//} else if minScanSummary.ID != 996 {
 		//	t.Errorf("Expected min scan summary ID to be 991, got %d", minScanSummary.ID)
 		//}
 
 		var minLocalFiles models.LocalFiles
-		if err := database.Gorm().Order("id asc").First(&minLocalFiles).Error; err != nil {
+		if err := database.Handle().Gorm().Order("id asc").First(&minLocalFiles).Error; err != nil {
 			t.Errorf("Failed to get min local files: %v", err)
 		} else if minLocalFiles.ID != 9996 {
 			t.Errorf("Expected min local files ID to be 991, got %d", minLocalFiles.ID)
 		}
 
 		var minTorrentHistory playbacksqlite.TorrentstreamHistory
-		if err := database.Gorm().Order("id asc").First(&minTorrentHistory).Error; err != nil {
+		if err := database.Handle().Gorm().Order("id asc").First(&minTorrentHistory).Error; err != nil {
 			t.Errorf("Failed to get min torrent history: %v", err)
 		} else if minTorrentHistory.ID != 961 {
 			t.Errorf("Expected min torrent history ID to be 951, got %d", minTorrentHistory.ID)

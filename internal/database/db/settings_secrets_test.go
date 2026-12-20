@@ -68,13 +68,13 @@ func TestUpsertSettingsKeepsStoredSecretsOnEmptySave(t *testing.T) {
 	require.NoError(t, err)
 
 	// After a restart (a new connection, an empty cache) the database still holds them.
-	sqlDB, err := database.Gorm().DB()
+	sqlDB, err := database.Handle().Gorm().DB()
 	require.NoError(t, err)
 	require.NoError(t, sqlDB.Close())
 	reopened, err := seanimedb.OpenForTests(dir, "secrets_test", util.NewLogger())
 	require.NoError(t, err)
 	t.Cleanup(func() {
-		if sqlDB, err := reopened.Gorm().DB(); err == nil {
+		if sqlDB, err := reopened.Handle().Gorm().DB(); err == nil {
 			_ = sqlDB.Close()
 		}
 	})

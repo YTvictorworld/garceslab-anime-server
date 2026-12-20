@@ -255,7 +255,7 @@ func TestCharacterizationPluginStorageRows(t *testing.T) {
 	require.Eventually(t, func() bool { return p.store.Has("keys") }, 5*time.Second, 10*time.Millisecond)
 
 	var rows []models.PluginData
-	require.NoError(t, env.database.Gorm().Find(&rows).Error)
+	require.NoError(t, env.database.Handle().Gorm().Find(&rows).Error)
 	var lines []string
 	for _, r := range rows {
 		lines = append(lines, r.PluginID+" "+string(r.Data))
@@ -268,7 +268,7 @@ func TestCharacterizationPluginStorageRows(t *testing.T) {
 
 	env.dropPluginData(p, opts.ID)
 	var count int64
-	require.NoError(t, env.database.Gorm().Model(&models.PluginData{}).Count(&count).Error)
+	require.NoError(t, env.database.Handle().Gorm().Model(&models.PluginData{}).Count(&count).Error)
 	got += "rows after removing the plugin's data " + jsonString(t, count) + "\n"
 	checkPluginGolden(t, "plugin_storage_rows.golden", []byte(got))
 }

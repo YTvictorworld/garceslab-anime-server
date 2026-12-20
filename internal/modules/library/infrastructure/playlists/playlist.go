@@ -10,7 +10,7 @@ import (
 
 func GetPlaylists(db *db.Database) ([]*anime.Playlist, error) {
 	var res []*models.Playlist
-	err := db.Gorm().Find(&res).Error
+	err := db.Handle().Gorm().Find(&res).Error
 	if err != nil {
 		return nil, err
 	}
@@ -30,7 +30,7 @@ func GetPlaylists(db *db.Database) ([]*anime.Playlist, error) {
 
 func GetPlaylistsWithoutEpisodes(db *db.Database) ([]*anime.Playlist, error) {
 	var res []*models.Playlist
-	err := db.Gorm().Find(&res).Error
+	err := db.Handle().Gorm().Find(&res).Error
 	if err != nil {
 		return nil, err
 	}
@@ -57,11 +57,11 @@ func SavePlaylist(db *db.Database, playlist *anime.Playlist) error {
 		Value: data,
 	}
 
-	return db.Gorm().Save(entry).Error
+	return db.Handle().Gorm().Save(entry).Error
 }
 
 func DeletePlaylist(db *db.Database, id uint) error {
-	return db.Gorm().Where("id = ?", id).Delete(&models.Playlist{}).Error
+	return db.Handle().Gorm().Where("id = ?", id).Delete(&models.Playlist{}).Error
 }
 
 func UpdatePlaylist(db *db.Database, playlist *anime.Playlist) error {
@@ -72,7 +72,7 @@ func UpdatePlaylist(db *db.Database, playlist *anime.Playlist) error {
 
 	// Get the playlist entry
 	entry := &models.Playlist{}
-	if err := db.Gorm().Where("id = ?", playlist.DbId).First(entry).Error; err != nil {
+	if err := db.Handle().Gorm().Where("id = ?", playlist.DbId).First(entry).Error; err != nil {
 		return err
 	}
 
@@ -80,12 +80,12 @@ func UpdatePlaylist(db *db.Database, playlist *anime.Playlist) error {
 	entry.Name = playlist.Name
 	entry.Value = data
 
-	return db.Gorm().Save(entry).Error
+	return db.Handle().Gorm().Save(entry).Error
 }
 
 func GetPlaylist(db *db.Database, id uint) (*anime.Playlist, error) {
 	entry := &models.Playlist{}
-	if err := db.Gorm().Where("id = ?", id).First(entry).Error; err != nil {
+	if err := db.Handle().Gorm().Where("id = ?", id).First(entry).Error; err != nil {
 		return nil, err
 	}
 

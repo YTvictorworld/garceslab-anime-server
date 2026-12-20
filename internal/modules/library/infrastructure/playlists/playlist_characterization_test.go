@@ -87,7 +87,7 @@ func TestLibraryBridgeCharacterizationPlaylists(t *testing.T) {
 // error when read alone.
 func TestLibraryBridgeCharacterizationPlaylistBadRows(t *testing.T) {
 	database := newBridgeTestDatabase(t)
-	require.NoError(t, database.Gorm().Create(&models.Playlist{Name: "broken", Value: []byte("{not json")}).Error)
+	require.NoError(t, database.Handle().Gorm().Create(&models.Playlist{Name: "broken", Value: []byte("{not json")}).Error)
 	require.NoError(t, SavePlaylist(database, anime.NewPlaylist("ok")))
 
 	all, err := GetPlaylists(database)
@@ -115,7 +115,7 @@ func TestLibraryBridgeCharacterizationLegacyPlaylists(t *testing.T) {
 	p := anime.NewLegacyPlaylist("Old")
 	p.SetLocalFiles(lfs)
 	require.NoError(t, SaveLegacyPlaylist(database, p))
-	require.NoError(t, database.Gorm().Create(&models.PlaylistEntry{Name: "broken", Value: []byte("[")}).Error)
+	require.NoError(t, database.Handle().Gorm().Create(&models.PlaylistEntry{Name: "broken", Value: []byte("[")}).Error)
 
 	all, err := GetLegacyPlaylists(database)
 	require.NoError(t, err)

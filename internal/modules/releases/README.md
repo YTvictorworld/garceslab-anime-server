@@ -95,3 +95,10 @@ Nothing that the app does. Two kinds of change were needed to follow the module 
 ## Routes moved from the legacy handlers
 
 - `webapi/` (S-19 (b), #344): the torrent search (with the debrid services' instant availability) and the auto-select profile, moved from `internal/handlers/torrent_search.go`. The module root exposes them as `Web` (`NewWeb`), mounted by `internal/host` on both servers; a profile's own auto-select profile comes from the profiles module's hooks.
+
+## Tables in seanime.db
+
+The releases module owns `auto_select_profiles` in seanime.db. Its code is
+`infrastructure/sqlite` (`Store`, with the `AutoSelectProfile` model) since refactor step S-19
+(c); `internal/database/db_bridge` keeps the per-profile hooks around it. `database.go` registers
+the table (owner `releases`, version 1).

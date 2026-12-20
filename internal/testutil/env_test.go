@@ -37,7 +37,7 @@ func TestNewTestEnv_CreatesDatabaseAndCache(t *testing.T) {
 
 	database := env.NewDatabase("")
 	require.NotNil(t, database)
-	require.NotNil(t, database.Gorm())
+	require.NotNil(t, database.Handle().Gorm())
 
 	cacher := env.NewCacher("continuity")
 	require.NotNil(t, cacher)

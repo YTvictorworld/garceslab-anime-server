@@ -1,9 +1,9 @@
 package store
 
 import (
+	"context"
 	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
-	"context"
 
 	"gorm.io/gorm"
 )

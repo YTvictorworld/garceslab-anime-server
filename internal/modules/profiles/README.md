@@ -58,15 +58,22 @@ The owner's decisions for this step (2026-12-17) are in the plan, §8.2, row S-1
   ("Now watching"). What they need from the rest of the server comes as `Ports` (the per-profile
   lists, the collection refresh, the server's AniList account for the one-time import, the global
   settings, the client identity of the legacy middleware), which host fills from `core.App`.
-- `testenv/`: a test profiles.db with the service and the settings store, for tests only.
+- `infrastructure/store/`: profiles.db's connection options and its old migration list (was
+  `internal/profiles/store` until S-19 (c)), which version 1 of `infrastructure/sqlite/schema.go`
+  runs on files made before S-20. The list's statements of the library's and the catalog's tables
+  come from their owners (`ProfilesDBLegacyTables()`, the same text), passed by host
+  (`ProfilesDBSchema(others)`).
+- `testenv/`: a test profiles.db with the service and the settings store (the module's tables
+  only), for tests only.
 
 ## How host wires it
 
 1. `core.NewApp` calls `ConfigOptions.OpenProfiles` (`internal/host/legacy.go`, `openProfiles`)
    right after it creates the websocket event manager. It opens profiles.db through
-   `internal/shared/sqlitex` with profiles.db's options (`internal/profiles/store.ConnOptions`:
+   `internal/shared/sqlitex` with profiles.db's options (`ProfilesDBConnOptions`, i.e.
+   `infrastructure/store.ConnOptions`:
    `_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(30000)&_pragma=synchronous(NORMAL)`,
-   the same as before), applies the schema (`store.Migrate`) and builds the module. A failure
+   the same as before), runs the modules' versioned migrations (`profilesDBSchemas`) and builds the module. A failure
    stops the startup, as before.
 2. `core.NewApp` builds its profiles runtime (the player glue) on the module's parts and gives the
    same handle to the library (`NewProfileHistory`, `NewProfileLists`).
@@ -79,8 +86,7 @@ The owner's decisions for this step (2026-12-17) are in the plan, §8.2, row S-1
 
 | What | Where | Why |
 |---|---|---|
-| profiles.db's schema (one versioned migration list that creates the tables of four owners: profiles, library, catalog, releases) | `internal/profiles/store` | the file's migrations can't be split without changing them; they go per module in S-20. Host opens the file through `internal/shared/sqlitex` and runs them |
-| The shared metadata snapshots (`media_snapshots`) | `internal/profiles/metadata` | they belong to `catalog` and move with it; the library's lists use them directly |
+| The shared metadata snapshots service | `internal/profiles/metadata` | the library's lists use it directly; the table's code (`media_snapshots`) is the catalog's `infrastructure/sqlite` since S-19 (c) |
 | The per-profile auto-select (`profile_autoselect`) | here, `infrastructure/settings` | it belongs to `releases` and moves with it (S-14); `internal/archtest/table_owners.txt` names `profiles` its owner meanwhile |
 | The player glue: the lane's activity, native auto-watching, the plugins' and auto-select hooks | `internal/core/profiles.go`, `profiles_attribution.go` | it wires media core, direct stream, the auto scanner and the `plugin`/`db_bridge` globals. The viewer sessions' playback side (the relayed lane as a viewer, the capacity check, the release that cancels the debrid resolve, the debrid observer, the debrid start with its slot) is the playback module's since S-15 (d): `internal/modules/playback/application/viewersessions` |
 | The settings, theme, auto-select, status and websocket hooks of upstream handlers | `internal/handlers/profiles_hooks.go` | they live in legacy routes (`/settings`, `/theme`, `/auto-select/profile`, `/status`, `/events`) |

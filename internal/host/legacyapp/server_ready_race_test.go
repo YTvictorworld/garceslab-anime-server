@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/host/legacyapp"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/util"
@@ -46,7 +46,7 @@ func (p *refreshPlatform) RefreshMangaCollection(context.Context) (*anilist.Mang
 func newRefreshApp(t *testing.T) (*core.App, *refreshPlatform) {
 	t.Helper()
 	logger := util.NewLogger()
-	database, err := db.NewDatabase(t.TempDir(), "server_ready_race", logger)
+	database, err := seanimedb.OpenForTests(t.TempDir(), "server_ready_race", logger)
 	require.NoError(t, err)
 	p := &refreshPlatform{mangaRefreshed: make(chan struct{})}
 	return &core.App{

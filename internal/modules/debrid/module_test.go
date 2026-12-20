@@ -84,6 +84,6 @@ func TestNewProviderPremiumizeLoadsTheSavedHashes(t *testing.T) {
 
 func TestModelsAreTheModulesTables(t *testing.T) {
 	_, database := newTestModule(t, false)
-	assert.True(t, database.Gorm().Migrator().HasTable("debrid_transfer_hashes"))
+	assert.True(t, database.Handle().Gorm().Migrator().HasTable("debrid_transfer_hashes"))
 	assert.Len(t, Models(), 1)
 }

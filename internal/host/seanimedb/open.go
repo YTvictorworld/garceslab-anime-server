@@ -76,7 +76,7 @@ func Open(appDataDir, dbName string, logger *zerolog.Logger, opts Options) (*db.
 	}
 
 	// Migrate tables
-	if err := migrateTables(handle.Gorm(), opts.Extra); err != nil {
+	if err := migrateTables(handle, opts.Extra); err != nil {
 		// The caller decides: the server stops (core.NewApp), cmd/migrate-databases reports it.
 		logger.Error().Err(err).Msg("db: Failed to migrate the database")
 		_ = handle.Close()
@@ -85,7 +85,7 @@ func Open(appDataDir, dbName string, logger *zerolog.Logger, opts Options) (*db.
 
 	logger.Info().Str("name", fmt.Sprintf("%s.db", dbName)).Msg("db: Database instantiated")
 
-	return db.New(handle, logger, opts.Database, parts(handle, logger, opts.Database)), nil
+	return db.New(handle, logger, parts(handle, logger, opts.Database)), nil
 }
 
 // parts builds the modules' parts of the app database on handle.

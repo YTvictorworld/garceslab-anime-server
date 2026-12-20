@@ -24,7 +24,7 @@ func TestNewDatabaseCleanupWaitsForRunningSave(t *testing.T) {
 		env := NewTestEnv(t)
 		dataDir = env.DataDir
 		database := env.NewDatabase("cleanup-wait")
-		sqlDB, err := database.Gorm().DB()
+		sqlDB, err := database.Handle().Gorm().DB()
 		require.NoError(t, err)
 		_, err = sqlDB.Exec("CREATE TABLE t162 (v INTEGER)")
 		require.NoError(t, err)

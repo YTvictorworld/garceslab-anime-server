@@ -149,3 +149,9 @@ their old prefixes (`Extension_`, `HibikeTorrent_`…, rows in `codegen/internal
 ## Routes moved from the legacy handlers
 
 - `webapi/events_webview.go` (S-19 (b), #344): the events the clients send over the event websocket, passed to the websocket event manager's listeners (the plugins' UI, the web views); the module gives it to the system module's websocket (`ClientEvents`).
+
+## Tables in seanime.db
+
+The extensions module owns `plugin_data` in seanime.db (`infrastructure/sqlite`, since S-18b).
+Since refactor step S-19 (c) `database.go` registers the table (owner `extensions`, version 1)
+through host; the model stays in `internal/database/models` (the plugin API uses it).

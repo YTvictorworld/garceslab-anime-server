@@ -5,8 +5,8 @@ but they document every place where the profiles feature touches Seanime code.
 Find them with `grep -rn "profiles-hook" --include=*.go .`
 
 New files (not upstream): `internal/modules/profiles/**` (the module, see its
-[README](README.md)), `internal/profiles/store` (profiles.db's schema) and
-`internal/profiles/metadata` (the shared metadata snapshots), `internal/core/profiles.go`,
+[README](README.md)), `internal/modules/profiles/infrastructure/store` (profiles.db's schema) and
+`internal/profiles/metadata` (the shared metadata snapshots; the table's code is the catalog's), `internal/core/profiles.go`,
 `internal/core/profiles_ports.go`, `internal/modules/profiles/webapi/profiles_hooks.go` (was
 `internal/handlers/profiles_hooks.go`), `internal/modules/system/webapi/websocket_viewers.go` and
 `status_profiles.go` (were in `internal/handlers/profiles_viewers.go` and `profiles_hooks.go`),
@@ -81,13 +81,13 @@ The router is installed unless the server runs in offline mode (`profilesPlatfor
 ## Phase 4: polish
 
 New files: `internal/profiles/settings/player.go`, `internal/handlers/profiles_player.go`,
-`internal/handlers/profiles_audit.go`, `internal/profiles/store/migrations_phase4_test.go`.
+`internal/handlers/profiles_audit.go`, `internal/modules/profiles/infrastructure/store/migrations_phase4_test.go`.
 
 | File | Hook |
 |---|---|
 | `internal/handlers/profiles.go` | `registerProfilePlayerRoutes(v1)` after `registerProfileDataRoutes` |
 | `internal/handlers/profiles_data.go` | `afterImport` writes an `import` audit entry; `HandleExportProfile` an `export` entry |
-| `internal/profiles/store/migrations.go` | Step 2 rebuilds `profile_audit` (`detail`, no action CHECK) |
+| `internal/modules/profiles/infrastructure/store/migrations.go` | Step 2 rebuilds `profile_audit` (`detail`, no action CHECK) |
 | `internal/constants/constants.go`, `internal/updater/announcement.go` | Empty `AnnouncementURL` turns the upstream announcement feed off |
 
 ## Phase 3: AniList-like features

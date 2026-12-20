@@ -6,7 +6,6 @@ import (
 	"seanime/internal/shared/sqlitex"
 
 	"github.com/rs/zerolog"
-	"gorm.io/gorm"
 )
 
 // Database is the app database (seanime.db) as the legacy code (core.App and the code it builds)
@@ -14,7 +13,6 @@ import (
 // (internal/host/seanimedb) and builds it with New.
 type Database struct {
 	handle         *sqlitex.DB
-	gormdb         *gorm.DB
 	Logger         *zerolog.Logger
 	cleanupManager *CleanupManager
 	// The modules' parts (Parts): their methods are the Database's.
@@ -24,10 +22,6 @@ type Database struct {
 	ReleasesTables
 	DebridTables
 	PlaybackTables
-}
-
-func (db *Database) Gorm() *gorm.DB {
-	return db.gormdb
 }
 
 // Handle returns the open seanime.db, for the modules whose own tables are in it.
@@ -40,7 +34,9 @@ func (db *Database) Close() error {
 	return db.handle.Close()
 }
 
-// Options are the settings stores of New. A nil store means a new, empty one.
+// Options are the settings stores core passes when it opens the app database
+// (core.ConfigOptions.OpenDatabase); internal/host gives each to its module's part. A nil store
+// means a new, empty one.
 type Options struct {
 	// SettingsStore is the store of the app settings, the one internal/host created for the
 	// server (refactor step S-07). internal/host gives it to the settings module's part.
@@ -55,11 +51,9 @@ type Options struct {
 
 // New builds the app database on handle, an open seanime.db whose migrations have run, from the
 // modules' parts (internal/host/seanimedb.Open).
-func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) *Database {
-
+func New(handle *sqlitex.DB, logger *zerolog.Logger, parts Parts) *Database {
 	database := &Database{
 		handle:         handle,
-		gormdb:         handle.Gorm(),
 		Logger:         logger,
 		AppSettings:    parts.AppSettings,
 		CatalogTables:  parts.Catalog,
