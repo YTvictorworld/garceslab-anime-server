@@ -21,7 +21,7 @@ var (
 // If the decompression fails, the returned string will be the directory to the compressed file
 // If the decompression is successful, the returned string will be the directory to the extracted files
 func (u *Updater) DownloadLatestRelease(assetUrl, dest string) (string, error) {
-	if u.LatestRelease == nil {
+	if u.LatestRelease() == nil {
 		return "", errors.New("no new release found")
 	}
 
@@ -49,7 +49,7 @@ func (u *Updater) DownloadLatestRelease(assetUrl, dest string) (string, error) {
 }
 
 func (u *Updater) DownloadLatestReleaseN(assetUrl, dest, folderName string) (string, error) {
-	if u.LatestRelease == nil {
+	if u.LatestRelease() == nil {
 		return "", errors.New("no new release found")
 	}
 
@@ -77,7 +77,7 @@ func (u *Updater) DownloadLatestReleaseN(assetUrl, dest, folderName string) (str
 }
 
 func (u *Updater) decompressZip(archivePath string, folderName string) (dest string, err error) {
-	topFolderName := "seanime-" + u.LatestRelease.Version
+	topFolderName := "seanime-" + u.LatestRelease().Version
 	if folderName != "" {
 		topFolderName = folderName
 	}
@@ -156,7 +156,7 @@ func (u *Updater) decompressZip(archivePath string, folderName string) (dest str
 }
 
 func (u *Updater) decompressTarGz(archivePath string, folderName string) (dest string, err error) {
-	topFolderName := "seanime-" + u.LatestRelease.Version
+	topFolderName := "seanime-" + u.LatestRelease().Version
 	if folderName != "" {
 		topFolderName = folderName
 	}

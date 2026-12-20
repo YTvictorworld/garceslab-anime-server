@@ -198,22 +198,36 @@ func TestTimerQueueClearStopsEveryTimer(t *testing.T) {
 	require.Equal(t, []bool{true, true}, m.stopped)
 }
 
-// The real Go timers: callbacks run on the scheduler in deadline order.
+// The real Go timers: callbacks run on the scheduler in deadline order. A deadline is the time
+// the timer was set plus its delay, so on a slow machine (CI) where setting the three timers
+// takes over a millisecond, the 3 ms timer set first can be due before the 2 ms one set last, and
+// runs first, as in JavaScript. The expected order is the order of the deadlines the queue
+// recorded (before, the test expected 1, 2, 3 and failed on a CI run with 1, 3, 2).
 func TestTimerQueueWithRealTimers(t *testing.T) {
 	s := &manualScheduler{}
 	q := newTimerQueue(s)
 	var mu sync.Mutex
 	var ran []int
+	deadlines := map[int]time.Time{}
 	for _, d := range []int{3, 1, 2} {
 		q.add(time.Duration(d)*time.Millisecond, func() error { mu.Lock(); ran = append(ran, d); mu.Unlock(); return nil })
+		q.mu.Lock()
+		for _, timer := range q.pending {
+			if timer.id == q.nextID {
+				deadlines[d] = timer.deadline
+			}
+		}
+		q.mu.Unlock()
 	}
+	want := []int{3, 1, 2}
+	slices.SortStableFunc(want, func(a, b int) int { return deadlines[a].Compare(deadlines[b]) })
 	require.Eventually(t, func() bool {
 		s.runAll()
 		mu.Lock()
 		defer mu.Unlock()
 		return len(ran) == 3
 	}, 5*time.Second, time.Millisecond)
-	require.Equal(t, []int{1, 2, 3}, ran)
+	require.Equal(t, want, ran)
 }
 
 // Cancelling timers anywhere in the queue keeps the others in deadline order, and none of the

@@ -5,6 +5,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/util"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -25,9 +26,16 @@ const (
 
 type (
 	Updater struct {
-		CurrentVersion      string
+		CurrentVersion string
+		// releaseMu guards the cached latest release (#334: these were plain fields that the
+		// update check wrote while the releases cron job and the "check for updates" route reset
+		// hasCheckedForUpdate). Read the release with LatestRelease.
+		releaseMu           sync.Mutex
 		hasCheckedForUpdate bool
-		LatestRelease       *Release
+		latestRelease       *Release
+		// releaseCheckGen counts the ShouldRefetchReleases calls, so a check that was already
+		// fetching when one came in doesn't mark the new request as done.
+		releaseCheckGen uint64
 		// checkForUpdate and updateChannel are replaced by every settings save
 		// (InitOrRefreshModules) while the update check and the self-update read them, so they
 		// are atomic (#331: they were plain fields). Read the channel with UpdateChannel.
@@ -52,9 +60,8 @@ type (
 
 func New(currVersion string, logger *zerolog.Logger, wsEventManager events.WSEventManagerInterface) *Updater {
 	ret := &Updater{
-		CurrentVersion:      currVersion,
-		hasCheckedForUpdate: false,
-		disabled:            UpdatesDisabled,
+		CurrentVersion: currVersion,
+		disabled:       UpdatesDisabled,
 
 		logger: logger,
 		client: &http.Client{
@@ -114,7 +121,10 @@ func (u *Updater) GetLatestUpdate() (*Update, error) {
 }
 
 func (u *Updater) ShouldRefetchReleases() {
+	u.releaseMu.Lock()
 	u.hasCheckedForUpdate = false
+	u.releaseCheckGen++
+	u.releaseMu.Unlock()
 
 	if u.wsEventManager.IsPresent() {
 		// Tell the client to send a request to fetch the latest release
@@ -148,10 +158,17 @@ func (u *Updater) SetUpdateChannel(channel string) {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // GetLatestRelease returns the latest release from the specified channel.
+// The release is fetched without holding releaseMu, so ShouldRefetchReleases never waits for the
+// network.
 func (u *Updater) GetLatestRelease(channel string) (*Release, error) {
+	u.releaseMu.Lock()
 	if u.hasCheckedForUpdate {
-		return u.LatestRelease, nil
+		release := u.latestRelease
+		u.releaseMu.Unlock()
+		return release, nil
 	}
+	gen := u.releaseCheckGen
+	u.releaseMu.Unlock()
 
 	fallbackChannel, ok := u.fetchGithubStatus()
 	// if github is down, use fallback channel
@@ -165,7 +182,19 @@ func (u *Updater) GetLatestRelease(channel string) (*Release, error) {
 		return nil, err
 	}
 
-	u.hasCheckedForUpdate = true
-	u.LatestRelease = release
+	u.releaseMu.Lock()
+	u.latestRelease = release
+	// A refetch requested while this check was fetching still happens on the next call.
+	if u.releaseCheckGen == gen {
+		u.hasCheckedForUpdate = true
+	}
+	u.releaseMu.Unlock()
 	return release, nil
+}
+
+// LatestRelease returns the release the last update check found, or nil before the first check.
+func (u *Updater) LatestRelease() *Release {
+	u.releaseMu.Lock()
+	defer u.releaseMu.Unlock()
+	return u.latestRelease
 }

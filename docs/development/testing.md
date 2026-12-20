@@ -167,6 +167,10 @@ Races fixed so far, and the pattern to avoid:
   caller's value are separate. A cleanup a refresh registers is added once (`sync.Once`), not
   on every save. Regression tests: `host/settings_save_races_331_test.go`,
   `updater/updater_test.go`, `database/db/settings_copy_331_test.go` (`-race`).
+- **The updater's cached latest release is behind a lock** (#334): the update check wrote it
+  and its "already checked" flag while the releases cron job and the "check for updates" route
+  reset the flag. Read it with `Updater.LatestRelease()`. Regression test:
+  `updater/release_cache_334_test.go` (`-race`).
 - **A plugin can be unloaded from another goroutine while it starts** (#271): a UI that crashes
   unloads the plugin from the goroutine that waits for the UI, while `init` may still register
   hooks on the loader. The list of hooks to unbind is changed under one lock (`hooksMu`), and

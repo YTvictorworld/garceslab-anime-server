@@ -100114,6 +100114,17 @@
         "comments": []
       },
       {
+        "name": "releaseMu",
+        "jsonName": "releaseMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "hasCheckedForUpdate",
         "jsonName": "hasCheckedForUpdate",
         "goType": "bool",
@@ -100123,14 +100134,23 @@
         "comments": []
       },
       {
-        "name": "LatestRelease",
-        "jsonName": "LatestRelease",
+        "name": "latestRelease",
+        "jsonName": "latestRelease",
         "goType": "Release",
         "typescriptType": "Updater_Release",
         "usedTypescriptType": "Updater_Release",
         "usedStructName": "updater.Release",
         "required": false,
-        "public": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "releaseCheckGen",
+        "jsonName": "releaseCheckGen",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
         "comments": []
       },
       {
