@@ -1,4 +1,4 @@
-== mobile server, open (176 routes), client lan
+== mobile server, open (178 routes), client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 GET /api/v1/anilist/collection -> 500 application/json {error="no cached data available"}
@@ -23,6 +23,8 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 500 application/json {message:string}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 500 application/json {message:string}

@@ -3650,6 +3650,85 @@
     }
   },
   {
+    "name": "HandleGetContinuityEpisodeProgress",
+    "trimmedName": "GetContinuityEpisodeProgress",
+    "comments": [
+      "HandleGetContinuityEpisodeProgress",
+      "",
+      "\t@summary Returns the saved position of each episode of an anime, for the current profile.",
+      "\t@desc Unlike /continuity/item/{id}, which keeps only the last episode opened of the anime, every episode keeps its own position.",
+      "\t@desc Sorted by episode number. Read-only. Returns an empty list when watch continuity is off or nothing was watched.",
+      "\t@route /api/v1/continuity/episodes/{mediaId} [GET]",
+      "\t@param mediaId - int - true - \"AniList anime media ID\"",
+      "\t@returns []continuity.EpisodeProgress",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/continuity.go",
+    "filename": "continuity.go",
+    "api": {
+      "summary": "Returns the saved position of each episode of an anime, for the current profile.",
+      "descriptions": [
+        "Unlike /continuity/item/{id}, which keeps only the last episode opened of the anime, every episode keeps its own position.",
+        "Sorted by episode number. Read-only. Returns an empty list when watch continuity is off or nothing was watched."
+      ],
+      "endpoint": "/api/v1/continuity/episodes/{mediaId}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "mediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList anime media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "[]modules/library/contracts/continuity.EpisodeProgress",
+      "returnGoType": "modules/library/contracts/continuity.EpisodeProgress",
+      "returnTypescriptType": "Array\u003cContinuity_EpisodeProgress\u003e"
+    }
+  },
+  {
+    "name": "HandleGetContinuityEpisodeProgressBatch",
+    "trimmedName": "GetContinuityEpisodeProgressBatch",
+    "comments": [
+      "HandleGetContinuityEpisodeProgressBatch",
+      "",
+      "\t@summary Returns the saved position of each episode of several anime, for the current profile.",
+      "\t@desc Query parameter: \"mediaIds\", comma-separated AniList anime media IDs (at most 100), e.g. ?mediaIds=1,2,3.",
+      "\t@desc The answer has every requested ID as a key, with its episodes' positions sorted by episode number (an empty list when there are none).",
+      "\t@desc Read-only. The lists are empty when watch continuity is off. A missing or empty \"mediaIds\" returns an empty object.",
+      "\t@route /api/v1/continuity/episodes [GET]",
+      "\t@returns continuity.EpisodeProgressByMedia",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/continuity.go",
+    "filename": "continuity.go",
+    "api": {
+      "summary": "Returns the saved position of each episode of several anime, for the current profile.",
+      "descriptions": [
+        "Query parameter: \"mediaIds\", comma-separated AniList anime media IDs (at most 100), e.g. ?mediaIds=1,2,3.",
+        "The answer has every requested ID as a key, with its episodes' positions sorted by episode number (an empty list when there are none).",
+        "Read-only. The lists are empty when watch continuity is off. A missing or empty \"mediaIds\" returns an empty object."
+      ],
+      "endpoint": "/api/v1/continuity/episodes",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/library/contracts/continuity.EpisodeProgressByMedia",
+      "returnGoType": "modules/library/contracts/continuity.EpisodeProgressByMedia",
+      "returnTypescriptType": "Continuity_EpisodeProgressByMedia"
+    }
+  },
+  {
     "name": "HandleDirectorySelector",
     "trimmedName": "DirectorySelector",
     "comments": [

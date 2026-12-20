@@ -162,6 +162,8 @@ func (h *WebHandler) Routes(v1 *echo.Group) {
 	v1Continuity.PATCH("/item", h.HandleUpdateContinuityWatchHistoryItem)
 	v1Continuity.GET("/item/:id", h.HandleGetContinuityWatchHistoryItem)
 	v1Continuity.GET("/history", h.HandleGetContinuityWatchHistory)
+	v1Continuity.GET("/episodes", h.HandleGetContinuityEpisodeProgressBatch)
+	v1Continuity.GET("/episodes/:mediaId", h.HandleGetContinuityEpisodeProgress)
 }
 
 // AnimeEntry returns the anime entry of an anime with the given local files (what GET

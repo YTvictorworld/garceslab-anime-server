@@ -513,6 +513,29 @@ export const API_ENDPOINTS = {
             methods: ["GET"],
             endpoint: "/api/v1/continuity/history",
         },
+        /**
+         *  @description
+         *  Route Returns the saved position of each episode of an anime, for the current profile.
+         *  Unlike /continuity/item/{id}, which keeps only the last episode opened of the anime, every episode keeps its own position.
+         *  Sorted by episode number. Read-only. Returns an empty list when watch continuity is off or nothing was watched.
+         */
+        GetContinuityEpisodeProgress: {
+            key: "CONTINUITY-get-continuity-episode-progress",
+            methods: ["GET"],
+            endpoint: "/api/v1/continuity/episodes/{mediaId}",
+        },
+        /**
+         *  @description
+         *  Route Returns the saved position of each episode of several anime, for the current profile.
+         *  Query parameter: "mediaIds", comma-separated AniList anime media IDs (at most 100), e.g. ?mediaIds=1,2,3.
+         *  The answer has every requested ID as a key, with its episodes' positions sorted by episode number (an empty list when there are none).
+         *  Read-only. The lists are empty when watch continuity is off. A missing or empty "mediaIds" returns an empty object.
+         */
+        GetContinuityEpisodeProgressBatch: {
+            key: "CONTINUITY-get-continuity-episode-progress-batch",
+            methods: ["GET"],
+            endpoint: "/api/v1/continuity/episodes",
+        },
     },
     CUSTOM_SOURCE: {
         /**

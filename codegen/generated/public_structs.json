@@ -62044,6 +62044,76 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "EpisodeProgress",
+    "formattedName": "Continuity_EpisodeProgress",
+    "package": "modules/library/contracts/continuity",
+    "fields": [
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PositionSec",
+        "jsonName": "positionSec",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "duration",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Completed",
+        "jsonName": "completed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "updatedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/contracts/continuity/continuity.go",
+    "filename": "continuity.go",
+    "name": "EpisodeProgressByMedia",
+    "formattedName": "Continuity_EpisodeProgressByMedia",
+    "package": "modules/library/contracts/continuity",
+    "fields": [],
+    "aliasOf": {
+      "goType": "map[int][]EpisodeProgress",
+      "typescriptType": "Record\u003cnumber, Array\u003cContinuity_EpisodeProgress\u003e\u003e",
+      "declaredValues": null,
+      "usedStructName": "modules/library/contracts/continuity.EpisodeProgress"
+    },
+    "comments": null
+  },
+  {
     "filepath": "../internal/modules/library/contracts/history/history.go",
     "filename": "history.go",
     "name": "WatchHistoryRow",

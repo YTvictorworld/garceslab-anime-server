@@ -13,6 +13,9 @@ type (
 	WatchHistoryItemResponse      = continuity.WatchHistoryItemResponse
 	UpdateWatchHistoryItemOptions = continuity.UpdateWatchHistoryItemOptions
 	HistoryStore                  = continuity.HistoryStore
+	EpisodeProgress               = continuity.EpisodeProgress
+	EpisodeProgressByMedia        = continuity.EpisodeProgressByMedia
+	EpisodeProgressStore          = continuity.EpisodeProgressStore
 )
 
 const (
