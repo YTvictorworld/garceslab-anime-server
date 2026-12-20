@@ -32,6 +32,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### architecture
 
 - [2026-12 · Startup routes pinned; the background jobs and the mobile server stop using core.App directly (#320)](modifications/architecture/2026-12-cleanup-cron-mobile-no-core-320.md)
+- [2026-12 · The database cleanup test closes its database and writes small rows (#358)](modifications/architecture/2026-12-db-cleanup-test-closes-database-358.md)
 - [2026-12 · The debrid services are a module (#206)](modifications/architecture/2026-12-debrid-module-206.md)
 - [2026-12 · The episode tags cache file format moves to the storage code (#121)](modifications/architecture/2026-12-episode-tags-cache-format-121.md)
 - [2026-12 · Episode tags move into the first module (#115)](modifications/architecture/2026-12-episode-tags-module-115.md)
