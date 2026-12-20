@@ -81,6 +81,8 @@ func (env *profilesTestEnv) sessions() *viewersessions.Service {
 			},
 			Logger: app.Logger,
 		})
+		// Like the playback module's Close: stop the registry's idle and disconnect checks.
+		env.t.Cleanup(env.viewerSessions.Close)
 	}
 	return env.viewerSessions
 }

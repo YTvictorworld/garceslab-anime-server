@@ -127,6 +127,7 @@ func newDirectStartEnv(t *testing.T) (*Service, *registry.Registry, *directStrea
 		Logger:  &logger,
 	})
 	svc.Install()
+	t.Cleanup(svc.Close)
 	return svc, reg, streams
 }
 

@@ -295,9 +295,13 @@ func (m *Module) Transcoder() player.Transcoder { return m.transcoder }
 // DirectStreams is the direct stream manager.
 func (m *Module) DirectStreams() player.DirectStreams { return m.directStreams }
 
-// Close stops the media core and waits, at most shutdownTimeout, for the work it started (core
-// runs it on shutdown, and before restarting for an update).
+// Close stops the viewer sessions' idle and disconnect checks, then stops the media core and
+// waits, at most shutdownTimeout, for the work it started (core runs it on shutdown, and before
+// restarting for an update).
 func (m *Module) Close() error {
+	if m.sessions != nil {
+		m.sessions.Close()
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), m.shutdownTimeout)
 	defer cancel()
 	return m.coordinator.Shutdown(ctx)

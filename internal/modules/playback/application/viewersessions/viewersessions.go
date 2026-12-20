@@ -40,8 +40,13 @@ type Ports struct {
 // Service starts and cancels the debrid streams with their viewing slot.
 type Service struct {
 	ports Ports
-	// runOnce starts the registry's idle and disconnect checks once.
-	runOnce sync.Once
+
+	// The registry's idle and disconnect checks: started once by Install, stopped by Close.
+	checksMu      sync.Mutex
+	checksStarted bool
+	closed        bool
+	stopChecks    context.CancelFunc
+	checksDone    chan struct{}
 }
 
 // New builds the viewer sessions' playback side.
@@ -287,7 +292,39 @@ func (s *Service) Install() {
 			}
 		})
 	}
-	s.runOnce.Do(func() { go viewers.Run(context.Background(), 10*time.Second) })
+	s.startChecks(viewers)
+}
+
+// startChecks starts the registry's idle and disconnect checks, once and never after Close.
+func (s *Service) startChecks(viewers sessions.Registry) {
+	s.checksMu.Lock()
+	defer s.checksMu.Unlock()
+	if s.checksStarted || s.closed {
+		return
+	}
+	s.checksStarted = true
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	s.stopChecks, s.checksDone = cancel, done
+	go func() {
+		defer close(done)
+		viewers.Run(ctx, 10*time.Second)
+	}()
+}
+
+// Close stops the registry's idle and disconnect checks and waits for them to end (a check only
+// frees the slots of idle and disconnected sessions, which doesn't block). Before, nothing stopped
+// them: every Service left one running, also after the server stopped. Install no longer starts
+// them afterwards. It can be called again.
+func (s *Service) Close() {
+	s.checksMu.Lock()
+	s.closed = true
+	cancel, done := s.stopChecks, s.checksDone
+	s.checksMu.Unlock()
+	if cancel != nil {
+		cancel()
+		<-done
+	}
 }
 
 // StreamCanceller is the part of the debrid stream start a viewer session's end uses.
