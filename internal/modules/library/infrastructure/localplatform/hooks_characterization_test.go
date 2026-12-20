@@ -13,6 +13,7 @@ import (
 	"seanime/internal/util"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -21,6 +22,9 @@ func TestCharLocalPlatformHooks(t *testing.T) {
 	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 
 	e := newEnvWithHooks(t, hm)
+	// The events hold Unix times of e.now: a fixed instant in UTC, so the golden file doesn't
+	// depend on the machine's time zone.
+	e.now = time.Date(2026, 11, 23, 20, 0, 0, 0, time.UTC)
 	p := e.profile(t, "Ana")
 	lp, ctx := e.platform(p)
 	require.NoError(t, lp.UpdateEntry(ctx, profilestest.MediaDelta, status(anilist.MediaListStatusCurrent), nil, new(3), nil, nil))
