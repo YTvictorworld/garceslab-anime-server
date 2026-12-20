@@ -240,3 +240,10 @@ func mustCreateTarGzArchive(t *testing.T) []byte {
 
 	return buf.Bytes()
 }
+
+// setLatestRelease caches release as the one the last update check found.
+func (u *Updater) setLatestRelease(release *Release) {
+	u.releaseMu.Lock()
+	defer u.releaseMu.Unlock()
+	u.latestRelease = release
+}

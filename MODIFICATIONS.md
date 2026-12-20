@@ -149,6 +149,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · seanime.db really uses WAL mode and the 30 s busy timeout (#162)](modifications/concurrency/2026-12-sqlite-open-options-applied-162.md)
 - [2026-12 · Data race: torrent search caches (#58)](modifications/concurrency/2026-12-torrent-search-caches-58.md)
 - [2026-12 · Each database caches its own torrent streaming settings (#304)](modifications/concurrency/2026-12-torrentstream-settings-cache-per-database-304.md)
+- [2026-12 · The update check's cached latest release is read and reset safely (#334)](modifications/concurrency/2026-12-update-check-release-cache-334.md)
 - [2026-12 · Live updates, plugin settings and "reload all" extensions (#275, #292, #276, #291)](modifications/concurrency/2026-12-websocket-plugin-settings-reload-all.md)
 
 ### dependencies

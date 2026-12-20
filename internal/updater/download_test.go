@@ -90,7 +90,7 @@ func TestUpdater_DownloadLatestRelease(t *testing.T) {
 
 func TestUpdater_DownloadAssetRejectsInsecureURL(t *testing.T) {
 	updater := New("0.2.0", util.NewLogger(), nil)
-	updater.LatestRelease = &Release{Version: "3.5.2"}
+	updater.setLatestRelease(&Release{Version: "3.5.2"})
 
 	_, err := updater.downloadAsset("http://example.com/seanime.zip", t.TempDir())
 	require.ErrorIs(t, err, ErrInsecureUpdateURL)
@@ -110,7 +110,7 @@ func TestUpdater_DecompressZipRejectsArchiveTraversal(t *testing.T) {
 	require.NoError(t, os.WriteFile(archivePath, buf.Bytes(), 0o644))
 
 	updater := New("0.2.0", util.NewLogger(), nil)
-	updater.LatestRelease = &Release{Version: "3.5.2"}
+	updater.setLatestRelease(&Release{Version: "3.5.2"})
 	_, err = updater.decompressZip(archivePath, "")
 	require.ErrorIs(t, err, util.ErrArchivePathTraversal)
 	_, statErr := os.Stat(filepath.Join(root, "escape.txt"))
@@ -133,7 +133,7 @@ func TestUpdater_DecompressTarGzRejectsArchiveTraversal(t *testing.T) {
 	require.NoError(t, os.WriteFile(archivePath, buf.Bytes(), 0o644))
 
 	updater := New("0.2.0", util.NewLogger(), nil)
-	updater.LatestRelease = &Release{Version: "3.5.2"}
+	updater.setLatestRelease(&Release{Version: "3.5.2"})
 	_, err = updater.decompressTarGz(archivePath, "")
 	require.ErrorIs(t, err, util.ErrArchivePathTraversal)
 	_, statErr := os.Stat(filepath.Join(root, "escape.txt"))
