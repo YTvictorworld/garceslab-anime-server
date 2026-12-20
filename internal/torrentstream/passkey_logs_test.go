@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	itorrent "seanime/internal/torrents/torrent"
@@ -30,7 +31,7 @@ func (passkeyErrorProvider) GetTorrentMagnetLink(*hibiketorrent.AnimeTorrent) (s
 func TestManualSelection_SearchPluginErrorNeverLogsThePasskey(t *testing.T) {
 	var logs bytes.Buffer
 	logger := zerolog.New(&logs).Level(zerolog.TraceLevel)
-	bank := extension.NewUnifiedBank()
+	var bank extension.UnifiedBank = extbank.NewStandalone()
 	bank.Set("private-tracker", extension.NewAnimeTorrentProviderExtension(
 		&extension.Extension{ID: "private-tracker", Type: extension.TypeAnimeTorrentProvider}, passkeyErrorProvider{}))
 	repo := &Repository{

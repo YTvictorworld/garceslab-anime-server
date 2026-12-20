@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	debrid "seanime/internal/modules/debrid/contracts"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/testmocks"
@@ -62,7 +63,7 @@ func (passkeyErrorProvider) GetSettings() hibiketorrent.AnimeProviderSettings {
 func TestSearchPluginErrorNeverLogsThePasskey(t *testing.T) {
 	provider := &waitProvider{ready: map[string]bool{"nia": true}}
 	repo, ws, _ := newSessionTestRepo(t, provider)
-	bank := extension.NewUnifiedBank()
+	var bank extension.UnifiedBank = extbank.NewStandalone()
 	bank.Set("private-tracker", extension.NewAnimeTorrentProviderExtension(
 		&extension.Extension{ID: "private-tracker", Type: extension.TypeAnimeTorrentProvider}, passkeyErrorProvider{}))
 	repo.torrentRepository = itorrent.NewRepository(&itorrent.NewRepositoryOptions{

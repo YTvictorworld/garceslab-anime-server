@@ -14,7 +14,7 @@ import (
 type (
 	Repository struct {
 		logger                    *zerolog.Logger
-		extensionBankRef          *util.Ref[*extension.UnifiedBank]
+		extensionBankRef          *util.Ref[extension.UnifiedBank]
 		animeProviderSearchCaches *result.Map[string, *result.Cache[string, *SearchData]]
 		settings                  RepositorySettings
 		metadataProviderRef       *util.Ref[metadata_provider.Provider]
@@ -30,7 +30,7 @@ type (
 type NewRepositoryOptions struct {
 	Logger              *zerolog.Logger
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
-	ExtensionBankRef    *util.Ref[*extension.UnifiedBank]
+	ExtensionBankRef    *util.Ref[extension.UnifiedBank]
 }
 
 func NewRepository(opts *NewRepositoryOptions) *Repository {
@@ -43,15 +43,24 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		mu:                        sync.Mutex{},
 	}
 
-	sub := ret.extensionBankRef.Get().Subscribe("torrent-repository")
+	// Garceslab Anime (refactor S-18b (c)): the bank's notices come through the server's event
+	// bus, which closes the channels on shutdown; the loop then ends (it would otherwise spin on
+	// the closed channels).
+	sub := ret.extensionBankRef.Get().Subscribe("torrent-repository", extension.NoticeExtensionAdded, extension.NoticeExtensionRemoved)
 
 	go func() {
 		for {
 			select {
-			case <-sub.OnExtensionAdded():
+			case _, ok := <-sub.OnExtensionAdded():
+				if !ok {
+					return
+				}
 				//r.logger.Debug().Msg("torrent repo: Anime provider extension added")
 				ret.OnExtensionReloaded()
-			case <-sub.OnExtensionRemoved():
+			case _, ok := <-sub.OnExtensionRemoved():
+				if !ok {
+					return
+				}
 				ret.OnExtensionReloaded()
 			}
 		}

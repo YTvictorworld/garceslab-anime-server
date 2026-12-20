@@ -7,6 +7,7 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/testutil"
@@ -413,7 +414,7 @@ func TestCharPlatformHelperWithoutCustomSources(t *testing.T) {
 	bare.Close()
 
 	env := testutil.NewTestEnv(t)
-	h := NewPlatformHelper(util.NewRef(extension.NewUnifiedBank()), env.NewDatabase(""), env.Logger())
+	h := NewPlatformHelper(util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), env.NewDatabase(""), env.Logger())
 	t.Cleanup(h.Close)
 	require.NotNil(t, h.GetCustomSourceManager())
 

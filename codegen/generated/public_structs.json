@@ -4452,6 +4452,17 @@
         "comments": []
       },
       {
+        "name": "eventBus",
+        "jsonName": "eventBus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "extensionsParts",
         "jsonName": "extensionsParts",
         "goType": "ExtensionsParts",
@@ -5315,10 +5326,12 @@
         "comments": []
       },
       {
-        "name": "ExtensionBankRef",
-        "jsonName": "ExtensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
         "required": false,
         "public": true,
         "comments": []
@@ -5342,6 +5355,15 @@
         "typescriptType": "Extension_Repository",
         "usedTypescriptType": "Extension_Repository",
         "usedStructName": "modules/extensions/contracts.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExtensionBankRef",
+        "jsonName": "ExtensionBankRef",
+        "goType": "",
+        "typescriptType": "any",
         "required": false,
         "public": true,
         "comments": []
@@ -48719,6 +48741,49 @@
     ]
   },
   {
+    "filepath": "../internal/modules/extensions/application/bank/bank.go",
+    "filename": "bank.go",
+    "name": "Bank",
+    "formattedName": "Bank",
+    "package": "modules/extensions/application/bank",
+    "fields": [
+      {
+        "name": "bus",
+        "jsonName": "bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensions",
+        "jsonName": "extensions",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "removeMu",
+        "jsonName": "removeMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Bank implements extension.UnifiedBank."
+    ]
+  },
+  {
     "filepath": "../internal/modules/extensions/application/extensionrepo/external.go",
     "filename": "external.go",
     "name": "ExtensionInstallResponse",
@@ -58163,120 +58228,103 @@
   {
     "filepath": "../internal/modules/extensions/contracts/bank.go",
     "filename": "bank.go",
-    "name": "UnifiedBank",
-    "formattedName": "Extension_UnifiedBank",
+    "name": "BankNotice",
+    "formattedName": "Extension_BankNotice",
     "package": "modules/extensions/contracts",
-    "fields": [
-      {
-        "name": "extensions",
-        "jsonName": "extensions",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "subscribers",
-        "jsonName": "subscribers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
+    "fields": [],
+    "aliasOf": {
+      "goType": "int",
+      "typescriptType": "number",
+      "declaredValues": []
+    },
+    "comments": [
+      " BankNotice is a kind of change notice of the bank."
+    ]
   },
   {
     "filepath": "../internal/modules/extensions/contracts/bank.go",
     "filename": "bank.go",
-    "name": "BankSubscriber",
-    "formattedName": "Extension_BankSubscriber",
+    "name": "ExtensionAdded",
+    "formattedName": "Extension_ExtensionAdded",
     "package": "modules/extensions/contracts",
     "fields": [
       {
-        "name": "id",
-        "jsonName": "id",
+        "name": "ID",
+        "jsonName": "ID",
         "goType": "string",
         "typescriptType": "string",
         "required": true,
-        "public": false,
+        "public": true,
         "comments": []
       },
       {
-        "name": "extensionAddedCh",
-        "jsonName": "extensionAddedCh",
-        "goType": "",
-        "typescriptType": "any",
+        "name": "Type",
+        "jsonName": "Type",
+        "goType": "Type",
+        "typescriptType": "Extension_Type",
+        "usedTypescriptType": "Extension_Type",
+        "usedStructName": "modules/extensions/contracts.Type",
         "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionRemovedCh",
-        "jsonName": "extensionRemovedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "customSourcesChangedCh",
-        "jsonName": "customSourcesChangedCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closed",
-        "jsonName": "closed",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
+        "public": true,
         "comments": []
       }
     ],
-    "comments": []
+    "comments": [
+      " ExtensionAdded says that the extension ID (of type Type) was added to the bank or replaced."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/bank.go",
+    "filename": "bank.go",
+    "name": "ExtensionRemoved",
+    "formattedName": "Extension_ExtensionRemoved",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "ID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "Type",
+        "goType": "Type",
+        "typescriptType": "Extension_Type",
+        "usedTypescriptType": "Extension_Type",
+        "usedStructName": "modules/extensions/contracts.Type",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ExtensionRemoved says that the extension ID (of type Type) was removed from the bank."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/bank.go",
+    "filename": "bank.go",
+    "name": "CustomSourcesChanged",
+    "formattedName": "Extension_CustomSourcesChanged",
+    "package": "modules/extensions/contracts",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "ID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CustomSourcesChanged says that the custom source ID was added, replaced or removed."
+    ]
   },
   {
     "filepath": "../internal/modules/extensions/contracts/custom_source.go",
@@ -61319,18 +61367,20 @@
         "comments": []
       },
       {
-        "name": "ExtensionBankRef",
-        "jsonName": "ExtensionBankRef",
-        "goType": "",
-        "typescriptType": "any",
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
         "required": false,
         "public": true,
         "comments": []
       }
     ],
     "comments": [
-      " Deps is what the module needs. core.NewApp builds them (the extension bank is shared with the",
-      " catalog's platforms and metadata provider), so internal/host passes New to core as a",
+      " Deps is what the module needs. core.NewApp builds them (and shares the module's extension bank",
+      " with the catalog's platforms and metadata provider), so internal/host passes New to core as a",
       " constructor (core.ConfigOptions.NewExtensions)."
     ]
   },
@@ -61341,6 +61391,15 @@
     "formattedName": "Extensions_Module",
     "package": "modules/extensions",
     "fields": [
+      {
+        "name": "bankRef",
+        "jsonName": "bankRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
       {
         "name": "repository",
         "jsonName": "repository",

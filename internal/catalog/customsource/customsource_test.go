@@ -4,6 +4,7 @@ import (
 	"context"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	"seanime/internal/testutil"
@@ -159,7 +160,7 @@ func TestManagerLookupsDuringReloadNeverMiss(t *testing.T) {
 	}, provider)
 	ext.SetExtensionIdentifier(7)
 
-	bank := extension.NewUnifiedBank()
+	var bank extension.UnifiedBank = extbank.NewStandalone()
 	bank.Set("demo-ext", ext)
 	manager := NewManager(util.NewRef(bank), nil, testutil.NewTestEnv(t).Logger())
 	t.Cleanup(manager.Close)
@@ -363,7 +364,7 @@ func newCustomSourceTestManager(t *testing.T, exts ...customSourceTestExtension)
 	t.Helper()
 
 	env := testutil.NewTestEnv(t)
-	bank := extension.NewUnifiedBank()
+	var bank extension.UnifiedBank = extbank.NewStandalone()
 	// The real manager listens to the unified extension bank, so the test wrapper builds the same wiring with a temp DB.
 	for _, spec := range exts {
 		ext := extension.NewCustomSourceExtension(&extension.Extension{

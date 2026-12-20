@@ -8,6 +8,7 @@ import (
 	"seanime/internal/database/db"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil/anilistfixture"
@@ -95,7 +96,7 @@ func TestNewAnimeEntry(t *testing.T) {
 	database, err := db.NewDatabase(t.TempDir(), "test", logger)
 	assert.NoError(t, err)
 
-	metadataProvider := metadata_provider.NewTestProvider(t, database)
+	metadataProvider := metadata_provider.NewTestProvider(t, database, extbank.NewStandalone())
 
 	tests := []struct {
 		name                              string
@@ -158,7 +159,7 @@ func TestNewAnimeEntry(t *testing.T) {
 	}
 
 	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	if err != nil {
 		t.Fatal(err)

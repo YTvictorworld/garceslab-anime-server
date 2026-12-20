@@ -20,8 +20,11 @@ import (
 	"strings"
 	"testing"
 
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/shared/eventbus"
 
+	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
 
@@ -143,19 +146,21 @@ func TestBankCharacterization(t *testing.T) {
 // --- how a bank is built and subscribed to (the only part that follows the bank's API) ---
 
 type charSub struct {
-	added, removed, custom <-chan struct{}
-	unsubscribe            func()
+	added       <-chan extension.ExtensionAdded
+	removed     <-chan extension.ExtensionRemoved
+	custom      <-chan extension.CustomSourcesChanged
+	unsubscribe func()
 }
 
-func charNewBank() *extension.UnifiedBank { return extension.NewUnifiedBank() }
+func charNewBank() extension.UnifiedBank { return extbank.New(eventbus.New(zerolog.Nop())) }
 
-func charSubscribe(bank *extension.UnifiedBank, name string) *charSub {
-	s := bank.Subscribe(name)
+func charSubscribe(b extension.UnifiedBank, name string) *charSub {
+	s := b.Subscribe(name)
 	return &charSub{
 		added:       s.OnExtensionAdded(),
 		removed:     s.OnExtensionRemoved(),
 		custom:      s.OnCustomSourcesChanged(),
-		unsubscribe: func() { bank.Unsubscribe(name) },
+		unsubscribe: s.Unsubscribe,
 	}
 }
 

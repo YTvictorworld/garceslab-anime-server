@@ -85,6 +85,8 @@ var moduleTypePrefixes = []typePrefixRule{
 	// internal/goja/goja_bindings): no prefix, as before (their package names weren't listed).
 	{ImportPath: modulesImportPath + "/extensions/application/gojaruntime", TSPrefix: "", Exact: true},
 	{ImportPath: modulesImportPath + "/extensions/application/gojabindings", TSPrefix: "", Exact: true},
+	// The extension bank (S-18b (c), was a struct of the contracts): no TypeScript types.
+	{ImportPath: modulesImportPath + "/extensions/application/bank", TSPrefix: "", Exact: true},
 	// The module's tables (S-18b (b), plugin_data); no TypeScript types.
 	{ImportPath: modulesImportPath + "/extensions/infrastructure/sqlite", TSPrefix: "", Exact: true},
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike", TSPrefix: ""}, // hibikextension had no prefix

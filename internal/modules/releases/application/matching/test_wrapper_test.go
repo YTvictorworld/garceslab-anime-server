@@ -8,6 +8,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
@@ -57,7 +58,7 @@ func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.Anili
 	logger := env.Logger()
 	database := env.MustNewDatabase(logger)
 	anilistClientRef := util.NewRef(client)
-	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
+	extensionBankRef := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
 	platform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	if username != "" {
 		platform.SetUsername(username)
@@ -70,7 +71,7 @@ func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.Anili
 		Database:           database,
 		AnilistClient:      client,
 		Platform:           platform,
-		MetadataProvider:   metadata_provider.NewTestProviderWithEnv(env, database),
+		MetadataProvider:   metadata_provider.NewTestProviderWithEnv(env, database, extbank.NewStandalone()),
 		CompleteAnimeCache: anilistapi.NewCompleteAnimeCache(),
 		AnilistRateLimiter: limiter.NewAnilistLimiter(),
 		WSEventManager:     events.NewMockWSEventManager(logger),

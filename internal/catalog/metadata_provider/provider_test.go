@@ -2,6 +2,7 @@ package metadata_provider
 
 import (
 	"seanime/internal/modules/catalog/contracts/metadata"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	"strconv"
 	"testing"
 
@@ -10,7 +11,7 @@ import (
 
 func TestProvider(t *testing.T) {
 
-	metadataProvider := NewTestProvider(t, nil)
+	metadataProvider := NewTestProvider(t, nil, extbank.NewStandalone())
 
 	tests := []struct {
 		platform         metadata.Platform

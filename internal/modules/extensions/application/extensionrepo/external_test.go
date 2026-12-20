@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"seanime/internal/events"
 	"seanime/internal/hook"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
@@ -62,7 +63,7 @@ func newExternalExtensionTestRepository(t *testing.T) (*Repository, string) {
 		WSEventManager:   events.NewMockWSEventManager(logger),
 		FileCacher:       lo.Must(filecache.NewCacher(t.TempDir())),
 		HookManager:      hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger}),
-		ExtensionBankRef: util.NewRef(extension.NewUnifiedBank()),
+		ExtensionBankRef: util.NewRef[extension.UnifiedBank](extbank.NewStandalone()),
 	})
 	t.Cleanup(repo.Close)
 	return repo, extensionDir

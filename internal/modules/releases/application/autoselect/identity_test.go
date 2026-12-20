@@ -19,6 +19,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/releases/application/trackprobe"
@@ -302,7 +303,7 @@ func (r *identityRun) run(t *testing.T) (*Result, error) {
 	logger := zerolog.New(buf)
 	r.logs = buf
 
-	bank := util.NewRef(extension.NewUnifiedBank())
+	bank := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
 	var torrents []*hibiketorrent.AnimeTorrent
 	files := map[string][]string{}
 	tracks := map[string]*trackprobe.Tracks{}

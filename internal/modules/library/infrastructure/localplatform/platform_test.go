@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 
@@ -43,7 +44,7 @@ func newEnv(t *testing.T) *env {
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
 	logger := zerolog.Nop()
-	helper := anilist_platform.NewPlatformHelper(util.NewRef(extension.NewUnifiedBank()), nil, &logger)
+	helper := anilist_platform.NewPlatformHelper(util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), nil, &logger)
 	t.Cleanup(helper.Close)
 	e := &env{svc: svc, db: st.DB(), fake: fake, now: time.Date(2026, 11, 23, 20, 0, 0, 0, time.Local)}
 	e.meta, err = metadata.New(metadata.Options{Client: fake, DB: st.DB(), Helper: helper, Now: func() time.Time { return e.now }})

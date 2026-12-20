@@ -6,6 +6,7 @@ import (
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	itorrent "seanime/internal/torrents/torrent"
@@ -96,7 +97,7 @@ func setupTestAutoSelect(t *testing.T, provider hibiketorrent.AnimeProvider) *Au
 	filecacher, err := filecache.NewCacher(tempDir)
 	require.NoError(t, err)
 
-	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
+	extensionBankRef := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
 
 	// Create test extension
 	ext := extension.NewAnimeTorrentProviderExtension(&extension.Extension{
@@ -605,7 +606,7 @@ func TestGetProvidersToSearch(t *testing.T) {
 	filecacher, err := filecache.NewCacher(tempDir)
 	require.NoError(t, err)
 
-	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
+	extensionBankRef := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
 
 	// Create fake extensions
 	provider1 := &TestSearchProvider{CanSmartSearch: false}

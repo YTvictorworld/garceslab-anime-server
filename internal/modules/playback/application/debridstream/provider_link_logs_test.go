@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	debrid "seanime/internal/modules/debrid/contracts"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"
@@ -77,7 +78,7 @@ func TestManualSelection_MagnetErrorDoesNotShowProviderLink(t *testing.T) {
 	repo, ws, _ := newSessionTestRepo(t, provider)
 	repo.torrentRepository = itorrent.NewRepository(&itorrent.NewRepositoryOptions{
 		Logger:           util.NewLogger(),
-		ExtensionBankRef: util.NewRef(extension.NewUnifiedBank()),
+		ExtensionBankRef: util.NewRef[extension.UnifiedBank](extbank.NewStandalone()),
 	})
 	logs := captureLogs(repo)
 

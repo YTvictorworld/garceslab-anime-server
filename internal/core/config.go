@@ -28,6 +28,7 @@ import (
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
 	"seanime/internal/profiles/metadata"
+	"seanime/internal/shared/eventbus"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
 	"seanime/internal/torrents/torrent"
@@ -165,12 +166,13 @@ type ConfigOptions struct {
 
 // ExtensionsDeps are what core gives the extensions module.
 type ExtensionsDeps struct {
-	Logger           *zerolog.Logger
-	ExtensionDir     string
-	WSEventManager   events.WSEventManagerInterface
-	FileCacher       *filecache.Cacher
-	HookManager      hook.Manager
-	ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+	Logger         *zerolog.Logger
+	ExtensionDir   string
+	WSEventManager events.WSEventManagerInterface
+	FileCacher     *filecache.Cacher
+	HookManager    hook.Manager
+	// Bus is the server's event bus; the module's extension bank sends its notices through it.
+	Bus *eventbus.Bus
 }
 
 // ExtensionsParts are the extensions module's parts core uses: the extension repository through
@@ -178,6 +180,9 @@ type ExtensionsDeps struct {
 // custom source routes) and how core gives the plugin API the app's modules.
 type ExtensionsParts struct {
 	Repository extension.Repository
+	// ExtensionBankRef is the module's extension bank, which core shares with the catalog's
+	// platforms, the metadata provider and the torrent repository (refactor step S-18b (c)).
+	ExtensionBankRef *util.Ref[extension.UnifiedBank]
 	// SetPluginModules gives the plugin API (the module's plugin app context) the app's modules;
 	// only the non-nil ones change. Core calls it as the modules are built and refreshed (it
 	// called the package-level plugin.GlobalAppContext before refactor step S-18b).

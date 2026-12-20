@@ -1,187 +1,79 @@
 package extension
 
-import (
-	"sync"
-	"sync/atomic"
+// UnifiedBank holds the loaded extensions (providers, custom sources, plugins), shared by the
+// whole server, and tells subscribers when one is added or removed.
+//
+// Since refactor step S-18b (c) it is an interface: the extensions module implements it
+// (application/bank) and sends the change notices through the server's event bus
+// (internal/shared/eventbus), with that bus's written delivery rules. A notice only says
+// "something changed": a subscriber reads the bank again when one arrives, so a notice that
+// replaces an unread one loses nothing.
+type UnifiedBank interface {
+	// Set adds or replaces the extension under id. Every subscriber there is when Set returns has
+	// an ExtensionAdded notice (and a CustomSourcesChanged one for a custom source).
+	Set(id string, ext BaseExtension)
+	// Get returns the extension under id.
+	Get(id string) (BaseExtension, bool)
+	// Delete removes the extension under id, if there is one; then every subscriber has an
+	// ExtensionRemoved notice (and a CustomSourcesChanged one for a custom source).
+	Delete(id string)
+	// Range calls f for each extension until f returns false. It works on the ids there are when
+	// it starts, so f may call Set or Delete: it skips ids deleted meanwhile and doesn't visit ids
+	// added meanwhile.
+	Range(f func(id string, ext BaseExtension) bool)
+	// RemoveExternalExtensions deletes every extension that isn't built in (manifest URI
+	// "builtin").
+	RemoveExternalExtensions()
+	// Subscribe starts receiving the given notices (all of them when none is given) of changes
+	// made from now on. name says who subscribes, for the logs.
+	Subscribe(name string, notices ...BankNotice) BankSubscriber
+}
+
+// BankNotice is a kind of change notice of the bank.
+type BankNotice int
+
+const (
+	// NoticeExtensionAdded: an extension was added or replaced (ExtensionAdded).
+	NoticeExtensionAdded BankNotice = iota + 1
+	// NoticeExtensionRemoved: an extension was removed (ExtensionRemoved).
+	NoticeExtensionRemoved
+	// NoticeCustomSourcesChanged: a custom source was added, replaced or removed
+	// (CustomSourcesChanged).
+	NoticeCustomSourcesChanged
 )
 
-type UnifiedBank struct {
-	extensions  *bankMap[string, BaseExtension]
-	subscribers *bankMap[string, *BankSubscriber]
-	mu          sync.RWMutex
+// BankSubscriber receives the bank's change notices. Each channel holds at most one notice that
+// hasn't been read (a newer one replaces it). The channel of a notice the subscriber didn't ask
+// for is nil. The channels are closed by Unsubscribe, and when the server's event bus closes on
+// shutdown.
+type BankSubscriber interface {
+	OnExtensionAdded() <-chan ExtensionAdded
+	OnExtensionRemoved() <-chan ExtensionRemoved
+	OnCustomSourcesChanged() <-chan CustomSourcesChanged
+	// Unsubscribe stops the notices and closes the channels. It can be called more than once.
+	Unsubscribe()
 }
 
-type BankSubscriber struct {
-	id                     string
-	extensionAddedCh       chan struct{}
-	extensionRemovedCh     chan struct{}
-	customSourcesChangedCh chan struct{}
-	mu                     sync.Mutex
-	closeOnce              sync.Once
-	closed                 atomic.Bool
+// ExtensionAdded says that the extension ID (of type Type) was added to the bank or replaced.
+type ExtensionAdded struct {
+	ID   string
+	Type Type
 }
 
-func NewUnifiedBank() *UnifiedBank {
-	return &UnifiedBank{
-		extensions:  newBankMap[string, BaseExtension](),
-		subscribers: newBankMap[string, *BankSubscriber](),
-		mu:          sync.RWMutex{},
-	}
+// ExtensionRemoved says that the extension ID (of type Type) was removed from the bank.
+type ExtensionRemoved struct {
+	ID   string
+	Type Type
 }
 
-func (b *UnifiedBank) Lock() {
-	b.mu.Lock()
+// CustomSourcesChanged says that the custom source ID was added, replaced or removed.
+type CustomSourcesChanged struct {
+	ID string
 }
 
-func (b *UnifiedBank) Unlock() {
-	b.mu.Unlock()
-}
-
-func (b *UnifiedBank) Reset() {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.extensions = newBankMap[string, BaseExtension]()
-}
-
-func (b *UnifiedBank) Subscribe(id string) *BankSubscriber {
-	sub := &BankSubscriber{
-		id:                     id,
-		extensionAddedCh:       make(chan struct{}, 100),
-		extensionRemovedCh:     make(chan struct{}, 100),
-		customSourcesChangedCh: make(chan struct{}, 100),
-	}
-	b.subscribers.Set(id, sub)
-	return sub
-}
-
-func (b *UnifiedBank) Unsubscribe(id string) {
-	sub, ok := b.subscribers.Get(id)
-	if !ok {
-		return
-	}
-	sub.closeOnce.Do(func() {
-		// Garceslab Anime: close under sub.mu, the lock notify holds while it sends. It used b.mu,
-		// so a notification still pending from Set or Delete could send on a closed channel and
-		// panic.
-		sub.mu.Lock()
-		sub.closed.Store(true)
-		close(sub.extensionAddedCh)
-		close(sub.extensionRemovedCh)
-		close(sub.customSourcesChangedCh)
-		sub.mu.Unlock()
-	})
-	b.subscribers.Delete(id)
-	return
-}
-
-func (b *UnifiedBank) RemoveExternalExtensions() {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-
-	var ids []string
-	b.extensions.Range(func(id string, ext BaseExtension) bool {
-		if ext.GetManifestURI() != "builtin" {
-			ids = append(ids, id)
-		}
-		return true
-	})
-
-	for _, id := range ids {
-		b.Delete(id)
-	}
-}
-
-func (b *UnifiedBank) Set(id string, ext BaseExtension) {
-	// Add the extension to the map
-	b.extensions.Set(id, ext)
-
-	// Notify listeners that an extension has been added
-	b.notifyAll(func(sub *BankSubscriber) {
-		sub.notify(sub.extensionAddedCh, ext.GetType() == TypeCustomSource)
-	})
-}
-
-func (b *UnifiedBank) Get(id string) (BaseExtension, bool) {
-	//b.mu.RLock()
-	//defer b.mu.RUnlock()
-	return b.extensions.Get(id)
-}
-
-func (b *UnifiedBank) Delete(id string) {
-	ext, ok := b.extensions.Get(id)
-	if !ok {
-		return
-	}
-	// Delete the extension from the map
-	b.extensions.Delete(id)
-
-	// Notify listeners that an extension has been removed
-	b.notifyAll(func(sub *BankSubscriber) {
-		sub.notify(sub.extensionRemovedCh, ext.GetType() == TypeCustomSource)
-	})
-}
-
-// notifyAll signals the subscribers there are now, before returning.
-//
-// Garceslab Anime: Set and Delete notified from a goroutine, which could run after a newer
-// subscriber had joined. That subscriber already saw the change when it read the bank, but was
-// told about it again and reloaded for nothing (the custom source manager emptied its list, the
-// torrent repository dropped its search caches; #72). notify never blocks, so the goroutine
-// isn't needed.
-func (b *UnifiedBank) notifyAll(f func(sub *BankSubscriber)) {
-	b.subscribers.Range(func(_ string, sub *BankSubscriber) bool {
-		f(sub)
-		return true
-	})
-}
-
-// notify signals a change on ch and, for a custom source, on customSourcesChangedCh.
-//
-// Garceslab Anime: the signals don't block. They only say "something changed" and listeners
-// read the bank again, so a signal already waiting in the buffer is enough. A listener that
-// never reads one of the channels (the custom source manager ignores added/removed) used to
-// fill its buffer after 100 changes and leave every later notification blocked for good.
-func (sub *BankSubscriber) notify(ch chan struct{}, customSource bool) {
-	sub.mu.Lock()
-	defer sub.mu.Unlock()
-	if sub.closed.Load() {
-		return
-	}
-	select {
-	case ch <- struct{}{}:
-	default:
-	}
-	if customSource {
-		select {
-		case sub.customSourcesChangedCh <- struct{}{}:
-		default:
-		}
-	}
-}
-
-func (b *UnifiedBank) Range(f func(id string, ext BaseExtension) bool) {
-	// No need to lock
-	b.extensions.Range(f)
-}
-
-func (b *BankSubscriber) OnExtensionAdded() <-chan struct{} {
-	return b.extensionAddedCh
-}
-
-func (b *BankSubscriber) OnExtensionRemoved() <-chan struct{} {
-	return b.extensionRemovedCh
-}
-
-func (b *BankSubscriber) OnCustomSourcesChanged() <-chan struct{} {
-	return b.customSourcesChangedCh
-}
-
-func (b *BankSubscriber) ID() string {
-	return b.id
-}
-
-func GetExtension[T BaseExtension](bank *UnifiedBank, id string) (ret T, ok bool) {
-	ext, ok := bank.extensions.Get(id)
+// GetExtension returns the extension under id if it is a T.
+func GetExtension[T BaseExtension](bank UnifiedBank, id string) (ret T, ok bool) {
+	ext, ok := bank.Get(id)
 	if !ok {
 		return
 	}
@@ -190,8 +82,10 @@ func GetExtension[T BaseExtension](bank *UnifiedBank, id string) (ret T, ok bool
 	return
 }
 
-func RangeExtensions[T BaseExtension](bank *UnifiedBank, f func(id string, ext T) bool) {
-	bank.extensions.Range(func(id string, ext BaseExtension) bool {
+// RangeExtensions calls f for each extension that is a T, until f returns false (see
+// UnifiedBank.Range).
+func RangeExtensions[T BaseExtension](bank UnifiedBank, f func(id string, ext T) bool) {
+	bank.Range(func(id string, ext BaseExtension) bool {
 		if typedExt, ok := ext.(T); ok {
 			return f(id, typedExt)
 		}

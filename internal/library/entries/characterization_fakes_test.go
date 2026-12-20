@@ -18,6 +18,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -42,7 +43,7 @@ func newCharMetadataProvider(t *testing.T) *charMetadataProvider {
 	t.Helper()
 	env := testutil.NewTestEnv(t)
 	return &charMetadataProvider{
-		Provider: metadata_provider.NewTestProviderWithEnv(env, env.MustNewDatabase(env.Logger())),
+		Provider: metadata_provider.NewTestProviderWithEnv(env, env.MustNewDatabase(env.Logger()), extbank.NewStandalone()),
 		metadata: map[int]*metadata.AnimeMetadata{},
 		calls:    map[int]int{},
 	}

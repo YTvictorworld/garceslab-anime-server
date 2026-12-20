@@ -40,7 +40,7 @@ type (
 		gojaRuntimeManager *goja_runtime.Manager
 		// Extension bank
 		// - When reloading extensions, external extensions are removed & re-added
-		extensionBankRef *util.Ref[*extension.UnifiedBank]
+		extensionBankRef *util.Ref[extension.UnifiedBank]
 
 		invalidExtensions  *result.Map[string, *extension.InvalidExtension]
 		disabledExtensions *result.Map[string, *extension.Extension]
@@ -151,7 +151,7 @@ type NewRepositoryOptions struct {
 	WSEventManager   events.WSEventManagerInterface
 	FileCacher       *filecache.Cacher
 	HookManager      hook.Manager
-	ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+	ExtensionBankRef *util.Ref[extension.UnifiedBank]
 	// PluginDataStore keeps the plugins' $storage data (the module's infrastructure/sqlite).
 	PluginDataStore plugin.PluginDataStore
 }
@@ -530,7 +530,7 @@ func (r *Repository) GetLoadedExtension(id string) (extension.BaseExtension, boo
 	return nil, false
 }
 
-func (r *Repository) GetExtensionBank() *extension.UnifiedBank {
+func (r *Repository) GetExtensionBank() extension.UnifiedBank {
 	return r.extensionBankRef.Get()
 }
 

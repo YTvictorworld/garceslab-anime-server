@@ -112,7 +112,7 @@ func profilesPlatformEnabled(cfg *Config) bool {
 // newProfilesRuntime builds the shared anonymous metadata service and the router on the profiles
 // module's parts.
 func newProfilesRuntime(parts *ProfilesParts, database *db.Database,
-	extensionBankRef *util.Ref[*extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
+	extensionBankRef *util.Ref[extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
 	anilistCacheDir string, logger *zerolog.Logger, newHistory func(db *sqlitex.DB) continuity.HistoryStore, newLists NewProfileListsFunc) *ProfilesRuntime {
 
 	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)

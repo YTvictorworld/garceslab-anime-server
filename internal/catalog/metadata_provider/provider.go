@@ -30,7 +30,7 @@ type (
 		fileCacher          *filecache.Cacher
 		animeMetadataCache  *result.BoundedCache[string, *metadata.AnimeMetadata]
 		singleflight        *singleflight.Group
-		extensionBankRef    *util.Ref[*extension.UnifiedBank]
+		extensionBankRef    *util.Ref[extension.UnifiedBank]
 		customSourceManager *customsource.Manager
 		db                  *db.Database
 		useFallbackProvider atomic.Bool
@@ -40,7 +40,7 @@ type (
 		Logger           *zerolog.Logger
 		FileCacher       *filecache.Cacher
 		Database         *db.Database
-		ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+		ExtensionBankRef *util.Ref[extension.UnifiedBank]
 	}
 
 	Provider interface {

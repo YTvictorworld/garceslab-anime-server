@@ -17,6 +17,7 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
 	"seanime/internal/modules/extensions/application/plugin"
 	plugin_ui "seanime/internal/modules/extensions/application/plugin/ui"
@@ -116,7 +117,7 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	}
 	wsEventManager := events.NewMockWSEventManager(logger)
 	anilistClientRef := util.NewRef[anilist.AnilistClient](newPluginTestAnilistClient())
-	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
+	extensionBankRef := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
 	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	// The platform treats the fixture client as a logged-in user; the test client wraps
 	// it, so set a user the same way.
@@ -196,7 +197,7 @@ func TestGojaPluginAnime(t *testing.T) {
 		Logger:           logger,
 		FileCacher:       lo.Must(filecache.NewCacher(t.TempDir())),
 		Database:         database,
-		ExtensionBankRef: util.NewRef(extension.NewUnifiedBank()),
+		ExtensionBankRef: util.NewRef[extension.UnifiedBank](extbank.NewStandalone()),
 	})}
 	metadataProviderRef := util.NewRef[metadata_provider.Provider](metadataProvider)
 
