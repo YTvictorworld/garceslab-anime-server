@@ -395,8 +395,13 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 		playlist: playlist,
 		options:  options,
 	})
+	// A new playlist starts from no current episode: the previous playlist's goroutine no longer
+	// resets them once it was replaced (they are this playlist's from now on), and an episode left
+	// from it would make this playlist look for the episode after one it doesn't have.
+	m.currentEpisode = mo.None[*anime.PlaylistEpisode]()
 	m.ctx, m.cancel = ctx, cancel
 	m.stateMu.Unlock()
+	m.state.Store(StateIdle)
 
 	m.sendCurrentPlaylistToClient()
 
@@ -408,7 +413,8 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 	// failThisPlaylist stops this playlist after a recovered panic (not a newer one started since:
 	// the check that it is still current and the stop are one step under m.mu).
 	failThisPlaylist := func() {
-		m.failPlaylistIfCurrent(func() bool { return m.ctx == ctx })
+		// Not once it was stopped either: a late panic must not toast or stop it again.
+		m.failPlaylistIfCurrent(func() bool { return m.ctx == ctx && ctx.Err() == nil })
 	}
 
 	// continue in goroutine

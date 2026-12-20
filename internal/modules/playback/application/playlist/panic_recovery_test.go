@@ -91,3 +91,35 @@ func TestPanicOfAnOldPlaylistDoesNotStopANewerOne(t *testing.T) {
 	}, 300*time.Millisecond, 5*time.Millisecond, "the old playlist's panic stopped the newer playlist")
 	h.manager.StopPlaylist("done")
 }
+
+// Review of #336: once a replaced playlist's goroutine stopped resetting the state (it belonged to
+// the newer playlist), nothing cleared the previous playlist's current episode when a new playlist
+// started. The new playlist then looked for the episode after the old one in its own list, found
+// none, and played nothing. Starting a playlist must start from a clean current episode and state.
+func TestStartingAPlaylistOverAnotherPlaysItsFirstEpisode(t *testing.T) {
+	h := newPlaylistTestWrapper(t)
+	h.waitForClientSubscriber(t, "playlist-manager")
+
+	first := newPlaylistFixture("first", newStreamPlaylistEpisode(951, 1, "1"), newStreamPlaylistEpisode(951, 2, "2"))
+	h.persistPlaylist(t, first)
+	h.sendPlaylistClientEvent(t, "web", ClientEvent{Type: ClientEventStart, Payload: startPlaylistPayload{
+		DbId:                    first.DbId,
+		ClientId:                "web",
+		LocalFilePlaybackMethod: ClientPlaybackMethodNativePlayer,
+		StreamPlaybackMethod:    ClientPlaybackMethodNativePlayer,
+	}})
+	require.Eventually(t, func() bool {
+		ep := h.currentEpisode()
+		return ep != nil && ep.Episode.BaseAnime.ID == 951
+	}, 5*time.Second, time.Millisecond, "the first playlist never played")
+
+	// The new start wins: it runs before the first playlist's goroutine sees its context end.
+	second := newPlaylistFixture("second", newStreamPlaylistEpisode(952, 1, "1"))
+	h.manager.startPlaylist(second, newClientPlaylistOptions("web"))
+
+	require.Eventually(t, func() bool {
+		ep := h.currentEpisode()
+		return ep != nil && ep.Episode.BaseAnime.ID == 952
+	}, 5*time.Second, time.Millisecond, "the new playlist did not play its first episode")
+	h.manager.StopPlaylist("done")
+}
