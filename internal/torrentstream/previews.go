@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playbackcontracts "seanime/internal/modules/playback/contracts"
 	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
@@ -40,16 +41,27 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 	defer util.HandlePanicInModuleWithError("torrentstream/GetTorrentFilePreviewsFromManualSelection", &err)
 
 	if opts.Torrent == nil || opts.Magnet == "" || opts.Media == nil {
-		return nil, fmt.Errorf("torrentstream: Invalid options")
+		return nil, &playbackcontracts.FilePreviewsError{
+			Reason:  playbackcontracts.FileListInvalidTorrent,
+			Message: "No release to read the files of: the torrent, its magnet link or the anime is missing.",
+			Err:     errInvalidPreviewOptions,
+		}
 	}
 
 	r.logger.Trace().Str("hash", opts.Torrent.InfoHash).Msg("torrentstream: Getting file previews for torrent selection")
 
-	selectedTorrent, err := r.client.AddTorrent(context.Background(), opts.Magnet)
+	// #151: the file chooser gives up before the TV's request does (45 s), so the TV gets the
+	// reason instead of its own timeout.
+	ctx, cancel := context.WithTimeout(context.Background(), previewMetadataTimeout)
+	defer cancel()
+	selectedTorrent, err := r.client.AddTorrentForPreview(ctx, opts.Magnet)
 	if err != nil {
 		r.logger.Error().Err(logging.RedactError(err)).Str("magnet", logging.RedactMagnet(opts.Magnet)).Msg("torrentstream: Error adding torrent") // #278: no tracker passkey
-		return nil, err
+		return nil, filePreviewsError(err)                                                                                                         // #151: with its reason
 	}
+
+	// #151: an empty list is answered as [], not left out.
+	ret = make([]*FilePreview, 0, len(selectedTorrent.Files()))
 
 	fileMetadataMap := make(map[string]*habari.Metadata)
 	wg := sync.WaitGroup{}
@@ -133,8 +145,12 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 		return a.Index - b.Index
 	})
 
-	r.logger.Debug().Str("hash", opts.Torrent.InfoHash).Msg("torrentstream: Got file previews for torrent selection, dropping torrent")
-	go selectedTorrent.Drop()
+	// Garceslab Anime (#151): the torrent is not dropped here. A stream start on the same release
+	// gets the same torrent from the client and may be using it already (the user pressed play
+	// while the list loaded); the next torrent added drops it (dropExcessTorrents), or the idle
+	// cleanup after a few minutes unused (AddTorrentForPreview), and a start on this release
+	// meanwhile finds its metadata at once.
+	r.logger.Debug().Str("hash", opts.Torrent.InfoHash).Msg("torrentstream: Got file previews for torrent selection")
 
 	return
 }

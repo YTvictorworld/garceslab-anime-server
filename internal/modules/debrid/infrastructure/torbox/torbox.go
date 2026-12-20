@@ -181,7 +181,9 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 	}
 
 	if !ret.Success {
-		return nil, fmt.Errorf("request failed: %s", ret.Detail)
+		// Garceslab Anime (#151): typed (same message as before), so the swarm lookup can tell
+		// TorBox's own "couldn't read the metadata" answer from an outage.
+		return nil, &apiFailure{detail: ret.Detail}
 	}
 
 	return &ret, nil
@@ -539,8 +541,10 @@ func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.
 
 	cache := t.fileLists()
 	info, known := cache.get(opts.InfoHash)
+	var cErr error
 	if !known {
-		found, cErr := t.checkCachedFiles(context.Background(), []string{opts.InfoHash})
+		var found map[string]*debrid.TorrentInfo
+		found, cErr = t.checkCachedFiles(context.Background(), []string{opts.InfoHash})
 		if cErr != nil {
 			t.logger.Debug().Str("error", cErr.Error()).Msg("torbox: Cache check failed, trying torrent info")
 		}
@@ -548,6 +552,12 @@ func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.
 	}
 	if info != nil && len(info.Files) > 0 {
 		return info, nil
+	}
+
+	// Garceslab Anime (#151): an invalid key fails the cache check too; it isn't a release
+	// that isn't ready, so don't fall back to the swarm (it would fail the same way).
+	if !known && isAuthFailure(cErr) {
+		return nil, authFailure(cErr)
 	}
 
 	// Not cached (or listed without files): ask the swarm, briefly.

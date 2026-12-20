@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"path"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -309,13 +310,44 @@ func (t *TorBox) matchFile(tr *Torrent, fileId string) *File {
 
 // swarmUnavailable marks a failed swarm lookup as debrid.ErrFileListUnavailable, so the stream
 // start can add the torrent and read its files from the account instead (issue: uncached
-// releases couldn't be played when TorBox couldn't read their metadata in time). A missing API
-// key or a rate limit is not a "not available yet".
+// releases couldn't be played when TorBox couldn't read their metadata in time).
+//
+// Garceslab Anime (#151): only a lookup that ran out of time or TorBox's own failure answer
+// (HTTP 200, "success": false: it couldn't read the metadata from the swarm) means "not
+// available yet". An HTTP error (5xx, 404…), a refused connection or a missing API key is a
+// failure of the service and is returned as it is; 401 and 403 (an invalid key) also say
+// debrid.ErrNotAuthenticated. A rate limit (429) isn't "not available yet" either.
 func swarmUnavailable(err error) error {
-	if err == nil || errors.Is(err, debrid.ErrNotAuthenticated) || errors.Is(err, debrid.ErrRateLimited) {
+	if err == nil {
+		return nil
+	}
+	if isAuthFailure(err) {
+		return authFailure(err)
+	}
+	var af *apiFailure
+	if errors.Is(err, context.DeadlineExceeded) || errors.As(err, &af) {
+		return fmt.Errorf("%w (%w)", err, debrid.ErrFileListUnavailable)
+	}
+	return err
+}
+
+// apiFailure is TorBox's failure answer to a request it took (HTTP 2xx, "success": false).
+type apiFailure struct{ detail string }
+
+func (e *apiFailure) Error() string { return "request failed: " + e.detail }
+
+// isAuthFailure tells whether TorBox refused the API key (401 or 403).
+func isAuthFailure(err error) bool {
+	var se *statusError
+	return errors.As(err, &se) && (se.code == http.StatusUnauthorized || se.code == http.StatusForbidden)
+}
+
+// authFailure is err marked as debrid.ErrNotAuthenticated (no-op if it already is).
+func authFailure(err error) error {
+	if errors.Is(err, debrid.ErrNotAuthenticated) {
 		return err
 	}
-	return fmt.Errorf("%w (%w)", err, debrid.ErrFileListUnavailable)
+	return fmt.Errorf("%w (%w)", err, debrid.ErrNotAuthenticated)
 }
 
 // AddedTorrentFiles lists the files of the account's torrent id (debrid.AddedTorrentFileLister),

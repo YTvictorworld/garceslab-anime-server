@@ -66165,6 +66165,110 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/contracts/file_previews.go",
+    "filename": "file_previews.go",
+    "name": "FilePreviewsReason",
+    "formattedName": "DebridClient_FilePreviewsReason",
+    "package": "modules/playback/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"FILE_LIST_PENDING\"",
+        "\"DEBRID_ERROR\"",
+        "\"TORRENT_ERROR\"",
+        "\"INVALID_TORRENT\""
+      ]
+    },
+    "comments": [
+      " FilePreviewsReason is the machine code of a FilePreviewsError."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/file_previews.go",
+    "filename": "file_previews.go",
+    "name": "FilePreviewsError",
+    "formattedName": "DebridClient_FilePreviewsError",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "FilePreviewsReason",
+        "typescriptType": "DebridClient_FilePreviewsReason",
+        "usedTypescriptType": "DebridClient_FilePreviewsReason",
+        "usedStructName": "modules/playback/contracts.FilePreviewsReason",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "Message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Retryable",
+        "jsonName": "Retryable",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CanStartWithoutFile",
+        "jsonName": "CanStartWithoutFile",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Err",
+        "jsonName": "Err",
+        "goType": "error",
+        "typescriptType": "DebridClient_error",
+        "usedTypescriptType": "DebridClient_error",
+        "usedStructName": "modules/playback/contracts.error",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " FilePreviewsError is a failed file list of a release, with its reason. Error() is the text a",
+      " client may show: it names no debrid service and holds no link."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/file_previews.go",
+    "filename": "file_previews.go",
+    "name": "FilePreviewsDetails",
+    "formattedName": "DebridClient_FilePreviewsDetails",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "CanStartWithoutFile",
+        "jsonName": "canStartWithoutFile",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " FilePreviewsDetails is the \"details\" of a FILE_LIST_PENDING answer."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/contracts/matroska/metadata.go",
     "filename": "metadata.go",
     "name": "TrackType",
@@ -97166,6 +97270,76 @@
     ]
   },
   {
+    "filepath": "../internal/shared/httpx/coded_error.go",
+    "filename": "coded_error.go",
+    "name": "CodedError",
+    "formattedName": "CodedError",
+    "package": "httpx",
+    "fields": [
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Code",
+        "jsonName": "Code",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Retryable",
+        "jsonName": "Retryable",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "Details",
+        "goType": "any",
+        "typescriptType": "any",
+        "usedStructName": "httpx.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "Message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Err",
+        "jsonName": "Err",
+        "goType": "error",
+        "typescriptType": "error",
+        "usedTypescriptType": "error",
+        "usedStructName": "httpx.error",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CodedError is an error answered with a machine code. Its Error() is the text clients read in",
+      " \"error\"; Err, the cause, is for errors.Is and errors.As and is never written to the client."
+    ]
+  },
+  {
     "filepath": "../internal/shared/httpx/response.go",
     "filename": "response.go",
     "name": "Response",
@@ -97177,6 +97351,34 @@
         "jsonName": "error",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ErrorCode",
+        "jsonName": "errorCode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Retryable",
+        "jsonName": "retryable",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Details",
+        "jsonName": "details",
+        "goType": "any",
+        "typescriptType": "any",
+        "usedStructName": "httpx.any",
         "required": false,
         "public": true,
         "comments": []
@@ -97195,7 +97397,8 @@
     ],
     "comments": [
       " Response is the body of every API answer: {\"data\": …} on success, {\"error\": \"…\"} on failure.",
-      " The web and the TV read this shape, so it must not change."
+      " The web and the TV read this shape, so it must not change. An error with a machine code",
+      " (Coded) also fills \"errorCode\", \"retryable\" and \"details\"; they are left out otherwise."
     ]
   },
   {
@@ -99408,6 +99611,55 @@
         "comments": [
           " Track when we last logged progress"
         ]
+      },
+      {
+        "name": "waitersMu",
+        "jsonName": "waitersMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "waiters",
+        "jsonName": "waiters",
+        "goType": "map[metainfo.Hash]int",
+        "typescriptType": "Record\u003cHash, number\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "claimed",
+        "jsonName": "claimed",
+        "goType": "map[metainfo.Hash]bool",
+        "typescriptType": "Record\u003cHash, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "idleTimers",
+        "jsonName": "idleTimers",
+        "goType": "map[metainfo.Hash]idleTimer",
+        "typescriptType": "Record\u003cTorrentstream_Hash, Torrentstream_idleTimer\u003e",
+        "usedTypescriptType": "Torrentstream_idleTimer",
+        "usedStructName": "torrentstream.idleTimer",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "afterFunc",
+        "jsonName": "afterFunc",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []

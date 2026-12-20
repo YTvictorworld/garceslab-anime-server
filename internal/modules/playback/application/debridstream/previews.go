@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	debrid "seanime/internal/modules/debrid/contracts"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
@@ -17,7 +18,11 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 	defer util.HandlePanicInModuleWithError("debrid_client/GetTorrentFilePreviewsFromManualSelection", &err)
 
 	if opts.Torrent == nil || opts.Magnet == "" || opts.Media == nil {
-		return nil, fmt.Errorf("torrentstream: Invalid options")
+		return nil, &playback.FilePreviewsError{
+			Reason:  playback.FileListInvalidTorrent,
+			Message: "No release to read the files of: the torrent, its magnet link or the anime is missing.",
+			Err:     errInvalidPreviewOptions,
+		}
 	}
 
 	r.logger.Trace().Str("hash", opts.Torrent.InfoHash).Msg("debridstream: Getting file previews for torrent selection")
@@ -29,8 +34,13 @@ func (r *Repository) GetTorrentFilePreviewsFromManualSelection(opts *GetTorrentF
 	if err != nil {
 		// #278: the magnet link's trackers can hold a private tracker's passkey; log its hash only.
 		r.logger.Error().Err(logging.RedactError(err)).Str("magnet", logging.RedactMagnet(opts.Magnet)).Msgf("debridstream: Error adding torrent %s", opts.Torrent.InfoHash)
-		return nil, clientError(err) // shown on the file list: no link, no service name
+		// #151: shown on the file list with its reason (no link, no service name).
+		provider, pErr := r.GetProvider()
+		return nil, filePreviewsError(err, pErr == nil && supportsPendingFiles(provider))
 	}
+
+	// #151: an empty list (the release holds no video file) is answered as [], not left out.
+	ret = make([]*FilePreview, 0, len(torrentInfo.Files))
 
 	fileMetadataMap := make(map[string]*habari.Metadata)
 	wg := sync.WaitGroup{}
