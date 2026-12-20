@@ -1015,6 +1015,16 @@ it takes):
   `database/db/player_settings_race_test.go`), so nothing shared is reset, and the settings tests
   wait for each call to end (`requirePromiseFulfilled`, `settingsCallDeadline`), failing at once
   with the reason if it is rejected.
+- **An episode that ends while the playlist is still loading it moves on to the next one** (#304):
+  the playlist dropped a request to play the next episode while another load was still running
+  (an "is loading" flag), so an episode that ended before the load of that same episode had
+  finished left the playlist stuck on it. It now waits for that load and only skips when the
+  playlist already moved past the episode that ended, so one ending never advances twice
+  (`TestPlaylistManagerEpisodeEndedWhileItsLoadIsFinishingStillAdvances` holds the load's "play
+  episode" event in `playlist/manager_test.go`). The current episode changes before the "play
+  episode" event is sent, in the order a client receives them (the current playlist, then the
+  event); `TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode` waits for the event itself
+  (`waitForPlayEpisode`), not for the current episode.
 
 ## Race detector in CI
 

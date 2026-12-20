@@ -154,6 +154,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Tests that lock what the debrid providers do today (#202)](modifications/playback-and-debrid/2026-12-debrid-characterization-tests-202.md)
 - [2026-12 · Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service](modifications/playback-and-debrid/2026-12-debrid-start-stall-cut-no-lookup-neutral-messages.md)
 - [2026-12 · Seeking in a direct stream no longer waits for the disk (#199)](modifications/playback-and-debrid/2026-12-direct-stream-seek-under-load-199.md)
+- [2026-12 · A playlist moves on to the next episode even when the episode ends while it is still loading (#304)](modifications/playback-and-debrid/2026-12-playlist-next-episode-not-dropped-304.md)
 - [2026-12 · Adding a debrid torrent or listing a release's files without an anime answers 400, not 500 (#209)](modifications/playback-and-debrid/2026-12-requests-without-media-209.md)
 - [2026-12 · TorBox: a just-added torrent not listed yet (#85)](modifications/playback-and-debrid/2026-12-torbox-not-listed-yet-85.md)
 - [2026-12 · The transcoder answers when ffprobe fails, and a settings save always applies (#244, #246, #247)](modifications/playback-and-debrid/2026-12-transcoder-failures-and-restarts-244-246-247.md)
