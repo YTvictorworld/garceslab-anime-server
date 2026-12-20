@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -88,10 +87,12 @@ type Fetch struct {
 	deliver func(fn func())
 
 	// Garceslab Anime (#302): test seams. rootCAs, when set, replaces the system certificate
-	// authorities (a test trusts its own TLS server); lookupIP, when set, replaces DNS for the
-	// private-address check of redirects.
+	// authorities (a test trusts its own TLS server). lookupIP, when set, replaces DNS for the
+	// connections of followed redirects, and dialAddr maps the address they connect to (a test
+	// sends a made-up public or private address to its own server); see fetch_redirect_guard.go.
 	rootCAs  *x509.CertPool
 	lookupIP func(ctx context.Context, host string) ([]netip.Addr, error)
+	dialAddr func(ap netip.AddrPort) string
 }
 
 func (f *Fetch) SetAnilistToken(token string) {
@@ -303,12 +304,13 @@ func (f *Fetch) isURLAllowed(urlStr string) bool {
 	if err != nil {
 		return false
 	}
-	return f.matchesRules(u, true)
+	return f.matchesRules(u, false)
 }
 
-// matchesRules reports whether u matches one of the allowed-domain rules. With useWildcard false
-// the "*" rule is skipped: only a rule that names u's host counts.
-func (f *Fetch) matchesRules(u *url.URL, useWildcard bool) bool {
+// matchesRules reports whether u matches one of the allowed-domain rules. With explicitHost the
+// "*" rule and the subdomain rules (*.example.com) are skipped: only a rule that names u's host
+// itself counts (#302, a private address on a redirect).
+func (f *Fetch) matchesRules(u *url.URL, explicitHost bool) bool {
 	if len(f.rules) == 0 {
 		return false
 	}
@@ -318,9 +320,12 @@ func (f *Fetch) matchesRules(u *url.URL, useWildcard bool) bool {
 
 	for _, rule := range f.rules {
 		if rule.wildcard {
-			if useWildcard {
+			if !explicitHost {
 				return true
 			}
+			continue
+		}
+		if explicitHost && rule.subdomain {
 			continue
 		}
 
@@ -377,80 +382,6 @@ func (f *Fetch) matchesRules(u *url.URL, useWildcard bool) bool {
 	}
 
 	return false
-}
-
-// maxFetchRedirects is how many redirects a fetch follows, req's default.
-const maxFetchRedirects = 10
-
-// Garceslab Anime (#302): checkRedirect is the redirect policy of every followed redirect. The
-// allowed domains were checked only on the first URL, so a server on an allowed domain (or anyone
-// able to change its answer) could send the extension to any other site, or to the machine and
-// the local network the server runs on. Every hop now goes through the same checks as the first
-// URL (allowed domains, strict mode), and:
-//   - only http and https: no redirect to file:, data: or anything else;
-//   - a redirect from a public address to a private or loopback one is refused unless an
-//     allowed-domain rule names that host (the "*" rule doesn't count). An extension that may
-//     reach every domain can fetch a local address directly, but a site it fetches must not be
-//     able to point it there. A redirect back to the host the extension asked for, or sent by a
-//     host on a private address, is not limited.
-func (f *Fetch) checkRedirect(r *http.Request, via []*http.Request) error {
-	target := r.URL
-	if target.Scheme != "http" && target.Scheme != "https" {
-		return fmt.Errorf("network access denied: redirect to '%s' refused, fetch follows only http and https redirects", target.Redacted())
-	}
-	if !f.matchesRules(target, true) {
-		return fmt.Errorf("network access denied: redirect to '%s' does not match any allowed domain patterns", target.Redacted())
-	}
-	if err := security.ValidateOutboundUrl(target.String()); err != nil {
-		return fmt.Errorf("network access denied: redirect to '%s': %w", target.Redacted(), err)
-	}
-	if len(via) == 0 || via[0].URL == nil || via[len(via)-1].URL == nil {
-		return nil
-	}
-	// The extension asked for via[0] itself; via[len(via)-1] is the hop that sent this redirect.
-	first, from := via[0].URL, via[len(via)-1].URL
-	if strings.EqualFold(target.Hostname(), first.Hostname()) || f.matchesRules(target, false) {
-		return nil
-	}
-	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
-	defer cancel()
-	// A host that doesn't resolve counts as private: refusing it costs nothing, the request to it
-	// would fail anyway.
-	if targetPrivate, resolved := f.hostIsPrivate(ctx, target.Hostname()); !targetPrivate && resolved {
-		return nil
-	}
-	if fromPrivate, _ := f.hostIsPrivate(ctx, from.Hostname()); fromPrivate {
-		return nil
-	}
-	return fmt.Errorf("network access denied: redirect from '%s' to '%s' refused, a site may not send an extension to a private or local address that isn't in its allowed domains", from.Host, target.Redacted())
-}
-
-// hostIsPrivate reports whether host is a loopback or private network address, or a name that
-// resolves to one; resolved is false when the name could not be resolved.
-func (f *Fetch) hostIsPrivate(ctx context.Context, host string) (private bool, resolved bool) {
-	host = strings.TrimSuffix(strings.ToLower(host), ".")
-	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
-		return true, true
-	}
-	if addr, err := netip.ParseAddr(host); err == nil {
-		return security.IsPrivateNetworkAddr(addr), true
-	}
-	lookup := f.lookupIP
-	if lookup == nil {
-		lookup = func(ctx context.Context, host string) ([]netip.Addr, error) {
-			return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-		}
-	}
-	addrs, err := lookup(ctx, host)
-	if err != nil || len(addrs) == 0 {
-		return false, false
-	}
-	for _, addr := range addrs {
-		if security.IsPrivateNetworkAddr(addr) {
-			return true, true
-		}
-	}
-	return false, true
 }
 
 func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
@@ -627,8 +558,10 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 				return fmt.Errorf("redirect mode error: received redirect to %s", req.URL.String())
 			})
 		default:
-			// (#302) Every hop is checked like the first URL.
-			reqClient.SetRedirectPolicy(req.MaxRedirectPolicy(maxFetchRedirects), f.checkRedirect)
+			// (#302) Every hop is checked like the first URL, and where it connects (fetch_redirect_guard.go).
+			guard := f.newRedirectGuard(reqClient)
+			reqClient.SetRedirectPolicy(req.MaxRedirectPolicy(maxFetchRedirects), guard.checkRedirect)
+			reqClient.SetDial(guard.dialContext)
 		}
 
 		request := reqClient.R()

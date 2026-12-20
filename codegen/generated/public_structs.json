@@ -50493,6 +50493,15 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "dialAddr",
+        "jsonName": "dialAddr",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/netip"
 	"net/url"
 	"strings"
 	"sync/atomic"
@@ -37,9 +36,15 @@ type fetchOutcome struct {
 // allowedDomains, and waits for its promise.
 func runFetch(t *testing.T, allowedDomains []string, rootCAs *x509.CertPool, js string) fetchOutcome {
 	t.Helper()
+	return runFetchWith(t, allowedDomains, func(f *Fetch) { f.rootCAs = rootCAs }, js)
+}
+
+// runFetchWith is runFetch with setup run on the Fetch before the call (the test seams).
+func runFetchWith(t *testing.T, allowedDomains []string, setup func(f *Fetch), js string) fetchOutcome {
+	t.Helper()
 	vm := goja.New()
 	f := BindFetch("", vm, allowedDomains)
-	f.rootCAs = rootCAs
+	setup(f)
 	defer f.Close()
 
 	lock := gojautil.RuntimeLock(vm)
@@ -238,76 +243,6 @@ func TestFetchAcceptsTrustedCertificate(t *testing.T) {
 					require.Equal(t, "proto=1", out.body)
 				}
 			})
-		})
-	}
-}
-
-// The private-address rule of redirects, with DNS faked: a site on a public address may not send
-// the extension to a private or loopback one, unless an allowed-domain rule names that host.
-func TestFetchRedirectFromPublicToPrivateAddress(t *testing.T) {
-	fakeDNS := map[string][]netip.Addr{
-		"cdn.example.com":    {netip.MustParseAddr("93.184.216.34")},
-		"other.example.org":  {netip.MustParseAddr("93.184.216.35")},
-		"rebind.example.com": {netip.MustParseAddr("10.0.0.7")},
-		"nas.lan":            {netip.MustParseAddr("192.168.1.20")},
-		"tv.lan":             {netip.MustParseAddr("192.168.1.30")},
-	}
-	lookup := func(_ context.Context, host string) ([]netip.Addr, error) {
-		if addrs, ok := fakeDNS[host]; ok {
-			return addrs, nil
-		}
-		return nil, fmt.Errorf("no such host %q", host)
-	}
-
-	cases := []struct {
-		name    string
-		allowed []string
-		from    string // the URL the extension asked for
-		via     string // a hop between from and to, if any
-		to      string
-		denied  string // "" = allowed
-	}{
-		{"public to public", []string{"*"}, "https://cdn.example.com/a", "", "https://other.example.org/b", ""},
-		{"public to loopback IP", []string{"*"}, "https://cdn.example.com/a", "", "http://127.0.0.1:8080/admin", "private or local address"},
-		{"public to localhost", []string{"*"}, "https://cdn.example.com/a", "", "http://localhost:43211/api", "private or local address"},
-		{"public to LAN IP", []string{"*"}, "https://cdn.example.com/a", "", "http://192.168.1.1/", "private or local address"},
-		{"public to IPv6 loopback", []string{"*"}, "https://cdn.example.com/a", "", "http://[::1]:8080/", "private or local address"},
-		{"public to name resolving to private", []string{"*"}, "https://cdn.example.com/a", "", "http://rebind.example.com/", "private or local address"},
-		{"public to name that doesn't resolve", []string{"*"}, "https://cdn.example.com/a", "", "http://nowhere.invalid/", "private or local address"},
-		{"public to private named in the allowed domains", []string{"cdn.example.com", "http://192.168.1.1"}, "https://cdn.example.com/a", "", "http://192.168.1.1/", ""},
-		{"public to private matched by a subdomain rule", []string{"*.example.com"}, "https://cdn.example.com/a", "", "http://rebind.example.com/", ""},
-		{"private to private", []string{"*"}, "http://nas.lan:3000/a", "", "http://tv.lan:8080/b", ""},
-		{"private IP to loopback", []string{"*"}, "http://192.168.1.20/a", "", "http://127.0.0.1:8080/b", ""},
-		{"same host", []string{"*"}, "http://localhost:3000/a", "", "http://localhost:3000/b", ""},
-		{"private, public, then private", []string{"*"}, "http://nas.lan:3000/a", "https://cdn.example.com/b", "http://tv.lan:8080/c", "redirect from 'cdn.example.com'"},
-		{"public, public, back to the private host asked for", []string{"*"}, "http://localhost:3000/a", "https://cdn.example.com/b", "http://localhost:3000/c", ""},
-		{"not in the allowed domains", []string{"cdn.example.com"}, "https://cdn.example.com/a", "", "https://other.example.org/b", "does not match any allowed domain patterns"},
-		{"file scheme", []string{"*"}, "https://cdn.example.com/a", "", "file:///etc/passwd", "only http and https"},
-		{"data scheme", []string{"*"}, "https://cdn.example.com/a", "", "data:text/plain,hi", "only http and https"},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			f := NewFetch("", goja.New(), c.allowed)
-			f.lookupIP = lookup
-			from, err := http.NewRequest(http.MethodGet, c.from, nil)
-			require.NoError(t, err)
-			to, err := http.NewRequest(http.MethodGet, c.to, nil)
-			require.NoError(t, err)
-
-			via := []*http.Request{from}
-			if c.via != "" {
-				hop, err := http.NewRequest(http.MethodGet, c.via, nil)
-				require.NoError(t, err)
-				via = append(via, hop)
-			}
-			err = f.checkRedirect(to, via)
-			if c.denied == "" {
-				require.NoError(t, err)
-				return
-			}
-			require.Error(t, err)
-			require.Contains(t, err.Error(), "network access denied")
-			require.Contains(t, err.Error(), c.denied)
 		})
 	}
 }
