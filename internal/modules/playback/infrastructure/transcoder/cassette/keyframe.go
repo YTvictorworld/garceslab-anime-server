@@ -57,6 +57,10 @@ type KeyframeIndex struct {
 	// index is kept in memory only, and read again once the file changed (changedSinceCutShort).
 	readStamp fileStamp
 	cutShort  bool
+
+	// afterLength runs at the end of Length, outside the lock (a seam for tests, set under mu; nil
+	// in production): keyframes that arrive right after a caller read how many there were.
+	afterLength func()
 }
 
 // fileStamp is what tells whether a file changed: its size and modification time (ok is false
@@ -168,15 +172,25 @@ func (ki *KeyframeIndex) Slice(start, end int32) []float64 {
 // Length returns number of keyframes and status
 func (ki *KeyframeIndex) Length() (int32, bool) {
 	ki.mu.RLock()
-	defer ki.mu.RUnlock()
-	return int32(len(ki.Keyframes)), ki.IsDone
+	length, isDone, after := int32(len(ki.Keyframes)), ki.IsDone, ki.afterLength
+	ki.mu.RUnlock()
+	if after != nil {
+		after()
+	}
+	return length, isDone
 }
 
-// AddListener registers a callback for new keyframes
-func (ki *KeyframeIndex) AddListener(fn func([]float64)) {
+// Follow calls fn with the keyframes known now and, while the extraction goes on, again with all
+// of them after each new batch. Both happen under the index's lock, so fn misses none: keyframes
+// that arrive right after a caller read Length and before it registered a listener (as
+// AddListener did, #332) can't be lost. fn must not call back into the index.
+func (ki *KeyframeIndex) Follow(fn func(keyframes []float64)) {
 	ki.mu.Lock()
 	defer ki.mu.Unlock()
-	ki.listeners = append(ki.listeners, fn)
+	fn(ki.Keyframes)
+	if !ki.IsDone {
+		ki.listeners = append(ki.listeners, fn)
+	}
 }
 
 func (ki *KeyframeIndex) append(values []float64) {

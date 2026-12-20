@@ -115,8 +115,12 @@ type PipelineConfig struct {
 func NewPipeline(cfg PipelineConfig) *Pipeline {
 	ctx, cancel := context.WithCancel(context.Background())
 
-	length, isDone := cfg.Session.Keyframes.Length()
-	segments := NewSegmentTable(length)
+	// The table follows the keyframe index: sized from the keyframes known now and grown with
+	// each new batch, in one step under the index's lock (Follow). Reading the count first and
+	// listening after lost the keyframes that arrived in between, and the table stayed shorter
+	// than the index: a head past its end panicked (#332). The index grows the table before it
+	// lets anyone see the new keyframes, so the table is never shorter than a Length read.
+	segments := NewSegmentTable(0)
 
 	p := &Pipeline{
 		kind:       cfg.Kind,
@@ -137,11 +141,9 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 		outPathFmt: cfg.OutPathFmt,
 	}
 
-	if !isDone {
-		cfg.Session.Keyframes.AddListener(func(keyframes []float64) {
-			segments.Grow(len(keyframes))
-		})
-	}
+	cfg.Session.Keyframes.Follow(func(keyframes []float64) {
+		segments.Grow(len(keyframes))
+	})
 
 	if prev := cfg.Previous; prev != nil {
 		p.previousDone = make(chan struct{})
@@ -219,6 +221,12 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 	// Take the kill channel (a new one if a kill closed the last one, so that a previously-killed
 	// pipeline can service new requests)
 	kill := p.killSignal()
+
+	// A segment the playlist never listed (a stale or made-up request) has no keyframe and no
+	// place in the table: answer an error instead of panicking on it.
+	if seg < 0 || seg >= int32(p.segments.Len()) {
+		return "", fmt.Errorf("cassette: %s segment %d does not exist (yet)", p.label, seg)
+	}
 
 	// The request's wait (for the head to start and for the segment) is bounded: its client
 	// may disconnect, and a stuck ffmpeg must not keep the request forever.
@@ -441,6 +449,8 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	if !isDone {
 		end -= 2
 	}
+	// Never past the table (it follows the index, so this only guards the invariant).
+	end = min(end, int32(p.segments.Len()))
 
 	// shrink range to stop at the first already-ready segment.
 	for i := start; i < end; i++ {

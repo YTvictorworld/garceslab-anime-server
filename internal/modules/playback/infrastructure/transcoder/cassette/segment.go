@@ -2,6 +2,7 @@ package cassette
 
 import (
 	"context"
+	"fmt"
 	"sync"
 )
 
@@ -50,9 +51,19 @@ func (st *SegmentTable) Len() int {
 	return len(st.segments)
 }
 
-// IsReady returns true if segment is ready
+// inRangeLocked reports whether seg is in the table (expects at least an RLock). Callers check
+// it so that a segment past the end (#332) is an error, not a panic that takes the server down.
+func (st *SegmentTable) inRangeLocked(seg int32) bool {
+	return seg >= 0 && int(seg) < len(st.segments)
+}
+
+// IsReady returns true if segment is ready (false for a segment not in the table)
 func (st *SegmentTable) IsReady(seg int32) bool {
 	st.mu.RLock()
+	if !st.inRangeLocked(seg) {
+		st.mu.RUnlock()
+		return false
+	}
 	ch := st.segments[seg].ch
 	st.mu.RUnlock()
 	select {
@@ -65,6 +76,9 @@ func (st *SegmentTable) IsReady(seg int32) bool {
 
 // isReadyLocked is like IsReady but expects at least an RLock to be held.
 func (st *SegmentTable) isReadyLocked(seg int32) bool {
+	if !st.inRangeLocked(seg) {
+		return false
+	}
 	select {
 	case <-st.segments[seg].ch:
 		return true
@@ -74,10 +88,13 @@ func (st *SegmentTable) isReadyLocked(seg int32) bool {
 }
 
 // MarkReady marks a segment as ready, served from path. It reports whether this call marked it
-// (false: it was already ready).
+// (false: it was already ready, or it is not in the table).
 func (st *SegmentTable) MarkReady(seg int32, encoderID int, path string) bool {
 	st.mu.Lock()
 	defer st.mu.Unlock()
+	if !st.inRangeLocked(seg) {
+		return false
+	}
 	select {
 	case <-st.segments[seg].ch:
 		return false // Already closed — idempotent.
@@ -93,6 +110,9 @@ func (st *SegmentTable) MarkReady(seg int32, encoderID int, path string) bool {
 func (st *SegmentTable) Path(seg int32) string {
 	st.mu.RLock()
 	defer st.mu.RUnlock()
+	if !st.inRangeLocked(seg) {
+		return ""
+	}
 	return st.segments[seg].path
 }
 
@@ -100,12 +120,20 @@ func (st *SegmentTable) Path(seg int32) string {
 func (st *SegmentTable) EncoderID(seg int32) int {
 	st.mu.RLock()
 	defer st.mu.RUnlock()
+	if !st.inRangeLocked(seg) {
+		return -1
+	}
 	return st.segments[seg].encoderID
 }
 
 // WaitFor blocks until segment is ready or context is cancelled
 func (st *SegmentTable) WaitFor(ctx context.Context, seg int32, kill <-chan struct{}) error {
 	st.mu.RLock()
+	if !st.inRangeLocked(seg) {
+		n := len(st.segments)
+		st.mu.RUnlock()
+		return fmt.Errorf("segment %d is not in the table (%d segments)", seg, n)
+	}
 	ch := st.segments[seg].ch
 	st.mu.RUnlock()
 
