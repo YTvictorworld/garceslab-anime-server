@@ -7,11 +7,14 @@ package anime_test
 
 import (
 	"fmt"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/hook"
 	"seanime/internal/hook/hooktest"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"strings"
 	"testing"
@@ -23,9 +26,6 @@ import (
 func useHookRecorder(t *testing.T) (hook.Manager, *hooktest.Recorder) {
 	t.Helper()
 	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	prev := hook.GlobalHookManager
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
 	return hm, hooktest.Record(hm)
 }
 
@@ -41,6 +41,8 @@ func TestCharEntriesHooks(t *testing.T) {
 	}
 
 	mp := newCharMetadataProvider(t)
+	env := testutil.NewTestEnv(t)
+	mp.Provider = metadata_provider.NewTestProviderWithHooks(env, env.MustNewDatabase(env.Logger()), extbank.NewStandalone(), hm)
 	show := charMedia(9801, "Hook Show", withEpisodes(3))
 	fetched := charMedia(9802, "Hook Fetched", withEpisodes(2))
 	mp.set(show.ID, charMetadata(show, 3))
@@ -50,14 +52,16 @@ func TestCharEntriesHooks(t *testing.T) {
 	plat := newCharPlatform(fetched)
 
 	_, err := anime.NewEntry(t.Context(), &anime.NewEntryOptions{
-		MediaId: show.ID, LocalFiles: files, AnimeCollection: collection,
+		HookManager: hm,
+		MediaId:     show.ID, LocalFiles: files, AnimeCollection: collection,
 		PlatformRef: plat.ref(), MetadataProviderRef: mp.ref(),
 	})
 	require.NoError(t, err)
 	section("NewEntry, in the collection")
 
 	_, err = anime.NewEntry(t.Context(), &anime.NewEntryOptions{
-		MediaId: fetched.ID, AnimeCollection: collection,
+		HookManager: hm,
+		MediaId:     fetched.ID, AnimeCollection: collection,
 		PlatformRef: plat.ref(), MetadataProviderRef: mp.ref(),
 	})
 	require.NoError(t, err)
@@ -71,7 +75,8 @@ func TestCharEntriesHooks(t *testing.T) {
 		return e.Next()
 	})
 	entry, err := anime.NewEntry(t.Context(), &anime.NewEntryOptions{
-		MediaId: show.ID, LocalFiles: files, AnimeCollection: collection,
+		HookManager: hm,
+		MediaId:     show.ID, LocalFiles: files, AnimeCollection: collection,
 		PlatformRef: plat.ref(), MetadataProviderRef: mp.ref(),
 	})
 	require.NoError(t, err)
@@ -80,6 +85,7 @@ func TestCharEntriesHooks(t *testing.T) {
 	section("NewEntry, request answered by a handler (default prevented)")
 
 	_, err = anime.NewLibraryCollection(t.Context(), &anime.NewLibraryCollectionOptions{
+		HookManager:     hm,
 		AnimeCollection: collection, LocalFiles: files,
 		PlatformRef: plat.ref(), MetadataProviderRef: mp.ref(),
 	})
@@ -89,6 +95,7 @@ func TestCharEntriesHooks(t *testing.T) {
 	behind := charMedia(9803, "Hook Behind", withEpisodes(3))
 	mp.set(behind.ID, charMetadata(behind, 3))
 	_ = anime.NewMissingEpisodes(&anime.NewMissingEpisodesOptions{
+		HookManager:         hm,
 		AnimeCollection:     charCollection(charEntry{media: behind, status: anilist.MediaListStatusCurrent, progress: 1}),
 		LocalFiles:          charMainFiles(behind.ID, "Hook Behind", 1),
 		MetadataProviderRef: mp.ref(),
@@ -98,6 +105,7 @@ func TestCharEntriesHooks(t *testing.T) {
 	soon := charMedia(9804, "Hook Soon", withStatus(anilist.MediaStatusReleasing), withNextAiring(2, 1_700_000_100, 100))
 	mp.set(soon.ID, charMetadata(soon, 2))
 	_ = anime.NewUpcomingEpisodes(&anime.NewUpcomingEpisodesOptions{
+		HookManager:         hm,
 		AnimeCollection:     charCollection(charEntry{media: soon, status: anilist.MediaListStatusCurrent}),
 		MetadataProviderRef: mp.ref(),
 	})
@@ -107,12 +115,14 @@ func TestCharEntriesHooks(t *testing.T) {
 	ecMedia := charMedia(9805, "Hook Episodes", withEpisodes(2))
 	mp.set(ecMedia.ID, charMetadata(ecMedia, 2))
 	_, err = anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
-		Media: ecMedia, MetadataProviderRef: mp.ref(),
+		HookManager: hm,
+		Media:       ecMedia, MetadataProviderRef: mp.ref(),
 	})
 	require.NoError(t, err)
 	section("NewEpisodeCollection")
 
 	_, ok := anime.NewEntryLibraryData(&anime.NewEntryLibraryDataOptions{
+		HookManager:     hm,
 		EntryLocalFiles: files, MediaId: show.ID, CurrentProgress: 1,
 	})
 	require.True(t, ok)

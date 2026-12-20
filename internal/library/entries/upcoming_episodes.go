@@ -32,16 +32,19 @@ type (
 	NewUpcomingEpisodesOptions struct {
 		AnimeCollection     *anilist.AnimeCollection
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
 func NewUpcomingEpisodes(opts *NewUpcomingEpisodesOptions) *UpcomingEpisodes {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	upcoming := new(UpcomingEpisodes)
 
 	reqEvent := new(UpcomingEpisodesRequestedEvent)
 	reqEvent.AnimeCollection = opts.AnimeCollection
 	reqEvent.UpcomingEpisodes = upcoming
-	err := hook.GlobalHookManager.OnUpcomingEpisodesRequested().Trigger(reqEvent)
+	err := hooks.OnUpcomingEpisodesRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil
 	}
@@ -52,7 +55,7 @@ func NewUpcomingEpisodes(opts *NewUpcomingEpisodesOptions) *UpcomingEpisodes {
 	if reqEvent.DefaultPrevented {
 		event := new(UpcomingEpisodesEvent)
 		event.UpcomingEpisodes = upcoming
-		err = hook.GlobalHookManager.OnUpcomingEpisodes().Trigger(event)
+		err = hooks.OnUpcomingEpisodes().Trigger(event)
 		if err != nil {
 			return nil
 		}
@@ -142,7 +145,7 @@ func NewUpcomingEpisodes(opts *NewUpcomingEpisodesOptions) *UpcomingEpisodes {
 	// Event
 	event := new(UpcomingEpisodesEvent)
 	event.UpcomingEpisodes = upcoming
-	err = hook.GlobalHookManager.OnUpcomingEpisodes().Trigger(event)
+	err = hooks.OnUpcomingEpisodes().Trigger(event)
 	if err != nil {
 		return nil
 	}

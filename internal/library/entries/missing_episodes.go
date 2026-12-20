@@ -70,10 +70,13 @@ type (
 		LocalFiles          []*localfile.LocalFile
 		SilencedMediaIds    []int
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
 func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	missing := new(MissingEpisodes)
 
 	reqEvent := new(MissingEpisodesRequestedEvent)
@@ -81,7 +84,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 	reqEvent.LocalFiles = opts.LocalFiles
 	reqEvent.SilencedMediaIds = opts.SilencedMediaIds
 	reqEvent.MissingEpisodes = missing
-	err := hook.GlobalHookManager.OnMissingEpisodesRequested().Trigger(reqEvent)
+	err := hooks.OnMissingEpisodesRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil
 	}
@@ -94,7 +97,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 	if reqEvent.DefaultPrevented {
 		event := new(MissingEpisodesEvent)
 		event.MissingEpisodes = missing
-		err = hook.GlobalHookManager.OnMissingEpisodes().Trigger(event)
+		err = hooks.OnMissingEpisodes().Trigger(event)
 		if err != nil {
 			return nil
 		}
@@ -140,6 +143,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 
 			// Get download info
 			downloadInfo, err := NewEntryDownloadInfo(&NewEntryDownloadInfoOptions{
+				HookManager:         opts.HookManager,
 				LocalFiles:          lfs,
 				AnimeMetadata:       animeMetadata,
 				Media:               entry.Media,
@@ -201,7 +205,7 @@ func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
 	// Event
 	event := new(MissingEpisodesEvent)
 	event.MissingEpisodes = missing
-	err = hook.GlobalHookManager.OnMissingEpisodes().Trigger(event)
+	err = hooks.OnMissingEpisodes().Trigger(event)
 	if err != nil {
 		return nil
 	}

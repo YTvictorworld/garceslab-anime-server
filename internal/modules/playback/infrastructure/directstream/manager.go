@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/events"
+	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -37,6 +38,9 @@ type (
 		platformRef                *util.Ref[platform.Platform]
 		refreshAnimeCollectionFunc func()                                      // This function is called to refresh the AniList collection
 		hmacTokenFunc              func(endpoint string, symbol string) string // Generates HMAC token query param for stream URLs
+		// hookManager is the server's hook manager (S-18b (d)): the episode collections it builds
+		// trigger their hooks on it.
+		hookManager hook.Manager
 
 		nativePlayer         *nativeplayer.NativePlayer
 		videoCore            *videocore.VideoCore
@@ -92,6 +96,8 @@ type (
 		VideoCore                  *videocore.VideoCore
 		MediacoreCoordinator       *mediacore.Coordinator
 		HMACTokenFunc              func(endpoint string, symbol string) string
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
@@ -110,6 +116,7 @@ func NewManager(options NewManagerOptions) *Manager {
 		videoCore:                  options.VideoCore,
 		mediacoreCoordinator:       options.MediacoreCoordinator,
 		parserCache:                result.NewCache[string, *mkvparser.MetadataParser](),
+		hookManager:                options.HookManager,
 	}
 	if ret.mediacoreCoordinator != nil {
 		ret.mediacoreSubscriber = ret.mediacoreCoordinator.Subscribe("directstream")

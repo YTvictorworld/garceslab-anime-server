@@ -123,6 +123,7 @@ func (a *App) initModulesOnce() {
 			Releases:           a.playbackReleases,                                     // the releases module (S-14)
 			Viewers:            a.ViewerSessions,
 			Lane:               a.playbackLane,
+			HookManager:        a.HookManager,
 		})
 		a.VideoCore = a.playbackParts.VideoCore
 		a.MediacoreCoordinator = a.playbackParts.Coordinator

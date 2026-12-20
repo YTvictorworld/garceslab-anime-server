@@ -278,6 +278,8 @@ type PlaybackDeps struct {
 	// without profiles); the module reads them on every call (refactor step S-15 (d)).
 	Viewers func() sessions.Registry
 	Lane    func() profiles.PlaybackLane
+	// HookManager is the server's hook manager (refactor step S-18b (d)).
+	HookManager hook.Manager
 }
 
 // PlaybackParts are the playback module's parts core uses: the debrid client through the

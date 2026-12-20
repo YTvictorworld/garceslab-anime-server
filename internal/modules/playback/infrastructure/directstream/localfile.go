@@ -328,6 +328,7 @@ func (m *Manager) PlayLocalFile(ctx context.Context, opts PlayLocalFileOptions) 
 	}
 
 	episodeCollection, err := anime.NewEpisodeCollectionFromLocalFiles(ctx, anime.NewEpisodeCollectionFromLocalFilesOptions{
+		HookManager:         m.hookManager,
 		LocalFiles:          opts.LocalFiles,
 		Media:               media,
 		AnimeCollection:     animeCollection,

@@ -224,6 +224,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		Releases:               deps.Releases,
 		Viewers:                deps.Viewers,
 		Lane:                   deps.Lane,
+		HookManager:            deps.HookManager,
 	})
 	return &core.PlaybackParts{
 		DebridClient:             m.DebridClient(),

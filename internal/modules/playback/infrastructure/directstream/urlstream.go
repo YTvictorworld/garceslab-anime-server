@@ -49,6 +49,7 @@ func (m *Manager) PlayUrlStream(ctx context.Context, opts PlayUrlStreamOptions) 
 	}()
 
 	episodeCollection, err := anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
+		HookManager:         m.hookManager,
 		AnimeMetadata:       nil,
 		Media:               opts.Media,
 		MetadataProviderRef: m.metadataProviderRef,

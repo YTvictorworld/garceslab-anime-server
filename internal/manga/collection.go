@@ -37,10 +37,13 @@ type (
 	NewCollectionOptions struct {
 		MangaCollection *anilist.MangaCollection
 		PlatformRef     *util.Ref[platform.Platform]
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
 func NewCollection(opts *NewCollectionOptions) (collection *Collection, err error) {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	coll := &Collection{}
 	if opts.MangaCollection == nil {
 		return nil, nil
@@ -51,7 +54,7 @@ func NewCollection(opts *NewCollectionOptions) (collection *Collection, err erro
 
 	optsEvent := new(MangaLibraryCollectionRequestedEvent)
 	optsEvent.MangaCollection = opts.MangaCollection
-	err = hook.GlobalHookManager.OnMangaLibraryCollectionRequested().Trigger(optsEvent)
+	err = hooks.OnMangaLibraryCollectionRequested().Trigger(optsEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +146,7 @@ func NewCollection(opts *NewCollectionOptions) (collection *Collection, err erro
 
 	event := new(MangaLibraryCollectionEvent)
 	event.LibraryCollection = coll
-	_ = hook.GlobalHookManager.OnMangaLibraryCollection().Trigger(event)
+	_ = hooks.OnMangaLibraryCollection().Trigger(event)
 	coll = event.LibraryCollection
 
 	return coll, nil

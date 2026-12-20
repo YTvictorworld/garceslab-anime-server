@@ -42,6 +42,7 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 	}
 
 	libraryCollection, err := anime.NewLibraryCollection(c.Request().Context(), &anime.NewLibraryCollectionOptions{
+		HookManager:         h.App.HookManager,
 		AnimeCollection:     animeCollection,
 		PlatformRef:         h.App.AnilistPlatformRef,
 		LocalFiles:          lfs,

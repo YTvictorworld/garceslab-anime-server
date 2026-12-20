@@ -2,6 +2,7 @@ package metadata_provider
 
 import (
 	"seanime/internal/database/db"
+	"seanime/internal/hook"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
@@ -18,10 +19,16 @@ func NewTestProvider(t *testing.T, db *db.Database, bank extension.UnifiedBank) 
 }
 
 func NewTestProviderWithEnv(env *testutil.TestEnv, db *db.Database, bank extension.UnifiedBank) Provider {
+	return NewTestProviderWithHooks(env, db, bank, nil)
+}
+
+// NewTestProviderWithHooks is NewTestProviderWithEnv whose hooks run on hooks.
+func NewTestProviderWithHooks(env *testutil.TestEnv, db *db.Database, bank extension.UnifiedBank, hooks hook.Manager) Provider {
 	return NewProvider(&NewProviderImplOptions{
 		Logger:           env.Logger(),
 		FileCacher:       env.NewCacher("metadata-provider"),
 		Database:         db,
 		ExtensionBankRef: util.NewRef(bank),
+		HookManager:      hooks,
 	})
 }

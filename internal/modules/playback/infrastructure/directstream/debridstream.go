@@ -57,6 +57,7 @@ func (s *DebridStream) GetAttachmentByName(filename string) (*mkvparser.Attachme
 // PlayDebridStream is used by a module to load a new debrid stream.
 func (m *Manager) PlayDebridStream(ctx context.Context, filepath string, opts PlayDebridStreamOptions) error {
 	episodeCollection, err := anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
+		HookManager:         m.hookManager,
 		AnimeMetadata:       nil,
 		Media:               opts.Media,
 		MetadataProviderRef: m.metadataProviderRef,
