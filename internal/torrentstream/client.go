@@ -350,9 +350,32 @@ const metadataWait = 1 * time.Minute
 func (c *Client) addWaiting(preview bool, add func(*torrent.Client) (*torrent.Torrent, error)) (*torrent.Torrent, error) {
 	c.waitersMu.Lock()
 	defer c.waitersMu.Unlock()
-	t, err := add(c.torrentClient.MustGet())
+	tc := c.torrentClient.MustGet()
+	held := make(map[metainfo.Hash]bool)
+	for _, h := range tc.Torrents() {
+		held[h.InfoHash()] = true
+	}
+	t, err := add(tc)
 	if err != nil {
 		return nil, err
+	}
+	// What is remembered about torrents the client no longer holds (dropped by a playback stop,
+	// a shutdown or anything else) is forgotten here, so it never outlives them: a new torrent
+	// for a hash starts with no claim and no idle cleanup, and the maps stay bounded by the
+	// torrents the client holds.
+	if !held[t.InfoHash()] {
+		c.forgetLocked(t.InfoHash())
+	}
+	held[t.InfoHash()] = true
+	for h := range c.claimed {
+		if !held[h] {
+			delete(c.claimed, h)
+		}
+	}
+	for h := range c.idleTimers {
+		if !held[h] {
+			c.forgetLocked(h)
+		}
 	}
 	if c.waiters == nil {
 		c.waiters = map[metainfo.Hash]int{}
@@ -404,15 +427,13 @@ func (c *Client) scheduleIdleDrop(t *torrent.Torrent) {
 			return
 		}
 		delete(c.idleTimers, hash)
-		drop := !c.claimed[hash] && c.waiters[hash] == 0
-		if drop {
+		if !c.claimed[hash] && c.waiters[hash] == 0 {
 			t.Drop()
+			// under the lock: nobody can add the hash again before its folder is gone
+			c.removeTorrentFiles(hash)
+			c.repository.logger.Debug().Msgf("torrentstream: Dropped idle file chooser torrent %s", hash)
 		}
 		c.waitersMu.Unlock()
-		if drop {
-			c.repository.logger.Debug().Msgf("torrentstream: Dropped idle file chooser torrent %s", hash)
-			c.removeTorrentFiles(hash)
-		}
 	})
 }
 
@@ -700,9 +721,17 @@ func (c *Client) dropTorrents() {
 	}
 	c.repository.logger.Trace().Msg("torrentstream: Dropping all torrents")
 
+	// Garceslab Anime (#151): every idle cleanup is stopped and every claim forgotten, so none
+	// fires later on a new client (callers still waiting get "torrent closed" and unregister).
+	c.waitersMu.Lock()
+	for h := range c.idleTimers {
+		c.forgetLocked(h)
+	}
+	clear(c.claimed)
 	for _, t := range c.torrentClient.MustGet().Torrents() {
 		t.Drop()
 	}
+	c.waitersMu.Unlock()
 
 	if c.repository.settings.IsPresent() {
 		// Delete all torrents
@@ -753,14 +782,13 @@ func (c *Client) dropExcessTorrents(keep ...metainfo.Hash) {
 			c.repository.logger.Trace().Msgf("torrentstream: Dropping excess torrent: %s", infoHash)
 			t.Drop()
 			c.forgetLocked(infoHash)
+			// under the lock: nobody can add the hash again before its folder is gone
+			c.removeTorrentFiles(infoHash)
 			dropped = append(dropped, infoHash)
 		}
 	}
 	c.waitersMu.Unlock()
 	droppedCount := len(dropped)
-	for _, infoHash := range dropped {
-		c.removeTorrentFiles(infoHash)
-	}
 
 	if droppedCount > 0 {
 		c.repository.logger.Debug().Msgf("torrentstream: Dropped %d excess torrent(s)", droppedCount)

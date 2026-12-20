@@ -37,8 +37,11 @@ Files: `internal/modules/debrid/infrastructure/torbox/file_list.go`, `internal/m
   someone still waits for (a start of another release lost its torrent when the file chooser
   loaded a list). The file chooser no longer drops a loaded torrent at once; a torrent only it
   added is dropped after 3 minutes unused (`AddTorrentForPreview`), unless a start or auto-select
-  took it or someone waits for it. Tests in `shared_torrent_test.go` (an offline torrent client,
-  a fake clock for the idle cleanup).
+  took it or someone waits for it. What is remembered per hash is forgotten as soon as the client
+  no longer holds the torrent (a playback stop, a shutdown), so a release played earlier is cleaned
+  up when only the file chooser opens it again, the state stays bounded, and a shutdown stops
+  every pending cleanup; a dropped torrent's folder is removed before the hash can be added again.
+  Tests in `shared_torrent_test.go` (an offline torrent client, a fake clock for the idle cleanup).
 - **Error answers can carry a machine code** (`internal/shared/httpx/coded_error.go`,
   `response.go`): an error implementing `httpx.Coded` (a module's own type, such as
   `FilePreviewsError`, or `httpx.CodedError`) also writes the structured error fields of #14

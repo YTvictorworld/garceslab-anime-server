@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/util"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -286,4 +287,77 @@ func TestIdleDrop_WaitedForIsKept(t *testing.T) {
 	assert.False(t, isClosed(tr))
 	_, ok := tc.Torrent(tr.InfoHash())
 	assert.True(t, ok)
+}
+
+// A release played (claimed by its stream start) and stopped (its torrent dropped by the stop,
+// not by this file) is later opened in the file chooser: the idle cleanup must apply to the new
+// torrent (before: the old claim stayed and nothing was scheduled).
+func TestIdleDrop_PlayedThenStoppedThenPreviewedIsDropped(t *testing.T) {
+	c, _ := offlineClient(t)
+	timers := &fakeTimers{}
+	c.afterFunc = timers.afterFunc
+	file := torrentFile(t, "played-before")
+
+	played, err := c.AddTorrent(context.Background(), file)
+	require.NoError(t, err)
+	played.Drop() // the playback stops and drops its torrent (stream.go)
+	<-played.Closed()
+
+	tr, err := c.AddTorrentForPreview(context.Background(), file)
+	require.NoError(t, err)
+	require.Len(t, timers.delay, 1, "an idle cleanup is scheduled for the new torrent")
+	timers.fire()
+	assert.True(t, isClosed(tr), "dropped once idle")
+}
+
+// What is remembered per hash stays bounded by the torrents the client holds, whatever path
+// dropped them (before: one claim per release ever played).
+func TestIdleDrop_StateStaysBounded(t *testing.T) {
+	c, tc := offlineClient(t)
+	c.afterFunc = (&fakeTimers{}).afterFunc
+	for i := range 20 {
+		tr, err := c.AddTorrent(context.Background(), torrentFile(t, "release-"+strconv.Itoa(i)))
+		require.NoError(t, err)
+		tr.Drop() // dropped by the playback stop, not by this file
+		<-tr.Closed()
+		pv, err := c.AddTorrentForPreview(context.Background(), torrentFile(t, "preview-"+strconv.Itoa(i)))
+		require.NoError(t, err)
+		pv.Drop()
+		<-pv.Closed()
+	}
+	c.waitersMu.Lock()
+	claimed, timersLeft := len(c.claimed), len(c.idleTimers)
+	c.waitersMu.Unlock()
+	held := len(tc.Torrents()) + 1 // the last add's own entry
+	assert.LessOrEqual(t, claimed, held, "claims")
+	assert.LessOrEqual(t, timersLeft, held, "idle timers")
+}
+
+// Shutting the client down stops every idle cleanup and forgets them: none fires later on the
+// next client.
+func TestIdleDrop_ShutdownStopsTheTimers(t *testing.T) {
+	c, _ := offlineClient(t)
+	timers := &fakeTimers{}
+	c.afterFunc = timers.afterFunc
+	claimedFile := torrentFile(t, "claimed-before-shutdown")
+	_, err := c.AddTorrent(context.Background(), claimedFile)
+	require.NoError(t, err)
+	_, err = c.AddTorrentForPreview(context.Background(), torrentFile(t, "before-shutdown"))
+	require.NoError(t, err)
+	// the claimed torrent stays (re-added after the preview's add dropped it)
+	c.waitersMu.Lock()
+	c.claimed[metainfo.HashBytes([]byte("stale claim"))] = true
+	c.waitersMu.Unlock()
+
+	c.Shutdown()
+
+	timers.mu.Lock()
+	for i, fn := range timers.funcs {
+		assert.Nil(t, fn, "idle cleanup %d still scheduled after shutdown", i)
+	}
+	timers.mu.Unlock()
+	c.waitersMu.Lock()
+	assert.Empty(t, c.idleTimers)
+	assert.Empty(t, c.claimed)
+	c.waitersMu.Unlock()
 }
