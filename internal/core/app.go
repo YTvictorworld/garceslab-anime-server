@@ -382,13 +382,14 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:       fileCacher,
 		Database:         database,
 		ExtensionBankRef: extensionBankRef,
+		HookManager:      hookManager,
 	})
 
 	// Set initial metadata provider (will change if offline mode is enabled)
 	activeMetadataProvider := metadataProvider
 
 	// Initialize Anilist platform
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistHealth, anilistCWRef, extensionBankRef, logger, database, func() {
+	anilistPlatform := anilist_platform.NewAnilistPlatformWithHooks(hookManager, anilistHealth, anilistCWRef, extensionBankRef, logger, database, func() {
 		if app != nil {
 			app.LogoutFromAnilist()
 		}
@@ -404,7 +405,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
 	if profilesPlatformEnabled(cfg) && profilesParts != nil && configOpts.NewProfileLists != nil {
-		profilesRuntime = newProfilesRuntime(profilesParts, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
+		profilesRuntime = newProfilesRuntime(hookManager, profilesParts, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
 			configOpts.NewProfileHistory, configOpts.NewProfileLists)
 		activePlatformRef.Set(profilesRuntime.Router)
 		// Plugins act on behalf of the profile that owns the playback they react to

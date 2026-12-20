@@ -65,8 +65,10 @@ type Cache struct {
 	*result.Cache[string, *Anime]
 }
 
-// FetchAnimapMedia fetches animap.Anime from the Animap API.
-func FetchAnimapMedia(from string, id int) (*Anime, error) {
+// FetchAnimapMedia fetches animap.Anime from the Animap API. hooks is the server's hook manager
+// (S-18b (d)).
+func FetchAnimapMedia(hooks hook.Manager, from string, id int) (*Anime, error) {
+	hooks = hook.OrLegacyGlobal(hooks)
 
 	// Event
 	reqEvent := &AnimapMediaRequestedEvent{
@@ -74,7 +76,7 @@ func FetchAnimapMedia(from string, id int) (*Anime, error) {
 		Id:    id,
 		Media: &Anime{},
 	}
-	err := hook.GlobalHookManager.OnAnimapMediaRequested().Trigger(reqEvent)
+	err := hooks.OnAnimapMediaRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +125,7 @@ func FetchAnimapMedia(from string, id int) (*Anime, error) {
 	event := &AnimapMediaEvent{
 		Media: &media,
 	}
-	err = hook.GlobalHookManager.OnAnimapMedia().Trigger(event)
+	err = hooks.OnAnimapMedia().Trigger(event)
 	if err != nil {
 		return nil, err
 	}

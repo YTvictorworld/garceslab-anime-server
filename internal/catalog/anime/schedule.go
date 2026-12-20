@@ -51,7 +51,8 @@ func ClearScheduleCache() {
 	scheduleCache.Clear()
 }
 
-func GetScheduleItems(animeSchedule *anilist.AnimeAiringSchedule, animeCollection *anilist.AnimeCollection) []*ScheduleItem {
+// hooks is the server's hook manager (S-18b (d)).
+func GetScheduleItems(hooks hook.Manager, animeSchedule *anilist.AnimeAiringSchedule, animeCollection *anilist.AnimeCollection) []*ScheduleItem {
 	if animeSchedule == nil || animeCollection == nil || animeCollection.MediaListCollection == nil {
 		return []*ScheduleItem{}
 	}
@@ -138,7 +139,7 @@ func GetScheduleItems(animeSchedule *anilist.AnimeAiringSchedule, animeCollectio
 		AnimeCollection: animeCollection,
 		Items:           ret,
 	}
-	err := hook.GlobalHookManager.OnAnimeScheduleItems().Trigger(event)
+	err := hook.OrLegacyGlobal(hooks).OnAnimeScheduleItems().Trigger(event)
 	if err != nil {
 		return ret
 	}

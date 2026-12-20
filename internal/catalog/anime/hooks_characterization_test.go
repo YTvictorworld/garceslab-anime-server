@@ -17,9 +17,6 @@ import (
 
 func TestCharScheduleHooks(t *testing.T) {
 	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	prev := hook.GlobalHookManager
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
 	rec := hooktest.Record(hm)
 
 	media := charMedia(9711, "Hook Scheduled", withEpisodes(12), withStatus(anilist.MediaStatusReleasing))
@@ -28,7 +25,7 @@ func TestCharScheduleHooks(t *testing.T) {
 			newAnimeSchedule(media.ID, nil, []*anilist.AnimeSchedule_Upcoming_Nodes{newUpcomingScheduleNode(1_700_000_000, 3, 60)}),
 		}},
 	}
-	items := anime.GetScheduleItems(schedule, charCollection(charEntry{media: media, status: anilist.MediaListStatusCurrent}))
+	items := anime.GetScheduleItems(hm, schedule, charCollection(charEntry{media: media, status: anilist.MediaListStatusCurrent}))
 	require.Len(t, items, 1)
 
 	hooktest.AssertGolden(t, "testdata/hooks_characterization.golden", "== GetScheduleItems\n"+rec.Text())

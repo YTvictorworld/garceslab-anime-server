@@ -109,7 +109,7 @@ func (h *Handler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	ret := cataloganime.GetScheduleItems(animeSchedule, animeCollection)
+	ret := cataloganime.GetScheduleItems(h.App.HookManager, animeSchedule, animeCollection)
 
 	cataloganime.SetScheduleCacheFor(requestProfileID(c), ret) // profiles-hook
 

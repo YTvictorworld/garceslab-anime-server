@@ -27,7 +27,7 @@ func TestFetchAniZipMedia(t *testing.T) {
 	for _, test := range tests {
 
 		t.Run(test.name, func(t *testing.T) {
-			media, err := FetchAniZipMedia(test.provider, test.id)
+			media, err := FetchAniZipMedia(nil, test.provider, test.id)
 			if assert.NoError(t, err) {
 				if assert.NotNil(t, media) {
 					assert.Equal(t, media.GetTitle(), test.expectedTitle)

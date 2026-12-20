@@ -52,8 +52,9 @@ func (a *App) initModulesOnce() {
 	// +---------------------+
 
 	a.FillerManager = fillermanager.New(&fillermanager.NewFillerManagerOptions{
-		DB:     a.Database,
-		Logger: a.Logger,
+		DB:          a.Database,
+		Logger:      a.Logger,
+		HookManager: a.HookManager,
 	})
 
 	a.setPluginModules(PluginModules{

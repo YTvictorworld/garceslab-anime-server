@@ -41,7 +41,7 @@ func TestCharGetScheduleItemsByListStatus(t *testing.T) {
 					newAnimeSchedule(media.ID, nil, []*anilist.AnimeSchedule_Upcoming_Nodes{newUpcomingScheduleNode(1_700_000_000, 3, 60)}),
 				}},
 			}
-			items := anime.GetScheduleItems(schedule, collection)
+			items := anime.GetScheduleItems(nil, schedule, collection)
 			if c.shown {
 				require.Len(t, items, 1)
 			} else {
@@ -57,7 +57,7 @@ func TestCharGetScheduleItemsByListStatus(t *testing.T) {
 	schedule := &anilist.AnimeAiringSchedule{Ongoing: &anilist.AnimeAiringSchedule_Ongoing{Media: []*anilist.AnimeSchedule{
 		newAnimeSchedule(media.ID, nil, []*anilist.AnimeSchedule_Upcoming_Nodes{newUpcomingScheduleNode(1_700_000_000, 1, 60)}),
 	}}}
-	require.Empty(t, anime.GetScheduleItems(schedule, collection))
+	require.Empty(t, anime.GetScheduleItems(nil, schedule, collection))
 }
 
 // GetScheduleItems merges every part of the schedule, keeps one item per media, episode and
@@ -88,7 +88,7 @@ func TestCharGetScheduleItemsFields(t *testing.T) {
 		}},
 	}
 
-	items := anime.GetScheduleItems(schedule, collection)
+	items := anime.GetScheduleItems(nil, schedule, collection)
 	// Order: the parts in a fixed order (ongoing, ongoing next, preceding, upcoming, upcoming
 	// next), previous nodes before upcoming ones; duplicates dropped.
 	require.Len(t, items, 3)
@@ -106,8 +106,8 @@ func TestCharGetScheduleItemsFields(t *testing.T) {
 	require.True(t, items[2].IsMovie)
 	require.True(t, items[2].IsSeasonFinale, "episode 1 of 1")
 
-	require.Empty(t, anime.GetScheduleItems(nil, collection))
-	require.Empty(t, anime.GetScheduleItems(schedule, &anilist.AnimeCollection{}))
+	require.Empty(t, anime.GetScheduleItems(nil, nil, collection))
+	require.Empty(t, anime.GetScheduleItems(nil, schedule, &anilist.AnimeCollection{}))
 }
 
 // The schedule cache is kept per profile (0 is the default profile).

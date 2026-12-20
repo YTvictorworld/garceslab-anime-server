@@ -314,17 +314,20 @@ func SetGlobalHookManager(manager Manager) {
 // LegacyGlobal returns the manager SetGlobalHookManager set.
 //
 // Deprecated: the hook manager is passed in (S-18b (d)). Only code built without one (tests)
-// falls back to it.
+// falls back to it, through OrLegacyGlobal.
 func LegacyGlobal() Manager {
 	return GlobalHookManager
 }
 
-// OrEmpty returns m, or a manager without hooks when m is nil: triggering its hooks only runs
-// the code that follows them, and handlers bound to them are dropped. Code that is given a hook
-// manager uses it for a nil one (tests and tools without plugins).
-func OrEmpty(m Manager) Manager {
+// OrLegacyGlobal returns m, or the deprecated fallback manager (LegacyGlobal) when m is nil.
+// Code that is given a hook manager reads it through this at every trigger, so a test that builds
+// it without one keeps sharing the fallback with the test helpers that set it.
+//
+// The server always passes its manager (the extensions module's); the fallback goes when the last
+// test helper passes one too (S-18b, follow-up of (d)).
+func OrLegacyGlobal(m Manager) Manager {
 	if m == nil {
-		return (*ManagerImpl)(nil)
+		return LegacyGlobal()
 	}
 	return m
 }

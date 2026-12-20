@@ -3,7 +3,6 @@ package metadata_provider
 import (
 	"regexp"
 	"seanime/internal/database/db"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/util"
@@ -69,7 +68,7 @@ func (aw *AnimeWrapperImpl) GetEpisodeMetadata(ep string) (ret metadata.EpisodeM
 	reqEvent.Episode = ep
 	reqEvent.EpisodeNumber = epNumber
 	reqEvent.EpisodeMetadata = &ret
-	_ = hook.GlobalHookManager.OnAnimeEpisodeMetadataRequested().Trigger(reqEvent)
+	_ = aw.provider.hookManager().OnAnimeEpisodeMetadataRequested().Trigger(reqEvent)
 	ep = reqEvent.Episode
 	epNumber = reqEvent.EpisodeNumber
 
@@ -129,7 +128,7 @@ func (aw *AnimeWrapperImpl) GetEpisodeMetadata(ep string) (ret metadata.EpisodeM
 		EpisodeNumber:   epNumber,
 		MediaId:         aw.baseAnime.GetID(),
 	}
-	_ = hook.GlobalHookManager.OnAnimeEpisodeMetadata().Trigger(event)
+	_ = aw.provider.hookManager().OnAnimeEpisodeMetadata().Trigger(event)
 	if event.EpisodeMetadata == nil {
 		return ret
 	}

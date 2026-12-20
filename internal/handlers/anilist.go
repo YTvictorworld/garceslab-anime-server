@@ -462,6 +462,7 @@ func (h *Handler) HandleAnilistListMissedSequels(c echo.Context) error {
 	}
 
 	ret, err := anilistapi.ListMissedSequels(
+		h.App.HookManager,
 		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
 		animeCollection,
 		h.App.Logger,

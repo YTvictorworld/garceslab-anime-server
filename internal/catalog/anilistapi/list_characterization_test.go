@@ -13,14 +13,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// useTestHookManager swaps the process-wide hook manager for an empty one during the test.
+// useTestHookManager is an empty hook manager for the test (passed to the code under test).
 func useTestHookManager(t *testing.T) hook.Manager {
 	t.Helper()
-	prev := hook.GlobalHookManager
-	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
-	return hm
+	return hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 }
 
 // TestCharListAnimeM locks the variables of the anime search page's query: only the
@@ -210,7 +206,7 @@ func TestCharListMissedSequels(t *testing.T) {
 		}},
 	)
 
-	got, err := ListMissedSequels(client, collection, testLogger(), "tok")
+	got, err := ListMissedSequels(hm, client, collection, testLogger(), "tok")
 	require.NoError(t, err)
 	assert.Equal(t, []int{101, 102}, []int{got[0].ID, got[1].ID}, "the answer, in AniList's order")
 
@@ -225,7 +221,7 @@ func TestCharListMissedSequels(t *testing.T) {
 
 	t.Run("nothing to ask for", func(t *testing.T) {
 		calls := client.calls()
-		got, err := ListMissedSequels(client, missedSequelsCollection(withSequel(5, nil)), testLogger(), "")
+		got, err := ListMissedSequels(hm, client, missedSequelsCollection(withSequel(5, nil)), testLogger(), "")
 		require.NoError(t, err)
 		assert.Empty(t, got)
 		assert.NotNil(t, got)
@@ -237,7 +233,7 @@ func TestCharListMissedSequels(t *testing.T) {
 		for i := 0; i < 12; i++ {
 			entries = append(entries, withSequel(1000+i*10, &anilist.BaseAnime{ID: 5000 + i, Status: new(anilist.MediaStatusFinished)}))
 		}
-		_, err := ListMissedSequels(client, missedSequelsCollection(entries...), testLogger(), "")
+		_, err := ListMissedSequels(hm, client, missedSequelsCollection(entries...), testLogger(), "")
 		require.NoError(t, err)
 		_, vars := client.lastRequest(t)
 		assert.Len(t, vars["ids"], 10, "which 10 depends on map order")
@@ -248,12 +244,12 @@ func TestCharListMissedSequels(t *testing.T) {
 		// turned into an error, so the whole row failed). A sequel without a status is now
 		// skipped and the others are still asked for.
 		calls := client.calls()
-		got, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101})), testLogger(), "")
+		got, err := ListMissedSequels(hm, client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101})), testLogger(), "")
 		require.NoError(t, err)
 		assert.Empty(t, got)
 		assert.Equal(t, calls, client.calls(), "nothing to ask for: no request")
 
-		_, err = ListMissedSequels(client, missedSequelsCollection(
+		_, err = ListMissedSequels(hm, client, missedSequelsCollection(
 			withSequel(1, &anilist.BaseAnime{ID: 101}),
 			withSequel(2, &anilist.BaseAnime{ID: 102, Status: new(anilist.MediaStatusFinished)}),
 		), testLogger(), "")
@@ -265,14 +261,14 @@ func TestCharListMissedSequels(t *testing.T) {
 	t.Run("no media in the answer", func(t *testing.T) {
 		client.answer = decodeAnswer(t, `{"Page":{}}`)
 		t.Cleanup(func() { client.answer = decodeAnswer(t, `{"Page":{"media":[{"id":101},{"id":102}]}}`) })
-		_, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101, Status: new(anilist.MediaStatusFinished)})), testLogger(), "")
+		_, err := ListMissedSequels(hm, client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101, Status: new(anilist.MediaStatusFinished)})), testLogger(), "")
 		assert.EqualError(t, err, "no data found")
 	})
 
 	t.Run("the request fails", func(t *testing.T) {
 		client.err = errors.New("offline")
 		t.Cleanup(func() { client.err = nil })
-		_, err := ListMissedSequels(client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101, Status: new(anilist.MediaStatusFinished)})), testLogger(), "")
+		_, err := ListMissedSequels(hm, client, missedSequelsCollection(withSequel(1, &anilist.BaseAnime{ID: 101, Status: new(anilist.MediaStatusFinished)})), testLogger(), "")
 		assert.EqualError(t, err, "offline")
 	})
 
@@ -284,7 +280,7 @@ func TestCharListMissedSequels(t *testing.T) {
 			ev.PreventDefault()
 			return e.Next()
 		})
-		got, err := ListMissedSequels(client, collection, testLogger(), "")
+		got, err := ListMissedSequels(hm, client, collection, testLogger(), "")
 		require.NoError(t, err)
 		assert.Equal(t, 999, got[0].ID)
 		assert.Equal(t, calls, client.calls(), "prevented: no request")
@@ -301,7 +297,7 @@ func TestCharListMissedSequels(t *testing.T) {
 			ev.List = ev.List[:1]
 			return e.Next()
 		})
-		got, err = ListMissedSequels(client, collection, testLogger(), "")
+		got, err = ListMissedSequels(hm, client, collection, testLogger(), "")
 		require.NoError(t, err)
 		assert.Len(t, got, 1)
 		query, vars := client.lastRequest(t)
@@ -311,7 +307,7 @@ func TestCharListMissedSequels(t *testing.T) {
 		hm.OnListMissedSequels().BindFunc(func(e hook_resolver.Resolver) error {
 			return errors.New("hook failed")
 		})
-		_, err = ListMissedSequels(client, collection, testLogger(), "")
+		_, err = ListMissedSequels(hm, client, collection, testLogger(), "")
 		assert.EqualError(t, err, "hook failed")
 	})
 }

@@ -18,7 +18,9 @@ import (
 )
 
 type PlatformHelper struct {
-	logger              *zerolog.Logger
+	logger *zerolog.Logger
+	// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+	hooks               hook.Manager
 	customSourceManager *customsource.Manager
 	baseAnimeCache      *result.BoundedCache[int, *anilist.BaseAnime]
 	baseMangaCache      *result.BoundedCache[int, *anilist.BaseManga]
@@ -26,9 +28,11 @@ type PlatformHelper struct {
 	extensionBankRef    *util.Ref[extension.UnifiedBank]
 }
 
-func NewPlatformHelper(extensionBankRef *util.Ref[extension.UnifiedBank], db *db.Database, logger *zerolog.Logger) *PlatformHelper {
+// NewPlatformHelper builds the helper; hooks is the server's hook manager.
+func NewPlatformHelper(hooks hook.Manager, extensionBankRef *util.Ref[extension.UnifiedBank], db *db.Database, logger *zerolog.Logger) *PlatformHelper {
 	helper := &PlatformHelper{
 		logger:              logger,
+		hooks:               hooks,
 		baseAnimeCache:      result.NewBoundedCache[int, *anilist.BaseAnime](50),
 		baseMangaCache:      result.NewBoundedCache[int, *anilist.BaseManga](50),
 		completeAnimeCache:  result.NewBoundedCache[int, *anilist.CompleteAnime](10),
@@ -37,6 +41,11 @@ func NewPlatformHelper(extensionBankRef *util.Ref[extension.UnifiedBank], db *db
 	}
 
 	return helper
+}
+
+// hookManager is the hook manager the helper's hooks run on.
+func (h *PlatformHelper) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(h.hooks)
 }
 
 func (h *PlatformHelper) Close() {
@@ -202,7 +211,7 @@ func (h *PlatformHelper) SetCachedCompleteAnime(mediaID int, anime *anilist.Comp
 func (h *PlatformHelper) TriggerGetAnimeEvent(anime *anilist.BaseAnime) (*anilist.BaseAnime, error) {
 	event := new(platform.GetAnimeEvent)
 	event.Anime = anime
-	err := hook.GlobalHookManager.OnGetAnime().Trigger(event)
+	err := h.hookManager().OnGetAnime().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -212,7 +221,7 @@ func (h *PlatformHelper) TriggerGetAnimeEvent(anime *anilist.BaseAnime) (*anilis
 func (h *PlatformHelper) TriggerGetAnimeDetailsEvent(anime *anilist.AnimeDetailsById_Media) (*anilist.AnimeDetailsById_Media, error) {
 	event := new(platform.GetAnimeDetailsEvent)
 	event.Anime = anime
-	err := hook.GlobalHookManager.OnGetAnimeDetails().Trigger(event)
+	err := h.hookManager().OnGetAnimeDetails().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +231,7 @@ func (h *PlatformHelper) TriggerGetAnimeDetailsEvent(anime *anilist.AnimeDetails
 func (h *PlatformHelper) TriggerGetMangaEvent(manga *anilist.BaseManga) (*anilist.BaseManga, error) {
 	event := new(platform.GetMangaEvent)
 	event.Manga = manga
-	err := hook.GlobalHookManager.OnGetManga().Trigger(event)
+	err := h.hookManager().OnGetManga().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -232,7 +241,7 @@ func (h *PlatformHelper) TriggerGetMangaEvent(manga *anilist.BaseManga) (*anilis
 func (h *PlatformHelper) TriggerGetStudioDetailsEvent(studio *anilist.StudioDetails) (*anilist.StudioDetails, error) {
 	event := new(platform.GetStudioDetailsEvent)
 	event.Studio = studio
-	err := hook.GlobalHookManager.OnGetStudioDetails().Trigger(event)
+	err := h.hookManager().OnGetStudioDetails().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -396,7 +405,7 @@ func (h *PlatformHelper) TriggerUpdateEntryHooks(ctx context.Context, mediaID in
 	event.StartedAt = startedAt
 	event.CompletedAt = completedAt
 
-	err := hook.GlobalHookManager.OnPreUpdateEntry().Trigger(event)
+	err := h.hookManager().OnPreUpdateEntry().Trigger(event)
 	if err != nil {
 		return err
 	}
@@ -414,7 +423,7 @@ func (h *PlatformHelper) TriggerUpdateEntryHooks(ctx context.Context, mediaID in
 	// Trigger post-update hook
 	postEvent := new(platform.PostUpdateEntryEvent)
 	postEvent.MediaID = &mediaID
-	err = hook.GlobalHookManager.OnPostUpdateEntry().Trigger(postEvent)
+	err = h.hookManager().OnPostUpdateEntry().Trigger(postEvent)
 	return err
 }
 
@@ -431,7 +440,7 @@ func (h *PlatformHelper) TriggerUpdateEntryProgressHooks(ctx context.Context, me
 	// Garceslab Anime (#192): the hooks' errors are returned, as for the other list changes
 	// (edit entry, repeat, delete). They were ignored, so a plugin couldn't stop a progress
 	// update with an error.
-	err := hook.GlobalHookManager.OnPreUpdateEntryProgress().Trigger(event)
+	err := h.hookManager().OnPreUpdateEntryProgress().Trigger(event)
 	if err != nil {
 		return err
 	}
@@ -449,7 +458,7 @@ func (h *PlatformHelper) TriggerUpdateEntryProgressHooks(ctx context.Context, me
 	// Trigger post-update hook
 	postEvent := new(platform.PostUpdateEntryProgressEvent)
 	postEvent.MediaID = &mediaID
-	err = hook.GlobalHookManager.OnPostUpdateEntryProgress().Trigger(postEvent)
+	err = h.hookManager().OnPostUpdateEntryProgress().Trigger(postEvent)
 	return err
 }
 
@@ -459,7 +468,7 @@ func (h *PlatformHelper) TriggerUpdateEntryRepeatHooks(ctx context.Context, medi
 	event.MediaID = &mediaID
 	event.Repeat = &repeat
 
-	err := hook.GlobalHookManager.OnPreUpdateEntryRepeat().Trigger(event)
+	err := h.hookManager().OnPreUpdateEntryRepeat().Trigger(event)
 	if err != nil {
 		return err
 	}
@@ -477,7 +486,7 @@ func (h *PlatformHelper) TriggerUpdateEntryRepeatHooks(ctx context.Context, medi
 	// Trigger post-update hook
 	postEvent := new(platform.PostUpdateEntryRepeatEvent)
 	postEvent.MediaID = &mediaID
-	err = hook.GlobalHookManager.OnPostUpdateEntryRepeat().Trigger(postEvent)
+	err = h.hookManager().OnPostUpdateEntryRepeat().Trigger(postEvent)
 	return err
 }
 
@@ -487,7 +496,7 @@ func (h *PlatformHelper) TriggerDeleteEntryHooks(ctx context.Context, mediaID in
 	event.MediaID = &mediaID
 	event.EntryID = &entryId
 
-	err := hook.GlobalHookManager.OnPreDeleteEntry().Trigger(event)
+	err := h.hookManager().OnPreDeleteEntry().Trigger(event)
 	if err != nil {
 		return err
 	}
@@ -506,7 +515,7 @@ func (h *PlatformHelper) TriggerDeleteEntryHooks(ctx context.Context, mediaID in
 	postEvent := new(platform.PostDeleteEntryEvent)
 	postEvent.MediaID = &mediaID
 	postEvent.EntryID = &entryId
-	err = hook.GlobalHookManager.OnPostDeleteEntry().Trigger(postEvent)
+	err = h.hookManager().OnPostDeleteEntry().Trigger(postEvent)
 	return err
 }
 
