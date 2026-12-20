@@ -33,9 +33,10 @@ func BenchmarkGojaProviderStartup(b *testing.B) {
 		Type:     extension.TypeAnimeTorrentProvider,
 		Payload:  asyncAnimeTorrentProviderPayload,
 	}
+	appContext := plugin.NewAppContext() // the repository's, shared by every provider it loads
 	b.ReportAllocs()
 	for b.Loop() {
-		_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, runtimeManager, wsEventManager, plugin.NewAppContext())
+		_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, runtimeManager, wsEventManager, appContext)
 		if err != nil {
 			b.Fatal(err)
 		}
