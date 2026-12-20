@@ -2,7 +2,6 @@ package goja_bindings
 
 import (
 	"fmt"
-	"regexp"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 	"seanime/internal/util/titlenorm"
@@ -230,14 +229,67 @@ func findBestMatchFunc(vm *goja.Runtime) func(call goja.FunctionCall) goja.Value
 // Search query building helpers
 // ------------------------------------------------------------------------------------------------
 
-var searchSyntaxChars = regexp.MustCompile(`[()[\]{}|"'~*?\\^!]`)
-var multiSpaceRegex = regexp.MustCompile(`\s{2,}`)
-
 // sanitizeForSearch removes characters that could interfere with search engine syntax
+//
+// Garceslab Anime (refactor S-18b (c)): it used two package-level regular expressions,
+// `[()[\]{}|"'~*?\\^!]` (each replaced by a space) and then `\s{2,}` (each run replaced by one
+// space). The loops below do the same without package state; TestSanitizeForSearchMatchesTheOldPatterns
+// compares them with those expressions.
 func sanitizeForSearch(s string) string {
-	s = searchSyntaxChars.ReplaceAllString(s, " ")
-	s = multiSpaceRegex.ReplaceAllString(s, " ")
+	// The characters are ASCII, so working on bytes is the same as the expression working on runes
+	// (bytes of multi-byte characters are never ASCII, and invalid UTF-8 is copied as it is).
+	b := []byte(s)
+	for i, c := range b {
+		if isSearchSyntaxChar(c) {
+			b[i] = ' '
+		}
+	}
+	s = collapseWhitespaceRuns(string(b))
 	return strings.TrimSpace(s)
+}
+
+// isSearchSyntaxChar reports whether c is one of ()[]{}|"'~*?\^!.
+func isSearchSyntaxChar(c byte) bool {
+	switch c {
+	case '(', ')', '[', ']', '{', '}', '|', '"', '\'', '~', '*', '?', '\\', '^', '!':
+		return true
+	}
+	return false
+}
+
+// isRegexpSpace reports whether b is in the regular expression class \s: tab, newline, form feed,
+// carriage return or space (not vertical tab, and no Unicode spaces).
+func isRegexpSpace(b byte) bool {
+	switch b {
+	case '\t', '\n', '\f', '\r', ' ':
+		return true
+	}
+	return false
+}
+
+// collapseWhitespaceRuns replaces every run of two or more \s characters with one space; a single
+// one stays as it is.
+func collapseWhitespaceRuns(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); {
+		if !isRegexpSpace(s[i]) {
+			b.WriteByte(s[i])
+			i++
+			continue
+		}
+		j := i
+		for j < len(s) && isRegexpSpace(s[j]) {
+			j++
+		}
+		if j-i >= 2 {
+			b.WriteByte(' ')
+		} else {
+			b.WriteByte(s[i])
+		}
+		i = j
+	}
+	return b.String()
 }
 
 // buildSearchQueryFunc creates a clean search query from a title.
