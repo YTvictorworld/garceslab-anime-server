@@ -389,7 +389,7 @@ type dxJobs struct {
 
 type dxCancel struct {
 	id     int64
-	cancel context.CancelFunc
+	cancel func()
 }
 
 func newDXJobs(ctx *Context) *dxJobs {
@@ -463,26 +463,16 @@ func (j *dxJobs) debounce(call goja.FunctionCall) goja.Value {
 	delay := dxDelay(j.ctx.vm, call.Argument(2))
 
 	j.cancel(key)
-	ctx, cancel := context.WithCancel(context.Background())
-	timer := time.NewTimer(delay)
-	cancelFn := func() {
-		cancel()
-		timer.Stop()
-	}
-	cancelID := j.setCancel(key, cancelFn)
-
-	go func() {
-		select {
-		case <-ctx.Done():
-			return
-		case <-timer.C:
-			j.deleteCancel(key, cancelID)
-			j.ctx.scheduler.ScheduleAsync(func() error {
-				_, err := fn(j.ctx.vm.GlobalObject())
-				return err
-			})
-		}
-	}()
+	// Garceslab Anime (#303): the context's timer queue runs the job after every timer due before
+	// it, and a newer debounce call (or cancel) made before the job ran always drops it, even if
+	// the delay passed while the VM was busy (see timers.go).
+	cancelID := j.cancelID.Add(1)
+	cancel := j.ctx.timers.add(delay, func() error {
+		j.deleteCancel(key, cancelID)
+		_, err := fn(j.ctx.vm.GlobalObject())
+		return err
+	})
+	j.storeCancel(key, cancelID, cancel)
 
 	return j.ctx.vm.ToValue(func(goja.FunctionCall) goja.Value {
 		j.cancel(key)
@@ -546,10 +536,14 @@ func (j *dxJobs) poll(call goja.FunctionCall) goja.Value {
 
 func (j *dxJobs) setCancel(key string, cancel context.CancelFunc) int64 {
 	id := j.cancelID.Add(1)
+	j.storeCancel(key, id, cancel)
+	return id
+}
+
+func (j *dxJobs) storeCancel(key string, id int64, cancel func()) {
 	j.mu.Lock()
 	j.cancels[key] = dxCancel{id: id, cancel: cancel}
 	j.mu.Unlock()
-	return id
 }
 
 func (j *dxJobs) deleteCancel(key string, cancelID int64) {

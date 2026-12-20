@@ -136,6 +136,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Plugin reloads leave no goroutines or JavaScript VMs behind (#271)](modifications/concurrency/2026-12-plugin-reload-leaks-271.md)
 - [2026-12 · Plugin reloads run the new code, and late results or listener changes no longer crash (#285)](modifications/concurrency/2026-12-plugin-reload-races-285.md)
 - [2026-12 · Data races: plugin callbacks and hooks on the same runtime (#154)](modifications/concurrency/2026-12-plugin-runtime-owner-154.md)
+- [2026-12 · Plugin timers run in the order of their deadlines, and a cancelled timer or replaced debounced call never runs (#303)](modifications/concurrency/2026-12-plugin-timers-order-303.md)
 - [2026-12 · Data races: plugins (#62)](modifications/concurrency/2026-12-plugins-62.md)
 - [2026-12 · Data races when the settings are saved (#109)](modifications/concurrency/2026-12-saving-settings-races-109.md)
 - [2026-12 · seanime.db really uses WAL mode and the 30 s busy timeout (#162)](modifications/concurrency/2026-12-sqlite-open-options-applied-162.md)

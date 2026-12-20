@@ -987,6 +987,26 @@ and channels, never sleeps.
   `TestExtractionStoppedByDestroyIsNotLoggedAsAnError` reads the log: a stop by `Destroy` is
   logged at debug level, not as an error.
 
+## Tests that failed only on a loaded machine (#303, #304)
+
+Three tests failed now and then under `-race` on a busy machine. Each one hid a real problem in
+the server, fixed with a test that fails on the old code every time, and each test now waits for
+the very thing it checks, with a long deadline (a bound for a broken run, not a guess of how long
+it takes):
+
+- **Plugin timers run in the order of their deadlines, and a cancelled one never runs** (#303):
+  `ctx.setTimeout` and `ctx.jobs.debounce` each had a goroutine that queued the callback when it
+  woke up, so a 5 ms timer whose goroutine woke up late ran after a 35 ms one, and a debounced
+  call replaced (or a timeout cancelled) after its delay had passed, while the plugin was still
+  busy, ran anyway. The context's timer queue (`plugin/ui/timers.go`) now runs every due timer,
+  earliest first, on the plugin's scheduler, and takes a timer out of the queue only right before
+  it runs, so a cancel from the plugin always wins. Tests: `plugin/ui/timers_test.go` (a manual
+  clock whose wake-ups the test fires in any order) and, in `extensionrepo/goja_plugin_test.go`,
+  `TestGojaPluginTimersRunInDeadlineOrder`, `TestGojaPluginDebounceDropsCallReplacedAfterItsDelayPassed`
+  and `TestGojaPluginSetTimeoutCancelledAfterItsDelayPassedNeverRuns` (they keep the plugin busy
+  past the delays). `TestGojaPluginContextDXHelpers` waits for the debounced value instead of
+  expecting it before a later timer.
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
