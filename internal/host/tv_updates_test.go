@@ -5,13 +5,13 @@ package host
 // must never reach a client or the logs.
 
 import (
-	"seanime/internal/host/seanimedb"
 	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/events"
+	"seanime/internal/host/seanimedb"
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"

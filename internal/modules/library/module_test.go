@@ -1,11 +1,11 @@
 package library
 
 import (
-	"seanime/internal/testutil"
 	"context"
 	"path/filepath"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/platform"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/profiles/application/avatars"
@@ -15,6 +15,7 @@ import (
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/store"
 	"seanime/internal/testmocks"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"testing"
@@ -61,7 +62,7 @@ func TestProfileListsAndPlaylistsConstructors(t *testing.T) {
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
-	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
+	meta, err := metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB())})
 	require.NoError(t, err)
 	l := NewProfileLists(st.Handle(), svc, meta, fake, nil, nil, nil)
 	require.Nil(t, l.For(0))

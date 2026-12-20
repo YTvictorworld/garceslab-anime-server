@@ -16,11 +16,6 @@ type BaseModel struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-type Token struct {
-	BaseModel
-	Value string `json:"value"`
-}
-
 type Account struct {
 	BaseModel
 	Username string `gorm:"column:username" json:"username"`
@@ -490,19 +485,6 @@ type TorrentstreamHistory struct {
 }
 
 // +---------------------+
-// |        Filler       |
-// +---------------------+
-
-type MediaFiller struct {
-	BaseModel
-	Provider      string    `gorm:"column:provider" json:"provider"`
-	Slug          string    `gorm:"column:slug" json:"slug"`
-	MediaID       int       `gorm:"column:media_id" json:"mediaId"`
-	LastFetchedAt time.Time `gorm:"column:last_fetched_at" json:"lastFetchedAt"`
-	Data          []byte    `gorm:"column:data" json:"data"`
-}
-
-// +---------------------+
 // |       Debrid        |
 // +---------------------+
 
@@ -613,17 +595,13 @@ type PluginData struct {
 // +---------------------+
 
 // CustomSourceCollection is parallel to the AniList collection, it stores custom source media.
+// (CustomSourceIdentifier, MediaFiller and Token, used only by the catalog's table code, are in
+// internal/modules/catalog/infrastructure/sqlite since refactor step S-19 (c).)
 type CustomSourceCollection struct {
 	BaseModel
 	ExtensionId string `gorm:"column:extension_id;index" json:"extensionId"`
 	Type        string `gorm:"column:type" json:"type"`   // "anime" or "manga"
 	Value       []byte `gorm:"column:value" json:"value"` // Marshalled struct
-}
-
-type CustomSourceIdentifier struct {
-	BaseModel
-	ExtensionId string `gorm:"column:extension_id;index" json:"extensionId"`
-	Value       int    `gorm:"column:value;index" json:"value"`
 }
 
 // +---------------------+

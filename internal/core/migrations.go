@@ -2,7 +2,6 @@ package core
 
 import (
 	"seanime/internal/constants"
-	"seanime/internal/database/models"
 	"seanime/internal/util"
 	"strings"
 
@@ -155,7 +154,7 @@ func (a *App) runMigrations() {
 		c5, _ := semver.NewConstraint("< 3.0.4, >= 3.0.0")
 		if c5.Check(previousVersion) {
 			a.Logger.Debug().Msg("app: Executing version migration task (deleting custom source collections)")
-			err := a.Database.Gorm().Where("1 = 1").Delete(&models.CustomSourceCollection{}).Error
+			err := a.Database.DeleteAllCustomSourceCollections()
 			if err != nil {
 				a.Logger.Error().Err(err).Msg("app: MIGRATION FAILED")
 			}

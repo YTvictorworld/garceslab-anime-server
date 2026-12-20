@@ -1,11 +1,11 @@
 package host
 
 import (
-	"seanime/internal/host/seanimedb"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/events"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
 	"testing"

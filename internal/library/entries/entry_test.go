@@ -1,7 +1,6 @@
 package anime_test
 
 import (
-	"seanime/internal/testutil"
 	"errors"
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistcache"
@@ -11,6 +10,7 @@ import (
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"testing"

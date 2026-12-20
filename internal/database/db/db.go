@@ -5,10 +5,8 @@ import (
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
 	"sync"
-	"sync/atomic"
 
 	"github.com/rs/zerolog"
-	"github.com/samber/mo"
 	"gorm.io/gorm"
 )
 
@@ -22,6 +20,7 @@ type Database struct {
 	cleanupManager *CleanupManager
 	// The modules' parts (Parts): their methods are the Database's.
 	AppSettings
+	CatalogTables
 	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
 	// settings (refactor step S-13: they were the package variables CurrentDebridSettings and
 	// CurrentDummyDebridSettings); see settings.go.
@@ -37,13 +36,6 @@ type Database struct {
 	// key, merges it and writes (#288), and two saves interleaved could bring back a key the other
 	// one removed.
 	debridSaveMu sync.Mutex
-	// accountCache caches the AniList account. It was a package variable, read and written without
-	// a lock by concurrent requests and shared by every Database in the process.
-	accountCache atomic.Pointer[models.Account]
-	// mediaFillers caches the media fillers (GetCachedMediaFillers). It was the field
-	// CurrMediaFillers, read and written without a lock by concurrent requests.
-	mediaFillersMu sync.Mutex
-	mediaFillers   mo.Option[map[int]*MediaFillerItem]
 }
 
 func (db *Database) Gorm() *gorm.DB {
@@ -90,11 +82,11 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) 
 	}
 
 	database := &Database{
-		handle:       handle,
-		gormdb:       handle.Gorm(),
-		Logger:       logger,
-		mediaFillers: mo.None[map[int]*MediaFillerItem](),
-		AppSettings:  parts.AppSettings,
+		handle:        handle,
+		gormdb:        handle.Gorm(),
+		Logger:        logger,
+		AppSettings:   parts.AppSettings,
+		CatalogTables: parts.Catalog,
 
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,

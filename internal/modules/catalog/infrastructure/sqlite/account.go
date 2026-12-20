@@ -1,4 +1,4 @@
-package db
+package sqlite
 
 import (
 	"errors"
@@ -7,7 +7,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-func (db *Database) UpsertAccount(acc *models.Account) (*models.Account, error) {
+func (db *Store) UpsertAccount(acc *models.Account) (*models.Account, error) {
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
 		UpdateAll: true,
@@ -27,7 +27,7 @@ func (db *Database) UpsertAccount(acc *models.Account) (*models.Account, error) 
 	return acc, nil
 }
 
-func (db *Database) GetAccount() (*models.Account, error) {
+func (db *Store) GetAccount() (*models.Account, error) {
 
 	if cached := db.accountCache.Load(); cached != nil {
 		return cached, nil
@@ -48,7 +48,7 @@ func (db *Database) GetAccount() (*models.Account, error) {
 }
 
 // GetAnilistToken retrieves the AniList token from the account or returns an empty string
-func (db *Database) GetAnilistToken() string {
+func (db *Store) GetAnilistToken() string {
 	acc, err := db.GetAccount()
 	if err != nil {
 		return ""

@@ -1,9 +1,9 @@
 package host
 
 import (
-	"seanime/internal/host/seanimedb"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/util"
 	"testing"
 

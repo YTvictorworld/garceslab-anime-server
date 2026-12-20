@@ -373,15 +373,8 @@ func NormalizeMedia(extensionIdentifier int, extId string, obj interface{}) {
 // Custom source collections
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-func (m *Manager) _getCustomSourceEntries(extId string, collectionType string) (*models.CustomSourceCollection, bool) {
-	var lc models.CustomSourceCollection
-	err := m.db.Gorm().Where("type = ? AND extension_id = ?", collectionType, extId).First(&lc).Error
-	return &lc, err == nil
-}
 func (m *Manager) _getAllCustomSourceEntries(collectionType string) ([]*models.CustomSourceCollection, bool) {
-	var lc []*models.CustomSourceCollection
-	err := m.db.Gorm().Where("type = ?", collectionType).Find(&lc).Error
-	return lc, err == nil
+	return m.db.GetCustomSourceCollections(collectionType)
 }
 
 func (m *Manager) _saveCustomSourceEntries(extId string, collectionType string, value interface{}) error {
@@ -391,20 +384,9 @@ func (m *Manager) _saveCustomSourceEntries(extId string, collectionType string, 
 		return err
 	}
 
-	// Check if collection already exists
-	lc, ok := m._getCustomSourceEntries(extId, collectionType)
-	if ok {
-		lc.Value = marshalledValue
-		return m.db.Gorm().Save(&lc).Error
-	}
-
-	lcN := models.CustomSourceCollection{
-		ExtensionId: extId,
-		Type:        collectionType,
-		Value:       marshalledValue,
-	}
-
-	return m.db.Gorm().Save(&lcN).Error
+	// Saved by the catalog's table code (internal/modules/catalog/infrastructure/sqlite, refactor
+	// step S-19 (c)): it updates the collection if it exists, or adds it.
+	return m.db.SaveCustomSourceCollection(extId, collectionType, marshalledValue)
 }
 
 func (m *Manager) SaveCustomSourceAnimeEntries(extId string, input map[int]*anilist.AnimeListEntry) error {

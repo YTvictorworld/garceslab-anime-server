@@ -1,11 +1,11 @@
 package debrid
 
 import (
-	"seanime/internal/shared/sqlitex"
-	"seanime/internal/testutil"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/sqlitex"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"testing"
 

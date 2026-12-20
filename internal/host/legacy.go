@@ -111,6 +111,7 @@ func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zer
 	return &core.ProfilesParts{
 		Service:   m.Service(),
 		DB:        db,
+		Snapshots: catalog.NewMediaSnapshots(db),
 		Lane:      m.Lane(),
 		Tags:      m.Tags(),
 		Viewers:   m.Viewers(),

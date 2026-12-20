@@ -1,11 +1,10 @@
-package db
+package sqlite
 
 import (
 	"gorm.io/gorm/clause"
-	"seanime/internal/database/models"
 )
 
-func (db *Database) UpsertToken(token *models.Token) (*models.Token, error) {
+func (db *Store) UpsertToken(token *Token) (*Token, error) {
 
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},

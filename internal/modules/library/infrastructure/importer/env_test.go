@@ -2,6 +2,7 @@ package importer_test
 
 import (
 	"context"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/modules/library/infrastructure/localplatform"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
@@ -30,7 +31,7 @@ func newEnv(t *testing.T) *env {
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
-	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
+	meta, err := metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB())})
 	require.NoError(t, err)
 	return &env{svc: svc, db: st.DB(), meta: meta, fake: fake}
 }

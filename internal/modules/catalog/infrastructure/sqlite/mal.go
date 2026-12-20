@@ -1,4 +1,4 @@
-package db
+package sqlite
 
 import (
 	"errors"
@@ -7,7 +7,7 @@ import (
 	"seanime/internal/database/models"
 )
 
-func (db *Database) GetMalInfo() (*models.Mal, error) {
+func (db *Store) GetMalInfo() (*models.Mal, error) {
 	// Get the first entry
 	var res models.Mal
 	err := db.gormdb.First(&res, 1).Error
@@ -19,7 +19,7 @@ func (db *Database) GetMalInfo() (*models.Mal, error) {
 	return &res, nil
 }
 
-func (db *Database) UpsertMalInfo(info *models.Mal) (*models.Mal, error) {
+func (db *Store) UpsertMalInfo(info *models.Mal) (*models.Mal, error) {
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
 		UpdateAll: true,
@@ -31,7 +31,7 @@ func (db *Database) UpsertMalInfo(info *models.Mal) (*models.Mal, error) {
 	return info, nil
 }
 
-func (db *Database) InsertMalInfo(info *models.Mal) (*models.Mal, error) {
+func (db *Store) InsertMalInfo(info *models.Mal) (*models.Mal, error) {
 	err := db.gormdb.Create(info).Error
 
 	if err != nil {
@@ -40,7 +40,7 @@ func (db *Database) InsertMalInfo(info *models.Mal) (*models.Mal, error) {
 	return info, nil
 }
 
-func (db *Database) DeleteMalInfo() error {
+func (db *Store) DeleteMalInfo() error {
 	err := db.gormdb.Delete(&models.Mal{}, 1).Error
 
 	if err != nil {

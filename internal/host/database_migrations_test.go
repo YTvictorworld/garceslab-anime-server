@@ -1,10 +1,11 @@
 package host
 
 import (
-	"seanime/internal/host/seanimedb"
 	"fmt"
 	"os"
 	"path/filepath"
+	"seanime/internal/host/seanimedb"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"sort"
 	"strings"
 	"testing"
@@ -39,8 +40,8 @@ func migrateTheOldWay(t *testing.T, gdb *gorm.DB) {
 		&models.LocalFiles{}, &models.Settings{}, &models.Account{}, &models.Mal{}, &models.AutoSelectProfile{},
 		&models.SilencedMediaEntry{}, &models.Theme{}, &models.PlaylistEntry{}, &models.Playlist{},
 		&models.TorrentstreamSettings{}, &models.TorrentstreamHistory{}, &models.MediastreamSettings{},
-		&models.MediaFiller{}, &models.DebridSettings{}, &models.DummyDebridSettings{}, &models.DebridTorrentItem{},
-		&models.PluginData{}, &models.CustomSourceCollection{}, &models.CustomSourceIdentifier{}, &models.MediaMetadataParent{},
+		&catalogsqlite.MediaFiller{}, &models.DebridSettings{}, &models.DummyDebridSettings{}, &models.DebridTorrentItem{},
+		&models.PluginData{}, &models.CustomSourceCollection{}, &catalogsqlite.CustomSourceIdentifier{}, &models.MediaMetadataParent{},
 	))
 }
 

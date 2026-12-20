@@ -1,11 +1,11 @@
 package playlists
 
 import (
-	"seanime/internal/testutil"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"testing"
 

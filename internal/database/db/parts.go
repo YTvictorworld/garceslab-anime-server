@@ -2,6 +2,9 @@ package db
 
 import (
 	"seanime/internal/database/models"
+	catalog "seanime/internal/modules/catalog/contracts"
+	"time"
+
 	sharedsettings "seanime/internal/shared/settings"
 )
 
@@ -27,8 +30,37 @@ type AppSettings interface {
 	UpsertTheme(settings *models.Theme) (*models.Theme, error)
 }
 
+// CatalogTables is the catalog module's part: the AniList and MyAnimeList accounts, the filler
+// episodes, the custom source collections and the metadata parents
+// (internal/modules/catalog/infrastructure/sqlite).
+type CatalogTables interface {
+	UpsertAccount(acc *models.Account) (*models.Account, error)
+	GetAccount() (*models.Account, error)
+	GetAnilistToken() string
+	GetMalInfo() (*models.Mal, error)
+	UpsertMalInfo(info *models.Mal) (*models.Mal, error)
+	InsertMalInfo(info *models.Mal) (*models.Mal, error)
+	DeleteMalInfo() error
+	GetCachedMediaFillers() (map[int]*MediaFillerItem, error)
+	GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool)
+	InsertMediaFiller(provider string, mediaId int, slug string, lastFetchedAt time.Time, fillerEpisodes []string) error
+	SaveCachedMediaFillerItems() error
+	DeleteMediaFiller(mediaId int) error
+	GetMediaMetadataParent(mId int) (*models.MediaMetadataParent, error)
+	InsertMediaMetadataParent(m models.MediaMetadataParent) (*models.MediaMetadataParent, error)
+	DeleteMediaMetadataParent(mId int) error
+	GetCustomSourceCollection(extId string, collectionType string) (*models.CustomSourceCollection, bool)
+	GetCustomSourceCollections(collectionType string) ([]*models.CustomSourceCollection, bool)
+	SaveCustomSourceCollection(extId string, collectionType string, value []byte) error
+	DeleteAllCustomSourceCollections() error
+}
+
+// MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
+type MediaFillerItem = catalog.MediaFillerItem
+
 // Parts are the modules' parts of the app database (see AppSettings and the others). Every one is
 // required.
 type Parts struct {
 	AppSettings AppSettings
+	Catalog     CatalogTables
 }

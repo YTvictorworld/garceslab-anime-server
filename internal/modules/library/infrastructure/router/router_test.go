@@ -6,6 +6,7 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/modules/library/infrastructure/router"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
@@ -43,7 +44,7 @@ func newEnv(t *testing.T) *env {
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t) // fails the test on any token or mutation
-	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
+	meta, err := metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB())})
 	require.NoError(t, err)
 	return &env{svc: svc, st: st, db: st.DB(), r: router.New(router.Options{Meta: meta, DB: st.DB(), ActiveProfileIDs: svc.ActiveProfileIDs}), fake: fake}
 }
@@ -373,7 +374,7 @@ func TestEventsAreIsolated(t *testing.T) {
 // error, not an empty list (which would make the union of every profile's list silently empty).
 func TestActiveProfileIDsWithoutTheHookIsAnError(t *testing.T) {
 	e := newEnv(t)
-	meta, err := metadata.New(metadata.Options{Client: e.fake, DB: e.db})
+	meta, err := metadata.New(metadata.Options{Client: e.fake, Snapshots: catalogsqlite.NewSnapshots(e.db)})
 	require.NoError(t, err)
 	r := router.New(router.Options{Meta: meta, DB: e.db})
 

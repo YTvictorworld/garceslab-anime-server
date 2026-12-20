@@ -3,6 +3,7 @@ package metadata_test
 import (
 	"context"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/profiles/store"
@@ -23,7 +24,7 @@ func newService(t *testing.T, now *time.Time) (*metadata.Service, *profilestest.
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	fake := profilestest.NewFakeAnilist(t)
-	svc, err := metadata.New(metadata.Options{Client: fake, DB: st.DB(), Now: func() time.Time { return *now }, RatePerMinute: 2})
+	svc, err := metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB()), Now: func() time.Time { return *now }, RatePerMinute: 2})
 	require.NoError(t, err)
 	return svc, fake
 }
@@ -32,7 +33,7 @@ func TestRefusesAuthenticatedClient(t *testing.T) {
 	st, err := store.Open("")
 	require.NoError(t, err)
 	defer st.Close()
-	_, err = metadata.New(metadata.Options{Client: authenticatedFake{profilestest.NewFakeAnilist(t)}, DB: st.DB()})
+	_, err = metadata.New(metadata.Options{Client: authenticatedFake{profilestest.NewFakeAnilist(t)}, Snapshots: catalogsqlite.NewSnapshots(st.DB())})
 	assert.ErrorIs(t, err, metadata.ErrAuthenticatedClient)
 }
 

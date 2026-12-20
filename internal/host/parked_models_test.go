@@ -4,7 +4,6 @@ import (
 	"seanime/internal/host/seanimedb"
 	"testing"
 
-
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )

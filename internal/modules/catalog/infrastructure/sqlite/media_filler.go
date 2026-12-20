@@ -1,25 +1,19 @@
-package db
+package sqlite
 
 import (
 	"github.com/goccy/go-json"
 	"github.com/samber/mo"
 	"seanime/internal/api/filler"
-	"seanime/internal/database/models"
+	catalog "seanime/internal/modules/catalog/contracts"
 	"time"
 )
 
-type MediaFillerItem struct {
-	DbId           uint      `json:"dbId"`
-	Provider       string    `json:"provider"`
-	Slug           string    `json:"slug"`
-	MediaId        int       `json:"mediaId"`
-	LastFetchedAt  time.Time `json:"lastFetchedAt"`
-	FillerEpisodes []string  `json:"fillerEpisodes"`
-}
+// MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
+type MediaFillerItem = catalog.MediaFillerItem
 
 // GetCachedMediaFillers will return all the media fillers (cache-first).
 // If the cache is empty, it will fetch the media fillers from the database.
-func (db *Database) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
+func (db *Store) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
 
 	db.mediaFillersMu.Lock()
 	defer db.mediaFillersMu.Unlock()
@@ -27,7 +21,7 @@ func (db *Database) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
 		return db.mediaFillers.MustGet(), nil
 	}
 
-	var res []*models.MediaFiller
+	var res []*MediaFiller
 	err := db.gormdb.Find(&res).Error
 	if err != nil {
 		return nil, err
@@ -64,7 +58,7 @@ func (db *Database) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
 	return mediaFillers, nil
 }
 
-func (db *Database) GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool) {
+func (db *Store) GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool) {
 
 	mediaFillers, err := db.GetCachedMediaFillers()
 	if err != nil {
@@ -76,7 +70,7 @@ func (db *Database) GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool) {
 	return item, ok
 }
 
-func (db *Database) InsertMediaFiller(
+func (db *Store) InsertMediaFiller(
 	provider string,
 	mediaId int,
 	slug string,
@@ -98,7 +92,7 @@ func (db *Database) InsertMediaFiller(
 	_ = db.DeleteMediaFiller(mediaId)
 
 	// Save the media filler
-	err = db.gormdb.Create(&models.MediaFiller{
+	err = db.gormdb.Create(&MediaFiller{
 		Provider:      provider,
 		MediaID:       mediaId,
 		Slug:          slug,
@@ -117,7 +111,7 @@ func (db *Database) InsertMediaFiller(
 
 // SaveCachedMediaFillerItems will save the cached media filler items in the database.
 // Call this function after editing the cached media filler items.
-func (db *Database) SaveCachedMediaFillerItems() error {
+func (db *Store) SaveCachedMediaFillerItems() error {
 
 	db.mediaFillersMu.Lock()
 	absent := db.mediaFillers.IsAbsent()
@@ -146,7 +140,7 @@ func (db *Database) SaveCachedMediaFillerItems() error {
 		}
 
 		// Save the media filler
-		err = db.gormdb.Model(&models.MediaFiller{}).
+		err = db.gormdb.Model(&MediaFiller{}).
 			Where("id = ?", mf.DbId).
 			Updates(map[string]interface{}{
 				"last_fetched_at": mf.LastFetchedAt,
@@ -163,7 +157,7 @@ func (db *Database) SaveCachedMediaFillerItems() error {
 	return nil
 }
 
-func (db *Database) DeleteMediaFiller(mediaId int) error {
+func (db *Store) DeleteMediaFiller(mediaId int) error {
 
 	mediaFillers, err := db.GetCachedMediaFillers()
 	if err != nil {
@@ -175,7 +169,7 @@ func (db *Database) DeleteMediaFiller(mediaId int) error {
 		return nil
 	}
 
-	err = db.gormdb.Delete(&models.MediaFiller{}, item.DbId).Error
+	err = db.gormdb.Delete(&MediaFiller{}, item.DbId).Error
 	if err != nil {
 		return err
 	}
@@ -187,7 +181,7 @@ func (db *Database) DeleteMediaFiller(mediaId int) error {
 }
 
 // forgetCachedMediaFillers empties the cache of the media fillers: the next read loads them again.
-func (db *Database) forgetCachedMediaFillers() {
+func (db *Store) forgetCachedMediaFillers() {
 	db.mediaFillersMu.Lock()
 	db.mediaFillers = mo.None[map[int]*MediaFillerItem]()
 	db.mediaFillersMu.Unlock()

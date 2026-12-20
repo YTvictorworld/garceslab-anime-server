@@ -11,14 +11,13 @@ import (
 	"fmt"
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/customsource"
+	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"sort"
 	"sync"
 	"time"
 
 	"github.com/rs/zerolog"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 const (
@@ -35,21 +34,15 @@ const (
 // ErrAuthenticatedClient is returned when the service is given a client with a token.
 var ErrAuthenticatedClient = errors.New("metadata: the shared AniList client must be anonymous")
 
-// snapshot is a row of media_snapshots (global, no profile_id).
-type snapshot struct {
-	MediaID     int     `gorm:"column:media_id;primaryKey"`
-	MediaType   string  `gorm:"column:media_type"`
-	MediaStatus *string `gorm:"column:media_status"`
-	Payload     string  `gorm:"column:payload"`
-	FetchedAt   int64   `gorm:"column:fetched_at"`
-}
-
-func (snapshot) TableName() string { return "media_snapshots" }
+// snapshot is a row of media_snapshots (global, no profile_id), stored by the catalog's
+// infrastructure (catalog.MediaSnapshots) since refactor step S-19 (c).
+type snapshot = catalog.MediaSnapshot
 
 type Options struct {
 	// Client must be anonymous (wrap it in anilistcache.NewCacheLayer in production).
 	Client anilist.AnilistClient
-	DB     *gorm.DB
+	// Snapshots stores the snapshots (the catalog's media_snapshots in profiles.db).
+	Snapshots catalog.MediaSnapshots
 	// Helper runs the platform hooks and resolves custom sources (shared by all profiles).
 	Helper *anilist_platform.PlatformHelper
 	Logger *zerolog.Logger
@@ -60,12 +53,12 @@ type Options struct {
 
 // Service is shared by every profile.
 type Service struct {
-	client anilist.AnilistClient
-	db     *gorm.DB
-	helper *anilist_platform.PlatformHelper
-	logger *zerolog.Logger
-	now    func() time.Time
-	bucket *TokenBucket
+	client    anilist.AnilistClient
+	snapshots catalog.MediaSnapshots
+	helper    *anilist_platform.PlatformHelper
+	logger    *zerolog.Logger
+	now       func() time.Time
+	bucket    *TokenBucket
 
 	refreshMu      sync.Mutex
 	refreshPending map[int]struct{}
@@ -74,8 +67,8 @@ type Service struct {
 }
 
 func New(opts Options) (*Service, error) {
-	if opts.Client == nil || opts.DB == nil {
-		return nil, errors.New("metadata: client and db are required")
+	if opts.Client == nil || opts.Snapshots == nil {
+		return nil, errors.New("metadata: client and snapshots are required")
 	}
 	if opts.Client.IsAuthenticated() {
 		return nil, ErrAuthenticatedClient
@@ -95,7 +88,7 @@ func New(opts Options) (*Service, error) {
 	}
 	return &Service{
 		client:         opts.Client,
-		db:             opts.DB,
+		snapshots:      opts.Snapshots,
 		helper:         opts.Helper,
 		logger:         logger,
 		now:            now,
@@ -144,25 +137,11 @@ func (s *Service) saveSnapshots(ctx context.Context, media []*anilist.BaseAnime)
 	if len(rows) == 0 {
 		return nil
 	}
-	return s.db.WithContext(ctx).Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "media_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{"media_type", "media_status", "payload", "fetched_at"}),
-	}).Create(&rows).Error
+	return s.snapshots.SaveSnapshots(ctx, rows)
 }
 
 func (s *Service) loadSnapshots(ctx context.Context, ids []int) (map[int]snapshot, error) {
-	ret := make(map[int]snapshot, len(ids))
-	for start := 0; start < len(ids); start += 500 {
-		end := min(start+500, len(ids))
-		var rows []snapshot
-		if err := s.db.WithContext(ctx).Where("media_type = 'ANIME' AND media_id IN ?", ids[start:end]).Find(&rows).Error; err != nil {
-			return nil, err
-		}
-		for _, r := range rows {
-			ret[r.MediaID] = r
-		}
-	}
-	return ret, nil
+	return s.snapshots.LoadAnimeSnapshots(ctx, ids)
 }
 
 func decode(row snapshot) (*anilist.BaseAnime, error) {
@@ -276,9 +255,7 @@ func (s *Service) EnsureAnime(ctx context.Context, id int) (*anilist.BaseAnime, 
 
 // HasSnapshot reports whether a media has a snapshot.
 func (s *Service) HasSnapshot(ctx context.Context, id int) bool {
-	var n int64
-	_ = s.db.WithContext(ctx).Model(&snapshot{}).Where("media_id = ?", id).Count(&n).Error
-	return n > 0
+	return s.snapshots.HasSnapshot(ctx, id)
 }
 
 //----------------------------------------------------------------------------------------------------------------------

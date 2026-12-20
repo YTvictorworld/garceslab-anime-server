@@ -1,11 +1,11 @@
 package webapi
 
 import (
-	"seanime/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/host/legacyapp"
+	"seanime/internal/testutil"
 	"strings"
 	"testing"
 

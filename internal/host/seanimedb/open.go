@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/database/db"
+	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
 	"time"
@@ -87,6 +88,7 @@ func Open(appDataDir, dbName string, logger *zerolog.Logger, opts Options) (*db.
 func parts(handle *sqlitex.DB, logger *zerolog.Logger, stores db.Options) db.Parts {
 	return db.Parts{
 		AppSettings: settings.NewSeanimeDBStore(handle, logger, stores.SettingsStore),
+		Catalog:     catalog.NewSeanimeDBStore(handle, logger),
 	}
 }
 

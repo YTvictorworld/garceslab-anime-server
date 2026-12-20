@@ -1,8 +1,8 @@
 package playlist
 
 import (
-	"time"
 	"testing"
+	"time"
 
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/testutil/leakcheck"

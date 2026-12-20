@@ -1,7 +1,6 @@
 package host
 
 import (
-	"seanime/internal/host/seanimedb"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -10,6 +9,8 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/host/seanimedb"
+	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
@@ -123,7 +124,7 @@ func openTestProfiles(t *testing.T, dir string, ws events.WSEventManagerInterfac
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = m.Stop(context.Background()) })
 	return &core.ProfilesParts{
-		Service: m.Service(), DB: st.Handle(), Lane: m.Lane(), Tags: m.Tags(), Viewers: m.Viewers(),
+		Service: m.Service(), DB: st.Handle(), Snapshots: catalog.NewMediaSnapshots(st.Handle()), Lane: m.Lane(), Tags: m.Tags(), Viewers: m.Viewers(),
 		Settings: m.Settings(), ProfileWS: m.ProfileWS, LaneWS: m.LaneWS(), Module: m, Close: st.Close,
 	}
 }

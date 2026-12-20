@@ -3,6 +3,7 @@ package seanimedb
 import (
 	"context"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
 
@@ -27,7 +28,7 @@ func ownerTables() []sqlitex.OwnedModels {
 	return []sqlitex.OwnedModels{
 		{Owner: "library", Models: []any{&models.LocalFiles{}, &models.SilencedMediaEntry{}, &models.PlaylistEntry{} /* legacy playlists */, &models.Playlist{}}},
 		settings.SeanimeDBTables(),
-		{Owner: "catalog", Models: []any{&models.Account{}, &models.Mal{}, &models.MediaFiller{}, &models.CustomSourceCollection{}, &models.CustomSourceIdentifier{}, &models.MediaMetadataParent{}}},
+		catalog.SeanimeDBTables(),
 		{Owner: "releases", Models: []any{&models.AutoSelectProfile{}}},
 		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &models.TorrentstreamHistory{}}},
 		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}},
