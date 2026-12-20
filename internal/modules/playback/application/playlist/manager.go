@@ -132,6 +132,11 @@ type (
 
 		ctx    context.Context
 		cancel context.CancelFunc
+
+		// beforePanicStop runs when a recovered panic is about to stop a playlist, before the check
+		// that it is still the current one (a seam for tests, set before the playlist starts; nil in
+		// production).
+		beforePanicStop func()
 	}
 
 	NewManagerOptions struct {
@@ -279,6 +284,23 @@ func (m *Manager) failPlaylist() {
 	m.StopPlaylist(panicMessage, true)
 }
 
+// failPlaylistIfCurrent stops the playlist after a recovered panic only if isCurrent (called under
+// stateMu) says it is still the current one. m.mu is held from the check to the stop: a playlist
+// starts only under m.mu, so a newer one can't start in between and be stopped instead.
+func (m *Manager) failPlaylistIfCurrent(isCurrent func() bool) {
+	if m.beforePanicStop != nil {
+		m.beforePanicStop()
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.stateMu.RLock()
+	current := isCurrent()
+	m.stateMu.RUnlock()
+	if current {
+		m.failPlaylist()
+	}
+}
+
 // handleClientEvent handles one playlist event of the client. A panic is logged and the loop goes
 // on with the next event; a start it interrupted no longer counts as in progress.
 func (m *Manager) handleClientEvent(clientEvent *events.WebsocketClientEvent) {
@@ -348,7 +370,12 @@ func (m *Manager) handleClientEvent(clientEvent *events.WebsocketClientEvent) {
 // startPlaylistInBackground is startPlaylist for the goroutine a playlist starts on: a panic stops
 // the playlist with an error toast instead of taking the server down.
 func (m *Manager) startPlaylistInBackground(playlist *anime.Playlist, options *startPlaylistPayload) {
-	defer util.HandlePanicInModuleThen("playlist/startPlaylist", m.failPlaylist)
+	defer util.HandlePanicInModuleThen("playlist/startPlaylist", func() {
+		m.failPlaylistIfCurrent(func() bool {
+			data, ok := m.currentPlaylistData.Get()
+			return ok && data.playlist == playlist
+		})
+	})
 	m.startPlaylist(playlist, options)
 }
 
@@ -378,11 +405,10 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 		mediacoreSubscriber = m.mediacoreCoordinator.Subscribe("playlist-manager")
 	}
 
-	// failThisPlaylist stops this playlist after a recovered panic (not a newer one started since).
+	// failThisPlaylist stops this playlist after a recovered panic (not a newer one started since:
+	// the check that it is still current and the stop are one step under m.mu).
 	failThisPlaylist := func() {
-		if ctx.Err() == nil {
-			m.failPlaylist()
-		}
+		m.failPlaylistIfCurrent(func() bool { return m.ctx == ctx })
 	}
 
 	// continue in goroutine
@@ -391,6 +417,17 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 			select {
 			case <-ctx.Done():
 				m.logger.Trace().Uint("dbId", playlist.DbId).Msg("playlist: Current playlist context done")
+				// Replaced by a newer playlist (its own context is the current one): its state and its
+				// subscription (same id) are the newer one's, leave them alone. Checked and reset
+				// under m.mu, which a playlist starts under, so a newer one can't start in between.
+				m.mu.Lock()
+				defer m.mu.Unlock()
+				m.stateMu.RLock()
+				replaced := m.ctx != ctx
+				m.stateMu.RUnlock()
+				if replaced {
+					return
+				}
 				m.resetPlaylist()
 				if m.mediacoreCoordinator != nil {
 					m.mediacoreCoordinator.Unsubscribe("playlist-manager")

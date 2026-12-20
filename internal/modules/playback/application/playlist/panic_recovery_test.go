@@ -50,3 +50,44 @@ func TestPanicStartingAPlaylistStopsItWithAnError(t *testing.T) {
 
 	leakcheck.Goroutines(t, baseline)
 }
+
+// Review of #336: a recovered panic of an old playlist checked that the playlist was still live,
+// then stopped "the current playlist": a newer playlist started in between was stopped instead.
+// The check and the stop are now one step under the manager lock, and compare the playlist itself.
+func TestPanicOfAnOldPlaylistDoesNotStopANewerOne(t *testing.T) {
+	h := newPlaylistTestWrapper(t)
+	h.waitForClientSubscriber(t, "playlist-manager")
+
+	broken := newStreamPlaylistEpisode(901, 1, "1")
+	broken.Episode.BaseAnime = nil
+	old := newPlaylistFixture("old", broken)
+	h.persistPlaylist(t, old)
+	newer := newPlaylistFixture("newer", newStreamPlaylistEpisode(902, 1, "1"))
+	newer.DbId = old.DbId + 1000 // only compared, never read from the store
+	options := newClientPlaylistOptions("web")
+
+	started := make(chan struct{})
+	// Between the old playlist's panic and its stop, the newer playlist starts.
+	h.manager.beforePanicStop = func() {
+		h.manager.startPlaylist(newer, options)
+		close(started)
+	}
+
+	h.sendPlaylistClientEvent(t, "web", ClientEvent{Type: ClientEventStart, Payload: startPlaylistPayload{
+		DbId:                    old.DbId,
+		ClientId:                "web",
+		LocalFilePlaybackMethod: ClientPlaybackMethodNativePlayer,
+		StreamPlaybackMethod:    ClientPlaybackMethodNativePlayer,
+	}})
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the old playlist never panicked")
+	}
+
+	require.Never(t, func() bool {
+		data, ok := h.manager.getPlaylistData()
+		return !ok || data.playlist != newer
+	}, 300*time.Millisecond, 5*time.Millisecond, "the old playlist's panic stopped the newer playlist")
+	h.manager.StopPlaylist("done")
+}
