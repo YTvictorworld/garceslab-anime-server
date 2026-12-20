@@ -3,9 +3,14 @@ package goja_bindings
 import (
 	"context"
 	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"net/netip"
+	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/dop251/goja"
@@ -194,5 +199,75 @@ func TestFetchRedirectSameHostOtherPort(t *testing.T) {
 		out := runFetchWith(t, []string{"*"}, n.setup, fakeRedirect(port, "evil.test", target, opts))
 		requireRedirectRefused(t, out, n, "10.0.0.9")
 		require.Zero(t, otherHits.Load())
+	})
+}
+
+// A private host named by a rule, reached through a redirect, may not send the extension on to
+// another private address: only the host the extension asked for may, or the target must be named
+// by a rule itself. (Review of #305: public → 192.168.1.1/x → 192.168.1.50 was followed with the
+// rules ["*", "http://192.168.1.1"].)
+func TestFetchRedirectPrivateChaining(t *testing.T) {
+	for _, c := range []struct {
+		name    string
+		allowed []string
+		refused bool
+	}{
+		{"target not named", []string{"*", "http://192.168.1.1"}, true},
+		{"target named", []string{"*", "http://192.168.1.1", "http://192.168.1.50"}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			server, secretHits := redirectServer(t)
+			port := serverPort(t, server.URL)
+			n := newFakeNet()
+			n.dns["pub.test"] = addrs("203.0.113.10")
+
+			hop := fmt.Sprintf("http://192.168.1.1:%s/to?u=%s", port, url.QueryEscape(fmt.Sprintf("http://192.168.1.50:%s/secret", port)))
+			out := runFetchWith(t, c.allowed, n.setup, fakeRedirect(port, "pub.test", hop, "{}"))
+			require.True(t, n.dialedAddr("192.168.1.1"), "the rule-named private host is reached")
+			if c.refused {
+				requireRedirectRefused(t, out, n, "192.168.1.50")
+				require.Zero(t, secretHits.Load())
+				return
+			}
+			require.Equal(t, goja.PromiseStateFulfilled, out.state, out.err)
+			require.Equal(t, "secret", out.body)
+		})
+	}
+}
+
+// The same rule on real loopback addresses, through the dialer fetch really uses (no made-up
+// DNS): localhost → 127.0.0.1 (named by a rule) → 127.0.0.2 (not named) is refused.
+func TestFetchRedirectPrivateChainingRealDialer(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.2:0")
+	if err != nil {
+		t.Skipf("can't listen on 127.0.0.2 here: %v", err)
+	}
+	var otherHits atomic.Int32
+	other := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		otherHits.Add(1)
+		_, _ = w.Write([]byte("other"))
+	}))
+	_ = other.Listener.Close()
+	other.Listener = ln
+	other.Start()
+	defer other.Close()
+
+	bothClients(t, func(t *testing.T, opts string) {
+		server, _ := redirectServer(t)
+		port := serverPort(t, server.URL)
+		hop := fmt.Sprintf("http://127.0.0.1:%s/to?u=%s", port, url.QueryEscape(other.URL+"/x"))
+		js := fmt.Sprintf(`fetch("http://localhost:%s/to?u=" + encodeURIComponent(%q), %s)`, port, hop, opts)
+		otherHits.Store(0)
+
+		out := runFetch(t, []string{"*", "http://127.0.0.1"}, nil, js)
+		require.Equal(t, goja.PromiseStateRejected, out.state, "the chained redirect must be refused")
+		require.Contains(t, out.err, "network access denied")
+		require.Contains(t, out.err, "127.0.0.2")
+		require.Zero(t, otherHits.Load())
+
+		// Named by a rule, it is followed.
+		out = runFetch(t, []string{"*", "http://127.0.0.1", "http://127.0.0.2"}, nil, js)
+		require.Equal(t, goja.PromiseStateFulfilled, out.state, out.err)
+		require.Equal(t, "other", out.body)
 	})
 }

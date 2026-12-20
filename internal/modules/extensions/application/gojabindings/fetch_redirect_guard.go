@@ -29,7 +29,8 @@ const maxFetchRedirects = 10
 //   - dialContext, when the hop connects: the address the connection really goes to. A private,
 //     loopback, link-local or metadata address (security.IsPrivateNetworkAddr) is refused on a
 //     redirect unless an allowed-domain rule names the hop's host itself ("*" and *.example.com
-//     don't count), or the redirect was sent over a connection that went to a private address.
+//     don't count), or the redirect was sent by the host the extension asked for, over a
+//     connection that really went to a private address.
 //     This is checked on the address the socket connects to, after DNS, so a name with a public
 //     and a private address, a name whose answer changes between two lookups (DNS rebinding) or
 //     the same name on another port can't get around it, as a check of the names could.
@@ -50,7 +51,8 @@ type redirectGuard struct {
 	target string
 	// targetNamed: an allowed-domain rule names the hop's host itself.
 	targetNamed bool
-	// senderPrivate: the connection the redirect came over went to a private address.
+	// senderPrivate: the redirect was sent by the host the extension asked for, over a connection
+	// that went to a private address.
 	senderPrivate bool
 	// proxyAddr is the proxy the hop goes through, if any: the proxy connects, not fetch.
 	proxyAddr string
@@ -76,9 +78,13 @@ func (g *redirectGuard) checkRedirect(r *http.Request, via []*http.Request) erro
 		return fmt.Errorf("network access denied: redirect to '%s': %w", target.Redacted(), err)
 	}
 
+	// Only the host the extension asked for (via[0]) may send it on to a private address it
+	// didn't name, and only if its connection really went to a private address: a private host
+	// named by a rule, reached through a redirect, may not chain the extension further.
 	senderPrivate := false
-	if len(via) > 0 && via[len(via)-1].URL != nil {
-		senderPrivate = g.connWasPrivate(hostPortKey(via[len(via)-1].URL))
+	if len(via) > 0 && via[0].URL != nil && via[len(via)-1].URL != nil {
+		sender := via[len(via)-1].URL
+		senderPrivate = strings.EqualFold(sender.Hostname(), via[0].URL.Hostname()) && g.connWasPrivate(hostPortKey(sender))
 	}
 	proxyAddr := ""
 	if t := g.client.GetTransport(); t != nil && t.Proxy != nil {
