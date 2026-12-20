@@ -1,0 +1,3 @@
+== GetScheduleItems
+1. OnAnimeScheduleItems (*anime.AnimeScheduleItemsEvent)
+   {"defaultPrevented":false,"animeCollection":{"MediaListCollection":{"lists":[{"entries":[{"id":1000,"media":{"id":9711,"status":"RELEASING","format":"TV","bannerImage":"https://img.invalid/banner/9711.jpg","episodes":12,"title":{"english":"Hook Scheduled","romaji":"Hook Scheduled (romaji)"},"coverImage":{"large":"https://img.invalid/cover/9711.jpg"}},"progress":0,"repeat":0,"score":0,"status":"CURRENT"}],"name":"CURRENT","status":"CURRENT"}]}},"items":[{"mediaId":9711,"title":"Hook Scheduled","time":"22:13","dateTime":"2023-11-14T22:13:20Z","image":"https://img.invalid/cover/9711.jpg","episodeNumber":3,"isMovie":false,"isSeasonFinale":false}]}
