@@ -64,6 +64,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### autoselect
 
+- [2026-12 · Torrent search previews and episode lists work when the anime has missing details (#316)](modifications/autoselect/2026-12-anime-with-missing-details-316.md)
 - [2026-12 · Subtitle languages in release names and uncached releases (#54)](modifications/autoselect/2026-12-language-hints-and-uncached-54.md)
 - [2026-12 · Never the live action instead of the anime (#84)](modifications/autoselect/2026-12-live-action-identity-84.md)
 - [2026-12 · A release named by season and episode works for an anime numbered absolutely (#150)](modifications/autoselect/2026-12-season-named-files-of-absolute-anime-150.md)
