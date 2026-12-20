@@ -303,6 +303,16 @@ recorded on `main` of every route's answer, and they didn't change while the fil
   (AniList details, the changelog, the marketplace, ...) and the 30-second CPU profile are listed
   in the test and only their access checks are recorded; the result is the same with and without
   network (checked with `unshare -rn`).
+  Since #348 it also probes from a public address, from the tailnet (a Tailscale address, as the
+  TV app and as the web page opened over Tailscale), with every method but GET from the local web
+  page, and in strict mode with a password (the request has the token). A last section sends the
+  extension routes a body that parses, from the clients their extension management guard refuses
+  (the guard runs after the body is read, so the other probes never reach it). These rows lock
+  what happens today: the tailnet counts as the home network, strict mode without a password
+  refuses it like any other machine, and with a password it lets it in except for the actions
+  that need this machine's own web page (the web page over Tailscale counts as one). Removing the
+  strict local-only guard or the extension management guard, or treating every address as a
+  Tailscale one, fails the test (each was checked).
 - `mobile/route_responses_characterization_test.go`: the mobile server's routes, from another
   machine, without a password.
 

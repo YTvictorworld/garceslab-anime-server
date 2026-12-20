@@ -19,14 +19,24 @@ package host
 //   - lan: another machine of the home network, no Origin (the TV app);
 //   - foreign: the same machine with a page of another site as Origin;
 //   - local: the server's own web page on the same machine (only the routes in
-//     localProbeRoutes: the others would really act on this machine).
+//     localProbeRoutes: the others would really act on this machine);
+//   - public: a machine of the internet (a public address, the server's public address as Host,
+//     no Origin);
+//   - tailscale: a machine of the tailnet (a 100.64.0.0/10 address, the server's tailnet
+//     address as Host, no Origin: the TV app over Tailscale);
+//   - tailscale web page: the server's web page opened over Tailscale (its tailnet address as
+//     Origin; the reading routes as for local);
+//   - local, other methods: the local web page with every method but GET (the body doesn't
+//     parse, so a route answers before it acts).
 //
 // The modes (a new server each): open (no password), password (a server password, the request
 // has no token), strict (strict security mode), lockdown (every feature switched off, no
 // password), lockdown+password (both: the password check must answer first), enforced profiles
 // (a profile is required: the profile check runs after the password check and before the feature
-// check). Separate sections lock the middleware order with one request each, the CORS and client
-// identity headers, and the rate limits of failed logins and websocket upgrades.
+// check), strict+password (strict mode with a server password, the request has the token). Separate
+// sections lock the middleware order with one request each, the CORS and client identity headers,
+// the rate limits of failed logins and websocket upgrades, and the extension routes with a body
+// that parses (their extension management guard runs after they read the body).
 //
 // An answer is written as its status, its content type and the shape of its JSON (keys and value
 // types, two levels deep; error messages in full, with the data folder replaced). Regenerate the
@@ -60,6 +70,9 @@ const (
 	charLocalHost    = "127.0.0.1:43211"
 	charPassword     = "char-password"
 	charForeignPage  = "https://evil.example"
+	// The server's address as the internet and the tailnet see it.
+	charPublicHost    = "203.0.113.5:43211"
+	charTailscaleHost = "100.64.0.10:43211"
 	charProbeTimeout = 20 * time.Second
 )
 
@@ -188,10 +201,35 @@ const (
 	clientLan charClient = iota
 	clientForeign
 	clientLocal
+	clientPublic
+	clientTailscale
+	clientTailscaleWeb
+	clientLocalOther
 )
 
 func (c charClient) String() string {
-	return [...]string{"lan", "foreign", "local"}[c]
+	return [...]string{"lan", "foreign", "local", "public", "tailscale", "tailscale web page", "local, other methods"}[c]
+}
+
+// probes reports whether client sends route its request: the clients that pass the trusted
+// local checks (local, tailscale web page) leave out the reading routes that would really act on
+// this machine (localProbe); "local" probes only GET, "local, other methods" every other method.
+func (c charClient) probes(method, path string) bool {
+	switch c {
+	case clientLocal:
+		return localProbe(method, path)
+	case clientLocalOther:
+		if method == http.MethodHead {
+			return localProbe(http.MethodGet, path)
+		}
+		return method != http.MethodGet
+	case clientTailscaleWeb:
+		if method == http.MethodGet || method == http.MethodHead {
+			return localProbe(http.MethodGet, path)
+		}
+		return true
+	}
+	return true
 }
 
 type charAnswer struct {
@@ -224,10 +262,20 @@ func (s *charServer) request(client charClient, method, path string, body []byte
 	switch client {
 	case clientForeign:
 		origin = charForeignPage
-	case clientLocal:
+	case clientLocal, clientLocalOther:
 		host = charLocalHost
 		addr = charLocalAddr
 		origin = "http://" + charLocalHost
+	case clientPublic:
+		host = charPublicHost
+		addr = "198.51.100.20:51111"
+	case clientTailscale:
+		host = charTailscaleHost
+		addr = "100.64.0.20:51111"
+	case clientTailscaleWeb:
+		host = charTailscaleHost
+		addr = "100.64.0.20:51111"
+		origin = "http://" + charTailscaleHost
 	}
 	var req *http.Request
 	if body != nil {
@@ -252,18 +300,32 @@ func (s *charServer) probe(client charClient, r charRoute, headers http.Header) 
 	if r.method != http.MethodGet && r.method != http.MethodHead {
 		body = []byte("{")
 	}
+	return s.serve(s.probeRequest(client, r, body, headers))
+}
+
+// probeRequest is a probe's request: a new client address for every probe but the local ones
+// (the failed-login and websocket limits count per address, so earlier probes don't turn later
+// answers into 429), in the client's own network.
+func (s *charServer) probeRequest(client charClient, r charRoute, body []byte, headers http.Header) *http.Request {
 	req := s.request(client, r.method, fillPath(r.path), body, headers)
-	if client != clientLocal {
-		// A new address for every probe: the failed-login and websocket limits count per
-		// address, so earlier probes don't turn later answers into 429.
+	switch client {
+	case clientLocal, clientLocalOther:
+	case clientPublic:
+		charPublicProbeAddrs++
+		req.RemoteAddr = fmt.Sprintf("198.18.%d.%d:51111", charPublicProbeAddrs/250, 1+charPublicProbeAddrs%250)
+	case clientTailscale, clientTailscaleWeb:
+		charTailscaleProbeAddrs++
+		req.RemoteAddr = fmt.Sprintf("100.65.%d.%d:51111", charTailscaleProbeAddrs/250, 1+charTailscaleProbeAddrs%250)
+	default:
 		charProbeAddrs++
 		req.RemoteAddr = fmt.Sprintf("172.16.%d.%d:51111", charProbeAddrs/250, 1+charProbeAddrs%250)
 	}
-	return s.serve(req)
+	return req
 }
 
-// charProbeAddrs counts the probes (their client addresses).
-var charProbeAddrs int
+// charProbeAddrs, charPublicProbeAddrs and charTailscaleProbeAddrs count the probes of the lan
+// and foreign, public and tailnet clients (their client addresses).
+var charProbeAddrs, charPublicProbeAddrs, charTailscaleProbeAddrs int
 
 // describe writes an answer: status, content type and the shape of the JSON.
 func (s *charServer) describe(a charAnswer) string {
@@ -354,6 +416,8 @@ type charMode struct {
 	headers http.Header
 	// skipNetwork leaves out the network routes (their handler runs in this mode).
 	skipNetwork bool
+	// strict runs the server in strict security mode.
+	strict bool
 }
 
 func setPassword(app *core.App) {
@@ -372,9 +436,12 @@ func TestCharacterizationRouteResponses(t *testing.T) {
 	var out bytes.Buffer
 
 	modes := []charMode{
-		{name: "open", clients: []charClient{clientLan, clientForeign, clientLocal}, skipNetwork: true},
+		{name: "open", clients: []charClient{clientLan, clientForeign, clientLocal, clientPublic, clientTailscale, clientTailscaleWeb, clientLocalOther}, skipNetwork: true},
 		{name: "password", configure: setPassword, clients: []charClient{clientLan}},
-		{name: "strict", clients: []charClient{clientLan, clientForeign}, skipNetwork: true},
+		{name: "strict", strict: true, clients: []charClient{clientLan, clientForeign, clientPublic, clientTailscale, clientTailscaleWeb, clientLocalOther}, skipNetwork: true},
+		// The owner's setup: strict mode with a password, the TV app and the web page over the
+		// home network and Tailscale (the tailnet counts as local).
+		{name: "strict+password", strict: true, configure: setPassword, headers: charTokenHeader(), clients: []charClient{clientLan, clientTailscale, clientTailscaleWeb}, skipNetwork: true},
 		{name: "lockdown", configure: lockDown, clients: []charClient{clientLan}, skipNetwork: true},
 		{name: "lockdown+password", configure: func(app *core.App) { lockDown(app); setPassword(app) }, clients: []charClient{clientLan}},
 		{name: "enforced profiles", env: map[string]string{profiles.EnforceEnvVar: "true"}, clients: []charClient{clientLan}, skipNetwork: true},
@@ -385,10 +452,8 @@ func TestCharacterizationRouteResponses(t *testing.T) {
 			for k, v := range m.env {
 				t.Setenv(k, v)
 			}
-			if m.name == "strict" {
-				prev := strictModeName()
-				security.SetSecureMode("strict")
-				t.Cleanup(func() { security.SetSecureMode(prev) })
+			if m.strict {
+				setStrict(t)
 			}
 			s := newCharServer(t, m.configure)
 			routes := s.routes()
@@ -397,7 +462,7 @@ func TestCharacterizationRouteResponses(t *testing.T) {
 				fmt.Fprintf(&out, "-- client %s\n", client)
 				for _, r := range routes {
 					key := r.method + " " + r.path
-					if client == clientLocal && !localProbe(r.method, r.path) {
+					if !client.probes(r.method, r.path) {
 						continue
 					}
 					if networkRoutes[key] && m.skipNetwork {
@@ -418,8 +483,54 @@ func TestCharacterizationRouteResponses(t *testing.T) {
 	t.Run("rate limits", func(t *testing.T) {
 		writeRateLimits(t, &out)
 	})
+	t.Run("extension routes with a body that parses", func(t *testing.T) {
+		writeExtensionManagement(t, &out)
+	})
 
 	checkGolden(t, filepath.Join("testdata", "route_responses.golden"), out.Bytes())
+}
+
+// charTokenHeader is the header of a client that sends the server password (setPassword's hash).
+func charTokenHeader() http.Header {
+	return http.Header{"X-Seanime-Token": []string{"char-password-hash"}}
+}
+
+// setStrict switches the server's security mode to strict for the rest of the test.
+func setStrict(t *testing.T) {
+	prev := strictModeName()
+	security.SetSecureMode("strict")
+	t.Cleanup(func() { security.SetSecureMode(prev) })
+}
+
+// writeExtensionManagement sends every extension route that changes something a JSON body that
+// parses ("{}"), from the clients its extension management guard refuses while the earlier
+// checks let them through: the guard runs after the route reads its body, so the probes of the
+// modes above (a body that doesn't parse) never reach it. A client the guard lets through would
+// really install or change extensions, so none is probed here (the routes without the guard,
+// such as the extension list and the user config, answer these clients as anyone).
+func writeExtensionManagement(t *testing.T, out *bytes.Buffer) {
+	fmt.Fprintf(out, "== extension routes with a body that parses\n")
+	probeAll := func(s *charServer, what string, client charClient, headers http.Header) {
+		for _, r := range s.routes() {
+			if !strings.HasPrefix(r.path, "/api/v1/extensions/") || r.method == http.MethodGet || r.method == http.MethodHead {
+				continue
+			}
+			a := s.serve(s.probeRequest(client, r, []byte("{}"), headers))
+			fmt.Fprintf(out, "%s: %s %s -> %s\n", what, r.method, r.path, s.describe(a))
+		}
+	}
+	t.Run("open", func(t *testing.T) {
+		s := newCharServer(t, nil)
+		probeAll(s, "open, lan", clientLan, nil)
+		probeAll(s, "open, tailscale", clientTailscale, nil)
+	})
+	t.Run("strict+password", func(t *testing.T) {
+		setStrict(t)
+		s := newCharServer(t, setPassword)
+		probeAll(s, "strict+password, lan with the token", clientLan, charTokenHeader())
+		probeAll(s, "strict+password, tailscale with the token", clientTailscale, charTokenHeader())
+	})
+	out.WriteString("\n")
 }
 
 func strictModeName() string {
