@@ -284,12 +284,11 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	// Initialize database connection
-	database, err := db.NewDatabaseWithOptions(cfg.Data.AppDataDir, cfg.Database.Name, logger, db.Options{
+	database, err := configOpts.OpenDatabase(cfg.Data.AppDataDir, cfg.Database.Name, logger, db.Options{
 		SettingsStore:            configOpts.Settings.App,
 		DebridSettingsStore:      configOpts.Settings.Debrid,
 		DummyDebridSettingsStore: configOpts.Settings.DummyDebrid,
 		MediastreamSettingsStore: configOpts.Settings.Mediastream,
-		Models:                   configOpts.DatabaseModels,
 	})
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize database")

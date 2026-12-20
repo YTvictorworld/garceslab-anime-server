@@ -1,7 +1,9 @@
-package db
+package db_test
 
 import (
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/util"
 	"testing"
 
@@ -15,30 +17,30 @@ import (
 
 // newSettingsTestDatabase opens an empty database in a temporary folder, with its own empty
 // settings cache.
-func newSettingsTestDatabase(t *testing.T) *Database {
+func newSettingsTestDatabase(t *testing.T) *db.Database {
 	t.Helper()
-	database, err := NewDatabase(t.TempDir(), "settings_test", util.NewLogger())
+	database, err := seanimedb.OpenForTests(t.TempDir(), "settings_test", util.NewLogger())
 	require.NoError(t, err)
 	return database
 }
 
 // forgetCachedSettings empties the settings cache, as a restart of the server does: the next
 // GetSettings reads the database.
-func forgetCachedSettings(t *testing.T, database *Database) {
+func forgetCachedSettings(t *testing.T, database *db.Database) {
 	t.Helper()
 	database.SettingsStore().Set(nil)
 }
 
 // cachedSettings is what the cache holds now.
-func cachedSettings(t *testing.T, database *Database) *models.Settings {
+func cachedSettings(t *testing.T, database *db.Database) *models.Settings {
 	t.Helper()
 	return database.SettingsStore().Get()
 }
 
-func countSettingsRows(t *testing.T, database *Database) int64 {
+func countSettingsRows(t *testing.T, database *db.Database) int64 {
 	t.Helper()
 	var n int64
-	require.NoError(t, database.gormdb.Model(&models.Settings{}).Count(&n).Error)
+	require.NoError(t, database.Handle().Gorm().Model(&models.Settings{}).Count(&n).Error)
 	return n
 }
 
@@ -135,7 +137,7 @@ func TestSettingsCharacterizationCacheHidesDirectDatabaseWrites(t *testing.T) {
 	_, err := database.UpsertSettings(in)
 	require.NoError(t, err)
 
-	require.NoError(t, database.gormdb.Model(&models.Settings{}).Where("id = ?", 1).
+	require.NoError(t, database.Handle().Gorm().Model(&models.Settings{}).Where("id = ?", 1).
 		Update("auto_play_next_episode", false).Error)
 
 	got, err := database.GetSettings()
@@ -226,7 +228,7 @@ func TestSettingsCharacterizationFailedSaveKeepsTheCache(t *testing.T) {
 	_, err := database.UpsertSettings(in)
 	require.NoError(t, err)
 
-	sqlDB, err := database.gormdb.DB()
+	sqlDB, err := database.Handle().Gorm().DB()
 	require.NoError(t, err)
 	require.NoError(t, sqlDB.Close())
 

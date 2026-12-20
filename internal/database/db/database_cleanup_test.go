@@ -1,10 +1,12 @@
-package db
+package db_test
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/util"
 	"testing"
 	"time"
@@ -16,7 +18,7 @@ func TestDatabaseCleanupManager(t *testing.T) {
 	tempDir := t.TempDir()
 	logger := util.NewLogger()
 
-	database, err := NewDatabase(tempDir, "cleanup_test", logger)
+	database, err := seanimedb.OpenForTests(tempDir, "cleanup_test", logger)
 	if err != nil {
 		t.Fatalf("Failed to create test database: %v", err)
 	}
@@ -68,7 +70,7 @@ func TestDatabaseCleanupManager(t *testing.T) {
 	t.Log("Cleanup manager test completed successfully")
 }
 
-func populateCleanupTestData(t *testing.T, database *Database) {
+func populateCleanupTestData(t *testing.T, database *db.Database) {
 	for i := 0; i < 10000; i++ {
 		scanSummary := &scanSummaryRow{
 			Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(50000))),
@@ -101,7 +103,7 @@ func populateCleanupTestData(t *testing.T, database *Database) {
 	}
 }
 
-func checkTableCounts(t *testing.T, database *Database, phase string) {
+func checkTableCounts(t *testing.T, database *db.Database, phase string) {
 	var scanCount, localCount, torrentCount int64
 
 	err := database.Gorm().Model(&scanSummaryRow{}).Count(&scanCount).Error

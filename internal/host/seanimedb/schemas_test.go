@@ -1,9 +1,10 @@
-package db
+package seanimedb
 
 import (
 	"path/filepath"
 	"testing"
 
+	"seanime/internal/database/db"
 	"seanime/internal/shared/sqlitex"
 
 	"github.com/rs/zerolog"
@@ -33,37 +34,26 @@ func TestANewModelFieldReachesAFileWithVersion1Recorded(t *testing.T) {
 	t.Setenv("TEST_ENV", "")
 	logger := zerolog.Nop()
 	dir := t.TempDir()
-	first, err := NewDatabaseWithOptions(dir, "seanime", &logger, Options{Models: []OwnedModels{{Owner: "s20test", Models: []any{&s20ItemV1{}}}}})
+	first, err := Open(dir, "seanime", &logger, Options{Extra: []sqlitex.OwnedModels{{Owner: "s20test", Models: []any{&s20ItemV1{}}}}})
 	require.NoError(t, err)
-	require.NoError(t, first.Gorm().Create(&s20ItemV1{Name: "kept"}).Error)
-	v, err := sqlitex.ModuleVersion(first.Gorm(), "s20test")
+	require.NoError(t, first.Handle().Gorm().Create(&s20ItemV1{Name: "kept"}).Error)
+	v, err := sqlitex.ModuleVersion(first.Handle().Gorm(), "s20test")
 	require.NoError(t, err)
 	require.Equal(t, 1, v)
 	closeTestDB(t, first)
 
-	next, err := NewDatabaseWithOptions(dir, "seanime", &logger, Options{Models: []OwnedModels{{Owner: "s20test", Models: []any{&s20ItemV2{}}}}})
+	next, err := Open(dir, "seanime", &logger, Options{Extra: []sqlitex.OwnedModels{{Owner: "s20test", Models: []any{&s20ItemV2{}}}}})
 	require.NoError(t, err)
 	t.Cleanup(func() { closeTestDB(t, next) })
-	assert.True(t, next.Gorm().Migrator().HasColumn(&s20ItemV2{}, "extra"), "the new column is added")
+	assert.True(t, next.Handle().Gorm().Migrator().HasColumn(&s20ItemV2{}, "extra"), "the new column is added")
 	var items []s20ItemV2
-	require.NoError(t, next.Gorm().Find(&items).Error)
+	require.NoError(t, next.Handle().Gorm().Find(&items).Error)
 	require.Len(t, items, 1)
 	assert.Equal(t, "kept", items[0].Name)
 	assert.FileExists(t, filepath.Join(dir, "seanime.db"))
 }
 
-// Every model of this package is in both lists (by owner, and in the old AutoMigrate order).
-func TestLegacyModelListsMatch(t *testing.T) {
-	var byOwner []any
-	for _, o := range legacyModels() {
-		byOwner = append(byOwner, o.Models...)
-	}
-	assert.ElementsMatch(t, byOwner, legacyAutoMigrateList())
-}
-
-func closeTestDB(t *testing.T, d *Database) {
+func closeTestDB(t *testing.T, d *db.Database) {
 	t.Helper()
-	sqlDB, err := d.Gorm().DB()
-	require.NoError(t, err)
-	_ = sqlDB.Close()
+	require.NoError(t, d.Close())
 }

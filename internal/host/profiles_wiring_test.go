@@ -1,11 +1,11 @@
 package host
 
 import (
+	"seanime/internal/host/seanimedb"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/events"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/system/contracts/features"
@@ -30,7 +30,7 @@ func newWiredServer(t *testing.T) *wiredServer {
 	t.Helper()
 	logger := zerolog.Nop()
 	t.Setenv("TEST_ENV", "true")
-	database, err := db.NewDatabase("", "seanime", &logger)
+	database, err := seanimedb.OpenForTests("", "seanime", &logger)
 	require.NoError(t, err)
 	ws := events.NewWSEventManager(&logger)
 	parts, err := openProfiles(t.TempDir(), ws, &logger)

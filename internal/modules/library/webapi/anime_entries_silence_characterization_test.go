@@ -1,10 +1,10 @@
 package webapi
 
 import (
+	"seanime/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/host/legacyapp"
 	"strings"
 	"testing"
@@ -22,7 +22,7 @@ import (
 func TestCharacterizationAnimeEntrySilenceStatus(t *testing.T) {
 	t.Setenv("TEST_ENV", "true")
 	logger := zerolog.Nop()
-	database, err := db.NewDatabase("", "seanime", &logger)
+	database, err := testutil.OpenDatabase("", "seanime", &logger)
 	require.NoError(t, err)
 	h := NewWebHandler(WebDeps{App: legacyapp.New(&core.App{Logger: &logger, Database: database})})
 	e := echo.New()

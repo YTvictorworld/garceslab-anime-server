@@ -1,6 +1,7 @@
 package host
 
 import (
+	"seanime/internal/host/seanimedb"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -81,7 +82,7 @@ func tableRowCounts(t *testing.T, gdb *gorm.DB) map[string]int {
 
 func seanimeMigrationCount() int {
 	n := 0
-	for _, s := range db.Schemas(databaseModels()...) {
+	for _, s := range seanimedb.Schemas(databaseModels()...) {
 		n += len(s.Migrations)
 	}
 	return n
@@ -89,7 +90,7 @@ func seanimeMigrationCount() int {
 
 func seanimeOwners() []string {
 	var out []string
-	for _, s := range db.Schemas(databaseModels()...) {
+	for _, s := range seanimedb.Schemas(databaseModels()...) {
 		out = append(out, s.Module)
 	}
 	return out
@@ -103,13 +104,13 @@ func TestSeanimeDBSchemasOnANewFileMatchTheOldAutoMigrate(t *testing.T) {
 	migrateTheOldWay(t, old)
 
 	logger := zerolog.Nop()
-	database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
+	database, err := seanimedb.Open(dir, "seanime", &logger, seanimedb.Options{Extra: databaseModels()})
 	require.NoError(t, err)
 	t.Cleanup(func() { closeDatabase(database) })
 
-	assert.Equal(t, sqliteSchema(t, old), sqliteSchema(t, database.Gorm()))
-	for _, s := range db.Schemas(databaseModels()...) {
-		v, err := sqlitex.ModuleVersion(database.Gorm(), s.Module)
+	assert.Equal(t, sqliteSchema(t, old), sqliteSchema(t, database.Handle().Gorm()))
+	for _, s := range seanimedb.Schemas(databaseModels()...) {
+		v, err := sqlitex.ModuleVersion(database.Handle().Gorm(), s.Module)
 		require.NoError(t, err)
 		assert.Equal(t, len(s.Migrations), v, s.Module)
 	}
@@ -160,26 +161,26 @@ func TestSeanimeDBSchemasOnAFileFromTheOldCode(t *testing.T) {
 	require.Contains(t, schemaBefore, "DEFAULT true", "the v1.1.0 snapshot still has the #337 DEFAULT")
 
 	logger := zerolog.Nop()
-	freshDB, err := db.NewDatabaseWithOptions(t.TempDir(), "seanime", &logger, db.Options{Models: databaseModels()})
+	freshDB, err := seanimedb.Open(t.TempDir(), "seanime", &logger, seanimedb.Options{Extra: databaseModels()})
 	require.NoError(t, err)
-	freshSchema := sqliteSchema(t, freshDB.Gorm())
+	freshSchema := sqliteSchema(t, freshDB.Handle().Gorm())
 	closeDatabase(freshDB)
 
 	for range 2 {
-		database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
+		database, err := seanimedb.Open(dir, "seanime", &logger, seanimedb.Options{Extra: databaseModels()})
 		require.NoError(t, err)
-		got := sqliteSchema(t, database.Gorm())
+		got := sqliteSchema(t, database.Handle().Gorm())
 		assert.Equal(t, expectedSchemaChanges(schemaBefore), expectedSchemaChanges(got), "only the expected change")
 		assert.Equal(t, freshSchema, expectedSchemaChanges(got), "the same schema as a new file")
-		assert.Equal(t, rowsBefore, tableRowCounts(t, database.Gorm()))
+		assert.Equal(t, rowsBefore, tableRowCounts(t, database.Handle().Gorm()))
 		var flag bool
-		require.NoError(t, database.Gorm().Raw("SELECT rich_presence_use_media_title_status FROM settings WHERE id = 1").Scan(&flag).Error)
+		require.NoError(t, database.Handle().Gorm().Raw("SELECT rich_presence_use_media_title_status FROM settings WHERE id = 1").Scan(&flag).Error)
 		assert.False(t, flag, "a stored false stays false")
 		var versions int
-		require.NoError(t, database.Gorm().Raw("SELECT COUNT(*) FROM schema_versions").Scan(&versions).Error)
+		require.NoError(t, database.Handle().Gorm().Raw("SELECT COUNT(*) FROM schema_versions").Scan(&versions).Error)
 		assert.Equal(t, seanimeMigrationCount(), versions, "one row per migration of every owner")
 		var ok string
-		require.NoError(t, database.Gorm().Raw("PRAGMA integrity_check").Scan(&ok).Error)
+		require.NoError(t, database.Handle().Gorm().Raw("PRAGMA integrity_check").Scan(&ok).Error)
 		assert.Equal(t, "ok", ok)
 		closeDatabase(database)
 	}
@@ -191,26 +192,26 @@ func TestSeanimeDBSchemasOnAFileFromTheOldCode(t *testing.T) {
 func TestDebridTableAfterAStartWithoutTheModuleModels(t *testing.T) {
 	logger := zerolog.Nop()
 	dir := t.TempDir()
-	first, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{})
+	first, err := seanimedb.Open(dir, "seanime", &logger, seanimedb.Options{})
 	require.NoError(t, err)
-	v, err := sqlitex.ModuleVersion(first.Gorm(), "debrid")
+	v, err := sqlitex.ModuleVersion(first.Handle().Gorm(), "debrid")
 	require.NoError(t, err)
 	require.Equal(t, 1, v)
-	has, err := sqlitex.TableExists(first.Gorm(), "debrid_transfer_hashes")
+	has, err := sqlitex.TableExists(first.Handle().Gorm(), "debrid_transfer_hashes")
 	require.NoError(t, err)
 	require.False(t, has)
 	closeDatabase(first)
 
-	full, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
+	full, err := seanimedb.Open(dir, "seanime", &logger, seanimedb.Options{Extra: databaseModels()})
 	require.NoError(t, err)
 	t.Cleanup(func() { closeDatabase(full) })
-	has, err = sqlitex.TableExists(full.Gorm(), "debrid_transfer_hashes")
+	has, err = sqlitex.TableExists(full.Handle().Gorm(), "debrid_transfer_hashes")
 	require.NoError(t, err)
 	assert.True(t, has)
 }
 
 func closeDatabase(database *db.Database) {
-	if sqlDB, err := database.Gorm().DB(); err == nil {
+	if sqlDB, err := database.Handle().Gorm().DB(); err == nil {
 		_ = sqlDB.Close()
 	}
 }
@@ -245,7 +246,7 @@ func settingsColumns(t *testing.T, gdb *gorm.DB) []string {
 func TestSettingsV2DropsTheOldDefaultOnAFileFromTheFirstS20Code(t *testing.T) {
 	logger := zerolog.Nop()
 	open := func(dir string) *db.Database {
-		database, err := db.NewDatabaseWithOptions(dir, "seanime", &logger, db.Options{Models: databaseModels()})
+		database, err := seanimedb.Open(dir, "seanime", &logger, seanimedb.Options{Extra: databaseModels()})
 		require.NoError(t, err)
 		return database
 	}
@@ -253,13 +254,13 @@ func TestSettingsV2DropsTheOldDefaultOnAFileFromTheFirstS20Code(t *testing.T) {
 	freshDir := t.TempDir()
 	fresh := open(freshDir)
 	t.Cleanup(func() { closeDatabase(fresh) })
-	want := settingsColumns(t, fresh.Gorm())
+	want := settingsColumns(t, fresh.Handle().Gorm())
 
 	// A file as the first S-20 code left it: settings version 1 with the old model (DEFAULT
 	// true on the column), no version 2, a saved row with the option turned off.
 	dir := t.TempDir()
 	database := open(dir)
-	g := database.Gorm()
+	g := database.Handle().Gorm()
 	var createSQL string
 	require.NoError(t, g.Raw("SELECT sql FROM sqlite_master WHERE name = 'settings'").Scan(&createSQL).Error)
 	const col = "`rich_presence_use_media_title_status` numeric"
@@ -280,7 +281,7 @@ func TestSettingsV2DropsTheOldDefaultOnAFileFromTheFirstS20Code(t *testing.T) {
 
 	for range 2 {
 		database := open(dir)
-		g := database.Gorm()
+		g := database.Handle().Gorm()
 		assert.Equal(t, want, settingsColumns(t, g), "the same columns as a new file")
 		assert.Equal(t, rowsBefore, tableRowCounts(t, g))
 		var row struct {

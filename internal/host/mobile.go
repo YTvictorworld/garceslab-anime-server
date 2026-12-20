@@ -19,7 +19,10 @@ import (
 // extensions modules' constructors (newPlayback and newExtensions, as in run.go).
 func MobileConfigOptions(flags core.SeanimeFlags) *core.ConfigOptions {
 	return &core.ConfigOptions{
-		Flags:         flags,
+		Flags: flags,
+		// seanime.db without the debrid module's own table and the parked features' tables, as
+		// the mobile server always opened it.
+		OpenDatabase:  openSeanimeDB(nil),
 		NewPlayback:   newPlayback,
 		NewExtensions: newExtensions,
 	}

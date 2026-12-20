@@ -1,6 +1,8 @@
 package debrid
 
 import (
+	"seanime/internal/shared/sqlitex"
+	"seanime/internal/testutil"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -15,7 +17,7 @@ import (
 func newTestModule(t *testing.T, dummyEnabled bool) (*Module, *db.Database) {
 	t.Helper()
 	logger := util.NewLogger()
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "debrid_module_test", logger, db.Options{Models: []db.OwnedModels{{Owner: "debrid", Models: Models()}}})
+	database, err := testutil.OpenDatabase(t.TempDir(), "debrid_module_test", logger, sqlitex.OwnedModels{Owner: "debrid", Models: Models()})
 	require.NoError(t, err)
 	return New(Deps{Logger: logger, Database: database, DummyEnabled: dummyEnabled}), database
 }

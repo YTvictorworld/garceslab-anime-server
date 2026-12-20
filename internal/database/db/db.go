@@ -1,32 +1,22 @@
 package db
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
 	"seanime/internal/database/models"
 	sharedsettings "seanime/internal/shared/settings"
+	"seanime/internal/shared/sqlitex"
 	"sync"
 	"sync/atomic"
-	"time"
 
-	"github.com/glebarez/sqlite"
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
 	"gorm.io/gorm"
-	gormlogger "gorm.io/gorm/logger"
 )
 
-// dsnPragmas are run on every new connection by the glebarez/modernc driver, which only reads
-// `_pragma=` (plus `_time_format`, `_txlock`). Seanime wrote mattn-style options here
-// (`_busy_timeout=30000&_journal_mode=WAL&_synchronous=NORMAL&_cache_size=1000&_foreign_keys=on`)
-// and the driver ignored all of them, so seanime.db really ran in rollback-journal mode
-// (DELETE) with synchronous=FULL and a 5 s busy timeout: every save created, fsynced and
-// deleted a `-journal` file (issue #162). Foreign keys stay off and the cache size stays the
-// default, as they always were in practice.
-const dsnPragmas = "_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)"
-
+// Database is the app database (seanime.db) as the legacy code (core.App and the code it builds)
+// uses it. Since refactor step S-19 (c) internal/host opens the file and runs its migrations
+// (internal/host/seanimedb) and builds it with New.
 type Database struct {
+	handle         *sqlitex.DB
 	gormdb         *gorm.DB
 	Logger         *zerolog.Logger
 	cleanupManager *CleanupManager
@@ -51,51 +41,45 @@ type Database struct {
 	// accountCache, themeCache and themeCopyCache cache the AniList account, the theme and its copy
 	// without the home items. They were package variables, read and written without a lock by
 	// concurrent requests and shared by every Database in the process.
-	accountCache atomic.Pointer[models.Account]
+	accountCache   atomic.Pointer[models.Account]
+	themeCache     atomic.Pointer[models.Theme]
+	themeCopyCache atomic.Pointer[models.Theme]
 	// mediaFillers caches the media fillers (GetCachedMediaFillers). It was the field
 	// CurrMediaFillers, read and written without a lock by concurrent requests.
 	mediaFillersMu sync.Mutex
 	mediaFillers   mo.Option[map[int]*MediaFillerItem]
-	themeCache     atomic.Pointer[models.Theme]
-	themeCopyCache atomic.Pointer[models.Theme]
 }
 
 func (db *Database) Gorm() *gorm.DB {
 	return db.gormdb
 }
 
-// NewDatabase opens the database with its own, empty settings cache (tests and tools).
-func NewDatabase(appDataDir, dbName string, logger *zerolog.Logger) (*Database, error) {
-	return NewDatabaseWithSettingsStore(appDataDir, dbName, logger, nil)
+// Handle returns the open seanime.db, for the modules whose own tables are in it.
+func (db *Database) Handle() *sqlitex.DB {
+	return db.handle
 }
 
-// NewDatabaseWithSettingsStore opens the database and keeps the app settings in settingsStore,
-// the store internal/host created for the server (refactor step S-07). A nil store means a new,
-// empty one.
-func NewDatabaseWithSettingsStore(appDataDir, dbName string, logger *zerolog.Logger, settingsStore *sharedsettings.Store[models.Settings]) (*Database, error) {
-	return NewDatabaseWithOptions(appDataDir, dbName, logger, Options{SettingsStore: settingsStore})
+// Close closes seanime.db.
+func (db *Database) Close() error {
+	return db.handle.Close()
 }
 
-// Options are the optional parts of NewDatabaseWithOptions.
+// Options are the settings stores of New. A nil store means a new, empty one.
 type Options struct {
-	// SettingsStore is the store of the app settings; nil means a new, empty one.
+	// SettingsStore is the store of the app settings, the one internal/host created for the
+	// server (refactor step S-07).
 	SettingsStore *sharedsettings.Store[models.Settings]
 	// DebridSettingsStore and DummyDebridSettingsStore are the stores of the debrid settings and
-	// the dummy debrid settings; nil means a new, empty one.
+	// the dummy debrid settings.
 	DebridSettingsStore      *sharedsettings.Store[models.DebridSettings]
 	DummyDebridSettingsStore *sharedsettings.Store[models.DummyDebridSettings]
-	// MediastreamSettingsStore is the store of the transcoding settings; nil means a new, empty
-	// one (refactor step S-15 (d)).
+	// MediastreamSettingsStore is the store of the transcoding settings (refactor step S-15 (d)).
 	MediastreamSettingsStore *sharedsettings.Store[models.MediastreamSettings]
-	// Models are the GORM models of seanime.db's tables that this package can't import, by owner:
-	// the modules' own tables and the parked features' (internal/host passes them). Their owners'
-	// versioned migrations include them (Schemas), and they are in the additive AutoMigrate of
-	// every start (refactor step S-20). nil: only the models of this package (tests, mobile).
-	Models []OwnedModels
 }
 
-// NewDatabaseWithOptions opens the database with opts.
-func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, opts Options) (*Database, error) {
+// New builds the app database on handle, an open seanime.db whose migrations have run
+// (internal/host/seanimedb.Open).
+func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options) *Database {
 	settingsStore := opts.SettingsStore
 	if settingsStore == nil {
 		settingsStore = sharedsettings.NewStore[models.Settings]()
@@ -113,53 +97,9 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 		mediastreamSettingsStore = sharedsettings.NewStore[models.MediastreamSettings]()
 	}
 
-	// Set the SQLite database path
-	var sqlitePath string
-	if os.Getenv("TEST_ENV") == "true" || appDataDir == "" {
-		sqlitePath = ":memory:"
-	} else {
-		sqlitePath = filepath.Join(appDataDir, dbName+".db")
-	}
-
-	// Connect to the SQLite database with optimized settings
-	db, err := gorm.Open(sqlite.Open(sqlitePath+"?"+dsnPragmas), &gorm.Config{
-		Logger: gormlogger.New(
-			logger,
-			gormlogger.Config{
-				SlowThreshold:             time.Second,
-				LogLevel:                  gormlogger.Error,
-				IgnoreRecordNotFoundError: true,
-				ParameterizedQueries:      false,
-				Colorful:                  true,
-			},
-		),
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	// Configure connection pool
-	sqlDB, err := db.DB()
-	if err != nil {
-		return nil, err
-	}
-
-	sqlDB.SetMaxOpenConns(3)
-	sqlDB.SetMaxIdleConns(2)
-	sqlDB.SetConnMaxLifetime(time.Hour)
-
-	// Migrate tables
-	err = migrateTables(db, opts.Models)
-	if err != nil {
-		// The caller decides: the server stops (core.NewApp), cmd/migrate-databases reports it.
-		logger.Error().Err(err).Msg("db: Failed to migrate the database")
-		return nil, err
-	}
-
-	logger.Info().Str("name", fmt.Sprintf("%s.db", dbName)).Msg("db: Database instantiated")
-
 	database := &Database{
-		gormdb:       db,
+		handle:       handle,
+		gormdb:       handle.Gorm(),
 		Logger:       logger,
 		mediaFillers: mo.None[map[int]*MediaFillerItem](),
 		settings:     settingsStore,
@@ -174,10 +114,9 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	// Initialize cleanup manager
 	database.cleanupManager = NewCleanupManager(database.gormdb, database.Logger)
 
-	return database, nil
+	return database
 }
 
-// MigrateTables performs auto migration on the database
 // RunDatabaseCleanup runs all database cleanup operations
 func (db *Database) RunDatabaseCleanup() {
 	db.cleanupManager.RunAllCleanupOperations()

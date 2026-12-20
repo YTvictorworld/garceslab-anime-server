@@ -1,7 +1,8 @@
-package db
+package db_test
 
 import (
 	"reflect"
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"testing"
 )
@@ -14,7 +15,7 @@ func TestCopySettingsSharesNothingWithTheOriginal(t *testing.T) {
 	orig := &models.Settings{}
 	fillReferences(reflect.ValueOf(orig).Elem())
 
-	cp := copySettings(orig)
+	cp := db.CopySettings(orig)
 	if cp == orig {
 		t.Fatal("copySettings returned the original")
 	}

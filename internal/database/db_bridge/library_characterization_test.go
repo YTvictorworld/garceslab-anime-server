@@ -1,6 +1,7 @@
 package db_bridge
 
 import (
+	"seanime/internal/testutil"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/releases/localfile"
@@ -20,7 +21,7 @@ import (
 
 func newBridgeTestDatabase(t *testing.T) *db.Database {
 	t.Helper()
-	database, err := db.NewDatabase(t.TempDir(), "bridge_test", util.NewLogger())
+	database, err := testutil.OpenDatabase(t.TempDir(), "bridge_test", util.NewLogger())
 	require.NoError(t, err)
 	return database
 }

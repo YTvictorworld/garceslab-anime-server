@@ -1,9 +1,9 @@
 package library
 
 import (
+	"seanime/internal/testutil"
 	"context"
 	"path/filepath"
-	"seanime/internal/database/db"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/platform"
 	continuity "seanime/internal/modules/library/contracts/continuity"
@@ -86,7 +86,7 @@ func TestProfileListsAndPlaylistsConstructors(t *testing.T) {
 	_, ok = union.GetListEntryFromAnimeId(profilestest.MediaDelta)
 	require.False(t, ok, "a profile in the trash drops out of the union")
 
-	database, err := db.NewDatabase(t.TempDir(), "library_module_test", util.NewLogger())
+	database, err := testutil.OpenDatabase(t.TempDir(), "library_module_test", util.NewLogger())
 	require.NoError(t, err)
 	pl := NewPlaylists(database)
 	require.NoError(t, pl.SavePlaylist(anime.NewPlaylist("Weekend")))

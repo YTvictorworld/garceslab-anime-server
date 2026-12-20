@@ -1,6 +1,7 @@
-package db
+package db_test
 
 import (
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"sync"
 	"sync/atomic"
@@ -59,7 +60,7 @@ func TestConcurrentClearAndEmptySaveNeverBringBackAPassword(t *testing.T) {
 	_, err := database.UpsertSettings(settingsWithSecrets())
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, &testHookSettingsMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, db.TestHookSettingsMerged)
 	runConcurrently(t, paused, release,
 		func() { _, err := database.UpsertSettings(savedSettings()); assert.NoError(t, err) }, // the empty save
 		func() {
@@ -82,7 +83,7 @@ func TestConcurrentNakamaSaveNeverBringsBackAPassword(t *testing.T) {
 	_, err := database.UpsertSettings(settingsWithSecrets())
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, &testHookSettingsMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, db.TestHookSettingsMerged)
 	runConcurrently(t, paused, release,
 		func() {
 			_, err := database.UpsertNakamaSettings(&models.NakamaSettings{Username: "me"})
@@ -109,7 +110,7 @@ func TestConcurrentDebridClearAndEmptySaveNeverBringBackTheKey(t *testing.T) {
 	_, err := database.SaveDebridSettingsKeepingKey(&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox", ApiKey: fakeKey})
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, &testHookDebridMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, db.TestHookDebridMerged)
 	runConcurrently(t, paused, release,
 		func() {
 			_, err := database.SaveDebridSettingsKeepingKey(&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox"})

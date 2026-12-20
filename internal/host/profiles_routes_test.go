@@ -1,12 +1,12 @@
 package host
 
 import (
+	"seanime/internal/host/seanimedb"
 	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
@@ -92,7 +92,7 @@ func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 	t.Helper()
 	logger := zerolog.Nop()
 	t.Setenv("TEST_ENV", "true")
-	database, err := db.NewDatabase("", "seanime", &logger)
+	database, err := seanimedb.OpenForTests("", "seanime", &logger)
 	require.NoError(t, err)
 	ws := events.NewWSEventManager(&logger)
 	parts := openTestProfiles(t, t.TempDir(), ws, &logger)
