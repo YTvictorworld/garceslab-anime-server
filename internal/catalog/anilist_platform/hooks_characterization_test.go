@@ -7,8 +7,8 @@ package anilist_platform
 import (
 	"context"
 	"fmt"
-	"seanime/internal/hook/hooktest"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"strings"
 	"testing"
 

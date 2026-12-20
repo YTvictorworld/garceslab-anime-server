@@ -4,7 +4,7 @@
 // and application/gojabindings) and the extension bank on the event bus (application/bank; since
 // S-18b (c)), the plugins' storage table (infrastructure/sqlite) and the extension routes,
 // refactor step S-18b (see README.md). The module creates the server's hook manager (S-18b (d));
-// its type is still the legacy package internal/hook.
+// its type is contracts/hook (was internal/hook until S-18b (e)).
 //
 // This file wires the module (only internal/host imports it): New builds the extension repository
 // from what host passes in Deps, with the plugin app context that core gives the app's modules
@@ -14,11 +14,11 @@ package extensions
 import (
 	"context"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/extensions/application/bank"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/modules/extensions/webapi"
 	"seanime/internal/shared/eventbus"
@@ -56,7 +56,7 @@ type Module struct {
 	bankRef *util.Ref[extension.UnifiedBank]
 	// hooks is the server's hook manager (the plugin hooks), which the module creates and core
 	// passes to every place that triggers a hook (S-18b (d); it was the package-level global of
-	// internal/hook).
+	// internal/hook, now contracts/hook).
 	hooks          hook.Manager
 	repository     *extension_repo.Repository
 	wsEventManager events.WSEventManagerInterface

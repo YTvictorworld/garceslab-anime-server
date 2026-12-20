@@ -3,8 +3,8 @@ package fillermanager
 import (
 	"seanime/internal/api/filler"
 	"seanime/internal/database/db"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"strconv"
 	"sync"

@@ -2,9 +2,9 @@ package anime
 
 import (
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"sort"

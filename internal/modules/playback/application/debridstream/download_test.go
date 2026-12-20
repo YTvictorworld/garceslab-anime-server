@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 

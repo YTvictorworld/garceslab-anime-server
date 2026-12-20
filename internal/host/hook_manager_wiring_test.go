@@ -2,9 +2,9 @@ package host
 
 import (
 	"seanime/internal/core"
-	"seanime/internal/hook/hooktest"
 	libraryanime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"testing"
 
 	"github.com/stretchr/testify/require"

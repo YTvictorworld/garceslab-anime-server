@@ -10,7 +10,7 @@ package releases
 import (
 	"context"
 	"io"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 
 	"seanime/internal/catalog/metadata_provider"
 	anime "seanime/internal/library/entries"

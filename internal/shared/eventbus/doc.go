@@ -6,7 +6,7 @@
 // step S-18b (c)) and internal/host passes it to the modules and closes it on shutdown.
 //
 // The bus WebSocket events sent to the TV and the web (internal/events) and the plugin hooks
-// (internal/hook) are public contracts and stay as they are; this bus is only for events between
+// (internal/modules/extensions/contracts/hook) are public contracts and stay as they are; this bus is only for events between
 // modules inside the server.
 //
 // # Delivery rules

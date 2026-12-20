@@ -1,7 +1,7 @@
 // Package contracts is what a future desktop media player integration must offer (the feature is
 // parked, see ../README.md): the Player port that mpv, VLC, MPC-HC and IINA were adapters of, the
 // playback status they reported, and the hook events the media player repository fired (still
-// defined in internal/hook, so plugins that register them keep loading; they never fire).
+// defined in the hook manager, extensions/contracts/hook, so plugins that register them keep loading; they never fire).
 package contracts
 
 import "context"

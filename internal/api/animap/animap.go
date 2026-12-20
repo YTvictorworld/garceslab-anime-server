@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 	"seanime/internal/constants"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util/result"
 	"strconv"
 

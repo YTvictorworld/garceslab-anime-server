@@ -1,7 +1,7 @@
 package contracts
 
 // The hook events of the local library scan (refactor step S-16b). The scanner is parked: these
-// hooks are still defined in internal/hook, so plugins that register them keep loading, but they
+// hooks are still defined in the hook manager (extensions/contracts/hook), so plugins that register them keep loading, but they
 // never fire. The matching and hydration events (ScanMatchingStartedEvent, ...) stay with the
 // matching in the releases module, which still fires them when it analyses a release's files.
 

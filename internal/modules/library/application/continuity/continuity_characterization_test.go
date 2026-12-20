@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"

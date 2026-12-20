@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"seanime/internal/catalog/anime"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"

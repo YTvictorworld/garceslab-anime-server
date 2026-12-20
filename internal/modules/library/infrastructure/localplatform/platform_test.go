@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"seanime/internal/catalog/anilistapi"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 
 	"seanime/internal/catalog/anilist_platform"

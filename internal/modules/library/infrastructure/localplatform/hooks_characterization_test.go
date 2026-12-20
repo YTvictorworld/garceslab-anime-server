@@ -6,9 +6,9 @@ package localplatform_test
 
 import (
 	"fmt"
-	"seanime/internal/hook"
-	"seanime/internal/hook/hooktest"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"seanime/internal/profiles/profilestest"
 	"seanime/internal/util"
 	"strings"

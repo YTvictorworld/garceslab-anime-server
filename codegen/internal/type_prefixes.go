@@ -94,6 +94,9 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/onlinestream", TSPrefix: "HibikeOnlinestream_"},
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/torrent", TSPrefix: "HibikeTorrent_"},
 	{ImportPath: modulesImportPath + "/extensions/contracts/hook_resolver", TSPrefix: ""}, // hook_resolver had no prefix
+	// The hook manager and its hooks (S-18b (e), was internal/hook, with its test recorder
+	// hooktest): no prefix, as before (the package names weren't listed), not Extension_.
+	{ImportPath: modulesImportPath + "/extensions/contracts/hook", TSPrefix: ""},
 	// The custom source and tracker contracts joined them in S-17b (from internal/extension/hibike).
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/customsource", TSPrefix: "HibikeCustomSource_"},
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike/tracker", TSPrefix: ""}, // hibiketracker had no prefix

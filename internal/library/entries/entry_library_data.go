@@ -1,7 +1,7 @@
 package anime
 
 import (
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/releases/localfile"
 	"strings"
 

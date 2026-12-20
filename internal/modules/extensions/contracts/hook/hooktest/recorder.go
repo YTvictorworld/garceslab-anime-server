@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"slices"
 	"strings"

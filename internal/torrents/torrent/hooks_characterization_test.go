@@ -7,9 +7,9 @@ package torrent
 import (
 	"context"
 	"fmt"
-	"seanime/internal/hook"
-	"seanime/internal/hook/hooktest"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"
 	"strings"

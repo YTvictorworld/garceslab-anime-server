@@ -3,8 +3,8 @@ package anime
 import (
 	"fmt"
 	"seanime/internal/catalog/customsource"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util/result"
 	"time"
 

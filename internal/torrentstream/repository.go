@@ -11,8 +11,8 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/extensions/contracts/hook"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
 

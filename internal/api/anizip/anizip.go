@@ -4,7 +4,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util/result"
 	"strconv"
 

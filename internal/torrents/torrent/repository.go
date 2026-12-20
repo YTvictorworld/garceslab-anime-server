@@ -2,8 +2,8 @@ package torrent
 
 import (
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"slices"

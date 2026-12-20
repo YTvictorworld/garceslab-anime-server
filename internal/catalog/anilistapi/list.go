@@ -2,8 +2,8 @@ package anilistapi
 
 import (
 	"fmt"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"strings"
 
 	"github.com/goccy/go-json"

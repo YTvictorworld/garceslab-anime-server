@@ -2296,7 +2296,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -2328,7 +2328,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -3511,7 +3511,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -3554,7 +3554,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -3809,7 +3809,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -3872,7 +3872,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -4379,7 +4379,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -5429,7 +5429,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -6066,7 +6066,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -6291,7 +6291,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -11794,1270 +11794,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/hook/helper.go",
-    "filename": "helper.go",
-    "name": "HookTriggerOptions",
-    "formattedName": "HookTriggerOptions",
-    "package": "hook",
-    "fields": [
-      {
-        "name": "Event",
-        "jsonName": "Event",
-        "goType": "T",
-        "typescriptType": "T",
-        "usedTypescriptType": "T",
-        "usedStructName": "hook.T",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Hook",
-        "jsonName": "Hook",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnError",
-        "jsonName": "OnError",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnDefaultPrevented",
-        "jsonName": "OnDefaultPrevented",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OnSuccess",
-        "jsonName": "OnSuccess",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/hook/hook.go",
-    "filename": "hook.go",
-    "name": "Handler",
-    "formattedName": "Handler",
-    "package": "hook",
-    "fields": [
-      {
-        "name": "Func",
-        "jsonName": "Func",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Id",
-        "jsonName": "Id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Priority",
-        "jsonName": "Priority",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Handler defines a single Hook handler.",
-      " Multiple handlers can share the same id.",
-      " If Id is not explicitly set it will be autogenerated by Hook.Add and Hook.AddHandler."
-    ]
-  },
-  {
-    "filepath": "../internal/hook/hook.go",
-    "filename": "hook.go",
-    "name": "Hook",
-    "formattedName": "Hook",
-    "package": "hook",
-    "fields": [
-      {
-        "name": "handlers",
-        "jsonName": "handlers",
-        "goType": "[]",
-        "typescriptType": "Array\u003cany\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Hook defines a generic concurrent safe structure for managing event hooks.",
-      " When using custom event it must embed the base [hook.Event].",
-      "",
-      " Example:",
-      "",
-      "\ttype CustomEvent struct {",
-      "\t\thook.Event",
-      "\t\tSomeField int",
-      "\t}",
-      "",
-      "\th := Hook[*CustomEvent]{}",
-      "",
-      "\th.BindFunc(func(e *CustomEvent) error {",
-      "\t\tprintln(e.SomeField)",
-      "",
-      "\t\treturn e.Next()",
-      "\t})",
-      "",
-      "\th.Trigger(\u0026CustomEvent{ SomeField: 123 })"
-    ]
-  },
-  {
-    "filepath": "../internal/hook/hooks.go",
-    "filename": "hooks.go",
-    "name": "ManagerImpl",
-    "formattedName": "ManagerImpl",
-    "package": "hook",
-    "fields": [
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetAnime",
-        "jsonName": "onGetAnime",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetAnimeDetails",
-        "jsonName": "onGetAnimeDetails",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetManga",
-        "jsonName": "onGetManga",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetMangaDetails",
-        "jsonName": "onGetMangaDetails",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetAnimeCollection",
-        "jsonName": "onGetAnimeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetMangaCollection",
-        "jsonName": "onGetMangaCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetCachedAnimeCollection",
-        "jsonName": "onGetCachedAnimeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetCachedMangaCollection",
-        "jsonName": "onGetCachedMangaCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetRawAnimeCollection",
-        "jsonName": "onGetRawAnimeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetRawMangaCollection",
-        "jsonName": "onGetRawMangaCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetCachedRawAnimeCollection",
-        "jsonName": "onGetCachedRawAnimeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetCachedRawMangaCollection",
-        "jsonName": "onGetCachedRawMangaCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onGetStudioDetails",
-        "jsonName": "onGetStudioDetails",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPreUpdateEntry",
-        "jsonName": "onPreUpdateEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPostUpdateEntry",
-        "jsonName": "onPostUpdateEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPreUpdateEntryProgress",
-        "jsonName": "onPreUpdateEntryProgress",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPostUpdateEntryProgress",
-        "jsonName": "onPostUpdateEntryProgress",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPreUpdateEntryRepeat",
-        "jsonName": "onPreUpdateEntryRepeat",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPostUpdateEntryRepeat",
-        "jsonName": "onPostUpdateEntryRepeat",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPreDeleteEntry",
-        "jsonName": "onPreDeleteEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPostDeleteEntry",
-        "jsonName": "onPostDeleteEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryRequested",
-        "jsonName": "onAnimeEntryRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntry",
-        "jsonName": "onAnimeEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryFillerHydration",
-        "jsonName": "onAnimeEntryFillerHydration",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryLibraryDataRequested",
-        "jsonName": "onAnimeEntryLibraryDataRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryLibraryData",
-        "jsonName": "onAnimeEntryLibraryData",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryManualMatchBeforeSave",
-        "jsonName": "onAnimeEntryManualMatchBeforeSave",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMissingEpisodesRequested",
-        "jsonName": "onMissingEpisodesRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMissingEpisodes",
-        "jsonName": "onMissingEpisodes",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onUpcomingEpisodesRequested",
-        "jsonName": "onUpcomingEpisodesRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onUpcomingEpisodes",
-        "jsonName": "onUpcomingEpisodes",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryDownloadInfoRequested",
-        "jsonName": "onAnimeEntryDownloadInfoRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEntryDownloadInfo",
-        "jsonName": "onAnimeEntryDownloadInfo",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEpisodeCollectionRequested",
-        "jsonName": "onAnimeEpisodeCollectionRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEpisodeCollection",
-        "jsonName": "onAnimeEpisodeCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeLibraryCollectionRequested",
-        "jsonName": "onAnimeLibraryCollectionRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeLibraryCollection",
-        "jsonName": "onAnimeLibraryCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeLibraryStreamCollectionRequested",
-        "jsonName": "onAnimeLibraryStreamCollectionRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeLibraryStreamCollection",
-        "jsonName": "onAnimeLibraryStreamCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeScheduleItems",
-        "jsonName": "onAnimeScheduleItems",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderMatchVerified",
-        "jsonName": "onAutoDownloaderMatchVerified",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderRunStarted",
-        "jsonName": "onAutoDownloaderRunStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderRunCompleted",
-        "jsonName": "onAutoDownloaderRunCompleted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderBestCandidateSelected",
-        "jsonName": "onAutoDownloaderBestCandidateSelected",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderSettingsUpdated",
-        "jsonName": "onAutoDownloaderSettingsUpdated",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderBeforeFetchTorrents",
-        "jsonName": "onAutoDownloaderBeforeFetchTorrents",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderTorrentsFetched",
-        "jsonName": "onAutoDownloaderTorrentsFetched",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderBeforeQueueDelayedTorrent",
-        "jsonName": "onAutoDownloaderBeforeQueueDelayedTorrent",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderBeforeDownloadTorrent",
-        "jsonName": "onAutoDownloaderBeforeDownloadTorrent",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAutoDownloaderAfterDownloadTorrent",
-        "jsonName": "onAutoDownloaderAfterDownloadTorrent",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onTorrentSearchRequested",
-        "jsonName": "onTorrentSearchRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onTorrentSearch",
-        "jsonName": "onTorrentSearch",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanStarted",
-        "jsonName": "onScanStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanFilePathsRetrieved",
-        "jsonName": "onScanFilePathsRetrieved",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanLocalFilesParsed",
-        "jsonName": "onScanLocalFilesParsed",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanCompleted",
-        "jsonName": "onScanCompleted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanMediaFetcherStarted",
-        "jsonName": "onScanMediaFetcherStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanMediaFetcherCompleted",
-        "jsonName": "onScanMediaFetcherCompleted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanMatchingStarted",
-        "jsonName": "onScanMatchingStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanLocalFileMatched",
-        "jsonName": "onScanLocalFileMatched",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanMatchingCompleted",
-        "jsonName": "onScanMatchingCompleted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanHydrationStarted",
-        "jsonName": "onScanHydrationStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanLocalFileHydrationStarted",
-        "jsonName": "onScanLocalFileHydrationStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onScanLocalFileHydrated",
-        "jsonName": "onScanLocalFileHydrated",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeMetadataRequested",
-        "jsonName": "onAnimeMetadataRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeMetadata",
-        "jsonName": "onAnimeMetadata",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEpisodeMetadataRequested",
-        "jsonName": "onAnimeEpisodeMetadataRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimeEpisodeMetadata",
-        "jsonName": "onAnimeEpisodeMetadata",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaEntryRequested",
-        "jsonName": "onMangaEntryRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaEntry",
-        "jsonName": "onMangaEntry",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaLibraryCollectionRequested",
-        "jsonName": "onMangaLibraryCollectionRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaLibraryCollection",
-        "jsonName": "onMangaLibraryCollection",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaDownloadedChapterContainersRequested",
-        "jsonName": "onMangaDownloadedChapterContainersRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaDownloadedChapterContainers",
-        "jsonName": "onMangaDownloadedChapterContainers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaLatestChapterNumbersMap",
-        "jsonName": "onMangaLatestChapterNumbersMap",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaDownloadMap",
-        "jsonName": "onMangaDownloadMap",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaChapterContainerRequested",
-        "jsonName": "onMangaChapterContainerRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMangaChapterContainer",
-        "jsonName": "onMangaChapterContainer",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onLocalFilePlaybackRequested",
-        "jsonName": "onLocalFilePlaybackRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPlaybackBeforeTracking",
-        "jsonName": "onPlaybackBeforeTracking",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onStreamPlaybackRequested",
-        "jsonName": "onStreamPlaybackRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPlaybackLocalFileDetailsRequested",
-        "jsonName": "onPlaybackLocalFileDetailsRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onPlaybackStreamDetailsRequested",
-        "jsonName": "onPlaybackStreamDetailsRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMediaPlayerLocalFileTrackingRequested",
-        "jsonName": "onMediaPlayerLocalFileTrackingRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onMediaPlayerStreamTrackingRequested",
-        "jsonName": "onMediaPlayerStreamTrackingRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridAddTorrentRequested",
-        "jsonName": "onDebridAddTorrentRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridAddTorrent",
-        "jsonName": "onDebridAddTorrent",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridAutoSelectTorrentsFetched",
-        "jsonName": "onDebridAutoSelectTorrentsFetched",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridSendStreamToMediaPlayer",
-        "jsonName": "onDebridSendStreamToMediaPlayer",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridLocalDownloadRequested",
-        "jsonName": "onDebridLocalDownloadRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridLocalDownloadStarted",
-        "jsonName": "onDebridLocalDownloadStarted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridLocalDownloadCompleted",
-        "jsonName": "onDebridLocalDownloadCompleted",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDebridSkipStreamCheck",
-        "jsonName": "onDebridSkipStreamCheck",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onTorrentStreamAutoSelectTorrentsFetched",
-        "jsonName": "onTorrentStreamAutoSelectTorrentsFetched",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onTorrentStreamSendStreamToMediaPlayer",
-        "jsonName": "onTorrentStreamSendStreamToMediaPlayer",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onWatchHistoryItemRequested",
-        "jsonName": "onWatchHistoryItemRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onWatchHistoryItemUpdated",
-        "jsonName": "onWatchHistoryItemUpdated",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onWatchHistoryLocalFileEpisodeItemRequested",
-        "jsonName": "onWatchHistoryLocalFileEpisodeItemRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onWatchHistoryStreamEpisodeItemRequested",
-        "jsonName": "onWatchHistoryStreamEpisodeItemRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDiscordPresenceAnimeActivityRequested",
-        "jsonName": "onDiscordPresenceAnimeActivityRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDiscordPresenceMangaActivityRequested",
-        "jsonName": "onDiscordPresenceMangaActivityRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onDiscordPresenceClientClosed",
-        "jsonName": "onDiscordPresenceClientClosed",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onListMissedSequelsRequested",
-        "jsonName": "onListMissedSequelsRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onListMissedSequels",
-        "jsonName": "onListMissedSequels",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnizipMediaRequested",
-        "jsonName": "onAnizipMediaRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnizipMedia",
-        "jsonName": "onAnizipMedia",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimapMediaRequested",
-        "jsonName": "onAnimapMediaRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onAnimapMedia",
-        "jsonName": "onAnimapMedia",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onHydrateFillerDataRequested",
-        "jsonName": "onHydrateFillerDataRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onHydrateOnlinestreamFillerDataRequested",
-        "jsonName": "onHydrateOnlinestreamFillerDataRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "onHydrateEpisodeFillerDataRequested",
-        "jsonName": "onHydrateEpisodeFillerDataRequested",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/hook/hooks.go",
-    "filename": "hooks.go",
-    "name": "NewHookManagerOptions",
-    "formattedName": "NewHookManagerOptions",
-    "package": "hook",
-    "fields": [
-      {
-        "name": "Logger",
-        "jsonName": "Logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/hook/hooktest/recorder.go",
-    "filename": "recorder.go",
-    "name": "Call",
-    "formattedName": "Call",
-    "package": "hooktest",
-    "fields": [
-      {
-        "name": "Hook",
-        "jsonName": "Hook",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Type",
-        "jsonName": "Type",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Payload",
-        "jsonName": "Payload",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Call is one hook event: the hook's name (the manager method, \"OnGetAnime\"), the event's Go",
-      " type and its JSON, as a plugin would see it."
-    ]
-  },
-  {
-    "filepath": "../internal/hook/hooktest/recorder.go",
-    "filename": "recorder.go",
-    "name": "Recorder",
-    "formattedName": "Recorder",
-    "package": "hooktest",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "calls",
-        "jsonName": "calls",
-        "goType": "[]Call",
-        "typescriptType": "Array\u003cCall\u003e",
-        "usedTypescriptType": "Call",
-        "usedStructName": "hooktest.Call",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Recorder binds a handler to every hook of a manager and keeps the events it sees. The handler",
-      " calls Next, so the hooks behave as without it."
-    ]
-  },
-  {
     "filepath": "../internal/host/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -13703,7 +12439,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -14004,7 +12740,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -14206,7 +12942,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -14330,7 +13066,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -14553,7 +13289,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -15110,7 +13846,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -15131,7 +13867,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -16043,7 +14779,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -16286,7 +15022,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -16590,7 +15326,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -16913,7 +15649,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -49570,15 +48306,6 @@
         "comments": []
       },
       {
-        "name": "SetupHooks",
-        "jsonName": "SetupHooks",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "Development",
         "jsonName": "Development",
         "goType": "bool",
@@ -49731,7 +48458,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -50296,7 +49023,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -61211,6 +59938,1270 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/extensions/contracts/hook/helper.go",
+    "filename": "helper.go",
+    "name": "HookTriggerOptions",
+    "formattedName": "HookTriggerOptions",
+    "package": "modules/extensions/contracts/hook",
+    "fields": [
+      {
+        "name": "Event",
+        "jsonName": "Event",
+        "goType": "T",
+        "typescriptType": "T",
+        "usedTypescriptType": "T",
+        "usedStructName": "modules/extensions/contracts/hook.T",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hook",
+        "jsonName": "Hook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnError",
+        "jsonName": "OnError",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnDefaultPrevented",
+        "jsonName": "OnDefaultPrevented",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnSuccess",
+        "jsonName": "OnSuccess",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook/hook.go",
+    "filename": "hook.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/extensions/contracts/hook",
+    "fields": [
+      {
+        "name": "Func",
+        "jsonName": "Func",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Id",
+        "jsonName": "Id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Priority",
+        "jsonName": "Priority",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler defines a single Hook handler.",
+      " Multiple handlers can share the same id.",
+      " If Id is not explicitly set it will be autogenerated by Hook.Add and Hook.AddHandler."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook/hook.go",
+    "filename": "hook.go",
+    "name": "Hook",
+    "formattedName": "Hook",
+    "package": "modules/extensions/contracts/hook",
+    "fields": [
+      {
+        "name": "handlers",
+        "jsonName": "handlers",
+        "goType": "[]",
+        "typescriptType": "Array\u003cany\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Hook defines a generic concurrent safe structure for managing event hooks.",
+      " When using custom event it must embed the base [hook.Event].",
+      "",
+      " Example:",
+      "",
+      "\ttype CustomEvent struct {",
+      "\t\thook.Event",
+      "\t\tSomeField int",
+      "\t}",
+      "",
+      "\th := Hook[*CustomEvent]{}",
+      "",
+      "\th.BindFunc(func(e *CustomEvent) error {",
+      "\t\tprintln(e.SomeField)",
+      "",
+      "\t\treturn e.Next()",
+      "\t})",
+      "",
+      "\th.Trigger(\u0026CustomEvent{ SomeField: 123 })"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook/hooks.go",
+    "filename": "hooks.go",
+    "name": "ManagerImpl",
+    "formattedName": "ManagerImpl",
+    "package": "modules/extensions/contracts/hook",
+    "fields": [
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetAnime",
+        "jsonName": "onGetAnime",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetAnimeDetails",
+        "jsonName": "onGetAnimeDetails",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetManga",
+        "jsonName": "onGetManga",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetMangaDetails",
+        "jsonName": "onGetMangaDetails",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetAnimeCollection",
+        "jsonName": "onGetAnimeCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetMangaCollection",
+        "jsonName": "onGetMangaCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetCachedAnimeCollection",
+        "jsonName": "onGetCachedAnimeCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetCachedMangaCollection",
+        "jsonName": "onGetCachedMangaCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetRawAnimeCollection",
+        "jsonName": "onGetRawAnimeCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetRawMangaCollection",
+        "jsonName": "onGetRawMangaCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetCachedRawAnimeCollection",
+        "jsonName": "onGetCachedRawAnimeCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetCachedRawMangaCollection",
+        "jsonName": "onGetCachedRawMangaCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onGetStudioDetails",
+        "jsonName": "onGetStudioDetails",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPreUpdateEntry",
+        "jsonName": "onPreUpdateEntry",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPostUpdateEntry",
+        "jsonName": "onPostUpdateEntry",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPreUpdateEntryProgress",
+        "jsonName": "onPreUpdateEntryProgress",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPostUpdateEntryProgress",
+        "jsonName": "onPostUpdateEntryProgress",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPreUpdateEntryRepeat",
+        "jsonName": "onPreUpdateEntryRepeat",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPostUpdateEntryRepeat",
+        "jsonName": "onPostUpdateEntryRepeat",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPreDeleteEntry",
+        "jsonName": "onPreDeleteEntry",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPostDeleteEntry",
+        "jsonName": "onPostDeleteEntry",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryRequested",
+        "jsonName": "onAnimeEntryRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntry",
+        "jsonName": "onAnimeEntry",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryFillerHydration",
+        "jsonName": "onAnimeEntryFillerHydration",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryLibraryDataRequested",
+        "jsonName": "onAnimeEntryLibraryDataRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryLibraryData",
+        "jsonName": "onAnimeEntryLibraryData",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryManualMatchBeforeSave",
+        "jsonName": "onAnimeEntryManualMatchBeforeSave",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMissingEpisodesRequested",
+        "jsonName": "onMissingEpisodesRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMissingEpisodes",
+        "jsonName": "onMissingEpisodes",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onUpcomingEpisodesRequested",
+        "jsonName": "onUpcomingEpisodesRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onUpcomingEpisodes",
+        "jsonName": "onUpcomingEpisodes",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryDownloadInfoRequested",
+        "jsonName": "onAnimeEntryDownloadInfoRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEntryDownloadInfo",
+        "jsonName": "onAnimeEntryDownloadInfo",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEpisodeCollectionRequested",
+        "jsonName": "onAnimeEpisodeCollectionRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEpisodeCollection",
+        "jsonName": "onAnimeEpisodeCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeLibraryCollectionRequested",
+        "jsonName": "onAnimeLibraryCollectionRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeLibraryCollection",
+        "jsonName": "onAnimeLibraryCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeLibraryStreamCollectionRequested",
+        "jsonName": "onAnimeLibraryStreamCollectionRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeLibraryStreamCollection",
+        "jsonName": "onAnimeLibraryStreamCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeScheduleItems",
+        "jsonName": "onAnimeScheduleItems",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderMatchVerified",
+        "jsonName": "onAutoDownloaderMatchVerified",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderRunStarted",
+        "jsonName": "onAutoDownloaderRunStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderRunCompleted",
+        "jsonName": "onAutoDownloaderRunCompleted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderBestCandidateSelected",
+        "jsonName": "onAutoDownloaderBestCandidateSelected",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderSettingsUpdated",
+        "jsonName": "onAutoDownloaderSettingsUpdated",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderBeforeFetchTorrents",
+        "jsonName": "onAutoDownloaderBeforeFetchTorrents",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderTorrentsFetched",
+        "jsonName": "onAutoDownloaderTorrentsFetched",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderBeforeQueueDelayedTorrent",
+        "jsonName": "onAutoDownloaderBeforeQueueDelayedTorrent",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderBeforeDownloadTorrent",
+        "jsonName": "onAutoDownloaderBeforeDownloadTorrent",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAutoDownloaderAfterDownloadTorrent",
+        "jsonName": "onAutoDownloaderAfterDownloadTorrent",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onTorrentSearchRequested",
+        "jsonName": "onTorrentSearchRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onTorrentSearch",
+        "jsonName": "onTorrentSearch",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanStarted",
+        "jsonName": "onScanStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanFilePathsRetrieved",
+        "jsonName": "onScanFilePathsRetrieved",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanLocalFilesParsed",
+        "jsonName": "onScanLocalFilesParsed",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanCompleted",
+        "jsonName": "onScanCompleted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanMediaFetcherStarted",
+        "jsonName": "onScanMediaFetcherStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanMediaFetcherCompleted",
+        "jsonName": "onScanMediaFetcherCompleted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanMatchingStarted",
+        "jsonName": "onScanMatchingStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanLocalFileMatched",
+        "jsonName": "onScanLocalFileMatched",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanMatchingCompleted",
+        "jsonName": "onScanMatchingCompleted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanHydrationStarted",
+        "jsonName": "onScanHydrationStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanLocalFileHydrationStarted",
+        "jsonName": "onScanLocalFileHydrationStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onScanLocalFileHydrated",
+        "jsonName": "onScanLocalFileHydrated",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeMetadataRequested",
+        "jsonName": "onAnimeMetadataRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeMetadata",
+        "jsonName": "onAnimeMetadata",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEpisodeMetadataRequested",
+        "jsonName": "onAnimeEpisodeMetadataRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimeEpisodeMetadata",
+        "jsonName": "onAnimeEpisodeMetadata",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaEntryRequested",
+        "jsonName": "onMangaEntryRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaEntry",
+        "jsonName": "onMangaEntry",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaLibraryCollectionRequested",
+        "jsonName": "onMangaLibraryCollectionRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaLibraryCollection",
+        "jsonName": "onMangaLibraryCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaDownloadedChapterContainersRequested",
+        "jsonName": "onMangaDownloadedChapterContainersRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaDownloadedChapterContainers",
+        "jsonName": "onMangaDownloadedChapterContainers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaLatestChapterNumbersMap",
+        "jsonName": "onMangaLatestChapterNumbersMap",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaDownloadMap",
+        "jsonName": "onMangaDownloadMap",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaChapterContainerRequested",
+        "jsonName": "onMangaChapterContainerRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMangaChapterContainer",
+        "jsonName": "onMangaChapterContainer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onLocalFilePlaybackRequested",
+        "jsonName": "onLocalFilePlaybackRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPlaybackBeforeTracking",
+        "jsonName": "onPlaybackBeforeTracking",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onStreamPlaybackRequested",
+        "jsonName": "onStreamPlaybackRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPlaybackLocalFileDetailsRequested",
+        "jsonName": "onPlaybackLocalFileDetailsRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onPlaybackStreamDetailsRequested",
+        "jsonName": "onPlaybackStreamDetailsRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMediaPlayerLocalFileTrackingRequested",
+        "jsonName": "onMediaPlayerLocalFileTrackingRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onMediaPlayerStreamTrackingRequested",
+        "jsonName": "onMediaPlayerStreamTrackingRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridAddTorrentRequested",
+        "jsonName": "onDebridAddTorrentRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridAddTorrent",
+        "jsonName": "onDebridAddTorrent",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridAutoSelectTorrentsFetched",
+        "jsonName": "onDebridAutoSelectTorrentsFetched",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridSendStreamToMediaPlayer",
+        "jsonName": "onDebridSendStreamToMediaPlayer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridLocalDownloadRequested",
+        "jsonName": "onDebridLocalDownloadRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridLocalDownloadStarted",
+        "jsonName": "onDebridLocalDownloadStarted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridLocalDownloadCompleted",
+        "jsonName": "onDebridLocalDownloadCompleted",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDebridSkipStreamCheck",
+        "jsonName": "onDebridSkipStreamCheck",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onTorrentStreamAutoSelectTorrentsFetched",
+        "jsonName": "onTorrentStreamAutoSelectTorrentsFetched",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onTorrentStreamSendStreamToMediaPlayer",
+        "jsonName": "onTorrentStreamSendStreamToMediaPlayer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onWatchHistoryItemRequested",
+        "jsonName": "onWatchHistoryItemRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onWatchHistoryItemUpdated",
+        "jsonName": "onWatchHistoryItemUpdated",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onWatchHistoryLocalFileEpisodeItemRequested",
+        "jsonName": "onWatchHistoryLocalFileEpisodeItemRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onWatchHistoryStreamEpisodeItemRequested",
+        "jsonName": "onWatchHistoryStreamEpisodeItemRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDiscordPresenceAnimeActivityRequested",
+        "jsonName": "onDiscordPresenceAnimeActivityRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDiscordPresenceMangaActivityRequested",
+        "jsonName": "onDiscordPresenceMangaActivityRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onDiscordPresenceClientClosed",
+        "jsonName": "onDiscordPresenceClientClosed",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onListMissedSequelsRequested",
+        "jsonName": "onListMissedSequelsRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onListMissedSequels",
+        "jsonName": "onListMissedSequels",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnizipMediaRequested",
+        "jsonName": "onAnizipMediaRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnizipMedia",
+        "jsonName": "onAnizipMedia",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimapMediaRequested",
+        "jsonName": "onAnimapMediaRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onAnimapMedia",
+        "jsonName": "onAnimapMedia",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onHydrateFillerDataRequested",
+        "jsonName": "onHydrateFillerDataRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onHydrateOnlinestreamFillerDataRequested",
+        "jsonName": "onHydrateOnlinestreamFillerDataRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onHydrateEpisodeFillerDataRequested",
+        "jsonName": "onHydrateEpisodeFillerDataRequested",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook/hooks.go",
+    "filename": "hooks.go",
+    "name": "NewHookManagerOptions",
+    "formattedName": "NewHookManagerOptions",
+    "package": "modules/extensions/contracts/hook",
+    "fields": [
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook/hooktest/recorder.go",
+    "filename": "recorder.go",
+    "name": "Call",
+    "formattedName": "Call",
+    "package": "modules/extensions/contracts/hook/hooktest",
+    "fields": [
+      {
+        "name": "Hook",
+        "jsonName": "Hook",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "Type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "Payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Call is one hook event: the hook's name (the manager method, \"OnGetAnime\"), the event's Go",
+      " type and its JSON, as a plugin would see it."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/contracts/hook/hooktest/recorder.go",
+    "filename": "recorder.go",
+    "name": "Recorder",
+    "formattedName": "Recorder",
+    "package": "modules/extensions/contracts/hook/hooktest",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "calls",
+        "jsonName": "calls",
+        "goType": "[]Call",
+        "typescriptType": "Array\u003cCall\u003e",
+        "usedTypescriptType": "Call",
+        "usedStructName": "modules/extensions/contracts/hook/hooktest.Call",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Recorder binds a handler to every hook of a manager and keeps the events it sees. The handler",
+      " calls Next, so the hooks behave as without it."
+    ]
+  },
+  {
     "filepath": "../internal/modules/extensions/contracts/hook_resolver/hook_resolver.go",
     "filename": "hook_resolver.go",
     "name": "Event",
@@ -61750,7 +61741,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -62177,7 +62168,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -62231,7 +62222,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -64371,7 +64362,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -64504,7 +64495,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -64658,7 +64649,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -64752,7 +64743,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -65629,7 +65620,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -65800,7 +65791,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -69471,7 +69462,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -69857,7 +69848,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -76681,7 +76672,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -80137,7 +80128,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -80306,7 +80297,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -80427,7 +80418,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -80537,7 +80528,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -81568,7 +81559,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -81694,7 +81685,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -83479,7 +83470,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -97387,7 +97378,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -97467,7 +97458,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -98709,7 +98700,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -98878,7 +98869,7 @@
         "goType": "hook.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
+        "usedStructName": "modules/extensions/contracts/hook.Manager",
         "required": false,
         "public": true,
         "comments": []

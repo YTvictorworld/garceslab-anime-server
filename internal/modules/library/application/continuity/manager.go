@@ -2,7 +2,7 @@ package continuity
 
 import (
 	"context"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
