@@ -1,6 +1,7 @@
 package host
 
 import (
+	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/parked/autodownloader"
 	autodownloadermodels "seanime/internal/parked/autodownloader/models"
@@ -63,14 +64,15 @@ func serverLocalAccountCollection(offlineDir string) (*anilist.AnimeCollection, 
 }
 
 // parkedDatabaseModels lists the GORM models of the parked features whose tables live in
-// seanime.db; core passes them to the app database so those tables keep being migrated and keep
-// their data (internal/database/db can't import internal/parked).
-func parkedDatabaseModels() []any {
-	var all []any
-	all = append(all, onlinestreammodels.All()...)
-	all = append(all, mangamodels.All()...)
-	all = append(all, torrentclientsmodels.All()...)
-	all = append(all, autodownloadermodels.All()...)
-	all = append(all, scannermodels.All()...)
-	return all
+// seanime.db, by feature; core passes them to the app database so those tables keep being
+// migrated and keep their data (internal/database/db can't import internal/parked). Each feature
+// has its own versioned migrations (refactor step S-20).
+func parkedDatabaseModels() []db.OwnedModels {
+	return []db.OwnedModels{
+		{Owner: "parked/onlinestream", Models: onlinestreammodels.All()},
+		{Owner: "parked/manga", Models: mangamodels.All()},
+		{Owner: "parked/torrentclients", Models: torrentclientsmodels.All()},
+		{Owner: "parked/autodownloader", Models: autodownloadermodels.All()},
+		{Owner: "parked/scanner", Models: scannermodels.All()},
+	}
 }

@@ -112,17 +112,16 @@ type ConfigOptions struct {
 	// internal/parked/offline/models). The profile importer offers it as the "server-local-account"
 	// source. nil: there is no such source.
 	ServerLocalAccountCollection func(offlineDir string) (*anilist.AnimeCollection, bool)
-	// ParkedModels are the GORM models of the parked features (internal/parked/<x>/models) that
-	// live in seanime.db. internal/host passes them so the database keeps migrating their tables.
-	ParkedModels []any
+	// DatabaseModels are the GORM models of the tables in seanime.db that this tree's database
+	// package can't import, by owner: the parked features' (internal/parked/<x>/models) and the
+	// modules' own (the debrid module's, S-13). internal/host passes them; each owner's
+	// versioned migrations include them (db.Schemas, refactor step S-20).
+	DatabaseModels []db.OwnedModels
 	// CatalogCache opens the catalog module's two-level cache (catalog-cache.db in dataDir,
 	// PLAN §8.8); internal/host passes it. Every AniList cache layer then sits behind it, so
 	// catalog reads come from the cache first. nil, or a nil result (the file can't be opened):
 	// no catalog cache, the cache layers answer everything network first, as before (mobile/).
 	CatalogCache func(dataDir string) anilist.CatalogCache
-	// ModuleModels are the GORM models of the modules' own tables in seanime.db (the debrid
-	// module's, S-13). internal/host passes them so the database keeps migrating their tables.
-	ModuleModels []any
 	// DebridProviders builds the debrid module's provider factory for the debrid client, with
 	// the app's logger, database and dummy provider feature flag (internal/host builds it from
 	// internal/modules/debrid, refactor step S-13). nil: the debrid client can't set a provider.

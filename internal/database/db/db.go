@@ -77,11 +77,11 @@ type Options struct {
 	// MediastreamSettingsStore is the store of the transcoding settings; nil means a new, empty
 	// one (refactor step S-15 (d)).
 	MediastreamSettingsStore *sharedsettings.Store[models.MediastreamSettings]
-	// ExtraModels are migrated with the app's own models: the models of the parked features
-	// (internal/parked/<x>/models) and of the modules' own tables (the debrid module's
-	// debrid_transfer_hashes, S-13), which internal/host passes in so their tables stay in
-	// seanime.db (refactor step S-16a). This package can't import them.
-	ExtraModels []any
+	// Models are the GORM models of seanime.db's tables that this package can't import, by owner:
+	// the modules' own tables and the parked features' (internal/host passes them). Their owners'
+	// versioned migrations include them (Schemas), and they are in the additive AutoMigrate of
+	// every start (refactor step S-20). nil: only the models of this package (tests, mobile).
+	Models []OwnedModels
 }
 
 // NewDatabaseWithOptions opens the database with opts.
@@ -139,9 +139,10 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	// Migrate tables
-	err = migrateTables(db, opts.ExtraModels...)
+	err = migrateTables(db, opts.Models)
 	if err != nil {
-		logger.Fatal().Err(err).Msg("db: Failed to perform auto migration")
+		// The caller decides: the server stops (core.NewApp), cmd/migrate-databases reports it.
+		logger.Error().Err(err).Msg("db: Failed to migrate the database")
 		return nil, err
 	}
 
@@ -167,43 +168,6 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 }
 
 // MigrateTables performs auto migration on the database
-func migrateTables(db *gorm.DB, extraModels ...any) error {
-	if len(extraModels) > 0 {
-		if err := db.AutoMigrate(extraModels...); err != nil {
-			return err
-		}
-	}
-	err := db.AutoMigrate(
-		&models.LocalFiles{},
-		&models.Settings{},
-		&models.Account{},
-		&models.Mal{},
-		&models.AutoSelectProfile{},
-		&models.SilencedMediaEntry{},
-		&models.Theme{},
-		&models.PlaylistEntry{}, // Legacy playlists
-		&models.Playlist{},
-		&models.TorrentstreamSettings{},
-		&models.TorrentstreamHistory{},
-		&models.MediastreamSettings{},
-		&models.MediaFiller{},
-		&models.DebridSettings{},
-		&models.DummyDebridSettings{},
-		&models.DebridTorrentItem{},
-		&models.PluginData{},
-		&models.CustomSourceCollection{},
-		&models.CustomSourceIdentifier{},
-		&models.MediaMetadataParent{},
-		//&models.MangaChapterContainer{},
-	)
-	if err != nil {
-
-		return err
-	}
-
-	return nil
-}
-
 // RunDatabaseCleanup runs all database cleanup operations
 func (db *Database) RunDatabaseCleanup() {
 	db.cleanupManager.RunAllCleanupOperations()

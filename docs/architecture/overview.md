@@ -75,8 +75,9 @@ filler manager (`fillermanager`, was `internal/library/fillermanager`; `core` bu
 code may import a module only through its `contracts`, so they move into the module's
 `infrastructure/` once `core` stops building them. The catalog's tables (`accounts`, `mals`,
 `media_fillers`, `media_metadata_parents`, `custom_source_*` in seanime.db, `media_snapshots` in
-profiles.db) didn't move: their models, migrations and repositories are shared legacy code
-(`internal/database`, `internal/profiles/store`, `internal/profiles/metadata`) until S-19/S-20.
+profiles.db) didn't move: their models and repositories are shared legacy code
+(`internal/database`, `internal/profiles/metadata`) until S-19; since S-20 their migrations are the
+catalog's own versioned lists ([database migrations](database-migrations.md)).
 The fixture client for tests is `internal/testutil/anilistfixture`.
 
 **The library (S-17c).** The watch history and "continue watching" (continuity) and the write of
@@ -111,7 +112,8 @@ relayed playback lane, the viewer sessions registry, the profile export format, 
 catalog), `infrastructure/` (the profile service, the settings store, the websocket tags) and
 `webapi/` (the request middleware and the profile endpoints). `internal/host` opens profiles.db
 through `internal/shared/sqlitex` (it only opens SQLite files: `_pragma=` options, WAL, the pool),
-applies its schema (`internal/profiles/store`, one migration list for the whole file until S-20)
+runs the versioned migrations of the modules with tables in it (one list per module since S-20,
+[database migrations](database-migrations.md))
 and passes the handle to the module and to the library (constructor injection, as with the
 catalog's cache). `core.NewApp` gets the module's parts through `ConfigOptions.OpenProfiles` and
 keeps the player glue (lane, viewer sessions, debrid, plugins) until `playback` (S-15). host
@@ -379,7 +381,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)); S-15 (a), splitting the debrid stream start into use cases, is #235 (PR 3, with S-16c (b)); S-15 (b) and (c), the stream start and the players into the [playback module](#target-layout), are #240 |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)); S-18b, in several PRs: (a) the extensions module, its routes and the extension repository is #269; (b) the plugin API #295; (c) the JavaScript runtime and the extension bank #299; (d) the hook manager passed in instead of a global #306; (e) `internal/hook` and `internal/util/goja` moved into the module #324 |
-| Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | S-19, in several PRs: (a) the startup characterization tests, `internal/cron` and `mobile` without `core.App`, the legacy handlers and `db_bridge` no longer import GORM is #320 (exceptions 12 → 8) |
+| Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | S-19, in several PRs: (a) the startup characterization tests, `internal/cron` and `mobile` without `core.App`, the legacy handlers and `db_bridge` no longer import GORM is #320 (exceptions 12 → 8); S-20 is #323 ([database migrations](database-migrations.md)) |
 
 The new subtitle translation features (S-11) come after the refactor, as the first new work in
 the new layout.

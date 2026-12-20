@@ -5182,12 +5182,12 @@
         "comments": []
       },
       {
-        "name": "ParkedModels",
-        "jsonName": "ParkedModels",
-        "goType": "[]any",
-        "typescriptType": "Array\u003cINTERNAL_any\u003e",
-        "usedTypescriptType": "INTERNAL_any",
-        "usedStructName": "core.any",
+        "name": "DatabaseModels",
+        "jsonName": "DatabaseModels",
+        "goType": "[]db.OwnedModels",
+        "typescriptType": "Array\u003cDB_OwnedModels\u003e",
+        "usedTypescriptType": "DB_OwnedModels",
+        "usedStructName": "db.OwnedModels",
         "required": false,
         "public": true,
         "comments": []
@@ -5198,17 +5198,6 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ModuleModels",
-        "jsonName": "ModuleModels",
-        "goType": "[]any",
-        "typescriptType": "Array\u003cINTERNAL_any\u003e",
-        "usedTypescriptType": "INTERNAL_any",
-        "usedStructName": "core.any",
-        "required": false,
         "public": true,
         "comments": []
       },
@@ -7166,12 +7155,12 @@
         "comments": []
       },
       {
-        "name": "ExtraModels",
-        "jsonName": "ExtraModels",
-        "goType": "[]any",
-        "typescriptType": "Array\u003cDB_any\u003e",
-        "usedTypescriptType": "DB_any",
-        "usedStructName": "db.any",
+        "name": "Models",
+        "jsonName": "Models",
+        "goType": "[]OwnedModels",
+        "typescriptType": "Array\u003cDB_OwnedModels\u003e",
+        "usedTypescriptType": "DB_OwnedModels",
+        "usedStructName": "db.OwnedModels",
         "required": false,
         "public": true,
         "comments": []
@@ -7245,6 +7234,38 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/database/db/schemas.go",
+    "filename": "schemas.go",
+    "name": "OwnedModels",
+    "formattedName": "DB_OwnedModels",
+    "package": "db",
+    "fields": [
+      {
+        "name": "Owner",
+        "jsonName": "Owner",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Models",
+        "jsonName": "Models",
+        "goType": "[]any",
+        "typescriptType": "Array\u003cDB_any\u003e",
+        "usedTypescriptType": "DB_any",
+        "usedStructName": "db.any",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OwnedModels are the GORM models of one owner's tables in seanime.db."
+    ]
   },
   {
     "filepath": "../internal/database/models/models.go",
@@ -96242,6 +96263,87 @@
     "comments": [
       " Store holds the current value of a group of settings of type T. The zero Store is empty and",
       " ready to use; it must not be copied after first use."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/sqlitex/migrate.go",
+    "filename": "migrate.go",
+    "name": "Migration",
+    "formattedName": "Migration",
+    "package": "sqlitex",
+    "fields": [
+      {
+        "name": "Version",
+        "jsonName": "Version",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Apply",
+        "jsonName": "Apply",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Migration is one versioned schema step of a module. Migrations are append-only: a released",
+      " step never changes, a new version is added instead."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/sqlitex/migrate.go",
+    "filename": "migrate.go",
+    "name": "ModuleSchema",
+    "formattedName": "ModuleSchema",
+    "package": "sqlitex",
+    "fields": [
+      {
+        "name": "Module",
+        "jsonName": "Module",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Migrations",
+        "jsonName": "Migrations",
+        "goType": "[]Migration",
+        "typescriptType": "Array\u003cMigration\u003e",
+        "usedTypescriptType": "Migration",
+        "usedStructName": "sqlitex.Migration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AdoptTables",
+        "jsonName": "AdoptTables",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ModuleSchema is the list of migrations of one module in one database file."
     ]
   },
   {

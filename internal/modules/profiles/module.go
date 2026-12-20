@@ -174,3 +174,9 @@ func (m *Module) Stop(context.Context) error { return m.service.Close() }
 
 // Ports are what the profile endpoints need from the rest of the server (see webapi.Ports).
 type Ports = webapi.Ports
+
+// ProfilesDBSchema is the module's versioned migrations in profiles.db (refactor step S-20).
+// internal/host runs it first, then the library's and the catalog's.
+func ProfilesDBSchema() sqlitex.ModuleSchema {
+	return sqlite.Schema()
+}

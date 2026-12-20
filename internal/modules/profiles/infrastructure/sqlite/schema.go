@@ -1,0 +1,104 @@
+package sqlite
+
+import (
+	"seanime/internal/profiles/store"
+	"seanime/internal/shared/sqlitex"
+
+	"gorm.io/gorm"
+)
+
+// Schema is the profiles module's versioned migrations in profiles.db (refactor step S-20). Its
+// version 1 is the snapshot of its tables as every build since phase 4 left them (the old list
+// of internal/profiles/store, versions 1 and 2):
+//   - on a file made before S-20 (it has the old version table), it brings the file to the old
+//     list's last version exactly as before (nothing to do on a file at version 2) and changes
+//     nothing else;
+//   - on a new file, it creates the module's tables and records the old list's versions in the
+//     old table, so an older build opens the file as one of its own.
+//
+// It runs before the library's and the catalog's (their tables reference profiles(id)).
+func Schema() sqlitex.ModuleSchema {
+	return sqlitex.ModuleSchema{
+		Module: "profiles",
+		Migrations: []sqlitex.Migration{
+			{Version: 1, Name: "snapshot of the profiles tables", Apply: applySchemaV1},
+		},
+	}
+}
+
+func applySchemaV1(tx *gorm.DB) error {
+	legacy, err := sqlitex.TableExists(tx, store.LegacyVersionsTable)
+	if err != nil {
+		return err
+	}
+	if legacy {
+		return store.MigrateLegacy(tx)
+	}
+	if err := sqlitex.ExecAll(schemaV1()...)(tx); err != nil {
+		return err
+	}
+	return store.RecordLegacyVersions(tx)
+}
+
+// schemaV1 creates the profiles module's tables as the old list left them: profile_audit in its
+// phase 4 form, written as SQLite stores it after the old rebuild renamed it.
+func schemaV1() []string {
+	return []string{
+		`CREATE TABLE profiles_meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+)`,
+		`CREATE TABLE profiles (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  name             TEXT    NOT NULL COLLATE NOCASE UNIQUE,
+  avatar_id        TEXT    NOT NULL,
+  color            TEXT,
+  pin_hash         TEXT,
+  pin_failed       INTEGER NOT NULL DEFAULT 0,
+  pin_locked_until INTEGER,
+  token_version    INTEGER NOT NULL DEFAULT 1,
+  sort_order       INTEGER NOT NULL DEFAULT 0,
+  score_format     TEXT    NOT NULL DEFAULT 'POINT_10_DECIMAL'
+                   CHECK (score_format IN ('POINT_100','POINT_10_DECIMAL','POINT_10','POINT_5','POINT_3')),
+  title_language   TEXT    NOT NULL DEFAULT 'ROMAJI',
+  deleted_at       INTEGER,
+  created_at       INTEGER NOT NULL,
+  updated_at       INTEGER NOT NULL,
+  last_used_at     INTEGER
+)`,
+		`CREATE TABLE profile_devices (
+  client_id    TEXT    NOT NULL PRIMARY KEY,
+  profile_id   INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  platform     TEXT,
+  last_seen_at INTEGER NOT NULL
+)`,
+		`CREATE INDEX ix_profile_devices_profile ON profile_devices(profile_id)`,
+		`CREATE TABLE profile_settings (
+  profile_id INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  version    INTEGER NOT NULL DEFAULT 1,
+  value      TEXT    NOT NULL,
+  updated_at INTEGER NOT NULL
+)`,
+		`CREATE TABLE profile_theme (
+  profile_id INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  value      TEXT    NOT NULL,
+  updated_at INTEGER NOT NULL
+)`,
+		`CREATE TABLE profile_autoselect (
+  profile_id INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  value      TEXT    NOT NULL,
+  updated_at INTEGER NOT NULL
+)`,
+		`CREATE TABLE "profile_audit" (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_profile_id  INTEGER REFERENCES profiles(id) ON DELETE SET NULL,
+  target_profile_id INTEGER NOT NULL,
+  target_name       TEXT    NOT NULL,
+  action            TEXT    NOT NULL CHECK (length(action) BETWEEN 1 AND 32),
+  detail            TEXT    CHECK (detail IS NULL OR length(detail) <= 300),
+  created_at        INTEGER NOT NULL
+)`,
+		`CREATE INDEX ix_profile_audit_time ON profile_audit(created_at DESC)`,
+		`CREATE INDEX ix_profile_audit_target ON profile_audit(target_profile_id, created_at DESC)`,
+	}
+}

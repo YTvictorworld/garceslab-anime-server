@@ -77,10 +77,17 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 	}
 }
 
+// profilesDBSchemas are the versioned migrations of profiles.db, one per module with tables in
+// it (refactor step S-20): the profiles module's first (the others' tables reference
+// profiles(id)), then the library's and the catalog's.
+func profilesDBSchemas() []sqlitex.ModuleSchema {
+	return []sqlitex.ModuleSchema{profiles.ProfilesDBSchema(), library.ProfilesDBSchema(), catalog.ProfilesDBSchema()}
+}
+
 // openProfiles opens profiles.db and builds the profiles module on it (refactor step S-12): the
-// file opens through internal/shared/sqlitex with profiles.db's options, its schema is applied
-// (internal/profiles/store, one migration list for the whole file until S-20), and the module and
-// core.NewApp share the handle, as the library module does. core.NewApp calls it
+// file opens through internal/shared/sqlitex with profiles.db's options, the versioned migrations
+// of the modules with tables in it run (profilesDBSchemas, refactor step S-20), and the module
+// and core.NewApp share the handle, as the library module does. core.NewApp calls it
 // (ConfigOptions.OpenProfiles) with its data dir, websocket event manager and logger.
 func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*core.ProfilesParts, error) {
 	path, err := store.Path(dataDir)
@@ -91,9 +98,9 @@ func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zer
 	if err != nil {
 		return nil, fmt.Errorf("profiles store: %w", err)
 	}
-	if err := store.Migrate(db); err != nil {
+	if err := sqlitex.Migrate(context.Background(), db.Gorm(), profilesDBSchemas()...); err != nil {
 		_ = db.Close()
-		return nil, err
+		return nil, fmt.Errorf("profiles store: %w", err)
 	}
 	m, err := profiles.New(profiles.Deps{Logger: logger, DB: db, Events: ws, Config: profiles.ConfigFrom(os.Getenv)})
 	if err != nil {

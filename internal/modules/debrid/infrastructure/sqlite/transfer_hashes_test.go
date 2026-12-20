@@ -16,7 +16,7 @@ import (
 // opens it (the module's models are passed as extra models).
 func newTestTransferHashes(t *testing.T) *TransferHashes {
 	t.Helper()
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "debrid_test", util.NewLogger(), db.Options{ExtraModels: Models()})
+	database, err := db.NewDatabaseWithOptions(t.TempDir(), "debrid_test", util.NewLogger(), db.Options{Models: []db.OwnedModels{{Owner: "debrid", Models: Models()}}})
 	require.NoError(t, err)
 	return NewTransferHashes(database.Gorm())
 }

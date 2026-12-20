@@ -1,9 +1,9 @@
-// Package store is the schema of profiles.db, the SQLite database that holds local profiles and
-// all per-profile user data: its connection options and its hand-written migrations, one list
-// for the whole file, whose tables belong to several modules (profiles, library, catalog;
-// internal/archtest/table_owners.txt). internal/host opens the file through
-// internal/shared/sqlitex and runs Migrate (refactor step S-12); Open does both, for tests. The
-// migrations move per module in refactor step S-20.
+// Package store holds profiles.db's connection options and its old migration list, one list for
+// the whole file, whose tables belong to several modules (profiles, library, catalog;
+// internal/archtest/table_owners.txt). Since refactor step S-20 internal/host runs each module's
+// versioned migrations instead (internal/shared/sqlitex.Migrate); the profiles module's version 1
+// runs the old list on files made before (MigrateLegacy) and fills in its version table on new
+// files (RecordLegacyVersions). Open still runs the old list, for tests: it makes the same schema.
 package store
 
 import (
@@ -52,9 +52,8 @@ func Path(dataDir string) (string, error) {
 	return filepath.Join(dataDir, FileName), nil
 }
 
-// Migrate applies the pending migrations of profiles.db. The schema is one versioned list for the
-// whole file, whose tables belong to several modules (internal/archtest/table_owners.txt); it
-// stays here until the migrations are split per module (refactor step S-20).
+// Migrate applies the old list's pending migrations to profiles.db (tests and Open; the server
+// runs the modules' versioned migrations since refactor step S-20).
 func Migrate(db *sqlitex.DB) error {
 	return migrate(context.Background(), db.Gorm())
 }
