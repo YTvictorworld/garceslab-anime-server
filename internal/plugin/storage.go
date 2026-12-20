@@ -56,15 +56,28 @@ type storageSubscriber struct {
 
 var (
 	ErrDatabaseNotInitialized = errors.New("database is not initialized")
-	storageStates             = map[*extension.Extension]*storageState{} // guarded by storageStatesMu
+)
+
+// storageRegistry holds the shared $storage state of each load of a plugin. It belongs to the
+// plugin app context (it was a package-level registry before refactor step S-18b: the extensions
+// module keeps no package variables).
+type storageRegistry struct {
+	mu     sync.Mutex
+	states map[*extension.Extension]*storageState // guarded by mu
 	// Garceslab Anime (#285): the loads whose storage was stopped (unloaded). A runtime of such a
 	// load bound later (a hook that got past its pool's closed check creates one) gets a stopped
 	// state that is not registered: a registered one would never be stopped, and the registry
 	// would keep it and the extension forever. Weak, so the marker doesn't keep the extension; it
 	// is removed once the extension is freed.
-	stoppedStorageLoads = map[weak.Pointer[extension.Extension]]struct{}{} // guarded by storageStatesMu
-	storageStatesMu     sync.Mutex
-)
+	stoppedLoads map[weak.Pointer[extension.Extension]]struct{} // guarded by mu
+}
+
+func newStorageRegistry() *storageRegistry {
+	return &storageRegistry{
+		states:       map[*extension.Extension]*storageState{},
+		stoppedLoads: map[weak.Pointer[extension.Extension]]struct{}{},
+	}
+}
 
 func newStorageState() *storageState {
 	return &storageState{
@@ -73,34 +86,45 @@ func newStorageState() *storageState {
 	}
 }
 
-func getOrCreateStorageState(ext *extension.Extension) *storageState {
-	storageStatesMu.Lock()
-	defer storageStatesMu.Unlock()
+func (r *storageRegistry) getOrCreate(ext *extension.Extension) *storageState {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 
-	if state, ok := storageStates[ext]; ok {
+	if state, ok := r.states[ext]; ok {
 		return state
 	}
 
 	state := newStorageState()
-	if _, stopped := stoppedStorageLoads[weak.Make(ext)]; stopped {
+	if _, stopped := r.stoppedLoads[weak.Make(ext)]; stopped {
 		state.stop()
 		return state
 	}
-	storageStates[ext] = state
+	r.states[ext] = state
 	return state
 }
 
-// markStorageLoadStopped records that ext's load is unloaded. Called with storageStatesMu held.
-func markStorageLoadStopped(ext *extension.Extension) {
+// stopped forgets state, ext's shared state, once its storage is stopped, and records that ext's
+// load is unloaded.
+func (r *storageRegistry) stopped(ext *extension.Extension, state *storageState) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.states[ext] == state {
+		delete(r.states, ext)
+	}
+	r.markLoadStopped(ext)
+}
+
+// markLoadStopped records that ext's load is unloaded. Called with r.mu held.
+func (r *storageRegistry) markLoadStopped(ext *extension.Extension) {
 	key := weak.Make(ext)
-	if _, ok := stoppedStorageLoads[key]; ok {
+	if _, ok := r.stoppedLoads[key]; ok {
 		return
 	}
-	stoppedStorageLoads[key] = struct{}{}
+	r.stoppedLoads[key] = struct{}{}
 	runtime.AddCleanup(ext, func(key weak.Pointer[extension.Extension]) {
-		storageStatesMu.Lock()
-		delete(stoppedStorageLoads, key)
-		storageStatesMu.Unlock()
+		r.mu.Lock()
+		delete(r.stoppedLoads, key)
+		r.mu.Unlock()
 	}, key)
 }
 
@@ -150,7 +174,7 @@ func (a *AppContextImpl) BindStorage(vm *goja.Runtime, logger *zerolog.Logger, e
 		ext:       ext,
 		logger:    new(logger.With().Str("id", ext.ID).Logger()),
 		runtime:   vm,
-		state:     getOrCreateStorageState(ext),
+		state:     a.storages.getOrCreate(ext),
 		scheduler: scheduler,
 	}
 	storageObj := vm.NewObject()
@@ -178,12 +202,7 @@ func (a *AppContextImpl) BindStorage(vm *goja.Runtime, logger *zerolog.Logger, e
 // Stop closes all subscriber channels.
 func (s *Storage) Stop() {
 	s.state.stop()
-	storageStatesMu.Lock()
-	defer storageStatesMu.Unlock()
-	if storageStates[s.ext] == s.state {
-		delete(storageStates, s.ext)
-	}
-	markStorageLoadStopped(s.ext)
+	s.ctx.storages.stopped(s.ext, s.state)
 }
 
 // getDB returns the database instance or an error if not initialized

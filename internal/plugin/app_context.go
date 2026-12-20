@@ -218,10 +218,12 @@ type AppContextImpl struct {
 	isOfflineRef                    *util.Ref[bool]
 	autoSelect                      mo.Option[releases.AutoSelect]
 	promptManager                   mo.Option[*prompt.Manager]
-	auth                            AuthActions
-	anilist                         AnilistActions
-	settings                        SettingsActions
-	extensions                      ExtensionActions
+	// storages holds the plugins' shared $storage state (storage.go).
+	storages   *storageRegistry
+	auth       AuthActions
+	anilist    AnilistActions
+	settings   SettingsActions
+	extensions ExtensionActions
 }
 
 func NewAppContext() AppContext {
@@ -247,6 +249,7 @@ func NewAppContext() AppContext {
 		isOfflineRef:                    util.NewRef(false),
 		autoSelect:                      mo.None[releases.AutoSelect](),
 		promptManager:                   mo.None[*prompt.Manager](),
+		storages:                        newStorageRegistry(),
 	}
 
 	return appCtx

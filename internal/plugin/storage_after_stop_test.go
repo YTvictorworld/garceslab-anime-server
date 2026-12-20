@@ -10,7 +10,7 @@ import (
 
 // Garceslab Anime (#285): once a load's storage is stopped (the plugin is unloaded), a runtime of
 // that load bound later (a hook that got past the pool's closed check creates one) must not
-// register a new state: nothing would ever stop it, and the global registry would keep it and the
+// register a new state: nothing would ever stop it, and the registry would keep it and the
 // extension forever.
 func TestStorageBoundAfterStopRegistersNoState(t *testing.T) {
 	appCtx, logger := newStorageTestAppContext(t)
@@ -21,9 +21,9 @@ func TestStorageBoundAfterStopRegistersNoState(t *testing.T) {
 
 	late, _, _ := bindTestStorageFor(t, appCtx, logger, ext)
 
-	storageStatesMu.Lock()
-	_, registered := storageStates[ext]
-	storageStatesMu.Unlock()
+	appCtx.storages.mu.Lock()
+	_, registered := appCtx.storages.states[ext]
+	appCtx.storages.mu.Unlock()
 	require.False(t, registered, "a state was registered for an unloaded load")
 
 	// The late binding still reads and writes the database; its watches are not registered.
