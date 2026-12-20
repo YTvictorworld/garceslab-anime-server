@@ -1,0 +1,177 @@
+== mobile server, open (176 routes), client lan
+GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
+POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
+GET /api/v1/anilist/collection -> 500 application/json {error="no cached data available"}
+POST /api/v1/anilist/collection -> 500 application/json {error="no cached data available"}
+GET /api/v1/anilist/collection/raw -> 500 application/json {error="no cached data available"}
+POST /api/v1/anilist/collection/raw -> 500 application/json {error="no cached data available"}
+GET /api/v1/anilist/collection/raw/tags -> 200 application/json {data:{}}
+POST /api/v1/anilist/list-anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/anilist/list-entry -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/anilist/list-entry -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/anilist/list-missed-sequels -> 500 application/json {error="no cached data available"}
+POST /api/v1/anilist/list-recent-anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/anilist/media-details/:id -> (reaches the network, not probed)
+GET /api/v1/anilist/stats -> 500 application/json {error="no cached data available"}
+GET /api/v1/anilist/studio-details/:id -> (reaches the network, not probed)
+GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
+POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+DELETE /api/v1/auto-select/profile -> 200 application/json {data:bool}
+GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:string bestReleasePreference:string dbId:number excludeTerms:null multipleAudioPreference:string multipleSubsPreference:string preferredCodecs:null preferredLanguages:null preferredSources:null providers:null releaseGroups:null requireCodec:bool requireLanguage:bool requireSource:bool resolutions:null}}
+POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/changelog -> (reaches the network, not probed)
+POST /api/v1/check-for-updates -> 500 application/json {message:string}
+GET /api/v1/continuity/history -> 500 application/json {message:string}
+PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/continuity/item/:id -> 500 application/json {message:string}
+POST /api/v1/custom-source/provider/list/anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/custom-source/provider/list/manga -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/debrid/dummy/settings -> 404 application/json {error="dummy debrid is disabled"}
+PATCH /api/v1/debrid/dummy/settings -> 404 application/json {error="dummy debrid is disabled"}
+GET /api/v1/debrid/settings -> 200 application/json {data:{apiKeyConfigured:bool createdAt:string enabled:bool id:number includeDebridStreamInLibrary:bool provider:string streamAutoSelect:bool streamPreferredResolution:string updatedAt:string}}
+PATCH /api/v1/debrid/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/debrid/stream/cancel -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/debrid/stream/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/debrid/torrent -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/debrid/torrents -> 500 application/json {error="debrid: Provider not set"}
+POST /api/v1/debrid/torrents -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/debrid/torrents/cancel -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/debrid/torrents/download -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/debrid/torrents/file-previews -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/debrid/torrents/info -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/directory-selector -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/directstream/att/* -> 500 application/json {message:string}
+POST /api/v1/directstream/play/localfile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/directstream/stream -> 500 text/plain (not JSON)
+HEAD /api/v1/directstream/stream -> 500 text/plain (not JSON)
+POST /api/v1/directstream/subs/convert-subs -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/download-mac-denshi-update -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/download-release -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/download-torrent-file -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/all -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/external/disabled -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/external/edit-payload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/external/fetch -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/external/install -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/external/install-repository -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/extensions/external/reload -> 400 application/json {error="invalid request body: unexpected end of JSON input"}
+POST /api/v1/extensions/external/uninstall -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/extensions/list -> 200 application/json {data:null}
+GET /api/v1/extensions/list/anime-entry-episode-tabs -> 200 application/json {data:null}
+GET /api/v1/extensions/list/anime-torrent-provider -> 200 application/json {data:[]}
+GET /api/v1/extensions/list/custom-source -> 200 application/json {data:[]}
+GET /api/v1/extensions/list/development -> 200 application/json {data:null}
+GET /api/v1/extensions/list/manga-provider -> 200 application/json {data:[]}
+GET /api/v1/extensions/list/onlinestream-provider -> 200 application/json {data:[]}
+GET /api/v1/extensions/marketplace -> (reaches the network, not probed)
+GET /api/v1/extensions/payload/:id -> 200 application/json {data:string}
+POST /api/v1/extensions/plugin-permissions/grant -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/extensions/plugin-settings -> 200 application/json {data:{pinnedTrayPluginIds:[] pluginGrantedPermissions:{…}}}
+POST /api/v1/extensions/plugin-settings/pinned-trays -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/extensions/updates -> 200 application/json {data:null}
+POST /api/v1/extensions/user-config -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/extensions/user-config/:id -> 200 application/json {data:{savedUserConfig:null userConfig:null}}
+DELETE /api/v1/filecache/bucket -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/filecache/mediastream/videofiles -> 200 application/json {data:bool}
+GET /api/v1/filecache/mediastream/videofiles/total-size -> 200 application/json {data:string}
+GET /api/v1/filecache/total-size -> 200 application/json {data:string}
+GET /api/v1/image-proxy -> 400 text/plain (not JSON)
+POST /api/v1/install-update -> 500 application/json {error="self-updating is disabled in Garceslab Anime"}
+GET /api/v1/internal/docs -> (reaches the network, not probed)
+GET /api/v1/latest-update -> 200 application/json {data:null}
+GET /api/v1/library/anime-entry/:id -> (reaches the network, not probed)
+PATCH /api/v1/library/anime-entry/bulk-action -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/library/anime-entry/open-in-explorer -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/library/anime-entry/silence -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/library/anime-entry/silence/:id -> 200 application/json {data:bool}
+POST /api/v1/library/anime-entry/suggestions -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/library/anime-entry/update-progress -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/library/anime-entry/update-repeat -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/library/collection -> 500 application/json {error="no cached data available"}
+DELETE /api/v1/library/empty-directories -> 200 application/json {data:bool}
+PATCH /api/v1/library/local-file -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/library/local-files -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/library/local-files -> 200 application/json {data:[]}
+PATCH /api/v1/library/local-files -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/library/local-files -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/library/local-files/dump -> 200 application/json []
+POST /api/v1/library/local-files/import -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/library/local-files/super-update -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/library/missing-episodes -> 500 application/json {error="no cached data available"}
+GET /api/v1/library/schedule -> 500 application/json {error="no cached data available"}
+POST /api/v1/library/unknown-media -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/library/upcoming-episodes -> 500 application/json {error="no cached data available"}
+GET /api/v1/log/* -> 500 application/json {error="unsupported file extension"}
+DELETE /api/v1/logs -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/logs/filenames -> 200 application/json {data:null}
+GET /api/v1/logs/latest -> 200 application/json {data:string}
+POST /api/v1/mal/auth -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/mal/logout -> 200 application/json {data:bool}
+POST /api/v1/manga/anilist/collection -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/manga/anilist/collection/raw -> 500 application/json {error="no cached data available"}
+POST /api/v1/manga/anilist/collection/raw -> 500 application/json {error="no cached data available"}
+GET /api/v1/manga/anilist/collection/raw/tags -> 200 application/json {data:{}}
+POST /api/v1/manga/anilist/list -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/manga/collection -> 500 application/json {error="no cached data available"}
+GET /api/v1/manga/entry/:id -> (reaches the network, not probed)
+GET /api/v1/manga/entry/:id/details -> (reaches the network, not probed)
+POST /api/v1/manga/update-progress -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/mediastream/att/* -> 500 application/json {message:string}
+GET /api/v1/mediastream/direct -> 500 application/json {message:string}
+HEAD /api/v1/mediastream/direct -> 500 (empty)
+GET /api/v1/mediastream/file -> 404 (empty)
+GET /api/v1/mediastream/local-subtitles -> 404 (empty)
+POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
+GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
+GET /api/v1/mediastream/transcode/* -> 500 application/json {message:string}
+GET /api/v1/memory/cpu -> (reaches the network, not probed)
+POST /api/v1/memory/gc -> 200 application/json {data:{alloc:number buckHashSys:number debugGC:bool enableGC:bool frees:number gcCPUFraction:number gcSys:number heapAlloc:number heapIdle:number heapInuse:number heapObjects:number heapReleased:number heapSys:number lastGC:number lookups:number mCacheInuse:number mCacheSys:number mSpanInuse:number mSpanSys:number mallocs:number nextGC:number numForcedGC:number numGC:number numGoroutine:number otherSys:number pauseNs:number pauseTotalNs:number stackInuse:number stackSys:number sys:number totalAlloc:number}}
+GET /api/v1/memory/goroutine -> 200 application/octet-stream (not JSON)
+GET /api/v1/memory/profile -> 200 application/octet-stream (not JSON)
+GET /api/v1/memory/stats -> 200 application/json {data:{alloc:number buckHashSys:number debugGC:bool enableGC:bool frees:number gcCPUFraction:number gcSys:number heapAlloc:number heapIdle:number heapInuse:number heapObjects:number heapReleased:number heapSys:number lastGC:number lookups:number mCacheInuse:number mCacheSys:number mSpanInuse:number mSpanSys:number mallocs:number nextGC:number numForcedGC:number numGC:number numGoroutine:number otherSys:number pauseNs:number pauseTotalNs:number stackInuse:number stackSys:number sys:number totalAlloc:number}}
+DELETE /api/v1/metadata-provider/filler -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/metadata-provider/filler -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/metadata/parent -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/metadata/parent -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/metadata/parent/:id -> 200 application/json {data:{createdAt:string id:number mediaId:number parentId:number specialOffset:number updatedAt:string}}
+POST /api/v1/open-in-explorer -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/playback-manager/manual-tracking/cancel -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
+POST /api/v1/playback-manager/manual-tracking/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/playback-manager/sync-current-progress -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
+DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playlist/episodes/:id -> (reaches the network, not probed)
+GET /api/v1/playlists -> 503 application/json {error="playlists are not available in this build"}
+GET /api/v1/proxy -> 400 application/json {error="missing url"}
+HEAD /api/v1/proxy -> 400 application/json (not JSON)
+GET /api/v1/settings -> 500 application/json {error="linux"}
+PATCH /api/v1/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status/home-items -> 200 application/json {data:null}
+POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
+PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/torrent/search -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/torrentstream/batch-history -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/torrentstream/batch-history/delete -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/torrentstream/drop -> 200 application/json {data:bool}
+GET /api/v1/torrentstream/settings -> 200 application/json {data:{addToLibrary:bool autoSelect:bool createdAt:string disableAcceleratedStartup:bool disableIPV6:bool downloadDir:string enabled:bool id:number includeInLibrary:bool preferredResolution:string preloadNextStream:bool slowSeeding:bool streamUrlAddress:string streamingServerHost:string streamingServerPort:number torrentClientHost:string torrentClientPort:number updatedAt:string}}
+PATCH /api/v1/torrentstream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/torrentstream/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/torrentstream/stop -> 200 application/json {data:bool}
+GET /api/v1/torrentstream/stream/* -> 404 text/plain (not JSON)
+POST /api/v1/torrentstream/torrent-file-previews -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not probed)
+POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /events -> 400 text/plain (not JSON)
