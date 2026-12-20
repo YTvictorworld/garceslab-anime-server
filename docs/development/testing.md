@@ -87,6 +87,9 @@ A race is a real bug even when the test passes most of the time.
   server's cleanup before the database closes and in `t.Cleanup` registered after the database's
   (so it runs first). To reproduce such a failure, add a short random sleep at the start of the
   suspected goroutine and run the test with `-count=100`.
+  A handler's write that outlives its request goes through `App.RunInBackground` (the first
+  setup's streaming saves, #325), which the server's cleanup waits for with
+  `App.ShutdownBackground`. Test: `TestFirstSetupStreamingSavesAreWaitedForWhenTheServerStops`.
 - **The server's cleanup runs last added first** (#325): `core.App.Cleanup` runs its functions
   like `defer`, so a database `NewApp` opens closes after the modules added later stop. Add a
   function that closes something before the functions of the parts that use it. Before, the

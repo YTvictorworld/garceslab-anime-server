@@ -115,9 +115,9 @@ type (
 		ContinuityManager continuity.Manager
 
 		// Lifecycle management
-		// Cleanups run when the server stops (Cleanup), last added first (#325).
-		Cleanups                        []func()
+		Cleanups                        []func() // run when the server stops, last added first (#325)
 		cleanupsMu                      sync.Mutex
+		background                      backgroundWork // RunInBackground's work, waited for on stop (#325)
 		OnRefreshAnilistCollectionFuncs *result.Map[string, func()]
 		OnFlushLogs                     func()
 
@@ -517,6 +517,14 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		if profilesRuntime != nil {
 			profilesRuntime.Close()
 		}
+	})
+	// Garceslab Anime (#325): wait for the work the handlers start with RunInBackground (the
+	// first setup's streaming settings saves) after the modules stop, before the AniList cache
+	// layers and the databases close.
+	app.AddCleanupFunction(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), backgroundShutdownTimeout)
+		defer cancel()
+		_ = app.ShutdownBackground(ctx)
 	})
 
 	app.setPluginModules(PluginModules{

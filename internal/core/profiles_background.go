@@ -8,10 +8,11 @@ import (
 	"time"
 )
 
-// backgroundWork tracks the goroutines the profiles runtime starts on its own, so stopping the
-// server can wait for them before the profiles database closes (#315). Before, the mark watching
-// started when a device's player opened an episode (OnDirectSessionPlaying) was a bare goroutine:
-// it could still be writing the profile's list after shutdown had closed profiles.db.
+// backgroundWork tracks goroutines that stopping the server waits for: the ones the profiles
+// runtime starts on its own, waited for before the profiles database closes (#315), and the ones
+// started with App.RunInBackground (#325). Before, the mark watching started when a device's
+// player opened an episode (OnDirectSessionPlaying) was a bare goroutine: it could still be
+// writing the profile's list after shutdown had closed profiles.db.
 //
 // The zero value is ready to use. After stop, start runs nothing.
 type backgroundWork struct {
