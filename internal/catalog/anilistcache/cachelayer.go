@@ -322,7 +322,7 @@ func (c *CacheLayer) checkAndUpdateWorkingState(err error) {
 
 		// handle invalid token
 		if isAnilistAuthError(err) {
-			events.GlobalWSEventManager.SendEvent(events.ServerLoggedOutAnilist, "Your AniList session has expired. Please log in again.")
+			events.GlobalWSEventManager().SendEvent(events.ServerLoggedOutAnilist, "Your AniList session has expired. Please log in again.")
 			if c.logoutFunc != nil {
 				go c.logoutFunc()
 			}
@@ -341,7 +341,7 @@ func (c *CacheLayer) checkAndUpdateWorkingState(err error) {
 					Int("recent_failures", recentFailures).
 					Dur("within_window", failureWindow).
 					Msg("anilist cache: Multiple API failures detected, switching to cache-only mode.")
-				events.GlobalWSEventManager.SendEvent(events.WarningToast,
+				events.GlobalWSEventManager().SendEvent(events.WarningToast,
 					fmt.Sprintf("The AniList API is experiencing issues (%d failures in %v), switching to cache-only mode.",
 						recentFailures, failureWindow))
 				c.health.IsWorking.Store(false)
@@ -357,7 +357,7 @@ func (c *CacheLayer) checkAndUpdateWorkingState(err error) {
 		// clear failure tracking and mark as working if not already
 		if !c.health.IsWorking.Load() {
 			c.logger.Info().Msg("anilist cache: API client is working again, switching back to network-first mode.")
-			events.GlobalWSEventManager.SendEvent(events.InfoToast, "The AniList API is back online")
+			events.GlobalWSEventManager().SendEvent(events.InfoToast, "The AniList API is back online")
 			c.health.IsWorking.Store(true)
 		}
 		c.health.clearFailureTracking()

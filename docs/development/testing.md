@@ -158,7 +158,11 @@ Races fixed so far, and the pattern to avoid:
   the account (`App.user`) while requests read it. They are an `atomic.Bool` behind
   `App.ServerReady()` and an `atomic.Pointer` behind `App.GetUser()` now; the refresh goroutine
   also has its own `err` instead of the caller's. Regression tests (`-race`):
-  `host/legacyapp/server_ready_race_test.go`.
+  `host/legacyapp/server_ready_race_test.go`. The global event sender (`events.GlobalWSEventManager`)
+  was a package variable that every new event manager replaced while the AniList cache's
+  background checks of an app created earlier read it (the mobile route tests under `-race`); it
+  is an atomic pointer read with `events.GlobalWSEventManager()` now. Regression test:
+  `events/global_manager_race_test.go` (`-race`).
 - **The settings in use are replaced, never written while read** (#318): `App.Settings` and
   `App.SecondarySettings` were fields that every settings save replaced while requests read
   them. They are atomic pointers now: read them with `App.Settings()` and

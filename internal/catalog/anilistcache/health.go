@@ -163,7 +163,7 @@ func (h *Health) check() {
 		h.IsWorking.Store(false)
 	} else {
 		h.clearFailureTracking()
-		events.GlobalWSEventManager.SendEvent(events.InfoToast, "The AniList API is back online")
+		events.GlobalWSEventManager().SendEvent(events.InfoToast, "The AniList API is back online")
 		h.IsWorking.Store(true)
 	}
 }

@@ -512,16 +512,16 @@ func (t *Transport) notifyAniListRateLimit(logger *zerolog.Logger, waitSeconds i
 		logger.Warn().Msgf("anilist: Rate limited, retrying in %d seconds", waitSeconds)
 	}
 
-	if events.GlobalWSEventManager != nil {
-		events.GlobalWSEventManager.SendEvent(events.AnilistRateLimit, waitSeconds)
+	if ws := events.GlobalWSEventManager(); ws != nil {
+		ws.SendEvent(events.AnilistRateLimit, waitSeconds)
 	}
 
 	if !t.claimRateLimitWarning(time.Now()) {
 		return
 	}
 
-	if events.GlobalWSEventManager != nil {
-		events.GlobalWSEventManager.SendEvent(events.WarningToast, "anilist: Rate limited, retrying in "+strconv.Itoa(waitSeconds)+" seconds")
+	if ws := events.GlobalWSEventManager(); ws != nil {
+		ws.SendEvent(events.WarningToast, "anilist: Rate limited, retrying in "+strconv.Itoa(waitSeconds)+" seconds")
 	}
 }
 
