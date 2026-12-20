@@ -554,6 +554,24 @@
 //     })
 // }
 
+// export function useGetContinuityEpisodeProgress(mediaId: number) {
+//     return useServerQuery<Array<Continuity_EpisodeProgress>>({
+//         endpoint: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.endpoint.replace("{mediaId}", String(mediaId)),
+//         method: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.methods[0],
+//         queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetContinuityEpisodeProgressBatch() {
+//     return useServerQuery<Continuity_EpisodeProgressByMedia>({
+//         endpoint: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.endpoint,
+//         method: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.methods[0],
+//         queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.key],
+//         enabled: true,
+//     })
+// }
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // custom_source
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

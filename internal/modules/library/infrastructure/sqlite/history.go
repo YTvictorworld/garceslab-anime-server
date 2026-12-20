@@ -189,3 +189,35 @@ func (s *HistoryStore) EpisodeProgress(ctx context.Context, mediaID int) ([]hist
 	}
 	return ret, nil
 }
+
+var _ continuity.EpisodeProgressStore = (*HistoryStore)(nil)
+
+// EpisodeProgressFor returns the per-episode positions of each media in mediaIDs for the profile
+// in ctx, in one read. Every ID is a key of the answer (an empty list when the media has no
+// positions); each list is sorted by episode number. Without a profile it returns only empty
+// lists: one profile never sees another's positions.
+func (s *HistoryStore) EpisodeProgressFor(ctx context.Context, mediaIDs []int) (continuity.EpisodeProgressByMedia, error) {
+	ret := make(continuity.EpisodeProgressByMedia, len(mediaIDs))
+	for _, id := range mediaIDs {
+		ret[id] = []continuity.EpisodeProgress{}
+	}
+	pid := profiles.IDFromContext(ctx)
+	if pid <= 0 || len(mediaIDs) == 0 {
+		return ret, nil
+	}
+	var rows []episodeProgressRow
+	if err := s.db.WithContext(ctx).Where("profile_id = ? AND media_id IN ?", pid, mediaIDs).
+		Order("media_id, episode_number").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		ret[r.MediaID] = append(ret[r.MediaID], continuity.EpisodeProgress{
+			EpisodeNumber: r.EpisodeNumber,
+			PositionSec:   r.PositionSec,
+			Duration:      r.Duration,
+			Completed:     r.Completed,
+			UpdatedAt:     r.UpdatedAt,
+		})
+	}
+	return ret, nil
+}

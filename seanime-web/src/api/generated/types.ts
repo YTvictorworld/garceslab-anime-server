@@ -3404,6 +3404,26 @@ export type HibikeTorrent_BatchEpisodeFiles = {
  * - Filename: continuity.go
  * - Package: modules/library/contracts/continuity
  */
+export type Continuity_EpisodeProgress = {
+    episodeNumber: number
+    positionSec: number
+    duration: number
+    completed: boolean
+    updatedAt: number
+}
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
+export type Continuity_EpisodeProgressByMedia = Record<number, Array<Continuity_EpisodeProgress>>
+
+/**
+ * - Filepath: internal/modules/library/contracts/continuity/continuity.go
+ * - Filename: continuity.go
+ * - Package: modules/library/contracts/continuity
+ */
 export type Continuity_Kind = "onlinestream" | "mediastream" | "external_player"
 
 /**

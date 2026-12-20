@@ -87,6 +87,8 @@ const (
 	GetBuiltInTorrentDetailsEndpoint                   = "TORRENT-CLIENT-get-built-in-torrent-details"
 	GetCPUProfileEndpoint                              = "STATUS-get-c-p-u-profile"
 	GetChangelogEndpoint                               = "RELEASES-get-changelog"
+	GetContinuityEpisodeProgressEndpoint               = "CONTINUITY-get-continuity-episode-progress"
+	GetContinuityEpisodeProgressBatchEndpoint          = "CONTINUITY-get-continuity-episode-progress-batch"
 	GetContinuityWatchHistoryEndpoint                  = "CONTINUITY-get-continuity-watch-history"
 	GetContinuityWatchHistoryItemEndpoint              = "CONTINUITY-get-continuity-watch-history-item"
 	GetDebridSettingsEndpoint                          = "DEBRID-get-debrid-settings"

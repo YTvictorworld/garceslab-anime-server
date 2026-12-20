@@ -480,6 +480,20 @@ export type GetContinuityWatchHistoryItem_Variables = {
     id: number
 }
 
+/**
+ * - Filepath: internal/modules/library/webapi/continuity.go
+ * - Filename: continuity.go
+ * - Endpoint: /api/v1/continuity/episodes/{mediaId}
+ * @description
+ * Route Returns the saved position of each episode of an anime, for the current profile.
+ */
+export type GetContinuityEpisodeProgress_Variables = {
+    /**
+     *  AniList anime media ID
+     */
+    mediaId: number
+}
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // custom_source
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

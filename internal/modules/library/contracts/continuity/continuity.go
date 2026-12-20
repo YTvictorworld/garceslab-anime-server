@@ -83,6 +83,39 @@ type (
 	}
 )
 
+type (
+	// EpisodeProgress is the saved position in one episode of a media, for one profile (a row of
+	// episode_progress). Unlike WatchHistoryItem, which keeps only the last episode opened of a
+	// media, opening another episode doesn't replace it.
+	EpisodeProgress struct {
+		EpisodeNumber int `json:"episodeNumber"`
+		// The last saved playback time in seconds.
+		PositionSec float64 `json:"positionSec"`
+		// The duration of the episode in seconds.
+		Duration float64 `json:"duration"`
+		// Completed is true once the episode was watched to IgnoreRatioThreshold of its duration;
+		// it stays true when the episode is watched again.
+		Completed bool `json:"completed"`
+		// UpdatedAt is when the position was last saved, in Unix seconds.
+		UpdatedAt int64 `json:"updatedAt"`
+	}
+
+	// EpisodeProgressByMedia are the per-episode positions of several media. The key is the
+	// media ID; each list is sorted by episode number.
+	EpisodeProgressByMedia map[int][]EpisodeProgress
+)
+
+// MaxEpisodeProgressMedia is how many media one request may ask the per-episode positions of.
+const MaxEpisodeProgressMedia = 100
+
+// EpisodeProgressStore is the optional part of a HistoryStore that reads the per-episode
+// positions. The profile travels in ctx; without a profile it returns no positions.
+type EpisodeProgressStore interface {
+	// EpisodeProgressFor returns the positions of each media in mediaIDs, every one of them a key
+	// of the map (an empty list when it has none), each list sorted by episode number.
+	EpisodeProgressFor(ctx context.Context, mediaIDs []int) (EpisodeProgressByMedia, error)
+}
+
 // HistoryStore stores the watch history. The profile (if any) travels in ctx.
 type HistoryStore interface {
 	All(ctx context.Context) (map[int]*WatchHistoryItem, error)
@@ -115,6 +148,10 @@ type Manager interface {
 	UpdateWatchHistoryItemCtx(ctx context.Context, opts *UpdateWatchHistoryItemOptions) error
 	DeleteWatchHistoryItem(mediaId int) error
 	DeleteWatchHistoryItemCtx(ctx context.Context, mediaId int) error
+	// GetEpisodeProgressCtx returns the per-episode positions of the profile in ctx for each media
+	// in mediaIDs (read-only; every ID is a key, with an empty list when it has none). The
+	// upstream file cache storage keeps no per-episode positions: its lists are empty.
+	GetEpisodeProgressCtx(ctx context.Context, mediaIDs []int) (EpisodeProgressByMedia, error)
 
 	// The external (desktop) players.
 	SetExternalPlayerEpisodeDetails(details *ExternalPlayerEpisodeDetails)

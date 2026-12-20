@@ -1,4 +1,4 @@
-== mode open (334 routes)
+== mode open (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -41,6 +41,8 @@ POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, messa
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -376,6 +378,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -689,6 +693,8 @@ GET /api/v1/auto-downloader/rules -> 501 application/json {code:string error="Au
 GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:string bestReleasePreference:string dbId:number excludeTerms:null multipleAudioPreference:string multipleSubsPreference:string preferredCodecs:null preferredLanguages:null preferredSources:null providers:null releaseGroups:null requireCodec:bool requireLanguage:bool requireSource:bool resolutions:null}}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
 GET /api/v1/debrid/dummy/settings -> 404 application/json {error="dummy debrid is disabled"}
@@ -821,6 +827,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -1156,6 +1164,8 @@ POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, messa
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -1491,6 +1501,8 @@ POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, messa
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -1971,7 +1983,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode password (334 routes)
+== mode password (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2014,6 +2026,8 @@ POST /api/v1/auto-select/profile -> 401 application/json {error="UNAUTHENTICATED
 GET /api/v1/avatars -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/changelog -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/check-for-updates -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/continuity/episodes -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/continuity/episodes/:mediaId -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/continuity/history -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/continuity/item -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/continuity/item/:id -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2308,7 +2322,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode strict (334 routes)
+== mode strict (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -2351,6 +2365,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -2686,6 +2702,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3021,6 +3039,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3356,6 +3376,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3691,6 +3713,8 @@ POST /api/v1/auto-select/profile -> 403 application/json {error="this action req
 GET /api/v1/avatars -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/continuity/episodes/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/history -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/continuity/item -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/continuity/item/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -4171,7 +4195,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode strict+password (334 routes)
+== mode strict+password (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -4214,6 +4238,8 @@ POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, messa
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -4549,6 +4575,8 @@ POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, messa
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -4884,6 +4912,8 @@ POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, messa
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {data:null}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -5158,7 +5188,7 @@ GET /api/v1/tv-updates/status -> 200 application/json {data:{configured:bool}}
 GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not probed)
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode lockdown (334 routes)
+== mode lockdown (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 500 application/json {error="feature disabled"}
@@ -5201,6 +5231,8 @@ POST /api/v1/auto-select/profile -> 500 application/json {error="feature disable
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 200 application/json {}
+GET /api/v1/continuity/episodes -> 200 application/json {data:{}}
+GET /api/v1/continuity/episodes/:mediaId -> 200 application/json {data:[]}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 500 application/json {error="feature disabled"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -5495,7 +5527,7 @@ GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not prob
 POST /api/v1/videocore/screenshot -> 200 application/json {}
 GET /events -> 400 text/plain (not JSON, under 64 bytes)
 
-== mode lockdown+password (334 routes)
+== mode lockdown+password (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -5538,6 +5570,8 @@ POST /api/v1/auto-select/profile -> 401 application/json {error="UNAUTHENTICATED
 GET /api/v1/avatars -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/changelog -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/check-for-updates -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/continuity/episodes -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/continuity/episodes/:mediaId -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/continuity/history -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/continuity/item -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/continuity/item/:id -> 401 application/json {error="UNAUTHENTICATED"}
@@ -5832,7 +5866,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode enforced profiles (334 routes)
+== mode enforced profiles (336 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="PROFILE_REQUIRED"}
@@ -5875,6 +5909,8 @@ POST /api/v1/auto-select/profile -> 401 application/json {error="PROFILE_REQUIRE
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
 POST /api/v1/check-for-updates -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/continuity/episodes -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/continuity/episodes/:mediaId -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/continuity/history -> 401 application/json {error="PROFILE_REQUIRED"}
 PATCH /api/v1/continuity/item -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/continuity/item/:id -> 401 application/json {error="PROFILE_REQUIRED"}

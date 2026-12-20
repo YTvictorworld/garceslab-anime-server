@@ -33,6 +33,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | Page | What it covers |
 |---|---|
 | [Catalog cache: AniList answers from memory and catalog-cache.db first](features/catalog-cache.md) | The two-level, cache-first AniList cache of catalog data (memory LRU and catalog-cache.db): what it keeps, for how long, and how to watch it |
+| [Resume position of each episode](features/episode-resume-positions.md) | The per-episode resume positions of the current profile (GET /api/v1/continuity/episodes), for the TV to resume every episode where it was left |
 | [Episode tags: CANON / FILLER / RECAP / MIX](features/episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
 | [What extensions may reach on the network](features/extension-network-access.md) | The allowed domains of an extension's fetch, how redirects are checked, private and local addresses, and TLS certificate checks |
 | [File chooser errors](features/file-chooser-errors.md) | Why a release's file list can't be shown: the machine codes (errorCode, retryable, details) of the file chooser routes, and what clients do with each |
