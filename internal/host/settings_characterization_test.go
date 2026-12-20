@@ -96,7 +96,7 @@ func runSettingsProbe() {
 			CachedIsAppSettings: cached != nil && cached == app.Settings(),
 			CachedIsSaved:       saved != nil && cached == saved,
 			AppSettingsIsSaved:  saved != nil && app.Settings() == saved,
-			LibraryDir:          app.LibraryDir,
+			LibraryDir:          app.LibraryDir(),
 		}
 		if cached != nil {
 			f.ID = cached.ID

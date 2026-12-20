@@ -240,7 +240,7 @@ func (a *App) InitOrRefreshModules() {
 
 	a.settings.Store(settings) // Store settings instance in app
 	if settings.Library != nil {
-		a.LibraryDir = settings.GetLibrary().LibraryPath
+		a.libraryDir.Store(new(settings.GetLibrary().LibraryPath))
 
 		if a.MetadataProviderRef.IsPresent() {
 			a.MetadataProviderRef.Get().SetUseFallbackProvider(settings.GetLibrary().UseFallbackMetadataProvider)

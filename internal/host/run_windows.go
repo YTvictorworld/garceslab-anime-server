@@ -68,7 +68,7 @@ func onReady(webFS *embed.FS, app *core.App, flags core.SeanimeFlags, selfupdate
 				case <-mWeb.ClickedCh:
 					_ = browser.OpenURL(app.Config.GetServerURI("127.0.0.1"))
 				case <-mOpenLibrary.ClickedCh:
-					handlers.OpenDirInExplorer(app.LibraryDir)
+					handlers.OpenDirInExplorer(app.LibraryDir())
 				case <-mOpenDataDir.ClickedCh:
 					handlers.OpenDirInExplorer(app.Config.Data.AppDataDir)
 				case <-mOpenLogsDir.ClickedCh:

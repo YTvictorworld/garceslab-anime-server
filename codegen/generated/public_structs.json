@@ -4281,12 +4281,12 @@
         "comments": []
       },
       {
-        "name": "LibraryDir",
-        "jsonName": "LibraryDir",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "libraryDir",
+        "jsonName": "libraryDir",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
-        "public": true,
+        "public": false,
         "comments": []
       },
       {

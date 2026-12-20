@@ -59,3 +59,12 @@ func (a *App) SetDummyDebridSettings(s *models.DummyDebridSettings) {
 func (a *App) SetDebridSettings(s *models.DebridSettings) {
 	a.secondarySettings.debrid.Store(s)
 }
+
+// LibraryDir returns the library folder in use ("" until the first InitOrRefreshModules with
+// library settings).
+func (a *App) LibraryDir() string {
+	if dir := a.libraryDir.Load(); dir != nil {
+		return *dir
+	}
+	return ""
+}
