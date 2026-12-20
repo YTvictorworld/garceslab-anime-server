@@ -694,3 +694,44 @@ func TestReloadingProvidersWhileSearchingIsRaceFree(t *testing.T) {
 	}()
 	wg.Wait()
 }
+
+// Regression test for #176: a media without "isAdult" (a hand-made request; the TV and the web
+// always send it) made the search dereference a nil pointer. The panic was recovered into a
+// 500 "fatal error occurred". A missing isAdult now counts as false.
+func TestSearchAnimeMediaWithoutIsAdult(t *testing.T) {
+	metadataCache.Clear()
+	provider := newStubAnimeProvider(hibiketorrent.AnimeProviderSettings{
+		Type:           hibiketorrent.AnimeProviderTypeMain,
+		CanSmartSearch: true,
+	})
+	provider.smartResults = []*hibiketorrent.AnimeTorrent{{
+		Name: "[Group] Example Show - 01 (1080p).mkv", InfoHash: "hash-1", EpisodeNumber: 1,
+	}}
+	repo := newTorrentRepositoryForTests(map[string]*stubAnimeProvider{"main": provider}, testmocks.NewFakeMetadataProviderBuilder().Build())
+	repo.SetSettings(&RepositorySettings{DefaultAnimeProvider: "main"})
+
+	for _, tt := range []struct {
+		name    string
+		isAdult *bool
+		want    bool
+	}{
+		{name: "missing", isAdult: nil, want: false},
+		{name: "false", isAdult: new(false), want: false},
+		{name: "true", isAdult: new(true), want: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			media := testmocks.NewBaseAnimeBuilder(176, "Example Show").WithEpisodes(12).Build()
+			media.IsAdult = tt.isAdult
+
+			result, err := repo.SearchAnimeFresh(context.Background(), AnimeSearchOptions{
+				Type:          AnimeSearchTypeSmart,
+				Media:         media,
+				EpisodeNumber: 1,
+				SkipPreviews:  true,
+			})
+			require.NoError(t, err)
+			require.Len(t, result.Torrents, 1)
+			require.Equal(t, tt.want, provider.lastSmartOptions().Media.IsAdult)
+		})
+	}
+}

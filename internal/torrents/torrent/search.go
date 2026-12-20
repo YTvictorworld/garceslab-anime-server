@@ -129,6 +129,12 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 	if opts.Media.GetFormat() != nil {
 		format = *opts.Media.GetFormat()
 	}
+	// A media without "isAdult" (a hand-made request) counts as not adult; dereferencing the
+	// missing value made every such search a 500 (#176).
+	isAdult := false
+	if opts.Media.GetIsAdult() != nil {
+		isAdult = *opts.Media.GetIsAdult()
+	}
 	var year int
 	if opts.Media.GetStartDate() != nil && opts.Media.GetStartDate().GetYear() != nil {
 		year = *opts.Media.GetStartDate().GetYear()
@@ -144,7 +150,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		EpisodeCount:         opts.Media.GetTotalEpisodeCount(),
 		AbsoluteSeasonOffset: 0,
 		Synonyms:             opts.Media.GetSynonymsContainingSeason(),
-		IsAdult:              *opts.Media.GetIsAdult(),
+		IsAdult:              isAdult,
 		StartDate: &hibiketorrent.FuzzyDate{
 			Year:  year,
 			Month: opts.Media.GetStartDate().GetMonth(),
