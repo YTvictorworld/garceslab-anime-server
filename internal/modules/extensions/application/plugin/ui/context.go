@@ -54,7 +54,7 @@ type Context struct {
 	states           *result.Map[string, *State]
 	stateSubscribers *result.Map[string, *StateSubscriber]
 	scheduler        *gojautil.Scheduler // Schedule VM executions concurrently and execute them in order.
-	timers           *timerQueue         // One-shot timers (setTimeout, jobs.debounce), run in deadline order (#303).
+	timers           *timerQueue         // Timers (setTimeout, setInterval, jobs.debounce), run in deadline order (#303, #314).
 	wsSubscriber     *events.ClientEventSubscriber
 	eventBus         *result.Map[ClientEventType, *result.Map[string, *EventListener]] // map[string]map[string]*EventListener (event -> listenerID -> listener)
 	contextObj       *goja.Object
@@ -799,29 +799,18 @@ func (c *Context) jsSetInterval(call goja.FunctionCall) goja.Value {
 
 	globalObj := c.vm.GlobalObject()
 
-	ctx, cancel := context.WithCancel(context.Background())
-	go func(fn goja.Callable, globalObj goja.Value) {
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(time.Duration(delay) * time.Millisecond):
-				c.scheduler.ScheduleAsync(func() error {
-					_, err := fn(globalObj)
-					return err
-				})
-			}
-		}
-	}(fn, globalObj)
+	// Garceslab Anime (#314): the interval is a timer of the context's queue (see timers.go), not a
+	// goroutine of its own: it runs in deadline order with the timeouts, a cancel (also from its own
+	// callback) means it never runs again, and Stop clears it with the other timers.
+	cancel := c.timers.addInterval(time.Duration(delay)*time.Millisecond, func() error {
+		_, err := fn(globalObj)
+		return err
+	})
 
 	cancelFunc := func(call goja.FunctionCall) goja.Value {
 		cancel()
 		return goja.Undefined()
 	}
-
-	c.registerOnCleanup(func() {
-		cancel()
-	})
 
 	return c.vm.ToValue(cancelFunc)
 }
@@ -1321,7 +1310,7 @@ func (c *Context) Stop() {
 	c.logger.Trace().Msg("plugin: Stopping scheduler")
 	c.scheduler.Stop()
 
-	// Cancel the pending timeouts and debounced jobs
+	// Cancel the pending timeouts, intervals and debounced jobs
 	c.timers.clear()
 
 	// Stop the cron

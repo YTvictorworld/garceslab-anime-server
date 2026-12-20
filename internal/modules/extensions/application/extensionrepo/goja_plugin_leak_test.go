@@ -2,6 +2,7 @@ package extension_repo
 
 import (
 	"context"
+	"fmt"
 	"seanime/internal/modules/extensions/application/plugin"
 	"sync"
 	"sync/atomic"
@@ -240,4 +241,39 @@ function init() {
 	wg.Wait()
 
 	leakcheck.Goroutines(t, base+3)
+}
+
+// #314: ctx.setInterval no longer starts a goroutine per interval: a plugin with many intervals
+// runs as many goroutines as one with a single interval (each interval had a goroutine that woke
+// up every period), and unloading it leaves nothing running.
+func TestPluginIntervalsUseNoGoroutineEach(t *testing.T) {
+	env := newPluginLeakEnv(t)
+	payload := func(intervals int) string {
+		return fmt.Sprintf(`
+function init() {
+	$ui.register((ctx) => {
+		for (let i = 0; i < %d; i++) {
+			ctx.setInterval(() => {}, 60000)
+		}
+		$store.set("registered", true)
+	})
+}`, intervals)
+	}
+	base := leakcheck.Baseline(t)
+
+	running := func(id string, intervals int) int {
+		p, err := env.load(t, id, payload(intervals))
+		require.NoError(t, err)
+		require.Eventually(t, func() bool { return p.store.Get("registered") == true },
+			leakcheck.Timeout, 5*time.Millisecond, "the UI registered its intervals")
+		n := leakcheck.Baseline(t)
+		p.ClearInterrupt()
+		leakcheck.Goroutines(t, base+3)
+		return n
+	}
+
+	one := running("interval-one-plugin", 1)
+	many := running("interval-many-plugin", 50)
+	t.Logf("goroutines: %d before, %d with 1 interval, %d with 50", base, one, many)
+	require.Less(t, many-one, 5, "each interval runs a goroutine")
 }

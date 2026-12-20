@@ -298,3 +298,166 @@ func BenchmarkTimerQueueAddCancel(b *testing.B) {
 		cancel = m.add(time.Duration(i%1000)*time.Millisecond, func() error { return nil })
 	}
 }
+
+// #314: an interval runs every period, on the queue like the one-shot timers.
+func TestTimerQueueIntervalRepeats(t *testing.T) {
+	m := newManualTimers()
+	ran := 0
+	m.addInterval(10*time.Millisecond, func() error { ran++; return nil })
+
+	for i := 1; i <= 3; i++ {
+		m.advance(10 * time.Millisecond)
+		m.wakeUps[len(m.wakeUps)-1]() // the Go timer armed for this period
+		require.Empty(t, m.scheduler.runAll())
+		require.Equal(t, i, ran)
+		require.Equal(t, 1, m.len(), "the interval is queued again for its next period")
+	}
+	require.Len(t, m.wakeUps, 4, "one Go timer per period, no goroutine")
+}
+
+// #314: an interval cancelled inside its own callback never runs again, even when the drain of
+// its next period was already queued behind the busy VM (the goroutine of the old interval had
+// queued the next tick, and it ran after the cancel).
+func TestTimerQueueIntervalCancelledInItsCallbackNeverRunsAgain(t *testing.T) {
+	m := newManualTimers()
+	ran := 0
+	var cancel func()
+	cancel = m.addInterval(10*time.Millisecond, func() error {
+		ran++
+		// the VM stays busy past the next period, whose wake-up queues a drain
+		m.advance(15 * time.Millisecond)
+		m.wakeUps[0]()
+		cancel()
+		return nil
+	})
+
+	m.advance(10 * time.Millisecond)
+	m.wakeUps[0]()
+	require.Empty(t, m.scheduler.runAll())
+	m.advance(time.Hour)
+	for _, wake := range m.wakeUps {
+		wake()
+	}
+	require.Empty(t, m.scheduler.runAll())
+	require.Equal(t, 1, ran)
+	require.Zero(t, m.len())
+	require.Len(t, m.wakeUps, 1, "a cancelled interval is not armed again")
+}
+
+// #314: a cancel after the interval's wake-up but before the drain ran (the VM was busy) still
+// wins, as for a timeout.
+func TestTimerQueueIntervalCancelAfterWakeUpStillWins(t *testing.T) {
+	m := newManualTimers()
+	ran := 0
+	cancel := m.addInterval(10*time.Millisecond, func() error { ran++; return nil })
+
+	m.advance(10 * time.Millisecond)
+	m.wakeUps[0]()
+	cancel()
+	require.Empty(t, m.scheduler.runAll())
+	require.Zero(t, ran)
+	require.True(t, m.stopped[0])
+	require.Zero(t, m.len())
+}
+
+// #314: intervals and timeouts share the queue, so they run in the order of their deadlines: a
+// 100 ms interval and a 250 ms timeout run at 100, 200, 250, 300.
+func TestTimerQueueIntervalAndTimeoutRunInDeadlineOrder(t *testing.T) {
+	m := newManualTimers()
+	var ran []string
+	m.addInterval(100*time.Millisecond, func() error { ran = append(ran, "interval"); return nil })
+	m.add(250*time.Millisecond, func() error { ran = append(ran, "timeout"); return nil })
+
+	// Every Go timer fires late, all at once, at each step: only the deadlines decide the order.
+	for _, step := range []time.Duration{100, 100, 50, 50} {
+		m.advance(step * time.Millisecond)
+		for _, wake := range m.wakeUps {
+			wake()
+		}
+		require.Empty(t, m.scheduler.runAll())
+	}
+	require.Equal(t, []string{"interval", "interval", "timeout", "interval"}, ran)
+}
+
+// #314: when the VM was busy past several periods, the interval runs once (no burst of the
+// missed periods) and its next period counts from then; a timeout due in between runs after it.
+func TestTimerQueueIntervalSkipsPeriodsMissedWhileBusy(t *testing.T) {
+	m := newManualTimers()
+	var ran []string
+	m.addInterval(10*time.Millisecond, func() error { ran = append(ran, "interval"); return nil })
+	m.add(15*time.Millisecond, func() error { ran = append(ran, "timeout"); return nil })
+
+	m.advance(55 * time.Millisecond)
+	m.wakeUps[0]()
+	require.Empty(t, m.scheduler.runAll())
+	require.Equal(t, []string{"interval", "timeout"}, ran)
+
+	m.advance(9 * time.Millisecond) // 64 ms: the next period ends at 65
+	for _, wake := range m.wakeUps {
+		wake()
+	}
+	require.Empty(t, m.scheduler.runAll())
+	require.Equal(t, []string{"interval", "timeout"}, ran)
+	m.advance(time.Millisecond)
+	m.wakeUps[len(m.wakeUps)-1]()
+	require.Empty(t, m.scheduler.runAll())
+	require.Equal(t, []string{"interval", "timeout", "interval"}, ran)
+}
+
+// #314: a failing (or panicking) interval is reported and keeps running, as in JavaScript.
+func TestTimerQueueFailingIntervalKeepsRunning(t *testing.T) {
+	m := newManualTimers()
+	ran := 0
+	boom := errors.New("boom")
+	m.addInterval(10*time.Millisecond, func() error {
+		ran++
+		if ran == 1 {
+			return boom
+		}
+		panic("panic in an interval")
+	})
+
+	m.advance(10 * time.Millisecond)
+	m.wakeUps[0]()
+	require.Equal(t, []error{boom}, runAllRecovering(m.scheduler))
+	m.advance(10 * time.Millisecond)
+	m.wakeUps[len(m.wakeUps)-1]()
+	require.Equal(t, []error{errPanicked}, runAllRecovering(m.scheduler))
+	require.Equal(t, 2, ran)
+	require.Equal(t, 1, m.len())
+}
+
+// #314: an interval of 0 (or less) waits at least a millisecond between runs: it never runs
+// again in the same drain, which would never end.
+func TestTimerQueueZeroIntervalDoesNotSpin(t *testing.T) {
+	m := newManualTimers()
+	ran := 0
+	m.addInterval(0, func() error { ran++; return nil })
+
+	m.advance(time.Millisecond)
+	m.wakeUps[0]()
+	require.Empty(t, m.scheduler.runAll())
+	require.Equal(t, 1, ran)
+}
+
+// #314: clear (the plugin stopping) stops the intervals too, also one that is running: it is not
+// armed again, and nothing added after clear is armed.
+func TestTimerQueueClearStopsIntervals(t *testing.T) {
+	m := newManualTimers()
+	ran := 0
+	m.addInterval(10*time.Millisecond, func() error { ran++; m.clear(); return nil })
+	m.addInterval(time.Hour, func() error { ran++; return nil })
+
+	m.advance(10 * time.Millisecond)
+	m.wakeUps[0]()
+	require.Empty(t, m.scheduler.runAll())
+	require.Equal(t, 1, ran)
+	require.Zero(t, m.len())
+	require.Equal(t, []bool{false, true}, m.stopped)
+	require.Len(t, m.wakeUps, 2, "the running interval is not armed again after clear")
+
+	m.add(time.Millisecond, func() error { ran++; return nil })()
+	m.addInterval(time.Millisecond, func() error { ran++; return nil })()
+	require.Len(t, m.wakeUps, 2, "nothing is armed once the queue was cleared")
+	require.Zero(t, m.len())
+}

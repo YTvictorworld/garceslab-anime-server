@@ -1133,6 +1133,54 @@ it takes):
   event); `TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode` waits for the event itself
   (`waitForPlayEpisode`), not for the current episode.
 
+## Plugin intervals and late playlist events (#314, #310)
+
+- **Plugin intervals run on the timer queue** (#314): `ctx.setInterval` still had a goroutine
+  per interval that queued a run every period. A plugin with 50 intervals ran 49 more goroutines
+  than one with a single interval, the runs queued while an interval's callback was busy still ran
+  after it cancelled itself, and intervals had no order with the timeouts. An interval is now a
+  timer of the context's queue (`plugin/ui/timers.go`, `addInterval`): after each run the drain
+  puts it back for its next deadline (one period after the last one, or after now when the plugin
+  was busy past it: missed periods are skipped, not run in a burst), unless it was cancelled,
+  also from its own callback; an interval that fails or panics keeps running, as in JavaScript,
+  and the context's `Stop` clears it with the other timers. Tests: `plugin/ui/timers_test.go`
+  (`TestTimerQueueInterval*`, `TestTimerQueueClearStopsIntervals`) and, failing on the old code,
+  `TestGojaPluginSetIntervalCancelledInItsCallbackNeverRunsAgain` (28 runs instead of 1),
+  `TestGojaPluginSetIntervalRunsInDeadlineOrderWithTimeouts` (`extensionrepo/goja_plugin_test.go`)
+  and `TestPluginIntervalsUseNoGoroutineEach` (`extensionrepo/goja_plugin_leak_test.go`).
+
+- **A late "episode ended" acts only on the episode it belongs to** (#314): the playlist applied
+  a player session's "completed", "ended" and "terminated" to whatever episode was current when
+  they arrived. When the user pressed "next" and episode 1's session reported its end only then,
+  episode 2 was marked as watched and the playlist jumped to episode 3. Each time an episode is
+  made current it gets a new number (`episodeGen` in `playlist/manager.go`); the session of the
+  last "loaded metadata" is tied to the number current then, and an event of another session, or
+  of a session whose episode is no longer current, is ignored. Marking the episode and moving on
+  check that number again (`markCompletedIfCurrent`, `playNextEpisodeAfter(endedGen)`), so a
+  "next" that lands in between still wins. Tests in `playlist/manager_test.go`:
+  `TestPlaylistManagerLateEndOfThePreviousEpisodeDoesNotSkipTheNext` (fails on the old code: it
+  waits until the media core passed the late end on, `waitForDispatch`, before episode 2's session
+  starts) and `TestPlaylistManagerEndOfTheCurrentSessionAdvancesAfterAnEarlierSession` (the end of
+  a reopened episode's new session still moves on).
+
+- **Starting a new playlist is never undone by the one it replaces** (#310): the goroutines of
+  the replaced playlist keep running for a moment. #339 had already stopped its cleanup from
+  clearing the new playlist (regression test
+  `TestPlaylistManagerCleanupOfTheReplacedPlaylistLeavesTheNewOneAlone`, which fails without that
+  check); three other paths remained, each reproduced by holding the old goroutine at a step
+  (`Manager.pauseAt`, nil in production) until the new playlist plays, in
+  `playlist/replace_playlist_test.go`. A "terminated" of the old player that had decided to stop
+  "the current playlist" stopped the new one
+  (`TestPlaylistManagerStopOfTheReplacedPlaylistLeavesTheNewOneAlone`); the old playlist's start,
+  still waiting to play its first episode, played the episode after the new playlist's first one,
+  which was then skipped (`TestPlaylistManagerStartOfTheReplacedPlaylistDoesNotPlayIntoTheNewOne`);
+  and a player event the old goroutine was still handling (or had queued) wrote its state over the
+  new playlist's (`TestPlaylistManagerReplacedPlaylistIgnoresItsPlayerEventsInFlight`). Now the
+  stop and the first episode check, under the manager lock, that their playlist is still the
+  current one (`stopPlaylistIfCurrent`, `playFirstEpisode`), the old goroutine drops its queued
+  events once its context ended, and its state writes check the same under the lock a new
+  playlist resets the state under (`setStateIfCurrent`).
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
