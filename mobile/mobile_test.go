@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"seanime/internal/host"
 	"slices"
 	"sort"
 	"strings"
@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// The mobile server builds core.App itself (newApp, not internal/host's run.go). Before the
+// The mobile server builds its app through internal/host's mobile wiring (newApp, not run.go). Before the
 // playback module (refactor step S-15) core always built the players and the debrid client; the
 // module must still be built for mobile, or saving settings with a media player section (and
 // every /directstream, /debrid and /videocore route) panics on a nil player.
@@ -27,7 +27,7 @@ func TestNewAppBuildsThePlaybackModuleOnMobile(t *testing.T) {
 	t.Setenv("SEANIME_DATA_DIR", dataDir)
 	t.Setenv("SEANIME_WORKING_DIR", dataDir)
 
-	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	app := newApp(dataDir, 0)
 	t.Cleanup(app.Cleanup)
 
 	_, err := app.Database.UpsertSettings(&models.Settings{
@@ -56,9 +56,9 @@ func TestMobileRoutesIncludeThePlaybackModulesRoutes(t *testing.T) {
 	t.Setenv("SEANIME_DATA_DIR", dataDir)
 	t.Setenv("SEANIME_WORKING_DIR", dataDir)
 
-	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	app := newApp(dataDir, 0)
 	t.Cleanup(app.Cleanup)
-	e := core.NewEchoApp(app, &WebFS)
+	e := host.NewMobileEchoApp(app, &WebFS)
 	initRoutes(app, e)
 
 	for _, path := range []string{
@@ -85,9 +85,9 @@ func TestMobileRoutesIncludeTheStreamRoutes(t *testing.T) {
 	t.Setenv("SEANIME_DATA_DIR", dataDir)
 	t.Setenv("SEANIME_WORKING_DIR", dataDir)
 
-	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	app := newApp(dataDir, 0)
 	t.Cleanup(app.Cleanup)
-	e := core.NewEchoApp(app, &WebFS)
+	e := host.NewMobileEchoApp(app, &WebFS)
 	initRoutes(app, e)
 
 	mounted := map[string]bool{}
@@ -124,10 +124,10 @@ func TestMobileRoutesIncludeTheExtensionRoutes(t *testing.T) {
 	t.Setenv("SEANIME_DATA_DIR", dataDir)
 	t.Setenv("SEANIME_WORKING_DIR", dataDir)
 
-	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	app := newApp(dataDir, 0)
 	t.Cleanup(app.Cleanup)
 	require.NotNil(t, app.ExtensionRepository, "extension repository")
-	e := core.NewEchoApp(app, &WebFS)
+	e := host.NewMobileEchoApp(app, &WebFS)
 	initRoutes(app, e)
 
 	mounted := map[string]bool{}
@@ -163,9 +163,9 @@ func TestCharacterizationMobileRoutes(t *testing.T) {
 	t.Setenv("SEANIME_DATA_DIR", dataDir)
 	t.Setenv("SEANIME_WORKING_DIR", dataDir)
 
-	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	app := newApp(dataDir, 0)
 	t.Cleanup(app.Cleanup)
-	e := core.NewEchoApp(app, &WebFS)
+	e := host.NewMobileEchoApp(app, &WebFS)
 	initRoutes(app, e)
 
 	var routes []string

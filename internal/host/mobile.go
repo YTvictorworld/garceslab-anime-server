@@ -1,17 +1,20 @@
 package host
 
 import (
+	"embed"
 	"seanime/internal/core"
 	"seanime/internal/handlers"
 
 	"github.com/labstack/echo/v4"
 )
 
-// The mobile server (mobile/) builds core.App and its routes itself, without run.go or the other
-// modules. Before the playback module (refactor step S-15) core always built the players and the
-// debrid client, and the legacy handlers always served the per-device manual tracking routes, so
-// mobile gets the playback module the same way the normal server does: these two functions are
-// its wiring for mobile.
+// The mobile server (mobile/) builds its app and routes with the functions in this file, without
+// run.go or the other modules. Before the playback module (refactor step S-15) core always built
+// the players and the debrid client, and the legacy handlers always served the per-device manual
+// tracking routes, so mobile gets the playback module the same way the normal server does:
+// MobileConfigOptions and MobileModuleRoutes are its wiring for mobile. Since S-19 mobile/ calls
+// only this package (NewMobileApp, NewMobileEchoApp, InitMobileRoutes, RunMobileEchoServer), not
+// internal/core.
 
 // MobileConfigOptions are core's options for the mobile server: its flags and the playback and
 // extensions modules' constructors (newPlayback and newExtensions, as in run.go).
@@ -44,4 +47,36 @@ func MobileModuleRoutes(app *core.App) handlers.ModuleRoutes {
 			add(v1)
 		}
 	}}
+}
+
+// MobileApp is the mobile server's app. The mobile server (mobile/) builds and runs it through
+// the functions below, so it doesn't import internal/core (refactor step S-19); it goes away
+// with core.App.
+type MobileApp = core.App
+
+// NewMobileApp builds the mobile server's app on dataDir, listening on port, with
+// MobileConfigOptions.
+func NewMobileApp(dataDir string, port int) *MobileApp {
+	flags := core.SeanimeFlags{
+		DataDir:          dataDir,
+		Port:             port,
+		IsDesktopSidecar: false,
+	}
+	return core.NewApp(MobileConfigOptions(flags), nil)
+}
+
+// NewMobileEchoApp builds the mobile server's Echo app, serving the web interface from webFS.
+func NewMobileEchoApp(app *MobileApp, webFS *embed.FS) *echo.Echo {
+	return core.NewEchoApp(app, webFS)
+}
+
+// InitMobileRoutes mounts the legacy routes and the modules' routes of MobileModuleRoutes under
+// the same /api/v1 group, as the normal server does.
+func InitMobileRoutes(app *MobileApp, e *echo.Echo) {
+	handlers.InitRoutesWithModules(app, e, MobileModuleRoutes(app))
+}
+
+// RunMobileEchoServer starts the mobile server's HTTP server (it returns once it listens).
+func RunMobileEchoServer(app *MobileApp, e *echo.Echo) {
+	core.RunEchoServer(app, e)
 }

@@ -6,8 +6,6 @@ import (
 	"net"
 	"os"
 	"runtime/debug"
-	"seanime/internal/core"
-	"seanime/internal/handlers"
 	"seanime/internal/host"
 	"strconv"
 
@@ -39,36 +37,30 @@ func StartServer(dataDir string, cacheDir string, port int) {
 		_ = os.Setenv("SEANIME_DATA_DIR", dataDir)
 		_ = os.Setenv("SEANIME_WORKING_DIR", dataDir)
 
-		flags := core.SeanimeFlags{
-			DataDir:          dataDir,
-			Port:             port,
-			IsDesktopSidecar: false,
-		}
-
 		startingUp.Store(true)
-		app := newApp(flags)
+		app := newApp(dataDir, port)
 		startingUp.Store(false)
 
 		app.InitLogging(false)
 
-		echoApp := core.NewEchoApp(app, &WebFS)
+		echoApp := host.NewMobileEchoApp(app, &WebFS)
 
 		initRoutes(app, echoApp)
 
-		core.RunEchoServer(app, echoApp)
+		host.RunMobileEchoServer(app, echoApp)
 	}()
 }
 
 // newApp builds the app the way the mobile server runs it: with the playback module (the
 // players and the debrid client), wired as in the normal server (internal/host).
-func newApp(flags core.SeanimeFlags) *core.App {
-	return core.NewApp(host.MobileConfigOptions(flags), nil)
+func newApp(dataDir string, port int) *host.MobileApp {
+	return host.NewMobileApp(dataDir, port)
 }
 
 // initRoutes mounts the legacy routes and the playback module's routes (the per-device manual
 // tracking) under the same /api/v1 group, as the normal server does.
-func initRoutes(app *core.App, e *echo.Echo) {
-	handlers.InitRoutesWithModules(app, e, host.MobileModuleRoutes(app))
+func initRoutes(app *host.MobileApp, e *echo.Echo) {
+	host.InitMobileRoutes(app, e)
 }
 
 func portInUse(port int) bool {
