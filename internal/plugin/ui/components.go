@@ -20,6 +20,9 @@ type ComponentManager struct {
 	lastRenderedComponents interface{}
 }
 
+// Each component's props are a function that returns a new table: the extensions module keeps no
+// package variables (refactor step S-18b).
+
 func getComponentPropNames(componentProps []ComponentProp) []string {
 	names := make([]string, len(componentProps))
 	for i, prop := range componentProps {
@@ -30,11 +33,13 @@ func getComponentPropNames(componentProps []ComponentProp) []string {
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var divComponentProps = []ComponentProp{
-	{Name: "items", Type: "array", Required: false, OptionalFirstArg: true},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func divComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "items", Type: "array", Required: false, OptionalFirstArg: true},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsDiv
@@ -46,17 +51,19 @@ var divComponentProps = []ComponentProp{
 //		]
 //	})
 func (c *ComponentManager) jsDiv(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "div", divComponentProps)
+	return defineComponent(c.ctx.vm, call, "div", divComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var flexComponentProps = []ComponentProp{
-	{Name: "items", Type: "array", Required: false, OptionalFirstArg: true},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "gap", Type: "number", Required: false, Default: 2, Validate: validateType("number")},
-	{Name: "direction", Type: "string", Required: false, Default: "row", Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func flexComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "items", Type: "array", Required: false, OptionalFirstArg: true},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "gap", Type: "number", Required: false, Default: 2, Validate: validateType("number")},
+		{Name: "direction", Type: "string", Required: false, Default: "row", Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsFlex
@@ -70,16 +77,18 @@ var flexComponentProps = []ComponentProp{
 //	})
 //	tray.render(() => flex)
 func (c *ComponentManager) jsFlex(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "flex", flexComponentProps)
+	return defineComponent(c.ctx.vm, call, "flex", flexComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var stackComponentProps = []ComponentProp{
-	{Name: "items", Type: "array", Required: false, OptionalFirstArg: true},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "gap", Type: "number", Required: false, Default: 2, Validate: validateType("number")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func stackComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "items", Type: "array", Required: false, OptionalFirstArg: true},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "gap", Type: "number", Required: false, Default: 2, Validate: validateType("number")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsStack
@@ -91,15 +100,17 @@ var stackComponentProps = []ComponentProp{
 //		]
 //	})
 func (c *ComponentManager) jsStack(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "stack", stackComponentProps)
+	return defineComponent(c.ctx.vm, call, "stack", stackComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var textComponentProps = []ComponentProp{
-	{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func textComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsText
@@ -109,20 +120,22 @@ var textComponentProps = []ComponentProp{
 //	// or
 //	const text = tray.text({ text: "Some text" })
 func (c *ComponentManager) jsText(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "text", textComponentProps)
+	return defineComponent(c.ctx.vm, call, "text", textComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var buttonComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "intent", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "loading", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func buttonComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "intent", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "loading", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsButton
@@ -132,18 +145,20 @@ var buttonComponentProps = []ComponentProp{
 //	// or
 //	const button = tray.button({ label: "Click me", onClick: "my-action" })
 func (c *ComponentManager) jsButton(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "button", buttonComponentProps)
+	return defineComponent(c.ctx.vm, call, "button", buttonComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var anchorComponentProps = []ComponentProp{
-	{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "href", Type: "string", Required: true, Validate: validateType("string")},
-	{Name: "target", Type: "string", Required: false, Default: "_blank", Validate: validateType("string")},
-	{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func anchorComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "href", Type: "string", Required: true, Validate: validateType("string")},
+		{Name: "target", Type: "string", Required: false, Default: "_blank", Validate: validateType("string")},
+		{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsAnchor
@@ -153,25 +168,27 @@ var anchorComponentProps = []ComponentProp{
 //	// or
 //	const anchor = tray.anchor({ text: "Click here", href: "https://example.com" })
 func (c *ComponentManager) jsAnchor(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "anchor", anchorComponentProps)
+	return defineComponent(c.ctx.vm, call, "anchor", anchorComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Fields
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var inputComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: false, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "placeholder", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "value", Type: "string", Required: false, Default: "", Validate: validateType("string")},
-	{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "onSelect", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "textarea", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func inputComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: false, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "placeholder", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "value", Type: "string", Required: false, Default: "", Validate: validateType("string")},
+		{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "onSelect", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "textarea", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsInput
@@ -185,7 +202,7 @@ var inputComponentProps = []ComponentProp{
 //		onChange: "input-changed"
 //	})
 func (c *ComponentManager) jsInput(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "input", inputComponentProps)
+	return defineComponent(c.ctx.vm, call, "input", inputComponentProps())
 }
 
 func validateOptions(v interface{}) error {
@@ -216,22 +233,24 @@ func validateOptions(v interface{}) error {
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var selectComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "placeholder", Type: "string", Required: false, Validate: validateType("string")},
-	{
-		Name:     "options",
-		Type:     "array",
-		Required: true,
-		Validate: validateOptions,
-	},
-	{Name: "value", Type: "string", Required: false, Default: "", Validate: validateType("string")},
-	{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func selectComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "placeholder", Type: "string", Required: false, Validate: validateType("string")},
+		{
+			Name:     "options",
+			Type:     "array",
+			Required: true,
+			Validate: validateOptions,
+		},
+		{Name: "value", Type: "string", Required: false, Default: "", Validate: validateType("string")},
+		{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsSelect
@@ -249,20 +268,22 @@ var selectComponentProps = []ComponentProp{
 //		onChange: "select-changed"
 //	})
 func (c *ComponentManager) jsSelect(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "select", selectComponentProps)
+	return defineComponent(c.ctx.vm, call, "select", selectComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var checkboxComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "value", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func checkboxComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "value", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsCheckbox
@@ -272,26 +293,28 @@ var checkboxComponentProps = []ComponentProp{
 //	// or
 //	const checkbox = tray.checkbox({ label: "I agree to the terms and conditions", value: true })
 func (c *ComponentManager) jsCheckbox(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "checkbox", checkboxComponentProps)
+	return defineComponent(c.ctx.vm, call, "checkbox", checkboxComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var radioGroupComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "value", Type: "string", Required: false, Default: "", Validate: validateType("string")},
-	{
-		Name:     "options",
-		Type:     "array",
-		Required: true,
-		Validate: validateOptions,
-	},
-	{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func radioGroupComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "value", Type: "string", Required: false, Default: "", Validate: validateType("string")},
+		{
+			Name:     "options",
+			Type:     "array",
+			Required: true,
+			Validate: validateOptions,
+		},
+		{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsRadioGroup
@@ -302,21 +325,23 @@ var radioGroupComponentProps = []ComponentProp{
 //		onChange: "radio-group-changed"
 //	})
 func (c *ComponentManager) jsRadioGroup(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "radio-group", radioGroupComponentProps)
+	return defineComponent(c.ctx.vm, call, "radio-group", radioGroupComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var switchComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "value", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "side", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func switchComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "value", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "onChange", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "fieldRef", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "size", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "side", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsSwitch
@@ -327,13 +352,15 @@ var switchComponentProps = []ComponentProp{
 //		value: true
 //	})
 func (c *ComponentManager) jsSwitch(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "switch", switchComponentProps)
+	return defineComponent(c.ctx.vm, call, "switch", switchComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var cssComponentProps = []ComponentProp{
-	{Name: "css", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+func cssComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "css", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+	}
 }
 
 // jsCSS
@@ -347,16 +374,18 @@ var cssComponentProps = []ComponentProp{
 //		`
 //	})
 func (c *ComponentManager) jsCSS(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "css", cssComponentProps)
+	return defineComponent(c.ctx.vm, call, "css", cssComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var tooltipComponentProps = []ComponentProp{
-	{Name: "text", Type: "string", Required: true, Validate: validateType("string")},
-	{Name: "item", Type: "any", Required: true, OptionalFirstArg: true},
-	{Name: "side", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "sideOffset", Type: "number", Required: false, Validate: validateType("number")},
+func tooltipComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "text", Type: "string", Required: true, Validate: validateType("string")},
+		{Name: "item", Type: "any", Required: true, OptionalFirstArg: true},
+		{Name: "side", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "sideOffset", Type: "number", Required: false, Validate: validateType("number")},
+	}
 }
 
 // jsTooltip
@@ -364,20 +393,22 @@ var tooltipComponentProps = []ComponentProp{
 //	Example:
 //	const switch = tray.tooltip([tray.button("Click me")], { text: "This is a tooltip" })
 func (c *ComponentManager) jsTooltip(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "tooltip", tooltipComponentProps)
+	return defineComponent(c.ctx.vm, call, "tooltip", tooltipComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var modalComponentProps = []ComponentProp{
-	{Name: "trigger", Type: "any", Required: true},
-	{Name: "title", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "description", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "items", Type: "array", Required: false},
-	{Name: "footer", Type: "array", Required: false},
-	{Name: "open", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "onOpenChange", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func modalComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "trigger", Type: "any", Required: true},
+		{Name: "title", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "description", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "items", Type: "array", Required: false},
+		{Name: "footer", Type: "array", Required: false},
+		{Name: "open", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "onOpenChange", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsModal
@@ -389,15 +420,17 @@ var modalComponentProps = []ComponentProp{
 //		items: [tray.text("Modal content")],
 //	})
 func (c *ComponentManager) jsModal(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "modal", modalComponentProps)
+	return defineComponent(c.ctx.vm, call, "modal", modalComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var dropdownMenuComponentProps = []ComponentProp{
-	{Name: "trigger", Type: "any", Required: true},
-	{Name: "items", Type: "array", Required: true},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func dropdownMenuComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "trigger", Type: "any", Required: true},
+		{Name: "items", Type: "array", Required: true},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsDropdownMenu
@@ -412,16 +445,18 @@ var dropdownMenuComponentProps = []ComponentProp{
 //		]
 //	})
 func (c *ComponentManager) jsDropdownMenu(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "dropdown-menu", dropdownMenuComponentProps)
+	return defineComponent(c.ctx.vm, call, "dropdown-menu", dropdownMenuComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var dropdownMenuItemComponentProps = []ComponentProp{
-	{Name: "item", Type: "any", Required: true, OptionalFirstArg: true},
-	{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func dropdownMenuItemComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "item", Type: "any", Required: true, OptionalFirstArg: true},
+		{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "disabled", Type: "boolean", Required: false, Default: false, Validate: validateType("boolean")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsDropdownMenuItem
@@ -429,26 +464,28 @@ var dropdownMenuItemComponentProps = []ComponentProp{
 //	Example:
 //	const item = tray.dropdownMenuItem({ item: tray.span("Item 1"), onClick: "item-1" })
 func (c *ComponentManager) jsDropdownMenuItem(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "dropdown-menu-item", dropdownMenuItemComponentProps)
+	return defineComponent(c.ctx.vm, call, "dropdown-menu-item", dropdownMenuItemComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var dropdownMenuSeparatorComponentProps []ComponentProp
+func dropdownMenuSeparatorComponentProps() []ComponentProp { return nil }
 
 // jsDropdownMenuSeparator
 //
 //	Example:
 //	const separator = tray.dropdownMenuSeparator()
 func (c *ComponentManager) jsDropdownMenuSeparator(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "dropdown-menu-separator", dropdownMenuSeparatorComponentProps)
+	return defineComponent(c.ctx.vm, call, "dropdown-menu-separator", dropdownMenuSeparatorComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var dropdownMenuLabelComponentProps = []ComponentProp{
-	{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func dropdownMenuLabelComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "label", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsDropdownMenuLabel
@@ -456,15 +493,17 @@ var dropdownMenuLabelComponentProps = []ComponentProp{
 //	Example:
 //	const label = tray.dropdownMenuLabel("Section Title")
 func (c *ComponentManager) jsDropdownMenuLabel(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "dropdown-menu-label", dropdownMenuLabelComponentProps)
+	return defineComponent(c.ctx.vm, call, "dropdown-menu-label", dropdownMenuLabelComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var popoverComponentProps = []ComponentProp{
-	{Name: "trigger", Type: "any", Required: true},
-	{Name: "items", Type: "array", Required: true},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func popoverComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "trigger", Type: "any", Required: true},
+		{Name: "items", Type: "array", Required: true},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsPopover
@@ -475,18 +514,20 @@ var popoverComponentProps = []ComponentProp{
 //		items: [tray.text("Popover content")],
 //	})
 func (c *ComponentManager) jsPopover(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "popover", popoverComponentProps)
+	return defineComponent(c.ctx.vm, call, "popover", popoverComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var aComponentProps = []ComponentProp{
-	{Name: "href", Type: "string", Required: true, Validate: validateType("string")},
-	{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
-	{Name: "target", Type: "string", Required: false, Default: "_blank", Validate: validateType("string")},
-	{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func aComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "href", Type: "string", Required: true, Validate: validateType("string")},
+		{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
+		{Name: "target", Type: "string", Required: false, Default: "_blank", Validate: validateType("string")},
+		{Name: "onClick", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsA
@@ -494,15 +535,17 @@ var aComponentProps = []ComponentProp{
 //	Example:
 //	const link = tray.a({ href: "https://example.com", items: [tray.text("Click here")] })
 func (c *ComponentManager) jsA(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "a", aComponentProps)
+	return defineComponent(c.ctx.vm, call, "a", aComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var pComponentProps = []ComponentProp{
-	{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func pComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsP
@@ -510,16 +553,18 @@ var pComponentProps = []ComponentProp{
 //	Example:
 //	const paragraph = tray.p({ items: [tray.text("Some text")] })
 func (c *ComponentManager) jsP(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "p", pComponentProps)
+	return defineComponent(c.ctx.vm, call, "p", pComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var alertComponentProps = []ComponentProp{
-	{Name: "title", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "description", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "intent", Type: "string", Required: false, Default: "info", Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func alertComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "title", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "description", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "intent", Type: "string", Required: false, Default: "info", Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsAlert
@@ -527,15 +572,17 @@ var alertComponentProps = []ComponentProp{
 //	Example:
 //	const alert = tray.alert({ title: "Alert", description: "This is an alert", intent: "info" })
 func (c *ComponentManager) jsAlert(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "alert", alertComponentProps)
+	return defineComponent(c.ctx.vm, call, "alert", alertComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var tabsComponentProps = []ComponentProp{
-	{Name: "defaultValue", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func tabsComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "defaultValue", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsTabs
@@ -547,14 +594,16 @@ var tabsComponentProps = []ComponentProp{
 //		]
 //	})
 func (c *ComponentManager) jsTabs(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "tabs", tabsComponentProps)
+	return defineComponent(c.ctx.vm, call, "tabs", tabsComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var tabsTriggerComponentProps = []ComponentProp{
-	{Name: "item", Type: "any", Required: true, OptionalFirstArg: true},
-	{Name: "value", Type: "string", Required: true, Validate: validateType("string")},
+func tabsTriggerComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "item", Type: "any", Required: true, OptionalFirstArg: true},
+		{Name: "value", Type: "string", Required: true, Validate: validateType("string")},
+	}
 }
 
 // jsTabsTrigger
@@ -562,15 +611,17 @@ var tabsTriggerComponentProps = []ComponentProp{
 //	Example:
 //	const trigger = tray.tabsTrigger({ value: "tab1", item: "Tab 1" })
 func (c *ComponentManager) jsTabsTrigger(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "tabs-trigger", tabsTriggerComponentProps)
+	return defineComponent(c.ctx.vm, call, "tabs-trigger", tabsTriggerComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var tabsContentComponentProps = []ComponentProp{
-	{Name: "value", Type: "string", Required: true, Validate: validateType("string")},
-	{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func tabsContentComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "value", Type: "string", Required: true, Validate: validateType("string")},
+		{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsTabsContent
@@ -578,16 +629,18 @@ var tabsContentComponentProps = []ComponentProp{
 //	Example:
 //	const content = tray.tabsContent({ value: "tab1", items: [tray.text("Content")] })
 func (c *ComponentManager) jsTabsContent(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "tabs-content", tabsContentComponentProps)
+	return defineComponent(c.ctx.vm, call, "tabs-content", tabsContentComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var badgeComponentProps = []ComponentProp{
-	{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "intent", Type: "string", Required: false, Default: "gray", Validate: validateType("string")},
-	{Name: "size", Type: "string", Required: false, Default: "md", Validate: validateType("string")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func badgeComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "intent", Type: "string", Required: false, Default: "gray", Validate: validateType("string")},
+		{Name: "size", Type: "string", Required: false, Default: "md", Validate: validateType("string")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsBadge
@@ -597,14 +650,16 @@ var badgeComponentProps = []ComponentProp{
 //	// or
 //	const badge = tray.badge({ text: "New", intent: "success" })
 func (c *ComponentManager) jsBadge(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "badge", badgeComponentProps)
+	return defineComponent(c.ctx.vm, call, "badge", badgeComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var tabsListComponentProps = []ComponentProp{
-	{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func tabsListComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "items", Type: "array", Required: true, OptionalFirstArg: true},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsTabsList
@@ -612,16 +667,18 @@ var tabsListComponentProps = []ComponentProp{
 //	Example:
 //	const list = tray.tabsList({ items: [tray.tabsTrigger({ value: "tab1", label: "Tab 1" })] })
 func (c *ComponentManager) jsTabsList(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "tabs-list", tabsListComponentProps)
+	return defineComponent(c.ctx.vm, call, "tabs-list", tabsListComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var spanComponentProps = []ComponentProp{
-	{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "items", Type: "array", Required: false},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func spanComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "text", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "items", Type: "array", Required: false},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsSpan
@@ -629,18 +686,20 @@ var spanComponentProps = []ComponentProp{
 //	Example:
 //	const span = tray.span({ items: [tray.text("Some text")] })
 func (c *ComponentManager) jsSpan(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "span", spanComponentProps)
+	return defineComponent(c.ctx.vm, call, "span", spanComponentProps())
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var imgComponentProps = []ComponentProp{
-	{Name: "src", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
-	{Name: "alt", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "width", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "height", Type: "string", Required: false, Validate: validateType("string")},
-	{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
-	{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+func imgComponentProps() []ComponentProp {
+	return []ComponentProp{
+		{Name: "src", Type: "string", Required: true, OptionalFirstArg: true, Validate: validateType("string")},
+		{Name: "alt", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "width", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "height", Type: "string", Required: false, Validate: validateType("string")},
+		{Name: "style", Type: "object", Required: false, Validate: validateType("object")},
+		{Name: "className", Type: "string", Required: false, Validate: validateType("string")},
+	}
 }
 
 // jsImg
@@ -650,5 +709,5 @@ var imgComponentProps = []ComponentProp{
 //	// or
 //	const img = tray.img({ src: "https://example.com/image.png", alt: "Description" })
 func (c *ComponentManager) jsImg(call goja.FunctionCall) goja.Value {
-	return defineComponent(c.ctx.vm, call, "img", imgComponentProps)
+	return defineComponent(c.ctx.vm, call, "img", imgComponentProps())
 }

@@ -2,36 +2,51 @@ package plugin_ui
 
 import (
 	"strings"
-	"sync"
 	"unsafe"
 )
 
-var (
-	dangerousAttributes = map[string]struct{}{
-		"onclick": {}, "ondblclick": {}, "onmousedown": {}, "onmouseup": {},
-		"onmouseover": {}, "onmousemove": {}, "onmouseout": {}, "onkeydown": {},
-		"onkeyup": {}, "onkeypress": {}, "onload": {}, "onunload": {},
-		"onabort": {}, "onerror": {}, "onresize": {}, "onscroll": {},
-		"onblur": {}, "onchange": {}, "onfocus": {}, "onreset": {},
-		"onselect": {}, "onsubmit": {}, "ondrag": {}, "ondragend": {},
-		"ondragenter": {}, "ondragleave": {}, "ondragover": {}, "ondragstart": {},
-		"ondrop": {}, "onanimationstart": {}, "onanimationend": {},
-		"onanimationiteration": {}, "ontransitionend": {},
-	}
+// The names the sanitizer refuses are switches rather than package maps, and the lowercase
+// buffers are local arrays rather than a package pool: the extensions module keeps no package
+// variables (refactor step S-18b).
 
-	dangerousProperties = map[string]struct{}{
-		"innerhtml": {}, "outerhtml": {},
-		"onclick": {}, "ondblclick": {}, "onmousedown": {}, "onmouseup": {},
-		"onmouseover": {}, "onmousemove": {}, "onmouseout": {}, "onkeydown": {},
-		"onkeyup": {}, "onkeypress": {}, "onload": {}, "onunload": {},
-		"onabort": {}, "onerror": {}, "onresize": {}, "onscroll": {},
-		"onblur": {}, "onchange": {}, "onfocus": {}, "onreset": {},
-		"onselect": {}, "onsubmit": {}, "ondrag": {}, "ondragend": {},
-		"ondragenter": {}, "ondragleave": {}, "ondragover": {}, "ondragstart": {},
-		"ondrop": {},
+// isDangerousAttributeName reports whether a lowercase attribute name is an event handler.
+func isDangerousAttributeName(name string) bool {
+	switch name {
+	case "onclick", "ondblclick", "onmousedown", "onmouseup",
+		"onmouseover", "onmousemove", "onmouseout", "onkeydown",
+		"onkeyup", "onkeypress", "onload", "onunload",
+		"onabort", "onerror", "onresize", "onscroll",
+		"onblur", "onchange", "onfocus", "onreset",
+		"onselect", "onsubmit", "ondrag", "ondragend",
+		"ondragenter", "ondragleave", "ondragover", "ondragstart",
+		"ondrop", "onanimationstart", "onanimationend",
+		"onanimationiteration", "ontransitionend":
+		return true
 	}
+	return false
+}
 
-	eventHandlerKeywords = []string{
+// isDangerousPropertyName reports whether a lowercase property name is an event handler or sets
+// HTML.
+func isDangerousPropertyName(name string) bool {
+	switch name {
+	case "innerhtml", "outerhtml",
+		"onclick", "ondblclick", "onmousedown", "onmouseup",
+		"onmouseover", "onmousemove", "onmouseout", "onkeydown",
+		"onkeyup", "onkeypress", "onload", "onunload",
+		"onabort", "onerror", "onresize", "onscroll",
+		"onblur", "onchange", "onfocus", "onreset",
+		"onselect", "onsubmit", "ondrag", "ondragend",
+		"ondragenter", "ondragleave", "ondragover", "ondragstart",
+		"ondrop":
+		return true
+	}
+	return false
+}
+
+// eventHandlerKeywords are the event handler attributes looked for in HTML.
+func eventHandlerKeywords() [29]string {
+	return [29]string{
 		"onclick", "ondblclick", "onmousedown", "onmouseup", "onmouseover", "onmousemove", "onmouseout",
 		"onkeydown", "onkeyup", "onkeypress",
 		"onload", "onunload", "onabort", "onerror",
@@ -39,14 +54,11 @@ var (
 		"onblur", "onchange", "onfocus", "onreset", "onselect", "onsubmit",
 		"ondrag", "ondragend", "ondragenter", "ondragleave", "ondragover", "ondragstart", "ondrop",
 	}
-)
-
-// bufferPool reuses byte slices for lowercasing
-var bufferPool = sync.Pool{
-	New: func() interface{} {
-		return make([]byte, 0, 64)
-	},
 }
+
+// lowerBufferSize is the size of the local buffers strings are lowercased into (longer strings
+// get a bigger one, as with the pool's buffers before).
+const lowerBufferSize = 64
 
 // unsafeString converts a byte slice to a string without allocation.
 // DEVNOTE: The byte slice must not be modified while the string is in use.
@@ -76,7 +88,7 @@ func toLowerBuffer(s string, buf []byte) []byte {
 // isDangerousAttribute checks if an attribute name is dangerous (event handler)
 func isDangerousAttribute(name string) bool {
 	// This covers the case where the input is lowercase
-	if _, ok := dangerousAttributes[name]; ok {
+	if isDangerousAttributeName(name) {
 		return true
 	}
 
@@ -92,19 +104,16 @@ func isDangerousAttribute(name string) bool {
 		return false
 	}
 
-	// lower using pool + unsafe lookup
-	bufPtr := bufferPool.Get().([]byte)
-	defer bufferPool.Put(bufPtr) // Return to pool
+	// lower into a local buffer + unsafe lookup
+	var buf [lowerBufferSize]byte
+	lowerBuf := toLowerBuffer(name, buf[:0])
 
-	lowerBuf := toLowerBuffer(name, bufPtr)
-
-	_, ok := dangerousAttributes[unsafeString(lowerBuf)]
-	return ok
+	return isDangerousAttributeName(unsafeString(lowerBuf))
 }
 
 // isDangerousProperty checks if a property name is dangerous
 func isDangerousProperty(name string) bool {
-	if _, ok := dangerousProperties[name]; ok {
+	if isDangerousPropertyName(name) {
 		return true
 	}
 
@@ -120,13 +129,10 @@ func isDangerousProperty(name string) bool {
 		return false
 	}
 
-	// lower using pool + unsafe lookup
-	bufPtr := bufferPool.Get().([]byte)
-	defer bufferPool.Put(bufPtr)
-
-	lowerBuf := toLowerBuffer(name, bufPtr)
-	_, ok := dangerousProperties[unsafeString(lowerBuf)]
-	return ok
+	// lower into a local buffer + unsafe lookup
+	var buf [lowerBufferSize]byte
+	lowerBuf := toLowerBuffer(name, buf[:0])
+	return isDangerousPropertyName(unsafeString(lowerBuf))
 }
 
 // containsDangerousHTML checks if HTML contains script tags or event handlers
@@ -150,11 +156,10 @@ func containsDangerousHTML(html string) bool {
 		return false
 	}
 
-	bufPtr := bufferPool.Get().([]byte)
-	defer bufferPool.Put(bufPtr)
+	var buf [lowerBufferSize]byte
 
 	// convert the whole string to lowercase
-	lowerBuf := toLowerBuffer(html, bufPtr)
+	lowerBuf := toLowerBuffer(html, buf[:0])
 	lowerHTML := unsafeString(lowerBuf)
 
 	if strings.Contains(lowerHTML, "<script") {
@@ -165,7 +170,7 @@ func containsDangerousHTML(html string) bool {
 	}
 
 	// check event handlers
-	for _, handler := range eventHandlerKeywords {
+	for _, handler := range eventHandlerKeywords() {
 		// we check for "onclick=" or "onclick ="
 		idx := strings.Index(lowerHTML, handler)
 		if idx != -1 {
@@ -220,10 +225,9 @@ func isDangerousAttributeValue(name, value string) bool {
 
 	if hasPrefixCaseInsensitive(valTrimmed, "data:") {
 		// If data protocol, check for html content type
-		bufPtr := bufferPool.Get().([]byte)
-		defer bufferPool.Put(bufPtr)
+		var buf [lowerBufferSize]byte
 
-		lowerVal := toLowerBuffer(valTrimmed, bufPtr)
+		lowerVal := toLowerBuffer(valTrimmed, buf[:0])
 		return strings.Contains(unsafeString(lowerVal), "text/html")
 	}
 
@@ -250,10 +254,9 @@ func containsDangerousCSS(css string) bool {
 		return false
 	}
 
-	bufPtr := bufferPool.Get().([]byte)
-	defer bufferPool.Put(bufPtr)
+	var buf [lowerBufferSize]byte
 
-	lowerBuf := toLowerBuffer(css, bufPtr)
+	lowerBuf := toLowerBuffer(css, buf[:0])
 	lowerCSS := unsafeString(lowerBuf)
 
 	if strings.Contains(lowerCSS, "javascript:") {

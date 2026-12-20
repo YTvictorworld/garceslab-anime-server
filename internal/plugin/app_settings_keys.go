@@ -14,19 +14,20 @@ import (
 // name, or show a secret. A plugin must spell every key exactly as the settings' JSON does.
 
 // appSettingsRootFields lists the top level of the settings a plugin sees: the app settings' fields
-// and the secondary roots.
-var appSettingsRootFields = func() map[string]reflect.Type {
+// and the secondary roots. Built on each call: the extensions module keeps no package variables
+// (refactor step S-18b), and it only runs when a plugin saves settings.
+func appSettingsRootFields() map[string]reflect.Type {
 	ret := jsonFields(reflect.TypeOf(models.Settings{}))
 	ret[appSettingsMediastreamRoot] = reflect.TypeOf(models.MediastreamSettings{})
 	ret[appSettingsTorrentstreamRoot] = reflect.TypeOf(models.TorrentstreamSettings{})
 	ret[appSettingsDebridRoot] = reflect.TypeOf(models.DebridSettings{})
 	return ret
-}()
+}
 
 // checkSettingKeys fails when a key of in (a plugin's settings input, from the root) matches a
 // settings field only when case is ignored.
 func checkSettingKeys(in map[string]interface{}) error {
-	return checkKeys(in, appSettingsRootFields, "")
+	return checkKeys(in, appSettingsRootFields(), "")
 }
 
 func checkKeys(in map[string]interface{}, fields map[string]reflect.Type, prefix string) error {

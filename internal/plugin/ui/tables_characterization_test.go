@@ -29,35 +29,35 @@ func componentPropTables() []struct {
 		name  string
 		props []ComponentProp
 	}{
-		{"divComponentProps", divComponentProps},
-		{"flexComponentProps", flexComponentProps},
-		{"stackComponentProps", stackComponentProps},
-		{"textComponentProps", textComponentProps},
-		{"buttonComponentProps", buttonComponentProps},
-		{"anchorComponentProps", anchorComponentProps},
-		{"inputComponentProps", inputComponentProps},
-		{"selectComponentProps", selectComponentProps},
-		{"checkboxComponentProps", checkboxComponentProps},
-		{"radioGroupComponentProps", radioGroupComponentProps},
-		{"switchComponentProps", switchComponentProps},
-		{"cssComponentProps", cssComponentProps},
-		{"tooltipComponentProps", tooltipComponentProps},
-		{"modalComponentProps", modalComponentProps},
-		{"dropdownMenuComponentProps", dropdownMenuComponentProps},
-		{"dropdownMenuItemComponentProps", dropdownMenuItemComponentProps},
-		{"dropdownMenuSeparatorComponentProps", dropdownMenuSeparatorComponentProps},
-		{"dropdownMenuLabelComponentProps", dropdownMenuLabelComponentProps},
-		{"popoverComponentProps", popoverComponentProps},
-		{"aComponentProps", aComponentProps},
-		{"pComponentProps", pComponentProps},
-		{"alertComponentProps", alertComponentProps},
-		{"tabsComponentProps", tabsComponentProps},
-		{"tabsTriggerComponentProps", tabsTriggerComponentProps},
-		{"tabsContentComponentProps", tabsContentComponentProps},
-		{"badgeComponentProps", badgeComponentProps},
-		{"tabsListComponentProps", tabsListComponentProps},
-		{"spanComponentProps", spanComponentProps},
-		{"imgComponentProps", imgComponentProps},
+		{"divComponentProps", divComponentProps()},
+		{"flexComponentProps", flexComponentProps()},
+		{"stackComponentProps", stackComponentProps()},
+		{"textComponentProps", textComponentProps()},
+		{"buttonComponentProps", buttonComponentProps()},
+		{"anchorComponentProps", anchorComponentProps()},
+		{"inputComponentProps", inputComponentProps()},
+		{"selectComponentProps", selectComponentProps()},
+		{"checkboxComponentProps", checkboxComponentProps()},
+		{"radioGroupComponentProps", radioGroupComponentProps()},
+		{"switchComponentProps", switchComponentProps()},
+		{"cssComponentProps", cssComponentProps()},
+		{"tooltipComponentProps", tooltipComponentProps()},
+		{"modalComponentProps", modalComponentProps()},
+		{"dropdownMenuComponentProps", dropdownMenuComponentProps()},
+		{"dropdownMenuItemComponentProps", dropdownMenuItemComponentProps()},
+		{"dropdownMenuSeparatorComponentProps", dropdownMenuSeparatorComponentProps()},
+		{"dropdownMenuLabelComponentProps", dropdownMenuLabelComponentProps()},
+		{"popoverComponentProps", popoverComponentProps()},
+		{"aComponentProps", aComponentProps()},
+		{"pComponentProps", pComponentProps()},
+		{"alertComponentProps", alertComponentProps()},
+		{"tabsComponentProps", tabsComponentProps()},
+		{"tabsTriggerComponentProps", tabsTriggerComponentProps()},
+		{"tabsContentComponentProps", tabsContentComponentProps()},
+		{"badgeComponentProps", badgeComponentProps()},
+		{"tabsListComponentProps", tabsListComponentProps()},
+		{"spanComponentProps", spanComponentProps()},
+		{"imgComponentProps", imgComponentProps()},
 	}
 }
 
@@ -100,7 +100,7 @@ func TestCharacterizationPluginUITables(t *testing.T) {
 	}
 
 	b.WriteString("== webview slots\n")
-	for _, slot := range WebviewSlots {
+	for _, slot := range WebviewSlots() {
 		fmt.Fprintf(&b, "%s\n", slot)
 	}
 

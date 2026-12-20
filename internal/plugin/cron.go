@@ -357,18 +357,34 @@ func (s *Schedule) IsDue(m *Moment) bool {
 	return true
 }
 
-var macros = map[string]string{
-	"@yearly":   "0 0 1 1 *",
-	"@annually": "0 0 1 1 *",
-	"@monthly":  "0 0 1 * *",
-	"@weekly":   "0 0 * * 0",
-	"@daily":    "0 0 * * *",
-	"@midnight": "0 0 * * *",
-	"@hourly":   "0 * * * *",
-	"@30min":    "*/30 * * * *",
-	"@15min":    "*/15 * * * *",
-	"@10min":    "*/10 * * * *",
-	"@5min":     "*/5 * * * *",
+// cronMacro returns the expression a macro stands for (a switch: the extensions module keeps no
+// package variables, refactor step S-18b).
+func cronMacro(expr string) (string, bool) {
+	switch expr {
+	case "@yearly":
+		return "0 0 1 1 *", true
+	case "@annually":
+		return "0 0 1 1 *", true
+	case "@monthly":
+		return "0 0 1 * *", true
+	case "@weekly":
+		return "0 0 * * 0", true
+	case "@daily":
+		return "0 0 * * *", true
+	case "@midnight":
+		return "0 0 * * *", true
+	case "@hourly":
+		return "0 * * * *", true
+	case "@30min":
+		return "*/30 * * * *", true
+	case "@15min":
+		return "*/15 * * * *", true
+	case "@10min":
+		return "*/10 * * * *", true
+	case "@5min":
+		return "*/5 * * * *", true
+	}
+	return "", false
 }
 
 // NewSchedule creates a new Schedule from a cron expression.
@@ -389,7 +405,7 @@ var macros = map[string]string{
 //   - @daily (or @midnight)
 //   - @hourly
 func NewSchedule(cronExpr string) (*Schedule, error) {
-	if v, ok := macros[cronExpr]; ok {
+	if v, ok := cronMacro(cronExpr); ok {
 		cronExpr = v
 	}
 

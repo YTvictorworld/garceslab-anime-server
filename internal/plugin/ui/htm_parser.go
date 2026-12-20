@@ -403,98 +403,98 @@ func (p *htmParser) mapAttributesToProps(componentType string, attrs map[string]
 		}
 
 	case "button":
-		copyProps(attrs, component.Props, getComponentPropNames(buttonComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(buttonComponentProps())...)
 
 	case "input":
-		copyProps(attrs, component.Props, getComponentPropNames(inputComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(inputComponentProps())...)
 
 	case "switch", "checkbox":
-		copyProps(attrs, component.Props, getComponentPropNames(switchComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(switchComponentProps())...)
 
 	case "select":
-		copyProps(attrs, component.Props, getComponentPropNames(selectComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(selectComponentProps())...)
 
 	case "a":
-		copyProps(attrs, component.Props, getComponentPropNames(aComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(aComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "p":
-		copyProps(attrs, component.Props, getComponentPropNames(pComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(pComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "span":
-		copyProps(attrs, component.Props, getComponentPropNames(spanComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(spanComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "div":
-		copyProps(attrs, component.Props, getComponentPropNames(divComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(divComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "flex":
-		copyProps(attrs, component.Props, getComponentPropNames(flexComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(flexComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "stack":
-		copyProps(attrs, component.Props, getComponentPropNames(stackComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(stackComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "alert":
-		copyProps(attrs, component.Props, getComponentPropNames(alertComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(alertComponentProps())...)
 
 	case "badge":
-		copyProps(attrs, component.Props, getComponentPropNames(badgeComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(badgeComponentProps())...)
 
 	case "tooltip":
-		copyProps(attrs, component.Props, getComponentPropNames(tooltipComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(tooltipComponentProps())...)
 		if len(children) > 0 {
 			component.Props["item"] = children[0]
 		}
 
 	case "modal":
-		copyProps(attrs, component.Props, getComponentPropNames(modalComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(modalComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "tabs":
-		copyProps(attrs, component.Props, getComponentPropNames(tabsComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(tabsComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "tabs-list":
-		copyProps(attrs, component.Props, getComponentPropNames(tabsListComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(tabsListComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "tabs-trigger":
-		copyProps(attrs, component.Props, getComponentPropNames(tabsTriggerComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(tabsTriggerComponentProps())...)
 		// Pass the child
 		if childComp, ok := children[0].(Component); ok {
 			component.Props["item"] = childComp
 		}
 
 	case "tabs-content":
-		copyProps(attrs, component.Props, getComponentPropNames(tabsContentComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(tabsContentComponentProps())...)
 		if children != nil {
 			component.Props["items"] = children
 		}
 
 	case "css":
-		copyProps(attrs, component.Props, getComponentPropNames(cssComponentProps)...)
+		copyProps(attrs, component.Props, getComponentPropNames(cssComponentProps())...)
 		if len(children) > 0 {
 			if childComp, ok := children[0].(Component); ok {
 				if text, ok := childComp.Props["text"]; ok {

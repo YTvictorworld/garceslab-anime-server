@@ -44,7 +44,7 @@ func TestCharacterizationPluginTables(t *testing.T) {
 	}
 
 	b.WriteString("== settings roots\n")
-	roots := appSettingsRootFields
+	roots := appSettingsRootFields()
 	names := make([]string, 0, len(roots))
 	for name := range roots {
 		names = append(names, name)

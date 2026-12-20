@@ -35,10 +35,14 @@ const (
 	AfterMediaEntryFormSlot         WebviewSlot = "after-media-entry-form"
 )
 
-var WebviewSlots = []WebviewSlot{
-	ScreenSlot, FixedSlot, AfterHomeScreenToolbarSlot, HomeScreenBottomSlot, ScheduleScreenTopSlot, ScheduleScreenBottomSlot,
-	AnimeEntryScreenBottomSlot, AfterAnimeEntryEpisodeListSlot, BeforeAnimeEntryEpisodeListSlot, MangaScreenBottomSlot,
-	MangaEntryScreenBottomSlot, AfterMangaEntryChapterListSlot, AfterDiscoverScreenHeaderSlot, AfterMediaEntryDetailsSlot, AfterMediaEntryFormSlot,
+// WebviewSlots returns every webview slot (a function: the extensions module keeps no package
+// variables, refactor step S-18b).
+func WebviewSlots() []WebviewSlot {
+	return []WebviewSlot{
+		ScreenSlot, FixedSlot, AfterHomeScreenToolbarSlot, HomeScreenBottomSlot, ScheduleScreenTopSlot, ScheduleScreenBottomSlot,
+		AnimeEntryScreenBottomSlot, AfterAnimeEntryEpisodeListSlot, BeforeAnimeEntryEpisodeListSlot, MangaScreenBottomSlot,
+		MangaEntryScreenBottomSlot, AfterMangaEntryChapterListSlot, AfterDiscoverScreenHeaderSlot, AfterMediaEntryDetailsSlot, AfterMediaEntryFormSlot,
+	}
 }
 
 type WebviewManager struct {
@@ -72,7 +76,7 @@ func NewWebviewManager(ctx *Context) *WebviewManager {
 //
 //	// renderWebviewScheduled can be called without slots (when states are updated)
 //	if len(slots) == 0 {
-//		slots = WebviewSlots
+//		slots = WebviewSlots()
 //	} else {
 //		// Set the webview as mounted if renderWebviewScheduled has been called WITH a slot
 //		shouldMount = true
@@ -127,7 +131,7 @@ func (t *WebviewManager) renderWebviewIframe(slots ...WebviewSlot) {
 
 	// renderWebviewScheduled can be called without slots (when states are updated)
 	if len(slots) == 0 {
-		slots = WebviewSlots
+		slots = WebviewSlots()
 	}
 
 	for _, slot := range slots {
