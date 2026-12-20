@@ -99,16 +99,21 @@ type playlistData struct {
 
 type (
 	Manager struct {
-		// stateMu guards clientId, currentPlaylistData, currentEpisode, ctx and cancel. They are read and
-		// written by the client event listener, the playlist goroutine and the public methods at the same
-		// time, so they are only accessed through the small getters/setters below, which never hold the
-		// lock while calling out. (mu still serializes whole operations, as before.)
+		// stateMu guards clientId, currentPlaylistData, currentEpisode, episodeGen, ctx and cancel. They
+		// are read and written by the client event listener, the playlist goroutine and the public
+		// methods at the same time, so they are only accessed through the small getters/setters below,
+		// which never hold the lock while calling out. (mu still serializes whole operations, as before.)
 		stateMu sync.RWMutex
 
 		// Playlist being played currently
-		clientId              string
-		currentPlaylistData   mo.Option[*playlistData]
-		currentEpisode        mo.Option[*anime.PlaylistEpisode]
+		clientId            string
+		currentPlaylistData mo.Option[*playlistData]
+		currentEpisode      mo.Option[*anime.PlaylistEpisode]
+		// episodeGen numbers each time an episode is made current (also the same one again), for
+		// every playlist of the manager; 0 is never used. A player session is tied to the number of
+		// the episode it plays, so its late "completed" or "ended" can't act on a later one (#314).
+		episodeGen uint64
+
 		currentPlaybackMethod ClientPlaybackMethod
 		playlists             anime.PlaylistStore
 		platformRef           *util.Ref[platform.Platform]
@@ -204,10 +209,23 @@ func (m *Manager) getCurrentEpisode() (*anime.PlaylistEpisode, bool) {
 	return m.currentEpisode.Get()
 }
 
+// getCurrentEpisodeGen returns the current episode and its number (see episodeGen); 0 when no
+// episode is current.
+func (m *Manager) getCurrentEpisodeGen() (*anime.PlaylistEpisode, uint64) {
+	m.stateMu.RLock()
+	defer m.stateMu.RUnlock()
+	episode, ok := m.currentEpisode.Get()
+	if !ok {
+		return nil, 0
+	}
+	return episode, m.episodeGen
+}
+
 func (m *Manager) setCurrentEpisode(episode *anime.PlaylistEpisode) {
 	m.stateMu.Lock()
 	defer m.stateMu.Unlock()
 	m.currentEpisode = mo.Some(episode)
+	m.episodeGen++
 }
 
 // cancelCurrentPlaylist cancels the context of the running playlist goroutine, if any.
@@ -419,6 +437,34 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 
 	// continue in goroutine
 	go func() {
+		// watching is the player session that plays the current episode: the session of the last
+		// "loaded metadata", tied to the number of the episode current then (see episodeGen).
+		// Garceslab Anime (#314): "completed", "ended" and "terminated" used to act on whatever
+		// episode was current when they arrived, so the late end of an episode the user had already
+		// left (with "next") marked the next one as watched and skipped it. Now an event of another
+		// session, or of a session whose episode is no longer current, is ignored.
+		var watching struct {
+			session   player.SessionKey
+			gen       uint64
+			completed bool
+		}
+		// isWatched reports whether ev comes from the session that plays the current episode (or,
+		// while the playlist starts and no episode is current yet, from the session loaded then).
+		isWatched := func(ev player.Event) bool {
+			if ev.GetSessionKey() != watching.session {
+				return false
+			}
+			_, gen := m.getCurrentEpisodeGen()
+			return gen == watching.gen
+		}
+		ignoreStale := func(ev player.Event) bool {
+			if isWatched(ev) {
+				return false
+			}
+			m.logger.Debug().Str("playbackId", ev.GetSessionKey().PlaybackID).Msgf("playlist: Ignoring %T of a player session whose episode is no longer current", ev)
+			return true
+		}
+
 		for {
 			select {
 			case <-ctx.Done():
@@ -451,32 +497,34 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 
 					switch event.(type) {
 					case *player.LoadedMetadataEvent:
+						// This session now plays the current episode (none while the playlist starts).
+						_, gen := m.getCurrentEpisodeGen()
+						watching.session, watching.gen, watching.completed = event.GetSessionKey(), gen, false
 						m.state.Store(StateStarted)
 						m.playerType.Store(playerType)
 
 					case *player.CompletedEvent:
-						if m.playerType.Load() != playerType {
+						if m.playerType.Load() != playerType || ignoreStale(event) {
 							return
 						}
-						m.markCurrentAsCompleted()
+						watching.completed = true
+						m.markCompletedIfCurrent(watching.gen)
 						m.state.Store(StateCompleted)
 
 					case *player.EndedEvent:
-						if m.playerType.Load() != playerType {
+						if m.playerType.Load() != playerType || ignoreStale(event) {
 							return
 						}
-						if m.state.Load() == StateCompleted {
-							m.markCurrentAsCompleted()
-							// Only an episode that is playing can end: with none current yet (the
-							// playlist is still starting) there is nothing to move on from.
-							if ended, ok := m.getCurrentEpisode(); ok {
-								m.playNextEpisodeAfter(ended)
-							}
+						// Only an episode that is playing can end: with none current when its session
+						// loaded (the playlist was still starting) there is nothing to move on from.
+						if watching.completed && watching.gen != 0 {
+							m.markCompletedIfCurrent(watching.gen)
+							m.playNextEpisodeAfter(watching.gen)
 						}
 						m.state.Store(StateIdle)
 
 					case *player.TerminatedEvent:
-						if m.playerType.Load() != playerType {
+						if m.playerType.Load() != playerType || ignoreStale(event) {
 							return
 						}
 						if m.state.Load() == StateStarted || m.state.Load() == StateCompleted {
@@ -491,7 +539,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 	// Continue playlist
 	go func() {
 		defer util.HandlePanicInModuleThen("playlist/playNextEpisodeAfter", failThisPlaylist)
-		m.playNextEpisodeAfter(nil)
+		m.playNextEpisodeAfter(0)
 	}()
 
 }
@@ -502,20 +550,22 @@ type (
 	}
 )
 
-// playNextEpisodeAfter plays the episode after ended, the episode the player just finished; with
-// ended nil (the playlist starting), the one after the current episode, or the first one not
-// watched yet.
+// playNextEpisodeAfter plays the episode after the one the player just finished, endedGen being
+// the number it had when it was made current (see episodeGen); with endedGen 0 (the playlist
+// starting), the one after the current episode, or the first one not watched yet.
 //
 // Garceslab Anime (#304): it used to return at once while another call was still loading an
 // episode (an isLoadingNextEpisode flag), so an episode that ended while the previous load was
 // still finishing never moved on to the next one. Now it waits for that load (m.mu), and only skips
-// when the playlist has already moved past ended, so the same ending never advances twice.
-func (m *Manager) playNextEpisodeAfter(ended *anime.PlaylistEpisode) {
+// when the playlist has already moved past the episode that ended, so the same ending never
+// advances twice. #314: that episode is told by its number, not by the episode itself, so an end
+// of an earlier play of the same episode (reopened since) doesn't count either.
+func (m *Manager) playNextEpisodeAfter(endedGen uint64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if ended != nil {
-		if current, ok := m.getCurrentEpisode(); !ok || current != ended {
+	if endedGen != 0 {
+		if _, gen := m.getCurrentEpisodeGen(); gen != endedGen {
 			m.logger.Debug().Msg("playlist: The playlist already moved past the episode that ended")
 			return
 		}
@@ -581,16 +631,30 @@ func (m *Manager) hasNextEpisode() bool {
 }
 
 func (m *Manager) markCurrentAsCompleted() {
+	currentEpisode, ok := m.getCurrentEpisode()
+	if !ok {
+		return
+	}
+	m.markEpisodeCompleted(currentEpisode)
+}
+
+// markCompletedIfCurrent marks the current episode as completed only if gen is still its number
+// (see episodeGen): a player session's "completed" counts for the episode it played, not for one
+// the user moved on to since (#314).
+func (m *Manager) markCompletedIfCurrent(gen uint64) {
+	episode, currentGen := m.getCurrentEpisodeGen()
+	if episode == nil || gen == 0 || currentGen != gen {
+		return
+	}
+	m.markEpisodeCompleted(episode)
+}
+
+func (m *Manager) markEpisodeCompleted(currentEpisode *anime.PlaylistEpisode) {
 	m.logger.Trace().Msg("playlist: Marking current episode as completed")
 
 	data, ok := m.getPlaylistData()
 	if !ok {
 		// (this used to call m.mu.Unlock(), unlocking a mutex the caller may not hold)
-		return
-	}
-
-	currentEpisode, ok := m.getCurrentEpisode()
-	if !ok {
 		return
 	}
 

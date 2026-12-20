@@ -1149,6 +1149,20 @@ it takes):
   `TestGojaPluginSetIntervalRunsInDeadlineOrderWithTimeouts` (`extensionrepo/goja_plugin_test.go`)
   and `TestPluginIntervalsUseNoGoroutineEach` (`extensionrepo/goja_plugin_leak_test.go`).
 
+- **A late "episode ended" acts only on the episode it belongs to** (#314): the playlist applied
+  a player session's "completed", "ended" and "terminated" to whatever episode was current when
+  they arrived. When the user pressed "next" and episode 1's session reported its end only then,
+  episode 2 was marked as watched and the playlist jumped to episode 3. Each time an episode is
+  made current it gets a new number (`episodeGen` in `playlist/manager.go`); the session of the
+  last "loaded metadata" is tied to the number current then, and an event of another session, or
+  of a session whose episode is no longer current, is ignored. Marking the episode and moving on
+  check that number again (`markCompletedIfCurrent`, `playNextEpisodeAfter(endedGen)`), so a
+  "next" that lands in between still wins. Tests in `playlist/manager_test.go`:
+  `TestPlaylistManagerLateEndOfThePreviousEpisodeDoesNotSkipTheNext` (fails on the old code: it
+  waits until the media core passed the late end on, `waitForDispatch`, before episode 2's session
+  starts) and `TestPlaylistManagerEndOfTheCurrentSessionAdvancesAfterAnEarlierSession` (the end of
+  a reopened episode's new session still moves on).
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**

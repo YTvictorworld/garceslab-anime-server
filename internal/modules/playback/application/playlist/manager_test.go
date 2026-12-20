@@ -479,6 +479,91 @@ func TestPlaylistManagerEpisodeEndedBeforeAnyEpisodeIsCurrentDoesNotSkipTheFirst
 	h.manager.StopPlaylist("done")
 }
 
+// #314: the user presses "next" while episode 1 is still playing, and only then does episode 1's
+// player session report "completed" and "ended" (the end reached the server after the user's
+// request). Those reports belong to episode 1: they must not mark episode 2 as watched nor move
+// the playlist on from episode 2 to episode 3. The playlist used to apply them to whatever episode
+// was current when they arrived, so it skipped episode 2.
+func TestPlaylistManagerLateEndOfThePreviousEpisodeDoesNotSkipTheNext(t *testing.T) {
+	h := newPlaylistTestWrapper(t)
+	episodeOne := newStreamPlaylistEpisode(731, 1, "1")
+	episodeTwo := newStreamPlaylistEpisode(731, 2, "2")
+	episodeThree := newStreamPlaylistEpisode(731, 3, "3")
+	playlist := newPlaylistFixture("queue", episodeOne, episodeTwo, episodeThree)
+	h.manager.clientId = "web"
+	h.persistPlaylist(t, playlist)
+	h.manager.startPlaylist(playlist, newClientPlaylistOptions("web"))
+	h.wsEventManager.waitForPlayEpisode(t, episodeOne)
+
+	h.sendNativeLoadedSequenceFor(t, "web", "playback-1", episodeOne)
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateStarted
+	}, playlistTestDeadline, 5*time.Millisecond)
+
+	// The user moves on to episode 2.
+	h.manager.PlayEpisode("next", false)
+	h.wsEventManager.waitForPlayEpisode(t, episodeTwo)
+
+	// Episode 1's session reports its end late. Wait until the media core passed it on before
+	// episode 2's session starts: from then on it drops episode 1's events itself.
+	late := player.BaseEvent{Session: player.SessionKey{Target: player.TargetVideoCore, ClientID: "web", PlaybackID: "playback-1"}}
+	passedOn := h.waitForDispatch(t, func(ev player.Event) bool {
+		ended, ok := ev.(*player.EndedEvent)
+		return ok && ended.Session == late.Session
+	})
+	h.backend.send(&player.CompletedEvent{BaseEvent: late, CurrentTime: 1200, Duration: 1200})
+	h.backend.send(&player.EndedEvent{BaseEvent: late, AutoNext: false})
+	passedOn()
+
+	// Episode 2's session loads; the playlist handles player events in order, so once it is
+	// started the late reports were handled too.
+	h.sendNativeLoadedSequenceFor(t, "web", "playback-2", episodeTwo)
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateStarted
+	}, playlistTestDeadline, 5*time.Millisecond)
+
+	require.Same(t, episodeTwo, h.currentEpisode(), "the late end of episode 1 moved the playlist on")
+	require.False(t, episodeTwo.IsCompleted, "the late end of episode 1 marked episode 2 as watched")
+	_, played := h.wsEventManager.findPlayEpisode(episodeThree)
+	require.False(t, played, "the late end of episode 1 played episode 3")
+
+	h.manager.StopPlaylist("done")
+}
+
+// #314: the end of an episode reported by its own session still moves the playlist on after the
+// user reopened that same episode in a new session (it ends there, not in the first one).
+func TestPlaylistManagerEndOfTheCurrentSessionAdvancesAfterAnEarlierSession(t *testing.T) {
+	h := newPlaylistTestWrapper(t)
+	episodeOne := newStreamPlaylistEpisode(741, 1, "1")
+	episodeTwo := newStreamPlaylistEpisode(741, 2, "2")
+	playlist := newPlaylistFixture("queue", episodeOne, episodeTwo)
+	h.manager.clientId = "web"
+	h.persistPlaylist(t, playlist)
+	h.manager.startPlaylist(playlist, newClientPlaylistOptions("web"))
+	h.wsEventManager.waitForPlayEpisode(t, episodeOne)
+
+	h.sendNativeLoadedSequenceFor(t, "web", "playback-1", episodeOne)
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateStarted
+	}, playlistTestDeadline, 5*time.Millisecond)
+
+	h.manager.ReopenEpisode()
+	h.sendNativeLoadedSequenceFor(t, "web", "playback-2", episodeOne)
+	require.Eventually(t, func() bool {
+		return h.manager.state.Load() == StateStarted
+	}, playlistTestDeadline, 5*time.Millisecond)
+
+	current := player.BaseEvent{Session: player.SessionKey{Target: player.TargetVideoCore, ClientID: "web", PlaybackID: "playback-2"}}
+	h.backend.send(&player.CompletedEvent{BaseEvent: current, CurrentTime: 1200, Duration: 1200})
+	h.backend.send(&player.EndedEvent{BaseEvent: current, AutoNext: false})
+
+	h.wsEventManager.waitForPlayEpisode(t, episodeTwo)
+	require.Same(t, episodeTwo, h.currentEpisode())
+	require.True(t, episodeOne.IsCompleted)
+
+	h.manager.StopPlaylist("done")
+}
+
 // waitFor reports whether cond became true before the timeout.
 func waitFor(timeout time.Duration, cond func() bool) bool {
 	deadline := time.Now().Add(timeout)
@@ -722,16 +807,49 @@ func (b *testBackend) send(ev player.Event) { b.events <- ev }
 
 func (h *playlistTestWrapper) sendNativeLoadedSequence(t *testing.T, clientID string, episode *anime.PlaylistEpisode) {
 	t.Helper()
+	h.sendNativeLoadedSequenceFor(t, clientID, "playback-1", episode)
+}
 
+// sendNativeLoadedSequenceFor is sendNativeLoadedSequence for a player session of its own
+// (playbackID): the media core takes it over from the previous one.
+func (h *playlistTestWrapper) sendNativeLoadedSequenceFor(t *testing.T, clientID, playbackID string, episode *anime.PlaylistEpisode) {
+	t.Helper()
+
+	base := player.BaseEvent{Session: player.SessionKey{Target: player.TargetVideoCore, ClientID: clientID, PlaybackID: playbackID}}
 	info := &player.PlaybackInfo{
-		ID:           "playback-1",
+		ID:           playbackID,
 		PlaybackType: player.PlaybackTypeTorrent,
 		Media:        episode.Episode.BaseAnime,
 		Episode:      episode.Episode,
 	}
 	h.manager.mediacoreCoordinator.(*mediacore.Coordinator).Watch(player.TargetVideoCore, clientID, info)
-	h.backend.send(&player.PlaybackLoadedEvent{BaseEvent: h.backend.base(clientID), State: player.PlaybackState{ClientID: clientID, PlaybackInfo: info}})
-	h.backend.send(&player.LoadedMetadataEvent{BaseEvent: h.backend.base(clientID), CurrentTime: 0, Duration: 1200})
+	h.backend.send(&player.PlaybackLoadedEvent{BaseEvent: base, State: player.PlaybackState{ClientID: clientID, PlaybackInfo: info}})
+	h.backend.send(&player.LoadedMetadataEvent{BaseEvent: base, CurrentTime: 0, Duration: 1200})
+}
+
+// waitForDispatch starts listening to the media core's events and returns a function that waits
+// until it passed on an event that match accepts. The media core passes events on one at a time,
+// in order, so the playlist's listener gets that event before any event sent after the wait.
+func (h *playlistTestWrapper) waitForDispatch(t *testing.T, match func(player.Event) bool) (wait func()) {
+	t.Helper()
+	seen := make(chan struct{})
+	var once sync.Once
+	stop := h.manager.mediacoreCoordinator.RegisterEventCallback(func(ev player.Event) bool {
+		if match(ev) {
+			once.Do(func() { close(seen) })
+			return false
+		}
+		return true
+	})
+	t.Cleanup(stop)
+	return func() {
+		t.Helper()
+		select {
+		case <-seen:
+		case <-time.After(playlistTestDeadline):
+			t.Fatal("the media core never passed the event on")
+		}
+	}
 }
 
 func (h *playlistTestWrapper) waitForClientSubscriber(t *testing.T, id string) {
@@ -783,21 +901,27 @@ func (m *recordingPlaylistWSEventManager) waitForPlayEpisode(t *testing.T, episo
 
 	var found ServerEvent
 	require.Eventually(t, func() bool {
-		m.mu.Lock()
-		defer m.mu.Unlock()
-		for _, directed := range m.directed {
-			event, ok := directed.payload.(ServerEvent)
-			if !ok || directed.eventType != string(events.PlaylistEvent) || event.Type != ServerEventPlayEpisode {
-				continue
-			}
-			if payload, ok := event.Payload.(playEpisodePayload); ok && payload.PlaylistEpisode == episode {
-				found = event
-				return true
-			}
-		}
-		return false
+		var ok bool
+		found, ok = m.findPlayEpisode(episode)
+		return ok
 	}, playlistTestDeadline, 5*time.Millisecond, "no play-episode event for episode %s", episode.Episode.AniDBEpisode)
 	return found
+}
+
+// findPlayEpisode returns a "play episode" event sent so far for that episode, if any.
+func (m *recordingPlaylistWSEventManager) findPlayEpisode(episode *anime.PlaylistEpisode) (ServerEvent, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, directed := range m.directed {
+		event, ok := directed.payload.(ServerEvent)
+		if !ok || directed.eventType != string(events.PlaylistEvent) || event.Type != ServerEventPlayEpisode {
+			continue
+		}
+		if payload, ok := event.Payload.(playEpisodePayload); ok && payload.PlaylistEpisode == episode {
+			return event, true
+		}
+	}
+	return ServerEvent{}, false
 }
 
 func (m *recordingPlaylistWSEventManager) SendEvent(t string, payload interface{}) {
