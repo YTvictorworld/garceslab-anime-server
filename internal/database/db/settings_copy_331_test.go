@@ -92,25 +92,29 @@ func TestUpsertSettingsKeepsItsOwnCopy(t *testing.T) {
 	assert.Equal(t, "192.0.2.10", got.Torrent.QBittorrentHost)
 }
 
-// Review of #331: gorm saves a zero field whose column has a default (Discord's
-// RichPresenceUseMediaTitleStatus) with that default and sets it in the row it wrote. The value
-// UpsertSettings returns and the cache show what was saved, as before #331, when the row shared
-// that section with them; the copies added by #331 had lost it.
-func TestUpsertSettingsKeepsTheColumnDefaultsItSaved(t *testing.T) {
+// Review of #331: the value UpsertSettings returns, the cache and the database row hold the same
+// settings, and the caller and the cache don't share a section. It used to check that a false
+// RichPresenceUseMediaTitleStatus came back as the column's gorm default (true); that default
+// was the bug #337 fixed, and a false is now saved as false everywhere (once the settings row
+// exists: the first save turns the option on).
+func TestUpsertSettingsReturnsAndCachesWhatItSaved(t *testing.T) {
 	database := newSettingsTestDatabase(t)
+	_, err := database.UpsertSettings(savedSettings())
+	require.NoError(t, err)
 	in := savedSettings()
 	in.Discord = &models.DiscordSettings{RichPresenceUseMediaTitleStatus: false}
 	out, err := database.UpsertSettings(in)
 	require.NoError(t, err)
-	assert.True(t, out.Discord.RichPresenceUseMediaTitleStatus, "the returned value")
+	assert.False(t, out.Discord.RichPresenceUseMediaTitleStatus, "the returned value")
 
 	got, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.True(t, got.Discord.RichPresenceUseMediaTitleStatus, "the cache")
+	assert.False(t, got.Discord.RichPresenceUseMediaTitleStatus, "the cache")
 
 	forgetCachedSettings(t, database)
 	loaded, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.True(t, loaded.Discord.RichPresenceUseMediaTitleStatus, "the database row")
+	assert.False(t, loaded.Discord.RichPresenceUseMediaTitleStatus, "the database row")
+	assert.Equal(t, got.Discord, loaded.Discord, "the cache holds what the database holds")
 	assert.NotSame(t, out.Discord, got.Discord, "the caller and the cache don't share the section")
 }

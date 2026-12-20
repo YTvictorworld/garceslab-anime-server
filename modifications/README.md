@@ -22,6 +22,7 @@ modifications/<topic>/<YYYY-MM>-<slug>.md
 | `dependencies/` | Dependency updates that needed code changes |
 | `playback-and-debrid/` | Starting and running playback, debrid services (TorBox) |
 | `privacy/` | What the server logs or shares |
+| `settings/` | Saving and loading the app settings |
 | `profiles/` | Local profiles, viewer sessions, per-profile settings, plugins acting for a profile |
 | `tv-updates/` | The proxy to the TV app updater |
 

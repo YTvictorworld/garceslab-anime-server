@@ -267,7 +267,16 @@ type DiscordSettings struct {
 	RichPresenceHideSeanimeRepositoryButton bool `gorm:"column:rich_presence_hide_seanime_repository_button" json:"richPresenceHideSeanimeRepositoryButton"`
 	RichPresenceShowAniListMediaButton      bool `gorm:"column:rich_presence_show_anilist_media_button" json:"richPresenceShowAniListMediaButton"`
 	RichPresenceShowAniListProfileButton    bool `gorm:"column:rich_presence_show_anilist_profile_button" json:"richPresenceShowAniListProfileButton"`
-	RichPresenceUseMediaTitleStatus         bool `gorm:"column:rich_presence_use_media_title_status;default:true" json:"richPresenceUseMediaTitleStatus"`
+	// RichPresenceUseMediaTitleStatus starts on (NewDiscordSettings). It has no gorm default: gorm
+	// saved the default instead of false, so turning it off never stuck (#337).
+	RichPresenceUseMediaTitleStatus bool `gorm:"column:rich_presence_use_media_title_status" json:"richPresenceUseMediaTitleStatus"`
+}
+
+// NewDiscordSettings returns the Discord settings a new installation starts with. The first save
+// of the app settings (no settings row yet) turns RichPresenceUseMediaTitleStatus on, and uses
+// these when it has no Discord settings.
+func NewDiscordSettings() *DiscordSettings {
+	return &DiscordSettings{RichPresenceUseMediaTitleStatus: true}
 }
 
 type NotificationSettings struct {
