@@ -8,12 +8,12 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	gojautil "seanime/internal/modules/extensions/application/gojautil"
-	"sync"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"

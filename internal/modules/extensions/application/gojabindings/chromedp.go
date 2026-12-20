@@ -156,13 +156,17 @@ func BindChromeDP(vm *goja.Runtime, vmLock sync.Locker) *ChromeDP {
 	return bindChromeDP(vm, nil, vmLock)
 }
 
-// BindChromeDPWithScheduler binds the ChromeDP utilities to the VM
+// BindChromeDPWithScheduler binds the ChromeDP utilities to a VM that scheduler (not nil) owns.
 func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) *ChromeDP {
 	return bindChromeDP(vm, scheduler, nil)
 }
 
 // bindChromeDP binds them for a runtime owned by scheduler or, without one, through vmLock.
 func bindChromeDP(vm *goja.Runtime, scheduler *gojautil.Scheduler, vmLock sync.Locker) *ChromeDP {
+	if scheduler == nil && vmLock == nil {
+		// The callbacks would run on vm with nothing serialising them (S-18b (e)).
+		panic("goja_bindings: ChromeDP bound without a scheduler or the runtime's lock")
+	}
 	var c *ChromeDP
 	if scheduler != nil {
 		c = NewChromeDPWithScheduler(vm, scheduler)

@@ -1,12 +1,12 @@
 package goja_bindings
 
 import (
+	"sync"
 	"sync/atomic"
 	"testing"
 
 	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/testutil/leakcheck"
-	"sync"
 
 	"github.com/dop251/goja"
 )

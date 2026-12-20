@@ -3,13 +3,13 @@ package goja_bindings
 import (
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/testutil/leakcheck"
-	"sync"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"

@@ -254,6 +254,10 @@ type fetchResult struct {
 // manager's RuntimeLock of vm): the goroutine that uses vm holds it, and the request goroutines
 // take it to settle the promises.
 func BindFetch(extensionId string, vm *goja.Runtime, vmLock sync.Locker, allowedDomains ...[]string) *Fetch {
+	if vmLock == nil {
+		// The request goroutines would settle promises on vm with nothing serialising them.
+		panic("goja_bindings: fetch bound without the runtime's lock")
+	}
 
 	ad := []string{"*"}
 	if len(allowedDomains) > 0 {

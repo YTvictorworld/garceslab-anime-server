@@ -1,11 +1,11 @@
 package goja_bindings
 
 import (
+	"sync"
 	"testing"
 	"time"
 
 	gojautil "seanime/internal/modules/extensions/application/gojautil"
-	"sync"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"
