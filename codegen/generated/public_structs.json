@@ -66677,6 +66677,15 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "beforePanicStop",
+        "jsonName": "beforePanicStop",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -70010,6 +70019,15 @@
         "usedTypescriptType": "Once",
         "usedStructName": "sync.Once",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadStreamLockedHook",
+        "jsonName": "loadStreamLockedHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       }
@@ -76688,6 +76706,24 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "statusUpdateHook",
+        "jsonName": "statusUpdateHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "dispatchHook",
+        "jsonName": "dispatchHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -76718,6 +76754,17 @@
         "comments": []
       },
       {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "isClosed",
         "jsonName": "isClosed",
         "goType": "atomic.Bool",
@@ -76729,8 +76776,17 @@
         "comments": []
       },
       {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "doneOnce",
+        "jsonName": "doneOnce",
         "goType": "sync.Once",
         "typescriptType": "Once",
         "usedTypescriptType": "Once",
