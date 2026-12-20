@@ -13,7 +13,7 @@ import (
 
 // Garceslab Anime (#285): a hook that got past its pool's closed check right before the unload
 // finds the pool empty and creates a runtime, which binds $storage. That must not register a
-// storage state for the unloaded load: nothing would stop it, and the global registry would keep
+// storage state for the unloaded load: nothing would stop it, and the registry would keep
 // it and the plugin's extension in memory forever.
 func TestPluginLateHookRuntimeAfterUnloadLeavesNoStorageBehind(t *testing.T) {
 	env := newPluginLeakEnv(t)
@@ -27,7 +27,7 @@ func TestPluginLateHookRuntimeAfterUnloadLeavesNoStorageBehind(t *testing.T) {
 
 	var freed atomic.Int32
 	func() {
-		p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+		p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, env.appContext, func(string) {})
 		require.NoError(t, err)
 		pool := p.pool
 		p.ClearInterrupt()

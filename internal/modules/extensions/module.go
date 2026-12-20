@@ -1,10 +1,12 @@
 // Package extensions is the extensions module: the extension repository (installing, loading and
-// listing the JavaScript extensions and plugins) and its routes, refactor step S-18b (see
-// README.md). The plugin API (internal/plugin) and the JavaScript runtime (internal/goja) are
-// still legacy packages the repository uses.
+// listing the JavaScript extensions and plugins), the plugin API (application/plugin, with its UI
+// and prompts; since S-18b (b)), the plugins' storage table (infrastructure/sqlite) and the
+// extension routes, refactor step S-18b (see README.md). The JavaScript runtime (internal/goja)
+// and the hook manager (internal/hook) are still legacy packages the repository uses.
 //
 // This file wires the module (only internal/host imports it): New builds the extension repository
-// from what host passes in Deps. Other code uses the module only through contracts/.
+// from what host passes in Deps, with the plugin app context that core gives the app's modules
+// through SetPluginModules. Other code uses the module only through contracts/.
 package extensions
 
 import (
@@ -12,9 +14,10 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/modules/extensions/webapi"
-	"seanime/internal/plugin/prompt"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 
@@ -60,6 +63,7 @@ func New(deps Deps) *Module {
 			FileCacher:       deps.FileCacher,
 			HookManager:      deps.HookManager,
 			ExtensionBankRef: deps.ExtensionBankRef,
+			PluginDataStore:  sqlite.PluginDataStore{},
 		}),
 		wsEventManager: deps.WSEventManager,
 	}
@@ -68,8 +72,22 @@ func New(deps Deps) *Module {
 // Repository is the extension repository, through the module's contract.
 func (m *Module) Repository() extension.Repository { return m.repository }
 
-// PromptManager is the repository's plugin prompt manager (plugins ask the user through it).
-func (m *Module) PromptManager() *prompt.Manager { return m.repository.PromptManager() }
+// PluginModules are the app's modules and actions the plugin API uses (the fields of its plugin
+// app context), with the types of their action groups. Core gives them through internal/host
+// (SetPluginModules); a nil field leaves the value as it is.
+type (
+	PluginModules          = plugin.AppContextModules
+	PluginAuthActions      = plugin.AuthActions
+	PluginAnilistActions   = plugin.AnilistActions
+	PluginSettingsActions  = plugin.SettingsActions
+	PluginExtensionActions = plugin.ExtensionActions
+)
+
+// SetPluginModules gives the plugin API the app's modules (the repository's plugin app context,
+// which was the package-level plugin.GlobalAppContext before refactor step S-18b).
+func (m *Module) SetPluginModules(modules PluginModules) {
+	m.repository.PluginContext().SetModulesPartial(modules)
+}
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
 func (m *Module) SetPorts(ports Ports) {

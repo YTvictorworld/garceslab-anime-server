@@ -70,8 +70,10 @@ what the `auto-watching` example plugin does, for direct and relayed playback.
 - `internal/modules/profiles/contracts/attribution.go`: `AttributePlayback`, the rule above (pure function).
 - `internal/core/profiles_attribution.go`: `ProfilesRuntime.PlaybackProfileContext`, which
   builds the claims from the viewer sessions and the relayed lane.
-- `internal/plugin/profiles.go`: `ProfileContext()` and `ProfileContextFor(mediaID)`, set by
-  core; the bindings in `internal/plugin/anilist.go` and `anime.go` use them.
+- `internal/modules/extensions/application/plugin/profiles.go`: the plugin app context's
+  `ProfileContext()` and `ProfileContextFor(mediaID)`; core gives them from the profiles runtime
+  (`ProfilesRuntime.PluginProfileContext` and `PlaybackProfileContext`, through
+  `ExtensionsParts.SetPluginModules`); the bindings in `anilist.go` and `anime.go` there use them.
 - Tests: `internal/modules/profiles/contracts/attribution_test.go` and
   `internal/handlers/profiles_plugin_attribution_test.go` (direct play through the routes,
   two profiles, no playback, guest, relayed lane, with enforcement on and off).

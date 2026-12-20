@@ -1,0 +1,734 @@
+{
+  "a": {
+    "('x')": "throws: href is required",
+    "()": "throws: href is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x",
+        "target": "_blank"
+      },
+      "type": "a"
+    },
+    "({label: 1})": "throws: href is required",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: href is required"
+  },
+  "alert": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "intent": "info"
+      },
+      "type": "alert"
+    },
+    "()": {
+      "key": "",
+      "props": {
+        "intent": "info"
+      },
+      "type": "alert"
+    },
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "intent": "info"
+      },
+      "type": "alert"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {
+        "intent": "info"
+      },
+      "type": "alert"
+    },
+    "({style: 1})": {
+      "key": "",
+      "props": {
+        "intent": "info"
+      },
+      "type": "alert"
+    },
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "intent": "info"
+      },
+      "type": "alert"
+    }
+  },
+  "anchor": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "target": "_blank",
+        "text": "x"
+      },
+      "type": "anchor"
+    },
+    "()": "throws: text is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: text is required",
+    "({label: 1})": "throws: text is required",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: text is required"
+  },
+  "badge": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "intent": "gray",
+        "size": "md",
+        "text": "x"
+      },
+      "type": "badge"
+    },
+    "()": "throws: text is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: text is required",
+    "({label: 1})": "throws: text is required",
+    "({style: 1})": "throws: text is required",
+    "({unknown: 1})": "throws: text is required"
+  },
+  "button": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "label": "x",
+        "loading": false
+      },
+      "type": "button"
+    },
+    "()": "throws: label is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: label is required",
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: label is required"
+  },
+  "checkbox": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "label": "x",
+        "value": false
+      },
+      "type": "checkbox"
+    },
+    "()": "throws: label is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: label is required",
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: label is required"
+  },
+  "css": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "css": "x"
+      },
+      "type": "css"
+    },
+    "()": "throws: css is required",
+    "({className: 1})": "throws: css is required",
+    "({items: 'x'})": "throws: css is required",
+    "({label: 1})": "throws: css is required",
+    "({style: 1})": "throws: css is required",
+    "({unknown: 1})": "throws: css is required"
+  },
+  "div": {
+    "('x')": {
+      "key": "",
+      "props": {},
+      "type": "div"
+    },
+    "()": {
+      "key": "",
+      "props": {},
+      "type": "div"
+    },
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "div"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {},
+      "type": "div"
+    },
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": {
+      "key": "",
+      "props": {},
+      "type": "div"
+    }
+  },
+  "dropdownMenu": {
+    "('x')": "throws: trigger is required",
+    "()": "throws: trigger is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "dropdown-menu"
+    },
+    "({label: 1})": "throws: trigger is required",
+    "({style: 1})": "throws: trigger is required",
+    "({unknown: 1})": "throws: trigger is required"
+  },
+  "dropdownMenuItem": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "item": "x"
+      },
+      "type": "dropdown-menu-item"
+    },
+    "()": "throws: item is required",
+    "({className: 1})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "item": {
+          "className": 1
+        }
+      },
+      "type": "dropdown-menu-item"
+    },
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "item": {
+          "items": "x"
+        }
+      },
+      "type": "dropdown-menu-item"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "item": {
+          "label": 1
+        }
+      },
+      "type": "dropdown-menu-item"
+    },
+    "({style: 1})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "item": {
+          "style": 1
+        }
+      },
+      "type": "dropdown-menu-item"
+    },
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "item": {
+          "unknown": 1
+        }
+      },
+      "type": "dropdown-menu-item"
+    }
+  },
+  "dropdownMenuLabel": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "label": "x"
+      },
+      "type": "dropdown-menu-label"
+    },
+    "()": "throws: label is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: label is required",
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: label is required",
+    "({unknown: 1})": "throws: label is required"
+  },
+  "dropdownMenuSeparator": {
+    "('x')": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    },
+    "()": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    },
+    "({className: 1})": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    },
+    "({items: 'x'})": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    },
+    "({style: 1})": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    },
+    "({unknown: 1})": {
+      "key": "",
+      "props": {},
+      "type": "dropdown-menu-separator"
+    }
+  },
+  "flex": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "direction": "row",
+        "gap": 2
+      },
+      "type": "flex"
+    },
+    "()": {
+      "key": "",
+      "props": {
+        "direction": "row",
+        "gap": 2
+      },
+      "type": "flex"
+    },
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "direction": "row",
+        "gap": 2,
+        "items": "x"
+      },
+      "type": "flex"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {
+        "direction": "row",
+        "gap": 2
+      },
+      "type": "flex"
+    },
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "direction": "row",
+        "gap": 2
+      },
+      "type": "flex"
+    }
+  },
+  "img": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "src": "x"
+      },
+      "type": "img"
+    },
+    "()": "throws: src is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: src is required",
+    "({label: 1})": "throws: src is required",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: src is required"
+  },
+  "input": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "label": "x",
+        "textarea": false,
+        "value": ""
+      },
+      "type": "input"
+    },
+    "()": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "textarea": false,
+        "value": ""
+      },
+      "type": "input"
+    },
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "textarea": false,
+        "value": ""
+      },
+      "type": "input"
+    },
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "textarea": false,
+        "value": ""
+      },
+      "type": "input"
+    }
+  },
+  "modal": {
+    "('x')": "throws: trigger is required",
+    "()": "throws: trigger is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x",
+        "open": false
+      },
+      "type": "modal"
+    },
+    "({label: 1})": "throws: trigger is required",
+    "({style: 1})": "throws: trigger is required",
+    "({unknown: 1})": "throws: trigger is required"
+  },
+  "p": {
+    "('x')": "throws: items is required",
+    "()": "throws: items is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "p"
+    },
+    "({label: 1})": "throws: items is required",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: items is required"
+  },
+  "popover": {
+    "('x')": "throws: trigger is required",
+    "()": "throws: trigger is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "popover"
+    },
+    "({label: 1})": "throws: trigger is required",
+    "({style: 1})": "throws: trigger is required",
+    "({unknown: 1})": "throws: trigger is required"
+  },
+  "radioGroup": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "label": "x",
+        "value": ""
+      },
+      "type": "radio-group"
+    },
+    "()": "throws: label is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: label is required",
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: label is required"
+  },
+  "select": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "label": "x",
+        "value": ""
+      },
+      "type": "select"
+    },
+    "()": "throws: label is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: label is required",
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: label is required"
+  },
+  "span": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "text": "x"
+      },
+      "type": "span"
+    },
+    "()": "throws: text is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "span"
+    },
+    "({label: 1})": "throws: text is required",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: text is required"
+  },
+  "stack": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "gap": 2
+      },
+      "type": "stack"
+    },
+    "()": {
+      "key": "",
+      "props": {
+        "gap": 2
+      },
+      "type": "stack"
+    },
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "gap": 2,
+        "items": "x"
+      },
+      "type": "stack"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {
+        "gap": 2
+      },
+      "type": "stack"
+    },
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "gap": 2
+      },
+      "type": "stack"
+    }
+  },
+  "switch": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "disabled": false,
+        "label": "x",
+        "value": false
+      },
+      "type": "switch"
+    },
+    "()": "throws: label is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: label is required",
+    "({label: 1})": "throws: expected string, got int64",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: label is required"
+  },
+  "tabs": {
+    "('x')": "throws: items is required",
+    "()": "throws: items is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "tabs"
+    },
+    "({label: 1})": "throws: items is required",
+    "({style: 1})": "throws: items is required",
+    "({unknown: 1})": "throws: items is required"
+  },
+  "tabsContent": {
+    "('x')": "throws: value is required",
+    "()": "throws: value is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "tabs-content"
+    },
+    "({label: 1})": "throws: value is required",
+    "({style: 1})": "throws: value is required",
+    "({unknown: 1})": "throws: value is required"
+  },
+  "tabsList": {
+    "('x')": "throws: items is required",
+    "()": "throws: items is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "items": "x"
+      },
+      "type": "tabs-list"
+    },
+    "({label: 1})": "throws: items is required",
+    "({style: 1})": "throws: items is required",
+    "({unknown: 1})": "throws: items is required"
+  },
+  "tabsTrigger": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "item": "x"
+      },
+      "type": "tabs-trigger"
+    },
+    "()": "throws: item is required",
+    "({className: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "className": 1
+        }
+      },
+      "type": "tabs-trigger"
+    },
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "item": {
+          "items": "x"
+        }
+      },
+      "type": "tabs-trigger"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "label": 1
+        }
+      },
+      "type": "tabs-trigger"
+    },
+    "({style: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "style": 1
+        }
+      },
+      "type": "tabs-trigger"
+    },
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "unknown": 1
+        }
+      },
+      "type": "tabs-trigger"
+    }
+  },
+  "text": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "text": "x"
+      },
+      "type": "text"
+    },
+    "()": "throws: text is required",
+    "({className: 1})": "throws: expected string, got int64",
+    "({items: 'x'})": "throws: text is required",
+    "({label: 1})": "throws: text is required",
+    "({style: 1})": "throws: expected object, got int64",
+    "({unknown: 1})": "throws: text is required"
+  },
+  "tooltip": {
+    "('x')": {
+      "key": "",
+      "props": {
+        "item": "x"
+      },
+      "type": "tooltip"
+    },
+    "()": "throws: text is required",
+    "({className: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "className": 1
+        }
+      },
+      "type": "tooltip"
+    },
+    "({items: 'x'})": {
+      "key": "",
+      "props": {
+        "item": {
+          "items": "x"
+        }
+      },
+      "type": "tooltip"
+    },
+    "({label: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "label": 1
+        }
+      },
+      "type": "tooltip"
+    },
+    "({style: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "style": 1
+        }
+      },
+      "type": "tooltip"
+    },
+    "({unknown: 1})": {
+      "key": "",
+      "props": {
+        "item": {
+          "unknown": 1
+        }
+      },
+      "type": "tooltip"
+    }
+  }
+}

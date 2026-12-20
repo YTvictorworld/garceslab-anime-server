@@ -4,6 +4,7 @@ import (
 	"context"
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 	"seanime/internal/util"
@@ -16,8 +17,8 @@ type GojaMangaProvider struct {
 	*gojaProviderBase
 }
 
-func NewGojaMangaProvider(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface) (hibikemanga.Provider, *GojaMangaProvider, error) {
-	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager)
+func NewGojaMangaProvider(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) (hibikemanga.Provider, *GojaMangaProvider, error) {
+	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager, appContext)
 	if err != nil {
 		return nil, nil, err
 	}

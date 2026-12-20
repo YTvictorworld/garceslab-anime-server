@@ -45,8 +45,8 @@ var additionalStructNames = []string{
 	"player.SkipData",
 	"parked/mpvcore/contracts.InSightData",
 	"player.OnlinestreamParams",
-	"plugin_ui.WebviewSlot",
-	"plugin_ui.WebviewOptions",
+	"modules/extensions/application/plugin/ui.WebviewSlot",
+	"modules/extensions/application/plugin/ui.WebviewOptions",
 	"modules/playback/infrastructure/videocore.InSightData",
 	// The InSight route's answer (S-15 (c)): the handler names it in @returns but can't import the
 	// module's infrastructure, so codegen can't find it through the file's imports.

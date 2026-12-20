@@ -24,7 +24,6 @@ func TestTSPrefixForPackage_TodayPathsKeepTheirPrefix(t *testing.T) {
 		{"seanime/internal/episodetags", "episodetags", "EpisodeTags_"},
 		{"seanime/internal/titleindex", "titleindex", "TitleIndex_"},
 		{"seanime/internal/tvupdates", "tvupdates", "TVUpdates_"},
-		{"seanime/internal/plugin/ui", "plugin_ui", "PluginUI_"},
 		{"seanime/internal/handlers", "handlers", ""},
 		{"seanime/internal/profiles", "profiles", ""},
 		{"seanime/internal/core", "core", "INTERNAL_"},
@@ -137,6 +136,10 @@ func TestTSPrefixForPackage_MovedPackagesKeepTheirPrefix(t *testing.T) {
 		{modulesImportPath + "/extensions/contracts", "extension", "Extension_"},
 		{modulesImportPath + "/extensions/contracts/hibike/customsource", "hibikecustomsource", "HibikeCustomSource_"},
 		{modulesImportPath + "/extensions/contracts/hibike/tracker", "hibiketracker", ""},
+		// The plugin API (S-18b (b)).
+		{modulesImportPath + "/extensions/application/plugin", "plugin", ""},
+		{modulesImportPath + "/extensions/application/plugin/prompt", "prompt", ""},
+		{modulesImportPath + "/extensions/application/plugin/ui", "plugin_ui", "PluginUI_"},
 	}
 	for _, c := range cases {
 		got, err := tsPrefixForPackage(c.importPath, c.pkgName)

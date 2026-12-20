@@ -4,6 +4,7 @@ import (
 	"context"
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/util"
@@ -15,8 +16,8 @@ type GojaAnimeTorrentProvider struct {
 	*gojaProviderBase
 }
 
-func NewGojaAnimeTorrentProvider(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface) (hibiketorrent.AnimeProvider, *GojaAnimeTorrentProvider, error) {
-	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager)
+func NewGojaAnimeTorrentProvider(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) (hibiketorrent.AnimeProvider, *GojaAnimeTorrentProvider, error) {
+	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager, appContext)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -1,0 +1,292 @@
+== component props
+divComponentProps (4)
+  items type=array required=false shorthand=true default=<nil> validate=none
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  onClick type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+flexComponentProps (5)
+  items type=array required=false shorthand=true default=<nil> validate=none
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  gap type=number required=false shorthand=false default=2 validate: nil="expected number, got nil" string="expected number, got string" float64=ok int64=ok bool="expected number, got bool" object="expected number, got map[string]interface {}" array="expected number, got []interface {}" func="expected number, got func()"
+  direction type=string required=false shorthand=false default="row" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+stackComponentProps (4)
+  items type=array required=false shorthand=true default=<nil> validate=none
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  gap type=number required=false shorthand=false default=2 validate: nil="expected number, got nil" string="expected number, got string" float64=ok int64=ok bool="expected number, got bool" object="expected number, got map[string]interface {}" array="expected number, got []interface {}" func="expected number, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+textComponentProps (3)
+  text type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+buttonComponentProps (8)
+  label type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  onClick type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  intent type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  loading type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  size type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+anchorComponentProps (6)
+  text type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  href type=string required=true shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  target type=string required=false shorthand=false default="_blank" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  onClick type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+inputComponentProps (11)
+  label type=string required=false shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  placeholder type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  value type=string required=false shorthand=false default="" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  onChange type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  onSelect type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  fieldRef type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  textarea type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  size type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+selectComponentProps (10)
+  label type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  placeholder type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  options type=array required=true shorthand=false default=<nil> validate: nil="options must be an array of objects" string="json: cannot unmarshal string into Go value of type []map[string]interface {}" float64="json: cannot unmarshal number into Go value of type []map[string]interface {}" int64="json: cannot unmarshal number into Go value of type []map[string]interface {}" bool="json: cannot unmarshal bool into Go value of type []map[string]interface {}" object="json: cannot unmarshal object into Go value of type []map[string]interface {}" array="json: cannot unmarshal string into .0 of type map[string]interface {}" func="json: unsupported type: func()"
+  value type=string required=false shorthand=false default="" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  onChange type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  fieldRef type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  size type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+checkboxComponentProps (8)
+  label type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  value type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  onChange type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  fieldRef type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  size type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+radioGroupComponentProps (9)
+  label type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  value type=string required=false shorthand=false default="" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  options type=array required=true shorthand=false default=<nil> validate: nil="options must be an array of objects" string="json: cannot unmarshal string into Go value of type []map[string]interface {}" float64="json: cannot unmarshal number into Go value of type []map[string]interface {}" int64="json: cannot unmarshal number into Go value of type []map[string]interface {}" bool="json: cannot unmarshal bool into Go value of type []map[string]interface {}" object="json: cannot unmarshal object into Go value of type []map[string]interface {}" array="json: cannot unmarshal string into .0 of type map[string]interface {}" func="json: unsupported type: func()"
+  onChange type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  fieldRef type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  size type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+switchComponentProps (9)
+  label type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  value type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  onChange type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  fieldRef type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  size type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  side type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+cssComponentProps (1)
+  css type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+tooltipComponentProps (4)
+  text type=string required=true shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  item type=any required=true shorthand=true default=<nil> validate=none
+  side type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  sideOffset type=number required=false shorthand=false default=<nil> validate: nil="expected number, got nil" string="expected number, got string" float64=ok int64=ok bool="expected number, got bool" object="expected number, got map[string]interface {}" array="expected number, got []interface {}" func="expected number, got func()"
+modalComponentProps (8)
+  trigger type=any required=true shorthand=false default=<nil> validate=none
+  title type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  description type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  items type=array required=false shorthand=false default=<nil> validate=none
+  footer type=array required=false shorthand=false default=<nil> validate=none
+  open type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  onOpenChange type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+dropdownMenuComponentProps (3)
+  trigger type=any required=true shorthand=false default=<nil> validate=none
+  items type=array required=true shorthand=false default=<nil> validate=none
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+dropdownMenuItemComponentProps (4)
+  item type=any required=true shorthand=true default=<nil> validate=none
+  onClick type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  disabled type=boolean required=false shorthand=false default=false validate: nil="expected boolean, got nil" string="expected boolean, got string" float64="expected boolean, got float64" int64="expected boolean, got int64" bool=ok object="expected boolean, got map[string]interface {}" array="expected boolean, got []interface {}" func="expected boolean, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+dropdownMenuSeparatorComponentProps (0)
+dropdownMenuLabelComponentProps (2)
+  label type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+popoverComponentProps (3)
+  trigger type=any required=true shorthand=false default=<nil> validate=none
+  items type=array required=true shorthand=false default=<nil> validate=none
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+aComponentProps (6)
+  href type=string required=true shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  items type=array required=true shorthand=true default=<nil> validate=none
+  target type=string required=false shorthand=false default="_blank" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  onClick type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+pComponentProps (3)
+  items type=array required=true shorthand=true default=<nil> validate=none
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+alertComponentProps (4)
+  title type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  description type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  intent type=string required=false shorthand=false default="info" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+tabsComponentProps (3)
+  defaultValue type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  items type=array required=true shorthand=true default=<nil> validate=none
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+tabsTriggerComponentProps (2)
+  item type=any required=true shorthand=true default=<nil> validate=none
+  value type=string required=true shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+tabsContentComponentProps (3)
+  value type=string required=true shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  items type=array required=true shorthand=true default=<nil> validate=none
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+badgeComponentProps (4)
+  text type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  intent type=string required=false shorthand=false default="gray" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  size type=string required=false shorthand=false default="md" validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+tabsListComponentProps (2)
+  items type=array required=true shorthand=true default=<nil> validate=none
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+spanComponentProps (4)
+  text type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  items type=array required=false shorthand=false default=<nil> validate=none
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+imgComponentProps (6)
+  src type=string required=true shorthand=true default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  alt type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  width type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  height type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+  style type=object required=false shorthand=false default=<nil> validate: nil="expected object, got nil" string="expected object, got string" float64="expected object, got float64" int64="expected object, got int64" bool="expected object, got bool" object=ok array="expected object, got []interface {}" func="expected object, got func()"
+  className type=string required=false shorthand=false default=<nil> validate: nil="expected string, got nil" string=ok float64="expected string, got float64" int64="expected string, got int64" bool="expected string, got bool" object="expected string, got map[string]interface {}" array="expected string, got []interface {}" func="expected string, got func()"
+== webview slots
+screen
+fixed
+after-home-screen-toolbar
+home-screen-bottom
+schedule-screen-top
+schedule-screen-bottom
+anime-screen-bottom
+after-anime-entry-episode-list
+before-anime-entry-episode-list
+manga-screen-bottom
+manga-entry-screen-bottom
+after-manga-entry-chapter-list
+after-discover-screen-header
+after-media-entry-details
+after-media-entry-form
+== dangerous names (attribute, property)
+"onclick": true true
+"ONCLICK": true true
+"onClick": true true
+"ondblclick": true true
+"onmousedown": true true
+"onmouseup": true true
+"onmouseover": true true
+"onmousemove": true true
+"onmouseout": true true
+"onkeydown": true true
+"onkeyup": true true
+"onkeypress": true true
+"onload": true true
+"onunload": true true
+"onabort": true true
+"onerror": true true
+"onresize": true true
+"onscroll": true true
+"onblur": true true
+"onchange": true true
+"onfocus": true true
+"onreset": true true
+"onselect": true true
+"onsubmit": true true
+"ondrag": true true
+"ondragend": true true
+"ondragenter": true true
+"ondragleave": true true
+"ondragover": true true
+"ondragstart": true true
+"ondrop": true true
+"onanimationstart": true false
+"onanimationend": true false
+"onanimationiteration": true false
+"ontransitionend": true false
+"OnTransitionEnd": true false
+"innerhtml": false true
+"innerHTML": false true
+"outerhtml": false true
+"OUTERHTML": false true
+"onpointerdown": false false
+"class": false false
+"style": false false
+"href": false false
+"src": false false
+"": false false
+"o": false false
+== dangerous html
+"": false
+"<b>x</b>": false
+"<SCRIPT>x</SCRIPT>": true
+"JavaScript:alert(1)": true
+"<a onclick=1>": true
+"<a ONCLICK =1>": true
+"<a onclick  = 1>": true
+"<a onclick>": false
+"<a onanimationstart=1>": false
+"<a ondrop=1>": true
+"<a onpointerdown=1>": false
+"a=b": false
+"jj": false
+<x onclick=1>: true
+<x ondblclick=1>: true
+<x onmousedown=1>: true
+<x onmouseup=1>: true
+<x onmouseover=1>: true
+<x onmousemove=1>: true
+<x onmouseout=1>: true
+<x onkeydown=1>: true
+<x onkeyup=1>: true
+<x onkeypress=1>: true
+<x onload=1>: true
+<x onunload=1>: true
+<x onabort=1>: true
+<x onerror=1>: true
+<x onresize=1>: true
+<x onscroll=1>: true
+<x onblur=1>: true
+<x onchange=1>: true
+<x onfocus=1>: true
+<x onreset=1>: true
+<x onselect=1>: true
+<x onsubmit=1>: true
+<x ondrag=1>: true
+<x ondragend=1>: true
+<x ondragenter=1>: true
+<x ondragleave=1>: true
+<x ondragover=1>: true
+<x ondragstart=1>: true
+<x ondrop=1>: true
+<x onanimationend=1>: false
+<x ontransitionend=1>: false
+<x oninput=1>: false
+== dangerous attribute values and css
+src="javascript:alert(1)": true
+HREF="  JAVASCRIPT:alert(1)": true
+href="data:text/html,abc": true
+href="DATA:TEXT/HTML;base64,abc": true
+src="data:image/png;base64,abc": false
+title="javascript:alert(1)": false
+src="javascript": false
+css "": false
+css "color: red": false
+css "background: url(JavaScript:x)": true
+css "width: EXPRESSION(1)": true
+css "-MOZ-BINDING: url(x)": true

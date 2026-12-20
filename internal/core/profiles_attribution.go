@@ -39,6 +39,14 @@ func (rt *ProfilesRuntime) playbackClaims() []profiles.PlaybackClaim {
 	return claims
 }
 
+// PluginProfileContext is the context of the plugins' calls that are not about one anime
+// (collection reads, refresh): the profile that owns the playback in progress, if exactly one
+// does (PlaybackProfileContext(0)).
+func (rt *ProfilesRuntime) PluginProfileContext() context.Context {
+	ctx, _ := rt.PlaybackProfileContext(0)
+	return ctx
+}
+
 // PlaybackProfileContext returns the context a call without a request context
 // acts in: the profile that owns the playback of mediaID (mediaID <= 0: of any
 // playback). Only one owner may match; with none it falls back to the relayed

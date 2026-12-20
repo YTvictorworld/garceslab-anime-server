@@ -8,6 +8,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_bindings"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	gojautil "seanime/internal/util/goja"
@@ -25,7 +26,7 @@ func setupTestVM(t *testing.T) *goja.Runtime {
 	vm.SetParserOptions(parser.WithDisableSourceMaps)
 	logger := util.NewLogger()
 	ext := &extension.Extension{}
-	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger))
+	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
 	goja_bindings.BindFetch("test", vm)
 	fm := extension_repo.FieldMapper{}
 	vm.SetFieldNameMapper(fm)
@@ -101,7 +102,7 @@ func TestUserConfig(t *testing.T) {
 			},
 		},
 	}
-	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger))
+	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
 	goja_bindings.BindFetch("test", vm)
 	extension_repo.BindUserConfig(vm, ext, util.NewLogger())
 
@@ -126,7 +127,7 @@ func TestByteSliceToUint8Array(t *testing.T) {
 	vm.Set("data", data)
 
 	ext := &extension.Extension{}
-	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger))
+	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
 	goja_bindings.BindFetch("test", vm)
 
 	// JavaScript code to verify the type and contents of 'data'

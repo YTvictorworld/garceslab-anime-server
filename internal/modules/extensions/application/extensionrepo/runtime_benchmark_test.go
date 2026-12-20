@@ -11,6 +11,7 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"testing"
@@ -32,9 +33,10 @@ func BenchmarkGojaProviderStartup(b *testing.B) {
 		Type:     extension.TypeAnimeTorrentProvider,
 		Payload:  asyncAnimeTorrentProviderPayload,
 	}
+	appContext := plugin.NewAppContext() // the repository's, shared by every provider it loads
 	b.ReportAllocs()
 	for b.Loop() {
-		_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, runtimeManager, wsEventManager)
+		_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, runtimeManager, wsEventManager, appContext)
 		if err != nil {
 			b.Fatal(err)
 		}

@@ -8,11 +8,12 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/application/plugin"
+	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/plugin/prompt"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"seanime/internal/util/result"
@@ -48,6 +49,10 @@ type (
 
 		client        *http.Client
 		promptManager *prompt.Manager
+		// pluginContext is the plugin app context: the plugin API's access to the app's modules,
+		// which core gives it through the extensions module (it was the package-level
+		// plugin.GlobalAppContext before refactor step S-18b).
+		pluginContext plugin.AppContext
 
 		// Cache the of all built-in extensions when they're first loaded
 		// This is used to quickly determine if an extension is built-in or not and to reload them
@@ -147,6 +152,8 @@ type NewRepositoryOptions struct {
 	FileCacher       *filecache.Cacher
 	HookManager      hook.Manager
 	ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+	// PluginDataStore keeps the plugins' $storage data (the module's infrastructure/sqlite).
+	PluginDataStore plugin.PluginDataStore
 }
 
 func NewRepository(opts *NewRepositoryOptions) *Repository {
@@ -172,6 +179,13 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 	}
 
 	ret.loadOnlyType.Store([]extension.Type{})
+
+	ret.pluginContext = plugin.NewAppContext()
+	if opts.Logger != nil {
+		ret.pluginContext.SetLogger(opts.Logger)
+	}
+	ret.pluginContext.SetPluginDataStore(opts.PluginDataStore)
+	ret.pluginContext.SetModulesPartial(plugin.AppContextModules{PromptManager: ret.promptManager})
 
 	firstExtensionLoadedCtx, firstExtensionLoadedCancel := context.WithCancel(context.Background())
 	ret.firstExternalExtensionLoadedFunc = firstExtensionLoadedCancel
@@ -216,6 +230,11 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 
 func (r *Repository) PromptManager() *prompt.Manager {
 	return r.promptManager
+}
+
+// PluginContext is the plugin app context the repository's plugins and providers use.
+func (r *Repository) PluginContext() plugin.AppContext {
+	return r.pluginContext
 }
 
 func (r *Repository) LoadOnlyWrapper(only []extension.Type, loadFunc func()) {

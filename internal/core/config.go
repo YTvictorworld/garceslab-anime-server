@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/catalog/fillermanager"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/constants"
 	"seanime/internal/database/db"
@@ -26,7 +27,6 @@ import (
 	"seanime/internal/modules/profiles/contracts/sessions"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
-	"seanime/internal/plugin/prompt"
 	"seanime/internal/profiles/metadata"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
@@ -175,13 +175,77 @@ type ExtensionsDeps struct {
 
 // ExtensionsParts are the extensions module's parts core uses: the extension repository through
 // the module's contract (loading the extensions at startup, the plugins' extension actions, the
-// custom source routes) and the plugin prompt manager, which core gives the plugin API.
+// custom source routes) and how core gives the plugin API the app's modules.
 type ExtensionsParts struct {
-	Repository    extension.Repository
-	PromptManager *prompt.Manager
+	Repository extension.Repository
+	// SetPluginModules gives the plugin API (the module's plugin app context) the app's modules;
+	// only the non-nil ones change. Core calls it as the modules are built and refreshed (it
+	// called the package-level plugin.GlobalAppContext before refactor step S-18b).
+	SetPluginModules func(modules PluginModules)
 	// Module is the extensions module (*extensions.Module), which internal/host adds to its
 	// modules once core.App exists (its routes need core.App).
 	Module any
+}
+
+// PluginModules are the app's modules and actions core gives the plugin API (ExtensionsParts.
+// SetPluginModules); internal/host passes them on to the extensions module field by field. A nil
+// field leaves the plugin API's value as it is.
+type PluginModules struct {
+	IsOfflineRef           *util.Ref[bool]
+	Database               *db.Database
+	AnimeLibraryPaths      *[]string
+	AnilistPlatformRef     *util.Ref[platform.Platform]
+	AnilistTransport       *anilistapi.Transport
+	MetadataProviderRef    *util.Ref[metadata_provider.Provider]
+	WSEventManager         events.WSEventManagerInterface
+	TorrentRepository      *torrent.Repository
+	DebridClientRepository playback.DebridClient
+	// DebridSettings returns the settings the debrid provider was set from (the playback module).
+	DebridSettings                  func() *models.DebridSettings
+	ContinuityManager               continuity.Manager
+	FileCacher                      *filecache.Cacher
+	MediastreamRepository           player.Transcoder
+	TorrentstreamRepository         *torrentstream.Repository
+	FillerManager                   *fillermanager.FillerManager
+	VideoCore                       player.VideoCore
+	MediacoreCoordinator            player.Coordinator
+	DirectStreamManager             player.DirectStreams
+	OnRefreshAnilistAnimeCollection func()
+	OnRefreshAnilistMangaCollection func()
+	// ProfileContext and ProfileContextFor give the profile a plugin acts for (profiles-hook),
+	// from the profiles runtime.
+	ProfileContext    func() context.Context
+	ProfileContextFor func(mediaID int) (ctx context.Context, reason string)
+	Auth              PluginAuthActions
+	Anilist           PluginAnilistActions
+	Settings          PluginSettingsActions
+	Extensions        PluginExtensionActions
+}
+
+// PluginAuthActions are the AniList login and logout a plugin can ask for (after a prompt).
+type PluginAuthActions struct {
+	Login  func(token string) error
+	Logout func() error
+}
+
+// PluginAnilistActions switch the AniList client (after a prompt).
+type PluginAnilistActions struct {
+	UseOfficialClient func() error
+	UseCustomClient   func(config anilistapi.CustomClientConfig) error
+}
+
+// PluginSettingsActions run after a plugin saved settings (after a prompt).
+type PluginSettingsActions struct {
+	OnSaved              func(settings *models.Settings)
+	OnMediastreamSaved   func(settings *models.MediastreamSettings)
+	OnTorrentstreamSaved func(settings *models.TorrentstreamSettings)
+	OnDebridSaved        func(settings *models.DebridSettings)
+}
+
+// PluginExtensionActions enable or disable an extension and name it (after a prompt).
+type PluginExtensionActions struct {
+	SetDisabled func(id string, disabled bool) error
+	GetName     func(id string) string
 }
 
 // PlaybackDeps are what core gives the playback module: the legacy parts its players and the

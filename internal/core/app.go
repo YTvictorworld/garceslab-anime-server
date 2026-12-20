@@ -26,7 +26,6 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
-	"seanime/internal/plugin"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/updater"
@@ -224,7 +223,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// Initialize hook manager for plugin event system
 	hookManager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
 	hook.SetGlobalHookManager(hookManager)
-	plugin.GlobalAppContext.SetLogger(logger)
 
 	// Store current version to detect version changes
 	previousVersion := constants.Version
@@ -284,13 +282,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Clean up old database entries using the cleanup manager to prevent concurrent access issues
 	database.RunDatabaseCleanup() // Remove old entries from all tables sequentially
-
-	// Get anime library paths for plugin context
-	animeLibraryPaths, _ := database.GetAllLibraryPathsFromSettings()
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		Database:          database,
-		AnimeLibraryPaths: &animeLibraryPaths,
-	})
 
 	// Get Anilist token from database if available
 	anilistToken := database.GetAnilistToken()
@@ -359,6 +350,14 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	})
 	extensionRepository := extensionsParts.Repository
 
+	// Get anime library paths for plugin context (the extensions module's plugin app context,
+	// refactor step S-18b: given once the module exists)
+	animeLibraryPaths, _ := database.GetAllLibraryPathsFromSettings()
+	extensionsParts.SetPluginModules(PluginModules{
+		Database:          database,
+		AnimeLibraryPaths: &animeLibraryPaths,
+	})
+
 	// Initialize metadata provider for media information
 	metadataProvider := metadata_provider.NewProvider(&metadata_provider.NewProviderImplOptions{
 		Logger:           logger,
@@ -390,13 +389,19 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		profilesRuntime = newProfilesRuntime(profilesParts, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
 			configOpts.NewProfileHistory, configOpts.NewProfileLists)
 		activePlatformRef.Set(profilesRuntime.Router)
+		// Plugins act on behalf of the profile that owns the playback they react to
+		// (viewer session or relayed lane, profiles_attribution.go), or none.
+		extensionsParts.SetPluginModules(PluginModules{
+			ProfileContext:    profilesRuntime.PluginProfileContext,
+			ProfileContextFor: profilesRuntime.PlaybackProfileContext,
+		})
 		logger.Info().Msg("app: Using the local profiles platform")
 	}
 
 	isOfflineRef := util.NewRef(false)
 
 	// Update plugin context with new modules
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	extensionsParts.SetPluginModules(PluginModules{
 		IsOfflineRef:        isOfflineRef,
 		AnilistPlatformRef:  activePlatformRef,
 		AnilistTransport:    anilistTransport,
@@ -488,20 +493,19 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		}
 	})
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		PromptManager: extensionsParts.PromptManager,
-		Auth: plugin.AuthActions{
+	app.setPluginModules(PluginModules{
+		Auth: PluginAuthActions{
 			Login: app.LoginToAnilist,
 			Logout: func() error {
 				app.LogoutFromAnilist()
 				return nil
 			},
 		},
-		Anilist: plugin.AnilistActions{
+		Anilist: PluginAnilistActions{
 			UseOfficialClient: app.UseOfficialAnilistClient,
 			UseCustomClient:   app.UseCustomAnimeClient,
 		},
-		Settings: plugin.SettingsActions{
+		Settings: PluginSettingsActions{
 			OnSaved: func(settings *models.Settings) {
 				app.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 				app.InitOrRefreshModules()
@@ -520,7 +524,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 				app.WSEventManager.SendEvent(events.SettingsChanged, nil)
 			},
 		},
-		Extensions: plugin.ExtensionActions{
+		Extensions: PluginExtensionActions{
 			SetDisabled: app.ExtensionRepository.SetExternalExtensionDisabled,
 			GetName:     app.ExtensionRepository.GetExtensionName,
 		},
@@ -539,7 +543,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// Initialize modules that only need to be initialized once
 	app.initModulesOnce()
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	app.setPluginModules(PluginModules{
 		ContinuityManager:       app.ContinuityManager,
 		FileCacher:              app.FileCacher,
 		TorrentRepository:       app.TorrentRepository,

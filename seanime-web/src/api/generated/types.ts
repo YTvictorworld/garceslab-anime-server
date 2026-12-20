@@ -3195,6 +3195,74 @@ export type ExtensionRepo_UpdateData = {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Extensions/Application/Plugin/Ui
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/extensions/application/plugin/ui/webview.go
+ * - Filename: webview.go
+ * - Package: modules/extensions/application/plugin/ui
+ */
+export type PluginUI_WebviewOptions = {
+    className?: string
+    style?: string
+    width?: string
+    height?: string
+    maxWidth?: string
+    maxHeight?: string
+    zIndex?: number
+    window?: PluginUI_WebviewWindowOptions
+    autoHeight?: boolean
+    fullWidth?: boolean
+    sidebar?: PluginUI_WebviewSidebarOptions
+    hidden?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/plugin/ui/webview.go
+ * - Filename: webview.go
+ * - Package: modules/extensions/application/plugin/ui
+ */
+export type PluginUI_WebviewSidebarOptions = {
+    label?: string
+    icon?: string
+}
+
+/**
+ * - Filepath: internal/modules/extensions/application/plugin/ui/webview.go
+ * - Filename: webview.go
+ * - Package: modules/extensions/application/plugin/ui
+ */
+export type PluginUI_WebviewSlot = "screen" |
+    "fixed" |
+    "after-home-screen-toolbar" |
+    "home-screen-bottom" |
+    "schedule-screen-top" |
+    "schedule-screen-bottom" |
+    "anime-screen-bottom" |
+    "after-anime-entry-episode-list" |
+    "before-anime-entry-episode-list" |
+    "manga-screen-bottom" |
+    "manga-entry-screen-bottom" |
+    "after-manga-entry-chapter-list" |
+    "after-discover-screen-header" |
+    "after-media-entry-details" |
+    "after-media-entry-form"
+
+/**
+ * - Filepath: internal/modules/extensions/application/plugin/ui/webview.go
+ * - Filename: webview.go
+ * - Package: modules/extensions/application/plugin/ui
+ */
+export type PluginUI_WebviewWindowOptions = {
+    draggable?: boolean
+    defaultX?: number
+    defaultY?: number
+    frameless?: boolean
+    defaultPosition?: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Extensions/Contracts
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -6489,74 +6557,6 @@ export type Player_VideoSource = {
     url?: string
     label?: string
     moreInfo?: string
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// PluginUi
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/**
- * - Filepath: internal/plugin/ui/webview.go
- * - Filename: webview.go
- * - Package: plugin_ui
- */
-export type PluginUI_WebviewOptions = {
-    className?: string
-    style?: string
-    width?: string
-    height?: string
-    maxWidth?: string
-    maxHeight?: string
-    zIndex?: number
-    window?: PluginUI_WebviewWindowOptions
-    autoHeight?: boolean
-    fullWidth?: boolean
-    sidebar?: PluginUI_WebviewSidebarOptions
-    hidden?: boolean
-}
-
-/**
- * - Filepath: internal/plugin/ui/webview.go
- * - Filename: webview.go
- * - Package: plugin_ui
- */
-export type PluginUI_WebviewSidebarOptions = {
-    label?: string
-    icon?: string
-}
-
-/**
- * - Filepath: internal/plugin/ui/webview.go
- * - Filename: webview.go
- * - Package: plugin_ui
- */
-export type PluginUI_WebviewSlot = "screen" |
-    "fixed" |
-    "after-home-screen-toolbar" |
-    "home-screen-bottom" |
-    "schedule-screen-top" |
-    "schedule-screen-bottom" |
-    "anime-screen-bottom" |
-    "after-anime-entry-episode-list" |
-    "before-anime-entry-episode-list" |
-    "manga-screen-bottom" |
-    "manga-entry-screen-bottom" |
-    "after-manga-entry-chapter-list" |
-    "after-discover-screen-header" |
-    "after-media-entry-details" |
-    "after-media-entry-form"
-
-/**
- * - Filepath: internal/plugin/ui/webview.go
- * - Filename: webview.go
- * - Package: plugin_ui
- */
-export type PluginUI_WebviewWindowOptions = {
-    draggable?: boolean
-    defaultX?: number
-    defaultY?: number
-    frameless?: boolean
-    defaultPosition?: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

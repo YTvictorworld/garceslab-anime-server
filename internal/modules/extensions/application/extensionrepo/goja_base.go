@@ -7,8 +7,8 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin"
 	gojautil "seanime/internal/util/goja"
 	"sync"
 
@@ -35,6 +35,7 @@ func initializeProviderBase(
 	logger *zerolog.Logger,
 	runtimeManager *goja_runtime.Manager,
 	wsEventManager events.WSEventManagerInterface,
+	appContext plugin.AppContext,
 ) (*gojaProviderBase, error) {
 	// initFn, pr, err := SetupGojaExtensionVM(ext, language, logger)
 	// if err != nil {
@@ -77,7 +78,7 @@ func initializeProviderBase(
 		// through the provider scheduler.
 		providerBase.store.Bind(vm, gojautil.NewRuntimeQueue(gojautil.RuntimeLock(vm), providerBase.scheduler))
 		// Bind the shared bindings
-		ShareBinds(vm, logger, ext, wsEventManager)
+		ShareBinds(vm, logger, ext, wsEventManager, appContext)
 		goja_bindings.BindFetch(ext.ID, vm)
 		gojautil.BindMutable(vm)
 		BindUserConfig(vm, ext, logger)

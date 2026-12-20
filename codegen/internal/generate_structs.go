@@ -114,7 +114,6 @@ var typePrefixesByPackage = map[string]string{
 	"library_explorer":   "LibraryExplorer_",
 	"customsource":       "CustomSource_",
 	"videocore":          "VideoCore_",
-	"plugin_ui":          "PluginUI_",
 	// LocalFile left internal/library/anime for internal/releases/localfile in S-17a and keeps its
 	// TypeScript names (Anime_LocalFile, ...). This is the only row added to the frozen table: the
 	// package can't go into internal/modules/releases yet, because it still imports legacy packages

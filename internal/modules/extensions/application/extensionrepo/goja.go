@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"seanime/internal/events"
 	goja_bindings "seanime/internal/goja/goja_bindings"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin"
 	"seanime/internal/releases/localfile"
 	"sync"
 	"time"
@@ -58,7 +58,8 @@ func BindUserConfig(vm *goja.Runtime, ext *extension.Extension, logger *zerolog.
 
 // ShareBinds binds the shared bindings to the VM
 // This is called once per VM
-func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, wsEventManager events.WSEventManagerInterface) {
+// appContext is the plugin app context; $isOffline reads it.
+func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) {
 	registry := new(gojarequire.Registry)
 	registry.Enable(vm)
 
@@ -91,7 +92,7 @@ func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extensi
 	}
 
 	vm.Set("$isOffline", func() bool {
-		return plugin.GlobalAppContext.IsOffline()
+		return appContext.IsOffline()
 	})
 
 	vm.Set("$toString", func(raw any, maxReaderBytes int) (string, error) {
