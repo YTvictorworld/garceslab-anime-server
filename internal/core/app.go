@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -489,6 +490,16 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ProfilesRuntime:                 profilesRuntime, // profiles-hook
 	}
 
+	// Garceslab Anime (#315): the profiles runtime's background work (the mark watching when a
+	// device's player opens an episode) writes to profiles.db, so it is stopped and waited for,
+	// at most profilesShutdownTimeout, before profiles.db closes just below.
+	if profilesRuntime != nil {
+		app.AddCleanupFunction(func() {
+			ctx, cancel := context.WithTimeout(context.Background(), profilesShutdownTimeout)
+			defer cancel()
+			_ = profilesRuntime.Shutdown(ctx)
+		})
+	}
 	if profilesParts != nil && profilesParts.Close != nil {
 		app.AddCleanupFunction(func() { _ = profilesParts.Close() }) // profiles-hook
 	}

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/core"
@@ -62,6 +63,14 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 		rt.History = librarysqlite.NewHistoryStore(env.app.ProfilesParts.DB.Gorm())
 	}
 	require.NoError(t, err)
+	// Like the server's cleanup (#315): the runtime's background work (the mark watching a
+	// device's player starts) is stopped and waited for before profiles.db closes. Registered
+	// after openTestProfiles' cleanups, so it runs before them.
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		require.NoError(t, rt.Shutdown(ctx), "the profiles runtime's background work stopped")
+	})
 	env.app.ProfilesRuntime = rt
 	env.app.AnilistPlatformRef = util.NewRef[platform.Platform](rt.Router)
 	env.app.OnRefreshAnilistCollectionFuncs = result.NewMap[string, func()]()
