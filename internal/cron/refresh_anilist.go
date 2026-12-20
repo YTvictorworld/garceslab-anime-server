@@ -10,7 +10,7 @@ func RefreshAnilistDataJob(c *JobCtx) {
 		}
 	}()
 
-	if c.App.Settings == nil || c.App.Settings.Library == nil {
+	if settings := c.App.Settings(); settings == nil || settings.Library == nil {
 		return
 	}
 

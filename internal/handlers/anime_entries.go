@@ -346,7 +346,7 @@ func (h *Handler) HandleGetMissingEpisodes(c echo.Context) error {
 }
 
 func (h *Handler) withMissingEpisodeAvailability(missing *anime.MissingEpisodes) *anime.MissingEpisodes {
-	if missing == nil || !h.App.Settings.GetLibrary().ShowTorrentAvailability {
+	if missing == nil || !h.App.Settings().GetLibrary().ShowTorrentAvailability {
 		return missing
 	}
 

@@ -117,7 +117,7 @@ func (h *Handler) HandleSaveDummyDebridSettings(c echo.Context) error {
 		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
-	h.App.SecondarySettings.DummyDebrid = settings
+	h.App.SetDummyDebridSettings(settings)
 	if debridSettings, found := h.App.Database.GetDebridSettings(); found && debridSettings.Enabled && debridSettings.Provider == "dummy" {
 		h.App.InitOrRefreshDebridSettings()
 	}

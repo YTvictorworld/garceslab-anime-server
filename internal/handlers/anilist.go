@@ -329,7 +329,7 @@ func (h *Handler) HandleAnilistListAnime(c echo.Context) error {
 
 	var isAdult *bool = nil
 	if p.IsAdult != nil {
-		isAdult = new(*p.IsAdult && h.App.Settings.GetAnilist().EnableAdultContent)
+		isAdult = new(*p.IsAdult && h.App.Settings().GetAnilist().EnableAdultContent)
 	}
 
 	cacheKey := anilistapi.ListAnimeCacheKey(

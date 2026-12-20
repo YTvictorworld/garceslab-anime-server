@@ -128,6 +128,12 @@ Races fixed so far, and the pattern to avoid:
   (library size, #233): `UpdateLibrarySize` wrote `App.TotalLibrarySize` from a goroutine while
   the library collection read it. It is an `atomic.Uint64` behind `App.LibrarySize()` now.
   Regression test: `core/watcher_test.go` (`-race`).
+- **The settings in use are replaced, never written while read** (#318): `App.Settings` and
+  `App.SecondarySettings` were fields that every settings save replaced while requests read
+  them. They are atomic pointers now: read them with `App.Settings()` and
+  `App.SecondarySettings()` once per request and use that copy (two reads can see two different
+  saves); replace them with `SetSettings`, `SetDebridSettings`, `SetDummyDebridSettings`.
+  Regression test: `host/settings_refresh_race_test.go` (`-race`).
 - **A plugin can be unloaded from another goroutine while it starts** (#271): a UI that crashes
   unloads the plugin from the goroutine that waits for the UI, while `init` may still register
   hooks on the loader. The list of hooks to unbind is changed under one lock (`hooksMu`), and

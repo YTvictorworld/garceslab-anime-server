@@ -112,6 +112,7 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 	theme, _ = h.App.Database.GetThemeCopy()
 	theme.HomeItems = nil
 
+	secondary := h.App.SecondarySettings()
 	status := &Status{
 		OS:                    runtime.GOOS,
 		ClientDevice:          clientInfo.Device,
@@ -125,9 +126,9 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 		GarceslabVersion:      constants.GarceslabVersion,
 		ThemeSettings:         theme,
 		IsOffline:             h.App.Config.Server.Offline,
-		MediastreamSettings:   h.App.SecondarySettings.Mediastream,
-		TorrentstreamSettings: h.App.SecondarySettings.Torrentstream,
-		DebridSettings:        h.App.SecondarySettings.Debrid.ForClient(), // never the API key (#277)
+		MediastreamSettings:   secondary.Mediastream,
+		TorrentstreamSettings: secondary.Torrentstream,
+		DebridSettings:        secondary.Debrid.ForClient(), // never the API key (#277)
 		AnilistClientID:       h.App.Config.Anilist.ClientID,
 		Updating:              false,
 		IsDesktopSidecar:      h.App.IsDesktopSidecar,
@@ -195,8 +196,8 @@ func (h *Handler) HandleGetLogContent(c echo.Context) error {
 
 	content := anonymize.Anonymize(anonymize.Options{
 		Content:        contentB,
-		Settings:       h.App.Settings,
-		DebridSettings: h.App.SecondarySettings.Debrid,
+		Settings:       h.App.Settings(),
+		DebridSettings: h.App.SecondarySettings().Debrid,
 		Username:       h.App.GetUsername(),
 	})
 
@@ -378,8 +379,8 @@ func (h *Handler) HandleGetLatestLogContent(c echo.Context) error {
 
 	content := anonymize.Anonymize(anonymize.Options{
 		Content:        contentB,
-		Settings:       h.App.Settings,
-		DebridSettings: h.App.SecondarySettings.Debrid,
+		Settings:       h.App.Settings(),
+		DebridSettings: h.App.SecondarySettings().Debrid,
 		Username:       h.App.GetUsername(),
 	})
 

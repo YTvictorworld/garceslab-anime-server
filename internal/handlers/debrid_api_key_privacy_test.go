@@ -22,7 +22,7 @@ func newDebridKeyEnv(t *testing.T) *profilesTestEnv {
 		BaseModel: models.BaseModel{ID: 1}, Enabled: true, Provider: "torbox", ApiKey: fakeDebridApiKey,
 	})
 	require.NoError(t, err)
-	env.app.SecondarySettings.Debrid = saved
+	env.app.SetDebridSettings(saved)
 	return env
 }
 
@@ -91,7 +91,7 @@ func TestDebridSettingsEndpointsKeepTheApiKeyOnTheServer(t *testing.T) {
 	assert.Equal(t, fakeDebridApiKey, stored().ApiKey, "saving an empty key removed the stored key")
 	assert.True(t, stored().StreamAutoSelect)
 	assert.Contains(t, body, `"apiKeyConfigured":true`)
-	assert.Equal(t, fakeDebridApiKey, env.app.SecondarySettings.Debrid.ApiKey, "the running settings keep the key")
+	assert.Equal(t, fakeDebridApiKey, env.app.SecondarySettings().Debrid.ApiKey, "the running settings keep the key")
 
 	// Without the field at all (the home screen modal spreads /status's settings): kept too.
 	save(map[string]any{"id": 1, "enabled": true, "provider": "torbox", "includeDebridStreamInLibrary": true})

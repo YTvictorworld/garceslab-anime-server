@@ -53,10 +53,12 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 	}
 
 	// Streaming entries (torrent, debrid, online) in the library.
-	includeTorrentstream := h.App.SecondarySettings.Torrentstream != nil && h.App.SecondarySettings.Torrentstream.Enabled && h.App.SecondarySettings.Torrentstream.IncludeInLibrary
-	includeDebridstream := h.App.SecondarySettings.Debrid != nil && h.App.SecondarySettings.Debrid.Enabled && h.App.SecondarySettings.Debrid.IncludeDebridStreamInLibrary
+	secondary := h.App.SecondarySettings()
+	appSettings := h.App.Settings()
+	includeTorrentstream := secondary.Torrentstream != nil && secondary.Torrentstream.Enabled && secondary.Torrentstream.IncludeInLibrary
+	includeDebridstream := secondary.Debrid != nil && secondary.Debrid.Enabled && secondary.Debrid.IncludeDebridStreamInLibrary
 	if includeTorrentstream ||
-		(h.App.Settings.GetLibrary() != nil && h.App.Settings.GetLibrary().EnableOnlinestream && h.App.Settings.GetLibrary().IncludeOnlineStreamingInLibrary) ||
+		(appSettings.GetLibrary() != nil && appSettings.GetLibrary().EnableOnlinestream && appSettings.GetLibrary().IncludeOnlineStreamingInLibrary) ||
 		includeDebridstream {
 		h.App.TorrentstreamRepository.HydrateStreamCollection(&torrentstream.HydrateStreamCollectionOptions{
 			AnimeCollection:     animeCollection,
@@ -64,9 +66,9 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 			MetadataProviderRef: h.App.MetadataProviderRef,
 		})
 
-		defaultSource := h.App.Settings.GetLibrary().DefaultPlaybackSource
+		defaultSource := appSettings.GetLibrary().DefaultPlaybackSource
 		usesOnlineSource := defaultSource == "onlinestream" || strings.HasPrefix(defaultSource, "ext:")
-		if h.App.Settings.GetLibrary().ShowTorrentAvailability && !usesOnlineSource && (includeTorrentstream || includeDebridstream) && libraryCollection.Stream != nil {
+		if appSettings.GetLibrary().ShowTorrentAvailability && !usesOnlineSource && (includeTorrentstream || includeDebridstream) && libraryCollection.Stream != nil {
 			libraryCollection.Stream.ContinueWatchingList = h.App.WithEpisodeAvailability(
 				libraryCollection.Stream.ContinueWatchingList,
 			)

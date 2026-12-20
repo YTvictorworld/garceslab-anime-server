@@ -4215,26 +4215,23 @@
         "comments": []
       },
       {
-        "name": "Settings",
-        "jsonName": "Settings",
-        "goType": "models.Settings",
-        "typescriptType": "Models_Settings",
-        "usedTypescriptType": "Models_Settings",
-        "usedStructName": "models.Settings",
-        "required": false,
-        "public": true,
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
         "comments": []
       },
       {
-        "name": "SecondarySettings",
-        "jsonName": "SecondarySettings",
-        "goType": "INTERNAL_App_SecondarySettings",
-        "inlineStructType": "struct{\nMediastream models.MediastreamSettings\nTorrentstream models.TorrentstreamSettings\nDebrid models.DebridSettings\nDummyDebrid models.DummyDebridSettings}",
-        "typescriptType": "INTERNAL_App_SecondarySettings",
-        "usedTypescriptType": "{ Mediastream: MediastreamSettings; Torrentstream: TorrentstreamSettings; Debrid: DebridSettings; DummyDebrid: DummyDebridSettings; }",
-        "usedStructName": "core.App_SecondarySettings",
+        "name": "secondarySettings",
+        "jsonName": "secondarySettings",
+        "goType": "secondarySettingsRefs",
+        "typescriptType": "INTERNAL_secondarySettingsRefs",
+        "usedTypescriptType": "INTERNAL_secondarySettingsRefs",
+        "usedStructName": "core.secondarySettingsRefs",
         "required": true,
-        "public": true,
+        "public": false,
         "comments": []
       },
       {
@@ -4537,60 +4534,6 @@
         "usedStructName": "core.ExtensionsParts",
         "required": false,
         "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/core/app.go",
-    "filename": "app.go",
-    "name": "App_SecondarySettings",
-    "formattedName": "INTERNAL_App_SecondarySettings",
-    "package": "core",
-    "fields": [
-      {
-        "name": "Mediastream",
-        "jsonName": "Mediastream",
-        "goType": "models.MediastreamSettings",
-        "typescriptType": "Models_MediastreamSettings",
-        "usedTypescriptType": "Models_MediastreamSettings",
-        "usedStructName": "models.MediastreamSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Torrentstream",
-        "jsonName": "Torrentstream",
-        "goType": "models.TorrentstreamSettings",
-        "typescriptType": "Models_TorrentstreamSettings",
-        "usedTypescriptType": "Models_TorrentstreamSettings",
-        "usedStructName": "models.TorrentstreamSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Debrid",
-        "jsonName": "Debrid",
-        "goType": "models.DebridSettings",
-        "typescriptType": "Models_DebridSettings",
-        "usedTypescriptType": "Models_DebridSettings",
-        "usedStructName": "models.DebridSettings",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "DummyDebrid",
-        "jsonName": "DummyDebrid",
-        "goType": "models.DummyDebridSettings",
-        "typescriptType": "Models_DummyDebridSettings",
-        "usedTypescriptType": "Models_DummyDebridSettings",
-        "usedStructName": "models.DummyDebridSettings",
-        "required": false,
-        "public": true,
         "comments": []
       }
     ],
@@ -6898,6 +6841,63 @@
     ],
     "comments": [
       " ProfilesParts are the profiles module's pieces the legacy code uses."
+    ]
+  },
+  {
+    "filepath": "../internal/core/settings_refs.go",
+    "filename": "settings_refs.go",
+    "name": "SecondarySettings",
+    "formattedName": "INTERNAL_SecondarySettings",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Mediastream",
+        "jsonName": "Mediastream",
+        "goType": "models.MediastreamSettings",
+        "typescriptType": "Models_MediastreamSettings",
+        "usedTypescriptType": "Models_MediastreamSettings",
+        "usedStructName": "models.MediastreamSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Torrentstream",
+        "jsonName": "Torrentstream",
+        "goType": "models.TorrentstreamSettings",
+        "typescriptType": "Models_TorrentstreamSettings",
+        "usedTypescriptType": "Models_TorrentstreamSettings",
+        "usedStructName": "models.TorrentstreamSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Debrid",
+        "jsonName": "Debrid",
+        "goType": "models.DebridSettings",
+        "typescriptType": "Models_DebridSettings",
+        "usedTypescriptType": "Models_DebridSettings",
+        "usedStructName": "models.DebridSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DummyDebrid",
+        "jsonName": "DummyDebrid",
+        "goType": "models.DummyDebridSettings",
+        "typescriptType": "Models_DummyDebridSettings",
+        "usedTypescriptType": "Models_DummyDebridSettings",
+        "usedStructName": "models.DummyDebridSettings",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SecondarySettings is a snapshot of the transcoding, torrent streaming and debrid settings in",
+      " use (each nil until it is first loaded)."
     ]
   },
   {

@@ -22,7 +22,8 @@ func TestLibrarySizeUpdateAndReadDoNotRace(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "Show - 02.mkv"), make([]byte, 234), 0o644))
 
 	logger := zerolog.Nop()
-	a := &App{Logger: &logger, Settings: &models.Settings{Library: &models.LibrarySettings{LibraryPath: dir}}}
+	a := &App{Logger: &logger}
+	a.SetSettings(&models.Settings{Library: &models.LibrarySettings{LibraryPath: dir}})
 
 	var wg sync.WaitGroup
 	for range 4 {

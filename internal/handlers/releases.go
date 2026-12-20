@@ -66,7 +66,7 @@ func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 func (h *Handler) HandleCheckForUpdates(c echo.Context) error {
 	// Temporarily enable update checking (bypasses disableUpdateCheck setting)
 	h.App.Updater.SetEnabled(true)
-	defer h.App.Updater.SetEnabled(!h.App.Settings.Library.DisableUpdateCheck)
+	defer h.App.Updater.SetEnabled(!h.App.Settings().Library.DisableUpdateCheck)
 
 	h.App.Updater.ShouldRefetchReleases()
 

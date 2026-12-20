@@ -83,19 +83,20 @@ func (h *Handler) strictFilesystemRoots() []string {
 
 	roots := make([]string, 0, 8)
 
-	if h.App.Settings != nil {
-		for _, root := range h.App.Settings.GetLibrary().GetLibraryPaths() {
+	if appSettings := h.App.Settings(); appSettings != nil {
+		for _, root := range appSettings.GetLibrary().GetLibraryPaths() {
 			roots = appendStrictRoot(roots, root)
 		}
-		roots = appendStrictRoot(roots, h.App.Settings.GetManga().LocalSourceDirectory)
+		roots = appendStrictRoot(roots, appSettings.GetManga().LocalSourceDirectory)
 	}
 
-	if h.App.SecondarySettings.Torrentstream != nil {
-		roots = appendStrictRoot(roots, h.App.SecondarySettings.Torrentstream.DownloadDir)
+	secondary := h.App.SecondarySettings()
+	if secondary.Torrentstream != nil {
+		roots = appendStrictRoot(roots, secondary.Torrentstream.DownloadDir)
 	}
 
-	if h.App.SecondarySettings.Mediastream != nil {
-		roots = appendStrictRoot(roots, h.App.SecondarySettings.Mediastream.PreTranscodeLibraryDir)
+	if secondary.Mediastream != nil {
+		roots = appendStrictRoot(roots, secondary.Mediastream.PreTranscodeLibraryDir)
 	}
 
 	if downloadsDir, ok := userDownloadsDir(); ok {
