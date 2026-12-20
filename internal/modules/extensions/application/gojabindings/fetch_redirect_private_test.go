@@ -111,6 +111,8 @@ func TestFetchRedirectPrivateAddressRules(t *testing.T) {
 		{"public to IPv6 loopback", []string{"*"}, "pub.test", "http://[::1]:PORT/secret", "::1"},
 		{"public to LAN IP", []string{"*"}, "pub.test", "http://192.168.1.1:PORT/secret", "192.168.1.1"},
 		{"public to cloud metadata", []string{"*"}, "pub.test", "http://169.254.169.254:PORT/secret", "169.254.169.254"},
+		{"public to CGNAT / Tailscale address", []string{"*"}, "pub.test", "http://100.100.100.100:PORT/secret", "100.100.100.100"},
+		{"public to NAT64 of loopback", []string{"*"}, "pub.test", "http://[64:ff9b::7f00:1]:PORT/secret", "64:ff9b::7f00:1"},
 		{"public to name resolving to private", []string{"*"}, "pub.test", "http://lan.test:PORT/secret", "10.0.0.7"},
 		{"public to private named in the rules", []string{"pub.test", "http://192.168.1.1"}, "pub.test", "http://192.168.1.1:PORT/secret", ""},
 		{"public to private matched only by a subdomain rule", []string{"*.example.com"}, "pub.example.com", "http://lan.example.com:PORT/secret", "10.0.0.7"},

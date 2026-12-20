@@ -53,13 +53,27 @@ func ValidateOutboundUrl(rawURL string) error {
 	return nil
 }
 
-// IsPrivateNetworkAddr reports whether addr is a loopback, private, link-local, multicast or
-// unspecified address: one strict mode does not let outbound requests reach.
+// IsPrivateNetworkAddr reports whether addr is a loopback, private, link-local, multicast,
+// unspecified or shared (CGNAT) address, or a NAT64 address for one of those: an address strict
+// mode does not let outbound requests reach.
 func IsPrivateNetworkAddr(addr netip.Addr) bool {
 	return isPrivateNetworkAddr(addr)
 }
 
+var (
+	// Garceslab Anime (#302): sharedAddressSpace is 100.64.0.0/10 (RFC 6598): carrier-grade NAT,
+	// and the addresses of a Tailscale network. Not reachable from the internet.
+	sharedAddressSpace = netip.MustParsePrefix("100.64.0.0/10")
+	// nat64Prefix is 64:ff9b::/96 (RFC 6052): an IPv6 address carrying an IPv4 one in its last 32
+	// bits, translated to that IPv4 address by a NAT64 gateway.
+	nat64Prefix = netip.MustParsePrefix("64:ff9b::/96")
+)
+
 func isPrivateNetworkAddr(addr netip.Addr) bool {
 	addr = addr.Unmap()
-	return addr.IsLoopback() || addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified()
+	if nat64Prefix.Contains(addr) {
+		b := addr.As16()
+		addr = netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
+	}
+	return addr.IsLoopback() || addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() || sharedAddressSpace.Contains(addr)
 }
