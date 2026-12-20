@@ -31,7 +31,7 @@ func (a *AppContextImpl) Ask(ext *extension.Extension, opts prompt.Options) erro
 }
 
 func (a *AppContextImpl) ask(ext *extension.Extension, opts prompt.Options) error {
-	manager, ok := a.promptManager.Get()
+	manager, ok := a.mods().promptManager.Get()
 	if !ok || manager == nil {
 		return prompt.ErrUnavailable
 	}

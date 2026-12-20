@@ -136,9 +136,9 @@ func TestTSPrefixForPackage_MovedPackagesKeepTheirPrefix(t *testing.T) {
 		{modulesImportPath + "/extensions/contracts", "extension", "Extension_"},
 		{modulesImportPath + "/extensions/contracts/hibike/customsource", "hibikecustomsource", "HibikeCustomSource_"},
 		{modulesImportPath + "/extensions/contracts/hibike/tracker", "hibiketracker", ""},
-		// The plugin API (S-18b (b)).
-		{modulesImportPath + "/extensions/application/plugin", "plugin", ""},
-		{modulesImportPath + "/extensions/application/plugin/prompt", "prompt", ""},
+		// The plugin API (S-18b (b)); plugin and prompt got a prefix in #298 (internal types only).
+		{modulesImportPath + "/extensions/application/plugin", "plugin", "Plugin_"},
+		{modulesImportPath + "/extensions/application/plugin/prompt", "prompt", "PluginPrompt_"},
 		{modulesImportPath + "/extensions/application/plugin/ui", "plugin_ui", "PluginUI_"},
 	}
 	for _, c := range cases {

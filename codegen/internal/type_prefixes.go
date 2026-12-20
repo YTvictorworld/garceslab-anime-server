@@ -74,10 +74,12 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/extensions/webapi", TSPrefix: "", Exact: true}, // internal/handlers had no prefix
 	// The extension repository (S-18b, was internal/extension_repo) keeps ExtensionRepo_.
 	{ImportPath: modulesImportPath + "/extensions/application/extensionrepo", TSPrefix: "ExtensionRepo_"},
-	// The plugin API (S-18b (b), was internal/plugin, internal/plugin/ui and internal/plugin/prompt)
-	// keeps its prefixes: none for plugin and prompt, PluginUI_ for the UI (package plugin_ui).
-	{ImportPath: modulesImportPath + "/extensions/application/plugin", TSPrefix: "", Exact: true},
-	{ImportPath: modulesImportPath + "/extensions/application/plugin/prompt", TSPrefix: "", Exact: true},
+	// The plugin API (S-18b (b), was internal/plugin, internal/plugin/ui and internal/plugin/prompt).
+	// The UI keeps PluginUI_ (package plugin_ui). plugin and prompt had no prefix; their types
+	// ("Anime", "Storage", "Manager"...) are internal and none reaches the TypeScript output, so
+	// they take Plugin_ and PluginPrompt_ (#298): a same-named type elsewhere can't clash with them.
+	{ImportPath: modulesImportPath + "/extensions/application/plugin", TSPrefix: "Plugin_", Exact: true},
+	{ImportPath: modulesImportPath + "/extensions/application/plugin/prompt", TSPrefix: "PluginPrompt_", Exact: true},
 	{ImportPath: modulesImportPath + "/extensions/application/plugin/ui", TSPrefix: "PluginUI_", Exact: true},
 	// The module's tables (S-18b (b), plugin_data); no TypeScript types.
 	{ImportPath: modulesImportPath + "/extensions/infrastructure/sqlite", TSPrefix: "", Exact: true},

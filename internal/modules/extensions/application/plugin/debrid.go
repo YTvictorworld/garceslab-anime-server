@@ -57,7 +57,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	debridObj := vm.NewObject()
 
 	_ = debridObj.Set("hasProvider", func() goja.Value {
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -65,11 +65,11 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	})
 
 	_ = debridObj.Set("getSettings", func() goja.Value {
-		_, ok := a.debridClientRepository.Get()
+		_, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
-		debridSettings, ok := a.debridSettings.Get()
+		debridSettings, ok := a.mods().debridSettings.Get()
 		if !ok {
 			return goja.Undefined()
 		}
@@ -82,7 +82,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	})
 
 	_ = debridObj.Set("getQueuedDownloads", func() goja.Value {
-		database, ok := a.database.Get()
+		database, ok := a.mods().database.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "database not set")
 		}
@@ -118,7 +118,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			return vm.ToValue(promise)
 		}
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -166,7 +166,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			return vm.ToValue(promise)
 		}
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -189,7 +189,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	_ = debridObj.Set("getTorrentInfo", func(opts debrid.GetTorrentInfoOptions) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -212,7 +212,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	_ = debridObj.Set("getTorrents", func() goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -244,7 +244,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	_ = debridObj.Set("deleteTorrent", func(torrentID string) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -281,7 +281,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	_ = debridObj.Set("cancelDownload", func(itemID string) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -319,12 +319,12 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			return vm.ToValue(promise)
 		}
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
 
-		if database, ok := a.database.Get(); ok {
+		if database, ok := a.mods().database.Get(); ok {
 			_ = database.DeleteDebridTorrentItemByTorrentItemId(opts.TorrentItem.ID)
 		}
 
@@ -346,11 +346,11 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 	_ = debridObj.Set("getTorrentFilePreviews", func(opts debridGetTorrentFilePreviewsOptions) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
-		torrentRepo, ok := a.torrentRepository.Get()
+		torrentRepo, ok := a.mods().torrentRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "torrent repository not set")
 		}
@@ -376,7 +376,7 @@ func (a *AppContextImpl) BindDebridToContextObj(vm *goja.Runtime, obj *goja.Obje
 			}
 
 			absoluteOffset := 0
-			if metadataProviderRef, ok := a.metadataProviderRef.Get(); ok {
+			if metadataProviderRef, ok := a.mods().metadataProviderRef.Get(); ok {
 				animeMetadata, _ := metadataProviderRef.Get().GetAnimeMetadata(metadata.AnilistPlatform, opts.Media.ID)
 				if animeMetadata != nil {
 					absoluteOffset = animeMetadata.GetOffset()
@@ -410,7 +410,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 	debridstreamObj := vm.NewObject()
 
 	_ = debridstreamObj.Set("getPreviousStreamOptions", func() goja.Value {
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -422,7 +422,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 	})
 
 	_ = debridstreamObj.Set("getStreamURL", func() goja.Value {
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -436,7 +436,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 	_ = debridstreamObj.Set("startStream", func(opts playback.StartStreamOptions) goja.Value {
 		promise, resolve, reject := vm.NewPromise()
 
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -462,7 +462,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 	})
 
 	_ = debridstreamObj.Set("cancelStream", func(call goja.FunctionCall) goja.Value {
-		repo, ok := a.debridClientRepository.Get()
+		repo, ok := a.mods().debridClientRepository.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "debrid repository not set")
 		}
@@ -484,7 +484,7 @@ func (a *AppContextImpl) BindDebridstreamToContextObj(vm *goja.Runtime, obj *goj
 func (a *AppContextImpl) normalizeDebridAddTorrentOptions(opts debridAddTorrentOptions) (debrid.AddTorrentOptions, error) {
 	if opts.Torrent != nil {
 		if opts.MagnetLink == "" {
-			torrentRepo, ok := a.torrentRepository.Get()
+			torrentRepo, ok := a.mods().torrentRepository.Get()
 			if !ok {
 				return debrid.AddTorrentOptions{}, errors.New("torrent repository not set")
 			}

@@ -100,7 +100,9 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
      row of its own instead of silently taking one of those prefixes. The plugin API (S-18b (b):
      `application/plugin`, `plugin/prompt`, `plugin/ui`) and the storage table
      (`infrastructure/sqlite`) have exact rows too; `plugin/ui` keeps `PluginUI_` (its package is
-     still `plugin_ui`, imported with that name written out).
+     still `plugin_ui`, imported with that name written out), and `plugin` and `plugin/prompt`
+     take `Plugin_` and `PluginPrompt_` (#298: their types are internal and don't reach the
+     TypeScript output, so the prefix only keeps a same-named type elsewhere from clashing).
    - If a moved package keeps a package name that isn't its folder name (the extension
      contracts keep `package extension` in `contracts/`, `package hibiketorrent` in
      `hibike/torrent/`), every file must import it **with that name written out**

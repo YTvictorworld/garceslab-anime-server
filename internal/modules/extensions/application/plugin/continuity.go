@@ -15,7 +15,7 @@ func (a *AppContextImpl) BindContinuityToContextObj(vm *goja.Runtime, obj *goja.
 	continuityObj := vm.NewObject()
 
 	_ = continuityObj.Set("updateWatchHistoryItem", func(opts continuity.UpdateWatchHistoryItemOptions) goja.Value {
-		manager, ok := a.continuityManager.Get()
+		manager, ok := a.mods().continuityManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "continuity manager not set")
 		}
@@ -27,7 +27,7 @@ func (a *AppContextImpl) BindContinuityToContextObj(vm *goja.Runtime, obj *goja.
 	})
 
 	_ = continuityObj.Set("getWatchHistoryItem", func(mediaId int) goja.Value {
-		manager, ok := a.continuityManager.Get()
+		manager, ok := a.mods().continuityManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "continuity manager not set")
 		}
@@ -39,7 +39,7 @@ func (a *AppContextImpl) BindContinuityToContextObj(vm *goja.Runtime, obj *goja.
 	})
 
 	_ = continuityObj.Set("getWatchHistory", func() goja.Value {
-		manager, ok := a.continuityManager.Get()
+		manager, ok := a.mods().continuityManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "continuity manager not set")
 		}
@@ -47,7 +47,7 @@ func (a *AppContextImpl) BindContinuityToContextObj(vm *goja.Runtime, obj *goja.
 	})
 
 	_ = continuityObj.Set("deleteWatchHistoryItem", func(mediaId int) goja.Value {
-		manager, ok := a.continuityManager.Get()
+		manager, ok := a.mods().continuityManager.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "continuity manager not set")
 		}

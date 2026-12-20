@@ -56,12 +56,13 @@ func (a *AppContextImpl) setExtensionDisabled(vm *goja.Runtime, scheduler *gojau
 			CacheKey: promptKey("extensions", action, id),
 		})
 		if err == nil {
+			setDisabled := a.mods().extensions.SetDisabled
 			if id == "" {
 				err = errors.New("extension id is empty")
-			} else if a.extensions.SetDisabled == nil {
+			} else if setDisabled == nil {
 				err = errors.New("extension manager not set")
 			} else {
-				err = a.extensions.SetDisabled(id, disabled)
+				err = setDisabled(id, disabled)
 			}
 		}
 
@@ -79,10 +80,11 @@ func (a *AppContextImpl) setExtensionDisabled(vm *goja.Runtime, scheduler *gojau
 }
 
 func (a *AppContextImpl) extensionName(id string) string {
-	if a.extensions.GetName == nil {
+	getName := a.mods().extensions.GetName
+	if getName == nil {
 		return id
 	}
-	name := a.extensions.GetName(id)
+	name := getName(id)
 	if name == "" {
 		return id
 	}

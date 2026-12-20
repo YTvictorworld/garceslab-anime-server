@@ -15,7 +15,7 @@ func (a *AppContextImpl) BindApp(vm *goja.Runtime, logger *zerolog.Logger, ext *
 	appObj.Set("getVersionName", constants.VersionName)
 
 	appObj.Set("invalidateClientQuery", func(keys []string) {
-		wsEventManager, ok := a.wsEventManager.Get()
+		wsEventManager, ok := a.mods().wsEventManager.Get()
 		if !ok {
 			return
 		}
@@ -23,7 +23,7 @@ func (a *AppContextImpl) BindApp(vm *goja.Runtime, logger *zerolog.Logger, ext *
 	})
 
 	appObj.Set("getClientIds", func() []string {
-		wsEventManager, ok := a.wsEventManager.Get()
+		wsEventManager, ok := a.mods().wsEventManager.Get()
 		if !ok {
 			return nil
 		}
@@ -32,7 +32,7 @@ func (a *AppContextImpl) BindApp(vm *goja.Runtime, logger *zerolog.Logger, ext *
 	})
 
 	appObj.Set("getClientPlatform", func(clientId string) string {
-		wsEventManager, ok := a.wsEventManager.Get()
+		wsEventManager, ok := a.mods().wsEventManager.Get()
 		if !ok {
 			return ""
 		}

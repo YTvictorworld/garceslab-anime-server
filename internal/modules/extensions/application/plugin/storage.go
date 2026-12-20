@@ -208,7 +208,7 @@ func (s *Storage) Stop() {
 // getDB returns the database and the store of the plugins' data, or an error if the database is
 // not initialized.
 func (s *Storage) getDB() (*db.Database, PluginDataStore, error) {
-	database, ok := s.ctx.database.Get()
+	database, ok := s.ctx.mods().database.Get()
 	if !ok || s.ctx.pluginData == nil {
 		return nil, nil, ErrDatabaseNotInitialized
 	}

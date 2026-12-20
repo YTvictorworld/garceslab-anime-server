@@ -31,7 +31,7 @@ func (a *AppContextImpl) BindAutoSelectToContextObj(vm *goja.Runtime, obj *goja.
 	_ = autoSelectObj.Set("search", b.search)
 
 	_ = autoSelectObj.Set("getProfile", func() goja.Value {
-		database, ok := a.database.Get()
+		database, ok := a.mods().database.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "database not set")
 		}
@@ -48,7 +48,7 @@ func (a *AppContextImpl) BindAutoSelectToContextObj(vm *goja.Runtime, obj *goja.
 	})
 
 	_ = autoSelectObj.Set("saveProfile", func(profile anime.AutoSelectProfile) goja.Value {
-		database, ok := a.database.Get()
+		database, ok := a.mods().database.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "database not set")
 		}
@@ -66,7 +66,7 @@ func (a *AppContextImpl) BindAutoSelectToContextObj(vm *goja.Runtime, obj *goja.
 	})
 
 	_ = autoSelectObj.Set("deleteProfile", func() goja.Value {
-		database, ok := a.database.Get()
+		database, ok := a.mods().database.Get()
 		if !ok {
 			goja_bindings.PanicThrowErrorString(vm, "database not set")
 		}
@@ -84,12 +84,12 @@ func (a *AppContextImpl) BindAutoSelectToContextObj(vm *goja.Runtime, obj *goja.
 func (p *autoSelectBindings) search(media *anilist.BaseAnime, episodeNumber int) goja.Value {
 	promise, resolve, reject := p.vm.NewPromise()
 
-	autoSelect, ok := p.ctx.autoSelect.Get()
+	autoSelect, ok := p.ctx.mods().autoSelect.Get()
 	if !ok {
 		goja_bindings.PanicThrowErrorString(p.vm, "autoSelect not set")
 	}
 
-	database, ok := p.ctx.database.Get()
+	database, ok := p.ctx.mods().database.Get()
 	if !ok {
 		goja_bindings.PanicThrowErrorString(p.vm, "database not set")
 	}

@@ -48,7 +48,7 @@ func (a *AppContextImpl) BindMangaToContextObj(vm *goja.Runtime, obj *goja.Objec
 }
 
 func (m *Manga) getCollection() (*manga.Collection, error) {
-	anilistPlatformRef, foundAnilistPlatform := m.ctx.anilistPlatformRef.Get()
+	anilistPlatformRef, foundAnilistPlatform := m.ctx.mods().anilistPlatformRef.Get()
 	if !foundAnilistPlatform {
 		return nil, errors.New("anilist platform not found")
 	}
@@ -73,13 +73,13 @@ func (m *Manga) getMangaEntry(call goja.FunctionCall) goja.Value {
 		return m.vm.ToValue(promise)
 	}
 
-	anilistPlatformRef, ok := m.ctx.anilistPlatformRef.Get()
+	anilistPlatformRef, ok := m.ctx.mods().anilistPlatformRef.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "anilist platform not found"))
 		return m.vm.ToValue(promise)
 	}
 
-	fileCacher, ok := m.ctx.fileCacher.Get()
+	fileCacher, ok := m.ctx.mods().fileCacher.Get()
 	if !ok {
 		_ = reject(goja_bindings.NewErrorString(m.vm, "filler manager not found"))
 		return m.vm.ToValue(promise)

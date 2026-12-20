@@ -543,7 +543,7 @@ func (a *AppContextImpl) BindSystem(vm *goja.Runtime, logger *zerolog.Logger, ex
 
 	osExtraObj.Set("libraryDirs", func() ([]string, error) {
 		libraryDirs := []string{}
-		if animeLibraryPaths, ok := a.animeLibraryPaths.Get(); ok && len(animeLibraryPaths) > 0 {
+		if animeLibraryPaths, ok := a.mods().animeLibraryPaths.Get(); ok && len(animeLibraryPaths) > 0 {
 			for _, path := range animeLibraryPaths {
 				if !a.isAllowedPath(ext, path, AllowPathRead) {
 					return nil, fmt.Errorf("$osExtra.libraryDirs: path not authorized for read")
@@ -603,7 +603,7 @@ func (a *AppContextImpl) resolveEnvironmentPaths(name string) []string {
 
 	switch name {
 	case "SEANIME_ANIME_LIBRARY":
-		if animeLibraryPaths, ok := a.animeLibraryPaths.Get(); ok && len(animeLibraryPaths) > 0 {
+		if animeLibraryPaths, ok := a.mods().animeLibraryPaths.Get(); ok && len(animeLibraryPaths) > 0 {
 			return animeLibraryPaths
 		}
 		return []string{}
