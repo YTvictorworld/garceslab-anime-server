@@ -11,61 +11,25 @@ import (
 type CleanupManager struct {
 	gormdb *gorm.DB
 	logger *zerolog.Logger
+	// trimLocalFiles trims the library's local file entries (its part's TrimLocalFileEntries).
+	trimLocalFiles func()
 }
 
-func NewCleanupManager(gormdb *gorm.DB, logger *zerolog.Logger) *CleanupManager {
+func NewCleanupManager(gormdb *gorm.DB, logger *zerolog.Logger, trimLocalFiles func()) *CleanupManager {
 	return &CleanupManager{
-		gormdb: gormdb,
-		logger: logger,
+		gormdb:         gormdb,
+		logger:         logger,
+		trimLocalFiles: trimLocalFiles,
 	}
 }
 
 func (cm *CleanupManager) RunAllCleanupOperations() {
 	cm.logger.Debug().Msg("database: Starting cleanup operations")
 
-	cm.trimLocalFileEntries()
+	cm.trimLocalFiles()
 	cm.trimTorrentstreamHistory()
 
 	cm.logger.Debug().Msg("database: Cleanup operations completed")
-}
-
-// trimLocalFileEntries trims local file entries
-func (cm *CleanupManager) trimLocalFileEntries() {
-	var count int64
-	err := cm.gormdb.Model(&models.LocalFiles{}).Count(&count).Error
-	if err != nil {
-		cm.logger.Error().Err(err).Msg("database: Failed to count local file entries")
-		return
-	}
-	if count > 10 {
-		var idsToDelete []uint
-		err = cm.gormdb.Model(&models.LocalFiles{}).
-			Select("id").
-			Order("id ASC").
-			Limit(int(count-5)).
-			Pluck("id", &idsToDelete).Error
-		if err != nil {
-			cm.logger.Error().Err(err).Msg("database: Failed to get local file IDs to delete")
-			return
-		}
-
-		if len(idsToDelete) > 0 {
-			batchSize := 900
-			for i := 0; i < len(idsToDelete); i += batchSize {
-				end := i + batchSize
-				if end > len(idsToDelete) {
-					end = len(idsToDelete)
-				}
-				batch := idsToDelete[i:end]
-				err = cm.gormdb.Delete(&models.LocalFiles{}, batch).Error
-				if err != nil {
-					cm.logger.Error().Err(err).Msg("database: Failed to delete old local file entries")
-					return // Exit on first error
-				}
-			}
-			cm.logger.Debug().Int("deleted", len(idsToDelete)).Msg("database: Deleted old local file entries")
-		}
-	}
 }
 
 // trimTorrentstreamHistory trims torrent stream history entries

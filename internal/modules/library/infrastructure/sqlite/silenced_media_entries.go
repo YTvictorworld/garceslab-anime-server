@@ -1,11 +1,11 @@
-package db
+package sqlite
 
 import (
 	"gorm.io/gorm/clause"
 	"seanime/internal/database/models"
 )
 
-func (db *Database) GetSilencedMediaEntries() ([]*models.SilencedMediaEntry, error) {
+func (db *SeanimeDBStore) GetSilencedMediaEntries() ([]*models.SilencedMediaEntry, error) {
 	var res []*models.SilencedMediaEntry
 	err := db.gormdb.Find(&res).Error
 	if err != nil {
@@ -17,7 +17,7 @@ func (db *Database) GetSilencedMediaEntries() ([]*models.SilencedMediaEntry, err
 
 // GetSilencedMediaEntryIds returns the ids of all silenced media entries.
 // It returns an empty slice if there is an error.
-func (db *Database) GetSilencedMediaEntryIds() ([]int, error) {
+func (db *SeanimeDBStore) GetSilencedMediaEntryIds() ([]int, error) {
 	var res []*models.SilencedMediaEntry
 	err := db.gormdb.Find(&res).Error
 	if err != nil {
@@ -36,7 +36,7 @@ func (db *Database) GetSilencedMediaEntryIds() ([]int, error) {
 	return mIds, nil
 }
 
-func (db *Database) GetSilencedMediaEntry(mId uint) (*models.SilencedMediaEntry, error) {
+func (db *SeanimeDBStore) GetSilencedMediaEntry(mId uint) (*models.SilencedMediaEntry, error) {
 	var res models.SilencedMediaEntry
 	err := db.gormdb.First(&res, mId).Error
 	if err != nil {
@@ -46,7 +46,7 @@ func (db *Database) GetSilencedMediaEntry(mId uint) (*models.SilencedMediaEntry,
 	return &res, nil
 }
 
-func (db *Database) InsertSilencedMediaEntry(mId uint) error {
+func (db *SeanimeDBStore) InsertSilencedMediaEntry(mId uint) error {
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
 		UpdateAll: true,
@@ -61,7 +61,7 @@ func (db *Database) InsertSilencedMediaEntry(mId uint) error {
 	return nil
 }
 
-func (db *Database) DeleteSilencedMediaEntry(id uint) error {
+func (db *SeanimeDBStore) DeleteSilencedMediaEntry(id uint) error {
 	err := db.gormdb.Delete(&models.SilencedMediaEntry{}, id).Error
 	if err != nil {
 		return err

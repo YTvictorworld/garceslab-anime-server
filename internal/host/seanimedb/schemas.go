@@ -4,6 +4,7 @@ import (
 	"context"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/library"
 	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
 
@@ -26,7 +27,7 @@ import (
 // internal/database/models).
 func ownerTables() []sqlitex.OwnedModels {
 	return []sqlitex.OwnedModels{
-		{Owner: "library", Models: []any{&models.LocalFiles{}, &models.SilencedMediaEntry{}, &models.PlaylistEntry{} /* legacy playlists */, &models.Playlist{}}},
+		library.SeanimeDBTables(),
 		settings.SeanimeDBTables(),
 		catalog.SeanimeDBTables(),
 		{Owner: "releases", Models: []any{&models.AutoSelectProfile{}}},

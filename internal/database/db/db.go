@@ -21,6 +21,7 @@ type Database struct {
 	// The modules' parts (Parts): their methods are the Database's.
 	AppSettings
 	CatalogTables
+	LibraryTables
 	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
 	// settings (refactor step S-13: they were the package variables CurrentDebridSettings and
 	// CurrentDummyDebridSettings); see settings.go.
@@ -87,6 +88,7 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) 
 		Logger:        logger,
 		AppSettings:   parts.AppSettings,
 		CatalogTables: parts.Catalog,
+		LibraryTables: parts.Library,
 
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,
@@ -96,7 +98,7 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) 
 	}
 
 	// Initialize cleanup manager
-	database.cleanupManager = NewCleanupManager(database.gormdb, database.Logger)
+	database.cleanupManager = NewCleanupManager(database.gormdb, database.Logger, parts.Library.TrimLocalFileEntries)
 
 	return database
 }

@@ -42,8 +42,7 @@ func GetLocalFiles(db *db.Database) ([]*localfile.LocalFile, uint, error) {
 	}
 
 	// Get the latest entry
-	var res models.LocalFiles
-	err := db.Gorm().Last(&res).Error
+	res, err := db.GetLatestLocalFiles()
 	if err != nil {
 		return nil, 0, err
 	}

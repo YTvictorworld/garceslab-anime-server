@@ -55,6 +55,20 @@ type CatalogTables interface {
 	DeleteAllCustomSourceCollections() error
 }
 
+// LibraryTables is the library module's part: the local files and the silenced media entries
+// (internal/modules/library/infrastructure/sqlite).
+type LibraryTables interface {
+	TrimLocalFileEntries()
+	GetLatestLocalFiles() (*models.LocalFiles, error)
+	UpsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles, error)
+	InsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles, error)
+	GetSilencedMediaEntries() ([]*models.SilencedMediaEntry, error)
+	GetSilencedMediaEntryIds() ([]int, error)
+	GetSilencedMediaEntry(mId uint) (*models.SilencedMediaEntry, error)
+	InsertSilencedMediaEntry(mId uint) error
+	DeleteSilencedMediaEntry(id uint) error
+}
+
 // MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
 type MediaFillerItem = catalog.MediaFillerItem
 
@@ -63,4 +77,5 @@ type MediaFillerItem = catalog.MediaFillerItem
 type Parts struct {
 	AppSettings AppSettings
 	Catalog     CatalogTables
+	Library     LibraryTables
 }

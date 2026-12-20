@@ -1,4 +1,4 @@
-package db
+package sqlite
 
 import (
 	"seanime/internal/database/models"
@@ -6,14 +6,20 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-// TrimLocalFileEntries will trim the local file entries if there are more than 10 entries.
-func (db *Database) TrimLocalFileEntries() {
-	db.cleanupManager.trimLocalFileEntries()
+// GetLatestLocalFiles returns the latest row of local files (internal/database/db_bridge
+// unmarshals and caches it).
+func (db *SeanimeDBStore) GetLatestLocalFiles() (*models.LocalFiles, error) {
+	var res models.LocalFiles
+	err := db.gormdb.Last(&res).Error
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-func (db *Database) UpsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles, error) {
+func (db *SeanimeDBStore) UpsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles, error) {
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
 		UpdateAll: true,
@@ -25,7 +31,7 @@ func (db *Database) UpsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles
 	return lfs, nil
 }
 
-func (db *Database) InsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles, error) {
+func (db *SeanimeDBStore) InsertLocalFiles(lfs *models.LocalFiles) (*models.LocalFiles, error) {
 	err := db.gormdb.Create(lfs).Error
 
 	if err != nil {
