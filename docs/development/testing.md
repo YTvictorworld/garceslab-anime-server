@@ -194,7 +194,10 @@ Races fixed so far, and the pattern to avoid:
 - **Stop background work in `t.Cleanup`**, so a goroutine from one test can't touch the next test's
   state.
 - **Test the "not configured" path.** A dependency that is optional on a real server (a media player,
-  a debrid provider, AniList) needs a test where it is missing.
+  a debrid provider, AniList) needs a test where it is missing. The settings are one too: they
+  are nil until first saved (a new server, the mobile server), so read them with the nil-safe
+  getters (`Settings().GetLibrary()`); "check for updates" panicked on them (#348,
+  `modules/system/webapi/check_for_updates_test.go`).
 
 ## Characterization tests of startup and the settings (#110)
 

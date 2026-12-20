@@ -206,6 +206,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### settings
 
+- [2026-12 · "Check for updates" no longer fails before the settings are saved (#348)](modifications/settings/2026-12-check-for-updates-without-settings-348.md)
 - [2026-12 · Turning off the Discord "media title as status" option sticks (#337)](modifications/settings/2026-12-discord-media-title-status-sticks-337.md)
 
 ### tv-updates

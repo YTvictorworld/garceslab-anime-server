@@ -40,7 +40,7 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -1155,7 +1155,7 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -1490,7 +1490,7 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -1786,7 +1786,7 @@ POST /api/v1/auto-downloader/run -> 501 application/json {code:string error="Aut
 POST /api/v1/auto-downloader/run/simulation -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 DELETE /api/v1/auto-select/profile -> 200 application/json {data:bool}
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/custom-source/provider/list/anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/custom-source/provider/list/manga -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -3986,7 +3986,7 @@ POST /api/v1/auto-downloader/run -> 501 application/json {code:string error="Aut
 POST /api/v1/auto-downloader/run/simulation -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 DELETE /api/v1/auto-select/profile -> 200 application/json {data:bool}
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/custom-source/provider/list/anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/custom-source/provider/list/manga -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -4213,7 +4213,7 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -4548,7 +4548,7 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}
@@ -4883,7 +4883,7 @@ GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:s
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/avatars -> 200 application/json {data:[{…}]}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 200 application/json {data:{}}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 200 application/json {data:{found:bool item:null}}

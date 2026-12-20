@@ -64,13 +64,21 @@ func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 //	@route /api/v1/check-for-updates [POST]
 //	@returns updater.Update
 func (h *Handler) HandleCheckForUpdates(c echo.Context) error {
-	// Temporarily enable update checking (bypasses disableUpdateCheck setting)
-	h.App.Updater().SetEnabled(true)
-	defer h.App.Updater().SetEnabled(!h.App.Settings().Library.DisableUpdateCheck)
+	u := h.App.Updater()
+	if u == nil { // no updater: nothing to check, the documented "empty update"
+		return httpx.Data(c, &updater.Update{})
+	}
 
-	h.App.Updater().ShouldRefetchReleases()
+	// Temporarily enable update checking (bypasses disableUpdateCheck setting). Garceslab Anime:
+	// the settings are nil until they are first saved (a new server, the mobile server), and
+	// Seanime read them here unchecked, a nil pointer panic answered as a 500 (#348); without
+	// settings the update check is on, its default.
+	u.SetEnabled(true)
+	defer u.SetEnabled(!h.App.Settings().GetLibrary().DisableUpdateCheck)
 
-	update, err := h.App.Updater().GetLatestUpdate()
+	u.ShouldRefetchReleases()
+
+	update, err := u.GetLatestUpdate()
 	if err != nil {
 		return httpx.Data(c, &updater.Update{})
 	}
