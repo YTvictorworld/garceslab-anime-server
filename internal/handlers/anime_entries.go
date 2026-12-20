@@ -541,8 +541,7 @@ func (h *Handler) HandleUpdateAnimeEntryRepeat(c echo.Context) error {
 }
 
 // hookManager is the hook manager the handlers trigger hooks on: the app's (the extensions
-// module's, refactor step S-18b (d)), or the deprecated fallback for a core.App built without one
-// (tests).
+// module's, refactor step S-18b (d)), or none for a core.App built without one (tests).
 func (h *Handler) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(h.App.HookManager)
+	return hook.OrNone(h.App.HookManager)
 }

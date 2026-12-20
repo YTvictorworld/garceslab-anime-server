@@ -39,7 +39,7 @@ type FileHydrator struct {
 	ScanLogger          *ScanLogger // optional
 	ForceMediaId        int         // optional - force all local files to have this media ID
 	Config              *Config
-	// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 	HookManager    hook.Manager
 	hydrationRules map[string]*compiledHydrationRule
 }
@@ -70,7 +70,7 @@ func (fh *FileHydrator) HydrateMetadata() {
 		LocalFiles: fh.LocalFiles,
 		AllMedia:   fh.AllMedia,
 	}
-	_ = hook.OrLegacyGlobal(fh.HookManager).OnScanHydrationStarted().Trigger(event)
+	_ = hook.OrNone(fh.HookManager).OnScanHydrationStarted().Trigger(event)
 	fh.LocalFiles = event.LocalFiles
 	fh.AllMedia = event.AllMedia
 
@@ -172,7 +172,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 			LocalFile: lf,
 			Media:     media,
 		}
-		_ = hook.OrLegacyGlobal(fh.HookManager).OnScanLocalFileHydrationStarted().Trigger(event)
+		_ = hook.OrNone(fh.HookManager).OnScanLocalFileHydrationStarted().Trigger(event)
 		lf = event.LocalFile
 		media = event.Media
 
@@ -183,7 +183,7 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 				MediaId:   mId,
 				Episode:   episode,
 			}
-			_ = hook.OrLegacyGlobal(fh.HookManager).OnScanLocalFileHydrated().Trigger(event)
+			_ = hook.OrNone(fh.HookManager).OnScanLocalFileHydrated().Trigger(event)
 			lf = event.LocalFile
 			mId = event.MediaId
 			episode = event.Episode

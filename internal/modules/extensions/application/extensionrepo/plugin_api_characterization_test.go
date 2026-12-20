@@ -189,7 +189,6 @@ func TestCharacterizationPluginUIComponents(t *testing.T) {
 	require.NoError(t, err)
 	opts := DefaultTestPluginOptions()
 	opts.ID = "components-plugin"
-	opts.SetupHooks = false
 	opts.Payload = `
 	function init() {
 		$ui.register((ctx) => {
@@ -236,7 +235,6 @@ func TestCharacterizationPluginUIComponents(t *testing.T) {
 func TestCharacterizationPluginStorageRows(t *testing.T) {
 	opts := DefaultTestPluginOptions()
 	opts.ID = "storage-rows-plugin"
-	opts.SetupHooks = false
 	opts.Permissions = extension.PluginPermissions{Scopes: []extension.PluginPermissionScope{extension.PluginPermissionStorage}}
 	opts.Payload = `
 	function init() {

@@ -25,7 +25,7 @@ type (
 		EntryLocalFiles []*localfile.LocalFile
 		MediaId         int
 		CurrentProgress int
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
@@ -33,7 +33,7 @@ type (
 // NewEntryLibraryData creates a new EntryLibraryData based on the media id and a list of local files related to the media.
 // It will return false if the list of local files is empty.
 func NewEntryLibraryData(opts *NewEntryLibraryDataOptions) (ret *EntryLibraryData, ok bool) {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 
 	reqEvent := new(AnimeEntryLibraryDataRequestedEvent)
 	reqEvent.EntryLocalFiles = opts.EntryLocalFiles

@@ -35,20 +35,16 @@ type (
 		helper                 *PlatformHelper
 		db                     *db.Database
 		extensionBankRef       *util.Ref[extension.UnifiedBank]
-		// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+		// hooks is the hook manager its hooks run on (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 	}
 )
 
-// health is the process-wide AniList health state given to the platform's cache layer.
+// NewAnilistPlatformWithHooks builds the platform; hooks is the server's hook manager (S-18b (d)),
+// health the process-wide AniList health state given to the platform's cache layer.
 //
-// NewAnilistPlatform builds it without a hook manager: its hooks run on the deprecated fallback
-// (hook.LegacyGlobal), which only tests use. The server uses NewAnilistPlatformWithHooks.
-func NewAnilistPlatform(health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
-	return NewAnilistPlatformWithHooks(nil, health, anilistClientRef, extensionBankRef, logger, db, logoutFunc...)
-}
-
-// NewAnilistPlatformWithHooks builds the platform; hooks is the server's hook manager (S-18b (d)).
+// Garceslab Anime (S-18b (e)): NewAnilistPlatform, the constructor without a hook manager, is
+// gone; a test that doesn't listen to the platform's hooks passes nil.
 func NewAnilistPlatformWithHooks(hooks hook.Manager, health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
 	_, useFixtureCollections := anilistClientRef.Get().(*anilistfixture.FixtureAnilistClient)
 
@@ -72,7 +68,7 @@ func NewAnilistPlatformWithHooks(hooks hook.Manager, health *anilistcache.Health
 
 // hookManager is the hook manager the platform's hooks run on.
 func (ap *AnilistPlatform) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(ap.hooks)
+	return hook.OrNone(ap.hooks)
 }
 
 func (ap *AnilistPlatform) ClearCache() {

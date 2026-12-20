@@ -59,7 +59,7 @@ func newScannerWrapper(t testing.TB, env *testutil.TestEnv, client anilist.Anili
 	database := env.MustNewDatabase(logger)
 	anilistClientRef := util.NewRef(client)
 	extensionBankRef := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
-	platform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	platform := anilist_platform.NewAnilistPlatformWithHooks(nil, anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	if username != "" {
 		platform.SetUsername(username)
 	}

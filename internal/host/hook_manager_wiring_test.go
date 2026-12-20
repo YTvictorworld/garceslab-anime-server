@@ -2,7 +2,6 @@ package host
 
 import (
 	"seanime/internal/core"
-	"seanime/internal/hook"
 	"seanime/internal/hook/hooktest"
 	libraryanime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
@@ -13,7 +12,7 @@ import (
 
 // Verifies the hook manager's wiring (refactor step S-18b (d)): the extensions module creates it,
 // core keeps that one and passes it on (the legacy pieces core builds trigger their hooks on it),
-// and the server no longer sets the deprecated global.
+// and there is no package-level manager to set any more (S-18b (e)).
 func TestHookManagerIsTheExtensionsModules(t *testing.T) {
 	t.Setenv("TEST_ENV", "true")
 	dataDir := t.TempDir()
@@ -28,7 +27,6 @@ func TestHookManagerIsTheExtensionsModules(t *testing.T) {
 	require.NotNil(t, m.HookManager())
 	require.True(t, m.HookManager() == app.HookManager, "core must keep the module's hook manager")
 	require.True(t, app.ExtensionsParts().HookManager == app.HookManager)
-	require.False(t, hook.LegacyGlobal() == app.HookManager, "the server must not set the deprecated global")
 
 	// Pieces core builds trigger their hooks on the app's manager.
 	rec := hooktest.Record(app.HookManager)

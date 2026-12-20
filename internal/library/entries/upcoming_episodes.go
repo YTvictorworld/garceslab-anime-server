@@ -32,13 +32,13 @@ type (
 	NewUpcomingEpisodesOptions struct {
 		AnimeCollection     *anilist.AnimeCollection
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
 
 func NewUpcomingEpisodes(opts *NewUpcomingEpisodesOptions) *UpcomingEpisodes {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	upcoming := new(UpcomingEpisodes)
 
 	reqEvent := new(UpcomingEpisodesRequestedEvent)

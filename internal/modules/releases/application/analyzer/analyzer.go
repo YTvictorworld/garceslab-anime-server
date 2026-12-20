@@ -57,7 +57,7 @@ type (
 		// This basically skips the matching process and forces the media ID to be set.
 		// Used for the auto-select feature because the media is already known.
 		ForceMatch bool
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )

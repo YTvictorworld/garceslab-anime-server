@@ -67,7 +67,7 @@ type (
 		shouldPreloadStream   atomic.Bool // Flag on whether the client should prepare a stream
 
 		acceleratedStartup bool
-		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 	}
 
@@ -271,7 +271,7 @@ func (r *Repository) getDefaultDownloadPath() string {
 }
 
 // hookManager is the hook manager the torrent stream's hooks run on: the server's (refactor step S-18b (d)),
-// or the deprecated fallback when it was built without one (tests).
+// or none when it was built without one (tests).
 func (r *Repository) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(r.hooks)
+	return hook.OrNone(r.hooks)
 }

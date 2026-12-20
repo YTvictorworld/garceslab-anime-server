@@ -288,10 +288,14 @@ func (a *AppContextImpl) HookManager() hook.Manager {
 	if m := a.hooks.Load(); m != nil {
 		return *m
 	}
-	// Garceslab Anime (S-18b (d)): an app context the repository didn't build (tests) uses the
-	// deprecated fallback, which the test helpers that build plugins and platforms without a hook
-	// manager share.
-	return hook.LegacyGlobal()
+	// Garceslab Anime (S-18b (e)): an app context the repository didn't build (tests) gets a
+	// manager of its own on first use (there is no package-level one to fall back to), so its
+	// plugins' hooks and the plugin API's triggers still meet.
+	m := hook.NewHookManager(hook.NewHookManagerOptions{Logger: a.logger})
+	if a.hooks.CompareAndSwap(nil, &m) {
+		return m
+	}
+	return *a.hooks.Load()
 }
 
 func (a *AppContextImpl) SetHookManager(m hook.Manager) {

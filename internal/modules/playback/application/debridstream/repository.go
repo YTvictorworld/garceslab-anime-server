@@ -54,7 +54,7 @@ type (
 
 		previousStreamOptions mo.Option[*StartStreamOptions]
 
-		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 
 		directStreamObserver DirectStreamObserver // Garceslab Anime: viewer sessions
@@ -423,7 +423,7 @@ func (r *Repository) GetPreviousStreamOptions() (*StartStreamOptions, bool) {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // hookManager is the hook manager the debrid client's hooks run on: the server's (refactor step S-18b (d)),
-// or the deprecated fallback when it was built without one (tests).
+// or none when it was built without one (tests).
 func (r *Repository) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(r.hooks)
+	return hook.OrNone(r.hooks)
 }

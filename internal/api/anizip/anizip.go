@@ -72,7 +72,7 @@ func GetCacheKey(from string, id int) string {
 // FetchAniZipMedia fetches anizip.Media from the AniZip API. hooks is the server's hook manager
 // (S-18b (d)).
 func FetchAniZipMedia(hooks hook.Manager, from string, id int) (*Media, error) {
-	hooks = hook.OrLegacyGlobal(hooks)
+	hooks = hook.OrNone(hooks)
 
 	// Event
 	reqEvent := &AnizipMediaRequestedEvent{

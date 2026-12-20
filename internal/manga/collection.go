@@ -37,13 +37,13 @@ type (
 	NewCollectionOptions struct {
 		MangaCollection *anilist.MangaCollection
 		PlatformRef     *util.Ref[platform.Platform]
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
 
 func NewCollection(opts *NewCollectionOptions) (collection *Collection, err error) {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	coll := &Collection{}
 	if opts.MangaCollection == nil {
 		return nil, nil

@@ -57,7 +57,7 @@ type (
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		IsSimulated         bool // If the account is simulated
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
@@ -76,7 +76,7 @@ type (
 //   - AnidbId: AniDB id
 //   - CurrentEpisodeCount: Current episode count
 func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	// Create new Entry
 	entry := new(Entry)
 	entry.MediaId = opts.MediaId

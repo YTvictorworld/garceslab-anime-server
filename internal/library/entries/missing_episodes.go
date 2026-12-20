@@ -70,13 +70,13 @@ type (
 		LocalFiles          []*localfile.LocalFile
 		SilencedMediaIds    []int
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
 
 func NewMissingEpisodes(opts *NewMissingEpisodesOptions) *MissingEpisodes {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	missing := new(MissingEpisodes)
 
 	reqEvent := new(MissingEpisodesRequestedEvent)

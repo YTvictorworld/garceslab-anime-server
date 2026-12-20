@@ -20,7 +20,7 @@ type (
 		settings                  RepositorySettings
 		metadataProviderRef       *util.Ref[metadata_provider.Provider]
 		mu                        sync.Mutex
-		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 	}
 
@@ -226,7 +226,7 @@ func (r *Repository) GetAnimeProviderExtensionsBy(pred func(ext extension.AnimeT
 }
 
 // hookManager is the hook manager the torrent search's hooks run on: the server's (refactor step S-18b (d)),
-// or the deprecated fallback when it was built without one (tests).
+// or none when it was built without one (tests).
 func (r *Repository) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(r.hooks)
+	return hook.OrNone(r.hooks)
 }

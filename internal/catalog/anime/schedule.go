@@ -139,7 +139,7 @@ func GetScheduleItems(hooks hook.Manager, animeSchedule *anilist.AnimeAiringSche
 		AnimeCollection: animeCollection,
 		Items:           ret,
 	}
-	err := hook.OrLegacyGlobal(hooks).OnAnimeScheduleItems().Trigger(event)
+	err := hook.OrNone(hooks).OnAnimeScheduleItems().Trigger(event)
 	if err != nil {
 		return ret
 	}

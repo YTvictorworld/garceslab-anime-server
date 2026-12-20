@@ -51,7 +51,7 @@ type (
 		Franchises *FranchiseCache
 		// Rules read release and file names, shared between auto-selects (nil: its own).
 		Rules *NameRules
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )

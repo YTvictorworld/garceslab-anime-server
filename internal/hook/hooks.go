@@ -2,7 +2,6 @@ package hook
 
 import (
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
-	"seanime/internal/util"
 
 	"github.com/rs/zerolog"
 )
@@ -303,40 +302,17 @@ type NewHookManagerOptions struct {
 	Logger *zerolog.Logger
 }
 
-// Garceslab Anime (refactor step S-18b (d)): the server's hook manager is created by the
-// extensions module and passed to everything that triggers a hook; the package-level
-// GlobalHookManager is gone. What is left is legacyGlobal, the fallback of code built without a
-// manager (OrLegacyGlobal): only tests reach it, mainly the plugin test helper (InitTestPlugin in
-// the extension repository's goja_plugin_test.go), which builds a plugin and an AniList platform
-// without one and sets it with SetGlobalHookManager. It goes once that helper passes its manager.
-var legacyGlobal = NewHookManager(NewHookManagerOptions{
-	Logger: util.NewLogger(),
-})
+// Garceslab Anime (refactor step S-18b): the server's hook manager is created by the extensions
+// module and passed to everything that triggers a hook; there is no package-level manager (the
+// global GlobalHookManager went in S-18b (d), its deprecated fallback in S-18b (e)).
 
-// SetGlobalHookManager sets the fallback manager (LegacyGlobal).
-//
-// Deprecated: pass the hook manager in (S-18b (d)). Only test helpers still set the fallback.
-func SetGlobalHookManager(manager Manager) {
-	legacyGlobal = manager
-}
-
-// LegacyGlobal returns the fallback manager SetGlobalHookManager set.
-//
-// Deprecated: the hook manager is passed in (S-18b (d)). Only code built without one (tests)
-// falls back to it, through OrLegacyGlobal.
-func LegacyGlobal() Manager {
-	return legacyGlobal
-}
-
-// OrLegacyGlobal returns m, or the deprecated fallback manager (LegacyGlobal) when m is nil.
-// Code that is given a hook manager reads it through this at every trigger, so a test that builds
-// it without one keeps sharing the fallback with the test helpers that set it.
-//
-// The server always passes its manager (the extensions module's); the fallback goes when the last
-// test helper passes one too (S-18b, follow-up of (d)).
-func OrLegacyGlobal(m Manager) Manager {
+// OrNone returns m, or, when m is nil, a manager no handler is bound to: its hooks run nothing
+// and the code goes on as if every handler had called next. Code built without a manager (tests
+// only: TestServerCodeAlwaysPassesTheHookManager checks that the server always passes one) reads
+// its manager through this at every trigger.
+func OrNone(m Manager) Manager {
 	if m == nil {
-		return LegacyGlobal()
+		return (*ManagerImpl)(nil) // every On… method of a nil *ManagerImpl returns an empty hook
 	}
 	return m
 }

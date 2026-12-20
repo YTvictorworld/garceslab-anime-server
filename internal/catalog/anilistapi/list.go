@@ -82,7 +82,7 @@ func ListMissedSequels(
 	variables["sort"] = anilist.MediaSortStartDateDesc
 
 	// Event
-	hooks = hook.OrLegacyGlobal(hooks)
+	hooks = hook.OrNone(hooks)
 	reqEvent := &anilist.ListMissedSequelsRequestedEvent{
 		AnimeCollectionWithRelations: animeCollectionWithRelations,
 		Variables:                    variables,
