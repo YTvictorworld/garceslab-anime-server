@@ -495,6 +495,29 @@ which is kept out of git. They never needed that config.
 - **Removed:** `TestGojaPluginMpv` and `TestGojaPluginPlaybackEvents` drove a real `mpv`
   with a sample video; `ctx.mpv` and `ctx.playback` are parked with the desktop media players (#143).
 
+## The plugin API before it moved into the extensions module (S-18b (b))
+
+The plugin API (`internal/plugin`, now `internal/modules/extensions/application/plugin`, with
+`plugin/ui` and `plugin/prompt`; the `plugin/...` test paths below are relative to
+`internal/modules/extensions/application/`) lost its package variables when it moved. Golden
+files recorded on `main` before the move lock what a plugin sees; rewrite them only on purpose
+with `-update-golden`:
+
+- `extensionrepo/plugin_api_characterization_test.go`: every global of a plugin with all
+  permissions in its loader, its UI and its hook runtimes, and the UI context object
+  (`testdata/plugin_api_surface.golden`); what every tray component constructor returns or
+  throws (`plugin_ui_components.golden`); the `plugin_data` row `$storage` writes and that
+  removing the plugin's data deletes it (`plugin_storage_rows.golden`).
+- `plugin/tables_characterization_test.go` (cron macros, the settings roots a plugin sees) and
+  `plugin/ui/tables_characterization_test.go` (every component's props and validation, the
+  webview slots, what the DOM sanitizer refuses): the tables that became functions.
+
+There is no shared plugin app context any more: `InitTestPlugin` builds one per plugin (extra
+modules in `TestPluginOptions.Modules`, set before the test's database, AniList platform and
+websocket events), with the module's `sqlite.PluginDataStore` for `$storage`. Tests used to write
+into the global one, so a module one test set stayed for the next. `TestPluginModulesArePassedOnFieldByField`
+(`internal/host`) checks that every module core gives the plugin API reaches the module.
+
 ## Plugin reloads leave nothing running (#271)
 
 Loading and unloading a plugin left about 16 goroutines behind, and a plugin whose init failed

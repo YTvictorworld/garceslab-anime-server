@@ -4,16 +4,18 @@ Extensions (torrent, manga and online streaming providers, custom sources) and p
 JavaScript code run by the server. This module holds what the rest of the server needs to talk to
 them (the contracts, refactor step S-18a) and, since S-18b, the code that installs, loads and lists
 them, with its routes. S-18b goes in several PRs; the first one (#269) moved the extension
-repository and the routes. Still legacy packages the repository uses, to move in the next PRs:
-the plugin API (`internal/plugin`, with `internal/plugin/ui` and the prompt manager
-`internal/plugin/prompt`; its global `plugin.GlobalAppContext`), the JavaScript runtime and its
-bindings (`internal/goja`), and the hook manager (`internal/hook`, the global
-`hook.GlobalHookManager`). Making the extension bank an interface on the event bus is also left.
+repository and the routes, the second (#295) the plugin API (`internal/plugin`, with its UI and
+prompt manager) without its global `plugin.GlobalAppContext`. Still legacy packages the
+repository uses, to move in the next PRs: the JavaScript runtime and its bindings
+(`internal/goja`) and the hook manager (`internal/hook`, the global `hook.GlobalHookManager`).
+Making the extension bank an interface on the event bus is also left.
 
 - `module.go` (only `internal/host` imports it): `New(Deps)` builds the extension repository;
   `core.NewApp` calls host's `newExtensions` (`core.ConfigOptions.NewExtensions`, also on mobile)
   with the extension folder, the websocket events, the file cache, the hook manager and the
-  extension bank, and keeps `Repository()` (the contract) and `PromptManager()`. Host sets the
+  extension bank, and keeps `Repository()` (the contract) and `SetPluginModules`, through which
+  core gives the plugin API the app's modules (`core.PluginModules`, which host passes on field
+  by field as `PluginModules`, the plugin app context's `AppContextModules`). Host sets the
   routes' ports (`SetPorts`: the legacy privileged-access check, the request's client id, the
   `ManageExtensions` feature) and mounts `Routes` once `core.App` exists. `Start` and `Stop` do
   nothing: core loads the extensions at startup (custom sources first, then the others in the
@@ -24,7 +26,20 @@ bindings (`internal/goja`), and the hook manager (`internal/hook`, the global
   permissions, the marketplace, the background update check. `goja_plugin_types/` has the
   TypeScript definitions plugin authors use (codegen writes `app.d.ts`). Import it as
   `extension_repo "seanime/internal/modules/extensions/application/extensionrepo"` (codegen reads
-  the name from the import line); its TypeScript names keep `ExtensionRepo_`.
+  the name from the import line); its TypeScript names keep `ExtensionRepo_`. It builds the
+  plugin app context (`PluginContext()`, with its logger, prompt manager and storage table) and
+  passes it to every plugin and provider it loads.
+- `application/plugin` (package `plugin`, was `internal/plugin`, S-18b (b)): the plugin API, what
+  plugins call in JavaScript (`$storage`, `$anilist`, `$database`, `$system`, `ctx.anime`,
+  `ctx.playback`…), bound from the plugin app context (`AppContext`, `NewAppContext`), which holds
+  the app's modules core gives it and the plugins' shared `$storage` state. Secret settings never
+  reach plugins and secret writes always ask (`app_settings.go`, `app_settings_keys.go`).
+  `plugin/ui` (package `plugin_ui`; import it with that name written out, TypeScript names
+  `PluginUI_`) is the plugin UI (trays, webviews, the DOM, actions, the events of
+  `plugin-events.ts`); `plugin/prompt` asks the user before a plugin acts. No package variables:
+  the component props, webview slots, cron macros and the DOM sanitizer's names are functions.
+- `infrastructure/sqlite`: the module's table, `plugin_data` (the plugins' `$storage` data):
+  `PluginDataStore` implements the plugin API's port of the same name.
 - `webapi/extensions.go`: the `/api/v1/extensions/...` routes (was `internal/handlers/extensions.go`;
   same file name, so the web's endpoint group `EXTENSIONS` doesn't change). The pending plugin
   permission challenges are the handler's. The custom source routes (`/api/v1/custom-source/...`)

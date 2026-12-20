@@ -22,8 +22,8 @@ What it reads:
   `internal/modules/<module>/webapi/` and `internal/parked/<feature>/webapi/` (when there are
   none, only `internal/handlers/`); see [How handlers are read](#how-handlers-are-read);
 - every exported type under `internal/`;
-- `internal/plugin/ui/events.go` and `internal/modules/extensions/application/extensionrepo/goja_plugin_types/` for the
-  plugin types.
+- `internal/modules/extensions/application/plugin/ui/events.go` and
+  `internal/modules/extensions/application/extensionrepo/goja_plugin_types/` for the plugin types.
 
 What it writes (all committed, except `hooks.mdx`, which is git-ignored):
 
@@ -97,7 +97,10 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
    - A row with `Exact: true` matches only its own package, not the ones below it. The
      extensions module uses it for its root and its `webapi` (S-18b): its `contracts` keep
      `Extension_` and the repository `ExtensionRepo_`, and any new package of the module needs a
-     row of its own instead of silently taking one of those prefixes.
+     row of its own instead of silently taking one of those prefixes. The plugin API (S-18b (b):
+     `application/plugin`, `plugin/prompt`, `plugin/ui`) and the storage table
+     (`infrastructure/sqlite`) have exact rows too; `plugin/ui` keeps `PluginUI_` (its package is
+     still `plugin_ui`, imported with that name written out).
    - If a moved package keeps a package name that isn't its folder name (the extension
      contracts keep `package extension` in `contracts/`, `package hibiketorrent` in
      `hibike/torrent/`), every file must import it **with that name written out**

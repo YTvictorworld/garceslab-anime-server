@@ -188,8 +188,13 @@ its routes: `application/extensionrepo` (was `internal/extension_repo`, TypeScri
 `ExtensionRepo_…` as before) installs, loads and lists the extensions and plugins, the
 `/api/v1/extensions` routes are `webapi/extensions.go`, and core uses the repository through the
 `Repository` contract, building the module through `ConfigOptions.NewExtensions`. The plugin API
-(`internal/plugin`), the JavaScript runtime (`internal/goja`) and the hook manager
-(`internal/hook`, a global) are still legacy packages the repository uses; they move next.
+followed (S-18b (b)): `application/plugin` (was `internal/plugin`, with `plugin/ui` and
+`plugin/prompt`), without package variables: the repository builds the plugin app context (it was
+the global `plugin.GlobalAppContext`) and core gives it the app's modules through
+`ExtensionsParts.SetPluginModules`, which `internal/host` passes on field by field; the plugins'
+storage table `plugin_data` is the module's `infrastructure/sqlite`. The JavaScript runtime
+(`internal/goja`) and the hook manager (`internal/hook`, a global) are still legacy packages the
+repository uses; they move next.
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
