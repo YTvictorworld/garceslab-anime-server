@@ -27,7 +27,7 @@ import (
 func TestModuleConstructors(t *testing.T) {
 	cacher, err := filecache.NewCacher(filepath.Join(t.TempDir(), "cache"))
 	require.NoError(t, err)
-	m := NewContinuity(cacher, util.NewLogger(), nil)
+	m := NewContinuity(cacher, util.NewLogger(), nil, nil)
 	m.SetSettings(&continuity.Settings{WatchContinuityEnabled: true})
 	require.NoError(t, m.UpdateWatchHistoryItem(&continuity.UpdateWatchHistoryItemOptions{MediaId: 1, EpisodeNumber: 2, CurrentTime: 50, Duration: 100}))
 	require.True(t, m.GetWatchHistoryItem(1).Found, "the file cache history works without profiles")
@@ -63,7 +63,7 @@ func TestProfileListsAndPlaylistsConstructors(t *testing.T) {
 	fake := profilestest.NewFakeAnilist(t)
 	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
 	require.NoError(t, err)
-	l := NewProfileLists(st.Handle(), svc, meta, fake, nil, nil)
+	l := NewProfileLists(st.Handle(), svc, meta, fake, nil, nil, nil)
 	require.Nil(t, l.For(0))
 
 	ana, err := svc.Create(context.Background(), profiles.CreateInput{Name: "Ana", AvatarID: avatars.MustLoad().All()[0].ID})

@@ -54,6 +54,9 @@ type (
 
 		previousStreamOptions mo.Option[*StartStreamOptions]
 
+		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
+
 		directStreamObserver DirectStreamObserver // Garceslab Anime: viewer sessions
 
 		trackProbeCache releases.TrackProbeCache // Garceslab Anime: subtitle-aware auto-select
@@ -82,6 +85,8 @@ type (
 		// Releases are the releases module's services, passed in by internal/host through core.
 		// nil: no auto-select, so a stream can't choose a release (mobile/).
 		Releases releases.Releases
+		// HookManager is the server's hook manager (S-18b (d)).
+		HookManager hook.Manager
 	}
 )
 
@@ -107,6 +112,7 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		previousStreamOptions: mo.None[*StartStreamOptions](),
 		directStreamManager:   opts.DirectStreamManager,
 		releases:              opts.Releases,
+		hooks:                 opts.HookManager,
 	}
 
 	ret.streamManager = NewStreamManager(ret)
@@ -219,7 +225,7 @@ func (r *Repository) GetProvider() (debrid.Provider, error) {
 
 // AddAndQueueTorrent adds a torrent to the debrid service and queues it for automatic download
 func (r *Repository) AddAndQueueTorrent(opts debrid.AddTorrentOptions, destination string, mId int) (string, error) {
-	hTorrentItemId, err := triggerOnAddTorrentRequestedHook(&opts, &destination, &mId)
+	hTorrentItemId, err := triggerOnAddTorrentRequestedHook(r.hookManager(), &opts, &destination, &mId)
 	if err != nil {
 		return "", err
 	}
@@ -258,19 +264,19 @@ func (r *Repository) AddAndQueueTorrent(opts debrid.AddTorrentOptions, destinati
 		TorrentItemID: torrentItemId,
 	}
 
-	_ = hook.GlobalHookManager.OnDebridAddTorrent().Trigger(event)
+	_ = r.hookManager().OnDebridAddTorrent().Trigger(event)
 
 	return torrentItemId, nil
 }
 
-func triggerOnAddTorrentRequestedHook(opts *debrid.AddTorrentOptions, destination *string, mediaID *int) (string, error) {
+func triggerOnAddTorrentRequestedHook(hooks hook.Manager, opts *debrid.AddTorrentOptions, destination *string, mediaID *int) (string, error) {
 	requestedEvent := &DebridAddTorrentRequestedEvent{
 		Options:     *opts,
 		Destination: *destination,
 		MediaID:     *mediaID,
 	}
 
-	if err := hook.GlobalHookManager.OnDebridAddTorrentRequested().Trigger(requestedEvent); err != nil {
+	if err := hooks.OnDebridAddTorrentRequested().Trigger(requestedEvent); err != nil {
 		return "", err
 	}
 
@@ -415,3 +421,9 @@ func (r *Repository) GetPreviousStreamOptions() (*StartStreamOptions, bool) {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// hookManager is the hook manager the debrid client's hooks run on: the server's (refactor step S-18b (d)),
+// or the deprecated fallback when it was built without one (tests).
+func (r *Repository) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(r.hooks)
+}

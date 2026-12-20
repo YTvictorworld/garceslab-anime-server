@@ -223,6 +223,7 @@ func New(deps Deps) *Module {
 		HookManager:                deps.HookManager,
 	})
 	debridClient := debridstream.NewRepository(&debridstream.NewRepositoryOptions{
+		HookManager:         deps.HookManager,
 		Logger:              deps.Logger,
 		WSEventManager:      deps.WSEventManager,
 		Database:            deps.Database,

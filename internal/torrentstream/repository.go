@@ -11,6 +11,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
@@ -66,6 +67,8 @@ type (
 		shouldPreloadStream   atomic.Bool // Flag on whether the client should prepare a stream
 
 		acceleratedStartup bool
+		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
 	}
 
 	Settings struct {
@@ -94,6 +97,8 @@ type (
 		MediacoreCoordinator player.Coordinator
 		// Releases are the releases module's services, passed in by internal/host through core.
 		Releases releases.Releases
+		// HookManager is the server's hook manager (S-18b (d)).
+		HookManager hook.Manager
 	}
 )
 
@@ -117,6 +122,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		previousStreamOptions: mo.None[*StartStreamOptions](),
 		preloadedStream:       mo.None[*preloadedStream](),
 		acceleratedStartup:    true,
+		hooks:                 opts.HookManager,
 	}
 
 	ret.releases = opts.Releases
@@ -262,4 +268,10 @@ func (r *Repository) getDefaultDownloadPath() string {
 	tempDir := os.TempDir()
 	downloadDirPath := filepath.Join(tempDir, "seanime", "torrentstream")
 	return downloadDirPath
+}
+
+// hookManager is the hook manager the torrent stream's hooks run on: the server's (refactor step S-18b (d)),
+// or the deprecated fallback when it was built without one (tests).
+func (r *Repository) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(r.hooks)
 }

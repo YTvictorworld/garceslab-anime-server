@@ -32,7 +32,9 @@ type Matcher struct {
 	Debug             bool
 	UseLegacyMatching bool
 	Config            *Config
-	matchingRules     map[string]*compiledMatchingRule
+	// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	HookManager   hook.Manager
+	matchingRules map[string]*compiledMatchingRule
 	// pools are the matcher's reusable buffers (were package-level pools; modules keep no
 	// package-level variables). Built on first use.
 	pools     *matcherPools
@@ -156,7 +158,7 @@ func (m *Matcher) MatchLocalFilesWithMedia() error {
 		Algorithm:       m.Algorithm,
 		Threshold:       m.Threshold,
 	}
-	_ = hook.GlobalHookManager.OnScanMatchingStarted().Trigger(event)
+	_ = hook.OrLegacyGlobal(m.HookManager).OnScanMatchingStarted().Trigger(event)
 	m.LocalFiles = event.LocalFiles
 	m.MediaContainer.NormalizedMedia = event.NormalizedMedia
 	m.Algorithm = event.Algorithm
@@ -211,7 +213,7 @@ func (m *Matcher) MatchLocalFilesWithMedia() error {
 	completedEvent := &ScanMatchingCompletedEvent{
 		LocalFiles: m.LocalFiles,
 	}
-	_ = hook.GlobalHookManager.OnScanMatchingCompleted().Trigger(completedEvent)
+	_ = hook.OrLegacyGlobal(m.HookManager).OnScanMatchingCompleted().Trigger(completedEvent)
 	m.LocalFiles = completedEvent.LocalFiles
 
 	if m.ScanLogger != nil {
@@ -524,7 +526,7 @@ func (m *Matcher) matchLocalFile(lf *localfile.LocalFile) {
 		Match:     bestMedia,
 		Found:     bestMedia != nil && bestScore >= thresholdMatch,
 	}
-	_ = hook.GlobalHookManager.OnScanLocalFileMatched().Trigger(event)
+	_ = hook.OrLegacyGlobal(m.HookManager).OnScanLocalFileMatched().Trigger(event)
 	lf = event.LocalFile
 	bestMedia = event.Match
 	bestScore = event.Score
@@ -1505,7 +1507,7 @@ func (m *Matcher) matchLocalFileLegacy(lf *localfile.LocalFile) {
 		Match:     mediaMatch,
 		Found:     found,
 	}
-	hook.GlobalHookManager.OnScanLocalFileMatched().Trigger(event)
+	hook.OrLegacyGlobal(m.HookManager).OnScanLocalFileMatched().Trigger(event)
 	lf = event.LocalFile
 	mediaMatch = event.Match
 	found = event.Found

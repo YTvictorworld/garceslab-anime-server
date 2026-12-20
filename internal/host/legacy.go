@@ -10,6 +10,7 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/handlers"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/debrid"
@@ -167,8 +168,8 @@ func catalogCacheOf(app *core.App) *catalog.Cache {
 // newContinuity builds the library module's watch history manager (refactor step S-17c).
 // core.NewApp calls it with its file cache, logger and database when it builds the players that
 // record the watch history, which are still legacy code.
-func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager {
-	return library.NewContinuity(fileCacher, logger, database)
+func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager {
+	return library.NewContinuity(fileCacher, logger, database, hooks)
 }
 
 // newReleases builds the releases module's services (refactor step S-14). core.NewApp calls it
@@ -181,6 +182,7 @@ func newReleases(deps core.ReleasesDeps) releasescontracts.Releases {
 		TorrentRepository:   deps.TorrentRepository,
 		MetadataProviderRef: deps.MetadataProviderRef,
 		PlatformRef:         deps.PlatformRef,
+		HookManager:         deps.HookManager,
 	})
 }
 

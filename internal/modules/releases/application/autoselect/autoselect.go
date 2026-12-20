@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path"
 	"seanime/internal/catalog/metadata_provider"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -31,6 +32,8 @@ type (
 		statusMu          sync.Mutex
 		franchises        *FranchiseCache
 		rules             *NameRules
+		// hooks is the server's hook manager (S-18b (d)): the file analysis' hooks run on it.
+		hooks hook.Manager
 	}
 
 	NewAutoSelectOptions struct {
@@ -48,6 +51,8 @@ type (
 		Franchises *FranchiseCache
 		// Rules read release and file names, shared between auto-selects (nil: its own).
 		Rules *NameRules
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
@@ -70,6 +75,7 @@ func New(opts *NewAutoSelectOptions) *AutoSelect {
 		onEvent:           opts.OnEvent,
 		onStatus:          opts.OnStatus,
 		onStatusCtx:       opts.OnStatusCtx,
+		hooks:             opts.HookManager,
 	}
 }
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/hook"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"strings"
@@ -72,7 +71,7 @@ func (m *Manager) UpdateWatchHistoryItemCtx(ctx context.Context, opts *UpdateWat
 		return fmt.Errorf("continuity: Failed to save watch history item: %w", err)
 	}
 
-	_ = hook.GlobalHookManager.OnWatchHistoryItemUpdated().Trigger(&WatchHistoryItemUpdatedEvent{
+	_ = m.hookManager().OnWatchHistoryItemUpdated().Trigger(&WatchHistoryItemUpdatedEvent{
 		WatchHistoryItem: i,
 	})
 
@@ -179,7 +178,7 @@ func (m *Manager) GetExternalPlayerEpisodeWatchHistoryItem(path string, isStream
 			WatchHistoryItem: &WatchHistoryItem{},
 		}
 
-		hook.GlobalHookManager.OnWatchHistoryStreamEpisodeItemRequested().Trigger(event)
+		m.hookManager().OnWatchHistoryStreamEpisodeItemRequested().Trigger(event)
 		if event.DefaultPrevented {
 			return &WatchHistoryItemResponse{
 				Item:  event.WatchHistoryItem,
@@ -224,7 +223,7 @@ func (m *Manager) GetExternalPlayerEpisodeWatchHistoryItem(path string, isStream
 			LocalFiles:       lfs,
 			WatchHistoryItem: &WatchHistoryItem{},
 		}
-		hook.GlobalHookManager.OnWatchHistoryLocalFileEpisodeItemRequested().Trigger(event)
+		m.hookManager().OnWatchHistoryLocalFileEpisodeItemRequested().Trigger(event)
 		if event.DefaultPrevented {
 			return &WatchHistoryItemResponse{
 				Item:  event.WatchHistoryItem,
@@ -349,7 +348,7 @@ func (m *Manager) getWatchHistory(ctx context.Context, mediaId int) (ret *WatchH
 		MediaId:          mediaId,
 		WatchHistoryItem: ret,
 	}
-	hook.GlobalHookManager.OnWatchHistoryItemRequested().Trigger(reqEvent)
+	m.hookManager().OnWatchHistoryItemRequested().Trigger(reqEvent)
 	ret = reqEvent.WatchHistoryItem
 
 	if reqEvent.DefaultPrevented {

@@ -130,7 +130,7 @@ type ConfigOptions struct {
 	// NewContinuity builds the library module's watch history manager ("continue watching",
 	// refactor step S-17c) with the app's file cache, logger and database. nil: the app has no
 	// continuity manager (mobile/).
-	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager
 	// OpenProfiles opens profiles.db and builds the profiles module on it (refactor step S-12;
 	// internal/host passes it). nil: the app has no profiles (mobile/).
 	OpenProfiles OpenProfilesFunc
@@ -321,6 +321,8 @@ type ReleasesDeps struct {
 	TorrentRepository   *torrent.Repository
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	PlatformRef         *util.Ref[platform.Platform]
+	// HookManager is the server's hook manager (refactor step S-18b (d)).
+	HookManager hook.Manager
 }
 
 // NewEpisodeAvailabilityFunc builds the episode availability monitor: search answers whether a
@@ -335,7 +337,7 @@ type NewEpisodeAvailabilityFunc func(
 // NewProfileListsFunc builds the per-profile lists on profiles.db, the profiles service (the
 // active profiles), the shared anonymous metadata, the anonymous AniList client without the cache
 // layer and the AniList transport (for token imports). library.NewProfileLists is one.
-type NewProfileListsFunc func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists
+type NewProfileListsFunc func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger, hooks hook.Manager) lists.Lists
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means
 // the database creates its own (mobile/, tests).

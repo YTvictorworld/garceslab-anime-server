@@ -2,6 +2,7 @@ package continuity
 
 import (
 	"context"
+	"seanime/internal/hook"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
@@ -31,6 +32,9 @@ type (
 		store         HistoryStore
 		backgroundCtx func() context.Context
 		settingsFor   func(ctx context.Context) *Settings
+
+		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
 	}
 )
 
@@ -39,6 +43,8 @@ type (
 		FileCacher *filecache.Cacher
 		Logger     *zerolog.Logger
 		Database   *db.Database
+		// HookManager is the server's hook manager (S-18b (d)).
+		HookManager hook.Manager
 	}
 )
 
@@ -55,6 +61,7 @@ func NewManager(opts *NewManagerOptions) *Manager {
 			WatchContinuityEnabled: false,
 		},
 		externalPlayerEpisodeDetails: mo.None[*ExternalPlayerEpisodeDetails](),
+		hooks:                        opts.HookManager,
 	}
 	ret.store = &fileCacheHistoryStore{fileCacher: opts.FileCacher, bucket: &watchHistoryFileCacheBucket} // profiles-hook
 
@@ -92,4 +99,9 @@ func (m *Manager) SetExternalPlayerEpisodeDetails(details *ExternalPlayerEpisode
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.externalPlayerEpisodeDetails = mo.Some(details)
+}
+
+// hookManager is the hook manager the watch history's hooks run on.
+func (m *Manager) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(m.hooks)
 }

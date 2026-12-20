@@ -12,6 +12,7 @@ import (
 	"context"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/database/db"
+	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -79,11 +80,13 @@ func NewProfileHistory(db *sqlitex.DB) continuity.HistoryStore {
 // NewContinuity builds the watch history manager ("continue watching" and the resume position).
 // Legacy code builds it through core.NewApp (internal/host passes this function), because the
 // players that record the history are built there.
-func NewContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager {
+// hooks is the server's hook manager (refactor step S-18b (d)).
+func NewContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager {
 	return appcontinuity.NewManager(&appcontinuity.NewManagerOptions{
-		FileCacher: fileCacher,
-		Logger:     logger,
-		Database:   database,
+		FileCacher:  fileCacher,
+		Logger:      logger,
+		Database:    database,
+		HookManager: hooks,
 	})
 }
 
@@ -99,9 +102,11 @@ func NewProgress(platform func() platform.Platform) library.Progress {
 // contract. core.NewApp calls it (internal/host passes this function) when it builds the profiles
 // runtime: the lists are the platform installed behind the app's AniList platform. svc gives the
 // active profiles, direct is the anonymous AniList client without the cache layer (public list
-// imports) and transport sends a token import's requests.
-func NewProfileLists(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
+// imports), transport sends a token import's requests and hooks is the server's hook manager
+// (refactor step S-18b (d)).
+func NewProfileLists(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger, hooks hook.Manager) lists.Lists {
 	return router.New(router.Options{
+		HookManager:      hooks,
 		Meta:             meta,
 		DB:               db.Gorm(),
 		Logger:           logger,

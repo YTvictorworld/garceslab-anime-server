@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
@@ -28,14 +29,21 @@ import (
 )
 
 type env struct {
-	svc  *profilessqlite.Service
-	db   *gorm.DB
-	meta *metadata.Service
-	fake *profilestest.FakeAnilist
-	now  time.Time
+	hooks hook.Manager
+	svc   *profilessqlite.Service
+	db    *gorm.DB
+	meta  *metadata.Service
+	fake  *profilestest.FakeAnilist
+	now   time.Time
 }
 
 func newEnv(t *testing.T) *env {
+	t.Helper()
+	return newEnvWithHooks(t, nil)
+}
+
+// newEnvWithHooks is newEnv whose platforms and metadata helper trigger their hooks on hooks.
+func newEnvWithHooks(t *testing.T, hooks hook.Manager) *env {
 	t.Helper()
 	st, err := store.Open("")
 	require.NoError(t, err)
@@ -44,9 +52,9 @@ func newEnv(t *testing.T) *env {
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
 	logger := zerolog.Nop()
-	helper := anilist_platform.NewPlatformHelper(nil, util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), nil, &logger)
+	helper := anilist_platform.NewPlatformHelper(hooks, util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), nil, &logger)
 	t.Cleanup(helper.Close)
-	e := &env{svc: svc, db: st.DB(), fake: fake, now: time.Date(2026, 11, 23, 20, 0, 0, 0, time.Local)}
+	e := &env{hooks: hooks, svc: svc, db: st.DB(), fake: fake, now: time.Date(2026, 11, 23, 20, 0, 0, 0, time.Local)}
 	e.meta, err = metadata.New(metadata.Options{Client: fake, DB: st.DB(), Helper: helper, Now: func() time.Time { return e.now }})
 	require.NoError(t, err)
 	return e
@@ -60,7 +68,7 @@ func (e *env) profile(t *testing.T, name string) *profiles.Profile {
 }
 
 func (e *env) platform(p *profiles.Profile) (*localplatform.Platform, context.Context) {
-	lp := localplatform.New(localplatform.Options{ProfileID: p.ID, DB: e.db, Meta: e.meta, Now: func() time.Time { return e.now }})
+	lp := localplatform.New(localplatform.Options{ProfileID: p.ID, DB: e.db, Meta: e.meta, Now: func() time.Time { return e.now }, HookManager: e.hooks})
 	return lp, profiles.WithProfile(context.Background(), p)
 }
 

@@ -7,9 +7,11 @@ package torrent
 import (
 	"context"
 	"fmt"
+	"seanime/internal/hook"
 	"seanime/internal/hook/hooktest"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/testmocks"
+	"seanime/internal/util"
 	"strings"
 	"testing"
 
@@ -18,7 +20,7 @@ import (
 
 func TestCharTorrentSearchHooks(t *testing.T) {
 	metadataCache.Clear()
-	hm := useTestHookManager(t)
+	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 	rec := hooktest.Record(hm)
 	provider := newStubAnimeProvider(hibiketorrent.AnimeProviderSettings{Type: hibiketorrent.AnimeProviderTypeMain})
 	provider.searchResults = []*hibiketorrent.AnimeTorrent{
@@ -26,6 +28,7 @@ func TestCharTorrentSearchHooks(t *testing.T) {
 		{Name: "[Best] Hook Show - 01-12 (1080p)", InfoHash: "hash-best", Seeders: 1, IsBestRelease: true},
 	}
 	repo := newTorrentRepositoryForTests(map[string]*stubAnimeProvider{"main": provider}, testmocks.NewFakeMetadataProviderBuilder().Build())
+	repo.hooks = hm
 	repo.SetSettings(&RepositorySettings{DefaultAnimeProvider: "main"})
 	opts := AnimeSearchOptions{
 		Provider: "main",

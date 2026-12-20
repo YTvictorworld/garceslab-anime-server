@@ -174,6 +174,7 @@ func (s *AutoSelect) selectFileFromTorrentClient(
 		PlatformRef:         s.platform,
 		MetadataProviderRef: s.metadataProvider,
 		ForceMatch:          true,
+		HookManager:         s.hooks,
 	})
 
 	analysis, err := analyzer.AnalyzeTorrentFiles()
@@ -262,6 +263,7 @@ func (s *AutoSelect) selectFileFromDebrid(
 		PlatformRef:         s.platform,
 		MetadataProviderRef: s.metadataProvider,
 		ForceMatch:          true,
+		HookManager:         s.hooks,
 	})
 
 	analysis, err := analyzer.AnalyzeTorrentFiles()

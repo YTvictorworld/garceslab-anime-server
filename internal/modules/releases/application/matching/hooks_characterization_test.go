@@ -26,9 +26,6 @@ var perFileHooks = []string{"OnScanLocalFileMatched", "OnScanLocalFileHydrationS
 
 func TestCharMatchingHooks(t *testing.T) {
 	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	prev := hook.GlobalHookManager
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
 	rec := hooktest.Record(hm)
 
 	all := []*anilist.CompleteAnime{
@@ -45,7 +42,7 @@ func TestCharMatchingHooks(t *testing.T) {
 	logger := zerolog.Nop()
 
 	var out strings.Builder
-	m := &Matcher{LocalFiles: lfs, MediaContainer: mc, Logger: &logger}
+	m := &Matcher{LocalFiles: lfs, MediaContainer: mc, Logger: &logger, HookManager: hm}
 	require.NoError(t, m.MatchLocalFilesWithMedia())
 	fmt.Fprintf(&out, "== Matcher\n%s", rec.Text(perFileHooks...))
 	rec.Reset()
@@ -55,6 +52,7 @@ func TestCharMatchingHooks(t *testing.T) {
 		AllMedia:    mc.NormalizedMedia,
 		PlatformRef: util.NewRef[platform.Platform](testmocks.NewFakePlatformBuilder().Build()),
 		Logger:      &logger,
+		HookManager: hm,
 	}
 	fh.HydrateMetadata()
 	fmt.Fprintf(&out, "== FileHydrator\n%s", rec.Text(perFileHooks...))

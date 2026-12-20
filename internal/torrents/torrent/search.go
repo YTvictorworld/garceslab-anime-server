@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/constants"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
@@ -91,7 +90,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 	defer util.HandlePanicInModuleWithError("torrents/torrent/SearchAnime", &retErr)
 
 	requestedEvent := &TorrentSearchRequestedEvent{Options: opts}
-	_ = hook.GlobalHookManager.OnTorrentSearchRequested().Trigger(requestedEvent)
+	_ = r.hookManager().OnTorrentSearchRequested().Trigger(requestedEvent)
 	opts = requestedEvent.Options
 	if requestedEvent.DefaultPrevented {
 		if requestedEvent.SearchData == nil {
@@ -386,7 +385,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		Options:    opts,
 		SearchData: ret,
 	}
-	_ = hook.GlobalHookManager.OnTorrentSearch().Trigger(searchEvent)
+	_ = r.hookManager().OnTorrentSearch().Trigger(searchEvent)
 	if searchEvent.SearchData != nil {
 		ret = searchEvent.SearchData
 		sortSearchData(ret)

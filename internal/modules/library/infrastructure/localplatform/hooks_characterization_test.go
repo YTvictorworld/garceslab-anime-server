@@ -19,11 +19,8 @@ import (
 
 func TestCharLocalPlatformHooks(t *testing.T) {
 	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	prev := hook.GlobalHookManager
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
 
-	e := newEnv(t)
+	e := newEnvWithHooks(t, hm)
 	p := e.profile(t, "Ana")
 	lp, ctx := e.platform(p)
 	require.NoError(t, lp.UpdateEntry(ctx, profilestest.MediaDelta, status(anilist.MediaListStatusCurrent), nil, new(3), nil, nil))

@@ -174,7 +174,7 @@ type (
 		// (ConfigOptions.DebridProviders; nil: none).
 		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 		// newContinuity builds the watch history manager (ConfigOptions.NewContinuity; nil: none).
-		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager
 		// newReleases and newEpisodeAvailability build the releases module's services
 		// (ConfigOptions.NewReleases and NewEpisodeAvailability; nil: none).
 		newReleases func(deps ReleasesDeps) releases.Releases

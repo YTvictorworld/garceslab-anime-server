@@ -3,7 +3,6 @@ package torrentstream
 import (
 	"fmt"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
@@ -36,7 +35,7 @@ func (r *Repository) HydrateStreamCollection(opts *HydrateStreamCollectionOption
 	reqEvent := new(anime.AnimeLibraryStreamCollectionRequestedEvent)
 	reqEvent.AnimeCollection = opts.AnimeCollection
 	reqEvent.LibraryCollection = opts.LibraryCollection
-	err := hook.GlobalHookManager.OnAnimeLibraryStreamCollectionRequested().Trigger(reqEvent)
+	err := r.hookManager().OnAnimeLibraryStreamCollectionRequested().Trigger(reqEvent)
 	if err != nil {
 		return
 	}
@@ -255,7 +254,7 @@ func (r *Repository) HydrateStreamCollection(opts *HydrateStreamCollectionOption
 
 	event := new(anime.AnimeLibraryStreamCollectionEvent)
 	event.StreamCollection = sc
-	err = hook.GlobalHookManager.OnAnimeLibraryStreamCollection().Trigger(event)
+	err = r.hookManager().OnAnimeLibraryStreamCollection().Trigger(event)
 	if err != nil {
 		return
 	}

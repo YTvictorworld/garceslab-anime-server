@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/library/infrastructure/localplatform"
@@ -38,6 +39,9 @@ type Options struct {
 	Direct anilist.AnilistClient
 	// Transport sends the AniList requests of a token import (nil: token imports fail).
 	Transport *anilistapi.Transport
+	// HookManager is the server's hook manager (S-18b (d)): the profiles' lists trigger the
+	// platform hooks on it.
+	HookManager hook.Manager
 }
 
 type Router struct {
@@ -48,6 +52,7 @@ type Router struct {
 	activeProfileIDs func(ctx context.Context) ([]int64, error)
 	direct           anilist.AnilistClient
 	transport        *anilistapi.Transport
+	hooks            hook.Manager
 
 	mu        sync.Mutex
 	platforms map[int64]*localplatform.Platform
@@ -66,7 +71,7 @@ func New(opts Options) *Router {
 		now = time.Now
 	}
 	r := &Router{meta: opts.Meta, db: opts.DB, logger: logger, now: now, activeProfileIDs: opts.ActiveProfileIDs,
-		direct: opts.Direct, transport: opts.Transport, platforms: map[int64]*localplatform.Platform{}}
+		direct: opts.Direct, transport: opts.Transport, hooks: opts.HookManager, platforms: map[int64]*localplatform.Platform{}}
 	opts.Meta.OnSnapshotsUpdated(func([]int) { r.InvalidateAll() })
 	return r
 }
@@ -92,7 +97,7 @@ func (r *Router) Platform(profileID int64) *localplatform.Platform {
 	defer r.mu.Unlock()
 	p, ok := r.platforms[profileID]
 	if !ok {
-		p = localplatform.New(localplatform.Options{ProfileID: profileID, DB: r.db, Meta: r.meta, Logger: r.logger, Now: r.now})
+		p = localplatform.New(localplatform.Options{ProfileID: profileID, DB: r.db, Meta: r.meta, Logger: r.logger, Now: r.now, HookManager: r.hooks})
 		r.platforms[profileID] = p
 	}
 	return p
