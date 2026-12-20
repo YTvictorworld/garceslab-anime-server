@@ -50,6 +50,9 @@ parked right after: `internal/parked/scanner`).
   summary logger stayed with the scanner (parked): only the scanner and the manual match passed
   one. The title normalization it uses is `internal/util/titlenorm` (see below).
 - `application/availability`: the episode availability monitor (package `availability`).
+- `domain`: rules without I/O. `AbsoluteEpisodeAt` maps a file named by season and episode
+  (`S04E07`) to the absolute episode of an absolutely-numbered entry from the episode metadata's
+  positions (#150); the file hydrator uses it for a release's files.
 
 ## What changed inside, and why
 

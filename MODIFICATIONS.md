@@ -63,6 +63,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 - [2026-12 · Subtitle languages in release names and uncached releases (#54)](modifications/autoselect/2026-12-language-hints-and-uncached-54.md)
 - [2026-12 · Never the live action instead of the anime (#84)](modifications/autoselect/2026-12-live-action-identity-84.md)
+- [2026-12 · A release named by season and episode works for an anime numbered absolutely (#150)](modifications/autoselect/2026-12-season-named-files-of-absolute-anime-150.md)
 - [2026-12 · Subtitle checks that time out (#70)](modifications/autoselect/2026-12-subtitle-checks-time-out-70.md)
 - [2026-12 · Torrent search no longer fails when the anime has no "isAdult" field (#176)](modifications/autoselect/2026-12-torrent-search-without-isadult-176.md)
 - [2026-11 · Subtitle-language decision follows the probed tracks (#44)](modifications/autoselect/2026-11-ranked-subtitle-languages-44.md)
