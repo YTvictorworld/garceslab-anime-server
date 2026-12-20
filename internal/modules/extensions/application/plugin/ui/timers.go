@@ -1,6 +1,7 @@
 package plugin_ui
 
 import (
+	"container/heap"
 	"sync"
 	"time"
 )
@@ -28,7 +29,7 @@ type timerQueue struct {
 
 	mu      sync.Mutex
 	nextID  uint64
-	pending map[uint64]*queuedTimer
+	pending timerHeap // the timers not run or cancelled yet, earliest deadline first
 }
 
 // asyncScheduler is the part of the UI scheduler timerQueue uses.
@@ -41,6 +42,38 @@ type queuedTimer struct {
 	deadline time.Time
 	fn       func() error
 	stop     func() bool
+	index    int // position in the heap; -1 once the timer left it (ran, cancelled or cleared)
+}
+
+// timerHeap orders the pending timers by deadline, then by id (#307 review: a scan of every
+// pending timer for each due one made draining many timers quadratic). It is a container/heap
+// and only used under timerQueue.mu.
+type timerHeap []*queuedTimer
+
+func (h timerHeap) Len() int { return len(h) }
+func (h timerHeap) Less(i, j int) bool {
+	if h[i].deadline.Equal(h[j].deadline) {
+		return h[i].id < h[j].id
+	}
+	return h[i].deadline.Before(h[j].deadline)
+}
+func (h timerHeap) Swap(i, j int) {
+	h[i], h[j] = h[j], h[i]
+	h[i].index = i
+	h[j].index = j
+}
+func (h *timerHeap) Push(x any) {
+	t := x.(*queuedTimer)
+	t.index = len(*h)
+	*h = append(*h, t)
+}
+func (h *timerHeap) Pop() any {
+	old := *h
+	t := old[len(old)-1]
+	old[len(old)-1] = nil
+	*h = old[:len(old)-1]
+	t.index = -1
+	return t
 }
 
 func newTimerQueue(scheduler asyncScheduler) *timerQueue {
@@ -50,7 +83,6 @@ func newTimerQueue(scheduler asyncScheduler) *timerQueue {
 		afterFunc: func(d time.Duration, f func()) func() bool {
 			return time.AfterFunc(d, f).Stop
 		},
-		pending: make(map[uint64]*queuedTimer),
 	}
 }
 
@@ -64,7 +96,7 @@ func (q *timerQueue) add(delay time.Duration, fn func() error) (cancel func()) {
 	q.mu.Lock()
 	q.nextID++
 	t := &queuedTimer{id: q.nextID, deadline: q.now().Add(delay), fn: fn}
-	q.pending[t.id] = t
+	heap.Push(&q.pending, t)
 	q.mu.Unlock()
 
 	stop := q.afterFunc(delay, func() {
@@ -72,22 +104,25 @@ func (q *timerQueue) add(delay time.Duration, fn func() error) (cancel func()) {
 	})
 
 	q.mu.Lock()
-	if _, ok := q.pending[t.id]; ok {
+	if t.index >= 0 {
 		t.stop = stop
 	}
 	q.mu.Unlock()
 
-	return func() { q.cancel(t.id) }
+	return func() { q.cancel(t) }
 }
 
-func (q *timerQueue) cancel(id uint64) {
+func (q *timerQueue) cancel(t *queuedTimer) {
 	q.mu.Lock()
-	t, ok := q.pending[id]
-	delete(q.pending, id)
+	queued := t.index >= 0
+	if queued {
+		heap.Remove(&q.pending, t.index)
+	}
+	stop := t.stop
 	q.mu.Unlock()
 
-	if ok && t.stop != nil {
-		t.stop()
+	if queued && stop != nil {
+		stop()
 	}
 }
 
@@ -95,7 +130,10 @@ func (q *timerQueue) cancel(id uint64) {
 func (q *timerQueue) clear() {
 	q.mu.Lock()
 	timers := q.pending
-	q.pending = make(map[uint64]*queuedTimer)
+	q.pending = nil
+	for _, t := range timers {
+		t.index = -1
+	}
 	q.mu.Unlock()
 
 	for _, t := range timers {
@@ -136,19 +174,10 @@ func (q *timerQueue) popDue(cutoff time.Time) *queuedTimer {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	var next *queuedTimer
-	for _, t := range q.pending {
-		if t.deadline.After(cutoff) {
-			continue
-		}
-		if next == nil || t.deadline.Before(next.deadline) || (t.deadline.Equal(next.deadline) && t.id < next.id) {
-			next = t
-		}
+	if len(q.pending) == 0 || q.pending[0].deadline.After(cutoff) {
+		return nil
 	}
-	if next != nil {
-		delete(q.pending, next.id)
-	}
-	return next
+	return heap.Pop(&q.pending).(*queuedTimer)
 }
 
 // len is the number of timers that haven't run or been cancelled yet.

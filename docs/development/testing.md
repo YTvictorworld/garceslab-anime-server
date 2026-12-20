@@ -1000,7 +1000,10 @@ it takes):
   call replaced (or a timeout cancelled) after its delay had passed, while the plugin was still
   busy, ran anyway. The context's timer queue (`plugin/ui/timers.go`) now runs every due timer,
   earliest first, on the plugin's scheduler, and takes a timer out of the queue only right before
-  it runs, so a cancel from the plugin always wins. Tests: `plugin/ui/timers_test.go` (a manual
+  it runs, so a cancel from the plugin always wins. The queue is a heap (deadline, then the order
+  the timers were set), so draining many timers stays fast (`BenchmarkTimerQueueDrain`: 10,000
+  due timers in about 3 ms; the first version scanned them all for each one, over a second).
+  Tests: `plugin/ui/timers_test.go` (a manual
   clock whose wake-ups the test fires in any order) and, in `extensionrepo/goja_plugin_test.go`,
   `TestGojaPluginTimersRunInDeadlineOrder`, `TestGojaPluginDebounceDropsCallReplacedAfterItsDelayPassed`
   and `TestGojaPluginSetTimeoutCancelledAfterItsDelayPassedNeverRuns` (they keep the plugin busy

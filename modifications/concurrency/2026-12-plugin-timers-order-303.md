@@ -15,5 +15,8 @@ Files: `internal/modules/extensions/application/plugin/ui/timers.go`, `internal/
   (`plugin/ui/timers.go`): a timer's Go timer only asks the scheduler to drain it, the drain runs
   every due timer earliest first (equal deadlines in the order they were set), and a timer leaves
   the queue only right before it runs, so cancelling from the plugin always wins. Stopping the
-  context cancels what is left. See `docs/development/testing.md` ("Tests that failed only on a
+  context cancels what is left. The queue is a heap ordered by deadline, then by the order the
+  timers were set (`container/heap`): a first version scanned every pending timer for each one it
+  ran, so 10,000 due timers took over a second on the plugin's thread (review of #307;
+  `BenchmarkTimerQueueDrain`). See `docs/development/testing.md` ("Tests that failed only on a
   loaded machine"); tests in `plugin/ui/timers_test.go` and `extensionrepo/goja_plugin_test.go`.

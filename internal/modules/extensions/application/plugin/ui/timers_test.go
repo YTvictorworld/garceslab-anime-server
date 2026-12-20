@@ -2,6 +2,8 @@ package plugin_ui
 
 import (
 	"errors"
+	"fmt"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -212,4 +214,73 @@ func TestTimerQueueWithRealTimers(t *testing.T) {
 		return len(ran) == 3
 	}, 5*time.Second, time.Millisecond)
 	require.Equal(t, []int{1, 2, 3}, ran)
+}
+
+// Cancelling timers anywhere in the queue keeps the others in deadline order, and none of the
+// cancelled ones runs.
+func TestTimerQueueCancelManyKeepsTheOrder(t *testing.T) {
+	m := newManualTimers()
+	const n = 500
+	var ran []int
+	cancels := make([]func(), n)
+	for i := range n {
+		d := (i * 7919) % n
+		cancels[i] = m.add(time.Duration(d)*time.Millisecond, func() error { ran = append(ran, d); return nil })
+	}
+	for i := 0; i < n; i += 3 {
+		cancels[i]()
+	}
+	m.advance(time.Hour)
+	require.NoError(t, m.drain())
+
+	var want []int
+	for i := range n {
+		if i%3 != 0 {
+			want = append(want, (i*7919)%n)
+		}
+	}
+	slices.Sort(want)
+	require.Equal(t, want, ran)
+	require.Zero(t, m.len())
+}
+
+// BenchmarkTimerQueueDrain sets n timers that are all due and drains them in one go, as a plugin
+// that set many timeouts and was then busy past their delays (#307 review: the queue scanned
+// every pending timer for each one it ran, so draining took time quadratic in n).
+func BenchmarkTimerQueueDrain(b *testing.B) {
+	for _, n := range []int{1_000, 10_000, 50_000} {
+		b.Run(fmt.Sprintf("timers=%d", n), func(b *testing.B) {
+			for range b.N {
+				b.StopTimer()
+				m := newManualTimers()
+				ran := 0
+				for i := range n {
+					// deadlines out of order, like timeouts set with different delays
+					m.add(time.Duration((i*7919)%n)*time.Microsecond, func() error { ran++; return nil })
+				}
+				m.advance(time.Hour)
+				b.StartTimer()
+				if err := m.drain(); err != nil {
+					b.Fatal(err)
+				}
+				if ran != n {
+					b.Fatalf("ran %d of %d timers", ran, n)
+				}
+			}
+		})
+	}
+}
+
+// BenchmarkTimerQueueAddCancel is the debounce pattern: each call cancels the previous timer.
+func BenchmarkTimerQueueAddCancel(b *testing.B) {
+	m := newManualTimers()
+	for range 10_000 {
+		m.add(time.Hour, func() error { return nil })
+	}
+	b.ResetTimer()
+	cancel := func() {}
+	for i := range b.N {
+		cancel()
+		cancel = m.add(time.Duration(i%1000)*time.Millisecond, func() error { return nil })
+	}
 }
