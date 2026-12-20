@@ -6,6 +6,7 @@ import (
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/debrid"
+	extensionswebapi "seanime/internal/modules/extensions/webapi"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/playback"
 	profilesmodule "seanime/internal/modules/profiles"
@@ -48,7 +49,7 @@ func newTestWebModules(app *core.App) *testWebModules {
 		App:          legacy,
 		Security:     w.security.Guards(),
 		Profiles:     hooks,
-		ClientEvents: (&Handler{App: app}).HandleClientEvents,
+		ClientEvents: extensionswebapi.ClientEvents(app.WSEventManager),
 	})
 	w.settings = settings.New(settings.Deps{App: legacy, Security: w.security.Guards(), Profiles: hooks, Status: status})
 	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})

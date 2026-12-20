@@ -111,6 +111,12 @@ func (m *Module) SetPluginModules(modules PluginModules) {
 	m.repository.PluginContext().SetModulesPartial(modules)
 }
 
+// ClientEvents is the handler of the events the clients send over the event websocket (the
+// plugins' UI and the web views), which internal/host gives the system module.
+func (m *Module) ClientEvents() func(event *events.WebsocketClientEvent) {
+	return webapi.ClientEvents(m.wsEventManager)
+}
+
 // SetPorts sets the ports of the module's routes; call it before Routes.
 func (m *Module) SetPorts(ports Ports) {
 	m.handler = webapi.NewHandler(m.repository, m.wsEventManager, ports)

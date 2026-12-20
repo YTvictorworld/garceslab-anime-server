@@ -2,6 +2,7 @@ package host
 
 import (
 	"seanime/internal/core"
+	"seanime/internal/events"
 	"seanime/internal/handlers"
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/catalog"
@@ -50,11 +51,17 @@ func newWebModules(app *core.App) *webModules {
 	// websocket limits count the requests of every route.
 	w.security = security.New(security.Deps{App: legacy, Status: status})
 	guards := w.security.Guards()
+	// The events the clients send over the websocket go to the extensions module (the plugins'
+	// UI and the web views listen to them).
+	var clientEvents func(event *events.WebsocketClientEvent)
+	if m := extensionsModuleOf(app); m != nil {
+		clientEvents = m.ClientEvents()
+	}
 	w.system = system.New(system.Deps{
 		App:          legacy,
 		Security:     guards,
 		Profiles:     w.profileHooks,
-		ClientEvents: (&handlers.Handler{App: app}).HandleClientEvents,
+		ClientEvents: clientEvents,
 	})
 	w.settings = settings.New(settings.Deps{App: legacy, Security: guards, Profiles: w.profileHooks, Status: status})
 	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})
