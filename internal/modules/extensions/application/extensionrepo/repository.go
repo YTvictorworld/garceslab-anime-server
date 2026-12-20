@@ -181,7 +181,9 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 	ret.loadOnlyType.Store([]extension.Type{})
 
 	ret.pluginContext = plugin.NewAppContext()
-	ret.pluginContext.SetLogger(opts.Logger)
+	if opts.Logger != nil {
+		ret.pluginContext.SetLogger(opts.Logger)
+	}
 	ret.pluginContext.SetPluginDataStore(opts.PluginDataStore)
 	ret.pluginContext.SetModulesPartial(plugin.AppContextModules{PromptManager: ret.promptManager})
 
