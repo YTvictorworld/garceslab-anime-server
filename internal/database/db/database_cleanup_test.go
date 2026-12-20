@@ -9,6 +9,7 @@ import (
 	"seanime/internal/host/seanimedb"
 	playbacksqlite "seanime/internal/modules/playback/infrastructure/sqlite"
 	"seanime/internal/util"
+	"sync"
 	"testing"
 	"time"
 
@@ -23,6 +24,14 @@ func TestDatabaseCleanupManager(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create test database: %v", err)
 	}
+	// Close the database before t.TempDir removes its directory. Without this the open handles
+	// kept the deleted multi-GB file (and its WAL) alive, so every -count iteration leaked its
+	// disk space and file descriptors until the process ended (#358).
+	t.Cleanup(func() {
+		if err := database.Close(); err != nil {
+			t.Errorf("Failed to close test database: %v", err)
+		}
+	})
 
 	// scan_summaries belongs to the parked scanner (internal/parked/scanner/models); the test
 	// creates it with a row type of its own.
@@ -54,11 +63,16 @@ func TestDatabaseCleanupManager(t *testing.T) {
 
 	t.Log("Launching many write operations...")
 	time.Sleep(100 * time.Millisecond)
+	var writers sync.WaitGroup
 	for i := 0; i < 1000; i++ {
-		go database.Handle().Gorm().Create(&scanSummaryRow{Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(5000)))})
+		writers.Add(1)
+		go func(i int) {
+			defer writers.Done()
+			database.Handle().Gorm().Create(&scanSummaryRow{Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(500)))})
+		}(i)
 	}
-
-	time.Sleep(20 * time.Second)
+	// Wait for every writer: none may outlive the test or touch a closed database.
+	writers.Wait()
 
 	checkTableCounts(t, database, "after cleanup")
 
@@ -71,10 +85,12 @@ func TestDatabaseCleanupManager(t *testing.T) {
 	t.Log("Cleanup manager test completed successfully")
 }
 
+// The rows are small on purpose: the trims count rows, not bytes, and a payload of 500 KB x 10000
+// rows made every run write ~5.5 GB (#358).
 func populateCleanupTestData(t *testing.T, database *db.Database) {
 	for i := 0; i < 10000; i++ {
 		scanSummary := &scanSummaryRow{
-			Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(50000))),
+			Value: []byte(fmt.Sprintf("scan summary data %d - %s", i, generateCleanupTestData(500))),
 		}
 		err := database.Handle().Gorm().Create(scanSummary).Error
 		if err != nil {
@@ -84,7 +100,7 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 
 	for i := 0; i < 10000; i++ {
 		localFiles := &models.LocalFiles{
-			Value: []byte(fmt.Sprintf("local files data %d - %s", i, generateCleanupTestData(500000))),
+			Value: []byte(fmt.Sprintf("local files data %d - %s", i, generateCleanupTestData(1000))),
 		}
 		err := database.Handle().Gorm().Create(localFiles).Error
 		if err != nil {
@@ -95,7 +111,7 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 	for i := 0; i < 1000; i++ {
 		history := &playbacksqlite.TorrentstreamHistory{
 			MediaId: i % 10,
-			Torrent: []byte(fmt.Sprintf("torrent data %d - %s", i, generateCleanupTestData(50000))),
+			Torrent: []byte(fmt.Sprintf("torrent data %d - %s", i, generateCleanupTestData(500))),
 		}
 		err := database.Handle().Gorm().Create(history).Error
 		if err != nil {
