@@ -58,6 +58,12 @@ type (
 		logger     *zerolog.Logger
 		settingsMu sync.RWMutex
 		settings   *models.Settings
+
+		// statusUpdateHook runs inside a playback status update, under playbackStatusMu, and
+		// dispatchHook for each event the dispatcher sends (seams for tests, set before the first
+		// event; nil in production).
+		statusUpdateHook func()
+		dispatchHook     func(event VideoEvent)
 	}
 
 	// Subscriber listens to the player events
@@ -168,6 +174,9 @@ func (vc *VideoCore) PushEvent(event VideoEvent) {
 }
 
 func (vc *VideoCore) dispatchEvent(event VideoEvent) {
+	if vc.dispatchHook != nil {
+		vc.dispatchHook(event)
+	}
 	//if _, ok := event.(*VideoStatusEvent); !ok {
 	//	vc.logger.Debug().Msgf("videocore: Dispatching event %T", event)
 	//} else {
@@ -452,18 +461,7 @@ func (vc *VideoCore) setPlaybackStatus(status *PlaybackStatus) {
 // setPlaybackStatus sets the current playback status of the player.
 // and notifies all subscribers of the change (if it exists).
 func (vc *VideoCore) setPlaybackStatusFn(status *PlaybackStatus) {
-	vc.playbackStatusMu.Lock()
-	vc.playbackStatus = status
-	shouldNotify := vc.playbackStatus != nil && len(vc.playbackStatus.Id) > 0 && vc.playbackStatus.Duration > 0
-	var currentTime, duration float64
-	var paused bool
-	if shouldNotify {
-		currentTime = vc.playbackStatus.CurrentTime
-		duration = vc.playbackStatus.Duration
-		paused = vc.playbackStatus.Paused
-	}
-	vc.playbackStatusMu.Unlock()
-
+	shouldNotify, currentTime, duration, paused := vc.storePlaybackStatus(status)
 	if shouldNotify {
 		vc.PushEvent(&VideoStatusEvent{
 			CurrentTime: currentTime,
@@ -473,22 +471,44 @@ func (vc *VideoCore) setPlaybackStatusFn(status *PlaybackStatus) {
 	}
 }
 
+// storePlaybackStatus sets the playback status under playbackStatusMu (released by defer) and
+// returns what setPlaybackStatusFn notifies, outside the lock.
+func (vc *VideoCore) storePlaybackStatus(status *PlaybackStatus) (shouldNotify bool, currentTime, duration float64, paused bool) {
+	vc.playbackStatusMu.Lock()
+	defer vc.playbackStatusMu.Unlock()
+	vc.playbackStatus = status
+	if status == nil || len(status.Id) == 0 || status.Duration <= 0 {
+		return false, 0, 0, false
+	}
+	return true, status.CurrentTime, status.Duration, status.Paused
+}
+
+// applyPlaybackStatus runs do on the playback status, if there is one, under playbackStatusMu. The
+// lock is released by defer: a panic in do (recovered by the client event loop) must not leave it
+// held, or every later status read would block (#336 review). It returns whether do ran and the
+// status after it.
+func (vc *VideoCore) applyPlaybackStatus(do func()) (ok bool, currentTime, duration float64, paused bool) {
+	vc.playbackStatusMu.Lock()
+	defer vc.playbackStatusMu.Unlock()
+	if vc.playbackStatus == nil || len(vc.playbackStatus.Id) == 0 {
+		return false, 0, 0, false
+	}
+	// Update a copy: GetPlaybackStatus hands out the pointer, and its callers read the fields after
+	// the lock is released, so the status they hold must never change under them.
+	updated := *vc.playbackStatus
+	vc.playbackStatus = &updated
+	if vc.statusUpdateHook != nil {
+		vc.statusUpdateHook()
+	}
+	do()
+	return true, vc.playbackStatus.CurrentTime, vc.playbackStatus.Duration, vc.playbackStatus.Paused
+}
+
 // updatePlaybackStatus updates the current playback status of the player only if it exists.
 // and notifies all subscribers of the change.
 func (vc *VideoCore) updatePlaybackStatusFn(do func()) {
-	vc.playbackStatusMu.Lock()
-	if vc.playbackStatus == nil || len(vc.playbackStatus.Id) == 0 {
-		vc.playbackStatusMu.Unlock()
-		return
-	}
-	do()
-	currentTime := vc.playbackStatus.CurrentTime
-	duration := vc.playbackStatus.Duration
-	paused := vc.playbackStatus.Paused
-	shouldNotify := duration > 0
-	vc.playbackStatusMu.Unlock()
-
-	if !shouldNotify {
+	updated, currentTime, duration, paused := vc.applyPlaybackStatus(do)
+	if !updated || duration <= 0 {
 		return
 	}
 
@@ -888,6 +908,7 @@ func (vc *VideoCore) listenToClientEvents() {
 
 // handleClientEvent handles one event of the player. A panic (an event in a shape nobody expected)
 // is logged and the loop goes on with the next event: a dead loop would stop the player for good.
+// A payload decoded into a pointer is checked for nil: `"payload": null` leaves it nil.
 func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent) {
 	defer util.HandlePanicInModuleThen("videocore/handleClientEvent", func() {})
 	playerEvent := &ClientEvent{}
@@ -920,7 +941,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 		switch playerEvent.Type {
 		case PlayerEventVideoLoaded:
 			payload := &clientVideoLoadedPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				if takeover {
 					vc.clearPlayback()
 				}
@@ -931,7 +952,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoPlaybackState:
 			payload := &clientVideoLoadedPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.setPlaybackState(&payload.State)
 				vc.PushEvent(&VideoPlaybackStateEvent{
 					State: payload.State,
@@ -939,7 +960,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoLoadedMetadata:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				ps, ok := vc.GetPlaybackState()
 				if !ok {
 					return
@@ -960,7 +981,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoCanPlay:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
 					vc.playbackStatus.CurrentTime = payload.CurrentTime
@@ -974,7 +995,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoSeeked:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
 					vc.playbackStatus.CurrentTime = payload.CurrentTime
@@ -988,7 +1009,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoPaused:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
 					vc.playbackStatus.CurrentTime = payload.CurrentTime
@@ -1001,7 +1022,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoResumed:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
 					vc.playbackStatus.CurrentTime = payload.CurrentTime
@@ -1014,7 +1035,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoEnded:
 			payload := &clientVideoEndedPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.CurrentTime = vc.playbackStatus.Duration
 					vc.playbackStatus.Paused = true
@@ -1025,7 +1046,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoStatus:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
 					vc.playbackStatus.CurrentTime = payload.CurrentTime
@@ -1034,7 +1055,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoCompleted:
 			payload := &clientVideoStatusPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
 					vc.playbackStatus.CurrentTime = payload.CurrentTime
@@ -1047,14 +1068,14 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoFullscreen:
 			payload := &clientVideoFullscreenPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoFullscreenEvent{
 					Fullscreen: payload.Fullscreen,
 				})
 			}
 		case PlayerEventVideoSubtitleTrack:
 			payload := &clientVideoSubtitleTrackPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoSubtitleTrackEvent{
 					TrackNumber: payload.TrackNumber,
 					Kind:        payload.Kind,
@@ -1062,7 +1083,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventVideoSubtitleTrackContent:
 			payload := &clientVideoSubtitleTrackContentPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoSubtitleTrackContentEvent{
 					TrackNumber: payload.TrackNumber,
 					Content:     payload.Content,
@@ -1071,14 +1092,14 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventMediaCaptionTrack:
 			payload := &clientVideoMediaCaptionTrackPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoMediaCaptionTrackEvent{
 					TrackIndex: payload.TrackIndex,
 				})
 			}
 		case PlayerEventVideoAudioTrack:
 			payload := &clientVideoAudioTrackPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoAudioTrackEvent{
 					TrackNumber: payload.TrackNumber,
 					IsHls:       payload.IsHls,
@@ -1086,21 +1107,21 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			}
 		case PlayerEventAnime4K:
 			payload := &clientVideoAnime4KPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoAnime4KEvent{
 					Option: payload.Option,
 				})
 			}
 		case PlayerEventVideoPip:
 			payload := &clientVideoPipPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoPipEvent{
 					Pip: payload.Pip,
 				})
 			}
 		case PlayerEventVideoError:
 			payload := &clientVideoErrorPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&VideoErrorEvent{
 					Error: payload.Error,
 				})
@@ -1146,7 +1167,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 			vc.clearPlayback()
 		case PlayerEventSubtitleFileUploaded:
 			payload := &clientSubtitleFileUploadedPayload{}
-			if err := playerEvent.UnmarshalAs(&payload); err == nil {
+			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.PushEvent(&SubtitleFileUploadedEvent{
 					Filename: payload.Filename,
 					Content:  payload.Content,
