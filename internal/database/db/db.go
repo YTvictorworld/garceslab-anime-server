@@ -7,6 +7,7 @@ import (
 	"seanime/internal/database/models"
 	sharedsettings "seanime/internal/shared/settings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glebarez/sqlite"
@@ -26,10 +27,9 @@ import (
 const dsnPragmas = "_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)"
 
 type Database struct {
-	gormdb           *gorm.DB
-	Logger           *zerolog.Logger
-	CurrMediaFillers mo.Option[map[int]*MediaFillerItem]
-	cleanupManager   *CleanupManager
+	gormdb         *gorm.DB
+	Logger         *zerolog.Logger
+	cleanupManager *CleanupManager
 	// settings caches the app settings (GetSettings, UpsertSettings); see settings.go.
 	settings *sharedsettings.Store[models.Settings]
 	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
@@ -48,6 +48,16 @@ type Database struct {
 	// interleaved could bring back a secret the other one removed.
 	settingsSaveMu sync.Mutex
 	debridSaveMu   sync.Mutex
+	// accountCache, themeCache and themeCopyCache cache the AniList account, the theme and its copy
+	// without the home items. They were package variables, read and written without a lock by
+	// concurrent requests and shared by every Database in the process.
+	accountCache atomic.Pointer[models.Account]
+	// mediaFillers caches the media fillers (GetCachedMediaFillers). It was the field
+	// CurrMediaFillers, read and written without a lock by concurrent requests.
+	mediaFillersMu sync.Mutex
+	mediaFillers   mo.Option[map[int]*MediaFillerItem]
+	themeCache     atomic.Pointer[models.Theme]
+	themeCopyCache atomic.Pointer[models.Theme]
 }
 
 func (db *Database) Gorm() *gorm.DB {
@@ -149,10 +159,10 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	logger.Info().Str("name", fmt.Sprintf("%s.db", dbName)).Msg("db: Database instantiated")
 
 	database := &Database{
-		gormdb:           db,
-		Logger:           logger,
-		CurrMediaFillers: mo.None[map[int]*MediaFillerItem](),
-		settings:         settingsStore,
+		gormdb:       db,
+		Logger:       logger,
+		mediaFillers: mo.None[map[int]*MediaFillerItem](),
+		settings:     settingsStore,
 
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,

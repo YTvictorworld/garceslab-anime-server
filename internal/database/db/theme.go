@@ -7,12 +7,10 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-var themeCache *models.Theme
-
 func (db *Database) GetTheme() (*models.Theme, error) {
 
-	if themeCache != nil {
-		return themeCache, nil
+	if cached := db.themeCache.Load(); cached != nil {
+		return cached, nil
 	}
 
 	var theme models.Theme
@@ -22,19 +20,17 @@ func (db *Database) GetTheme() (*models.Theme, error) {
 		return nil, err
 	}
 
-	themeCache = &theme
+	db.themeCache.Store(&theme)
 
 	return &theme, nil
 }
-
-var themeCopyCache *models.Theme
 
 // GetThemeCopy returns a copy of the theme settings.
 // The copy will have the HomeItems removed.
 func (db *Database) GetThemeCopy() (*models.Theme, error) {
 
-	if themeCopyCache != nil {
-		return themeCopyCache, nil
+	if cached := db.themeCopyCache.Load(); cached != nil {
+		return cached, nil
 	}
 
 	theme, err := db.GetTheme()
@@ -53,7 +49,7 @@ func (db *Database) GetThemeCopy() (*models.Theme, error) {
 		return nil, err
 	}
 
-	themeCopyCache = &themeCopy
+	db.themeCopyCache.Store(&themeCopy)
 
 	return &themeCopy, nil
 }
@@ -73,8 +69,8 @@ func (db *Database) UpsertTheme(settings *models.Theme) (*models.Theme, error) {
 
 	db.Logger.Debug().Msg("db: Theme saved")
 
-	themeCache = settings
-	themeCopyCache = nil
+	db.themeCache.Store(settings)
+	db.themeCopyCache.Store(nil)
 
 	return settings, nil
 

@@ -21,8 +21,10 @@ type MediaFillerItem struct {
 // If the cache is empty, it will fetch the media fillers from the database.
 func (db *Database) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
 
-	if db.CurrMediaFillers.IsPresent() {
-		return db.CurrMediaFillers.MustGet(), nil
+	db.mediaFillersMu.Lock()
+	defer db.mediaFillersMu.Unlock()
+	if db.mediaFillers.IsPresent() {
+		return db.mediaFillers.MustGet(), nil
 	}
 
 	var res []*models.MediaFiller
@@ -57,9 +59,9 @@ func (db *Database) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
 	}
 
 	// Cache the media fillers
-	db.CurrMediaFillers = mo.Some(mediaFillers)
+	db.mediaFillers = mo.Some(mediaFillers)
 
-	return db.CurrMediaFillers.MustGet(), nil
+	return mediaFillers, nil
 }
 
 func (db *Database) GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool) {
@@ -108,7 +110,7 @@ func (db *Database) InsertMediaFiller(
 	}
 
 	// Update the cache
-	db.CurrMediaFillers = mo.None[map[int]*MediaFillerItem]()
+	db.forgetCachedMediaFillers()
 
 	return nil
 }
@@ -117,7 +119,10 @@ func (db *Database) InsertMediaFiller(
 // Call this function after editing the cached media filler items.
 func (db *Database) SaveCachedMediaFillerItems() error {
 
-	if db.CurrMediaFillers.IsAbsent() {
+	db.mediaFillersMu.Lock()
+	absent := db.mediaFillers.IsAbsent()
+	db.mediaFillersMu.Unlock()
+	if absent {
 		return nil
 	}
 
@@ -153,7 +158,7 @@ func (db *Database) SaveCachedMediaFillerItems() error {
 	}
 
 	// Update the cache
-	db.CurrMediaFillers = mo.None[map[int]*MediaFillerItem]()
+	db.forgetCachedMediaFillers()
 
 	return nil
 }
@@ -176,7 +181,14 @@ func (db *Database) DeleteMediaFiller(mediaId int) error {
 	}
 
 	// Update the cache
-	db.CurrMediaFillers = mo.None[map[int]*MediaFillerItem]()
+	db.forgetCachedMediaFillers()
 
 	return nil
+}
+
+// forgetCachedMediaFillers empties the cache of the media fillers: the next read loads them again.
+func (db *Database) forgetCachedMediaFillers() {
+	db.mediaFillersMu.Lock()
+	db.mediaFillers = mo.None[map[int]*MediaFillerItem]()
+	db.mediaFillersMu.Unlock()
 }
