@@ -215,6 +215,27 @@ each with a regression test next to its package that fails under `-race` without
 | Discord presence: `SetSettings` wrote into the shared settings value it was given | works on its own copy (build the new value apart, never change a shared one in place) | `internal/discordrpc/presence/settings_test.go`; Discord presence is parked since S-16a (#123), the test is under the git tag `before-parking` |
 | Torrent streaming: the media player listener read the subscriber field that the next call replaces | the listener gets its subscriber as an argument | `internal/torrentstream/playback_test.go` |
 
+## Characterization tests of the startup routes and the background jobs (S-19, #320)
+
+Refactor step S-19 empties `internal/handlers` and `core.App` into modules. Before it moves
+anything, these tests lock what the server mounts and runs:
+
+- `internal/host/startup_routes_characterization_test.go` (`TestCharacterizationStartupRoutes`):
+  every route (method and path) of the normal server, built as `startAppLoop` builds it, in
+  `internal/host/testdata/startup_routes.golden`. `mobile/mobile_test.go`
+  (`TestCharacterizationMobileRoutes`) does the same for the mobile server
+  (`mobile/testdata/mobile_routes.golden`; it mounts fewer modules). A handler that moves keeps
+  its route, so the files don't change; when a route is added or removed on purpose, rewrite them
+  with `-update-golden` and say so in the pull request.
+- `internal/cron/cron_test.go`: the background jobs (the AniList refresh for a real or a simulated
+  account, the release check, the announcements): which run online, that none runs offline, that
+  the refresh needs the library settings, and that a panic in it is recovered. The intervals are
+  injectable (`runJobs`), and the jobs stop with a context in tests.
+- `internal/handlers/anime_entries_silence_characterization_test.go` and
+  `internal/database/db_bridge/autoselect_profile_characterization_test.go`: the "row not found"
+  answers of the silence status and the server's auto-select profile, before those packages
+  stopped importing GORM (`db_bridge` still queries through `db.Gorm()`).
+
 ## Characterization tests of the anime library (#165)
 
 Before step S-17a split `internal/library/anime` (the anime and episode model to

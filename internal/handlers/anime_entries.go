@@ -4,6 +4,7 @@ import (
 	"errors"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
+	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
@@ -16,7 +17,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/samber/lo"
 	lop "github.com/samber/lo/parallel"
-	"gorm.io/gorm"
 )
 
 func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId int) (*anime.Entry, error) {
@@ -415,7 +415,7 @@ func (h *Handler) HandleGetAnimeEntrySilenceStatus(c echo.Context) error {
 
 	animeEntry, err := h.App.Database.GetSilencedMediaEntry(uint(mId))
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if db.IsRecordNotFound(err) {
 			return h.RespondWithData(c, false)
 		} else {
 			return h.RespondWithError(c, err)
@@ -446,7 +446,7 @@ func (h *Handler) HandleToggleAnimeEntrySilenceStatus(c echo.Context) error {
 
 	animeEntry, err := h.App.Database.GetSilencedMediaEntry(uint(b.MediaId))
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if db.IsRecordNotFound(err) {
 			err = h.App.Database.InsertSilencedMediaEntry(uint(b.MediaId))
 			if err != nil {
 				return h.RespondWithError(c, err)

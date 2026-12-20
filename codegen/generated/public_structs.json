@@ -6947,11 +6947,11 @@
       {
         "name": "App",
         "jsonName": "App",
-        "goType": "core.App",
-        "typescriptType": "INTERNAL_App",
-        "usedTypescriptType": "INTERNAL_App",
-        "usedStructName": "core.App",
-        "required": false,
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "cron.App",
+        "required": true,
         "public": true,
         "comments": []
       }

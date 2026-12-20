@@ -2,13 +2,11 @@ package db_bridge
 
 import (
 	"context"
-	"errors"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anime"
 
 	"github.com/goccy/go-json"
-	"gorm.io/gorm"
 )
 
 func FindAutoSelectProfile(db *db.Database) (*anime.AutoSelectProfile, bool) {
@@ -57,7 +55,7 @@ func GetGlobalAutoSelectProfile(db *db.Database) (*anime.AutoSelectProfile, erro
 	var res models.AutoSelectProfile
 	err := db.Gorm().First(&res).Error
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if isRecordNotFound(err) {
 			return &anime.AutoSelectProfile{}, nil
 		}
 		return nil, err
@@ -86,7 +84,7 @@ func SaveAutoSelectProfile(db *db.Database, profile *anime.AutoSelectProfile) er
 	var existing models.AutoSelectProfile
 	err = db.Gorm().First(&existing).Error
 
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if isRecordNotFound(err) {
 		// Create new profile
 		return db.Gorm().Create(&models.AutoSelectProfile{
 			Value: bytes,
