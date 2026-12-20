@@ -16,6 +16,9 @@ var (
 	}
 )
 
+// beforeWebsocketUpgradeHook runs after the connection is registered, before the upgrade. Tests only.
+var beforeWebsocketUpgradeHook func(clientID string)
+
 // afterWebsocketUpgradeHook runs right after the upgrade, before the connection starts sending.
 // Tests only: it widens the window in which an event could reach a connection not yet registered.
 var afterWebsocketUpgradeHook func(clientID string)
@@ -75,9 +78,17 @@ func (h *Handler) webSocketEventHandler(c echo.Context) error {
 		},
 	})
 
+	if beforeWebsocketUpgradeHook != nil {
+		beforeWebsocketUpgradeHook(id)
+	}
+
 	ws, err := requestUpgrader.Upgrade(c.Response(), c.Request(), nil)
 	if err != nil {
 		h.App.WSEventManager.RemoveWSConn(conn)
+		// The registered connection counted as open: another connection of this client that
+		// closed meanwhile left its viewer session to this one (#294 review). Start the
+		// disconnect grace now if no other connection of the client is open.
+		h.viewerWebsocketDisconnected(id)
 		return err
 	}
 	defer ws.Close()

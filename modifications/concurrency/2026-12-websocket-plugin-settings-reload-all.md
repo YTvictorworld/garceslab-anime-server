@@ -65,3 +65,13 @@ Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `intern
   provider in use (on the TV too). Now only a request without a body or without an `id` field
   reloads everything; an empty (or blank) id, or a body that isn't JSON, answers 400. Tests: `TestReloadAllExtensionsOverHTTP`
   in `internal/host/extensions_reload_all_test.go`.
+
+## 2026-12 (review of #294: viewer session when an upgrade fails)
+
+- **A failed websocket upgrade still releases the viewer session** (`internal/handlers/websocket.go`):
+  the connection is registered before its upgrade (#292), so its id counts as open meanwhile.
+  When another connection of the same device closed then, its disconnect left the viewer session
+  to the new one, and if the new upgrade failed nobody released it. The failure path now runs the
+  same disconnect check. Pending connections still count in the client list, so per-profile
+  events sent in that window are not lost. Test: `TestFailedUpgradeStartsTheViewerDisconnectGrace`
+  in `internal/handlers/websocket_register_test.go`.
