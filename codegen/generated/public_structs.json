@@ -10714,30 +10714,6 @@
   {
     "filepath": "../internal/handlers/module_bridges.go",
     "filename": "module_bridges.go",
-    "name": "LegacySecurity",
-    "formattedName": "LegacySecurity",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "h",
-        "jsonName": "h",
-        "goType": "Handler",
-        "typescriptType": "Handler",
-        "usedTypescriptType": "Handler",
-        "usedStructName": "handlers.Handler",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " LegacySecurity is the legacy request checks (local_security.go, strict_security.go,",
-      " abuse_limits.go, client_identity.go) as the modules' routes ask for them."
-    ]
-  },
-  {
-    "filepath": "../internal/handlers/module_bridges.go",
-    "filename": "module_bridges.go",
     "name": "LegacyProfileHooks",
     "formattedName": "LegacyProfileHooks",
     "package": "handlers",
@@ -10818,6 +10794,17 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "security",
+        "jsonName": "security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "handlers.Security",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -10874,6 +10861,17 @@
         "jsonName": "Status",
         "goType": "",
         "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "handlers.Security",
         "required": true,
         "public": true,
         "comments": []
@@ -83014,6 +83012,115 @@
       " Module is the releases module. It has no routes and no background work of its own: the",
       " auto-select profile routes are still in internal/handlers, and the availability monitor is",
       " started and stopped by its user (core)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/security/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Security_Module",
+    "package": "modules/security",
+    "fields": [
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/security/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the security module. It has no background work of its own."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/security/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/security/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/security/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are what the module needs."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/security/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/security/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/security/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "status",
+        "jsonName": "status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "authFailureRateLimits",
+        "jsonName": "authFailureRateLimits",
+        "goType": "rateLimitStore",
+        "typescriptType": "rateLimitStore",
+        "usedTypescriptType": "rateLimitStore",
+        "usedStructName": "modules/security/webapi.rateLimitStore",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "websocketUpgradeRateLimits",
+        "jsonName": "websocketUpgradeRateLimits",
+        "goType": "rateLimitStore",
+        "typescriptType": "rateLimitStore",
+        "usedTypescriptType": "rateLimitStore",
+        "usedStructName": "modules/security/webapi.rateLimitStore",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler is the security checks and the login routes."
     ]
   },
   {

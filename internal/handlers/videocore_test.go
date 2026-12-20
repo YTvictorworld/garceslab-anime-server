@@ -89,7 +89,7 @@ func TestHandleVideoCoreSaveScreenshot(t *testing.T) {
 			req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 			req.Header.Set("Origin", tt.origin)
 			rec := httptest.NewRecorder()
-			h := &Handler{App: &core.App{Config: &core.Config{}, Database: database}}
+			h := withTestSecurity(&Handler{App: &core.App{Config: &core.Config{}, Database: database}})
 			h.App.Config.Server.Password = tt.password
 			err = h.HandleVideoCoreSaveScreenshot(e.NewContext(req, rec))
 			if tt.want {

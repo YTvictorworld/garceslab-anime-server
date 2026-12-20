@@ -75,6 +75,9 @@ func (a *App) ServerPasswordHash() string { return a.App.ServerPasswordHash }
 
 // The configuration values the routes read ("" or nil without a configuration, as in tests).
 
+// HasConfig reports whether the app has a configuration (tests may build one without).
+func (a *App) HasConfig() bool { return a.App.Config != nil }
+
 // ServerPassword is the server password ("" for none).
 func (a *App) ServerPassword() string {
 	if a.App.Config == nil {

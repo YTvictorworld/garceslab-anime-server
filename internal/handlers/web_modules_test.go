@@ -1,8 +1,11 @@
 package handlers
 
 import (
+	"net/http"
 	"seanime/internal/core"
 	"seanime/internal/host/legacyapp"
+	"seanime/internal/modules/security"
+	securitywebapi "seanime/internal/modules/security/webapi"
 	"seanime/internal/modules/system"
 
 	"github.com/labstack/echo/v4"
@@ -10,28 +13,69 @@ import (
 
 // testWebModules builds the modules whose routes moved from internal/handlers into modules, as
 // internal/host's newWebModules does (refactor step S-19 (b)): their /api/v1 routes, and what the
-// route setup takes from them (the event websocket, the status).
+// route setup takes from them (the security checks, the event websocket, the status).
 type testWebModules struct {
-	system *system.Module
+	security *security.Module
+	system   *system.Module
 }
 
 func newTestWebModules(app *core.App) *testWebModules {
-	return &testWebModules{
-		system: system.New(system.Deps{
-			App:          legacyapp.New(app),
-			Security:     NewLegacySecurity(app),
-			Profiles:     NewLegacyProfileHooks(app),
-			ClientEvents: (&Handler{App: app}).HandleClientEvents,
-		}),
-	}
+	legacy := legacyapp.New(app)
+	w := &testWebModules{}
+	w.security = security.New(security.Deps{App: legacy, Status: func(c echo.Context) any { return w.system.Status(c) }})
+	w.system = system.New(system.Deps{
+		App:          legacy,
+		Security:     w.security.Guards(),
+		Profiles:     NewLegacyProfileHooks(app),
+		ClientEvents: (&Handler{App: app}).HandleClientEvents,
+	})
+	return w
 }
 
 func (w *testWebModules) routes(v1 *echo.Group) {
+	w.security.Routes(v1)
 	w.system.Routes(v1)
 }
 
 func (w *testWebModules) setup(mods ModuleRoutes) ModuleRoutes {
+	mods.Security = w.security.Guards()
 	mods.Events = w.system.Events
 	mods.Status = w.system.Status
 	return mods
+}
+
+// The client identity of the tests' signed clients and the checks internal/host passes to the
+// modules, from the security module (they were internal/handlers' until refactor step S-19 (b)).
+const (
+	clientIdHeaderName      = securitywebapi.ClientIDHeader
+	clientIdProofHeaderName = securitywebapi.ClientIDProofHeader
+)
+
+func testGuards(app *core.App) *security.Guards {
+	return security.New(security.Deps{App: legacyapp.New(app)}).Guards()
+}
+
+func generateClientIdentityProof(app *core.App, clientID string) string {
+	return testGuards(app).ClientIdentityProof(clientID)
+}
+
+func RequestClientID(c echo.Context) string       { return security.RequestClientID(c) }
+func RequestClientPlatform(c echo.Context) string { return security.RequestClientPlatform(c) }
+func RequestUsesTrustedHTTPS(r *http.Request) bool {
+	return securitywebapi.RequestUsesTrustedHTTPS(r)
+}
+func MediaConsumptionGuard(app *core.App) func(c echo.Context) error {
+	return testGuards(app).GuardMediaConsumption
+}
+func MediaConsumptionDenied(app *core.App) func(r *http.Request) error {
+	return testGuards(app).MediaConsumptionDenied
+}
+func StrictFilesystemPathGuard(app *core.App) func(c echo.Context, path string) error {
+	return testGuards(app).GuardStrictFilesystemPath
+}
+
+// withTestSecurity gives a handler built by hand the security checks the route setup gives it.
+func withTestSecurity(h *Handler) *Handler {
+	h.security = testGuards(h.App)
+	return h
 }

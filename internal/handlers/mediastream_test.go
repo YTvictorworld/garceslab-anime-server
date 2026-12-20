@@ -19,12 +19,12 @@ import (
 func TestHandleMediastreamDirectPlayIsNeverCached(t *testing.T) {
 	logger := testutil.NewTestEnv(t).Logger()
 
-	h := &Handler{App: &core.App{
+	h := withTestSecurity(&Handler{App: &core.App{
 		MediastreamRepository: mediastream.NewRepository(&mediastream.NewRepositoryOptions{
 			Logger:         logger,
 			WSEventManager: events.NewWSEventManager(logger),
 		}),
-	}}
+	}})
 
 	e := echo.New()
 	rec := httptest.NewRecorder()

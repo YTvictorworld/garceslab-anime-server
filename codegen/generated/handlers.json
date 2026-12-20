@@ -1295,82 +1295,6 @@
     }
   },
   {
-    "name": "HandleLogin",
-    "trimmedName": "Login",
-    "comments": [
-      "HandleLogin",
-      "",
-      "\t@summary logs in the user by saving the JWT token in the database.",
-      "\t@desc This is called when the JWT token is obtained from AniList after logging in with redirection on the client.",
-      "\t@desc It also fetches the Viewer data from AniList and saves it in the database.",
-      "\t@desc It creates a new handlers.Status and refreshes App modules.",
-      "\t@route /api/v1/auth/login [POST]",
-      "\t@returns handlers.Status",
-      ""
-    ],
-    "filepath": "internal/handlers/auth.go",
-    "filename": "auth.go",
-    "api": {
-      "summary": "logs in the user by saving the JWT token in the database.",
-      "descriptions": [
-        "This is called when the JWT token is obtained from AniList after logging in with redirection on the client.",
-        "It also fetches the Viewer data from AniList and saves it in the database.",
-        "It creates a new handlers.Status and refreshes App modules."
-      ],
-      "endpoint": "/api/v1/auth/login",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Token",
-          "jsonName": "token",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "handlers.Status",
-      "returnGoType": "handlers.Status",
-      "returnTypescriptType": "Status"
-    }
-  },
-  {
-    "name": "HandleLogout",
-    "trimmedName": "Logout",
-    "comments": [
-      "HandleLogout",
-      "",
-      "\t@summary logs out the user by removing JWT token from the database.",
-      "\t@desc It removes JWT token and Viewer data from the database.",
-      "\t@desc It creates a new handlers.Status and refreshes App modules.",
-      "\t@route /api/v1/auth/logout [POST]",
-      "\t@returns handlers.Status",
-      ""
-    ],
-    "filepath": "internal/handlers/auth.go",
-    "filename": "auth.go",
-    "api": {
-      "summary": "logs out the user by removing JWT token from the database.",
-      "descriptions": [
-        "It removes JWT token and Viewer data from the database.",
-        "It creates a new handlers.Status and refreshes App modules."
-      ],
-      "endpoint": "/api/v1/auth/logout",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "handlers.Status",
-      "returnGoType": "handlers.Status",
-      "returnTypescriptType": "Status"
-    }
-  },
-  {
     "name": "HandleUpdateContinuityWatchHistoryItem",
     "trimmedName": "UpdateContinuityWatchHistoryItem",
     "comments": [
@@ -7708,6 +7632,82 @@
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleLogin",
+    "trimmedName": "Login",
+    "comments": [
+      "HandleLogin",
+      "",
+      "\t@summary logs in the user by saving the JWT token in the database.",
+      "\t@desc This is called when the JWT token is obtained from AniList after logging in with redirection on the client.",
+      "\t@desc It also fetches the Viewer data from AniList and saves it in the database.",
+      "\t@desc It creates a new handlers.Status and refreshes App modules.",
+      "\t@route /api/v1/auth/login [POST]",
+      "\t@returns system.Status",
+      ""
+    ],
+    "filepath": "internal/modules/security/webapi/auth.go",
+    "filename": "auth.go",
+    "api": {
+      "summary": "logs in the user by saving the JWT token in the database.",
+      "descriptions": [
+        "This is called when the JWT token is obtained from AniList after logging in with redirection on the client.",
+        "It also fetches the Viewer data from AniList and saves it in the database.",
+        "It creates a new handlers.Status and refreshes App modules."
+      ],
+      "endpoint": "/api/v1/auth/login",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Token",
+          "jsonName": "token",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "system.Status",
+      "returnGoType": "system.Status",
+      "returnTypescriptType": "Status"
+    }
+  },
+  {
+    "name": "HandleLogout",
+    "trimmedName": "Logout",
+    "comments": [
+      "HandleLogout",
+      "",
+      "\t@summary logs out the user by removing JWT token from the database.",
+      "\t@desc It removes JWT token and Viewer data from the database.",
+      "\t@desc It creates a new handlers.Status and refreshes App modules.",
+      "\t@route /api/v1/auth/logout [POST]",
+      "\t@returns system.Status",
+      ""
+    ],
+    "filepath": "internal/modules/security/webapi/auth.go",
+    "filename": "auth.go",
+    "api": {
+      "summary": "logs out the user by removing JWT token from the database.",
+      "descriptions": [
+        "It removes JWT token and Viewer data from the database.",
+        "It creates a new handlers.Status and refreshes App modules."
+      ],
+      "endpoint": "/api/v1/auth/logout",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "system.Status",
+      "returnGoType": "system.Status",
+      "returnTypescriptType": "Status"
     }
   },
   {

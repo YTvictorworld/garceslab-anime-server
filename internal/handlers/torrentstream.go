@@ -159,7 +159,7 @@ func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
 		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
-	b.ClientId = getRequestClientId(c, b.ClientId)
+	b.ClientId = h.getRequestClientId(c, b.ClientId)
 
 	userAgent := c.Request().Header.Get("User-Agent")
 

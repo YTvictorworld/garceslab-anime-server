@@ -323,7 +323,7 @@ export type GetAnimeEpisodeTags_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/auth.go
+ * - Filepath: internal/modules/security/webapi/auth.go
  * - Filename: auth.go
  * - Endpoint: /api/v1/auth/login
  * @description

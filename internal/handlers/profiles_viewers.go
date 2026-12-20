@@ -6,18 +6,9 @@ package handlers
 // glue the playback module's (S-15); what stays here is the websocket side: a session's
 // disconnect grace starts when its client's last websocket closes.
 
-import (
-	"github.com/labstack/echo/v4"
-)
-
 // Starting a debrid stream with its viewing slot (a direct stream takes a viewer session, a
 // relayed one the playback lane) is the playback module's since refactor step S-15 (d):
 // internal/modules/playback/application/viewersessions and webapi/debrid.go.
-
-func requestPlatform(c echo.Context) string {
-	p, _ := c.Get(clientPlatformHeader).(string)
-	return p
-}
 
 // The websocket side of the viewer sessions (the disconnect grace) is the system module's since
 // refactor step S-19 (b) (internal/modules/system/webapi/websocket_viewers.go).

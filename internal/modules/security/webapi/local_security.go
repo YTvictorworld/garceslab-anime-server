@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"errors"
@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"seanime/internal/database/models"
 	"seanime/internal/security"
+	"seanime/internal/shared/httpx"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -33,7 +34,7 @@ func respondWithAbort(c echo.Context, code int, err error) error {
 		return err
 	}
 
-	if writeErr := c.JSON(code, NewErrorResponse(err)); writeErr != nil {
+	if writeErr := httpx.StatusError(c, code, err); writeErr != nil {
 		return writeErr
 	}
 
@@ -257,7 +258,7 @@ func isTrustedCORSOrigin(rawOrigin string, serverPassword string, accessAllowlis
 
 func (h *Handler) trustedLocalRequestMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
-		if h == nil || h.App == nil || h.App.Config == nil {
+		if h == nil || h.App == nil || !h.App.HasConfig() {
 			return next(c)
 		}
 
@@ -266,11 +267,11 @@ func (h *Handler) trustedLocalRequestMiddleware(next echo.HandlerFunc) echo.Hand
 			return next(c)
 		}
 
-		if isRequestPermitted(req, h.App.Config.Server.Password, h.App.Config.Server.AccessAllowlist) {
+		if isRequestPermitted(req, h.App.ServerPassword(), h.App.ServerAccessAllowlist()) {
 			return next(c)
 		}
 
-		return h.RespondWithStatusError(c, http.StatusForbidden, errPrivilegedExecutionDenied)
+		return httpx.StatusError(c, http.StatusForbidden, errPrivilegedExecutionDenied)
 	}
 }
 
@@ -288,11 +289,11 @@ func isTrustedRequest(req *http.Request, serverPassword string) bool {
 
 // guardPrivilegedSettingsMutation checks and denies unauthorized privileged settings modifications, returning an error if access is forbidden.
 func (h *Handler) guardPrivilegedSettingsMutation(c echo.Context, prev *models.Settings, nextMedia *models.MediaPlayerSettings, nextTorrent *models.TorrentSettings) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
+	if h == nil || h.App == nil || !h.App.HasConfig() {
 		return nil
 	}
 
-	if canMutatePrivilegedSettings(c.Request(), h.App.Config.Server.Password, prev, nextMedia, nextTorrent) {
+	if canMutatePrivilegedSettings(c.Request(), h.App.ServerPassword(), prev, nextMedia, nextTorrent) {
 		return nil
 	}
 
@@ -301,7 +302,7 @@ func (h *Handler) guardPrivilegedSettingsMutation(c echo.Context, prev *models.S
 
 // guardPrivilegedExtensionManagement checks if a request meets the criteria for privileged extension management access.
 func (h *Handler) guardPrivilegedExtensionManagement(c echo.Context) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
+	if h == nil || h.App == nil || !h.App.HasConfig() {
 		return nil
 	}
 
@@ -309,7 +310,7 @@ func (h *Handler) guardPrivilegedExtensionManagement(c echo.Context) error {
 		return respondWithAbort(c, http.StatusForbidden, errStrictLocalOnlyDenied)
 	}
 
-	if canUsePrivilegedExtensionManagement(c.Request(), h.App.Config.Server.Password) {
+	if canUsePrivilegedExtensionManagement(c.Request(), h.App.ServerPassword()) {
 		return nil
 	}
 
@@ -318,11 +319,11 @@ func (h *Handler) guardPrivilegedExtensionManagement(c echo.Context) error {
 
 // guardPrivilegedMediastreamSettingsMutation ensures that mutations to privileged mediastream settings are only allowed by trusted or authorized sources.
 func (h *Handler) guardPrivilegedMediastreamSettingsMutation(c echo.Context, prev *models.MediastreamSettings, next *models.MediastreamSettings) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
+	if h == nil || h.App == nil || !h.App.HasConfig() {
 		return nil
 	}
 
-	if canMutatePrivilegedMediastreamSettings(c.Request(), h.App.Config.Server.Password, prev, next) {
+	if canMutatePrivilegedMediastreamSettings(c.Request(), h.App.ServerPassword(), prev, next) {
 		return nil
 	}
 
@@ -377,11 +378,11 @@ func canConsumeMedia(req *http.Request, serverPassword string, accessAllowlist [
 }
 
 func (h *Handler) guardMediaConsumption(c echo.Context) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
+	if h == nil || h.App == nil || !h.App.HasConfig() {
 		return nil
 	}
 
-	if canConsumeMedia(c.Request(), h.App.Config.Server.Password, h.App.Config.Server.AccessAllowlist) {
+	if canConsumeMedia(c.Request(), h.App.ServerPassword(), h.App.ServerAccessAllowlist()) {
 		return nil
 	}
 
@@ -390,11 +391,11 @@ func (h *Handler) guardMediaConsumption(c echo.Context) error {
 
 // guardPrivilegedMediastream ensures that privileged mediastream actions are restricted to trusted requests or server password authorization.
 func (h *Handler) guardPrivilegedMediastream(c echo.Context, settings *models.MediastreamSettings) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
+	if h == nil || h.App == nil || !h.App.HasConfig() {
 		return nil
 	}
 
-	if isTrustedRequest(c.Request(), h.App.Config.Server.Password) || !isPrivilegedMediastream(settings) {
+	if isTrustedRequest(c.Request(), h.App.ServerPassword()) || !isPrivilegedMediastream(settings) {
 		return nil
 	}
 
@@ -403,7 +404,7 @@ func (h *Handler) guardPrivilegedMediastream(c echo.Context, settings *models.Me
 
 // guardPrivilegedLocalExecution enforces security checks for privileged actions, ensuring the request originates from a trusted or authorized source.
 func (h *Handler) guardPrivilegedLocalExecution(c echo.Context) error {
-	if h == nil || h.App == nil || h.App.Config == nil {
+	if h == nil || h.App == nil || !h.App.HasConfig() {
 		return nil
 	}
 
@@ -411,7 +412,7 @@ func (h *Handler) guardPrivilegedLocalExecution(c echo.Context) error {
 		return respondWithAbort(c, http.StatusForbidden, errStrictLocalOnlyDenied)
 	}
 
-	if isTrustedRequest(c.Request(), h.App.Config.Server.Password) {
+	if isTrustedRequest(c.Request(), h.App.ServerPassword()) {
 		return nil
 	}
 

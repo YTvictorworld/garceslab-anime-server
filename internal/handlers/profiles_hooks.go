@@ -9,13 +9,11 @@ package handlers
 import (
 	"errors"
 	"net/http"
-	"seanime/internal/core"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anime"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/settings"
-	"strings"
 
 	"github.com/labstack/echo/v4"
 )
@@ -173,46 +171,10 @@ func (h *Handler) deleteProfileAutoSelect(c echo.Context) (bool, error) {
 	return true, h.App.ProfilesRuntime.Settings.DeleteAutoSelect(c.Request().Context(), pid)
 }
 
-// RequestClientID returns the client id resolved by the client identity middleware (signed
-// header, trusted claimed header, or the HttpOnly cookie). internal/host passes it to the
-// profiles module.
-func RequestClientID(c echo.Context) string {
-	id, _ := c.Get(clientIdCookieName).(string)
-	return strings.TrimSpace(id)
-}
-
-// MediaConsumptionGuard is the check of the routes that serve media, for the modules' routes
-// (the playback module's direct stream routes, refactor step S-15 (d)): it answers 403 and
-// returns an error when the request may not consume media.
-func MediaConsumptionGuard(app *core.App) func(c echo.Context) error {
-	h := &Handler{App: app}
-	return h.guardMediaConsumption
-}
-
-// MediaConsumptionDenied returns the 403 error for a request that may not consume media (nil if
-// it may), without answering: the direct stream's byte handler writes it as plain text.
-func MediaConsumptionDenied(app *core.App) func(r *http.Request) error {
-	return func(r *http.Request) error {
-		if app != nil && app.Config != nil && !canConsumeMedia(r, app.Config.Server.Password, app.Config.Server.AccessAllowlist) {
-			return errPrivilegedExecutionDenied
-		}
-		return nil
-	}
-}
-
-// StrictFilesystemPathGuard is the strict mode's check of a filesystem path, for the modules'
-// routes: it answers 403 and returns an error for a path the strict mode refuses.
-func StrictFilesystemPathGuard(app *core.App) func(c echo.Context, path string) error {
-	h := &Handler{App: app}
-	return h.guardStrictFilesystemPath
-}
-
-// RequestClientPlatform returns the client platform set by the client identity middleware.
-func RequestClientPlatform(c echo.Context) string { return requestPlatform(c) }
-
-// RequestUsesTrustedHTTPS reports whether the request reached the server over trusted HTTPS
-// (the Secure flag of the cookies).
-func RequestUsesTrustedHTTPS(r *http.Request) bool { return requestUsesTrustedHTTPS(r) }
+// The client identity and media access checks that internal/host passes to the modules
+// (RequestClientID, RequestClientPlatform, RequestUsesTrustedHTTPS, MediaConsumptionGuard,
+// MediaConsumptionDenied, StrictFilesystemPathGuard) are the security module's since refactor
+// step S-19 (b).
 
 // The profiles block of the status (fillProfilesStatus) is the system module's since refactor
 // step S-19 (b) (internal/modules/system/webapi/status_profiles.go).

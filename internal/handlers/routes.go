@@ -5,12 +5,9 @@ import (
 	"net/http"
 	"path/filepath"
 	"seanime/internal/core"
-	profiles "seanime/internal/modules/profiles/contracts"
 	util "seanime/internal/util/proxies"
 	"strings"
-	"time"
 
-	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/rs/zerolog"
@@ -21,6 +18,8 @@ type Handler struct {
 	App *core.App
 	// status builds the server status of a request (the system module's, ModuleRoutes.Status).
 	status func(c echo.Context) any
+	// security is the security module's checks (ModuleRoutes.Security).
+	security Security
 }
 
 // ModuleRoutes are what internal/host adds to the legacy routes (refactor steps S-06, S-12).
@@ -38,38 +37,32 @@ type ModuleRoutes struct {
 	// mounted on /events behind the profiles middleware. nil: no /events route.
 	Events echo.HandlerFunc
 	// Status builds the server status of a request (the system module's), which the legacy routes
-	// that answer with it (the login, a settings save) use.
+	// that answer with it (a settings save) use.
 	Status func(c echo.Context) any
-}
-
-func InitRoutes(app *core.App, e *echo.Echo) {
-	InitRoutesWithModules(app, e, ModuleRoutes{})
+	// Security is the security module's checks: the server-wide middleware (the trusted local
+	// boundary, CORS, the client identity, the server password and features checks) and the
+	// legacy routes' guards (refactor step S-19 (b)). Required.
+	Security Security
 }
 
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, status: mods.Status}
+	h := &Handler{App: app, status: mods.Status, security: mods.Security}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
 	}
 
-	e.Use(h.trustedLocalRequestMiddleware)
+	// The security module's server-wide middleware (refactor step S-19 (b)), in the same order
+	// as before: the trusted local boundary and CORS here, the client identity after the
+	// recovery middleware.
+	sec := mods.Security
+	e.Use(sec.TrustedLocalRequestMiddleware)
 
 	// CORS middleware
-	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-		AllowOriginFunc: func(origin string) (bool, error) {
-			return isTrustedCORSOrigin(origin, app.Config.Server.Password, app.Config.Server.AccessAllowlist), nil
-		},
-		AllowHeaders: []string{"Origin", "Content-Type", "Accept", "Cookie", "Authorization",
-			"X-Seanime-Token", clientIdHeaderName, clientIdProofHeaderName, clientPlatformHeader,
-			profiles.HeaderName, // profiles-hook
-			"X-Seanime-Nakama-Token", "X-Seanime-Nakama-Username", "X-Seanime-Nakama-Server-Version", "X-Seanime-Nakama-Peer-Id"},
-		ExposeHeaders:    []string{clientIdHeaderName, clientIdProofHeaderName},
-		AllowCredentials: true,
-	}))
+	e.Use(sec.CORS())
 
 	lechoLogger := lecho.From(*app.Logger)
 
@@ -112,42 +105,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	e.Use(middleware.Recover())
 
 	// Client ID middleware
-	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
-			req := c.Request()
-			cookie, err := c.Cookie(clientIdCookieName)
-			cookieClientID := ""
-			if err == nil {
-				cookieClientID = strings.TrimSpace(cookie.Value)
-			}
-			clientID := resolveClientIdFromRequest(app, req, cookieClientID)
-
-			if clientID == "" {
-				clientID = uuid.New().String()
-			}
-
-			if err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != clientID {
-				newCookie := new(http.Cookie)
-				newCookie.Name = clientIdCookieName
-				newCookie.Value = clientID
-				newCookie.HttpOnly = true
-				newCookie.Expires = time.Now().Add(24 * time.Hour)
-				newCookie.Path = "/"
-				newCookie.Domain = ""
-				newCookie.SameSite = http.SameSiteLaxMode
-				newCookie.Secure = requestUsesTrustedHTTPS(req)
-
-				c.SetCookie(newCookie)
-			}
-
-			setClientIdentityHeaders(c.Response().Header(), app, clientID)
-
-			c.Set(clientIdCookieName, clientID)
-			c.Set(clientPlatformHeader, getClientPlatformFromRequest(req))
-
-			return next(c)
-		}
-	})
+	e.Use(sec.ClientIdentityMiddleware)
 
 	e.Use(headMethodMiddleware)
 
@@ -160,9 +118,9 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 	// Auth middleware
 	//
-	v1.Use(h.OptionalAuthMiddleware)
+	v1.Use(sec.OptionalAuthMiddleware)
 	v1.Use(profilesMiddleware) // profiles-hook: resolve the request's profile after the server password check
-	v1.Use(h.FeaturesMiddleware)
+	v1.Use(sec.FeaturesMiddleware)
 
 	imageProxy := &util.ImageProxy{}
 	v1.GET("/image-proxy", imageProxy.ProxyImage)
@@ -173,9 +131,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime: the profile routes are the profiles module's (internal/modules/profiles).
 	// Garceslab Anime: the TV app updates are the tvupdates module's routes (internal/modules/tvupdates).
 
-	// Auth
-	v1.POST("/auth/login", h.HandleLogin)
-	v1.POST("/auth/logout", h.HandleLogout)
+	// The AniList login and logout are the security module's routes (S-19 (b)).
 
 	// Settings
 	v1.GET("/settings", h.HandleGetSettings)

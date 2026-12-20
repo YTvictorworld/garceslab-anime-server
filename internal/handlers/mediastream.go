@@ -94,7 +94,7 @@ func (h *Handler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	b.ClientId = getRequestClientId(c, b.ClientId)
+	b.ClientId = h.getRequestClientId(c, b.ClientId)
 
 	b.Path = util.ResolvePhysicalPath(b.Path)
 

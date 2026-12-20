@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"errors"
@@ -64,9 +64,10 @@ func (s *rateLimitStore) reset(key string) {
 	delete(s.windows, key)
 }
 
-var (
-	authFailureRateLimits         = newRateLimitStore()
-	websocketUpgradeRateLimits    = newRateLimitStore()
+// The limits of the failed logins and of the websocket upgrades, per client address. Their counters
+// are the handler's (authFailureRateLimits, websocketUpgradeRateLimits), shared by the server
+// password check and the websocket.
+const (
 	authFailureWindow             = 5 * time.Minute
 	websocketUpgradeWindow        = time.Minute
 	maxAuthFailuresPerWindow      = 10

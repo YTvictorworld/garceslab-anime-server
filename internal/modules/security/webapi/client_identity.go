@@ -1,8 +1,7 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
-	"seanime/internal/core"
 	"strings"
 )
 
@@ -38,7 +37,7 @@ func formatClientIdTokenSubject(clientID string) string {
 	return clientIdTokenPrefix + strings.TrimSpace(clientID)
 }
 
-func generateClientIdentityProof(app *core.App, clientID string) string {
+func generateClientIdentityProof(app App, clientID string) string {
 	clientID = strings.TrimSpace(clientID)
 	if app == nil || clientID == "" {
 		return ""
@@ -52,7 +51,7 @@ func generateClientIdentityProof(app *core.App, clientID string) string {
 	return proof
 }
 
-func getSignedClientId(app *core.App, claimedId string, proof string) string {
+func getSignedClientId(app App, claimedId string, proof string) string {
 	claimedId = strings.TrimSpace(claimedId)
 	proof = strings.TrimSpace(proof)
 	if app == nil || claimedId == "" || proof == "" {
@@ -66,7 +65,7 @@ func getSignedClientId(app *core.App, claimedId string, proof string) string {
 	return claimedId
 }
 
-func getClientIdFromRequest(app *core.App, req *http.Request) string {
+func getClientIdFromRequest(app App, req *http.Request) string {
 	if req == nil {
 		return ""
 	}
@@ -100,15 +99,15 @@ func getClaimedClientIdFromRequest(req *http.Request) string {
 	return ""
 }
 
-func canAcceptClaimedClientId(app *core.App, req *http.Request) bool {
-	if app == nil || app.Config == nil || req == nil {
+func canAcceptClaimedClientId(app App, req *http.Request) bool {
+	if app == nil || !app.HasConfig() || req == nil {
 		return false
 	}
 
-	return isRequestPermitted(req, "", app.Config.Server.AccessAllowlist)
+	return isRequestPermitted(req, "", app.ServerAccessAllowlist())
 }
 
-func resolveClientIdFromRequest(app *core.App, req *http.Request, cookieValue string) string {
+func resolveClientIdFromRequest(app App, req *http.Request, cookieValue string) string {
 	if clientID := getClientIdFromRequest(app, req); clientID != "" {
 		return clientID
 	}
@@ -136,7 +135,7 @@ func getClientPlatformFromRequest(req *http.Request) string {
 	return ""
 }
 
-func setClientIdentityHeaders(headers http.Header, app *core.App, clientID string) {
+func setClientIdentityHeaders(headers http.Header, app App, clientID string) {
 	clientID = strings.TrimSpace(clientID)
 	if headers == nil || clientID == "" {
 		return

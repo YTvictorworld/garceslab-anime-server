@@ -1,97 +1,88 @@
 package handlers
 
-// Refactor step S-19 (b): the bridges from the modules' routes to the legacy handlers that
-// haven't moved yet. internal/host passes them as the modules' ports; each one goes away when the
-// code it calls moves into its module.
+// Refactor step S-19 (b): the bridges between the modules' routes and the legacy handlers that
+// haven't moved yet. internal/host passes them as the modules' ports, and passes the legacy
+// handlers what they need from the modules (ModuleRoutes); each one goes away when the code it
+// calls moves into its module.
 
 import (
 	"net/http"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
-	"seanime/internal/security"
 
 	"github.com/labstack/echo/v4"
 )
 
-// LegacySecurity is the legacy request checks (local_security.go, strict_security.go,
-// abuse_limits.go, client_identity.go) as the modules' routes ask for them.
-type LegacySecurity struct {
-	h *Handler
+// Security is what the legacy handlers and the route setup use of the security module (its
+// server-wide middleware and its checks); internal/host passes the module's checks
+// (ModuleRoutes.Security).
+type Security interface {
+	// The server-wide middleware, in the order the route setup uses them.
+	TrustedLocalRequestMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+	CORS() echo.MiddlewareFunc
+	ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+	OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+	FeaturesMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+
+	// The checks of the legacy routes.
+	GuardStrictLocalOnlyAction(c echo.Context) error
+	GuardStrictFilesystemPath(c echo.Context, path string) error
+	GuardStrictSettingsMutation(c echo.Context, prev *models.Settings, nextLibrary *models.LibrarySettings, nextManga *models.MangaSettings) error
+	GuardStrictMediastreamRootMutation(c echo.Context, prev *models.MediastreamSettings, next *models.MediastreamSettings) error
+	GuardStrictTorrentstreamRootMutation(c echo.Context, prev *models.TorrentstreamSettings, next *models.TorrentstreamSettings) error
+	GuardPrivilegedSettingsMutation(c echo.Context, prev *models.Settings, nextMedia *models.MediaPlayerSettings, nextTorrent *models.TorrentSettings) error
+	GuardPrivilegedMediastreamSettingsMutation(c echo.Context, prev *models.MediastreamSettings, next *models.MediastreamSettings) error
+	GuardPrivilegedMediastream(c echo.Context, settings *models.MediastreamSettings) error
+	GuardPrivilegedLocalExecution(c echo.Context) error
+	GuardMediaConsumption(c echo.Context) error
+	CanConsumeMedia(r *http.Request) bool
+	RequestClientIDOr(c echo.Context, claimed string) string
 }
 
-// NewLegacySecurity returns the legacy request checks of app.
-func NewLegacySecurity(app *core.App) *LegacySecurity {
-	return &LegacySecurity{h: &Handler{App: app}}
+// The legacy handlers' names for the security module's checks.
+
+func (h *Handler) guardStrictLocalOnlyAction(c echo.Context) error {
+	return h.security.GuardStrictLocalOnlyAction(c)
 }
 
-// GuardStrictLocalOnlyAction refuses a request that isn't from this machine in strict mode.
-func (s *LegacySecurity) GuardStrictLocalOnlyAction(c echo.Context) error {
-	return s.h.guardStrictLocalOnlyAction(c)
+func (h *Handler) guardStrictFilesystemPath(c echo.Context, path string) error {
+	return h.security.GuardStrictFilesystemPath(c, path)
 }
 
-// GuardStrictFilesystemPath refuses, in strict mode, a folder outside the allowed roots.
-func (s *LegacySecurity) GuardStrictFilesystemPath(c echo.Context, path string) error {
-	return s.h.guardStrictFilesystemPath(c, path)
+func (h *Handler) guardStrictSettingsMutation(c echo.Context, prev *models.Settings, nextLibrary *models.LibrarySettings, nextManga *models.MangaSettings) error {
+	return h.security.GuardStrictSettingsMutation(c, prev, nextLibrary, nextManga)
 }
 
-// GuardPrivilegedLocalExecution refuses a request that may not run programs on this machine.
-func (s *LegacySecurity) GuardPrivilegedLocalExecution(c echo.Context) error {
-	return s.h.guardPrivilegedLocalExecution(c)
+func (h *Handler) guardStrictMediastreamRootMutation(c echo.Context, prev *models.MediastreamSettings, next *models.MediastreamSettings) error {
+	return h.security.GuardStrictMediastreamRootMutation(c, prev, next)
 }
 
-// IsStrictModeSensitive reports whether the status must leave out the private parts.
-func (s *LegacySecurity) IsStrictModeSensitive(r *http.Request) bool {
-	return isStrictModeSensitive(r, s.h.App.Config.Server.Password)
+func (h *Handler) guardStrictTorrentstreamRootMutation(c echo.Context, prev *models.TorrentstreamSettings, next *models.TorrentstreamSettings) error {
+	return h.security.GuardStrictTorrentstreamRootMutation(c, prev, next)
 }
 
-// GuardWebsocket runs the checks of the event websocket before its upgrade: the upgrade and
-// failed-login rate limits, the server password (the token query parameter) and, without a
-// password, the page's origin. handled is true when it answered the request.
-func (s *LegacySecurity) GuardWebsocket(c echo.Context) (bool, error) {
-	app := s.h.App
-	req := c.Request()
-	if !websocketUpgradeRateLimits.allow(websocketUpgradeRateLimitKey(req), maxWebsocketAttemptsPerWindow, websocketUpgradeWindow) {
-		return true, c.JSON(http.StatusTooManyRequests, NewErrorResponse(errTooManyRequests))
-	}
-
-	// When a server password is set, require auth via query param
-	if app.Config.Server.Password != "" {
-		token := c.QueryParam("token")
-		if token != app.ServerPasswordHash {
-			authKey := authFailureRateLimitKey(req)
-			if !authFailureRateLimits.allow(authKey, maxAuthFailuresPerWindow, authFailureWindow) {
-				return true, c.JSON(http.StatusTooManyRequests, NewErrorResponse(errTooManyAuthenticationAttempts))
-			}
-			return true, c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-		}
-
-		authFailureRateLimits.reset(authFailureRateLimitKey(req))
-	}
-
-	if app.Config.Server.Password == "" {
-		if !security.IsLax() && reqHasOriginMetadata(req) && !isRequestFromTrustedOrigin(req) && !isRequestFromAllowlistedOrigin(req, app.Config.Server.AccessAllowlist) {
-			return true, c.JSON(http.StatusForbidden, NewErrorResponse(errPrivilegedExecutionDenied))
-		}
-	}
-	return false, nil
+func (h *Handler) guardPrivilegedSettingsMutation(c echo.Context, prev *models.Settings, nextMedia *models.MediaPlayerSettings, nextTorrent *models.TorrentSettings) error {
+	return h.security.GuardPrivilegedSettingsMutation(c, prev, nextMedia, nextTorrent)
 }
 
-// WebsocketOriginPermitted is the websocket upgrade's origin check.
-func (s *LegacySecurity) WebsocketOriginPermitted(r *http.Request) bool {
-	return isRequestPermitted(r, s.h.App.Config.Server.Password, s.h.App.Config.Server.AccessAllowlist)
+func (h *Handler) guardPrivilegedMediastreamSettingsMutation(c echo.Context, prev *models.MediastreamSettings, next *models.MediastreamSettings) error {
+	return h.security.GuardPrivilegedMediastreamSettingsMutation(c, prev, next)
 }
 
-// ContextClientID is the request's client id (the client identity middleware's, else the cookie).
-func (s *LegacySecurity) ContextClientID(c echo.Context) string { return getContextClientId(c) }
-
-// ContextClientPlatform is the request's client platform.
-func (s *LegacySecurity) ContextClientPlatform(c echo.Context) string {
-	return getClientPlatformFromContext(c)
+func (h *Handler) guardPrivilegedMediastream(c echo.Context, settings *models.MediastreamSettings) error {
+	return h.security.GuardPrivilegedMediastream(c, settings)
 }
 
-// ClientIdentityProof signs a client id (the websocket's identity event).
-func (s *LegacySecurity) ClientIdentityProof(clientID string) string {
-	return generateClientIdentityProof(s.h.App, clientID)
+func (h *Handler) guardPrivilegedLocalExecution(c echo.Context) error {
+	return h.security.GuardPrivilegedLocalExecution(c)
+}
+
+func (h *Handler) guardMediaConsumption(c echo.Context) error {
+	return h.security.GuardMediaConsumption(c)
+}
+
+func (h *Handler) getRequestClientId(c echo.Context, claimed string) string {
+	return h.security.RequestClientIDOr(c, claimed)
 }
 
 // LegacyProfileHooks is the per-profile parts of the global routes (profiles_hooks.go) as the

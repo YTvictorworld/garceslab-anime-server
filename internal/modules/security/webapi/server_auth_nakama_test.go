@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
@@ -7,6 +7,7 @@ import (
 
 	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"seanime/internal/host/legacyapp"
 	"seanime/internal/util"
 
 	"github.com/labstack/echo/v4"
@@ -20,7 +21,6 @@ import (
 // through to the 501 answer and reset the failed-login counter on each of them, so a client
 // could alternate password guesses with them and never reach the limit.
 func TestParkedNakamaPathsDontBypassTheFailedLoginLimit(t *testing.T) {
-	useFreshAuthFailureLimits(t)
 	logger := zerolog.Nop()
 	app := &core.App{
 		Config:             &core.Config{},
@@ -31,7 +31,7 @@ func TestParkedNakamaPathsDontBypassTheFailedLoginLimit(t *testing.T) {
 		Nakama: &models.NakamaSettings{Enabled: true, IsHost: true, HostPassword: ""},
 	})
 	app.Config.Server.Password = "server-password"
-	h := &Handler{App: app}
+	h := NewHandler(Deps{App: legacyapp.New(app)})
 
 	reached := 0
 	next := func(c echo.Context) error {

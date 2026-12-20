@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"seanime/internal/core"
 	"seanime/internal/handlers"
+	"seanime/internal/modules/security"
 	"seanime/internal/shared/eventbus"
 	"time"
 
@@ -39,8 +40,8 @@ func newModuleSet(app *core.App) *moduleSet {
 	if bus == nil { // a core.App built by hand (tests), without core.NewApp
 		bus = eventbus.New(*app.Logger)
 	}
-	deps := legacyDeps(app, bus)
 	web := newWebModules(app)
+	deps := legacyDeps(app, bus, web.guards())
 	mods := append(web.list(), activeModules(deps)...)
 	set, err := buildModuleSet(*app.Logger, bus, append(mods, parkedModules()...))
 	if err != nil {
@@ -48,7 +49,7 @@ func newModuleSet(app *core.App) *moduleSet {
 	}
 	set.web = web
 	if deps.Profiles != nil {
-		set.profiles = deps.Profiles.Middleware(handlers.RequestClientID, handlers.RequestClientPlatform, deps.ProfilesRuntimeReady)
+		set.profiles = deps.Profiles.Middleware(security.RequestClientID, security.RequestClientPlatform, deps.ProfilesRuntimeReady)
 	}
 	return set
 }

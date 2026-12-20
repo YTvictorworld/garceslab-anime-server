@@ -1,15 +1,16 @@
-package handlers
+package webapi
 
 import (
 	"errors"
 	"net/http"
+	"seanime/internal/shared/httpx"
 
 	"github.com/labstack/echo/v4"
 )
 
 func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
-		if h.App.Config.Server.Password == "" {
+		if h.App.ServerPassword() == "" {
 			return next(c)
 		}
 
@@ -25,7 +26,7 @@ func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
 
 			if path == "/api/v1/status" {
 				// allow status requests by all clients but mark as unauthenticated
-				if passwordHash != h.App.ServerPasswordHash {
+				if passwordHash != h.App.ServerPasswordHash() {
 					c.Set("unauthenticated", true)
 				}
 			}
@@ -33,8 +34,8 @@ func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
 			return next(c)
 		}
 
-		if passwordHash == h.App.ServerPasswordHash {
-			authFailureRateLimits.reset(authKey)
+		if passwordHash == h.App.ServerPasswordHash() {
+			h.authFailureRateLimits.reset(authKey)
 			return next(c)
 		}
 
@@ -44,10 +45,10 @@ func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
 			hmacAuth := h.App.GetServerPasswordHMACAuth()
 			_, err := hmacAuth.ValidateToken(token, path)
 			if err == nil {
-				authFailureRateLimits.reset(authKey)
+				h.authFailureRateLimits.reset(authKey)
 				return next(c)
 			} else {
-				h.App.Logger.Debug().Err(err).Str("path", path).Msg("server auth: HMAC token validation failed")
+				h.App.Logger().Debug().Err(err).Str("path", path).Msg("server auth: HMAC token validation failed")
 			}
 		}
 
@@ -56,10 +57,10 @@ func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
 		// the failed-login counter (with an empty host password, on every request), which let a
 		// client keep guessing the server password without hitting the limit.
 
-		if !authFailureRateLimits.allow(authKey, maxAuthFailuresPerWindow, authFailureWindow) {
-			return h.RespondWithStatusError(c, http.StatusTooManyRequests, errTooManyAuthenticationAttempts)
+		if !h.authFailureRateLimits.allow(authKey, maxAuthFailuresPerWindow, authFailureWindow) {
+			return httpx.StatusError(c, http.StatusTooManyRequests, errTooManyAuthenticationAttempts)
 		}
 
-		return h.RespondWithStatusError(c, http.StatusUnauthorized, errors.New("UNAUTHENTICATED"))
+		return httpx.StatusError(c, http.StatusUnauthorized, errors.New("UNAUTHENTICATED"))
 	}
 }

@@ -39,11 +39,11 @@ func MobileModuleRoutes(app *core.App) handlers.ModuleRoutes {
 		routes = append(routes, m.Routes)
 	}
 	if m := playbackModuleOf(app); m != nil {
-		m.SetPorts(playbackPorts(app))
+		m.SetPorts(playbackPorts(app, web.guards()))
 		routes = append(routes, m.Routes)
 	}
 	if m := extensionsModuleOf(app); m != nil {
-		m.SetPorts(extensionsPorts(app))
+		m.SetPorts(extensionsPorts(app, web.guards()))
 		routes = append(routes, m.Routes)
 	}
 	return web.routeSetup(handlers.ModuleRoutes{V1: func(v1 *echo.Group) {

@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
@@ -90,13 +90,12 @@ func (h *Handler) strictFilesystemRoots() []string {
 		roots = appendStrictRoot(roots, appSettings.GetManga().LocalSourceDirectory)
 	}
 
-	secondary := h.App.SecondarySettings()
-	if secondary.Torrentstream != nil {
-		roots = appendStrictRoot(roots, secondary.Torrentstream.DownloadDir)
+	if torrentstream := h.App.TorrentstreamSettings(); torrentstream != nil {
+		roots = appendStrictRoot(roots, torrentstream.DownloadDir)
 	}
 
-	if secondary.Mediastream != nil {
-		roots = appendStrictRoot(roots, secondary.Mediastream.PreTranscodeLibraryDir)
+	if mediastream := h.App.MediastreamSettings(); mediastream != nil {
+		roots = appendStrictRoot(roots, mediastream.PreTranscodeLibraryDir)
 	}
 
 	if downloadsDir, ok := userDownloadsDir(); ok {

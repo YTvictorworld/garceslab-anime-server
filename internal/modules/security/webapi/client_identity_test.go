@@ -1,16 +1,17 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
+	"seanime/internal/host/legacyapp"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
 
 func TestResolveSignedClientId(t *testing.T) {
-	app := &core.App{ClientIdentitySecret: "test-client-identity-secret"}
+	app := legacyapp.New(&core.App{ClientIdentitySecret: "test-client-identity-secret"})
 	proof := generateClientIdentityProof(app, "client-1")
 
 	assert.Equal(t, "client-1", getSignedClientId(app, "client-1", proof))
@@ -19,7 +20,7 @@ func TestResolveSignedClientId(t *testing.T) {
 }
 
 func TestResolveValidatedClientId(t *testing.T) {
-	app := &core.App{ClientIdentitySecret: "test-client-identity-secret"}
+	app := legacyapp.New(&core.App{ClientIdentitySecret: "test-client-identity-secret"})
 	headerProof := generateClientIdentityProof(app, "header-client")
 	queryProof := generateClientIdentityProof(app, "query-client")
 
@@ -46,7 +47,7 @@ func TestResolveValidatedClientId(t *testing.T) {
 }
 
 func TestResolveClientIdFromRequest(t *testing.T) {
-	app := &core.App{ClientIdentitySecret: "test-client-identity-secret", Config: &core.Config{}}
+	app := legacyapp.New(&core.App{ClientIdentitySecret: "test-client-identity-secret", Config: &core.Config{}})
 	headerProof := generateClientIdentityProof(app, "header-client")
 
 	t.Run("signed header overrides stale cookie", func(t *testing.T) {

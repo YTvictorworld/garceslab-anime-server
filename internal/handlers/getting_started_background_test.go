@@ -52,7 +52,7 @@ func TestFirstSetupStreamingSavesAreWaitedForWhenTheServerStops(t *testing.T) {
 	require.NoError(t, err)
 	entered, release := blockMediastreamSaves(t, database.Gorm())
 	app := &core.App{Logger: logger, Database: database}
-	h := &Handler{App: app}
+	h := withTestSecurity(&Handler{App: app})
 
 	h.saveGettingStartedStreamingChoices(false, true, "", "")
 	select {

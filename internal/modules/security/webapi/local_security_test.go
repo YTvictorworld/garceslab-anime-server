@@ -1,17 +1,16 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"seanime/internal/host/legacyapp"
 	"seanime/internal/security"
-	"strings"
 	"testing"
 
 	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
-	playbackwebapi "seanime/internal/modules/playback/webapi"
 )
 
 func TestRequestHasTrustedLocalOrigin(t *testing.T) {
@@ -1023,53 +1022,6 @@ func TestCanConsumeMedia(t *testing.T) {
 	}
 }
 
-func TestMediaConsumptionHandlersDoNotUseStrictLocalOnlyBoundary(t *testing.T) {
-	t.Cleanup(func() {
-		security.SetSecureMode("")
-	})
-
-	security.SetSecureMode(security.SecureModeStrict)
-	e := echo.New()
-	h := &Handler{App: &core.App{Config: &core.Config{}}}
-	h.App.Config.Server.Password = "configured"
-
-	t.Run("directstream play local file falls through to binding for authenticated hosted requests", func(t *testing.T) {
-		// this should no longer short-circuit on the old strict local-only guard.
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/directstream/play/localfile", strings.NewReader(`{"path":`))
-		req.Host = "demo.example"
-		req.RemoteAddr = "203.0.113.10:51111"
-		req.Header.Set("Origin", "https://demo.example")
-		req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
-		rec := httptest.NewRecorder()
-		c := e.NewContext(req, rec)
-
-		// The route is the playback module's since S-15 (d), with the same checks (host's ports).
-		directstream := playbackwebapi.NewHandler(nil, nil, playbackwebapi.Ports{
-			ClientID:                  RequestClientID,
-			MediaConsumptionGuard:     MediaConsumptionGuard(h.App),
-			StrictFilesystemPathGuard: StrictFilesystemPathGuard(h.App),
-		})
-		err := directstream.HandleDirectstreamPlayLocalFile(c)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
-	})
-
-	t.Run("mediastream request falls through to binding for authenticated hosted requests", func(t *testing.T) {
-		// hosted playback requests should hit normal request validation instead of a strict local-only block.
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/mediastream/request", strings.NewReader(`{"path":`))
-		req.Host = "demo.example"
-		req.RemoteAddr = "203.0.113.10:51111"
-		req.Header.Set("Origin", "https://demo.example")
-		req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
-		rec := httptest.NewRecorder()
-		c := e.NewContext(req, rec)
-
-		err := h.HandleRequestMediastreamMediaContainer(c)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
-	})
-}
-
 func TestShouldRestrictSensitiveLocalInfo(t *testing.T) {
 	t.Cleanup(func() {
 		security.SetSecureMode("")
@@ -1101,7 +1053,7 @@ func TestGuardStrictLocalOnlyAction(t *testing.T) {
 		security.SetSecureMode("")
 	})
 
-	h := &Handler{App: &core.App{Config: &core.Config{}}}
+	h := NewHandler(Deps{App: legacyapp.New(&core.App{Config: &core.Config{}})})
 	e := echo.New()
 
 	t.Run("rejects requests without a trusted local origin in strict mode", func(t *testing.T) {
@@ -1133,24 +1085,6 @@ func TestGuardStrictLocalOnlyAction(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusOK, rec.Code)
 	})
-}
-
-func TestHandleDirectorySelectorStrictMode(t *testing.T) {
-	t.Cleanup(func() {
-		security.SetSecureMode("")
-	})
-
-	security.SetSecureMode(security.SecureModeStrict)
-	h := &Handler{App: &core.App{Config: &core.Config{}}}
-	e := echo.New()
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/directory-selector", strings.NewReader(`{"input":"/tmp"}`))
-	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
-	rec := httptest.NewRecorder()
-	c := e.NewContext(req, rec)
-
-	err := h.HandleDirectorySelector(c)
-	assert.ErrorIs(t, err, errGuardResponseWritten)
-	assert.Equal(t, http.StatusForbidden, rec.Code)
 }
 
 func TestRequestMatchescontextClientId(t *testing.T) {
