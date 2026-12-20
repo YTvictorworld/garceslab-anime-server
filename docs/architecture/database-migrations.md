@@ -30,6 +30,12 @@ each owner reproduces that exactly, so an existing file only gains the `schema_v
   modules' and the parked features' come from `internal/host`). On a new file it creates the
   tables; on a file from any older build it adds what is missing and changes nothing else, as
   the old call did; then it is recorded and never runs again.
+- **seanime.db, `settings` version 2** (#337): #337 dropped GORM's `default:true` from
+  `rich_presence_use_media_title_status`. A file whose settings version 1 ran before that still has
+  `DEFAULT true` on the column, and version 1 doesn't run again; version 2 runs `AutoMigrate` of the
+  settings model, which rebuilds the table without the DEFAULT, keeping every row and value: the
+  same rebuild a file that never ran versioned migrations gets from version 1. Where the DEFAULT
+  is already gone (a new file, or one rebuilt by version 1) it does nothing.
 - **profiles.db:** the old list is split per module, in this order (the other tables reference
   `profiles(id)`):
   - `profiles` (`internal/modules/profiles/infrastructure/sqlite/schema.go`): on a file made
@@ -74,7 +80,18 @@ scripts/migrations-check.sh /path/to/copy-of-data-folder
 KEEP=1 scripts/migrations-check.sh /path/to/copy   # keep the work folder (dumps and diffs)
 ```
 
-It ends with `OK: the migrations only added schema_versions`, or `FAIL` and the differences. The
+It ends with `OK: the migrations only added schema_versions …`, or `FAIL` and the differences.
+**Expected changes** don't fail: on a seanime.db from before #337 the `settings` table loses the
+`DEFAULT true` of `rich_presence_use_media_title_status` and is rebuilt (its SQL then starts with
+`CREATE TABLE "settings"  (`, SQLite's text after the rename). The script reports it as "only the
+expected change", and its data line (a checksum of every table's rows, in any order) shows the
+rows are the same. The list is `expected_schema_changes` in the script; a new intended change
+goes there with its issue number.
+
+**Journal mode.** A seanime.db that a server older than #177 last wrote is in `delete` journal
+mode (production's was, at the time of this step); the first start with a newer build (this one or
+`main`) switches it to WAL, so `seanime.db-wal` and `seanime.db-shm` appear next to it. From then
+on a backup must copy `seanime.db-wal` too (with the server stopped), or use sqlite3's `.backup`. The
 migrations themselves run through `go run ./cmd/migrate-databases -datadir <copy> -on-a-copy`
 (`host.MigrateDatabases`: the same migrations as a server start, and nothing else).
 

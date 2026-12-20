@@ -264,7 +264,10 @@ must leave existing files as they are. The tests:
   a second run changes nothing; an older build (the old list) opens a file made by the new code.
 - `internal/host/database_migrations_test.go`: seanime.db. A new file gets the same schema as the
   old `AutoMigrate` call (extra models first, then `internal/database`'s list); a file made the old
-  way, with data, keeps its schema and rows over two starts; one `schema_versions` row per owner.
+  way, with data, keeps its schema and rows over two starts; one `schema_versions` row per
+  migration. `TestSettingsV2DropsTheOldDefaultOnAFileFromTheFirstS20Code`: a file from the first
+  S-20 code (settings version 1 with the `DEFAULT true` of #337) gets settings version 2, ends
+  with the same columns as a new file and keeps a stored false.
 - `scripts/migrations-check.sh <copy of a data folder>`: the same checks on real files (see the
   page above).
 

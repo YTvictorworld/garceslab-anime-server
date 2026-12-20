@@ -17,6 +17,10 @@ Nothing changes for people using the app. Existing databases only gain a `schema
   first start with this code (bringing a file from any older build up to date, as the old call
   did) and is then recorded. `core.ConfigOptions.ParkedModels` and `ModuleModels` become
   `DatabaseModels` (models by owner); `db.Options.ExtraModels` becomes `Schemas`.
+- **settings version 2** (#337): `AutoMigrate` of the settings model again, so a file whose
+  settings version 1 ran before #337 also loses the `DEFAULT true` of
+  `rich_presence_use_media_title_status` (the table is rebuilt, rows kept), as a file that never
+  ran versioned migrations does; a no-op where the DEFAULT is already gone.
 - **profiles.db** (Garceslab code): the single list of `internal/profiles/store` is split per
   module (profiles, library, catalog), each in its `infrastructure/sqlite/schema.go`, with the
   same SQL. On a file made before, the profiles module's version 1 runs the old list (nothing to
