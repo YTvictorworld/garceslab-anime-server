@@ -78,7 +78,7 @@ Nothing that the app does. Two kinds of change were needed to follow the module 
 |---|---|---|
 | Reading the torrent providers' results (`AnimeTorrent`) and the provider search | `internal/modules/extensions/contracts/hibike/torrent`, `internal/torrents/torrent` | the extensions' anticorruption layer (plan §4.6 bis); the search repository is built by `core` and used by many legacy packages |
 | `LocalFile` | `internal/releases/localfile` (`Anime_LocalFile`) | the analysis gives each file a `LocalFile`, but so do the library entries, playlists, players and the web's and TV's types: turning it into a releases type (`CandidateFile`) is a rewrite, left for a later step |
-| The title normalization and string similarity | `internal/util/titlenorm` | extensions use it as `$scannerUtils` (`internal/goja/goja_bindings`), and it keeps compiled patterns and pools as package-level variables, which a module can't have |
+| The title normalization and string similarity | `internal/util/titlenorm` | extensions use it as `$scannerUtils` (`internal/modules/extensions/application/gojabindings`), and it keeps compiled patterns and pools as package-level variables, which a module can't have |
 | The auto-select profile and its routes | `internal/modules/catalog/contracts/anime` (`AutoSelectProfile`), `internal/handlers/torrent_search.go`, `internal/database/db_bridge/autoselect_profile.go`, and the per-profile copy in `profiles.db` | the profile type is a catalog contract since S-17b; the per-profile auto-select waits for the owner's decision on S-12 |
 | Starting a stream (the user of most of this) | `internal/modules/playback/application/debridstream` (the `playback` module since S-15 (b)), `internal/torrentstream` | `playback` |
 

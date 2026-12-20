@@ -518,6 +518,37 @@ websocket events), with the module's `sqlite.PluginDataStore` for `$storage`. Te
 into the global one, so a module one test set stayed for the next. `TestPluginModulesArePassedOnFieldByField`
 (`internal/host`) checks that every module core gives the plugin API reaches the module.
 
+## The JavaScript runtime and the extension bank before they moved (S-18b (c))
+
+The JavaScript runtime (`internal/goja`, now `internal/modules/extensions/application/gojaruntime`
+and `.../gojabindings`) lost its package variables when it moved, and the extension bank became an
+interface whose notices go through the event bus (`.../application/bank`). Golden files recorded
+on `main` before lock what extensions and the bank's users see; rewrite them only on purpose
+(`-update-runtime-goldens`, `-update-bank-golden`):
+
+- `gojabindings/runtime_characterization_test.go`: which URLs `fetch` allows for each kind of
+  allowed-domain list, with the domains every extension may reach
+  (`testdata/fetch_allowed_domains.golden`); what a request looks like to the server with and
+  without the Cloudflare bypass (`fetch_requests.golden`: method, every header, body; a local
+  server, no network); how `$scannerUtils` cleans search queries (`sanitize_for_search.golden`);
+  the JavaScript names of Go fields (`go_to_js_names.golden`).
+  `TestSanitizeForSearchMatchesTheOldPatterns` (and the fuzz target
+  `FuzzSanitizeForSearchMatchesTheOldPatterns`) compare the loops that replaced the two regular
+  expressions with those expressions.
+- `contracts/bank_characterization_test.go` (an external test package): what the bank holds after
+  each change and whether each subscriber has a pending "added", "removed" or "custom sources
+  changed" notice (`testdata/bank_notifications.golden`). Only whether a notice is pending is
+  locked, not how many: listeners read the bank again on a notice, and the bus keeps only the
+  latest unread one. Only its helpers at the end know how a bank is built and subscribed to.
+
+A test that needs a bank builds one with `bank.NewStandalone()` (its own bus); the metadata
+provider's test helper takes one. Code that subscribes to the bank asks only for the notices it
+reads and must end its loop when a channel closes (the bus closes on shutdown):
+`TestRepositoryStopsListeningWhenTheBusCloses` (`internal/torrents/torrent`) fails if the
+torrent repository's listener keeps selecting on closed channels, and
+`TestExtensionBankNoticesGoThroughTheServerBus` (`internal/host`) checks that core shares the
+module's bank and that the modules get the bus it publishes on.
+
 ## Plugin reloads leave nothing running (#271)
 
 Loading and unloading a plugin left about 16 goroutines behind, and a plugin whose init failed
@@ -546,7 +577,7 @@ count goes back to where it was. The tests count goroutines and freed objects wi
   client event goroutine (closed by the websocket manager on unsubscribe); the goroutine waiting
   for the UI (closed by `ClearInterrupt`).
 
-Tests: `goja/goja_bindings/{fetch,chromedp}_leak_test.go`, `hook/hook_leak_test.go`,
+Tests: `gojabindings/{fetch,chromedp}_leak_test.go`, `hook/hook_leak_test.go`,
 `plugin/{store,videocore}_leak_test.go`, `extensionrepo/goja_plugin_leak_test.go`.
 
 ## Plugin reloads: each load owns its state, late results are dropped (#285)
@@ -558,7 +589,7 @@ Follow-ups of #271, found while fixing it. The rules for code that a plugin or e
   (`NewChromeDPWithScheduler`) and drops the ones that arrive after `Close`; before, they went to a
   channel nothing read (the promises never settled), and a late one panicked on the closed
   channel. Tests: `plugin/ui/chromedp_test.go` (the scrape is given a timeout that has already
-  passed, so it fails at once without a browser), `goja/goja_bindings/chromedp_close_test.go`.
+  passed, so it fails at once without a browser), `gojabindings/chromedp_close_test.go`.
 - **Each load of an extension owns its runtime pool.** `Manager.NewPrivatePool` always creates the
   load's pool; `DeletePool(id, pool)` closes it and unregisters it only if it is still the current
   one; plugin hooks run on their own load's pool (`Pool.Run`, `TestPluginHooksRunOnTheirOwnLoadsRuntimes`). Extension providers delete their
@@ -593,7 +624,9 @@ source manager didn't find an extension that was installed.
   see a whole list, old or new. Pattern: **don't empty a shared lookup and refill it** while
   others read it; build the new one aside and swap it in. (Clearing in place is fine for a cache,
   where a miss only costs a refetch, as in #58; it isn't for a list of what is installed.)
-- **Bank notifications** (`internal/modules/extensions/contracts/bank.go`):
+- **Bank notifications** (`internal/modules/extensions/contracts/bank.go` then; since S-18b (c)
+  the bank is `internal/modules/extensions/application/bank` and its notices go through the event
+  bus, whose delivery rules cover all three points below):
   - `Set` and `Delete` notified from a goroutine, which could run after a newer subscriber had
     joined: that subscriber was told about a change it had already seen and reloaded for nothing.
     That is what started the reload in the watch party test, and it also made
@@ -610,7 +643,7 @@ source manager didn't find an extension that was installed.
   waiting means listeners will read the bank again anyway).
 - **Tests:** `TestManagerLookupsDuringReloadNeverMiss` (customsource) and
   `TestBankNotifiesOnlyCurrentSubscribers`, `TestBankUnsubscribeWithFullBuffersDoesNotPanic`,
-  `TestBankNotifiesCustomSourceChangesAfterManyChanges` (extension) fail on the old code every
+  `TestBankNotifiesCustomSourceChangesAfterManyChanges` (now in `application/bank`) fail on the old code every
   time; `go test -race -count=500 -run TestWatchPartyCustomSourceTranslation ./internal/nakama/` (Nakama
   is parked since S-16c (b); that test is under the tag `before-parking`)
   and `go test -cpu=1,2,4 -count=300 ./internal/torrents/torrent/` pass.
