@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/dop251/goja"
+	"github.com/imroc/req/v3"
 	"github.com/stretchr/testify/require"
 )
 
@@ -270,4 +271,38 @@ func TestFetchRedirectPrivateChainingRealDialer(t *testing.T) {
 		require.Equal(t, goja.PromiseStateFulfilled, out.state, out.err)
 		require.Equal(t, "other", out.body)
 	})
+}
+
+// Through a proxy, fetch connects to the proxy, not to the site: a proxy on a private address
+// still carries redirect hops; a direct private connection on a redirect is still refused.
+func TestFetchRedirectGuardThroughProxy(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.Close()
+		}
+	}()
+	proxyAddr := ln.Addr().String()
+
+	f := NewFetch("", goja.New(), []string{"*"})
+	g := f.newRedirectGuard(req.C().SetProxyURL("http://" + proxyAddr))
+	first, err := http.NewRequest(http.MethodGet, "http://pub.example/", nil)
+	require.NoError(t, err)
+	hop, err := http.NewRequest(http.MethodGet, "http://other.example/", nil)
+	require.NoError(t, err)
+	require.NoError(t, g.checkRedirect(hop, []*http.Request{first}))
+
+	conn, err := g.dialContext(context.Background(), "tcp", proxyAddr)
+	require.NoError(t, err, "the proxy carries the hop")
+	_ = conn.Close()
+
+	_, err = g.dialContext(context.Background(), "tcp", "127.0.0.2:9")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "network access denied")
 }

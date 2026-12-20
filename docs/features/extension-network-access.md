@@ -16,23 +16,48 @@ path (`example.com/api/` for everything below `/api/`). `localhost` also matches
 `::1`. A URL that matches no pattern fails with
 `network access denied: URL '…' does not match any allowed domain patterns`.
 
-In strict mode (the server's secure mode set to `strict`) no request may reach a private or local address,
-whatever the allowed domains say.
+In strict mode (the server's secure mode set to `strict`) fetch refuses a URL whose host is a
+private or local address, or a name that resolves to one. That check looks at the name before
+the request is sent; it is the same for every hop of a redirect.
+
+"Private or local" means: loopback (`127.0.0.0/8`, `::1`, `localhost`), private networks
+(`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), link-local (`169.254.0.0/16`,
+cloud metadata included, `fe80::/10`), carrier-grade NAT and Tailscale (`100.64.0.0/10`),
+multicast, unspecified (`0.0.0.0`, `::`), and a NAT64 address (`64:ff9b::/96`) carrying one of
+those IPv4 addresses.
 
 ## Redirects
 
-With `redirect: "follow"` (the default) fetch follows up to 10 redirects, and **every hop is
-checked like the first URL** (since #302; before, only the first URL was checked and a site
-could redirect the extension anywhere):
+With `redirect: "follow"` (the default) fetch follows up to 10 redirects (since #302; before,
+only the first URL was checked and a site could redirect the extension anywhere).
 
-- the new URL must match the allowed domains, or the fetch fails with
+Before each hop is sent, its URL is checked like the first one:
+
+- it must match the allowed domains, or the fetch fails with
   `network access denied: redirect to '…' does not match any allowed domain patterns`;
 - only `http` and `https`: a redirect to `file:`, `data:`, `ftp:`… fails;
-- a site on a public address may not send the extension to a private or local one
-  (`127.0.0.1`, `localhost`, `192.168.x.x`, `10.x.x.x`, a name that resolves to one) unless an
-  allowed-domain pattern names that host; `*` doesn't count. An extension allowed everywhere can
-  still fetch a local address directly, and a redirect within the same host, or from a private
-  address the extension reached directly to another one, is not limited.
+- strict mode, as above.
+
+When a hop connects, fetch checks **the address the connection really goes to**, after DNS. A
+redirect hop may not connect to a private or local address unless:
+
+- an allowed-domain pattern names that hop's host itself (`192.168.1.50`,
+  `http://nas.lan:8080`); `*` and subdomain patterns (`*.example.com`) don't count; or
+- the redirect was sent by the host the extension asked for, and fetch's connection to that host
+  really went to a private or local address (a self-hosted service on your network redirecting
+  to another device on it).
+
+Otherwise the fetch fails with
+`network access denied: redirect to '…' refused, it leads to the private or local address …`.
+Because the check is on the connected address and not on names, a name with both a public and a
+private address, a name whose DNS answer changes between lookups, or the same name on another
+port can't get around it. A private host reached through a redirect (even one named by a
+pattern) can't send the extension on to another private address that no pattern names.
+
+The first URL keeps its rules: an extension allowed everywhere (`*`) can still fetch a local
+address directly. When the server sends its requests through a proxy (`HTTP_PROXY`,
+`HTTPS_PROXY`), the proxy connects to the site, so this address check doesn't apply to the hops
+it carries; the URL checks still do.
 
 `redirect: "manual"` returns the redirect itself (status 3xx), `redirect: "error"` fails on the
 first redirect. After a followed redirect, the response's `url` is the last URL and
@@ -45,6 +70,7 @@ Chrome to get past Cloudflare, and the plain one (`noCloudflareBypass: true`). A
 expired, self-signed or wrong-host certificate fails with a certificate error. Before #302 the
 Chrome-like client skipped the check; the Chrome TLS fingerprint never needed that.
 
-The tests are in
-`internal/modules/extensions/application/gojabindings/fetch_redirect_tls_test.go` (redirects,
-private addresses, certificates) and `fetch_test.go` (redirect modes, allowed-domain patterns).
+The tests are in `internal/modules/extensions/application/gojabindings/`:
+`fetch_redirect_tls_test.go` (redirect URL checks, certificates),
+`fetch_redirect_private_test.go` (where a redirect may connect) and `fetch_test.go` (redirect
+modes, allowed-domain patterns); the private addresses in `internal/security/outbound_test.go`.
