@@ -1,0 +1,5 @@
+keys ["a","b","b.c"]
+has true
+missing false
+rows storage-rows-plugin {"a":1,"b":{"c":"d"}}
+rows after removing the plugin's data 0

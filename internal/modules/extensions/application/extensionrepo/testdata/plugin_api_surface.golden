@@ -1,0 +1,1376 @@
+== loader
+{
+  "$Context": "function",
+  "$animeUtils": {
+    "newLocalFileWrapper": "function"
+  },
+  "$app": {
+    "onAnimapMedia": "function",
+    "onAnimapMediaRequested": "function",
+    "onAnimeEntry": "function",
+    "onAnimeEntryDownloadInfo": "function",
+    "onAnimeEntryDownloadInfoRequested": "function",
+    "onAnimeEntryFillerHydration": "function",
+    "onAnimeEntryLibraryData": "function",
+    "onAnimeEntryLibraryDataRequested": "function",
+    "onAnimeEntryManualMatchBeforeSave": "function",
+    "onAnimeEntryRequested": "function",
+    "onAnimeEpisodeCollection": "function",
+    "onAnimeEpisodeCollectionRequested": "function",
+    "onAnimeEpisodeMetadata": "function",
+    "onAnimeEpisodeMetadataRequested": "function",
+    "onAnimeLibraryCollection": "function",
+    "onAnimeLibraryCollectionRequested": "function",
+    "onAnimeLibraryStreamCollection": "function",
+    "onAnimeLibraryStreamCollectionRequested": "function",
+    "onAnimeMetadata": "function",
+    "onAnimeMetadataRequested": "function",
+    "onAnimeScheduleItems": "function",
+    "onAnizipMedia": "function",
+    "onAnizipMediaRequested": "function",
+    "onAutoDownloaderAfterDownloadTorrent": "function",
+    "onAutoDownloaderBeforeDownloadTorrent": "function",
+    "onAutoDownloaderBeforeFetchTorrents": "function",
+    "onAutoDownloaderBeforeQueueDelayedTorrent": "function",
+    "onAutoDownloaderBestCandidateSelected": "function",
+    "onAutoDownloaderMatchVerified": "function",
+    "onAutoDownloaderRunCompleted": "function",
+    "onAutoDownloaderRunStarted": "function",
+    "onAutoDownloaderSettingsUpdated": "function",
+    "onAutoDownloaderTorrentsFetched": "function",
+    "onDebridAddTorrent": "function",
+    "onDebridAddTorrentRequested": "function",
+    "onDebridAutoSelectTorrentsFetched": "function",
+    "onDebridLocalDownloadCompleted": "function",
+    "onDebridLocalDownloadRequested": "function",
+    "onDebridLocalDownloadStarted": "function",
+    "onDebridSendStreamToMediaPlayer": "function",
+    "onDebridSkipStreamCheck": "function",
+    "onDiscordPresenceAnimeActivityRequested": "function",
+    "onDiscordPresenceClientClosed": "function",
+    "onDiscordPresenceMangaActivityRequested": "function",
+    "onGetAnime": "function",
+    "onGetAnimeCollection": "function",
+    "onGetAnimeDetails": "function",
+    "onGetCachedAnimeCollection": "function",
+    "onGetCachedMangaCollection": "function",
+    "onGetCachedRawAnimeCollection": "function",
+    "onGetCachedRawMangaCollection": "function",
+    "onGetManga": "function",
+    "onGetMangaCollection": "function",
+    "onGetMangaDetails": "function",
+    "onGetRawAnimeCollection": "function",
+    "onGetRawMangaCollection": "function",
+    "onGetStudioDetails": "function",
+    "onHydrateEpisodeFillerDataRequested": "function",
+    "onHydrateFillerDataRequested": "function",
+    "onHydrateOnlinestreamFillerDataRequested": "function",
+    "onListMissedSequels": "function",
+    "onListMissedSequelsRequested": "function",
+    "onLocalFilePlaybackRequested": "function",
+    "onMangaChapterContainer": "function",
+    "onMangaChapterContainerRequested": "function",
+    "onMangaDownloadMap": "function",
+    "onMangaDownloadedChapterContainers": "function",
+    "onMangaDownloadedChapterContainersRequested": "function",
+    "onMangaEntry": "function",
+    "onMangaEntryRequested": "function",
+    "onMangaLatestChapterNumbersMap": "function",
+    "onMangaLibraryCollection": "function",
+    "onMangaLibraryCollectionRequested": "function",
+    "onMediaPlayerLocalFileTrackingRequested": "function",
+    "onMediaPlayerStreamTrackingRequested": "function",
+    "onMissingEpisodes": "function",
+    "onMissingEpisodesRequested": "function",
+    "onPlaybackBeforeTracking": "function",
+    "onPlaybackLocalFileDetailsRequested": "function",
+    "onPlaybackStreamDetailsRequested": "function",
+    "onPostDeleteEntry": "function",
+    "onPostUpdateEntry": "function",
+    "onPostUpdateEntryProgress": "function",
+    "onPostUpdateEntryRepeat": "function",
+    "onPreDeleteEntry": "function",
+    "onPreUpdateEntry": "function",
+    "onPreUpdateEntryProgress": "function",
+    "onPreUpdateEntryRepeat": "function",
+    "onScanCompleted": "function",
+    "onScanFilePathsRetrieved": "function",
+    "onScanHydrationStarted": "function",
+    "onScanLocalFileHydrated": "function",
+    "onScanLocalFileHydrationStarted": "function",
+    "onScanLocalFileMatched": "function",
+    "onScanLocalFilesParsed": "function",
+    "onScanMatchingCompleted": "function",
+    "onScanMatchingStarted": "function",
+    "onScanMediaFetcherCompleted": "function",
+    "onScanMediaFetcherStarted": "function",
+    "onScanStarted": "function",
+    "onStreamPlaybackRequested": "function",
+    "onTorrentSearch": "function",
+    "onTorrentSearchRequested": "function",
+    "onTorrentStreamAutoSelectTorrentsFetched": "function",
+    "onTorrentStreamSendStreamToMediaPlayer": "function",
+    "onUpcomingEpisodes": "function",
+    "onUpcomingEpisodesRequested": "function",
+    "onWatchHistoryItemRequested": "function",
+    "onWatchHistoryItemUpdated": "function",
+    "onWatchHistoryLocalFileEpisodeItemRequested": "function",
+    "onWatchHistoryStreamEpisodeItemRequested": "function"
+  },
+  "$arrayOf": "function",
+  "$getUserPreference": "function",
+  "$goFeed": {
+    "parse": "function"
+  },
+  "$habari": {
+    "parse": "function"
+  },
+  "$isOffline": "function",
+  "$scannerUtils": {
+    "buildAdvancedQuery": "function",
+    "buildPartQuery": "function",
+    "buildSearchQuery": "function",
+    "buildSeasonQuery": "function",
+    "buildSmartSearchTitles": "function",
+    "compareTitles": "function",
+    "extractPartNumber": "function",
+    "extractSeasonNumber": "function",
+    "extractYear": "function",
+    "findBestMatch": "function",
+    "getSignificantTokens": "function",
+    "normalizeTitle": "function",
+    "sanitizeQuery": "function"
+  },
+  "$shared": {
+    "define": "function",
+    "use": "function"
+  },
+  "$sleep": "function",
+  "$toBytes": "function",
+  "$toError": "function",
+  "$toPointer": "function",
+  "$toString": "function",
+  "$torrentUtils": {
+    "getMagnetLinkFromTorrentData": "function"
+  },
+  "$ui": {
+    "register": "function"
+  },
+  "$unmarshal": "function",
+  "$unsafeGoroutine": "function",
+  "$waitGroup": "function",
+  "Buffer": "function",
+  "ChromeDP": {
+    "evaluate": "function",
+    "newBrowser": "function",
+    "scrape": "function",
+    "screenshot": "function"
+  },
+  "CryptoJS": {
+    "AES": {
+      "decrypt": "function",
+      "encrypt": "function"
+    },
+    "enc": {
+      "Base64": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Hex": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Latin1": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf16": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf16LE": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf8": {
+        "parse": "function",
+        "stringify": "function"
+      }
+    }
+  },
+  "Doc": "function",
+  "FormData": "function",
+  "LoadDoc": "function",
+  "URL": "function",
+  "URLSearchParams": "function",
+  "console": {
+    "debug": "function",
+    "error": "function",
+    "info": "function",
+    "log": "function",
+    "warn": "function"
+  },
+  "require": "function"
+}
+== ui
+{
+  "$Context": "function",
+  "$anilist": {
+    "addMediaToCollection": "function",
+    "clearCache": "function",
+    "customQuery": "function",
+    "deleteEntry": "function",
+    "getAnime": "function",
+    "getAnimeCollection": "function",
+    "getAnimeCollectionWithRelations": "function",
+    "getAnimeDetails": "function",
+    "getManga": "function",
+    "getMangaCollection": "function",
+    "getMangaDetails": "function",
+    "getRawAnimeCollection": "function",
+    "getRawMangaCollection": "function",
+    "getRequestProvider": "function",
+    "getStudioDetails": "function",
+    "listAnime": "function",
+    "listManga": "function",
+    "listRecentAnime": "function",
+    "refreshAnimeCollection": "function",
+    "refreshMangaCollection": "function",
+    "updateEntry": "function",
+    "updateEntryProgress": "function",
+    "updateEntryRepeat": "function",
+    "useCustomApi": "function",
+    "useOfficialApi": "function"
+  },
+  "$animeUtils": {
+    "newLocalFileWrapper": "function"
+  },
+  "$app": {
+    "getClientIds": "function",
+    "getClientPlatform": "function",
+    "getVersion": "string",
+    "getVersionName": "string",
+    "invalidateClientQuery": "function"
+  },
+  "$arrayOf": "function",
+  "$await": "function",
+  "$bufio": {
+    "newReader": "function",
+    "newReaderSize": "function",
+    "newScanner": "function",
+    "newWriter": "function",
+    "newWriterSize": "function",
+    "scanBytes": "function",
+    "scanLines": "function",
+    "scanRunes": "function",
+    "scanWords": "function"
+  },
+  "$bytes": {
+    "newBuffer": "function",
+    "newBufferString": "function",
+    "newReader": "function"
+  },
+  "$clone": "function",
+  "$database": {
+    "anilist": {
+      "getAvatarUrl": "function",
+      "getToken": "function",
+      "getUsername": "function"
+    },
+    "autoDownloaderItems": {
+      "get": "function",
+      "getAll": "function",
+      "getByMediaId": "function",
+      "insert": "function",
+      "remove": "function"
+    },
+    "autoDownloaderProfiles": {
+      "get": "function",
+      "getAll": "function",
+      "insert": "function",
+      "remove": "function",
+      "update": "function"
+    },
+    "autoDownloaderRules": {
+      "get": "function",
+      "getAll": "function",
+      "getByMediaId": "function",
+      "insert": "function",
+      "remove": "function",
+      "update": "function"
+    },
+    "localFiles": {
+      "findBy": "function",
+      "getAll": "function",
+      "insert": "function",
+      "save": "function"
+    },
+    "mediaFillers": {
+      "get": "function",
+      "getAll": "function",
+      "insert": "function",
+      "remove": "function"
+    },
+    "silencedMediaEntries": {
+      "getAllIds": "function",
+      "isSilenced": "function",
+      "setSilenced": "function"
+    }
+  },
+  "$debug": {
+    "clear": "function",
+    "debug": "function",
+    "enabled": "boolean",
+    "error": "function",
+    "info": "function",
+    "inspect": "function",
+    "log": "function",
+    "mark": "function",
+    "time": "function",
+    "timeEnd": "function",
+    "warn": "function"
+  },
+  "$filepath": {
+    "base": "function",
+    "clean": "function",
+    "dir": "function",
+    "ext": "function",
+    "fromSlash": "function",
+    "glob": "function",
+    "isAbs": "function",
+    "join": "function",
+    "match": "function",
+    "rel": "function",
+    "skipDir": {
+      "error": "function"
+    },
+    "split": "function",
+    "splitList": "function",
+    "toSlash": "function",
+    "walk": "function",
+    "walkDir": "function"
+  },
+  "$getUserPreference": "function",
+  "$goFeed": {
+    "parse": "function"
+  },
+  "$habari": {
+    "parse": "function"
+  },
+  "$io": {
+    "copy": "function",
+    "copyBuffer": "function",
+    "copyN": "function",
+    "limitReader": "function",
+    "newSectionReader": "function",
+    "nopCloser": "function",
+    "readAll": "function",
+    "readAtLeast": "function",
+    "readFull": "function",
+    "writeString": "function"
+  },
+  "$isOffline": "function",
+  "$mime": {
+    "format": "function",
+    "parse": "function"
+  },
+  "$mutable": "function",
+  "$os": {
+    "FileMode": {
+      "ModeAppend": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeCharDevice": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeDevice": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeDir": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeExclusive": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeIrregular": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeNamedPipe": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModePerm": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSetgid": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSetuid": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSocket": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSticky": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSymlink": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeTemporary": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeType": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      }
+    },
+    "Interrupt": {
+      "signal": "function",
+      "string": "function"
+    },
+    "Kill": {
+      "signal": "function",
+      "string": "function"
+    },
+    "O_APPEND": "number",
+    "O_CREATE": "number",
+    "O_EXCL": "number",
+    "O_RDONLY": "number",
+    "O_RDWR": "number",
+    "O_SYNC": "number",
+    "O_TRUNC": "number",
+    "O_WRONLY": "number",
+    "arch": "string",
+    "cacheDir": "function",
+    "cmd": "function",
+    "configDir": "function",
+    "create": "function",
+    "homeDir": "function",
+    "mkdir": "function",
+    "mkdirAll": "function",
+    "openFile": "function",
+    "platform": "string",
+    "readDir": "function",
+    "readFile": "function",
+    "remove": "function",
+    "removeAll": "function",
+    "rename": "function",
+    "stat": "function",
+    "tempDir": "function",
+    "truncate": "function",
+    "writeFile": "function"
+  },
+  "$osExtra": {
+    "asyncCmd": "function",
+    "desktopDir": "function",
+    "documentsDir": "function",
+    "downloadDir": "function",
+    "libraryDirs": "function",
+    "unrar": "function",
+    "unwrapAndMove": "function",
+    "unzip": "function"
+  },
+  "$replace": "function",
+  "$scannerUtils": {
+    "buildAdvancedQuery": "function",
+    "buildPartQuery": "function",
+    "buildSearchQuery": "function",
+    "buildSeasonQuery": "function",
+    "buildSmartSearchTitles": "function",
+    "compareTitles": "function",
+    "extractPartNumber": "function",
+    "extractSeasonNumber": "function",
+    "extractYear": "function",
+    "findBestMatch": "function",
+    "getSignificantTokens": "function",
+    "normalizeTitle": "function",
+    "sanitizeQuery": "function"
+  },
+  "$shared": {
+    "use": "function"
+  },
+  "$sleep": "function",
+  "$storage": {
+    "clear": "function",
+    "drop": "function",
+    "get": "function",
+    "getUnsafe": "function",
+    "has": "function",
+    "keys": "function",
+    "remove": "function",
+    "set": "function",
+    "watch": "function"
+  },
+  "$store": {
+    "get": "function",
+    "getAll": "function",
+    "getAllUnsafe": "function",
+    "getOrSet": "function",
+    "getUnsafe": "function",
+    "has": "function",
+    "length": "function",
+    "marshalJSON": "function",
+    "remove": "function",
+    "removeAll": "function",
+    "reset": "function",
+    "set": "function",
+    "setIfLessThanLimit": "function",
+    "unmarshalJSON": "function",
+    "values": "function",
+    "valuesUnsafe": "function",
+    "watch": "function"
+  },
+  "$toBytes": "function",
+  "$toError": "function",
+  "$toPointer": "function",
+  "$toString": "function",
+  "$torrentUtils": {
+    "getMagnetLinkFromTorrentData": "function"
+  },
+  "$unmarshal": "function",
+  "$unsafeGoroutine": "function",
+  "$waitGroup": "function",
+  "AbortContext": "function",
+  "Buffer": "function",
+  "ChromeDP": {
+    "evaluate": "function",
+    "newBrowser": "function",
+    "scrape": "function",
+    "screenshot": "function"
+  },
+  "CryptoJS": {
+    "AES": {
+      "decrypt": "function",
+      "encrypt": "function"
+    },
+    "enc": {
+      "Base64": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Hex": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Latin1": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf16": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf16LE": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf8": {
+        "parse": "function",
+        "stringify": "function"
+      }
+    }
+  },
+  "Doc": "function",
+  "FormData": "function",
+  "LoadDoc": "function",
+  "URL": "function",
+  "URLSearchParams": "function",
+  "console": {
+    "debug": "function",
+    "error": "function",
+    "info": "function",
+    "log": "function",
+    "warn": "function"
+  },
+  "fetch": "function",
+  "require": "function"
+}
+== ctx
+{
+  "action": {
+    "newAnimeLibraryDropdownItem": "function",
+    "newAnimePageButton": "function",
+    "newAnimePageDropdownItem": "function",
+    "newEpisodeCardContextMenuItem": "function",
+    "newEpisodeGridItemMenuItem": "function",
+    "newMangaLibraryDropdownItem": "function",
+    "newMangaPageButton": "function",
+    "newMangaPageDropdownItem": "function",
+    "newMediaCardContextMenuItem": "function"
+  },
+  "anime": {
+    "clearEpisodeCollectionCache": "function",
+    "clearEpisodeMetadataCache": "function",
+    "clearMissingEpisodesCache": "function",
+    "clearScheduleCache": "function",
+    "getAnimeEntry": "function",
+    "getAnimeMetadata": "function",
+    "getEntryDownloadInfo": "function",
+    "getEpisodeCollection": "function",
+    "registerEntryEpisodeTab": "function"
+  },
+  "appSettings": {
+    "get": "function",
+    "patch": "function",
+    "set": "function"
+  },
+  "auth": {
+    "login": "function",
+    "logout": "function"
+  },
+  "autoDownloader": {
+    "clearSimulationResults": "function",
+    "getSettings": "function",
+    "getSimulationResults": "function",
+    "isEnabled": "function",
+    "run": "function",
+    "runCheck": "function",
+    "runNow": "function"
+  },
+  "autoScanner": {
+    "getWaitTimeMs": "function",
+    "isEnabled": "function",
+    "isScanning": "function",
+    "isWaiting": "function",
+    "notify": "function",
+    "runNow": "function"
+  },
+  "autoSelect": {
+    "deleteProfile": "function",
+    "getProfile": "function",
+    "saveProfile": "function",
+    "search": "function"
+  },
+  "cache": {
+    "clear": "function",
+    "delete": "function",
+    "get": "function",
+    "getOrLoad": "function",
+    "getOrSet": "function",
+    "has": "function",
+    "remember": "function",
+    "remove": "function",
+    "set": "function",
+    "size": "function"
+  },
+  "chromeDP": {
+    "close": "function",
+    "evaluate": "function",
+    "newBrowser": "function",
+    "responseChannel": "function",
+    "scrape": "function",
+    "screenshot": "function"
+  },
+  "computed": "function",
+  "continuity": {
+    "deleteWatchHistoryItem": "function",
+    "getWatchHistory": "function",
+    "getWatchHistoryItem": "function",
+    "updateWatchHistoryItem": "function"
+  },
+  "cron": {
+    "add": "function",
+    "hasStarted": "function",
+    "remove": "function",
+    "removeAll": "function",
+    "start": "function",
+    "stop": "function",
+    "total": "function"
+  },
+  "debrid": {
+    "addAndQueueTorrent": "function",
+    "addTorrent": "function",
+    "cancelDownload": "function",
+    "deleteTorrent": "function",
+    "downloadTorrent": "function",
+    "getQueuedDownloads": "function",
+    "getSettings": "function",
+    "getTorrentFilePreviews": "function",
+    "getTorrentInfo": "function",
+    "getTorrents": "function",
+    "hasProvider": "function"
+  },
+  "debridstream": {
+    "cancelStream": "function",
+    "getPreviousStreamOptions": "function",
+    "getStreamURL": "function",
+    "startStream": "function"
+  },
+  "discord": {
+    "cancelActivity": "function",
+    "setAnimeActivity": "function",
+    "setCustomActivity": "function",
+    "setLegacyAnimeActivity": "function",
+    "setMangaActivity": "function",
+    "updateAnimeActivity": "function"
+  },
+  "dom": {
+    "asElement": "function",
+    "clipboard": {
+      "write": "function"
+    },
+    "createElement": "function",
+    "observe": "function",
+    "observeInView": "function",
+    "onMainTabReady": "function",
+    "onReady": "function",
+    "query": "function",
+    "queryOne": "function",
+    "viewport": {
+      "getSize": "function",
+      "onResize": "function"
+    }
+  },
+  "downloader": {
+    "cancel": "function",
+    "cancelAll": "function",
+    "download": "function",
+    "getProgress": "function",
+    "listDownloads": "function",
+    "watch": "function"
+  },
+  "effect": "function",
+  "eventHandler": "function",
+  "extensions": {
+    "disable": "function",
+    "enable": "function",
+    "getMarketplaceUrl": "function",
+    "setDisabled": "function",
+    "setMarketplaceUrl": "function"
+  },
+  "externalPlayerLink": {
+    "open": "function"
+  },
+  "fetch": "function",
+  "fieldRef": "function",
+  "fillerManager": {
+    "getFillerEpisodes": "function",
+    "hydrateFillerData": "function",
+    "hydrateOnlinestreamFillerData": "function",
+    "isEpisodeFiller": "function",
+    "removeFillerData": "function",
+    "setFillerEpisodes": "function"
+  },
+  "jobs": {
+    "cancel": "function",
+    "cancelAll": "function",
+    "debounce": "function",
+    "isRunning": "function",
+    "poll": "function",
+    "singleflight": "function"
+  },
+  "manga": {
+    "emptyCache": "function",
+    "getChapterContainer": "function",
+    "getCollection": "function",
+    "getDownloadedChapters": "function",
+    "getMangaEntry": "function",
+    "getProviders": "function",
+    "refreshChapters": "function"
+  },
+  "mpv": {
+    "getConnection": "function",
+    "onEvent": "function",
+    "openAndPlay": "function",
+    "stop": "function"
+  },
+  "newCommandPalette": "function",
+  "newForm": "function",
+  "newModal": "function",
+  "newTray": "function",
+  "newWebview": "function",
+  "notification": {
+    "send": "function"
+  },
+  "playback": {
+    "cancel": "function",
+    "cancelManualTracking": "function",
+    "getNextEpisode": "function",
+    "pause": "function",
+    "playNextEpisode": "function",
+    "playUsingMediaPlayer": "function",
+    "registerEventListener": "function",
+    "resume": "function",
+    "seekTo": "function",
+    "startManualTracking": "function",
+    "streamUsingMediaPlayer": "function",
+    "syncCurrentProgress": "function"
+  },
+  "registerEventHandler": "function",
+  "scanner": {
+    "scan": "function"
+  },
+  "screen": {
+    "loadCurrent": "function",
+    "navigateTo": "function",
+    "onNavigate": "function",
+    "reload": "function",
+    "state": "function"
+  },
+  "setInterval": "function",
+  "setTimeout": "function",
+  "settings": {
+    "define": "function"
+  },
+  "state": "function",
+  "toast": {
+    "error": "function",
+    "info": "function",
+    "success": "function",
+    "warning": "function"
+  },
+  "torrentClient": {
+    "addMagnets": "function",
+    "deselectFiles": "function",
+    "getActiveTorrents": "function",
+    "getFiles": "function",
+    "getTorrents": "function",
+    "pauseTorrents": "function",
+    "removeTorrents": "function",
+    "resumeTorrents": "function"
+  },
+  "torrentSearch": {
+    "getDefaultProviderId": "function",
+    "getProviderIds": "function",
+    "searchAnime": "function"
+  },
+  "torrentstream": {
+    "cancelPreparedStream": "function",
+    "getBatchHistory": "function",
+    "getPreviousStreamOptions": "function",
+    "isEnabled": "function",
+    "startStream": "function",
+    "stopStream": "function"
+  },
+  "videoCore": {
+    "addEventListener": "function",
+    "addExternalSubtitleTrack": "function",
+    "addMediaCaptionTrack": "function",
+    "addSubtitleTrack": "function",
+    "clearSkipData": "function",
+    "getCurrentClientId": "function",
+    "getCurrentMedia": "function",
+    "getCurrentPlaybackInfo": "function",
+    "getCurrentPlaybackType": "function",
+    "getCurrentPlayerType": "function",
+    "getPlaybackState": "function",
+    "getPlaybackStatus": "function",
+    "getPlaylist": "function",
+    "getSkipData": "function",
+    "getTextTracks": "function",
+    "pause": "function",
+    "playEpisodeFromPlaylist": "function",
+    "playLocalFile": "function",
+    "playStream": "function",
+    "pullStatus": "function",
+    "removeEventListener": "function",
+    "resume": "function",
+    "seek": "function",
+    "seekTo": "function",
+    "sendGetAnime4K": "function",
+    "sendGetAudioTrack": "function",
+    "sendGetFullscreen": "function",
+    "sendGetMediaCaptionTrack": "function",
+    "sendGetPip": "function",
+    "sendGetPlaybackState": "function",
+    "sendGetSubtitleTrack": "function",
+    "setAudioTrack": "function",
+    "setFullscreen": "function",
+    "setMediaCaptionTrack": "function",
+    "setPip": "function",
+    "setSkipData": "function",
+    "setSubtitleTrack": "function",
+    "showMessage": "function",
+    "terminate": "function"
+  }
+}
+== hook
+{
+  "$Context": "function",
+  "$anilist": {
+    "addMediaToCollection": "function",
+    "clearCache": "function",
+    "customQuery": "function",
+    "deleteEntry": "function",
+    "getAnime": "function",
+    "getAnimeCollection": "function",
+    "getAnimeCollectionWithRelations": "function",
+    "getAnimeDetails": "function",
+    "getManga": "function",
+    "getMangaCollection": "function",
+    "getMangaDetails": "function",
+    "getRawAnimeCollection": "function",
+    "getRawMangaCollection": "function",
+    "getRequestProvider": "function",
+    "getStudioDetails": "function",
+    "listAnime": "function",
+    "listManga": "function",
+    "listRecentAnime": "function",
+    "refreshAnimeCollection": "function",
+    "refreshMangaCollection": "function",
+    "updateEntry": "function",
+    "updateEntryProgress": "function",
+    "updateEntryRepeat": "function",
+    "useCustomApi": "function",
+    "useOfficialApi": "function"
+  },
+  "$animeUtils": {
+    "newLocalFileWrapper": "function"
+  },
+  "$app": {
+    "getClientIds": "function",
+    "getClientPlatform": "function",
+    "getVersion": "string",
+    "getVersionName": "string",
+    "invalidateClientQuery": "function"
+  },
+  "$arrayOf": "function",
+  "$await": "function",
+  "$bufio": {
+    "newReader": "function",
+    "newReaderSize": "function",
+    "newScanner": "function",
+    "newWriter": "function",
+    "newWriterSize": "function",
+    "scanBytes": "function",
+    "scanLines": "function",
+    "scanRunes": "function",
+    "scanWords": "function"
+  },
+  "$bytes": {
+    "newBuffer": "function",
+    "newBufferString": "function",
+    "newReader": "function"
+  },
+  "$clone": "function",
+  "$database": {
+    "anilist": {
+      "getAvatarUrl": "function",
+      "getToken": "function",
+      "getUsername": "function"
+    },
+    "autoDownloaderItems": {
+      "get": "function",
+      "getAll": "function",
+      "getByMediaId": "function",
+      "insert": "function",
+      "remove": "function"
+    },
+    "autoDownloaderProfiles": {
+      "get": "function",
+      "getAll": "function",
+      "insert": "function",
+      "remove": "function",
+      "update": "function"
+    },
+    "autoDownloaderRules": {
+      "get": "function",
+      "getAll": "function",
+      "getByMediaId": "function",
+      "insert": "function",
+      "remove": "function",
+      "update": "function"
+    },
+    "localFiles": {
+      "findBy": "function",
+      "getAll": "function",
+      "insert": "function",
+      "save": "function"
+    },
+    "mediaFillers": {
+      "get": "function",
+      "getAll": "function",
+      "insert": "function",
+      "remove": "function"
+    },
+    "silencedMediaEntries": {
+      "getAllIds": "function",
+      "isSilenced": "function",
+      "setSilenced": "function"
+    }
+  },
+  "$debug": {
+    "clear": "function",
+    "debug": "function",
+    "enabled": "boolean",
+    "error": "function",
+    "info": "function",
+    "inspect": "function",
+    "log": "function",
+    "mark": "function",
+    "time": "function",
+    "timeEnd": "function",
+    "warn": "function"
+  },
+  "$filepath": {
+    "base": "function",
+    "clean": "function",
+    "dir": "function",
+    "ext": "function",
+    "fromSlash": "function",
+    "glob": "function",
+    "isAbs": "function",
+    "join": "function",
+    "match": "function",
+    "rel": "function",
+    "skipDir": {
+      "error": "function"
+    },
+    "split": "function",
+    "splitList": "function",
+    "toSlash": "function",
+    "walk": "function",
+    "walkDir": "function"
+  },
+  "$getUserPreference": "function",
+  "$goFeed": {
+    "parse": "function"
+  },
+  "$habari": {
+    "parse": "function"
+  },
+  "$io": {
+    "copy": "function",
+    "copyBuffer": "function",
+    "copyN": "function",
+    "limitReader": "function",
+    "newSectionReader": "function",
+    "nopCloser": "function",
+    "readAll": "function",
+    "readAtLeast": "function",
+    "readFull": "function",
+    "writeString": "function"
+  },
+  "$isOffline": "function",
+  "$mime": {
+    "format": "function",
+    "parse": "function"
+  },
+  "$mutable": "function",
+  "$os": {
+    "FileMode": {
+      "ModeAppend": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeCharDevice": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeDevice": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeDir": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeExclusive": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeIrregular": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeNamedPipe": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModePerm": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSetgid": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSetuid": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSocket": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSticky": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeSymlink": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeTemporary": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      },
+      "ModeType": {
+        "isDir": "function",
+        "isRegular": "function",
+        "perm": "function",
+        "string": "function",
+        "type": "function"
+      }
+    },
+    "Interrupt": {
+      "signal": "function",
+      "string": "function"
+    },
+    "Kill": {
+      "signal": "function",
+      "string": "function"
+    },
+    "O_APPEND": "number",
+    "O_CREATE": "number",
+    "O_EXCL": "number",
+    "O_RDONLY": "number",
+    "O_RDWR": "number",
+    "O_SYNC": "number",
+    "O_TRUNC": "number",
+    "O_WRONLY": "number",
+    "arch": "string",
+    "cacheDir": "function",
+    "cmd": "function",
+    "configDir": "function",
+    "create": "function",
+    "homeDir": "function",
+    "mkdir": "function",
+    "mkdirAll": "function",
+    "openFile": "function",
+    "platform": "string",
+    "readDir": "function",
+    "readFile": "function",
+    "remove": "function",
+    "removeAll": "function",
+    "rename": "function",
+    "stat": "function",
+    "tempDir": "function",
+    "truncate": "function",
+    "writeFile": "function"
+  },
+  "$osExtra": {
+    "asyncCmd": "function",
+    "desktopDir": "function",
+    "documentsDir": "function",
+    "downloadDir": "function",
+    "libraryDirs": "function",
+    "unrar": "function",
+    "unwrapAndMove": "function",
+    "unzip": "function"
+  },
+  "$replace": "function",
+  "$scannerUtils": {
+    "buildAdvancedQuery": "function",
+    "buildPartQuery": "function",
+    "buildSearchQuery": "function",
+    "buildSeasonQuery": "function",
+    "buildSmartSearchTitles": "function",
+    "compareTitles": "function",
+    "extractPartNumber": "function",
+    "extractSeasonNumber": "function",
+    "extractYear": "function",
+    "findBestMatch": "function",
+    "getSignificantTokens": "function",
+    "normalizeTitle": "function",
+    "sanitizeQuery": "function"
+  },
+  "$shared": {
+    "use": "function"
+  },
+  "$sleep": "function",
+  "$storage": {
+    "clear": "function",
+    "drop": "function",
+    "get": "function",
+    "getUnsafe": "function",
+    "has": "function",
+    "keys": "function",
+    "remove": "function",
+    "set": "function",
+    "watch": "function"
+  },
+  "$store": {
+    "get": "function",
+    "getAll": "function",
+    "getAllUnsafe": "function",
+    "getOrSet": "function",
+    "getUnsafe": "function",
+    "has": "function",
+    "length": "function",
+    "marshalJSON": "function",
+    "remove": "function",
+    "removeAll": "function",
+    "reset": "function",
+    "set": "function",
+    "setIfLessThanLimit": "function",
+    "unmarshalJSON": "function",
+    "values": "function",
+    "valuesUnsafe": "function",
+    "watch": "function"
+  },
+  "$toBytes": "function",
+  "$toError": "function",
+  "$toPointer": "function",
+  "$toString": "function",
+  "$torrentUtils": {
+    "getMagnetLinkFromTorrentData": "function"
+  },
+  "$unmarshal": "function",
+  "$unsafeGoroutine": "function",
+  "$waitGroup": "function",
+  "Buffer": "function",
+  "ChromeDP": {
+    "evaluate": "function",
+    "newBrowser": "function",
+    "scrape": "function",
+    "screenshot": "function"
+  },
+  "CryptoJS": {
+    "AES": {
+      "decrypt": "function",
+      "encrypt": "function"
+    },
+    "enc": {
+      "Base64": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Hex": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Latin1": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf16": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf16LE": {
+        "parse": "function",
+        "stringify": "function"
+      },
+      "Utf8": {
+        "parse": "function",
+        "stringify": "function"
+      }
+    }
+  },
+  "Doc": "function",
+  "FormData": "function",
+  "LoadDoc": "function",
+  "URL": "function",
+  "URLSearchParams": "function",
+  "console": {
+    "debug": "function",
+    "error": "function",
+    "info": "function",
+    "log": "function",
+    "warn": "function"
+  },
+  "fetch": "function",
+  "require": "function"
+}
