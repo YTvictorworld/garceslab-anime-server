@@ -18,9 +18,10 @@ a handler returns, then commit what it changed.
 What it reads:
 
 - route handlers (functions with `@route`, `@returns`, `@param` comments, and a local `body`
-  struct for the request body) from `internal/handlers/` **and** from every
-  `internal/modules/<module>/webapi/` and `internal/parked/<feature>/webapi/` (when there are
-  none, only `internal/handlers/`); see [How handlers are read](#how-handlers-are-read);
+  struct for the request body) from every
+  `internal/modules/<module>/webapi/` and `internal/parked/<feature>/webapi/` (and from
+  `internal/handlers/` if it exists: the legacy handlers were read from there until S-19 (b)
+  moved them into modules and deleted the folder); see [How handlers are read](#how-handlers-are-read);
 - every exported type under `internal/`;
 - `internal/modules/extensions/application/plugin/ui/events.go` and
   `internal/modules/extensions/application/extensionrepo/goja_plugin_types/` for the plugin types.
@@ -37,7 +38,7 @@ What it writes (all committed, except `hooks.mdx`, which is git-ignored):
 
 ## How handlers are read
 
-In `internal/handlers/`, in every `internal/modules/<module>/webapi/` and in every
+In every `internal/modules/<module>/webapi/` and in every
 `internal/parked/<feature>/webapi/`, **only functions with an `@route` comment** are endpoints,
 and `_test.go` files are skipped. Constructors, helpers and tests can have doc comments like any
 Go code. (Modules got this rule in S-08, `internal/handlers` in #117, parked features in S-16;
@@ -124,6 +125,11 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
    what the web and the TV compile against. Episode tags (S-08) is an example: the same 449
    declarations in `types.ts`, `endpoints.ts` and `hooks_template.ts` byte-identical.
 
+A route that answers with a type of another module's `webapi` (the login and the settings saves
+answer with the system module's `Status`) can't import it (archtest); its `@returns` names it as
+`system.Status`: codegen gives an unknown package name the prefix `""`, so the TypeScript name is
+`Status`, the same as the system module's own routes (S-19 (b)).
+
 A handler in a module may name a type of its own package with the package name in `@returns`
 (`@returns webapi.ProfileSettingsResponse`), unless an import of the file already uses that name.
 
@@ -138,10 +144,10 @@ Codegen stops with an error instead of producing wrong names:
   endpoint then moves to the end of the group in `endpoints.ts`, with the same name and type;
   and `profiles_data.go`, split on purpose in S-12 between the profiles and the library
   modules' `webapi/`, so `API_ENDPOINTS.PROFILES_DATA` keeps every endpoint; the order inside
-  the group changes, not the names; and `debrid.go`, split in S-15 (d) between
-  `internal/handlers` (the debrid settings, the torrents on the account) and the playback
-  module's `webapi/` (the stream start and cancel), so `API_ENDPOINTS.DEBRID` keeps every
-  endpoint);
+  the group changes, not the names; and `debrid.go`, split in S-15 (d) between the debrid
+  settings and the torrents on the account (`internal/handlers` until S-19 (b), the debrid
+  module's `webapi/` since) and the playback module's `webapi/` (the stream start and cancel),
+  so `API_ENDPOINTS.DEBRID` keeps every endpoint);
 - two Go types that would get the same TypeScript name in `types.ts`.
 
 ## The AniList client

@@ -145,3 +145,7 @@ the repository didn't build gets its own on first use, and the plugin test helpe
 the name it always had: `extension "seanime/internal/modules/extensions/contracts"`. Codegen
 needs that name to find the types (`docs/development/codegen.md`); the TypeScript names keep
 their old prefixes (`Extension_`, `HibikeTorrent_`…, rows in `codegen/internal/type_prefixes.go`).
+
+## Routes moved from the legacy handlers
+
+- `webapi/events_webview.go` (S-19 (b), #344): the events the clients send over the event websocket, passed to the websocket event manager's listeners (the plugins' UI, the web views); the module gives it to the system module's websocket (`ClientEvents`).

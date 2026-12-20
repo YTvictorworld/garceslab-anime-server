@@ -94,3 +94,7 @@ there (before #227 the legacy handlers served them); since S-12 the profile and 
 (`/api/v1/profiles...`, `/api/v1/avatars`, `/profile-avatars/*`) answer 404 there too (see the
 profiles module's README). `mobile/` can't import a module (archtest), and it is planned to be
 parked.
+
+## Routes moved from the legacy handlers
+
+- `webapi/web.go` and the files it serves (S-19 (b), #344): the library collection, schedule, anime entries, missing and upcoming episodes, local files, folder picker, open in explorer, file caches and watch history (`continuity.go`), moved from `internal/handlers` with their file names. `WebHandler` serves them (the per-profile list routes stay in `Handler`); the module root exposes them as `Web` (`NewWeb`), mounted by `internal/host` on both servers, and `OpenDirInExplorer` for the Windows tray menu.

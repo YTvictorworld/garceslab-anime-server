@@ -54,3 +54,7 @@ from the module's model, passed in by host.
 **`mobile/`** calls `core.NewApp` without `internal/host`, so it passes no provider factory and no
 module models: there the debrid client has no provider and `debrid_transfer_hashes` isn't created.
 `mobile/` can't import a module (archtest), and it is planned to be parked (Electron/gomobile).
+
+## Routes moved from the legacy handlers
+
+- `webapi/` (S-19 (b), #344): the debrid settings, the dummy debrid settings and the torrents on the debrid account, moved from `internal/handlers/debrid.go` (same file name: the web's DEBRID group is shared with the playback module's debrid stream routes). The module root exposes them as `Web` (`NewWeb`), mounted by `internal/host` on both servers.

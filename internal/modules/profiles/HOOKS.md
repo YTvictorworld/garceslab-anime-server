@@ -7,12 +7,25 @@ Find them with `grep -rn "profiles-hook" --include=*.go .`
 New files (not upstream): `internal/modules/profiles/**` (the module, see its
 [README](README.md)), `internal/profiles/store` (profiles.db's schema) and
 `internal/profiles/metadata` (the shared metadata snapshots), `internal/core/profiles.go`,
-`internal/core/profiles_ports.go`, `internal/handlers/profiles_hooks.go`,
-`internal/handlers/profiles_viewers.go`, `internal/handlers/profiles_test.go`,
-`internal/handlers/profiles_m2_test.go`,
+`internal/core/profiles_ports.go`, `internal/modules/profiles/webapi/profiles_hooks.go` (was
+`internal/handlers/profiles_hooks.go`), `internal/modules/system/webapi/websocket_viewers.go` and
+`status_profiles.go` (were in `internal/handlers/profiles_viewers.go` and `profiles_hooks.go`),
+`internal/host/profiles_routes_test.go`,
+`internal/host/profiles_m2_test.go`,
 `internal/modules/library/application/continuity/store.go` (was `internal/continuity`),
 `internal/modules/library/webapi/` (the per-profile list routes), `internal/plugin/profiles.go`,
-`internal/core/profiles_attribution.go`, `internal/handlers/profiles_plugin_attribution_test.go`.
+`internal/core/profiles_attribution.go`, `internal/host/profiles_plugin_attribution_test.go`.
+
+## Since refactor step S-19 (b) (the legacy handlers moved into modules)
+
+`internal/handlers` is gone: every file named in the tables below moved into a module with the
+same name (see [the overview](../../../docs/architecture/overview.md#the-routes-that-were-the-legacy-handlers)).
+The hooks themselves didn't change: the settings, theme, auto-select and websocket hooks are the
+`Hooks` type of `webapi/profiles_hooks.go`, built by `profiles.NewHooks` on the module's own
+settings store and websocket tags, which the settings, system and releases modules' routes call
+through their `ProfileHooks` ports; the profiles block of the status is the system module's
+(`status_profiles.go`) and the websocket disconnect grace too (`websocket_viewers.go`). The route
+setup that mounts the profiles middleware is `internal/host/routes.go`.
 
 ## Since refactor step S-12 (profiles module)
 
@@ -79,7 +92,7 @@ New files: `internal/profiles/settings/player.go`, `internal/handlers/profiles_p
 
 ## Phase 3: AniList-like features
 
-New files: `internal/handlers/profiles_library.go`, `internal/handlers/profiles_p3_test.go`,
+New files: `internal/handlers/profiles_library.go`, `internal/host/profiles_p3_test.go`,
 `internal/profiles/localplatform/{favourites,editor}.go`, `internal/profiles/importer/anilist_account.go`
 (since refactor step S-17d: `internal/modules/library/infrastructure/localplatform` and
 `internal/modules/library/infrastructure/importer`; legacy code uses them through
@@ -97,7 +110,7 @@ No schema change: favourites, custom lists and activity use the v1 tables.
 ## Phase 2: viewer sessions (up to three people watching)
 
 New files: `internal/profiles/sessions/**`, `internal/handlers/profiles_viewers.go`,
-`internal/handlers/profiles_viewers_test.go`, `internal/modules/playback/application/debridstream/stream_sessions_test.go`,
+`internal/host/profiles_viewers_test.go`, `internal/modules/playback/application/debridstream/stream_sessions_test.go`,
 `internal/e2e/phase2/**`, `scripts/e2e-phase2.sh`. Design: `docs/features/phase2-direct-play.md`.
 
 | File | Hook |
