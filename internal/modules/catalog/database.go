@@ -31,3 +31,8 @@ func NewSeanimeDBStore(handle *sqlitex.DB, logger *zerolog.Logger) *catalogsqlit
 func NewMediaSnapshots(profilesDB *sqlitex.DB) catalogcontracts.MediaSnapshots {
 	return catalogsqlite.NewSnapshots(profilesDB.Gorm())
 }
+
+// ProfilesDBLegacyTables are the statements that create this module's tables in profiles.db in
+// the old list of the file, which the profiles module's version 1 runs on a file made before
+// refactor step S-20; internal/host passes them to it.
+func ProfilesDBLegacyTables() []string { return catalogsqlite.LegacyProfilesDBTables() }

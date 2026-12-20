@@ -1,7 +1,7 @@
 package sqlite
 
 import (
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/shared/sqlitex"
 
 	"gorm.io/gorm"
@@ -17,22 +17,23 @@ import (
 //     old table, so an older build opens the file as one of its own.
 //
 // It runs before the library's and the catalog's (their tables reference profiles(id)).
-func Schema() sqlitex.ModuleSchema {
+// others are the old list's statements of the library's and the catalog's tables.
+func Schema(others store.OtherTables) sqlitex.ModuleSchema {
 	return sqlitex.ModuleSchema{
 		Module: "profiles",
 		Migrations: []sqlitex.Migration{
-			{Version: 1, Name: "snapshot of the profiles tables", Apply: applySchemaV1},
+			{Version: 1, Name: "snapshot of the profiles tables", Apply: func(tx *gorm.DB) error { return applySchemaV1(tx, others) }},
 		},
 	}
 }
 
-func applySchemaV1(tx *gorm.DB) error {
+func applySchemaV1(tx *gorm.DB, others store.OtherTables) error {
 	legacy, err := sqlitex.TableExists(tx, store.LegacyVersionsTable)
 	if err != nil {
 		return err
 	}
 	if legacy {
-		return store.MigrateLegacy(tx)
+		return store.MigrateLegacy(tx, others)
 	}
 	if err := sqlitex.ExecAll(schemaV1()...)(tx); err != nil {
 		return err

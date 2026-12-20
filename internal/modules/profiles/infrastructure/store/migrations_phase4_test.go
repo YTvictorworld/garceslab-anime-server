@@ -24,7 +24,7 @@ func TestPhase4AuditMigrationUpgradesV1(t *testing.T) {
 	ctx := context.Background()
 
 	var v1 []migration
-	for _, m := range migrations {
+	for _, m := range migrations(testOthers()) {
 		if m.version == 1 {
 			v1 = append(v1, m)
 		}
@@ -37,7 +37,7 @@ VALUES (7, ?, ?, 'Bruno', 'pin_set', 100), (8, ?, ?, 'Ana', 'create', 200)`, a, 
 	// v1 refuses the new actions.
 	assert.Error(t, db.Exec("INSERT INTO profile_audit (target_profile_id, target_name, action, created_at) VALUES (1, 'x', 'import', 0)").Error)
 
-	require.NoError(t, applyMigrations(ctx, db, migrations))
+	require.NoError(t, applyMigrations(ctx, db, migrations(testOthers())))
 	assert.Contains(t, columns(t, db, "profile_audit"), "detail")
 
 	type row struct {

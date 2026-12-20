@@ -2,6 +2,8 @@ package store
 
 import (
 	"fmt"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/shared/sqlitex"
 	"slices"
 	"testing"
@@ -14,7 +16,7 @@ import (
 
 func openTest(t *testing.T) *Store {
 	t.Helper()
-	s, err := Open(t.TempDir())
+	s, err := Open(t.TempDir(), testOthers())
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = s.Close() })
 	return s
@@ -55,19 +57,19 @@ func TestOpenEnforcesPragmasAndMigrates(t *testing.T) {
 
 func TestReopenIsIdempotent(t *testing.T) {
 	dir := t.TempDir()
-	s1, err := Open(dir)
+	s1, err := Open(dir, OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	require.NoError(t, s1.Close())
-	s2, err := Open(dir)
+	s2, err := Open(dir, OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	defer s2.Close()
 	var n int
 	require.NoError(t, s2.DB().Raw("SELECT COUNT(*) FROM profiles_schema_version").Scan(&n).Error)
-	assert.Equal(t, len(migrations), n)
+	assert.Equal(t, len(migrations(testOthers())), n)
 }
 
 func TestInMemory(t *testing.T) {
-	s, err := Open("")
+	s, err := Open("", OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	defer s.Close()
 	v, err := s.SchemaVersion()
@@ -76,7 +78,7 @@ func TestInMemory(t *testing.T) {
 }
 
 // Every table with a profile_id column must reference profiles(id) ON DELETE CASCADE
-// and be listed in ProfileScopedTables. Guards future migrations.
+// and be listed in ProfileScopedTables(). Guards future migrations.
 func TestProfileScopedTablesCascade(t *testing.T) {
 	db := openTest(t).DB()
 	var tables []string
@@ -91,7 +93,7 @@ func TestProfileScopedTablesCascade(t *testing.T) {
 		if !slices.Contains(columns(t, db, table), "profile_id") {
 			continue
 		}
-		assert.Contains(t, ProfileScopedTables, table, "table %s has profile_id but is not in ProfileScopedTables", table)
+		assert.Contains(t, ProfileScopedTables(), table, "table %s has profile_id but is not in ProfileScopedTables", table)
 		var fks []fk
 		require.NoError(t, db.Raw(fmt.Sprintf("PRAGMA foreign_key_list(%q)", table)).Scan(&fks).Error)
 		found := false
@@ -129,7 +131,7 @@ func TestIsolationAndCascade(t *testing.T) {
 	seedProfileData(t, db, a, "client-a")
 	seedProfileData(t, db, b, "client-b")
 
-	for _, table := range ProfileScopedTables {
+	for _, table := range ProfileScopedTables() {
 		assert.Equal(t, 1, countFor(t, db, table, a), table)
 		assert.Equal(t, 1, countFor(t, db, table, b), table)
 	}
@@ -144,7 +146,7 @@ func TestIsolationAndCascade(t *testing.T) {
 
 	// Hard delete of A cascades.
 	require.NoError(t, db.Exec("DELETE FROM profiles WHERE id = ?", a).Error)
-	for _, table := range ProfileScopedTables {
+	for _, table := range ProfileScopedTables() {
 		assert.Equal(t, 0, countFor(t, db, table, a), table)
 		assert.Equal(t, 1, countFor(t, db, table, b), table)
 	}

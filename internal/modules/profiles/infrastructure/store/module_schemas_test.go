@@ -10,7 +10,7 @@ import (
 	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/shared/sqlitex"
 
 	"github.com/stretchr/testify/assert"
@@ -25,7 +25,7 @@ import (
 // still opens a file made by the new code.
 
 func moduleSchemas() []sqlitex.ModuleSchema {
-	return []sqlitex.ModuleSchema{profilessqlite.Schema(), librarysqlite.Schema(), catalogsqlite.Schema()}
+	return []sqlitex.ModuleSchema{profilessqlite.Schema(store.OthersForTest()), librarysqlite.Schema(), catalogsqlite.Schema()}
 }
 
 func openFile(t *testing.T, path string) *gorm.DB {
@@ -190,7 +190,7 @@ func TestAnOlderBuildOpensANewFile(t *testing.T) {
 	fixture(t, db)
 	before := schemaOf(t, db)
 
-	st, err := store.Open(dir)
+	st, err := store.Open(dir, store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	v, err := st.SchemaVersion()

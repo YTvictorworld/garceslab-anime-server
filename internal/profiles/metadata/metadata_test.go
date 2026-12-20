@@ -4,9 +4,10 @@ import (
 	"context"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"testing"
 	"time"
 
@@ -20,7 +21,7 @@ func (authenticatedFake) IsAuthenticated() bool { return true }
 
 func newService(t *testing.T, now *time.Time) (*metadata.Service, *profilestest.FakeAnilist) {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	fake := profilestest.NewFakeAnilist(t)
@@ -30,7 +31,7 @@ func newService(t *testing.T, now *time.Time) (*metadata.Service, *profilestest.
 }
 
 func TestRefusesAuthenticatedClient(t *testing.T) {
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	defer st.Close()
 	_, err = metadata.New(metadata.Options{Client: authenticatedFake{profilestest.NewFakeAnilist(t)}, Snapshots: catalogsqlite.NewSnapshots(st.DB())})

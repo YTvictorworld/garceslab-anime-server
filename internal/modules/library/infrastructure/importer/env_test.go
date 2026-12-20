@@ -4,12 +4,13 @@ import (
 	"context"
 	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/modules/library/infrastructure/localplatform"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -25,7 +26,7 @@ type env struct {
 
 func newEnv(t *testing.T) *env {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})

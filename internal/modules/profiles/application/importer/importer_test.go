@@ -15,9 +15,9 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/infrastructure/settings"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"testing"
 	"time"
 
@@ -37,7 +37,7 @@ type env struct {
 
 func newEnv(t *testing.T) *env {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})

@@ -13,9 +13,11 @@ import (
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/library"
 	lists "seanime/internal/modules/library/contracts/lists"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/modules/playback/application/manualtracking"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
@@ -23,9 +25,9 @@ import (
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/player"
-	"seanime/internal/profiles/store"
 	"seanime/internal/releases/localfile"
 	"strconv"
 	"strings"
@@ -117,7 +119,7 @@ func newProfilesTestEnv(t *testing.T) *profilesTestEnv {
 // its websocket event manager, as internal/host's openProfiles does.
 func openTestProfiles(t *testing.T, dir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) *core.ProfilesParts {
 	t.Helper()
-	st, err := store.Open(dir)
+	st, err := store.Open(dir, store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	m, err := profilesmodule.New(profilesmodule.Deps{Logger: logger, DB: st.Handle(), Events: ws})

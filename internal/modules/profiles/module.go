@@ -19,6 +19,7 @@ import (
 	"seanime/internal/modules/profiles/infrastructure/profilews"
 	"seanime/internal/modules/profiles/infrastructure/settings"
 	"seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/modules/profiles/webapi"
 	"seanime/internal/shared/sqlitex"
 	"strconv"
@@ -196,7 +197,23 @@ func (m *Module) Stop(context.Context) error { return m.service.Close() }
 type Ports = webapi.Ports
 
 // ProfilesDBSchema is the module's versioned migrations in profiles.db (refactor step S-20).
-// internal/host runs it first, then the library's and the catalog's.
-func ProfilesDBSchema() sqlitex.ModuleSchema {
-	return sqlite.Schema()
+// internal/host runs it first, then the library's and the catalog's. others are the statements
+// of the library's and the catalog's tables in the file's old list (their ProfilesDBLegacyTables),
+// which its version 1 runs on a file made before S-20.
+func ProfilesDBSchema(others ProfilesDBOtherTables) sqlitex.ModuleSchema {
+	return sqlite.Schema(others)
+}
+
+// ProfilesDBOtherTables are the other modules' statements in profiles.db's old list.
+type ProfilesDBOtherTables = store.OtherTables
+
+// ProfilesDBPath returns the path of profiles.db in dataDir (creating the folder), or
+// sqlitex.Memory for an empty dataDir (tests).
+func ProfilesDBPath(dataDir string) (string, error) {
+	return store.Path(dataDir)
+}
+
+// ProfilesDBConnOptions are profiles.db's connection options; they never change.
+func ProfilesDBConnOptions() sqlitex.Options {
+	return store.ConnOptions()
 }

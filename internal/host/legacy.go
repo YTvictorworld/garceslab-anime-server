@@ -24,7 +24,6 @@ import (
 	releasescontracts "seanime/internal/modules/releases/contracts"
 	"seanime/internal/modules/security"
 	"seanime/internal/modules/system/contracts/features"
-	"seanime/internal/profiles/store"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
@@ -82,7 +81,8 @@ func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps 
 // it (refactor step S-20): the profiles module's first (the others' tables reference
 // profiles(id)), then the library's and the catalog's.
 func profilesDBSchemas() []sqlitex.ModuleSchema {
-	return []sqlitex.ModuleSchema{profiles.ProfilesDBSchema(), library.ProfilesDBSchema(), catalog.ProfilesDBSchema()}
+	others := profiles.ProfilesDBOtherTables{Library: library.ProfilesDBLegacyTables(), Catalog: catalog.ProfilesDBLegacyTables()}
+	return []sqlitex.ModuleSchema{profiles.ProfilesDBSchema(others), library.ProfilesDBSchema(), catalog.ProfilesDBSchema()}
 }
 
 // openProfiles opens profiles.db and builds the profiles module on it (refactor step S-12): the
@@ -91,11 +91,11 @@ func profilesDBSchemas() []sqlitex.ModuleSchema {
 // and core.NewApp share the handle, as the library module does. core.NewApp calls it
 // (ConfigOptions.OpenProfiles) with its data dir, websocket event manager and logger.
 func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*core.ProfilesParts, error) {
-	path, err := store.Path(dataDir)
+	path, err := profiles.ProfilesDBPath(dataDir)
 	if err != nil {
 		return nil, err
 	}
-	db, err := sqlitex.Open(path, store.ConnOptions())
+	db, err := sqlitex.Open(path, profiles.ProfilesDBConnOptions())
 	if err != nil {
 		return nil, fmt.Errorf("profiles store: %w", err)
 	}

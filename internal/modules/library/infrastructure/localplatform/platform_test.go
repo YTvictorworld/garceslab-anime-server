@@ -9,15 +9,16 @@ import (
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/contracts/hook"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/modules/library/infrastructure/localplatform"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"seanime/internal/util"
 	"sort"
 	"testing"
@@ -46,7 +47,7 @@ func newEnv(t *testing.T) *env {
 // newEnvWithHooks is newEnv whose platforms and metadata helper trigger their hooks on hooks.
 func newEnvWithHooks(t *testing.T, hooks hook.Manager) *env {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})

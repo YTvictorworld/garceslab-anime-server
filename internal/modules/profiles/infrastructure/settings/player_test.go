@@ -3,11 +3,13 @@ package settings
 import (
 	"context"
 	"encoding/json"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"strings"
 	"testing"
 	"time"
 
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles/infrastructure/store"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,7 +17,7 @@ import (
 
 func newPlayerTestStore(t *testing.T) (*Store, int64, int64) {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	db := st.DB()

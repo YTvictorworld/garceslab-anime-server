@@ -1,4 +1,5 @@
-// Package store holds profiles.db's connection options and its old migration list, one list for
+// Package store (internal/modules/profiles/infrastructure/store; it was internal/profiles/store
+// until refactor step S-19 (c)) holds profiles.db's connection options and its old migration list, one list for
 // the whole file, whose tables belong to several modules (profiles, library, catalog;
 // internal/archtest/table_owners.txt). Since refactor step S-20 internal/host runs each module's
 // versioned migrations instead (internal/shared/sqlitex.Migrate); the profiles module's version 1
@@ -54,8 +55,8 @@ func Path(dataDir string) (string, error) {
 
 // Migrate applies the old list's pending migrations to profiles.db (tests and Open; the server
 // runs the modules' versioned migrations since refactor step S-20).
-func Migrate(db *sqlitex.DB) error {
-	return migrate(context.Background(), db.Gorm())
+func Migrate(db *sqlitex.DB, others OtherTables) error {
+	return migrate(context.Background(), db.Gorm(), others)
 }
 
 // Store is an open profiles.db with its schema applied.
@@ -68,21 +69,21 @@ type Store struct {
 // Open opens (or creates) <dataDir>/profiles.db, checks that foreign keys are
 // enforced and runs pending migrations. An empty dataDir opens an in-memory
 // database (single connection), which is meant for tests.
-func Open(dataDir string) (*Store, error) {
+func Open(dataDir string, others OtherTables) (*Store, error) {
 	path, err := Path(dataDir)
 	if err != nil {
 		return nil, err
 	}
-	return OpenPath(path)
+	return OpenPath(path, others)
 }
 
 // OpenPath opens the database at an explicit path (":memory:" allowed).
-func OpenPath(path string) (*Store, error) {
+func OpenPath(path string, others OtherTables) (*Store, error) {
 	handle, err := sqlitex.Open(path, ConnOptions())
 	if err != nil {
 		return nil, fmt.Errorf("profiles store: %w", err)
 	}
-	if err := Migrate(handle); err != nil {
+	if err := Migrate(handle, others); err != nil {
 		_ = handle.Close()
 		return nil, err
 	}
@@ -105,18 +106,20 @@ func (s *Store) SchemaVersion() (int, error) {
 
 func (s *Store) Close() error { return s.handle.Close() }
 
-// ProfileScopedTables are the tables with a direct `profile_id` foreign key
+// ProfileScopedTables returns the tables with a direct `profile_id` foreign key
 // (ON DELETE CASCADE). custom_list_items is scoped through custom_lists and
 // list_entries. Every query on these tables must filter by profile_id.
-var ProfileScopedTables = []string{
-	"profile_devices",
-	"list_entries",
-	"favourites",
-	"custom_lists",
-	"watch_history",
-	"episode_progress",
-	"activity_log",
-	"profile_settings",
-	"profile_theme",
-	"profile_autoselect",
+func ProfileScopedTables() []string {
+	return []string{
+		"profile_devices",
+		"list_entries",
+		"favourites",
+		"custom_lists",
+		"watch_history",
+		"episode_progress",
+		"activity_log",
+		"profile_settings",
+		"profile_theme",
+		"profile_autoselect",
+	}
 }

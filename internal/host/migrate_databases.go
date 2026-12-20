@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/host/seanimedb"
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles"
 	"seanime/internal/shared/sqlitex"
 
 	"github.com/rs/zerolog"
@@ -24,11 +24,11 @@ func MigrateDatabases(dataDir string, logger *zerolog.Logger) error {
 	}
 	_ = database.Close()
 
-	path, err := store.Path(dataDir)
+	path, err := profiles.ProfilesDBPath(dataDir)
 	if err != nil {
 		return err
 	}
-	profilesDB, err := sqlitex.Open(path, store.ConnOptions())
+	profilesDB, err := sqlitex.Open(path, profiles.ProfilesDBConnOptions())
 	if err != nil {
 		return fmt.Errorf("profiles.db: %w", err)
 	}
