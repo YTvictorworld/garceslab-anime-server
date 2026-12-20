@@ -63,6 +63,7 @@ type Settings struct {
 type testHooks struct {
 	sessionInit   func()            // NewSession's wait for the keyframes
 	extraction    func()            // the keyframe extraction (keyframeCache)
+	diskCacheHit  func()            // the keyframe extraction, once keyframes.json was read
 	videoSegment  func()            // the worker of GetVideoSegment
 	headStarting  func(start int32) // runHead, once the head holds its slots, before ffmpeg starts
 	segmentListed func()            // readSegments, for each segment ffmpeg lists

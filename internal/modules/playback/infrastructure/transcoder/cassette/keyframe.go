@@ -282,9 +282,12 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 	go func() {
 		// A panic fails the extraction like an ffprobe error: no waiter is left waiting, and the
 		// next request reads the file again. ffprobe is reaped by extractKeyframes' own defers. An
-		// index already complete (the panic came while saving it) is kept as it is.
+		// index already complete (read from the disk cache, or the panic came while saving it) is
+		// kept, and its waiters are released if they weren't yet (release runs once).
 		defer util.HandlePanicInModuleThen(panicModule, func() {
-			if _, done := ki.Length(); !done {
+			if _, done := ki.Length(); done {
+				ki.release(nil)
+			} else {
 				failed(fmt.Errorf("cassette: failed to read the keyframes: %w", errPanicked("reading the keyframes")))
 			}
 		})
@@ -294,6 +297,7 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 		// Try disk cache first
 		if err := getSavedInfo(diskPath, ki); err == nil {
 			logger.Trace().Msg("cassette: keyframes disk cache HIT")
+			runHook(settings.hooks.diskCacheHit)
 			ki.release(nil)
 			return
 		}

@@ -2,6 +2,7 @@ package cassette
 
 import (
 	"context"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -256,4 +257,19 @@ func TestFinishedKeyframeIndexKeepsNoListeners(t *testing.T) {
 	require.Zero(t, listeners(failed), "a failed index kept its listeners")
 	failed.Follow(noop)
 	require.Zero(t, listeners(failed), "a failed index took a new listener")
+}
+
+// Review of #336: keyframes read from the disk cache are complete, so a panic right after reading
+// them (before the waiters were released) skipped the failure path and released nobody: the
+// request waited until its timeout. The waiters must be released with the complete index.
+func TestPanicAfterReadingCachedKeyframesStillAnswers(t *testing.T) {
+	var calls atomic.Int32
+	c, baseline := newPanicTestCassette(t, func(h *testHooks) { h.diskCacheHit = panicOnce(&calls) })
+	saved := filepath.Join(c.settings.StreamDir, "episodehash", "keyframes.json")
+	require.NoError(t, saveInfo(saved, &savedKeyframes{Sha: "episodehash", Keyframes: []float64{0, 2, 4}, IsDone: true}))
+
+	require.NoError(t, timed(t, "the request", func() error { return master(c) }))
+	require.EqualValues(t, 1, calls.Load(), "the keyframes were not read from the disk cache")
+
+	destroyWithoutLeaks(t, c, baseline)
 }
