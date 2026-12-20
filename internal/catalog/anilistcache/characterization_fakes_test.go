@@ -337,8 +337,11 @@ func bucketKeys(t *testing.T, c *CacheLayer, bucket string) []string {
 	return keys
 }
 
-// eventually waits for cond (background work of the cache layer).
+// eventually waits for cond (background work of the cache layer). The background work writes
+// the cache file, and under heavy disk use (the whole module's tests running at once) one small
+// write was seen taking 2.6 s (#330): the wait is long enough for a few of them. A passing
+// condition returns at once, so the length only matters when it fails.
 func eventually(t *testing.T, cond func() bool, msg string) {
 	t.Helper()
-	require.Eventually(t, cond, 5*time.Second, 5*time.Millisecond, msg)
+	require.Eventually(t, cond, 30*time.Second, 5*time.Millisecond, msg)
 }

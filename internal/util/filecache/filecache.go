@@ -134,9 +134,15 @@ func Range[T any](c *Cacher, bucket Bucket, f func(key string, value T) bool) er
 	store.mu.Lock()
 	defer store.mu.Unlock()
 
+	// Garceslab Anime (#330): the file is rewritten only when expired entries were dropped. A read
+	// used to rewrite it every time (and GetAll a second time), so reading a bucket waited for
+	// the disk: under heavy disk use one rewrite took seconds, and a read that found the entry in
+	// memory still answered late.
+	expired := false
 	for key, item := range store.data {
 		if item.Expiration != nil && time.Now().After(*item.Expiration) {
 			delete(store.data, key)
+			expired = true
 		} else {
 			itemVal, err := json.Marshal(item.Value)
 			if err != nil {
@@ -153,6 +159,9 @@ func Range[T any](c *Cacher, bucket Bucket, f func(key string, value T) bool) er
 		}
 	}
 
+	if !expired {
+		return nil
+	}
 	return store.saveToFile()
 }
 
@@ -180,25 +189,18 @@ func (c *Cacher) Get(bucket Bucket, key string, out interface{}) (bool, error) {
 	return true, json.Unmarshal(data, out)
 }
 
+// GetAll returns every entry of the bucket that hasn't expired. Like Range, it writes the file
+// only when it dropped expired entries (#330: it used to rewrite it on every read).
 func GetAll[T any](c *Cacher, bucket Bucket) (map[string]T, error) {
-	store, err := c.getStore(bucket.name)
-	if err != nil {
-		return nil, err
-	}
-
 	data := make(map[string]T)
-	err = Range(c, bucket, func(key string, value T) bool {
+	err := Range(c, bucket, func(key string, value T) bool {
 		data[key] = value
 		return true
 	})
 	if err != nil {
 		return nil, err
 	}
-
-	store.mu.Lock()
-	defer store.mu.Unlock()
-
-	return data, store.saveToFile()
+	return data, nil
 }
 
 // Delete deletes the value for the given key from the given bucket.
