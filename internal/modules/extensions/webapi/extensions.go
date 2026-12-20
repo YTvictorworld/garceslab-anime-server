@@ -190,7 +190,7 @@ func (h *Handler) HandleReloadExternalExtensions(c echo.Context) error {
 		return err
 	}
 
-	h.repository.ReloadExternalExtensions()
+	h.repository.ReloadAllExternalExtensions()
 	return httpx.Data(c, true)
 }
 

@@ -43,7 +43,7 @@ func (r *Repository) loadPluginExtension(ext *extension.Extension) (err error) {
 	// Add the extension to the map
 	retExt := extension.NewPluginExtension(ext)
 	r.extensionBankRef.Get().Set(ext.ID, retExt)
-	r.gojaExtensions.Set(ext.ID, gojaExt)
+	r.setGojaExtension(ext.ID, gojaExt)
 
 	return
 }

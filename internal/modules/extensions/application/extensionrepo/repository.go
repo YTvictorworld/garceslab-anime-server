@@ -59,6 +59,16 @@ type (
 		// pluginSettingsMu serialises every read-modify-write of the stored plugin settings
 		// (granted permissions and pinned trays share one record).
 		pluginSettingsMu sync.Mutex
+		// loadOnlyMu is held by LoadOnlyWrapper while loadOnlyType is narrowed, and by the other
+		// loads so they never run with another caller's narrowed types. loadMu serialises every
+		// unload and load of external extensions (reload all, reload one). Order: loadOnlyMu, then
+		// loadMu (#294 review: "reload all" over HTTP could run during startup's load or another
+		// "reload all" and interleave their unloads and loads).
+		loadOnlyMu sync.Mutex
+		loadMu     sync.Mutex
+		// loadSectionHook runs at the start of each load section, under loadMu. Tests only.
+		loadSectionHook func()
+
 		// pluginSettingsLoadedHook runs after the settings are read, before they are changed.
 		// Tests only.
 		pluginSettingsLoadedHook func()
@@ -209,6 +219,8 @@ func (r *Repository) PromptManager() *prompt.Manager {
 }
 
 func (r *Repository) LoadOnlyWrapper(only []extension.Type, loadFunc func()) {
+	r.loadOnlyMu.Lock()
+	defer r.loadOnlyMu.Unlock()
 	r.loadOnlyType.Store(only)
 	defer r.loadOnlyType.Store([]extension.Type{})
 	loadFunc()

@@ -45,3 +45,15 @@ Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `intern
   without an id it reloads every extension, with an id only that one. The web endpoint names and
   the path are unchanged. Tests: `TestReloadAllExtensionsOverHTTP` and
   `TestWebReloadEndpointsShareOnePath` in `internal/host/extensions_reload_all_test.go`.
+
+## 2026-12 (review of #294: extension loads one at a time)
+
+- **"Reload all", startup's load and single reloads no longer overlap** (`internal/modules/extensions/application/extensionrepo/external.go`, `repository.go`):
+  with "reload all" reachable over HTTP, two of them, or one during startup's load, could
+  interleave their unloads and loads, and one ran with startup's narrowed types (it dropped the
+  extensions of the other types). Every load now holds `loadMu`, and the loads that must see every
+  type (`ReloadAllExternalExtensions`, single reloads) first wait for a running `LoadOnlyWrapper`
+  (`loadOnlyMu`). A new load that replaces a running one of the same extension stops it
+  (`setGojaExtension`); `Set` overwrote it and left it running with its hooks. Tests:
+  `TestExtensionLoadsDoNotOverlap`, `TestReloadAllWaitsForStartupLoad`,
+  `TestReplacedExtensionLoadIsStopped` in `external_reload_concurrent_test.go`.

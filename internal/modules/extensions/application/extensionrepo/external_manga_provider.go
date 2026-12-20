@@ -33,6 +33,6 @@ func (r *Repository) loadExternalMangaExtensionJS(ext *extension.Extension, lang
 	// Add the extension to the map
 	retExt := extension.NewMangaProviderExtension(ext, provider)
 	r.extensionBankRef.Get().Set(ext.ID, retExt)
-	r.gojaExtensions.Set(ext.ID, gojaExt)
+	r.setGojaExtension(ext.ID, gojaExt)
 	return nil
 }

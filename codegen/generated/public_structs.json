@@ -49558,6 +49558,37 @@
         "comments": []
       },
       {
+        "name": "loadOnlyMu",
+        "jsonName": "loadOnlyMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadMu",
+        "jsonName": "loadMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadSectionHook",
+        "jsonName": "loadSectionHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "pluginSettingsLoadedHook",
         "jsonName": "pluginSettingsLoadedHook",
         "goType": "",
