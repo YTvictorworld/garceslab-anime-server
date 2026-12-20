@@ -11,6 +11,7 @@ import (
 	"context"
 	"io"
 	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/modules/releases/webapi"
 
 	"seanime/internal/catalog/metadata_provider"
 	anime "seanime/internal/library/entries"
@@ -40,9 +41,9 @@ type Deps struct {
 	HookManager hook.Manager
 }
 
-// Module is the releases module. It has no routes and no background work of its own: the
-// auto-select profile routes are still in internal/handlers, and the availability monitor is
-// started and stopped by its user (core).
+// Module is the releases module. It has no routes and no background work of its own: the torrent
+// search and auto-select profile routes are its Web (NewWeb, refactor step S-19 (b)), which host
+// mounts, and the availability monitor is started and stopped by its user (core).
 type Module struct {
 	deps Deps
 	// franchises is the "same work?" check's relations cache, shared by every auto-select (it was
@@ -150,6 +151,20 @@ func NewEpisodeAvailability(
 // TrackProbeStatsCommand is the command line word of the track probe cache report
 // ("seanime trackprobe-stats").
 const TrackProbeStatsCommand = trackprobe.StatsCommand
+
+// Web is the releases routes that moved from internal/handlers (refactor step S-19 (b)): the
+// torrent search and the server's auto-select profile. internal/host builds them with NewWeb and
+// mounts them on the normal server and on the mobile server, which has no releases module.
+type (
+	Web             = webapi.Handler
+	WebDeps         = webapi.Deps
+	WebApp          = webapi.App
+	WebProfileHooks = webapi.ProfileHooks
+)
+
+// NewWeb builds the releases routes from the legacy app (an adapter over core.App) and the
+// profiles module's hooks.
+func NewWeb(deps WebDeps) *Web { return webapi.NewHandler(deps) }
 
 // RunTrackProbeStats prints the track probe cache report and returns the exit code.
 func RunTrackProbeStats(args []string, stdout, stderr io.Writer) int {

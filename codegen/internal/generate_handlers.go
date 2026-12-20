@@ -372,8 +372,8 @@ func joinsGroupOnPurpose(a, b string) bool {
 //     profiles module (the profile's settings, imports and export) and the library module (its
 //     custom lists and activity);
 //   - debrid.go: refactor step S-15 (d) moved the debrid stream routes (start, cancel) to the
-//     playback module's webapi; the debrid settings and the torrents on the account stay in
-//     internal/handlers/debrid.go until their own step.
+//     playback module's webapi; the debrid settings and the torrents on the account are the
+//     debrid module's webapi since S-19 (b) (internal/handlers/debrid.go before).
 func splitGroupOnPurpose(filename, a, b string) bool {
 	switch filename {
 	case "profiles_data.go":
@@ -384,20 +384,14 @@ func splitGroupOnPurpose(filename, a, b string) bool {
 		}
 		return (ma == "library" && mb == "profiles") || (ma == "profiles" && mb == "library")
 	case "debrid.go":
-		isPlayback := func(dir string) bool {
-			m, ok := moduleOfWebapiDir(dir)
-			return ok && m == "playback"
+		ma, okA := moduleOfWebapiDir(a)
+		mb, okB := moduleOfWebapiDir(b)
+		if !okA || !okB {
+			return false
 		}
-		return (isLegacyHandlersDir(a) && isPlayback(b)) || (isPlayback(a) && isLegacyHandlersDir(b))
+		return (ma == "debrid" && mb == "playback") || (ma == "playback" && mb == "debrid")
 	}
 	return false
-}
-
-// isLegacyHandlersDir reports whether dir is internal/handlers (relative or absolute).
-func isLegacyHandlersDir(dir string) bool {
-	d := filepath.ToSlash(dir)
-	const legacy = "internal/handlers"
-	return d == legacy || strings.HasSuffix(d, "/"+legacy)
 }
 
 // moduleOfWebapiDir returns the module of a module's webapi folder (internal/modules/<m>/webapi,

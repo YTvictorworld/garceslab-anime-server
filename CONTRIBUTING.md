@@ -115,8 +115,8 @@ and stay listed as known until fixed). With Go installed:
 
 ```sh
 scripts/check.sh                                         # the whole regression suite
-scripts/check.sh ./internal/modules/profiles/... ./internal/handlers/   # vet + test the touched packages
-CHECK_RACE=1 scripts/check.sh ./internal/handlers/              # also with the race detector
+scripts/check.sh ./internal/modules/profiles/... ./internal/host/   # vet + test the touched packages
+CHECK_RACE=1 scripts/check.sh ./internal/host/              # also with the race detector
 ```
 
 CI also runs every test with the race detector (`go test -race`, the **Go (race detector)** job);
@@ -162,7 +162,7 @@ npm run build     # typecheck + production build
 ## Where code goes
 
 The server is moving, step by step, from Seanime's layout (one big `core.App`, every handler in
-`internal/handlers`) to **modules**. The [architecture overview](docs/architecture/overview.md)
+`internal/handlers`, emptied and deleted in S-19 (b)) to **modules**. The [architecture overview](docs/architecture/overview.md)
 has the target layout, the order of the steps and what is parked; this section has the rules you
 need while writing code.
 
@@ -184,13 +184,13 @@ need while writing code.
 - **`internal/host`** is the only place that wires modules together: `main.go` calls `host.Run`,
   and a module's `New(deps)` returns a `host.Module` (`Name`, `Routes`, `Start`, `Stop`, in
   `internal/host/module.go`) that you add to the list in `internal/host/modules.go`. Its routes
-  go under `/api/v1` with the same middleware as the legacy ones. **`internal/shared`** holds
+  go under `/api/v1`, behind the same middleware as every other route (`internal/host/routes.go`). **`internal/shared`** holds
   technical code with no business rules: `httpx` (the API's JSON answers), `logging` (a logger
   per module, `RedactURL` for provider links), `eventbus` (events between modules, with the
   delivery rules in its `doc.go`), `settings` (the store that keeps the current settings,
   created by `internal/host` and passed in, never a global) and `sqlitex` (opens a SQLite file
   with the driver's `_pragma=` options and WAL; the tables and migrations stay with their owner).
-- **Legacy code** (`internal/core`, `internal/handlers`, the other Seanime packages) shrinks as
+- **Legacy code** (`internal/core`, the other Seanime packages) shrinks as
   modules move out. Fixing a bug there is fine; new features go in a module, and nothing new
   may use `*core.App`.
 

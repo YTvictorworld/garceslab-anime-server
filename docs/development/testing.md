@@ -142,7 +142,7 @@ Races fixed so far, and the pattern to avoid:
   (`ReplaceCachedMediastreamSettings`). The transcoding settings are cached in a settings store
   since S-15 (d) (`Database.MediastreamSettingsStore`, a compare-and-swap replaces the cached
   value); the torrent streaming settings are cached in a store each database creates for itself
-  (#304; it was the package variable `CurrTorrentstreamSettings`, read and written under a lock). Regression tests (`-race`): `handlers/getting_started_player_settings_test.go`,
+  (#304; it was the package variable `CurrTorrentstreamSettings`, read and written under a lock). Regression tests (`-race`): `settings/webapi/getting_started_player_settings_test.go`,
   `modules/playback/infrastructure/transcoder/settings_copy_test.go`,
   `database/db/player_settings_race_test.go`.
 - **A settings save restarts the transcoder while the player reads it** (#243): the transcoder's
@@ -227,6 +227,7 @@ each with a regression test next to its package that fails under `-race` without
 | Auto-downloader: its loop and a run read the settings that `SetSettings` replaces | read through the lock (`currentSettings`); `SetSettings` and `Run` send on the loop's channels after releasing the lock, so the loop can't block on it | `internal/library/autodownloader/settings_race_test.go`; the auto-downloader is parked since S-16a (#159), the test is under the git tag `before-parking` |
 | Discord presence: `SetSettings` wrote into the shared settings value it was given | works on its own copy (build the new value apart, never change a shared one in place) | `internal/discordrpc/presence/settings_test.go`; Discord presence is parked since S-16a (#123), the test is under the git tag `before-parking` |
 | Torrent streaming: the media player listener read the subscriber field that the next call replaces | the listener gets its subscriber as an argument | `internal/torrentstream/playback_test.go` |
+| The handlers' caches between requests (the AniList anime and manga tag lists, the API docs, the newest log name) were plain package variables that concurrent requests read and wrote, and an AniList refresh cleared the tag lists from another goroutine (#344) | atomic pointers, then fields of each handler when the routes moved into modules (S-19 (b)) | `internal/modules/catalog/webapi/anilist_tags_race_test.go`, `internal/modules/system/webapi/package_caches_race_test.go` |
 
 ## Characterization tests of the startup routes and the background jobs (S-19, #320)
 
@@ -244,7 +245,7 @@ anything, these tests lock what the server mounts and runs:
   account, the release check, the announcements): which run online, that none runs offline, that
   the refresh needs the library settings, and that a panic in it is recovered. The intervals are
   injectable (`runJobs`), and the jobs stop with a context in tests.
-- `internal/handlers/anime_entries_silence_characterization_test.go` and
+- `internal/modules/library/webapi/anime_entries_silence_characterization_test.go` and
   `internal/database/db_bridge/autoselect_profile_characterization_test.go`: the "row not found"
   answers of the silence status and the server's auto-select profile, before those packages
   stopped importing GORM (`db_bridge` still queries through `db.Gorm()`).
@@ -274,6 +275,35 @@ must leave existing files as they are. The tests:
   `internal/shared/sqlitex`: `TestMigrateFromTwoHandlesAtOnce` (two processes at once).
 - `scripts/migrations-check.sh <copy of a data folder>`: the same checks on real files (see the
   page above).
+
+## Characterization tests of every route's answer (S-19 (b), #344)
+
+Before S-19 (b) moved the last route files of `internal/handlers` into modules, golden files were
+recorded on `main` of every route's answer, and they didn't change while the files moved:
+
+- `internal/host/route_responses_characterization_test.go`
+  (`TestCharacterizationRouteResponses`, `testdata/route_responses.golden`): the normal server,
+  built as `startAppLoop` builds it, gets one representative request per route (the path with its
+  parameters filled in; no body for GET and HEAD, a JSON body that doesn't parse for the others,
+  so a route answers before it changes anything and the file shows whether its check runs before
+  or after it reads the body), from another machine of the network, from a foreign page and (for
+  the reading routes) from the server's own page, in each access mode: no password, password
+  without the token, strict mode, every feature switched off, both, profiles required. The file
+  holds each answer's status, content type and JSON shape (keys and types two levels deep, error
+  messages in full). Separate sections lock the middleware order (which check answers first when
+  several would refuse), the CORS and client identity headers, and the failed-login and websocket
+  upgrade limits. Each probe comes from its own client address, so the limits (per address) of one
+  probe don't change another's answer. The routes that reach the internet on such a request
+  (AniList details, the changelog, the marketplace, ...) and the 30-second CPU profile are listed
+  in the test and only their access checks are recorded; the result is the same with and without
+  network (checked with `unshare -rn`).
+- `mobile/route_responses_characterization_test.go`: the mobile server's routes, from another
+  machine, without a password.
+
+The route tests that were `internal/handlers`' (profiles, viewers, playback, settings privacy,
+TV updates, ...) moved to `internal/host` with their golden files, unchanged; they mount the
+modules with host's own `newWebModules`. The unit tests of a moved file went with it into its
+module's `webapi/`.
 
 ## Characterization tests of the anime library (#165)
 
@@ -488,11 +518,11 @@ on purpose, with `-update-golden` on its package:
   direct-stream byte serving with Range requests (`infrastructure/directstream/range_characterization_test.go`),
   the video core's event sequence (`infrastructure/videocore/videocore_characterization_test.go`),
   the Matroska parser on the fixture files (`infrastructure/matroska/fixtures_characterization_test.go`)
-  and the playlist episodes route (`internal/handlers/playlist_episodes_characterization_test.go`), #235;
+  and the playlist episodes route (`internal/host/playlist_episodes_characterization_test.go`), #235;
 - the viewer sessions through the routes: the debrid start and cancel, the per-device manual
   tracking and sync-current-progress, "Now watching" and the session events each device hears
-  (`internal/handlers/playback_sessions_characterization_test.go`); the mediastream routes without
-  ffmpeg (`internal/handlers/mediastream_characterization_test.go`, which empties the database's
+  (`internal/host/playback_sessions_characterization_test.go`); the mediastream routes without
+  ffmpeg (`internal/host/mediastream_characterization_test.go`, which empties the database's
   mediastream settings cache, a package variable, before and after); every native player event
   (`infrastructure/nativeplayer/nativeplayer_characterization_test.go`), #240.
 - the stream start paths the first golden doesn't walk, before step S-15 (e) turned the start into
@@ -502,7 +532,7 @@ on purpose, with `-update-golden` on its package:
   cancels (`application/debridstream/start_flow_characterization_test.go`); and the start through
   the routes with what it leaves in "Now watching" after the route answered: failed direct and
   relayed starts, the built-in player's late failure, ready, cancels
-  (`internal/handlers/playback_start_flow_characterization_test.go`). The playback routes golden
+  (`internal/host/playback_start_flow_characterization_test.go`). The playback routes golden
   (`playback_routes_characterization_test.go`) used to depend on the process-wide local files
   cache that earlier tests of the package fill, so with `-run` or `-count` its play route
   answered "record not found"; it now sets that cache itself.
@@ -1228,5 +1258,5 @@ CHECK_RACE=1 scripts/check.sh ./internal/<the packages you touched>/...
 - Don't hide a race behind a skip. If a test races, fix the code or the test (see "Data races"
   above if present, and "Keeping tests deterministic" below).
 - Tests must also pass when run more than once in the same process (`-count=3`): reset package
-  globals they depend on, like the failed-login rate limiter in `internal/handlers`
+  globals they depend on, like the failed-login rate limiter that was a package variable of `internal/handlers` (a field of the security module's handler since S-19 (b))
   (`useFreshAuthFailureLimits`).

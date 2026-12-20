@@ -2,7 +2,7 @@
 // pages, sources (mappings, preferences, source refresh), the latest chapter numbers and the
 // server's chapter downloads. Every route answers 501 feature_parked. The handlers keep their
 // names, @route comments and request bodies; manga.go joins the web's API_ENDPOINTS.MANGA group
-// (the manga list and entry routes, which are AniList data, stay in internal/handlers/manga.go)
+// (the manga list and entry routes, which are AniList data, are the catalog module's webapi/manga.go)
 // and manga_download.go keeps API_ENDPOINTS.MANGA_DOWNLOAD.
 package webapi
 

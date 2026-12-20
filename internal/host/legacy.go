@@ -9,7 +9,6 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/handlers"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/debrid"
@@ -23,6 +22,8 @@ import (
 	"seanime/internal/modules/profiles"
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
+	"seanime/internal/modules/security"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/profiles/store"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
@@ -54,7 +55,7 @@ func newSettingsStores() core.SettingsStores {
 // legacyDeps builds the modules' dependencies from core.App, the bridge while the legacy code
 // owns the logger, the configuration and the databases. It shrinks as core.App empties out and
 // goes away with it (refactor step S-19).
-func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
+func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps {
 	return Deps{
 		Logger:    *app.Logger,
 		Bus:       bus,
@@ -65,15 +66,15 @@ func legacyDeps(app *core.App, bus *eventbus.Bus) Deps {
 		CatalogCache:   catalogCacheOf(app),
 		TVPlayback:     app.TVUpdatesPlayback(),
 		Profiles:       profilesModuleOf(app),
-		ProfilesPorts:  profilesPorts(app),
+		ProfilesPorts:  profilesPorts(app, guards),
 		ProfileLists:   func() lists.Lists { return profileListsOf(app) },
 		// The collection is refreshed by legacy code (core.App) until it moves (S-15/S-19).
 		RefreshCollection:    func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
 		ProfilesRuntimeReady: func() bool { return app.ProfilesRuntime != nil },
 		Playback:             playbackModuleOf(app),
-		PlaybackPorts:        playbackPorts(app),
+		PlaybackPorts:        playbackPorts(app, guards),
 		Extensions:           extensionsModuleOf(app),
-		ExtensionsPorts:      extensionsPorts(app),
+		ExtensionsPorts:      extensionsPorts(app, guards),
 	}
 }
 
@@ -141,7 +142,7 @@ func profileListsOf(app *core.App) lists.Lists {
 // profilesPorts is what the profile endpoints need from the legacy code: the per-profile lists,
 // the collection refresh, the server's AniList account (one-time import), the global settings and
 // the client identity the legacy middleware resolves.
-func profilesPorts(app *core.App) profiles.Ports {
+func profilesPorts(app *core.App, guards *security.Guards) profiles.Ports {
 	return profiles.Ports{
 		Lists:             func() lists.Lists { return profileListsOf(app) },
 		RefreshCollection: func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
@@ -149,9 +150,9 @@ func profilesPorts(app *core.App) profiles.Ports {
 			return app.ServerAccountAnimeCollection(ctx)
 		},
 		GlobalSettings: func() (*models.Settings, error) { return app.Database.GetSettings() },
-		ClientID:       handlers.RequestClientID,
-		ClientPlatform: handlers.RequestClientPlatform,
-		TrustedHTTPS:   handlers.RequestUsesTrustedHTTPS,
+		ClientID:       security.RequestClientID,
+		ClientPlatform: security.RequestClientPlatform,
+		TrustedHTTPS:   guards.RequestUsesTrustedHTTPS,
 	}
 }
 
@@ -333,11 +334,11 @@ func extensionsModuleOf(app *core.App) *extensions.Module {
 // extensionsPorts is what the extension routes need from the legacy code: the privileged access
 // check, the request's client id and the "ManageExtensions" feature (read on every request, as
 // the legacy handlers did).
-func extensionsPorts(app *core.App) extensions.Ports {
+func extensionsPorts(app *core.App, guards *security.Guards) extensions.Ports {
 	return extensions.Ports{
-		PrivilegedExtensionManagementGuard: handlers.PrivilegedExtensionManagementGuard(app),
-		ContextClientID:                    handlers.ContextClientID,
-		ManageExtensionsDisabled:           func() bool { return app.FeatureManager.IsDisabled(core.ManageExtensions) },
+		PrivilegedExtensionManagementGuard: guards.GuardPrivilegedExtensionManagement,
+		ContextClientID:                    guards.ContextClientID,
+		ManageExtensionsDisabled:           func() bool { return app.FeatureManager.IsDisabled(features.ManageExtensions) },
 	}
 }
 
@@ -355,7 +356,7 @@ func playbackModuleOf(app *core.App) *playback.Module {
 // sessions, the requesting profile's collection, the AniList platform, the client identity the
 // legacy middleware resolves, marking an entry as watching, and the direct stream routes' access
 // checks and local files.
-func playbackPorts(app *core.App) playback.Ports {
+func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
 	return playback.Ports{
 		Viewers: app.ViewerSessions,
 		AnimeCollection: func(ctx context.Context) (*anilist.AnimeCollection, error) {
@@ -365,12 +366,12 @@ func playbackPorts(app *core.App) playback.Ports {
 		Platform:          app.AnilistPlatformRef.Get,
 		RefreshCollection: func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
 		OnPlaying:         app.OnDirectSessionPlaying,
-		ClientID:          handlers.RequestClientID,
-		ClientPlatform:    handlers.RequestClientPlatform,
+		ClientID:          security.RequestClientID,
+		ClientPlatform:    security.RequestClientPlatform,
 		// The direct stream routes' access checks and the library's local files (S-15 (d)).
-		MediaConsumptionGuard:     handlers.MediaConsumptionGuard(app),
-		MediaConsumptionDenied:    handlers.MediaConsumptionDenied(app),
-		StrictFilesystemPathGuard: handlers.StrictFilesystemPathGuard(app),
+		MediaConsumptionGuard:     guards.GuardMediaConsumption,
+		MediaConsumptionDenied:    guards.MediaConsumptionDenied,
+		StrictFilesystemPathGuard: guards.GuardStrictFilesystemPath,
 		LocalFiles: func() ([]*localfile.LocalFile, error) {
 			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
 			return lfs, err

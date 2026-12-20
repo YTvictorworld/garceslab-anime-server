@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
+	"seanime/internal/modules/security"
 	"seanime/internal/shared/eventbus"
 	"time"
 
@@ -24,6 +24,9 @@ type moduleSet struct {
 	started []Module
 	// profiles is the profiles module's middleware (nil: no profiles).
 	profiles echo.MiddlewareFunc
+	// web are the modules whose routes moved from internal/handlers (S-19 (b)); they are in
+	// modules too.
+	web *webModules
 }
 
 // newModuleSet builds the active modules (from core.App) and the parked features' skeletons, on
@@ -36,21 +39,27 @@ func newModuleSet(app *core.App) *moduleSet {
 	if bus == nil { // a core.App built by hand (tests), without core.NewApp
 		bus = eventbus.New(*app.Logger)
 	}
-	deps := legacyDeps(app, bus)
-	set, err := buildModuleSet(*app.Logger, bus, append(activeModules(deps), parkedModules()...))
+	web := newWebModules(app)
+	deps := legacyDeps(app, bus, web.guards())
+	mods := append(web.list(), activeModules(deps)...)
+	set, err := buildModuleSet(*app.Logger, bus, append(mods, parkedModules()...))
 	if err != nil {
 		app.Logger.Fatal().Err(err).Msg("host: Invalid module list")
 	}
+	set.web = web
 	if deps.Profiles != nil {
-		set.profiles = deps.Profiles.Middleware(handlers.RequestClientID, handlers.RequestClientPlatform, deps.ProfilesRuntimeReady)
+		set.profiles = deps.Profiles.Middleware(security.RequestClientID, security.RequestClientPlatform, deps.ProfilesRuntimeReady)
 	}
 	return set
 }
 
-// routeSetup is what the legacy route setup mounts besides its own routes: the modules' routes
-// and the profiles module's middleware.
-func (s *moduleSet) routeSetup() handlers.ModuleRoutes {
-	return handlers.ModuleRoutes{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
+// routeSetup is what the route setup mounts: the modules' routes and middleware.
+func (s *moduleSet) routeSetup() routeModules {
+	mods := routeModules{V1: s.routes, Root: s.rootRoutes, Profiles: s.profiles}
+	if s.web != nil {
+		mods = s.web.routeSetup(mods)
+	}
+	return mods
 }
 
 // buildModuleSet checks the list: every module has a name and no two share one.
@@ -72,10 +81,14 @@ func buildModuleSet(logger zerolog.Logger, bus *eventbus.Bus, modules []Module) 
 	return &moduleSet{logger: logger, bus: bus, modules: modules}, nil
 }
 
-// routes adds every module's routes to the /api/v1 group, in list order.
+// routes adds every module's routes to the /api/v1 group, in list order, then the web routes of
+// the existing modules that moved from internal/handlers (S-19 (b)).
 func (s *moduleSet) routes(v1 *echo.Group) {
 	for _, m := range s.modules {
 		m.Routes(v1)
+	}
+	if s.web != nil {
+		s.web.webRoutes(v1)
 	}
 }
 

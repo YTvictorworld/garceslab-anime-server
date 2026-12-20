@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"seanime/internal/core"
-	"seanime/internal/handlers"
 
 	"github.com/stretchr/testify/require"
 )
@@ -34,7 +33,7 @@ func TestCharacterizationStartupRoutes(t *testing.T) {
 	e := core.NewEchoApp(app, &embed.FS{})
 	set := newModuleSet(app)
 	t.Cleanup(func() { _ = set.stop() })
-	handlers.InitRoutesWithModules(app, e, set.routeSetup())
+	initRoutes(app, e, set.routeSetup())
 
 	var routes []string
 	for _, r := range e.Routes() {

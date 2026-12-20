@@ -111,11 +111,15 @@ var moduleTypePrefixes = []typePrefixRule{
 	// The anime model types without local files (auto-select and auto-downloader profiles, S-17b P4)
 	// keep the prefix of internal/catalog/anime.
 	{ImportPath: modulesImportPath + "/catalog/contracts/anime", TSPrefix: "Anime_"},
+	// The catalog's routes (S-19 (b)) keep the names they had in internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/catalog/webapi", TSPrefix: ""},
 	// The debrid module (S-13). Its contracts keep the prefix of internal/debrid/debrid; the
 	// provider adapters (internal/debrid/torbox, realdebrid, alldebrid, premiumize, dummy) had no
 	// prefix and still have none.
 	{ImportPath: modulesImportPath + "/debrid", TSPrefix: "Debrid_"},
 	{ImportPath: modulesImportPath + "/debrid/infrastructure", TSPrefix: ""},
+	// The debrid routes (S-19 (b)) keep the names they had in internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/debrid/webapi", TSPrefix: ""},
 	// The library (S-17c). Its continuity contracts keep the prefix of internal/continuity.
 	{ImportPath: modulesImportPath + "/library", TSPrefix: "Library_"},
 	{ImportPath: modulesImportPath + "/library/contracts/continuity", TSPrefix: "Continuity_"},
@@ -143,6 +147,9 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/releases/contracts", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/releases/application", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/releases/application/matching", TSPrefix: "Scanner_"},
+	// The torrent search and auto-select routes (S-19 (b)) keep the names they had in
+	// internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/releases/webapi", TSPrefix: ""},
 	// The playback module (S-15). The debrid stream start (internal/debrid/client) and its types,
 	// now the module's contract, keep DebridClient_.
 	{ImportPath: modulesImportPath + "/playback", TSPrefix: "Playback_"},
@@ -167,6 +174,20 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/playback/infrastructure/transcoder", TSPrefix: "Mediastream_"},
 	{ImportPath: modulesImportPath + "/playback/infrastructure/transcoder/cassette", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/playback/infrastructure/transcoder/videofile", TSPrefix: ""},
+	// The system module (S-19 (b)): the status, the logs, the app updates, the docs, the event
+	// websocket and the video proxy keep the names they had in internal/handlers (no prefix); the
+	// features that can be switched off keep the prefix of internal/core.
+	{ImportPath: modulesImportPath + "/system", TSPrefix: "System_"},
+	{ImportPath: modulesImportPath + "/system/webapi", TSPrefix: ""},
+	{ImportPath: modulesImportPath + "/system/contracts/features", TSPrefix: "INTERNAL_", Exact: true},
+	// The security module (S-19 (b)): the request checks and the AniList login routes keep the
+	// names they had in internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/security", TSPrefix: "Security_"},
+	{ImportPath: modulesImportPath + "/security/webapi", TSPrefix: ""},
+	// The settings module (S-19 (b)): the settings and theme routes keep the names they had in
+	// internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/settings", TSPrefix: "Settings_"},
+	{ImportPath: modulesImportPath + "/settings/webapi", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},
@@ -447,11 +468,15 @@ func isLayoutKey(key string) bool {
 	return strings.HasPrefix(key, "modules/") || strings.HasPrefix(key, "parked/")
 }
 
-// HandlerDirs returns the folders with route handlers: internalDir/handlers, every
-// internalDir/modules/<module>/webapi and every internalDir/parked/<feature>/webapi, in a stable
-// order. Missing internal/modules or internal/parked folders are fine.
+// HandlerDirs returns the folders with route handlers: every internalDir/modules/<module>/webapi
+// and every internalDir/parked/<feature>/webapi, in a stable order, after internalDir/handlers if
+// it exists (the legacy route handlers; refactor step S-19 (b) emptied and deleted it, so the
+// server's tree has none). Missing folders are fine.
 func HandlerDirs(internalDir string) []string {
-	dirs := []string{filepath.Join(internalDir, "handlers")}
+	var dirs []string
+	if info, err := os.Stat(filepath.Join(internalDir, "handlers")); err == nil && info.IsDir() {
+		dirs = append(dirs, filepath.Join(internalDir, "handlers"))
+	}
 	for _, root := range []string{"modules", "parked"} {
 		webapis, _ := filepath.Glob(filepath.Join(internalDir, root, "*", "webapi"))
 		for _, dir := range webapis { // Glob returns them sorted

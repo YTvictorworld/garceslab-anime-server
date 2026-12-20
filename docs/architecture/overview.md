@@ -3,7 +3,7 @@
 
 The server is a hard fork of Seanime v3.10.5. Today most of it hangs off one object,
 `core.App` in `internal/core/app.go`, which knows most folders of `internal/`. The HTTP handlers
-in `internal/handlers/` reach everything through it, and many folders depend on each other in a
+(in `internal/handlers/` until S-19 (b) moved them into modules) reached everything through it, and many folders depend on each other in a
 circle. Two pull requests on different topics often touch the same files, and an unused feature
 can't be removed without touching the others.
 
@@ -211,7 +211,9 @@ a package variable.
   or disk; `application/` when there is more than one use case or ports to fake in tests;
   `infrastructure/` when there is more than one external technology.
 - **`core.App` and `internal/handlers` empty out** field by field and file by file; a temporary
-  bridge in `internal/host` serves old code while it still needs a moved module. Global state
+  bridge in `internal/host` serves old code while it still needs a moved module.
+  `internal/handlers` is gone since S-19 (b): see [The routes that were the legacy
+  handlers'](#the-routes-that-were-the-legacy-handlers). Global state
   is replaced by values passed in, the riskiest ones last: the settings cache first (S-07, see
   [How the settings are read](#how-the-settings-are-read)), the hook manager and the plugin
   context at the end (both passed in since S-18b).
@@ -255,9 +257,10 @@ test existed is in a list of exceptions that can only shrink ([archtest.md](arch
 
 `main.go` only calls `host.Run` (`internal/host/run.go`, which was `internal/server` until S-06).
 Startup keeps Seanime's order: the header, the flags, `core.NewApp` (configuration, logger,
-databases, the legacy services), the log file, the Echo app, the legacy routes
-(`handlers.InitRoutes`), then **the modules' routes** under the same `/api/v1` group and
-middleware, **the modules' `Start`** (in list order), the HTTP server and the cron jobs.
+databases, the legacy services), the log file, the Echo app, the route setup
+(`internal/host/routes.go`: the server-wide middleware, the event websocket, then **the modules'
+routes** under the `/api/v1` group and its middleware), **the modules' `Start`** (in list
+order), the HTTP server and the cron jobs.
 
 - A module is a `host.Module` (`Name`, `Routes`, `Start`, `Stop`; `internal/host/module.go`),
   built from `host.Deps` and listed in `internal/host/modules.go`, which hands each module only
@@ -284,6 +287,45 @@ middleware, **the modules' `Start`** (in list order), the HTTP server and the cr
 - `internal/host/settings_characterization_test.go` locks what startup and saving the settings do
   today (what is cached, which modules are built again, what the API and the websocket show),
   before S-07 changes how the settings are kept ([Go tests](../development/testing.md#characterization-tests-of-startup-and-the-settings-110)).
+
+## The routes that were the legacy handlers'
+
+S-19 (b) (#344) moved the last route files of `internal/handlers` into modules, by owner:
+
+| Module | Routes (files kept their names, so the web's endpoint groups don't change) |
+|---|---|
+| `security` (new) | the server password check and its failed-login limit, the features check, the client identity, CORS, the trusted local and strict mode boundaries, the privileged guards (`webapi/guards.go`), the AniList login and logout |
+| `system` (new) | status, home items, logs, memory profiles, announcements, app updates and their downloads, the torrent file download (`download.go`), API docs, the video and image proxy, the event websocket and its side of the viewer sessions; the features that can be switched off (`contracts/features`, was `internal/core`) |
+| `settings` (new) | settings, first setup, theme |
+| `catalog` | AniList, MyAnimeList, metadata, manga lists, custom sources, the anime episode collection |
+| `library` | library collection, anime entries, local files, folder picker, open in explorer, file caches, watch history (continuity) |
+| `playback` | transcoder, video core, playlists, torrent streaming |
+| `debrid` | debrid settings and the torrents on the account (`debrid.go`, still shared with the playback module's debrid stream routes in the web's DEBRID group) |
+| `releases` | torrent search, auto-select profile |
+| `profiles` | the per-profile hooks of the global routes (`webapi/profiles_hooks.go`, the `Hooks` type) |
+| `extensions` | the events the clients send over the websocket (`webapi/events_webview.go`) |
+
+How they are wired:
+
+- **The legacy app through an adapter.** Each module's webapi declares, in an `App` interface,
+  only what its routes read from `core.App`; `internal/host/legacyapp` implements all of them over
+  a `*core.App` (core's methods are promoted, its fields read by getters on every call). The
+  modules never import `internal/core`, and the adapter goes away with `core.App`.
+- **Each other through ports.** The security module's `Guards`, the profiles module's `Hooks` and
+  the system module's status are passed in by host (`internal/host/web_modules.go`) to the routes
+  that need them; each webapi declares the methods it uses (`Security`, `ProfileHooks`, ...).
+- **New modules and web routes.** `security`, `system` and `settings` are `host.Module`s. The routes
+  added to existing modules are their `Web` (`NewWeb` in the module root), which host mounts on the
+  normal server and on the mobile server alike (the mobile server builds those routes without the
+  catalog, library, debrid or releases modules, as it served them before).
+- **No package-level state.** The handlers' caches, the rate limit counters, the video proxy's
+  clients and the download challenges are fields of each handler (one value per server).
+- **The route setup** is `internal/host/routes.go` (was `InitRoutesWithModules`), with the same
+  middleware order: trusted local boundary, CORS, logging, recovery, client identity, HEAD; on
+  `/api/v1` the password check, the profiles, the features check. The route tests of
+  `internal/handlers` are in `internal/host` with their golden files; every route's answer in every
+  access mode is locked by `route_responses_characterization_test.go` (and
+  `mobile/route_responses_characterization_test.go`).
 
 ## The first module: episode tags
 
@@ -381,7 +423,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)); S-15 (a), splitting the debrid stream start into use cases, is #235 (PR 3, with S-16c (b)); S-15 (b) and (c), the stream start and the players into the [playback module](#target-layout), are #240 |
 | Parking | S-16 one pull request per parked feature (below) | |
 | The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)); S-18b, in several PRs: (a) the extensions module, its routes and the extension repository is #269; (b) the plugin API #295; (c) the JavaScript runtime and the extension bank #299; (d) the hook manager passed in instead of a global #306; (e) `internal/hook` and `internal/util/goja` moved into the module #324 |
-| Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | S-19, in several PRs: (a) the startup characterization tests, `internal/cron` and `mobile` without `core.App`, the legacy handlers and `db_bridge` no longer import GORM is #320 (exceptions 12 → 8); S-20 is #323 ([database migrations](database-migrations.md)) |
+| Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | S-19, in several PRs: (a) the startup characterization tests, `internal/cron` and `mobile` without `core.App`, the legacy handlers and `db_bridge` no longer import GORM is #320 (exceptions 12 → 8); S-20 is #323 ([database migrations](database-migrations.md)); (b) every route of `internal/handlers` moved into a module and the folder deleted is #344 (exceptions 8 → 7); next, the database models and the `gorm` exceptions |
 
 The new subtitle translation features (S-11) come after the refactor, as the first new work in
 the new layout.

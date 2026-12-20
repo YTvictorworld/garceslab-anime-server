@@ -7,8 +7,8 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
-	"seanime/internal/handlers"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -41,7 +41,7 @@ func newWiredServer(t *testing.T) *wiredServer {
 		Config:               &core.Config{},
 		Logger:               &logger,
 		Database:             database,
-		FeatureManager:       core.NewFeatureManager(&logger, core.SeanimeFlags{}),
+		FeatureManager:       features.NewFeatureManager(&logger, nil, false),
 		ClientIdentitySecret: "test-client-identity-secret",
 		Profiles:             parts.Service,
 		ProfilesParts:        parts,
@@ -54,7 +54,7 @@ func newWiredServer(t *testing.T) *wiredServer {
 	t.Cleanup(func() { _ = set.stop() })
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
-	handlers.InitRoutesWithModules(app, e, set.routeSetup())
+	initRoutes(app, e, set.routeSetup())
 	return &wiredServer{t: t, e: e}
 }
 

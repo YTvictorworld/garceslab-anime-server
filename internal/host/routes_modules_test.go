@@ -1,0 +1,76 @@
+package host
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"seanime/internal/core"
+	"seanime/internal/database/db"
+	"seanime/internal/events"
+	"seanime/internal/modules/system/contracts/features"
+	"seanime/internal/util"
+	"testing"
+
+	"github.com/labstack/echo/v4"
+	"github.com/rs/zerolog"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T) {
+	// Garceslab Anime refactor S-06: the routes internal/host mounts for the modules sit in the
+	// same /api/v1 group as the legacy routes, behind the same middleware (here, the server
+	// password).
+	logger := zerolog.Nop()
+	t.Setenv("TEST_ENV", "true")
+	database, err := db.NewDatabase("", "seanime", &logger)
+	require.NoError(t, err)
+	parts := openTestProfiles(t, t.TempDir(), events.NewMockWSEventManager(&logger), &logger)
+	app := &core.App{
+		Config:               &core.Config{},
+		Logger:               &logger,
+		Database:             database,
+		FeatureManager:       features.NewFeatureManager(&logger, nil, false),
+		ClientIdentitySecret: "test-client-identity-secret",
+		Profiles:             parts.Service,
+		ProfilesParts:        parts,
+	}
+	app.Config.Server.Password = "test-password"
+	app.ServerPasswordHash = util.HashSHA256Hex("test-password")
+
+	moduleCalls := 0
+	mounted := 0
+	e := echo.New()
+	e.JSONSerializer = &core.CustomJSONSerializer{}
+	initRoutes(app, e, routeModules{Security: testGuards(app), V1: func(v1 *echo.Group) {
+		mounted++
+		v1.GET("/module-probe", func(c echo.Context) error {
+			moduleCalls++
+			return c.String(http.StatusOK, "module")
+		})
+	}})
+	require.Equal(t, 1, mounted, "the modules' routes are mounted once")
+
+	call := func(path, token string) int {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.RemoteAddr = "192.0.2.10:1234"
+		if token != "" {
+			req.Header.Set("X-Seanime-Token", token)
+		}
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, req)
+		return rec.Code
+	}
+
+	// Without the password: refused like a legacy route, and the module's handler never runs.
+	legacy := call("/api/v1/settings", "")
+	module := call("/api/v1/module-probe", "")
+	assert.NotEqual(t, http.StatusOK, legacy)
+	assert.Equal(t, legacy, module)
+	assert.Equal(t, 0, moduleCalls)
+
+	// With it: the module's handler answers.
+	assert.Equal(t, http.StatusOK, call("/api/v1/module-probe", app.ServerPasswordHash))
+	assert.Equal(t, 1, moduleCalls)
+	// Not mounted anywhere else.
+	assert.Equal(t, http.StatusNotFound, call("/module-probe", app.ServerPasswordHash))
+}

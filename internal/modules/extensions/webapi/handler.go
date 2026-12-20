@@ -5,8 +5,8 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// Ports are what the routes need from the legacy request handling (internal/handlers and
-// core.App), set by internal/host.
+// Ports are what the routes need from the security module's checks and core.App, set by
+// internal/host.
 type Ports struct {
 	// PrivilegedExtensionManagementGuard answers 403 and returns an error when the request may not
 	// install, change or run extensions (no server password and not a trusted local origin).

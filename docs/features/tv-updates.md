@@ -260,7 +260,7 @@ the updater's own warning that the app will close still applies. `later` is neve
   configured, unreachable, timeout, not JSON, pending, installing, install, already queued,
   later, wrong token, settings saved with mode `0600`, URL validation, environment precedence,
   token file, and the token never in responses or logs.
-- `internal/handlers/tv_updates_test.go`: the HTTP routes, mounted as `internal/host` mounts the
+- `internal/host/tv_updates_test.go`: the HTTP routes, mounted as `internal/host` mounts the
   module's: the three status shapes, install and later through the routes, a profile required
   when enforced, `PLAYBACK_ACTIVE` for a TV viewer session and the relayed lane (not for a browser
   session), settings errors, the token absent from every response and from the logs (request
@@ -269,6 +269,6 @@ the updater's own warning that the app will close still applies. `later` is neve
   Updates card.
 
 ```sh
-scripts/check.sh ./internal/modules/tvupdates/... ./internal/handlers/
+scripts/check.sh ./internal/modules/tvupdates/... ./internal/host/
 cd seanime-web && npm test
 ```

@@ -121,11 +121,13 @@ The Next.js development environment is configured such that all requests are mad
 The backend follows a well-defined structure:
 
 1. **Routes Declaration**:
-   - All routes are registered in `internal/handlers/routes.go`
+   - Each module registers its routes (`internal/modules/<module>/webapi`, mounted by
+     `internal/host`; the server-wide middleware is in `internal/host/routes.go`)
    - Each route is associated with a specific handler method
 
 2. **Handler Implementation**:
-   - Handler methods are defined in `internal/handlers/` directory
+   - Handler methods are defined in each module's `webapi/` folder (`internal/handlers/` until
+     refactor step S-19 (b))
    - Handlers are documented with comments above each declaration (similar to OpenAPI)
 
 3. **Automated Type Generation**:

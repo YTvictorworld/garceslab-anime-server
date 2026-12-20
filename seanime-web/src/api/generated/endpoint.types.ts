@@ -56,7 +56,7 @@ import type {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-entry
  * @description
@@ -73,7 +73,7 @@ export type EditAnilistListEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/media-details/{id}
  * @description
@@ -87,7 +87,7 @@ export type GetAnilistAnimeDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/studio-details/{id}
  * @description
@@ -101,7 +101,7 @@ export type GetAnilistStudioDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-entry
  * @description
@@ -113,7 +113,7 @@ export type DeleteAnilistListEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-anime
  * @description
@@ -136,7 +136,7 @@ export type AnilistListAnime_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-recent-anime
  * @description
@@ -157,7 +157,7 @@ export type AnilistListRecentAiringAnime_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime.go
+ * - Filepath: internal/modules/catalog/webapi/anime.go
  * - Filename: anime.go
  * - Endpoint: /api/v1/anime/episode-collection/{id}
  * @description
@@ -175,7 +175,7 @@ export type GetAnimeEpisodeCollection_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime_collection.go
+ * - Filepath: internal/modules/library/webapi/anime_collection.go
  * - Filename: anime_collection.go
  * - Endpoint: /api/v1/library/unknown-media
  * @description
@@ -190,7 +190,7 @@ export type AddUnknownMedia_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/{id}
  * @description
@@ -204,7 +204,7 @@ export type GetAnimeEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/bulk-action
  * @description
@@ -216,7 +216,7 @@ export type AnimeEntryBulkAction_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/open-in-explorer
  * @description
@@ -227,7 +227,7 @@ export type OpenAnimeEntryInExplorer_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/suggestions
  * @description
@@ -238,7 +238,7 @@ export type FetchAnimeEntrySuggestions_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/silence/{id}
  * @description
@@ -252,7 +252,7 @@ export type GetAnimeEntrySilenceStatus_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/silence
  * @description
@@ -263,7 +263,7 @@ export type ToggleAnimeEntrySilenceStatus_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/update-progress
  * @description
@@ -277,7 +277,7 @@ export type UpdateAnimeEntryProgress_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/update-repeat
  * @description
@@ -323,7 +323,7 @@ export type GetAnimeEpisodeTags_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/auth.go
+ * - Filepath: internal/modules/security/webapi/auth.go
  * - Filename: auth.go
  * - Endpoint: /api/v1/auth/login
  * @description
@@ -456,7 +456,7 @@ export type DeleteAutoDownloaderItem_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/continuity.go
+ * - Filepath: internal/modules/library/webapi/continuity.go
  * - Filename: continuity.go
  * - Endpoint: /api/v1/continuity/item
  * @description
@@ -467,7 +467,7 @@ export type UpdateContinuityWatchHistoryItem_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/continuity.go
+ * - Filepath: internal/modules/library/webapi/continuity.go
  * - Filename: continuity.go
  * - Endpoint: /api/v1/continuity/item/{id}
  * @description
@@ -485,7 +485,7 @@ export type GetContinuityWatchHistoryItem_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/custom_source.go
+ * - Filepath: internal/modules/catalog/webapi/custom_source.go
  * - Filename: custom_source.go
  * - Endpoint: /api/v1/custom-source/provider/list/anime
  * @description
@@ -499,7 +499,7 @@ export type CustomSourceListAnime_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/custom_source.go
+ * - Filepath: internal/modules/catalog/webapi/custom_source.go
  * - Filename: custom_source.go
  * - Endpoint: /api/v1/custom-source/provider/list/manga
  * @description
@@ -517,7 +517,7 @@ export type CustomSourceListManga_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/settings
  * @description
@@ -528,7 +528,7 @@ export type SaveDebridSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/dummy/settings
  * @description
@@ -539,7 +539,7 @@ export type SaveDummyDebridSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents
  * @description
@@ -552,7 +552,7 @@ export type DebridAddTorrents_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/download
  * @description
@@ -564,7 +564,7 @@ export type DebridDownloadTorrent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/cancel
  * @description
@@ -575,7 +575,7 @@ export type DebridCancelDownload_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrent
  * @description
@@ -586,7 +586,7 @@ export type DebridDeleteTorrent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/info
  * @description
@@ -597,7 +597,7 @@ export type DebridGetTorrentInfo_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/file-previews
  * @description
@@ -645,7 +645,7 @@ export type DebridCancelStream_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/directory_selector.go
+ * - Filepath: internal/modules/library/webapi/directory_selector.go
  * - Filename: directory_selector.go
  * - Endpoint: /api/v1/directory-selector
  * @description
@@ -759,7 +759,7 @@ export type UpdateDiscordAnimeActivityWithProgress_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/download.go
+ * - Filepath: internal/modules/system/webapi/download.go
  * - Filename: download.go
  * - Endpoint: /api/v1/download-torrent-file
  * @description
@@ -773,7 +773,7 @@ export type DownloadTorrentFile_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/download.go
+ * - Filepath: internal/modules/system/webapi/download.go
  * - Filename: download.go
  * - Endpoint: /api/v1/download-release
  * @description
@@ -785,7 +785,7 @@ export type DownloadRelease_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/download.go
+ * - Filepath: internal/modules/system/webapi/download.go
  * - Filename: download.go
  * - Endpoint: /api/v1/download-mac-denshi-update
  * @description
@@ -801,7 +801,7 @@ export type DownloadMacDenshiUpdate_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/explorer.go
+ * - Filepath: internal/modules/library/webapi/explorer.go
  * - Filename: explorer.go
  * - Endpoint: /api/v1/open-in-explorer
  * @description
@@ -958,7 +958,7 @@ export type RunExtensionPlaygroundCode_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/filecache.go
+ * - Filepath: internal/modules/library/webapi/filecache.go
  * - Filename: filecache.go
  * - Endpoint: /api/v1/filecache/bucket
  * @description
@@ -1055,7 +1055,7 @@ export type LocalSetHasLocalChanges_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files/import
  * @description
@@ -1066,7 +1066,7 @@ export type ImportLocalFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files
  * @description
@@ -1077,7 +1077,7 @@ export type LocalFileBulkAction_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-file
  * @description
@@ -1092,7 +1092,7 @@ export type UpdateLocalFileData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files/super-update
  * @description
@@ -1103,7 +1103,7 @@ export type SuperUpdateLocalFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files
  * @description
@@ -1116,7 +1116,7 @@ export type UpdateLocalFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files
  * @description
@@ -1131,7 +1131,7 @@ export type DeleteLocalFiles_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/mal.go
+ * - Filepath: internal/modules/catalog/webapi/mal.go
  * - Filename: mal.go
  * - Endpoint: /api/v1/mal/auth
  * @description
@@ -1144,7 +1144,7 @@ export type MALAuth_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/mal.go
+ * - Filepath: internal/modules/catalog/webapi/mal.go
  * - Filename: mal.go
  * - Endpoint: /api/v1/mal/list-entry/progress
  * @description
@@ -1160,7 +1160,7 @@ export type EditMALListEntryProgress_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/anilist/collection
  * @description
@@ -1171,7 +1171,7 @@ export type GetAnilistMangaCollection_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/entry/{id}
  * @description
@@ -1185,7 +1185,7 @@ export type GetMangaEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/entry/{id}/details
  * @description
@@ -1199,7 +1199,7 @@ export type GetMangaEntryDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/anilist/list
  * @description
@@ -1221,7 +1221,7 @@ export type AnilistListManga_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/update-progress
  * @description
@@ -1423,7 +1423,7 @@ export type DeleteMangaDownloadedChapters_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/mediastream.go
+ * - Filepath: internal/modules/playback/webapi/mediastream.go
  * - Filename: mediastream.go
  * - Endpoint: /api/v1/mediastream/settings
  * @description
@@ -1434,7 +1434,7 @@ export type SaveMediastreamSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/mediastream.go
+ * - Filepath: internal/modules/playback/webapi/mediastream.go
  * - Filename: mediastream.go
  * - Endpoint: /api/v1/mediastream/request
  * @description
@@ -1448,7 +1448,7 @@ export type RequestMediastreamMediaContainer_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/mediastream.go
+ * - Filepath: internal/modules/playback/webapi/mediastream.go
  * - Filename: mediastream.go
  * - Endpoint: /api/v1/mediastream/preload
  * @description
@@ -1465,7 +1465,7 @@ export type PreloadMediastreamMediaContainer_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata-provider/filler
  * @description
@@ -1476,7 +1476,7 @@ export type PopulateFillerData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata-provider/filler
  * @description
@@ -1487,7 +1487,7 @@ export type RemoveFillerData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata/parent/{id}
  * @description
@@ -1501,7 +1501,7 @@ export type GetMediaMetadataParent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata/parent
  * @description
@@ -1514,7 +1514,7 @@ export type SaveMediaMetadataParent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata/parent
  * @description
@@ -1759,7 +1759,7 @@ export type PlaybackPlayVideo_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist
  * @description
@@ -1771,7 +1771,7 @@ export type CreatePlaylist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist
  * @description
@@ -1784,7 +1784,7 @@ export type UpdatePlaylist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist
  * @description
@@ -1795,7 +1795,7 @@ export type DeletePlaylist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist/episodes/{id}
  * @description
@@ -2111,7 +2111,7 @@ export type StopViewerSession_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/releases.go
+ * - Filepath: internal/modules/system/webapi/releases.go
  * - Filename: releases.go
  * - Endpoint: /api/v1/install-update
  * @description
@@ -2179,7 +2179,7 @@ export type ScanLocalFiles_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/start
  * @description
@@ -2201,7 +2201,7 @@ export type GettingStarted_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings
  * @description
@@ -2219,7 +2219,7 @@ export type SaveSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings/path
  * @description
@@ -2231,7 +2231,7 @@ export type PatchSetting_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings/auto-downloader
  * @description
@@ -2248,7 +2248,7 @@ export type SaveAutoDownloaderSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings/media-player
  * @description
@@ -2263,7 +2263,7 @@ export type SaveMediaPlayerSettings_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/status.go
+ * - Filepath: internal/modules/system/webapi/status.go
  * - Filename: status.go
  * - Endpoint: /api/v1/logs
  * @description
@@ -2274,7 +2274,7 @@ export type DeleteLogs_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/status.go
+ * - Filepath: internal/modules/system/webapi/status.go
  * - Filename: status.go
  * - Endpoint: /api/v1/announcements
  * @description
@@ -2285,7 +2285,7 @@ export type GetAnnouncements_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/status.go
+ * - Filepath: internal/modules/system/webapi/status.go
  * - Filename: status.go
  * - Endpoint: /api/v1/status/home-items
  * @description
@@ -2300,7 +2300,7 @@ export type UpdateHomeItems_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/theme.go
+ * - Filepath: internal/modules/settings/webapi/theme.go
  * - Filename: theme.go
  * - Endpoint: /api/v1/theme
  * @description
@@ -2380,7 +2380,7 @@ export type TorrentClientAddMagnetFromRule_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/torrent_search.go
+ * - Filepath: internal/modules/releases/webapi/torrent_search.go
  * - Filename: torrent_search.go
  * - Endpoint: /api/v1/torrent/search
  * @description
@@ -2405,7 +2405,7 @@ export type SearchTorrent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrent_search.go
+ * - Filepath: internal/modules/releases/webapi/torrent_search.go
  * - Filename: torrent_search.go
  * - Endpoint: /api/v1/auto-select/profile
  * @description
@@ -2420,7 +2420,7 @@ export type SaveAutoSelectProfile_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/settings
  * @description
@@ -2431,7 +2431,7 @@ export type SaveTorrentstreamSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/torrent-file-previews
  * @description
@@ -2444,7 +2444,7 @@ export type GetTorrentstreamTorrentFilePreviews_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/start
  * @description
@@ -2469,7 +2469,7 @@ export type TorrentstreamStartStream_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/batch-history
  * @description
@@ -2480,7 +2480,7 @@ export type GetTorrentstreamBatchHistory_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/batch-history/delete
  * @description
@@ -2511,7 +2511,7 @@ export type SaveTvUpdatesSettings_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/videocore.go
+ * - Filepath: internal/modules/playback/webapi/videocore.go
  * - Filename: videocore.go
  * - Endpoint: /api/v1/videocore/insight/character/{malId}
  * @description
@@ -2525,7 +2525,7 @@ export type VideoCoreInSightGetCharacterDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/videocore.go
+ * - Filepath: internal/modules/playback/webapi/videocore.go
  * - Filename: videocore.go
  * - Endpoint: /api/v1/videocore/screenshot
  * @description

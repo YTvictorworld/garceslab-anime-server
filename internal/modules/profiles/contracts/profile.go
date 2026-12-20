@@ -96,3 +96,8 @@ var (
 	// lane.
 	ErrPlaybackBusy = errors.New("PLAYBACK_BUSY")
 )
+
+// ErrAnilistLoginDisabled is the answer to an AniList login while the server has profiles: profiles
+// never log in to AniList (plan §3.4.3). Refactor step S-19 (b) moved it here from internal/core,
+// so the login route (the security module's) can answer with it; core uses the same error.
+var ErrAnilistLoginDisabled = errors.New("profiles don't use AniList accounts: AniList is only used anonymously")

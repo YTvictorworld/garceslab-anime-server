@@ -91,3 +91,7 @@ Nothing that the app does. Two kinds of change were needed to follow the module 
   removed.
 - The fix of #98 (keep going after provider errors within a time budget) was not part of this
   move; it is a separate `fix` pull request.
+
+## Routes moved from the legacy handlers
+
+- `webapi/` (S-19 (b), #344): the torrent search (with the debrid services' instant availability) and the auto-select profile, moved from `internal/handlers/torrent_search.go`. The module root exposes them as `Web` (`NewWeb`), mounted by `internal/host` on both servers; a profile's own auto-select profile comes from the profiles module's hooks.

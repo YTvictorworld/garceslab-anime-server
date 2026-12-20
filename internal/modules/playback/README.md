@@ -177,3 +177,7 @@ aren't sent anywhere yet.
 - The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account
   torrent routes (`internal/handlers/debrid.go`) into `webapi/` with their access checks.
 - The per-device transcoding decision (#100) in `domain/`, behind the `Transcoder` port.
+
+## Routes moved from the legacy handlers
+
+- `webapi/web.go` and the files it serves (S-19 (b), #344): the transcoder (`mediastream.go`), the video core, the playlists and torrent streaming, moved from `internal/handlers` with their file names. `WebHandler` serves them; the module root exposes them as `Web` (`NewWeb`), mounted by `internal/host` on both servers. The playlists get the anime entry and the episode collection from the library and catalog routes through ports.

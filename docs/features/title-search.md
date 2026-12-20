@@ -38,8 +38,8 @@ The title index module, `internal/modules/titleindex` (refactor step S-09): the 
 normalisation and the prefix index at its root (`index.go`, `manager.go`, `normalize.go`),
 `module.go` (wired by `internal/host`, which reads `SEANIME_TITLE_INDEX_DISABLED`), the
 suggestion type in `contracts/` and the route in `webapi/search_suggest.go`. The exact answers of
-the route are locked by `internal/handlers/search_suggest_characterization_test.go`.
+the route are locked by `internal/host/search_suggest_characterization_test.go`.
 
 ```sh
-go test ./internal/modules/titleindex/... ./internal/handlers/ -run 'SearchSuggest|TitleIndex|Normalize|Parse|Search|Manager'
+go test ./internal/modules/titleindex/... ./internal/host/ -run 'SearchSuggest|TitleIndex|Normalize|Parse|Search|Manager'
 ```

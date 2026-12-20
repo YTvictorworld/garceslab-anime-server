@@ -178,3 +178,7 @@ gives it to the process-wide `Health` before the first cache layer is built, and
 module (`Deps.Cache`). Nothing that uses the port changed. Without it (`mobile/` calls
 `core.NewApp` without host, and the tests that build a bare `Health`), the cache layer answers
 everything, network first, as before.
+
+## Routes moved from the legacy handlers
+
+- `webapi/` (S-19 (b), #344): the AniList collections, lists, details and list entries, the AniList cache layer, MyAnimeList, the metadata (filler data, media parent), the custom sources' lists and the anime episode collection, moved from `internal/handlers` with their file names. The module root exposes them as `Web` (`NewWeb`); `internal/host` mounts them on the normal and the mobile server. They read `core.App` through the `App` interface (an adapter, `internal/host/legacyapp`); their caches are fields of the handler.

@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"runtime"
+	"seanime/internal/modules/system/contracts/features"
 	"strings"
 )
 
@@ -14,7 +15,7 @@ type (
 		Port             int
 		Update           bool
 		IsDesktopSidecar bool
-		DisableFeatures  []FeatureKey
+		DisableFeatures  []features.FeatureKey
 		Password         string
 		DisablePassword  bool
 		LockDown         bool
@@ -61,10 +62,10 @@ func GetSeanimeFlags() SeanimeFlags {
 	flags.Host = strings.TrimSpace(flags.Host)
 
 	if disableFeaturesStr != "" {
-		features := strings.Split(disableFeaturesStr, ",")
-		for _, feature := range features {
+		names := strings.Split(disableFeaturesStr, ",")
+		for _, feature := range names {
 			if trimmed := strings.TrimSpace(feature); trimmed != "" {
-				flags.DisableFeatures = append(flags.DisableFeatures, FeatureKey(trimmed))
+				flags.DisableFeatures = append(flags.DisableFeatures, features.FeatureKey(trimmed))
 			}
 		}
 	}

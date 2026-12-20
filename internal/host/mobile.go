@@ -3,7 +3,6 @@ package host
 import (
 	"embed"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
 
 	"github.com/labstack/echo/v4"
 )
@@ -12,7 +11,7 @@ import (
 // run.go or the other modules. Before the playback module (refactor step S-15) core always built
 // the players and the debrid client, and the legacy handlers always served the per-device manual
 // tracking routes, so mobile gets the playback module the same way the normal server does:
-// MobileConfigOptions and MobileModuleRoutes are its wiring for mobile. Since S-19 mobile/ calls
+// MobileConfigOptions and mobileModuleRoutes are its wiring for mobile. Since S-19 mobile/ calls
 // only this package (NewMobileApp, NewMobileEchoApp, InitMobileRoutes, RunMobileEchoServer), not
 // internal/core.
 
@@ -26,27 +25,32 @@ func MobileConfigOptions(flags core.SeanimeFlags) *core.ConfigOptions {
 	}
 }
 
-// MobileModuleRoutes are the modules' routes the mobile server mounts: the playback module's
+// mobileModuleRoutes are the modules' routes the mobile server mounts: the routes that moved from
+// internal/handlers into modules (refactor step S-19 (b), newWebModules), the playback module's
 // (the per-device manual tracking) and the extensions module's (the extension routes, refactor
 // step S-18b), with the same ports as in the normal server (playbackPorts, extensionsPorts).
-func MobileModuleRoutes(app *core.App) handlers.ModuleRoutes {
+func mobileModuleRoutes(app *core.App) routeModules {
+	// The modules whose routes moved from internal/handlers (refactor step S-19 (b)) first, as in
+	// the normal server.
+	web := newWebModules(app)
 	var routes []func(v1 *echo.Group)
+	for _, m := range web.list() {
+		routes = append(routes, m.Routes)
+	}
+	routes = append(routes, web.webRoutes)
 	if m := playbackModuleOf(app); m != nil {
-		m.SetPorts(playbackPorts(app))
+		m.SetPorts(playbackPorts(app, web.guards()))
 		routes = append(routes, m.Routes)
 	}
 	if m := extensionsModuleOf(app); m != nil {
-		m.SetPorts(extensionsPorts(app))
+		m.SetPorts(extensionsPorts(app, web.guards()))
 		routes = append(routes, m.Routes)
 	}
-	if len(routes) == 0 {
-		return handlers.ModuleRoutes{}
-	}
-	return handlers.ModuleRoutes{V1: func(v1 *echo.Group) {
+	return web.routeSetup(routeModules{V1: func(v1 *echo.Group) {
 		for _, add := range routes {
 			add(v1)
 		}
-	}}
+	}})
 }
 
 // MobileApp is the mobile server's app. The mobile server (mobile/) builds and runs it through
@@ -70,10 +74,10 @@ func NewMobileEchoApp(app *MobileApp, webFS *embed.FS) *echo.Echo {
 	return core.NewEchoApp(app, webFS)
 }
 
-// InitMobileRoutes mounts the legacy routes and the modules' routes of MobileModuleRoutes under
-// the same /api/v1 group, as the normal server does.
+// InitMobileRoutes mounts the modules' routes of mobileModuleRoutes with the route setup of the
+// normal server (initRoutes).
 func InitMobileRoutes(app *MobileApp, e *echo.Echo) {
-	handlers.InitRoutesWithModules(app, e, MobileModuleRoutes(app))
+	initRoutes(app, e, mobileModuleRoutes(app))
 }
 
 // RunMobileEchoServer starts the mobile server's HTTP server (it returns once it listens).

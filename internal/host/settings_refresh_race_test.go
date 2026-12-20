@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
-	"seanime/internal/handlers"
 	"sync"
 	"testing"
 
@@ -39,7 +38,7 @@ func TestSettingsRefreshWhileRequestsReadThem(t *testing.T) {
 	t.Cleanup(func() { _ = set.stop() })
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
-	handlers.InitRoutesWithModules(app, e, set.routeSetup())
+	initRoutes(app, e, set.routeSetup())
 
 	get := func(path string) int {
 		req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:43211"+path, nil)

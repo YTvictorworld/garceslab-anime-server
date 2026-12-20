@@ -119,4 +119,4 @@ the avatars and the profile endpoints. The per-profile lists are the library mod
 (`internal/modules/library/`); profiles.db's schema is `internal/profiles/store`. Every place
 where profiles touch Seanime code is listed in
 [internal/modules/profiles/HOOKS.md](../../internal/modules/profiles/HOOKS.md). Tests sit next
-to each package (`go test ./internal/modules/profiles/... ./internal/handlers/`).
+to each package (`go test ./internal/modules/profiles/... ./internal/host/`).

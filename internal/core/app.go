@@ -26,6 +26,7 @@ import (
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/player"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/torrents/torrent"
@@ -122,8 +123,8 @@ type (
 		OnFlushLogs                     func()
 
 		// Configuration and feature flags
-		FeatureFlags   FeatureFlags
-		FeatureManager *FeatureManager
+		FeatureFlags   features.FeatureFlags
+		FeatureManager *features.FeatureManager
 		// The settings in use, read by requests while a settings save replaces them (#318):
 		// read them with Settings() and SecondarySettings().
 		settings          atomic.Pointer[models.Settings]
@@ -449,7 +450,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		Playlists:                       newPlaylists(configOpts.NewPlaylists, database),
 		Config:                          cfg,
 		Flags:                           configOpts.Flags,
-		FeatureManager:                  NewFeatureManager(logger, configOpts.Flags),
+		FeatureManager:                  features.NewFeatureManager(logger, configOpts.Flags.DisableFeatures, configOpts.Flags.LockDown),
 		Database:                        database,
 		AnilistClientRef:                anilistCWRef,
 		AnilistPlatformRef:              activePlatformRef,

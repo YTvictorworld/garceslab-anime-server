@@ -176,7 +176,7 @@ server instead (one viewer at a time again).
 
 ```bash
 # Unit and handler tests (fake debrid provider, no TorBox):
-go test ./internal/modules/profiles/application/sessions/ ./internal/modules/playback/application/debridstream/ ./internal/handlers/ -run 'Viewer|Direct|Relayed|Lanes|Tracking|Disconnect|Idle'
+go test ./internal/modules/profiles/application/sessions/ ./internal/modules/playback/application/debridstream/ ./internal/host/ -run 'Viewer|Direct|Relayed|Lanes|Tracking|Disconnect|Idle'
 
 # End to end against a throwaway server with the Dummy Debrid provider:
 scripts/e2e-phase2.sh            # E2E_PORT (default 43391), E2E_DIR (default a temp dir)

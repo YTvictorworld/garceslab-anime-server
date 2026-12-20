@@ -5,7 +5,6 @@ package core
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistapi"
@@ -546,8 +545,9 @@ func (a *App) OnDirectSessionPlaying(ctx context.Context, mediaID int, episode i
 	})
 }
 
-// ErrAnilistLoginDisabled: profiles never log in to AniList (plan §3.4.3).
-var ErrAnilistLoginDisabled = fmt.Errorf("profiles don't use AniList accounts: AniList is only used anonymously")
+// ErrAnilistLoginDisabled: profiles never log in to AniList (plan §3.4.3). It is the profiles
+// contract's error (refactor step S-19 (b)), so the login route answers with the same one.
+var ErrAnilistLoginDisabled = profiles.ErrAnilistLoginDisabled
 
 //----------------------------------------------------------------------------------------------------------------------
 // Import of the server's AniList account (plan §3.5, one-time migration)

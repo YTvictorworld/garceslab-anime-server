@@ -96,3 +96,7 @@ no middleware, and the profile routes (`/api/v1/profiles...`, `/api/v1/avatars`,
 `/profile-avatars/*`) answer 404. Before S-12 it opened profiles.db and served the profile
 management routes without the profiles runtime. `mobile/` can't import a module (archtest), and
 it is planned to be parked.
+
+## Routes moved from the legacy handlers
+
+- `webapi/profiles_hooks.go` and `webapi/hooks.go` (S-19 (b), #344): the per-profile parts of the global routes (a profile's own settings fields, theme and torrent auto-select, the websocket's profile tag), moved from `internal/handlers` as the `Hooks` type, built by `NewHooks` on the module's settings store and websocket tags; the settings, system and releases modules' routes call them through their `ProfileHooks` ports. See `HOOKS.md`.

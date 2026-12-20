@@ -18,7 +18,8 @@ import (
 // Anime phase 2: a direct stream takes a viewer session, a relayed one the playback lane).
 // Refactor step S-15 (d) moved them here from internal/handlers/debrid.go; the file keeps that
 // name, so the web's endpoint group (DEBRID) doesn't change. The other debrid routes (the
-// settings, the torrents on the account) are still in internal/handlers/debrid.go.
+// settings, the torrents on the account) are the debrid module's (webapi/debrid.go, since
+// refactor step S-19 (b)).
 
 // desktopMediaPlayersFeature is the name in the answer of a stream start that asks for the parked
 // desktop media player (playbackType "default").

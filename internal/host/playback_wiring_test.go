@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"strings"
 	"testing"
@@ -35,7 +34,7 @@ func TestHostWiringMountsThePlaybackModulesRoutes(t *testing.T) {
 	t.Cleanup(func() { _ = set.stop() })
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
-	handlers.InitRoutesWithModules(app, e, set.routeSetup())
+	initRoutes(app, e, set.routeSetup())
 	s := &wiredServer{t: t, e: e}
 
 	// The three routes are mounted on the server.

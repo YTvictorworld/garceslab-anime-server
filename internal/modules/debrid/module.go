@@ -15,6 +15,7 @@ import (
 	"seanime/internal/modules/debrid/infrastructure/realdebrid"
 	"seanime/internal/modules/debrid/infrastructure/sqlite"
 	"seanime/internal/modules/debrid/infrastructure/torbox"
+	"seanime/internal/modules/debrid/webapi"
 
 	"github.com/rs/zerolog"
 )
@@ -31,8 +32,9 @@ type Deps struct {
 	DummyEnabled bool
 }
 
-// Module is the debrid module. It has no routes and no background work yet: the debrid
-// endpoints are still legacy code (internal/handlers); the debrid client is the playback module's.
+// Module is the debrid module. It has no routes of its own and no background work yet: the debrid
+// routes are its Web (NewWeb, refactor step S-19 (b)), which host mounts; the debrid client is the
+// playback module's.
 type Module struct {
 	deps           Deps
 	transferHashes *sqlite.TransferHashes
@@ -73,6 +75,20 @@ func (m *Module) NewProvider(name string) (debrid.Provider, bool) {
 		return nil, false
 	}
 }
+
+// Web is the debrid routes that moved from internal/handlers (refactor step S-19 (b)): the debrid
+// settings and the torrents on the debrid account. internal/host builds them with NewWeb and
+// mounts them on the normal server and on the mobile server, which has no debrid module.
+type (
+	Web         = webapi.Handler
+	WebDeps     = webapi.Deps
+	WebApp      = webapi.App
+	WebSecurity = webapi.Security
+)
+
+// NewWeb builds the debrid routes from the legacy app (an adapter over core.App) and the security
+// module's checks.
+func NewWeb(deps WebDeps) *Web { return webapi.NewHandler(deps) }
 
 // Models are the GORM models of the module's own tables in seanime.db. internal/host passes them
 // to the app database, which migrates them with its own models.
