@@ -299,14 +299,8 @@ type Mal struct {
 // ScanSummary (scan_summaries) is the parked local library scanner's: it is in
 // internal/parked/scanner/models (refactor step S-16b).
 
-// +---------------------+
-// |     Auto Select     |
-// +---------------------+
-
-type AutoSelectProfile struct {
-	BaseModel
-	Value []byte `gorm:"column:value" json:"value"`
-}
+// AutoSelectProfile (auto_select_profiles) is in internal/modules/releases/infrastructure/sqlite
+// since refactor step S-19 (c).
 
 // +---------------------+
 // |   Auto Downloader   |

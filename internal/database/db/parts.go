@@ -3,6 +3,7 @@ package db
 import (
 	"seanime/internal/database/models"
 	catalog "seanime/internal/modules/catalog/contracts"
+	"seanime/internal/modules/catalog/contracts/anime"
 	"time"
 
 	sharedsettings "seanime/internal/shared/settings"
@@ -69,6 +70,14 @@ type LibraryTables interface {
 	DeleteSilencedMediaEntry(id uint) error
 }
 
+// ReleasesTables is the releases module's part: the server's auto-select profile
+// (internal/modules/releases/infrastructure/sqlite).
+type ReleasesTables interface {
+	GetGlobalAutoSelectProfile() (*anime.AutoSelectProfile, error)
+	SaveAutoSelectProfile(profile *anime.AutoSelectProfile) error
+	DeleteAutoSelectProfile() error
+}
+
 // MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
 type MediaFillerItem = catalog.MediaFillerItem
 
@@ -78,4 +87,5 @@ type Parts struct {
 	AppSettings AppSettings
 	Catalog     CatalogTables
 	Library     LibraryTables
+	Releases    ReleasesTables
 }

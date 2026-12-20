@@ -22,6 +22,7 @@ type Database struct {
 	AppSettings
 	CatalogTables
 	LibraryTables
+	ReleasesTables
 	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
 	// settings (refactor step S-13: they were the package variables CurrentDebridSettings and
 	// CurrentDummyDebridSettings); see settings.go.
@@ -83,12 +84,13 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) 
 	}
 
 	database := &Database{
-		handle:        handle,
-		gormdb:        handle.Gorm(),
-		Logger:        logger,
-		AppSettings:   parts.AppSettings,
-		CatalogTables: parts.Catalog,
-		LibraryTables: parts.Library,
+		handle:         handle,
+		gormdb:         handle.Gorm(),
+		Logger:         logger,
+		AppSettings:    parts.AppSettings,
+		CatalogTables:  parts.Catalog,
+		LibraryTables:  parts.Library,
+		ReleasesTables: parts.Releases,
 
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,

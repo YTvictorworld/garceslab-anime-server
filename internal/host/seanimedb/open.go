@@ -15,6 +15,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/library"
+	"seanime/internal/modules/releases"
 	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
 	"time"
@@ -91,6 +92,7 @@ func parts(handle *sqlitex.DB, logger *zerolog.Logger, stores db.Options) db.Par
 		AppSettings: settings.NewSeanimeDBStore(handle, logger, stores.SettingsStore),
 		Catalog:     catalog.NewSeanimeDBStore(handle, logger),
 		Library:     library.NewSeanimeDBStore(handle, logger),
+		Releases:    releases.NewSeanimeDBStore(handle),
 	}
 }
 
