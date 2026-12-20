@@ -1,6 +1,7 @@
 package cassette
 
 import (
+	"fmt"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"time"
 )
@@ -52,6 +53,37 @@ type Settings struct {
 	// previousStopLimit is defaultPreviousStopLimit when zero (tests change it). It is read when a
 	// pipeline is made.
 	previousStopLimit time.Duration
+
+	// hooks are seams for tests (all nil in production). Set them before the first request.
+	hooks testHooks
+}
+
+// testHooks run at the start of the background goroutines' work, so a test can make one panic
+// there and check the operation fails cleanly instead of taking the server down (#336).
+type testHooks struct {
+	sessionInit   func()            // NewSession's wait for the keyframes
+	extraction    func()            // the keyframe extraction (keyframeCache)
+	videoSegment  func()            // the worker of GetVideoSegment
+	headStarting  func(start int32) // runHead, once the head holds its slots, before ffmpeg starts
+	segmentListed func()            // readSegments, for each segment ffmpeg lists
+	reap          func()            // reapProcess, before it waits for ffmpeg
+	clientUpdate  func()            // the client tracker, for each client update
+}
+
+// runHook calls hook when a test set it.
+func runHook(hook func()) {
+	if hook != nil {
+		hook()
+	}
+}
+
+// panicModule names the transcoder in the logs of a recovered panic.
+const panicModule = "transcoder/cassette"
+
+// errPanicked is what an operation whose background goroutine panicked answers (a function, not a
+// package variable: module rule).
+func errPanicked(what string) error {
+	return fmt.Errorf("cassette: unexpected error while %s, please report it", what)
 }
 
 func (s *Settings) previousStopWait() time.Duration {
