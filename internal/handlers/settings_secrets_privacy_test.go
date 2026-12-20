@@ -274,8 +274,8 @@ func TestServerStillUsesTheSecretsAfterAClientSave(t *testing.T) {
 	code, res := env.rawCall("PATCH", "/api/v1/settings", "web", "", b)
 	require.Equal(t, http.StatusOK, code, res)
 
-	require.NotNil(t, env.app.Settings, "the running settings were not refreshed")
-	assert.Equal(t, fakeSettingsSecrets, storedSettingsSecrets(env.app.Settings), "the running settings lost the secrets")
+	require.NotNil(t, env.app.Settings(), "the running settings were not refreshed")
+	assert.Equal(t, fakeSettingsSecrets, storedSettingsSecrets(env.app.Settings()), "the running settings lost the secrets")
 }
 
 // Review of #288: a client can't read the qBittorrent password, so it must not be able to send it

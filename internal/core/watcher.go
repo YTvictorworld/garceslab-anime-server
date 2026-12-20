@@ -9,10 +9,11 @@ import (
 // UpdateLibrarySize computes the size of the library folders and stores it (LibrarySize). It
 // runs in a goroutine at startup and on every settings save, while requests read the size.
 func (a *App) UpdateLibrarySize(refreshAC bool) {
-	if a.Settings == nil || a.Settings.Library == nil {
+	settings := a.Settings()
+	if settings == nil || settings.Library == nil {
 		return
 	}
-	paths := a.Settings.Library.GetLibraryPaths()
+	paths := settings.Library.GetLibraryPaths()
 	if len(paths) == 0 {
 		return
 	}

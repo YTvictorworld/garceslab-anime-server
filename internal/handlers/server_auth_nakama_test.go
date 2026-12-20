@@ -26,10 +26,10 @@ func TestParkedNakamaPathsDontBypassTheFailedLoginLimit(t *testing.T) {
 		Config:             &core.Config{},
 		Logger:             &logger,
 		ServerPasswordHash: util.HashSHA256Hex("server-password"),
-		Settings: &models.Settings{
-			Nakama: &models.NakamaSettings{Enabled: true, IsHost: true, HostPassword: ""},
-		},
 	}
+	app.SetSettings(&models.Settings{
+		Nakama: &models.NakamaSettings{Enabled: true, IsHost: true, HostPassword: ""},
+	})
 	app.Config.Server.Password = "server-password"
 	h := &Handler{App: app}
 

@@ -102,7 +102,7 @@ func (h *Handler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
 		return err
 	}
 
-	if err := h.guardPrivilegedMediastream(c, h.App.SecondarySettings.Mediastream); err != nil {
+	if err := h.guardPrivilegedMediastream(c, h.App.SecondarySettings().Mediastream); err != nil {
 		return err
 	}
 
@@ -155,7 +155,7 @@ func (h *Handler) HandlePreloadMediastreamMediaContainer(c echo.Context) error {
 		return err
 	}
 
-	if err := h.guardPrivilegedMediastream(c, h.App.SecondarySettings.Mediastream); err != nil {
+	if err := h.guardPrivilegedMediastream(c, h.App.SecondarySettings().Mediastream); err != nil {
 		return err
 	}
 
@@ -235,7 +235,7 @@ func (h *Handler) HandleMediastreamFile(c echo.Context) error {
 	client := "1"
 	fp := c.QueryParam("path")
 	fp = util.ResolvePhysicalPath(fp)
-	libraryPaths := h.App.Settings.GetLibrary().GetLibraryPaths()
+	libraryPaths := h.App.Settings().GetLibrary().GetLibraryPaths()
 	return h.App.MediastreamRepository.ServeEchoFile(c, fp, client, libraryPaths)
 }
 
@@ -265,7 +265,7 @@ func (h *Handler) HandleMediastreamLocalSubtitles(c echo.Context) error {
 		return err
 	}
 
-	libraryPaths := h.App.Settings.GetLibrary().GetLibraryPaths()
+	libraryPaths := h.App.Settings().GetLibrary().GetLibraryPaths()
 	inLibrary := false
 	for _, libraryPath := range libraryPaths {
 		if util.IsFileUnderDir(fp, libraryPath) {

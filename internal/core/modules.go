@@ -238,7 +238,7 @@ func (a *App) InitOrRefreshModules() {
 		return
 	}
 
-	a.Settings = settings // Store settings instance in app
+	a.settings.Store(settings) // Store settings instance in app
 	if settings.Library != nil {
 		a.LibraryDir = settings.GetLibrary().LibraryPath
 
@@ -256,7 +256,7 @@ func (a *App) InitOrRefreshModules() {
 	// +---------------------+
 	// Refresh settings of modules that were initialized in initModulesOnce
 
-	notifier.GlobalNotifier.SetSettings(a.Config.Data.AppDataDir, a.Settings.GetNotifications(), a.Logger)
+	notifier.GlobalNotifier.SetSettings(a.Config.Data.AppDataDir, settings.GetNotifications(), a.Logger)
 
 	// Refresh updater settings
 	if settings.Library != nil {
@@ -285,8 +285,8 @@ func (a *App) InitOrRefreshModules() {
 		// The desktop media players are parked (internal/parked/mediaplayers): their settings
 		// still load and save, and nothing reads the player parts.
 		a.DirectStreamManager.SetSettings(&player.DirectStreamSettings{
-			AutoPlayNextEpisode: a.Settings.GetLibrary().AutoPlayNextEpisode,
-			AutoUpdateProgress:  a.Settings.GetLibrary().AutoUpdateProgress,
+			AutoPlayNextEpisode: settings.GetLibrary().AutoPlayNextEpisode,
+			AutoUpdateProgress:  settings.GetLibrary().AutoUpdateProgress,
 		})
 
 		// Direct streams always open in the video core (directstream.GetPlaybackTarget): the
@@ -380,7 +380,7 @@ func (a *App) InitOrRefreshMediastreamSettings() {
 		}
 	}()
 
-	a.SecondarySettings.Mediastream = settings
+	a.secondarySettings.mediastream.Store(settings)
 }
 
 // InitOrRefreshTorrentstreamSettings will initialize or refresh the mediastream settings.
@@ -436,7 +436,7 @@ func (a *App) InitOrRefreshTorrentstreamSettings() {
 
 	// Set torrent streaming settings in secondary settings
 	// so the client can use them
-	a.SecondarySettings.Torrentstream = settings
+	a.secondarySettings.torrentstream.Store(settings)
 }
 
 func (a *App) InitOrRefreshDebridSettings() {
@@ -462,7 +462,7 @@ func (a *App) InitOrRefreshDebridSettings() {
 		}
 	}
 
-	a.SecondarySettings.Debrid = settings
+	a.secondarySettings.debrid.Store(settings)
 
 	if a.playbackParts == nil {
 		return // no debrid client (tests without ConfigOptions.NewPlayback)
@@ -500,7 +500,7 @@ func (a *App) InitOrRefreshDummyDebridSettings() {
 		}
 	}
 
-	a.SecondarySettings.DummyDebrid = settings
+	a.secondarySettings.dummyDebrid.Store(settings)
 }
 
 // InitOrRefreshAnilistData will initialize the Anilist anime collection and the account.
@@ -552,11 +552,12 @@ func (a *App) InitOrRefreshAnilistData() {
 func (a *App) performActionsOnce() {
 
 	go func() {
-		if a.Settings == nil || a.Settings.Library == nil {
+		settings := a.Settings()
+		if settings == nil || settings.Library == nil {
 			return
 		}
 
-		if a.Settings.GetLibrary().OpenWebURLOnStart {
+		if settings.GetLibrary().OpenWebURLOnStart {
 			// Open the web URL
 			err := browser.OpenURL(a.Config.GetServerURI("127.0.0.1"))
 			if err != nil {

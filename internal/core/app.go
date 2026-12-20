@@ -119,15 +119,12 @@ type (
 		OnFlushLogs                     func()
 
 		// Configuration and feature flags
-		FeatureFlags      FeatureFlags
-		FeatureManager    *FeatureManager
-		Settings          *models.Settings
-		SecondarySettings struct {
-			Mediastream   *models.MediastreamSettings
-			Torrentstream *models.TorrentstreamSettings
-			Debrid        *models.DebridSettings
-			DummyDebrid   *models.DummyDebridSettings
-		}
+		FeatureFlags   FeatureFlags
+		FeatureManager *FeatureManager
+		// The settings in use, read by requests while a settings save replaces them (#318):
+		// read them with Settings() and SecondarySettings().
+		settings          atomic.Pointer[models.Settings]
+		secondarySettings secondarySettingsRefs
 
 		// Metadata
 		Version string
@@ -434,53 +431,47 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	}
 
 	app = &App{
-		ServerLocalAccountCollection: serverLocalAccountCollection,
-		newDebridProviders:           configOpts.DebridProviders,
-		newContinuity:                configOpts.NewContinuity,
-		newReleases:                  configOpts.NewReleases,
-		newEpisodeAvailability:       configOpts.NewEpisodeAvailability,
-		newPlayback:                  configOpts.NewPlayback,
-		Playlists:                    newPlaylists(configOpts.NewPlaylists, database),
-		Config:                       cfg,
-		Flags:                        configOpts.Flags,
-		FeatureManager:               NewFeatureManager(logger, configOpts.Flags),
-		Database:                     database,
-		AnilistClientRef:             anilistCWRef,
-		AnilistPlatformRef:           activePlatformRef,
-		AnilistTransport:             anilistTransport,
-		AnilistHealth:                anilistHealth,
-		CatalogCache:                 catalogCache,
-		WSEventManager:               wsEventManager,
-		AnilistCacheDir:              anilistCacheDir,
-		Logger:                       logger,
-		Version:                      constants.Version,
-		Updater:                      updater.New(constants.Version, logger, wsEventManager),
-		FileCacher:                   fileCacher,
-		MetadataProviderRef:          metadataProviderRef,
-		ExtensionRepository:          extensionRepository,
-		eventBus:                     eventBus,
-		extensionsParts:              extensionsParts,
-		ExtensionBankRef:             extensionBankRef,
-		TorrentRepository:            nil, // Initialized in App.initModulesOnce
-		FillerManager:                nil, // Initialized in App.initModulesOnce
-		episodeAvailability:          nil, // Initialized in App.initModulesOnce
-		MediastreamRepository:        nil, // Initialized in App.initModulesOnce
-		TorrentstreamRepository:      nil, // Initialized in App.initModulesOnce
-		ContinuityManager:            nil, // Initialized in App.initModulesOnce
-		DebridClientRepository:       nil, // Initialized in App.initModulesOnce
-		DirectStreamManager:          nil, // Initialized in App.initModulesOnce
-		VideoCore:                    nil, // Initialized in App.initModulesOnce
-		MediacoreCoordinator:         nil, // Initialized in App.initModulesOnce
-		LibraryExplorer:              nil, // Initialized in App.initModulesOnce
-		previousVersion:              previousVersion,
-		FeatureFlags:                 NewFeatureFlags(cfg, logger),
-		IsDesktopSidecar:             configOpts.Flags.IsDesktopSidecar,
-		SecondarySettings: struct {
-			Mediastream   *models.MediastreamSettings
-			Torrentstream *models.TorrentstreamSettings
-			Debrid        *models.DebridSettings
-			DummyDebrid   *models.DummyDebridSettings
-		}{Mediastream: nil, Torrentstream: nil, Debrid: nil, DummyDebrid: nil},
+		ServerLocalAccountCollection:    serverLocalAccountCollection,
+		newDebridProviders:              configOpts.DebridProviders,
+		newContinuity:                   configOpts.NewContinuity,
+		newReleases:                     configOpts.NewReleases,
+		newEpisodeAvailability:          configOpts.NewEpisodeAvailability,
+		newPlayback:                     configOpts.NewPlayback,
+		Playlists:                       newPlaylists(configOpts.NewPlaylists, database),
+		Config:                          cfg,
+		Flags:                           configOpts.Flags,
+		FeatureManager:                  NewFeatureManager(logger, configOpts.Flags),
+		Database:                        database,
+		AnilistClientRef:                anilistCWRef,
+		AnilistPlatformRef:              activePlatformRef,
+		AnilistTransport:                anilistTransport,
+		AnilistHealth:                   anilistHealth,
+		CatalogCache:                    catalogCache,
+		WSEventManager:                  wsEventManager,
+		AnilistCacheDir:                 anilistCacheDir,
+		Logger:                          logger,
+		Version:                         constants.Version,
+		Updater:                         updater.New(constants.Version, logger, wsEventManager),
+		FileCacher:                      fileCacher,
+		MetadataProviderRef:             metadataProviderRef,
+		ExtensionRepository:             extensionRepository,
+		eventBus:                        eventBus,
+		extensionsParts:                 extensionsParts,
+		ExtensionBankRef:                extensionBankRef,
+		TorrentRepository:               nil, // Initialized in App.initModulesOnce
+		FillerManager:                   nil, // Initialized in App.initModulesOnce
+		episodeAvailability:             nil, // Initialized in App.initModulesOnce
+		MediastreamRepository:           nil, // Initialized in App.initModulesOnce
+		TorrentstreamRepository:         nil, // Initialized in App.initModulesOnce
+		ContinuityManager:               nil, // Initialized in App.initModulesOnce
+		DebridClientRepository:          nil, // Initialized in App.initModulesOnce
+		DirectStreamManager:             nil, // Initialized in App.initModulesOnce
+		VideoCore:                       nil, // Initialized in App.initModulesOnce
+		MediacoreCoordinator:            nil, // Initialized in App.initModulesOnce
+		LibraryExplorer:                 nil, // Initialized in App.initModulesOnce
+		previousVersion:                 previousVersion,
+		FeatureFlags:                    NewFeatureFlags(cfg, logger),
+		IsDesktopSidecar:                configOpts.Flags.IsDesktopSidecar,
 		SelfUpdater:                     selfupdater,
 		moduleMu:                        sync.Mutex{},
 		OnRefreshAnilistCollectionFuncs: result.NewMap[string, func()](),
