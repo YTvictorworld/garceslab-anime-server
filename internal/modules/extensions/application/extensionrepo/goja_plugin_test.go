@@ -1171,7 +1171,11 @@ func TestGojaPluginStorage(t *testing.T) {
 
 	manager.PrintPluginPoolMetrics(opts.ID)
 
-	time.Sleep(2 * time.Second)
+	// Wait for the 1.5 s timeout to have run (the hook below expects its value), not a fixed 2 s:
+	// on a busy machine a storage write in the 1 s timeout took 4 s, so the hook ran first.
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("expectedValue3") != nil
+	}, 30*time.Second, 10*time.Millisecond)
 
 	_, err = anilistPlatform.GetAnime(t.Context(), 178022)
 	require.NoError(t, err)
