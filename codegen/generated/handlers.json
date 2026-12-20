@@ -2063,6 +2063,7 @@
       "HandleDebridGetTorrentFilePreviews",
       "",
       "\t@summary get list of torrent files",
+      "\t@desc An empty list means the release holds no video file. A failure answers 500 with \"errorCode\": FILE_LIST_PENDING (the file list couldn't be read in time; \"details.canStartWithoutFile\" tells whether auto-select or a start without a file can still play it), DEBRID_ERROR or INVALID_TORRENT, and \"retryable\".",
       "\t@returns []playback.FilePreview",
       "\t@route /api/v1/debrid/torrents/file-previews [POST]",
       ""
@@ -2071,7 +2072,9 @@
     "filename": "debrid.go",
     "api": {
       "summary": "get list of torrent files",
-      "descriptions": [],
+      "descriptions": [
+        "An empty list means the release holds no video file. A failure answers 500 with \"errorCode\": FILE_LIST_PENDING (the file list couldn't be read in time; \"details.canStartWithoutFile\" tells whether auto-select or a start without a file can still play it), DEBRID_ERROR or INVALID_TORRENT, and \"retryable\"."
+      ],
       "endpoint": "/api/v1/debrid/torrents/file-previews",
       "methods": [
         "POST"
@@ -5724,6 +5727,7 @@
       "",
       "\t@summary get list of torrent files from a batch",
       "\t@desc This returns a list of file previews from the torrent",
+      "\t@desc A failure answers 500 with \"errorCode\": FILE_LIST_PENDING (the peers didn't send the file list in time), TORRENT_ERROR or INVALID_TORRENT, and \"retryable\".",
       "\t@returns []torrentstream.FilePreview",
       "\t@route /api/v1/torrentstream/torrent-file-previews [POST]",
       ""
@@ -5733,7 +5737,8 @@
     "api": {
       "summary": "get list of torrent files from a batch",
       "descriptions": [
-        "This returns a list of file previews from the torrent"
+        "This returns a list of file previews from the torrent",
+        "A failure answers 500 with \"errorCode\": FILE_LIST_PENDING (the peers didn't send the file list in time), TORRENT_ERROR or INVALID_TORRENT, and \"retryable\"."
       ],
       "endpoint": "/api/v1/torrentstream/torrent-file-previews",
       "methods": [

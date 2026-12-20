@@ -45,6 +45,21 @@ type (
 		lastFileCleanup        time.Time
 		lastMetadataDuration   time.Duration // Track the duration of the last metadata fetch
 		lastProgressLog        time.Time     // Track when we last logged progress
+
+		// Garceslab Anime (#151): callers waiting for each torrent's metadata. The torrent client
+		// returns the same torrent for a hash that is already added, so the file chooser and a
+		// stream start on the same release share it; the one that gives up drops it only when
+		// nobody else waits (awaitInfo). Guarded by waitersMu, which also covers adding a torrent
+		// and dropping an abandoned one, so a new caller can't join a torrent being dropped.
+		waitersMu sync.Mutex
+		waiters   map[metainfo.Hash]int
+		// claimed: hashes a stream start or auto-select added (not only the file chooser); the
+		// idle cleanup never drops them. idleTimers: the pending idle cleanup per hash. Both
+		// guarded by waitersMu.
+		claimed    map[metainfo.Hash]bool
+		idleTimers map[metainfo.Hash]*idleTimer
+		// afterFunc is time.AfterFunc (returning the timer's Stop); tests replace it.
+		afterFunc func(time.Duration, func()) func() bool
 	}
 
 	TorrentStatus struct {
@@ -285,6 +300,20 @@ func (c *Client) GetExternalPlayerStreamingUrl() string {
 }
 
 func (c *Client) AddTorrent(ctx context.Context, id string) (*torrent.Torrent, error) {
+	return c.addTorrent(ctx, id, false)
+}
+
+// AddTorrentForPreview is AddTorrent for the file chooser (Garceslab Anime #151): a torrent only
+// the file chooser added is dropped after previewIdleDrop without use (scheduleIdleDrop).
+func (c *Client) AddTorrentForPreview(ctx context.Context, id string) (*torrent.Torrent, error) {
+	t, err := c.addTorrent(ctx, id, true)
+	if err == nil {
+		c.scheduleIdleDrop(t)
+	}
+	return t, err
+}
+
+func (c *Client) addTorrent(ctx context.Context, id string, preview bool) (*torrent.Torrent, error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -292,27 +321,148 @@ func (c *Client) AddTorrent(ctx context.Context, id string) (*torrent.Torrent, e
 		return nil, errors.New("torrent client is not initialized")
 	}
 
-	if strings.HasPrefix(id, "magnet") {
-		t, err := c.addTorrentMagnet(ctx, id)
-		if err == nil {
-			c.dropExcessTorrents(t.InfoHash())
-		}
-		return t, err
+	var t *torrent.Torrent
+	var err error
+	switch {
+	case strings.HasPrefix(id, "magnet"):
+		t, err = c.addTorrentMagnet(ctx, id, preview)
+	case strings.HasPrefix(id, "http"):
+		t, err = c.addTorrentFromDownloadURL(ctx, id, preview)
+	default:
+		t, err = c.addTorrentFromFile(ctx, id, preview)
 	}
-
-	if strings.HasPrefix(id, "http") {
-		t, err := c.addTorrentFromDownloadURL(ctx, id)
-		if err == nil {
-			c.dropExcessTorrents(t.InfoHash())
-		}
-		return t, err
-	}
-
-	t, err := c.addTorrentFromFile(ctx, id)
 	if err == nil {
 		c.dropExcessTorrents(t.InfoHash())
 	}
 	return t, err
+}
+
+// errTorrentInfoTimeout: the torrent's peers didn't send its metadata (its file list) in time.
+// Garceslab Anime #151: a sentinel, so the file chooser can tell it from a failure.
+var errTorrentInfoTimeout = errors.New("timeout waiting for torrent info")
+
+// metadataWait is how long a caller waits for a torrent's metadata at most.
+const metadataWait = 1 * time.Minute
+
+// addWaiting adds a torrent with add and registers the caller as waiting for its metadata, both
+// under waitersMu (see Client.waiters).
+// A caller that isn't the file chooser (preview false) claims the hash: the idle cleanup leaves it.
+func (c *Client) addWaiting(preview bool, add func(*torrent.Client) (*torrent.Torrent, error)) (*torrent.Torrent, error) {
+	c.waitersMu.Lock()
+	defer c.waitersMu.Unlock()
+	t, err := add(c.torrentClient.MustGet())
+	if err != nil {
+		return nil, err
+	}
+	if c.waiters == nil {
+		c.waiters = map[metainfo.Hash]int{}
+	}
+	c.waiters[t.InfoHash()]++
+	if !preview {
+		if c.claimed == nil {
+			c.claimed = map[metainfo.Hash]bool{}
+		}
+		c.claimed[t.InfoHash()] = true
+	}
+	return t, nil
+}
+
+// idleTimer is one scheduled idle cleanup; a replaced one that fires anyway does nothing.
+type idleTimer struct{ stop func() bool }
+
+// previewIdleDrop is how long a torrent only the file chooser added stays without use: it
+// announces itself and keeps peer connections until it is dropped.
+const previewIdleDrop = 3 * time.Minute
+
+// scheduleIdleDrop drops t after previewIdleDrop unless a stream start or auto-select claimed it
+// meanwhile or someone waits for its metadata (Garceslab Anime #151: the file chooser no longer
+// drops the torrent right after reading its list, because a start may share it). A new schedule
+// for the same hash replaces the previous one.
+func (c *Client) scheduleIdleDrop(t *torrent.Torrent) {
+	hash := t.InfoHash()
+	c.waitersMu.Lock()
+	defer c.waitersMu.Unlock()
+	if c.claimed[hash] {
+		return
+	}
+	if c.idleTimers == nil {
+		c.idleTimers = map[metainfo.Hash]*idleTimer{}
+	}
+	if prev, ok := c.idleTimers[hash]; ok {
+		prev.stop()
+	}
+	afterFunc := c.afterFunc
+	if afterFunc == nil {
+		afterFunc = func(d time.Duration, f func()) func() bool { return time.AfterFunc(d, f).Stop }
+	}
+	me := &idleTimer{}
+	c.idleTimers[hash] = me
+	me.stop = afterFunc(previewIdleDrop, func() {
+		c.waitersMu.Lock()
+		if c.idleTimers[hash] != me { // replaced or forgotten
+			c.waitersMu.Unlock()
+			return
+		}
+		delete(c.idleTimers, hash)
+		drop := !c.claimed[hash] && c.waiters[hash] == 0
+		if drop {
+			t.Drop()
+		}
+		c.waitersMu.Unlock()
+		if drop {
+			c.repository.logger.Debug().Msgf("torrentstream: Dropped idle file chooser torrent %s", hash)
+			c.removeTorrentFiles(hash)
+		}
+	})
+}
+
+// forgetLocked forgets what is known about a dropped hash. waitersMu is held.
+func (c *Client) forgetLocked(hash metainfo.Hash) {
+	delete(c.claimed, hash)
+	if it, ok := c.idleTimers[hash]; ok {
+		it.stop()
+		delete(c.idleTimers, hash)
+	}
+}
+
+// awaitInfo waits for t's metadata (until ctx ends, t is closed or metadataWait passes) and
+// unregisters the caller that addWaiting registered. A caller that gives up drops t only when no
+// other caller still waits for it (Garceslab Anime #151: before, the file chooser's timeout
+// dropped the torrent a stream start on the same release was waiting for, and the other way
+// round). A torrent that has its metadata is never dropped here: dropExcessTorrents cleans up.
+func (c *Client) awaitInfo(ctx context.Context, t *torrent.Torrent) error {
+	c.repository.logger.Trace().Msgf("torrentstream: Waiting to retrieve torrent info")
+	startMetadata := time.Now()
+	var err error
+	select {
+	case <-t.GotInfo():
+	case <-t.Closed():
+		err = errors.New("torrent closed")
+	case <-ctx.Done():
+		err = ctx.Err()
+	case <-time.After(metadataWait):
+		err = errTorrentInfoTimeout
+	}
+
+	c.waitersMu.Lock()
+	hash := t.InfoHash()
+	c.waiters[hash]--
+	last := c.waiters[hash] <= 0
+	if last {
+		delete(c.waiters, hash)
+	}
+	if err != nil && last {
+		t.Drop() // nobody else waits for it
+		c.forgetLocked(hash)
+	}
+	c.waitersMu.Unlock()
+
+	if err != nil {
+		return err
+	}
+	c.lastMetadataDuration = time.Since(startMetadata)
+	c.onTorrentInfoLoaded(t)
+	return nil
 }
 
 var eTrackers = []string{
@@ -357,67 +507,39 @@ func (c *Client) onTorrentInfoLoaded(t *torrent.Torrent) {
 	}
 }
 
-func (c *Client) addTorrentMagnet(ctx context.Context, magnet string) (*torrent.Torrent, error) {
+func (c *Client) addTorrentMagnet(ctx context.Context, magnet string, preview bool) (*torrent.Torrent, error) {
 	if c.torrentClient.IsAbsent() {
 		return nil, errors.New("torrent client is not initialized")
 	}
 
-	t, err := c.torrentClient.MustGet().AddMagnet(magnet)
+	t, err := c.addWaiting(preview, func(tc *torrent.Client) (*torrent.Torrent, error) { return tc.AddMagnet(magnet) })
 	if err != nil {
 		return nil, err
 	}
-
-	c.repository.logger.Trace().Msgf("torrentstream: Waiting to retrieve torrent info")
-	startMetadata := time.Now()
-	select {
-	case <-t.GotInfo():
-		c.lastMetadataDuration = time.Since(startMetadata)
-		c.onTorrentInfoLoaded(t)
-		break
-	case <-t.Closed():
-		//t.Drop()
-		return nil, errors.New("torrent closed")
-	case <-ctx.Done():
-		t.Drop()
-		return nil, ctx.Err()
-	case <-time.After(1 * time.Minute):
-		t.Drop()
-		return nil, errors.New("timeout waiting for torrent info")
+	if err := c.awaitInfo(ctx, t); err != nil {
+		return nil, err
 	}
 	c.repository.logger.Info().Msgf("torrentstream: Torrent added: %s", t.InfoHash().HexString())
 	return t, nil
 }
 
-func (c *Client) addTorrentFromFile(ctx context.Context, fp string) (*torrent.Torrent, error) {
+func (c *Client) addTorrentFromFile(ctx context.Context, fp string, preview bool) (*torrent.Torrent, error) {
 	if c.torrentClient.IsAbsent() {
 		return nil, errors.New("torrent client is not initialized")
 	}
 
-	t, err := c.torrentClient.MustGet().AddTorrentFromFile(fp)
+	t, err := c.addWaiting(preview, func(tc *torrent.Client) (*torrent.Torrent, error) { return tc.AddTorrentFromFile(fp) })
 	if err != nil {
 		return nil, err
 	}
-	c.repository.logger.Trace().Msgf("torrentstream: Waiting to retrieve torrent info")
-	startMetadata := time.Now()
-	select {
-	case <-t.GotInfo():
-		c.lastMetadataDuration = time.Since(startMetadata)
-		c.onTorrentInfoLoaded(t)
-		break
-	case <-t.Closed():
-		return nil, errors.New("torrent closed")
-	case <-ctx.Done():
-		t.Drop()
-		return nil, ctx.Err()
-	case <-time.After(1 * time.Minute):
-		t.Drop()
-		return nil, errors.New("timeout waiting for torrent info")
+	if err := c.awaitInfo(ctx, t); err != nil {
+		return nil, err
 	}
 	c.repository.logger.Info().Msgf("torrentstream: Torrent added: %s", t.InfoHash().AsString())
 	return t, nil
 }
 
-func (c *Client) addTorrentFromDownloadURL(ctx context.Context, url string) (*torrent.Torrent, error) {
+func (c *Client) addTorrentFromDownloadURL(ctx context.Context, url string, preview bool) (*torrent.Torrent, error) {
 	if c.torrentClient.IsAbsent() {
 		return nil, errors.New("torrent client is not initialized")
 	}
@@ -444,26 +566,12 @@ func (c *Client) addTorrentFromDownloadURL(ctx context.Context, url string) (*to
 		return nil, err
 	}
 
-	t, err := c.torrentClient.MustGet().AddTorrentFromFile(file.Name())
+	t, err := c.addWaiting(preview, func(tc *torrent.Client) (*torrent.Torrent, error) { return tc.AddTorrentFromFile(file.Name()) })
 	if err != nil {
 		return nil, err
 	}
-	c.repository.logger.Trace().Msgf("torrentstream: Waiting to retrieve torrent info")
-	startMetadata := time.Now()
-	select {
-	case <-t.GotInfo():
-		c.lastMetadataDuration = time.Since(startMetadata)
-		c.onTorrentInfoLoaded(t)
-		break
-	case <-t.Closed():
-		t.Drop()
-		return nil, errors.New("torrent closed")
-	case <-ctx.Done():
-		t.Drop()
-		return nil, ctx.Err()
-	case <-time.After(1 * time.Minute):
-		t.Drop()
-		return nil, errors.New("timeout waiting for torrent info")
+	if err := c.awaitInfo(ctx, t); err != nil {
+		return nil, err
 	}
 	c.repository.logger.Info().Msgf("torrentstream: Added torrent: %s", t.InfoHash().AsString())
 	return t, nil
@@ -634,17 +742,24 @@ func (c *Client) dropExcessTorrents(keep ...metainfo.Hash) {
 		keepHashes[prepared.Torrent.InfoHash()] = true
 	}
 
-	// Drop torrents that aren't in the keep list
-	droppedCount := 0
+	// Drop torrents that aren't in the keep list. Garceslab Anime (#151): nor one someone still
+	// waits for (a stream start of another release waiting for its metadata): under waitersMu,
+	// like the waits (lock order: waitersMu, then the torrent client's).
+	var dropped []metainfo.Hash
+	c.waitersMu.Lock()
 	for _, t := range c.torrentClient.MustGet().Torrents() {
 		infoHash := t.InfoHash()
-		if !keepHashes[infoHash] {
+		if !keepHashes[infoHash] && c.waiters[infoHash] == 0 {
 			c.repository.logger.Trace().Msgf("torrentstream: Dropping excess torrent: %s", infoHash)
 			t.Drop()
-			droppedCount++
-
-			c.removeTorrentFiles(infoHash)
+			c.forgetLocked(infoHash)
+			dropped = append(dropped, infoHash)
 		}
+	}
+	c.waitersMu.Unlock()
+	droppedCount := len(dropped)
+	for _, infoHash := range dropped {
+		c.removeTorrentFiles(infoHash)
 	}
 
 	if droppedCount > 0 {

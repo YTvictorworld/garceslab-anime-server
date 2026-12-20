@@ -386,6 +386,7 @@ func (h *Handler) HandleDebridGetTorrentInfo(c echo.Context) error {
 // HandleDebridGetTorrentFilePreviews
 //
 //	@summary get list of torrent files
+//	@desc An empty list means the release holds no video file. A failure answers 500 with "errorCode": FILE_LIST_PENDING (the file list couldn't be read in time; "details.canStartWithoutFile" tells whether auto-select or a start without a file can still play it), DEBRID_ERROR or INVALID_TORRENT, and "retryable".
 //	@returns []playback.FilePreview
 //	@route /api/v1/debrid/torrents/file-previews [POST]
 func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
@@ -406,7 +407,8 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 
 	magnet, err := h.App.TorrentRepository().ResolveMagnetLink(b.Torrent)
 	if err != nil {
-		return httpx.Error(c, logging.RedactError(err))
+		// #151: an invalid release (INVALID_TORRENT); #278: no tracker passkey
+		return httpx.Error(c, playback.InvalidTorrentError(logging.RedactError(err).Error(), err))
 	}
 
 	b.Torrent.MagnetLink = magnet
@@ -426,6 +428,7 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 		AbsoluteOffset: absoluteOffset,
 	})
 	if err != nil {
+		// #151: with its reason ("errorCode", playback.FilePreviewsError), redacted
 		return httpx.Error(c, logging.RedactError(err))
 	}
 

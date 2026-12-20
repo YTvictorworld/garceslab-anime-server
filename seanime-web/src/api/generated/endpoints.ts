@@ -640,6 +640,11 @@ export const API_ENDPOINTS = {
             methods: ["POST"],
             endpoint: "/api/v1/debrid/torrents/info",
         },
+        /**
+         *  @description
+         *  Route get list of torrent files
+         *  An empty list means the release holds no video file. A failure answers 500 with "errorCode": FILE_LIST_PENDING (the file list couldn't be read in time; "details.canStartWithoutFile" tells whether auto-select or a start without a file can still play it), DEBRID_ERROR or INVALID_TORRENT, and "retryable".
+         */
         DebridGetTorrentFilePreviews: {
             key: "DEBRID-debrid-get-torrent-file-previews",
             methods: ["POST"],
@@ -2645,6 +2650,7 @@ export const API_ENDPOINTS = {
          *  @description
          *  Route get list of torrent files from a batch
          *  This returns a list of file previews from the torrent
+         *  A failure answers 500 with "errorCode": FILE_LIST_PENDING (the peers didn't send the file list in time), TORRENT_ERROR or INVALID_TORRENT, and "retryable".
          */
         GetTorrentstreamTorrentFilePreviews: {
             key: "TORRENTSTREAM-get-torrentstream-torrent-file-previews",

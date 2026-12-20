@@ -9,7 +9,9 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/shared/httpx"
+	"seanime/internal/shared/logging"
 	"seanime/internal/shared/parking"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
@@ -84,6 +86,7 @@ func (h *WebHandler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 //
 //	@summary get list of torrent files from a batch
 //	@desc This returns a list of file previews from the torrent
+//	@desc A failure answers 500 with "errorCode": FILE_LIST_PENDING (the peers didn't send the file list in time), TORRENT_ERROR or INVALID_TORRENT, and "retryable".
 //	@returns []torrentstream.FilePreview
 //	@route /api/v1/torrentstream/torrent-file-previews [POST]
 func (h *WebHandler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) error {
@@ -103,7 +106,8 @@ func (h *WebHandler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) e
 
 	magnet, err := h.App.TorrentRepository().ResolveMagnetLink(b.Torrent)
 	if err != nil {
-		return httpx.Error(c, err)
+		// #151: an invalid release (INVALID_TORRENT); #278: no tracker passkey
+		return httpx.Error(c, playback.InvalidTorrentError(logging.RedactError(err).Error(), err))
 	}
 
 	// Get the media metadata
@@ -121,7 +125,8 @@ func (h *WebHandler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) e
 		Media:          b.Media,
 	})
 	if err != nil {
-		return httpx.Error(c, err)
+		// #151: with its reason ("errorCode", playback.FilePreviewsError), redacted
+		return httpx.Error(c, logging.RedactError(err))
 	}
 
 	return httpx.Data(c, files)

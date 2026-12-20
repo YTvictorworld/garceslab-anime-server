@@ -5,6 +5,7 @@ package torbox
 // are listed from the account with the same IDs as a cached list.
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	debrid "seanime/internal/modules/debrid/contracts"
@@ -45,9 +46,16 @@ func TestSwarmUnavailable_KeepsAuthAndRateLimit(t *testing.T) {
 	assert.NoError(t, swarmUnavailable(nil))
 	assert.NotErrorIs(t, swarmUnavailable(debrid.ErrNotAuthenticated), debrid.ErrFileListUnavailable)
 	assert.NotErrorIs(t, swarmUnavailable(fmt.Errorf("code 429: %w", debrid.ErrRateLimited)), debrid.ErrFileListUnavailable)
-	err := swarmUnavailable(errors.New("torbox: torrent info timed out after 10s"))
+	err := swarmUnavailable(fmt.Errorf("torbox: torrent info timed out after 10s: %w", context.DeadlineExceeded))
 	assert.ErrorIs(t, err, debrid.ErrFileListUnavailable)
 	assert.Contains(t, err.Error(), "timed out after 10s")
+	// #151 review: TorBox's own failure answer is "not available yet"; an HTTP error or another
+	// failure is not, and 401/403 say "not authenticated".
+	assert.ErrorIs(t, swarmUnavailable(fmt.Errorf("torbox: Failed to get torrent info: %w", &apiFailure{detail: "not found"})), debrid.ErrFileListUnavailable)
+	assert.NotErrorIs(t, swarmUnavailable(&statusError{code: 503}), debrid.ErrFileListUnavailable)
+	assert.NotErrorIs(t, swarmUnavailable(errors.New("torbox: request failed: dial tcp: connection refused")), debrid.ErrFileListUnavailable)
+	assert.ErrorIs(t, swarmUnavailable(&statusError{code: 401}), debrid.ErrNotAuthenticated)
+	assert.ErrorIs(t, swarmUnavailable(&statusError{code: 403}), debrid.ErrNotAuthenticated)
 }
 
 func TestTorBoxIsAddedTorrentFileLister(t *testing.T) {
