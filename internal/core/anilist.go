@@ -18,32 +18,36 @@ import (
 
 // GetUser returns the currently logged-in user or a simulated one.
 func (a *App) GetUser() *user.User {
-	if a.user == nil {
+	u := a.user.Load()
+	if u == nil {
 		return user.NewSimulatedUser()
 	}
-	return a.user
+	return u
 }
+
+// ServerReady reports whether the server finished its first AniList refresh (or had nothing to
+// refresh). Safe to call while that refresh runs.
+func (a *App) ServerReady() bool { return a.serverReady.Load() }
 
 // GetUsername returns the username of the currently logged-in user
 func (a *App) GetUsername() string {
-	if a.user == nil {
+	u := a.user.Load()
+	if u == nil || u.Viewer == nil {
 		return ""
 	}
-	if a.user.Viewer == nil {
-		return ""
-	}
-	return a.user.Viewer.GetName()
+	return u.Viewer.GetName()
 }
 
 func (a *App) GetUserAnilistToken() string {
 	if a.ProfilesRuntime != nil { // profiles-hook: never send the server's token
 		return ""
 	}
-	if a.user == nil || a.user.Token == user.SimulatedUserToken {
+	u := a.user.Load()
+	if u == nil || u.Token == user.SimulatedUserToken {
 		return ""
 	}
 
-	return a.user.Token
+	return u.Token
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -134,7 +138,7 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 	var nextPlatform platform.Platform = anilist_platform.NewAnilistPlatformWithHooks(a.HookManager, a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
 
 	a.UpdatePlatform(nextPlatform)
-	a.user = nextUser
+	a.user.Store(nextUser)
 	a.AnilistPlatformRef.Get().SetUsername(nextUser.Viewer.Name)
 	a.InitOrRefreshModules()
 

@@ -148,6 +148,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Data races: plugins (#62)](modifications/concurrency/2026-12-plugins-62.md)
 - [2026-12 · Stopping the server waits for the profiles' background list updates (#315)](modifications/concurrency/2026-12-profiles-background-work-shutdown-315.md)
 - [2026-12 · Data races when the settings are saved (#109)](modifications/concurrency/2026-12-saving-settings-races-109.md)
+- [2026-12 · "Server ready" and the AniList account no longer race with requests (#348)](modifications/concurrency/2026-12-server-ready-and-account-race-348.md)
 - [2026-12 · The settings in use are read safely while a save replaces them (#318)](modifications/concurrency/2026-12-settings-in-use-race-318.md)
 - [2026-12 · More values a settings save replaces are read safely (#331)](modifications/concurrency/2026-12-settings-save-races-331.md)
 - [2026-12 · Stopping the server no longer loses the last progress save (#325)](modifications/concurrency/2026-12-shutdown-order-and-background-saves-325.md)
@@ -207,6 +208,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### settings
 
+- [2026-12 · "Check for updates" no longer fails before the settings are saved (#348)](modifications/settings/2026-12-check-for-updates-without-settings-348.md)
 - [2026-12 · Turning off the Discord "media title as status" option sticks (#337)](modifications/settings/2026-12-discord-media-title-status-sticks-337.md)
 
 ### tv-updates

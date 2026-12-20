@@ -101,7 +101,7 @@ func TestMain(m *testing.M) {
 	// The cache layer sends toasts through the global event manager (when it marks AniList
 	// down or back online). It is nil in tests: set it once here, before any goroutine reads
 	// it, rather than swapping it inside a test while that goroutine may read it.
-	events.GlobalWSEventManager = &events.GlobalWSEventManagerWrapper{}
+	events.SetGlobalWSEventManager(&events.GlobalWSEventManagerWrapper{})
 	os.Exit(m.Run())
 }
 

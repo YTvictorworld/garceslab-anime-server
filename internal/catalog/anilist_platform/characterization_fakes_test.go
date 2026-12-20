@@ -32,7 +32,7 @@ func TestMain(m *testing.M) {
 	// The cache layer sends toasts through the global event manager (nil in tests) when its
 	// process-wide health check or an invalid token changes the AniList state. Set it once,
 	// before any goroutine reads it.
-	events.GlobalWSEventManager = &events.GlobalWSEventManagerWrapper{}
+	events.SetGlobalWSEventManager(&events.GlobalWSEventManagerWrapper{})
 	os.Exit(m.Run())
 }
 

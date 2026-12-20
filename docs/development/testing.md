@@ -153,6 +153,16 @@ Races fixed so far, and the pattern to avoid:
   (library size, #233): `UpdateLibrarySize` wrote `App.TotalLibrarySize` from a goroutine while
   the library collection read it. It is an `atomic.Uint64` behind `App.LibrarySize()` now.
   Regression test: `core/watcher_test.go` (`-race`).
+- **"Server ready" and the AniList account are atomic** (#348): the AniList refresh's goroutine
+  set `App.ServerReady` while every `/status` read it, and a login, logout or refresh replaced
+  the account (`App.user`) while requests read it. They are an `atomic.Bool` behind
+  `App.ServerReady()` and an `atomic.Pointer` behind `App.GetUser()` now; the refresh goroutine
+  also has its own `err` instead of the caller's. Regression tests (`-race`):
+  `host/legacyapp/server_ready_race_test.go`. The global event sender (`events.GlobalWSEventManager`)
+  was a package variable that every new event manager replaced while the AniList cache's
+  background checks of an app created earlier read it (the mobile route tests under `-race`); it
+  is an atomic pointer read with `events.GlobalWSEventManager()` now. Regression test:
+  `events/global_manager_race_test.go` (`-race`).
 - **The settings in use are replaced, never written while read** (#318): `App.Settings` and
   `App.SecondarySettings` were fields that every settings save replaced while requests read
   them. They are atomic pointers now: read them with `App.Settings()` and
@@ -188,7 +198,10 @@ Races fixed so far, and the pattern to avoid:
 - **Stop background work in `t.Cleanup`**, so a goroutine from one test can't touch the next test's
   state.
 - **Test the "not configured" path.** A dependency that is optional on a real server (a media player,
-  a debrid provider, AniList) needs a test where it is missing.
+  a debrid provider, AniList) needs a test where it is missing. The settings are one too: they
+  are nil until first saved (a new server, the mobile server), so read them with the nil-safe
+  getters (`Settings().GetLibrary()`); "check for updates" panicked on them (#348,
+  `modules/system/webapi/check_for_updates_test.go`).
 
 ## Characterization tests of startup and the settings (#110)
 
@@ -297,6 +310,16 @@ recorded on `main` of every route's answer, and they didn't change while the fil
   (AniList details, the changelog, the marketplace, ...) and the 30-second CPU profile are listed
   in the test and only their access checks are recorded; the result is the same with and without
   network (checked with `unshare -rn`).
+  Since #348 it also probes from a public address, from the tailnet (a Tailscale address, as the
+  TV app and as the web page opened over Tailscale), with every method but GET from the local web
+  page, and in strict mode with a password (the request has the token). A last section sends the
+  extension routes a body that parses, from the clients their extension management guard refuses
+  (the guard runs after the body is read, so the other probes never reach it). These rows lock
+  what happens today: the tailnet counts as the home network, strict mode without a password
+  refuses it like any other machine, and with a password it lets it in except for the actions
+  that need this machine's own web page (the web page over Tailscale counts as one). Removing the
+  strict local-only guard or the extension management guard, or treating every address as a
+  Tailscale one, fails the test (each was checked).
 - `mobile/route_responses_characterization_test.go`: the mobile server's routes, from another
   machine, without a password.
 

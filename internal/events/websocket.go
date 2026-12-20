@@ -6,6 +6,7 @@ import (
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/davecgh/go-spew/spew"
@@ -31,24 +32,35 @@ type GlobalWSEventManagerWrapper struct {
 	WSEventManager WSEventManagerInterface
 }
 
-var GlobalWSEventManager *GlobalWSEventManagerWrapper
+// globalWSEventManager is the event sender of the last WSEventManager created. Garceslab Anime:
+// it was a plain package variable that NewWSEventManager replaced while the AniList cache's
+// background checks of an app created earlier read it (a new app in the same process: the mobile
+// server started again, tests), a data race (#348). Read it with GlobalWSEventManager.
+var globalWSEventManager atomic.Pointer[GlobalWSEventManagerWrapper]
+
+// GlobalWSEventManager returns the event sender of the last WSEventManager created (nil before
+// the first; its methods do nothing on nil).
+func GlobalWSEventManager() *GlobalWSEventManagerWrapper { return globalWSEventManager.Load() }
+
+// SetGlobalWSEventManager replaces the global event sender (NewWSEventManager; tests).
+func SetGlobalWSEventManager(w *GlobalWSEventManagerWrapper) { globalWSEventManager.Store(w) }
 
 func (w *GlobalWSEventManagerWrapper) SendEvent(t string, payload interface{}) {
-	if w.WSEventManager == nil {
+	if w == nil || w.WSEventManager == nil {
 		return
 	}
 	w.WSEventManager.SendEvent(t, payload)
 }
 
 func (w *GlobalWSEventManagerWrapper) SendEventTo(clientId string, t string, payload interface{}, noLog ...bool) {
-	if w.WSEventManager == nil {
+	if w == nil || w.WSEventManager == nil {
 		return
 	}
 	w.WSEventManager.SendEventTo(clientId, t, payload, noLog...)
 }
 
 func (w *GlobalWSEventManagerWrapper) GetClientIds() []string {
-	if w.WSEventManager == nil {
+	if w == nil || w.WSEventManager == nil {
 		return nil
 	}
 	return w.WSEventManager.GetClientIds()
@@ -108,9 +120,9 @@ func NewWSEventManager(logger *zerolog.Logger) *WSEventManager {
 		nakamaEventSubscribers:             result.NewMap[string, *ClientEventSubscriber](),
 		playlistEventSubscribers:           result.NewMap[string, *ClientEventSubscriber](),
 	}
-	GlobalWSEventManager = &GlobalWSEventManagerWrapper{
+	SetGlobalWSEventManager(&GlobalWSEventManagerWrapper{
 		WSEventManager: ret,
-	}
+	})
 	return ret
 }
 

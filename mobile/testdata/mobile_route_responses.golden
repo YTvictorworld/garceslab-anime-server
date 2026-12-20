@@ -22,7 +22,7 @@ DELETE /api/v1/auto-select/profile -> 200 application/json {data:bool}
 GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:string bestReleasePreference:string dbId:number excludeTerms:null multipleAudioPreference:string multipleSubsPreference:string preferredCodecs:null preferredLanguages:null preferredSources:null providers:null releaseGroups:null requireCodec:bool requireLanguage:bool requireSource:bool resolutions:null}}
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/changelog -> (reaches the network, not probed)
-POST /api/v1/check-for-updates -> 500 application/json {message:string}
+POST /api/v1/check-for-updates -> 200 application/json {data:null}
 GET /api/v1/continuity/history -> 500 application/json {message:string}
 PATCH /api/v1/continuity/item -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/continuity/item/:id -> 500 application/json {message:string}

@@ -143,10 +143,14 @@ type (
 		Flags            SeanimeFlags
 
 		// Internal state
-		user                 *user.User
-		previousVersion      string
-		moduleMu             sync.Mutex
-		ServerReady          bool
+		// user is replaced by an AniList login, logout or refresh while requests read it: read
+		// it with GetUser (Garceslab Anime: it was a plain field, a data race).
+		user            atomic.Pointer[user.User]
+		previousVersion string
+		moduleMu        sync.Mutex
+		// serverReady is set by the AniList refresh's goroutine while /status reads it: read
+		// it with ServerReady (Garceslab Anime: it was a plain exported field, a data race).
+		serverReady          atomic.Bool
 		isOfflineRef         *util.Ref[bool]
 		ServerPasswordHash   string
 		ClientIdentitySecret string
@@ -608,7 +612,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	if !app.IsOffline() {
 		app.InitOrRefreshAnilistData()
 	} else {
-		app.ServerReady = true
+		app.serverReady.Store(true)
 	}
 
 	// Load the other extensions asynchronously
