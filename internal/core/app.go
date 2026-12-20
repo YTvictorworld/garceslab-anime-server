@@ -151,6 +151,10 @@ type (
 		ClientIdentitySecret string
 		logoutInProgress     atomic.Bool
 
+		// torrentstreamCleanupOnce adds the torrent streaming shutdown to the cleanups once, not
+		// once per torrent streaming settings save (#331).
+		torrentstreamCleanupOnce sync.Once
+
 		// Plugin system
 		HookManager hook.Manager
 

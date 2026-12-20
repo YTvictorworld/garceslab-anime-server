@@ -430,8 +430,11 @@ func (a *App) InitOrRefreshTorrentstreamSettings() {
 		//})
 	}
 
-	a.AddCleanupFunction(func() {
-		a.TorrentstreamRepository.Shutdown()
+	// Once: this runs on every torrent streaming settings save, and the list grew with each (#331).
+	a.torrentstreamCleanupOnce.Do(func() {
+		a.AddCleanupFunction(func() {
+			a.TorrentstreamRepository.Shutdown()
+		})
 	})
 
 	// Set torrent streaming settings in secondary settings

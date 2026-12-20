@@ -76,3 +76,16 @@ func TestUpdateChannelReadWhileSettingsAreSaved(t *testing.T) {
 	}()
 	wg.Wait()
 }
+
+// Regression test for #331: every torrent streaming settings save
+// (InitOrRefreshTorrentstreamSettings) added one more "shut the torrent streaming down" function
+// to the app's cleanups, so the list grew with every save and the shutdown ran once per save.
+func TestTorrentstreamSettingsSaveAddsItsCleanupOnce(t *testing.T) {
+	app := newSettingsSaveTestApp(t)
+
+	before := len(app.Cleanups)
+	for range 5 {
+		app.InitOrRefreshTorrentstreamSettings()
+	}
+	assert.Equal(t, before, len(app.Cleanups), "a torrent streaming settings save adds no cleanup")
+}

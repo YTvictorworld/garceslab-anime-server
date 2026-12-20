@@ -4397,6 +4397,17 @@
         "comments": []
       },
       {
+        "name": "torrentstreamCleanupOnce",
+        "jsonName": "torrentstreamCleanupOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "HookManager",
         "jsonName": "HookManager",
         "goType": "hook.Manager",

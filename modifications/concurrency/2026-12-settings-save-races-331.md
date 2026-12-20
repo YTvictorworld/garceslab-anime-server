@@ -18,3 +18,10 @@ Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/
   in `internal/host/settings_save_races_331_test.go` and
   `TestUpdater_ChannelChangedWhileCheckingForUpdates` in `internal/updater/updater_test.go`
   (`-race`).
+- **A torrent streaming settings save no longer adds a cleanup** (Seanime code,
+  `internal/core`): `InitOrRefreshTorrentstreamSettings` added "shut the torrent streaming down"
+  to the app's cleanups on every call (startup, AniList login and every torrent streaming
+  settings save), so the list grew with each save and the shutdown ran once per save when the
+  server stopped. It is now added once (`sync.Once`). Regression test:
+  `TestTorrentstreamSettingsSaveAddsItsCleanupOnce` in
+  `internal/host/settings_save_races_331_test.go`.
