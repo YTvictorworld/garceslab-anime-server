@@ -17,6 +17,14 @@ Nothing changes for people using the app. Existing databases only gain a `schema
   first start with this code (bringing a file from any older build up to date, as the old call
   did) and is then recorded. `core.ConfigOptions.ParkedModels` and `ModuleModels` become
   `DatabaseModels` (models by owner); `db.Options.ExtraModels` becomes `Schemas`.
+- **seanime.db keeps the additive AutoMigrate of every start** after its versioned migrations, as
+  before: a new model field reaches existing installs without a new version, and a table a
+  caller left out of an owner's version 1 is still created. Versioned migrations are for what
+  AutoMigrate can't do or must do once.
+- **Two starts at once:** each step takes the file's write lock first and reads the version
+  again inside its transaction. A file newer than the build is refused for seanime.db too (see
+  the page for how to recover after a downgrade). The database package returns a migration error
+  instead of exiting, so `cmd/migrate-databases` reports it (the server still stops).
 - **settings version 2** (#337): `AutoMigrate` of the settings model again, so a file whose
   settings version 1 ran before #337 also loses the `DEFAULT true` of
   `rich_presence_use_media_title_status` (the table is rebuilt, rows kept), as a file that never

@@ -267,7 +267,11 @@ must leave existing files as they are. The tests:
   way, with data, keeps its schema and rows over two starts; one `schema_versions` row per
   migration. `TestSettingsV2DropsTheOldDefaultOnAFileFromTheFirstS20Code`: a file from the first
   S-20 code (settings version 1 with the `DEFAULT true` of #337) gets settings version 2, ends
-  with the same columns as a new file and keeps a stored false.
+  with the same columns as a new file and keeps a stored false. `TestSeanimeDBSchemasOnAFileFromTheOldCode` builds the
+  old file from a fixed snapshot of v1.1.0's schema (`testdata/seanime_db_v1.1.0_schema.sql`).
+  `TestDebridTableAfterAStartWithoutTheModuleModels` and, in `internal/database/db`,
+  `TestANewModelFieldReachesAFileWithVersion1Recorded`: the additive AutoMigrate of every start.
+  `internal/shared/sqlitex`: `TestMigrateFromTwoHandlesAtOnce` (two processes at once).
 - `scripts/migrations-check.sh <copy of a data folder>`: the same checks on real files (see the
   page above).
 

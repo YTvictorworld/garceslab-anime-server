@@ -49,11 +49,35 @@ each owner reproduces that exactly, so an existing file only gains the `schema_v
 - `catalog-cache.db` is only a cache and keeps its own scheme (`PRAGMA user_version`; another
   version drops and rebuilds the table).
 
+## seanime.db keeps the additive AutoMigrate of every start
+
+After its versioned migrations, seanime.db still runs GORM's `AutoMigrate` of every model on every
+start, exactly as before S-20 (`migrateTables` in `internal/database/db/schemas.go`). It only adds:
+a missing table, column or index. So a model that gains a field, or a new model, reaches every
+existing install on its next start without a new version, the same as a new install. Without it,
+version 1 (which runs once) would leave old installs without the column and they would fail with
+"no such column" (`TestANewModelFieldReachesAFileWithVersion1Recorded`). It also creates a table
+whose model a caller left out when that owner's version 1 was recorded (the mobile server and
+tests don't pass the debrid module's model: `TestDebridTableAfterAStartWithoutTheModuleModels`).
+profiles.db has no AutoMigrate: its schema is only its SQL migrations.
+
 ## Adding a migration
 
+- **A new field or model in seanime.db:** nothing to add; the additive AutoMigrate creates it.
+- **A versioned migration is still needed** for what AutoMigrate doesn't do, or must do once:
+  renaming a table or column, moving or rewriting data, dropping a column or a table, and changing
+  a column's DEFAULT or type (like settings version 2, #337: on files that already recorded version
+  1, the rebuild has to be its own step).
+- **SQL migrations on seanime.db must be idempotent**, because the additive AutoMigrate may already
+  have done part of the work, and a new file gets every model from version 1: an
+  `ALTER TABLE … ADD COLUMN` fails with "duplicate column" on a new install. Check first
+  (`tx.Migrator().HasColumn`, `sqlitex.TableExists`), or use `sqlitex.AutoMigrate(&Model{})`.
+
+Then:
+
 1. Add the next version to the owner's list (`Migration{Version: n+1, Name: …, Apply: …}`),
-   never change a released one. Use `sqlitex.ExecAll(...)` for SQL statements; for a GORM
-   model of seanime.db, `sqlitex.AutoMigrate(&NewModel{})` adds a table or columns.
+   never change a released one (seanime.db: `laterMigrations` in `schemas.go`; profiles.db: the
+   module's `infrastructure/sqlite/schema.go`). `sqlitex.ExecAll(...)` runs SQL statements.
 2. A table that changes in a way SQLite can't do in place (a `CHECK`, a column type) is rebuilt:
    create the new table, copy the rows, drop the old one, rename (see the profiles module's old
    version 2 in `internal/profiles/store/migrations.go`).
@@ -62,6 +86,24 @@ each owner reproduces that exactly, so an existing file only gains the `schema_v
    (`internal/profiles/store/module_schemas_test.go` and
    `internal/host/database_migrations_test.go` show how), and run the check below on a copy of a
    real data folder.
+
+## Two starts at once, and going back to an older build
+
+Each step runs in its own transaction that first takes the file's write lock and then reads the
+module's version again, so a second process starting on the same file waits (busy timeout) and
+finds the step done instead of running it twice (`TestMigrateFromTwoHandlesAtOnce`).
+
+A file recorded at a newer version than the build knows is refused at startup, for every module
+of seanime.db and profiles.db ("the database is at schema version N, newer than this build"):
+the newer build may have changed the tables in a way the older one doesn't understand. To recover
+after going back to an older build:
+
+- **start the newer build again** (the safe way); or
+- **knowingly** delete that module's newer rows from `schema_versions` with the server stopped
+  (`DELETE FROM schema_versions WHERE module = '<module>' AND version > <what the older build knows>;`),
+  after checking what those versions changed: the older build then runs with tables a newer
+  version may have changed, and the newer build will run those versions again when you upgrade
+  (they must be idempotent).
 
 ## Trying the migrations on a copy of a real data folder
 
