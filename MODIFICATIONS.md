@@ -92,6 +92,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · While AniList is down, the cached list is your own and cached anime are found again (#184, #185)](modifications/catalog/2026-12-offline-collection-cache-per-user-184-185.md)
 - [2026-12 · While AniList is down, a tag search no longer shows another search's results (#186)](modifications/catalog/2026-12-offline-tag-search-cache-186.md)
 - [2026-12 · Replacing the AniList client stops the old AniList cache (#191)](modifications/catalog/2026-12-replaced-anilist-cache-closed-191.md)
+- [2026-12 · A manga being reread stays in the lists when nothing is in "Reading" (#178)](modifications/catalog/2026-12-reread-manga-stay-in-lists-178.md)
 - [2026-12 · Completed and paused anime leave the schedule; rewatched anime stay in the library lists (#158, #163)](modifications/catalog/2026-12-schedule-statuses-and-rewatching-158-163.md)
 - [2026-12 · Searches with a genre or tag are answered from the search cache again (#187)](modifications/catalog/2026-12-search-cache-genres-tags-187.md)
 - [2026-12 · AniList answers come from a local cache first, in memory and in catalog-cache.db (#203)](modifications/catalog/2026-12-two-level-catalog-cache-203.md)

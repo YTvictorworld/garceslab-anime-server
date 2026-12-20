@@ -124,6 +124,14 @@ func NewCollection(opts *NewCollectionOptions) (collection *Collection, err erro
 		})
 		if len(repeat.Entries) > 0 && ok {
 			current.Entries = append(current.Entries, repeat.Entries...)
+		} else if len(repeat.Entries) > 0 {
+			// Garceslab Anime (#178, the manga side of #163): with nothing in "Reading", the
+			// reread manga become the "Reading" list, a copy with the CURRENT status (the
+			// repeating list itself is removed just below). The entries keep their status.
+			newCurrent := *repeat
+			newCurrent.Type = anilist.MediaListStatusCurrent
+			newCurrent.Status = anilist.MediaListStatusCurrent
+			lists = append(lists, &newCurrent)
 		}
 		// Remove repeating from lists
 		lists = lo.Filter(lists, func(item *CollectionList, index int) bool {
