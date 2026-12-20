@@ -1,13 +1,13 @@
-package db
+package sqlite
 
 import (
 	"seanime/internal/database/models"
 )
 
-func (db *Database) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) (*models.NakamaSettings, error) {
+func (db *Store) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) (*models.NakamaSettings, error) {
 	// The read and the save happen under the settings' save lock, so no other save comes between.
-	db.settingsSaveMu.Lock()
-	defer db.settingsSaveMu.Unlock()
+	db.saveMu.Lock()
+	defer db.saveMu.Unlock()
 
 	// Get current settings
 	currentSettings, err := db.GetSettings()

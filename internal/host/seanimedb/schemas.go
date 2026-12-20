@@ -3,6 +3,7 @@ package seanimedb
 import (
 	"context"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
 
 	"gorm.io/gorm"
@@ -25,14 +26,7 @@ import (
 func ownerTables() []sqlitex.OwnedModels {
 	return []sqlitex.OwnedModels{
 		{Owner: "library", Models: []any{&models.LocalFiles{}, &models.SilencedMediaEntry{}, &models.PlaylistEntry{} /* legacy playlists */, &models.Playlist{}}},
-		{Owner: "settings", Models: []any{&models.Settings{}, &models.Theme{}}, Later: []sqlitex.Migration{
-			// #337 dropped gorm's default:true from rich_presence_use_media_title_status. On a
-			// file whose settings version 1 ran before that (version 1 runs only once), the column
-			// still has DEFAULT true; GORM's AutoMigrate of the settings model rebuilds the table
-			// without it, keeping every row and value: the same rebuild the server does on a file
-			// that never ran versioned migrations. Where the DEFAULT is already gone it does nothing.
-			{Version: 2, Name: "settings without the DEFAULT of rich_presence_use_media_title_status (#337)", Apply: sqlitex.AutoMigrate(&models.Settings{})},
-		}},
+		settings.SeanimeDBTables(),
 		{Owner: "catalog", Models: []any{&models.Account{}, &models.Mal{}, &models.MediaFiller{}, &models.CustomSourceCollection{}, &models.CustomSourceIdentifier{}, &models.MediaMetadataParent{}}},
 		{Owner: "releases", Models: []any{&models.AutoSelectProfile{}}},
 		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &models.TorrentstreamHistory{}}},

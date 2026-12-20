@@ -1,10 +1,10 @@
 package db_bridge
 
 import (
-	"seanime/internal/testutil"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"testing"
 

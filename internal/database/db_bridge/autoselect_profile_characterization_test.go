@@ -1,8 +1,8 @@
 package db_bridge
 
 import (
-	"seanime/internal/testutil"
 	"seanime/internal/modules/catalog/contracts/anime"
+	"seanime/internal/testutil"
 	"testing"
 
 	"github.com/rs/zerolog"

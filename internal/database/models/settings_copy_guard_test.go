@@ -1,21 +1,19 @@
-package db_test
+package models
 
 import (
 	"reflect"
-	"seanime/internal/database/db"
-	"seanime/internal/database/models"
 	"testing"
 )
 
 // Guard for #331: copySettings must share no pointer, slice or map with the settings it copies,
 // or a caller that changes its copy changes the cached settings every other reader holds. The
-// test fills every exported pointer, slice and map of models.Settings, at any depth, by
+// test fills every exported pointer, slice and map of Settings, at any depth, by
 // reflection, so a section or list added later that copySettings forgets fails here.
 func TestCopySettingsSharesNothingWithTheOriginal(t *testing.T) {
-	orig := &models.Settings{}
+	orig := &Settings{}
 	fillReferences(reflect.ValueOf(orig).Elem())
 
-	cp := db.CopySettings(orig)
+	cp := CopySettings(orig)
 	if cp == orig {
 		t.Fatal("copySettings returned the original")
 	}

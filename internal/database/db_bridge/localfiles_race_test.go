@@ -1,8 +1,8 @@
 package db_bridge
 
 import (
-	"seanime/internal/testutil"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"sync"
 	"testing"

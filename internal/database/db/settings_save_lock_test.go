@@ -3,6 +3,7 @@ package db_test
 import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	settingssqlite "seanime/internal/modules/settings/infrastructure/sqlite"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -12,20 +13,21 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// pauseFirstSaveAfterMerge makes the first save that reaches hook stop right after it merged the
-// stored secrets into what it saves, until release is closed. paused is closed when it stops.
-func pauseFirstSaveAfterMerge(t *testing.T, hook *func()) (paused, release chan struct{}) {
+// pauseFirstSaveAfterMerge makes the first save that reaches the hook setHook sets stop right
+// after it merged the stored secrets into what it saves, until release is closed. paused is closed
+// when it stops.
+func pauseFirstSaveAfterMerge(t *testing.T, setHook func(func())) (paused, release chan struct{}) {
 	t.Helper()
 	paused, release = make(chan struct{}), make(chan struct{})
 	var first atomic.Bool
-	*hook = func() {
+	setHook(func() {
 		// Not sync.Once: its other callers would wait for the first one, serialising the saves.
 		if first.CompareAndSwap(false, true) {
 			close(paused)
 			<-release
 		}
-	}
-	t.Cleanup(func() { *hook = nil })
+	})
+	t.Cleanup(func() { setHook(nil) })
 	return paused, release
 }
 
@@ -60,7 +62,7 @@ func TestConcurrentClearAndEmptySaveNeverBringBackAPassword(t *testing.T) {
 	_, err := database.UpsertSettings(settingsWithSecrets())
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, db.TestHookSettingsMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, database.AppSettings.(*settingssqlite.Store).OnSecretsMergedForTests)
 	runConcurrently(t, paused, release,
 		func() { _, err := database.UpsertSettings(savedSettings()); assert.NoError(t, err) }, // the empty save
 		func() {
@@ -83,7 +85,7 @@ func TestConcurrentNakamaSaveNeverBringsBackAPassword(t *testing.T) {
 	_, err := database.UpsertSettings(settingsWithSecrets())
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, db.TestHookSettingsMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, database.AppSettings.(*settingssqlite.Store).OnSecretsMergedForTests)
 	runConcurrently(t, paused, release,
 		func() {
 			_, err := database.UpsertNakamaSettings(&models.NakamaSettings{Username: "me"})
@@ -110,7 +112,7 @@ func TestConcurrentDebridClearAndEmptySaveNeverBringBackTheKey(t *testing.T) {
 	_, err := database.SaveDebridSettingsKeepingKey(&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox", ApiKey: fakeKey})
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, db.TestHookDebridMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, db.SetTestHookDebridMerged)
 	runConcurrently(t, paused, release,
 		func() {
 			_, err := database.SaveDebridSettingsKeepingKey(&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox"})

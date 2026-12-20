@@ -20,8 +20,8 @@ type Database struct {
 	gormdb         *gorm.DB
 	Logger         *zerolog.Logger
 	cleanupManager *CleanupManager
-	// settings caches the app settings (GetSettings, UpsertSettings); see settings.go.
-	settings *sharedsettings.Store[models.Settings]
+	// The modules' parts (Parts): their methods are the Database's.
+	AppSettings
 	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
 	// settings (refactor step S-13: they were the package variables CurrentDebridSettings and
 	// CurrentDummyDebridSettings); see settings.go.
@@ -33,17 +33,13 @@ type Database struct {
 	// torrentstreamSettings caches the torrent streaming settings (#304: it was the package
 	// variable CurrTorrentstreamSettings, shared by every Database in the process).
 	torrentstreamSettings *sharedsettings.Store[models.TorrentstreamSettings]
-	// settingsSaveMu and debridSaveMu serialise the saves of the app settings and of the debrid
-	// settings: each save reads the stored secrets, merges them and writes (#288), and two saves
-	// interleaved could bring back a secret the other one removed.
-	settingsSaveMu sync.Mutex
-	debridSaveMu   sync.Mutex
-	// accountCache, themeCache and themeCopyCache cache the AniList account, the theme and its copy
-	// without the home items. They were package variables, read and written without a lock by
-	// concurrent requests and shared by every Database in the process.
-	accountCache   atomic.Pointer[models.Account]
-	themeCache     atomic.Pointer[models.Theme]
-	themeCopyCache atomic.Pointer[models.Theme]
+	// debridSaveMu serialises the saves of the debrid settings: each save reads the stored API
+	// key, merges it and writes (#288), and two saves interleaved could bring back a key the other
+	// one removed.
+	debridSaveMu sync.Mutex
+	// accountCache caches the AniList account. It was a package variable, read and written without
+	// a lock by concurrent requests and shared by every Database in the process.
+	accountCache atomic.Pointer[models.Account]
 	// mediaFillers caches the media fillers (GetCachedMediaFillers). It was the field
 	// CurrMediaFillers, read and written without a lock by concurrent requests.
 	mediaFillersMu sync.Mutex
@@ -67,7 +63,7 @@ func (db *Database) Close() error {
 // Options are the settings stores of New. A nil store means a new, empty one.
 type Options struct {
 	// SettingsStore is the store of the app settings, the one internal/host created for the
-	// server (refactor step S-07).
+	// server (refactor step S-07). internal/host gives it to the settings module's part.
 	SettingsStore *sharedsettings.Store[models.Settings]
 	// DebridSettingsStore and DummyDebridSettingsStore are the stores of the debrid settings and
 	// the dummy debrid settings.
@@ -77,13 +73,9 @@ type Options struct {
 	MediastreamSettingsStore *sharedsettings.Store[models.MediastreamSettings]
 }
 
-// New builds the app database on handle, an open seanime.db whose migrations have run
-// (internal/host/seanimedb.Open).
-func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options) *Database {
-	settingsStore := opts.SettingsStore
-	if settingsStore == nil {
-		settingsStore = sharedsettings.NewStore[models.Settings]()
-	}
+// New builds the app database on handle, an open seanime.db whose migrations have run, from the
+// modules' parts (internal/host/seanimedb.Open).
+func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) *Database {
 	debridSettingsStore := opts.DebridSettingsStore
 	if debridSettingsStore == nil {
 		debridSettingsStore = sharedsettings.NewStore[models.DebridSettings]()
@@ -102,7 +94,7 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options) *Database {
 		gormdb:       handle.Gorm(),
 		Logger:       logger,
 		mediaFillers: mo.None[map[int]*MediaFillerItem](),
-		settings:     settingsStore,
+		AppSettings:  parts.AppSettings,
 
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,

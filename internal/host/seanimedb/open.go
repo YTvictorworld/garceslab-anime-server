@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/database/db"
+	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
 	"time"
 
@@ -79,7 +80,14 @@ func Open(appDataDir, dbName string, logger *zerolog.Logger, opts Options) (*db.
 
 	logger.Info().Str("name", fmt.Sprintf("%s.db", dbName)).Msg("db: Database instantiated")
 
-	return db.New(handle, logger, opts.Database), nil
+	return db.New(handle, logger, opts.Database, parts(handle, logger, opts.Database)), nil
+}
+
+// parts builds the modules' parts of the app database on handle.
+func parts(handle *sqlitex.DB, logger *zerolog.Logger, stores db.Options) db.Parts {
+	return db.Parts{
+		AppSettings: settings.NewSeanimeDBStore(handle, logger, stores.SettingsStore),
+	}
 }
 
 // OpenForTests opens the app database with ownerTables and extra and new settings stores, as

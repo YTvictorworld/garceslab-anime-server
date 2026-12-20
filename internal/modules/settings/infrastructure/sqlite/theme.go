@@ -1,4 +1,4 @@
-package db
+package sqlite
 
 import (
 	"seanime/internal/database/models"
@@ -7,7 +7,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-func (db *Database) GetTheme() (*models.Theme, error) {
+func (db *Store) GetTheme() (*models.Theme, error) {
 
 	if cached := db.themeCache.Load(); cached != nil {
 		return cached, nil
@@ -27,7 +27,7 @@ func (db *Database) GetTheme() (*models.Theme, error) {
 
 // GetThemeCopy returns a copy of the theme settings.
 // The copy will have the HomeItems removed.
-func (db *Database) GetThemeCopy() (*models.Theme, error) {
+func (db *Store) GetThemeCopy() (*models.Theme, error) {
 
 	if cached := db.themeCopyCache.Load(); cached != nil {
 		return cached, nil
@@ -55,7 +55,7 @@ func (db *Database) GetThemeCopy() (*models.Theme, error) {
 }
 
 // UpsertTheme updates the theme settings.
-func (db *Database) UpsertTheme(settings *models.Theme) (*models.Theme, error) {
+func (db *Store) UpsertTheme(settings *models.Theme) (*models.Theme, error) {
 
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
