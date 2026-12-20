@@ -1,7 +1,12 @@
 package webapi
 
 import (
+	"bytes"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"net/http"
 	"net/url"
 	"seanime/internal/constants"
 	"seanime/internal/events"
@@ -190,7 +195,7 @@ func (h *Handler) HandleReloadExternalExtensions(c echo.Context) error {
 		return err
 	}
 
-	h.repository.ReloadExternalExtensions()
+	h.repository.ReloadAllExternalExtensions()
 	return httpx.Data(c, true)
 }
 
@@ -204,6 +209,23 @@ func (h *Handler) HandleReloadExternalExtension(c echo.Context) error {
 		ID string `json:"id"`
 	}
 
+	// Garceslab Anime (#291): "reload all" (HandleReloadExternalExtensions) is a POST to the same
+	// path without a body or without an "id": the route is registered once and dispatches here.
+	// An empty id is a bad request, not "reload all" (#294 review: a single reload with an empty
+	// id would have stopped every plugin and provider in use).
+	raw, err := io.ReadAll(io.LimitReader(c.Request().Body, 1<<20))
+	if err != nil {
+		return httpx.Error(c, err)
+	}
+	hasID, err := hasJSONField(raw, "id")
+	if err != nil {
+		return httpx.StatusError(c, http.StatusBadRequest, err)
+	}
+	if !hasID {
+		return h.HandleReloadExternalExtensions(c)
+	}
+	c.Request().Body = io.NopCloser(bytes.NewReader(raw))
+
 	var b body
 	if err := c.Bind(&b); err != nil {
 		return httpx.Error(c, err)
@@ -213,8 +235,26 @@ func (h *Handler) HandleReloadExternalExtension(c echo.Context) error {
 		return err
 	}
 
+	if strings.TrimSpace(b.ID) == "" {
+		return httpx.StatusError(c, http.StatusBadRequest, errors.New("extension id is empty"))
+	}
+
 	h.repository.ReloadExternalExtension(b.ID)
 	return httpx.Data(c, true)
+}
+
+// hasJSONField reports whether the JSON object raw has the field name (null counts as absent). An
+// empty body has no fields; a body that isn't a JSON object is an error.
+func hasJSONField(raw []byte, name string) (bool, error) {
+	if len(bytes.TrimSpace(raw)) == 0 {
+		return false, nil
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return false, fmt.Errorf("invalid request body: %w", err)
+	}
+	v, ok := fields[name]
+	return ok && string(bytes.TrimSpace(v)) != "null", nil
 }
 
 // HandleSetExternalExtensionDisabled

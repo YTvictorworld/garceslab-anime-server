@@ -16,6 +16,13 @@ var (
 	}
 )
 
+// beforeWebsocketUpgradeHook runs after the connection is registered, before the upgrade. Tests only.
+var beforeWebsocketUpgradeHook func(clientID string)
+
+// afterWebsocketUpgradeHook runs right after the upgrade, before the connection starts sending.
+// Tests only: it widens the window in which an event could reach a connection not yet registered.
+var afterWebsocketUpgradeHook func(clientID string)
+
 // webSocketEventHandler creates a new websocket handler for real-time event communication
 func (h *Handler) webSocketEventHandler(c echo.Context) error {
 	req := c.Request()
@@ -50,12 +57,6 @@ func (h *Handler) webSocketEventHandler(c echo.Context) error {
 		return isRequestPermitted(r, h.App.Config.Server.Password, h.App.Config.Server.AccessAllowlist)
 	}
 
-	ws, err := requestUpgrader.Upgrade(c.Response(), c.Request(), nil)
-	if err != nil {
-		return err
-	}
-	defer ws.Close()
-
 	// Get connection ID from query parameter
 	id := contextClientId
 	if id == "" {
@@ -63,16 +64,41 @@ func (h *Handler) webSocketEventHandler(c echo.Context) error {
 	}
 	platform := getClientPlatformFromContext(c)
 
-	// Add connection to manager
-	h.App.WSEventManager.AddConn(id, ws, platform)
-	h.tagWebsocketProfile(c, id)   // profiles-hook: route per-profile events to this connection
+	// Garceslab Anime: register the connection before the upgrade answer reaches the client, with
+	// its identity event queued first. It was added after the upgrade, so an event sent right
+	// after the client connected could be lost (#292). Events wait in the queue until the
+	// websocket is open.
+	h.tagWebsocketProfile(c, id) // profiles-hook: route per-profile events to this connection
+	conn := h.App.WSEventManager.RegisterConn(id, platform, events.WSEvent{
+		Type: events.ClientIdentity,
+		Payload: map[string]string{
+			"clientId": id,
+			"proof":    generateClientIdentityProof(h.App, id),
+			"platform": platform,
+		},
+	})
+
+	if beforeWebsocketUpgradeHook != nil {
+		beforeWebsocketUpgradeHook(id)
+	}
+
+	ws, err := requestUpgrader.Upgrade(c.Response(), c.Request(), nil)
+	if err != nil {
+		h.App.WSEventManager.RemoveWSConn(conn)
+		// The registered connection counted as open: another connection of this client that
+		// closed meanwhile left its viewer session to this one (#294 review). Start the
+		// disconnect grace now if no other connection of the client is open.
+		h.viewerWebsocketDisconnected(id)
+		return err
+	}
+	defer ws.Close()
+	if afterWebsocketUpgradeHook != nil {
+		afterWebsocketUpgradeHook(id)
+	}
+
+	h.App.WSEventManager.StartConn(conn, ws)
 	h.viewerWebsocketConnected(id) // profiles-hook (phase 2): cancel a pending disconnect release
 	h.App.Logger.Debug().Str("id", id).Str("platform", platform).Msg("ws: Client connected")
-	h.App.WSEventManager.SendEventTo(id, events.ClientIdentity, map[string]string{
-		"clientId": id,
-		"proof":    generateClientIdentityProof(h.App, id),
-		"platform": platform,
-	}, true)
 
 	for {
 		_, msg, err := ws.ReadMessage()
@@ -82,7 +108,7 @@ func (h *Handler) webSocketEventHandler(c echo.Context) error {
 			} else {
 				h.App.Logger.Debug().Str("id", id).Msg("ws: Client disconnection")
 			}
-			h.App.WSEventManager.RemoveConn(id)
+			h.App.WSEventManager.RemoveWSConn(conn)
 			h.viewerWebsocketDisconnected(id) // profiles-hook (phase 2): start the disconnect grace
 			break
 		}

@@ -9739,6 +9739,19 @@
         "comments": []
       },
       {
+        "name": "testWriteTimeout",
+        "jsonName": "testWriteTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": [
+          " tests only: shorter write deadline"
+        ]
+      },
+      {
         "name": "mu",
         "jsonName": "mu",
         "goType": "sync.Mutex",
@@ -9891,6 +9904,63 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "send",
+        "jsonName": "send",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": [
+          " queued messages, written in order by writeLoop"
+        ]
+      },
+      {
+        "name": "stop",
+        "jsonName": "stop",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": [
+          " closed when the connection is removed"
+        ]
+      },
+      {
+        "name": "stopOnce",
+        "jsonName": "stopOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "connMu",
+        "jsonName": "connMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": [
+          " guards Conn and dropped"
+        ]
+      },
+      {
+        "name": "dropped",
+        "jsonName": "dropped",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": [
+          " dropped by the manager: its websocket must be closed"
+        ]
       }
     ],
     "comments": []
@@ -49473,6 +49543,57 @@
         "usedTypescriptType": "Mutex",
         "usedStructName": "sync.Mutex",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pluginSettingsMu",
+        "jsonName": "pluginSettingsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadOnlyMu",
+        "jsonName": "loadOnlyMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadMu",
+        "jsonName": "loadMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "loadSectionHook",
+        "jsonName": "loadSectionHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pluginSettingsLoadedHook",
+        "jsonName": "pluginSettingsLoadedHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       },

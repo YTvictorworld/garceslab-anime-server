@@ -54,17 +54,39 @@ func defaultStoredPluginSettingsData() StoredPluginSettingsData {
 // GetPluginSettings returns the stored plugin settings.
 // If no settings are found, it will return the default settings.
 func (r *Repository) GetPluginSettings() *StoredPluginSettingsData {
+	r.pluginSettingsMu.Lock()
+	defer r.pluginSettingsMu.Unlock()
+	return r.loadPluginSettingsLocked()
+}
+
+// loadPluginSettingsLocked reads the stored settings (saving the defaults when there are none).
+// The caller holds pluginSettingsMu.
+func (r *Repository) loadPluginSettingsLocked() *StoredPluginSettingsData {
 	bucket := filecache.NewPermanentBucket(PluginSettingsBucket)
 
 	var settings StoredPluginSettingsData
 	found, _ := r.fileCacher.GetPerm(bucket, PluginSettingsKey, &settings)
 	if !found {
-		defaults := defaultStoredPluginSettingsData()
-		r.fileCacher.SetPerm(bucket, PluginSettingsKey, defaults)
-		return &defaults
+		settings = defaultStoredPluginSettingsData()
+		r.fileCacher.SetPerm(bucket, PluginSettingsKey, settings)
+	}
+	if r.pluginSettingsLoadedHook != nil {
+		r.pluginSettingsLoadedHook()
 	}
 
 	return &settings
+}
+
+// updatePluginSettings reads, changes and saves the plugin settings under one lock.
+// Garceslab Anime: each change read the settings, changed them and saved them without a lock, so
+// two changes at the same time (granting a permission while pinning a tray) lost one (#276).
+func (r *Repository) updatePluginSettings(update func(settings *StoredPluginSettingsData)) {
+	r.pluginSettingsMu.Lock()
+	defer r.pluginSettingsMu.Unlock()
+
+	settings := r.loadPluginSettingsLocked()
+	update(settings)
+	r.fileCacher.SetPerm(filecache.NewPermanentBucket(PluginSettingsBucket), PluginSettingsKey, settings)
 }
 
 func (r *Repository) ListAnimeEntryEpisodeTabExtensions() (ret []*PluginEpisodeTabExtensionItem) {
@@ -100,12 +122,9 @@ func (r *Repository) ListAnimeEntryEpisodeTabExtensions() (ret []*PluginEpisodeT
 
 // SetPluginSettingsPinnedTrays sets the pinned tray plugin IDs.
 func (r *Repository) SetPluginSettingsPinnedTrays(pinnedTrayPluginIds []string) {
-	bucket := filecache.NewPermanentBucket(PluginSettingsBucket)
-
-	settings := r.GetPluginSettings()
-	settings.PinnedTrayPluginIds = pinnedTrayPluginIds
-
-	r.fileCacher.SetPerm(bucket, PluginSettingsKey, settings)
+	r.updatePluginSettings(func(settings *StoredPluginSettingsData) {
+		settings.PinnedTrayPluginIds = pinnedTrayPluginIds
+	})
 }
 
 func (r *Repository) GrantPluginPermissions(pluginId string) {
@@ -137,31 +156,25 @@ func (r *Repository) GrantPluginPermissions(pluginId string) {
 
 // setPluginGrantedPermissions sets the granted permissions for a plugin.
 func (r *Repository) setPluginGrantedPermissions(pluginId string, permissionHash string) {
-	bucket := filecache.NewPermanentBucket(PluginSettingsBucket)
-
-	settings := r.GetPluginSettings()
-	if settings.PluginGrantedPermissions == nil {
-		settings.PluginGrantedPermissions = make(map[string]string)
-	}
-	settings.PluginGrantedPermissions[pluginId] = permissionHash
-
-	r.fileCacher.SetPerm(bucket, PluginSettingsKey, settings)
+	r.updatePluginSettings(func(settings *StoredPluginSettingsData) {
+		if settings.PluginGrantedPermissions == nil {
+			settings.PluginGrantedPermissions = make(map[string]string)
+		}
+		settings.PluginGrantedPermissions[pluginId] = permissionHash
+	})
 }
 
 // removePluginFromStoredSettings removes a plugin from the stored settings.
 func (r *Repository) removePluginFromStoredSettings(pluginId string) {
-	bucket := filecache.NewPermanentBucket(PluginSettingsBucket)
+	r.updatePluginSettings(func(settings *StoredPluginSettingsData) {
+		delete(settings.PluginGrantedPermissions, pluginId)
 
-	settings := r.GetPluginSettings()
-	delete(settings.PluginGrantedPermissions, pluginId)
-
-	if slices.Contains(settings.PinnedTrayPluginIds, pluginId) {
-		settings.PinnedTrayPluginIds = lo.Filter(settings.PinnedTrayPluginIds, func(id string, _ int) bool {
-			return id != pluginId
-		})
-	}
-
-	r.fileCacher.SetPerm(bucket, PluginSettingsKey, settings)
+		if slices.Contains(settings.PinnedTrayPluginIds, pluginId) {
+			settings.PinnedTrayPluginIds = lo.Filter(settings.PinnedTrayPluginIds, func(id string, _ int) bool {
+				return id != pluginId
+			})
+		}
+	})
 }
 
 func (r *Repository) checkPluginPermissions(ext *extension.Extension) (err error) {

@@ -36,6 +36,6 @@ func (r *Repository) loadExternalAnimeTorrentProviderExtensionJS(ext *extension.
 	// Add the extension to the map
 	retExt := extension.NewAnimeTorrentProviderExtension(ext, provider)
 	r.extensionBankRef.Get().Set(ext.ID, retExt)
-	r.gojaExtensions.Set(ext.ID, gojaExt)
+	r.setGojaExtension(ext.ID, gojaExt)
 	return nil
 }

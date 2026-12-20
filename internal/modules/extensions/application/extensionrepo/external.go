@@ -463,8 +463,20 @@ func (r *Repository) UpdateExtensionCode(id string, payload string) error {
 // Loading/Reloading external extensions
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// ReloadExternalExtensions unloads and loads the external extensions of the types LoadOnlyWrapper
+// allows (all of them outside a wrapper). Startup calls it inside LoadOnlyWrapper.
 func (r *Repository) ReloadExternalExtensions() {
+	r.loadMu.Lock()
+	defer r.loadMu.Unlock()
 	r.loadExternalExtensions()
+}
+
+// ReloadAllExternalExtensions reloads every external extension ("reload all" from the web). It
+// waits for a LoadOnlyWrapper that is running (startup) so it never runs with its narrowed types.
+func (r *Repository) ReloadAllExternalExtensions() {
+	r.loadOnlyMu.Lock()
+	defer r.loadOnlyMu.Unlock()
+	r.ReloadExternalExtensions()
 }
 
 func (r *Repository) ReloadExternalExtension(id string) {
@@ -484,6 +496,19 @@ func (r *Repository) shouldLoadType(t extension.Type) bool {
 		}
 	}
 	return false
+}
+
+// setGojaExtension registers the runtime of an extension's new load and stops the load it replaces.
+// Garceslab Anime (#294 review): Set overwrote the previous load without stopping it (two files
+// with the same id, or two loads at once), and that load kept running, hooks included, with
+// nothing able to stop it. The caller holds loadMu.
+func (r *Repository) setGojaExtension(id string, gojaExt GojaExtension) {
+	prev, ok := r.gojaExtensions.Get(id)
+	r.gojaExtensions.Set(id, gojaExt)
+	if ok && prev != gojaExt {
+		r.logger.Warn().Str("id", id).Msg("extensions: Another load of this extension replaced the running one, stopping it")
+		prev.ClearInterrupt()
+	}
 }
 
 // interruptExternalGojaExtensionVMs kills all VMs from currently loaded external Goja extensions & clears the Goja extensions map.
@@ -564,8 +589,12 @@ func (r *Repository) unloadExternalExtensions() {
 
 // loadExternalExtensions loads all external extensions from the extension directory.
 // This should be called after the built-in extensions are loaded.
+// The caller holds loadMu.
 func (r *Repository) loadExternalExtensions() {
 	r.logger.Trace().Msg("extensions: Loading external extensions")
+	if r.loadSectionHook != nil {
+		r.loadSectionHook()
+	}
 
 	// Interrupt all Goja VMs
 	r.interruptExternalGojaExtensionVMs()
@@ -842,6 +871,15 @@ func (r *Repository) invalidateExtension(id string, reason string) {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 func (r *Repository) reloadExtension(id string) {
+	// Garceslab Anime (#294 review): one load at a time, with every type allowed.
+	r.loadOnlyMu.Lock()
+	defer r.loadOnlyMu.Unlock()
+	r.loadMu.Lock()
+	defer r.loadMu.Unlock()
+	if r.loadSectionHook != nil {
+		r.loadSectionHook()
+	}
+
 	r.logger.Trace().Str("id", id).Msg("extensions: Reloading extension")
 
 	// 1. Unload the extension

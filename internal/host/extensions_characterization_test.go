@@ -177,8 +177,8 @@ func TestCharacterizationExtensionRoutes(t *testing.T) {
 	r.do(http.MethodPost, "/api/v1/extensions/external/disabled", map[string]any{"id": "char-torrent", "disabled": false})
 	all()
 
-	// Reloading one extension (the route is registered twice; the second handler, the one with an
-	// id, is the one that answers).
+	// Reloading one extension (the path is shared with "reload all", which sends no id: see
+	// TestReloadAllExtensionsOverHTTP).
 	r.do(http.MethodPost, "/api/v1/extensions/external/reload", map[string]any{"id": "char-torrent"})
 	all()
 

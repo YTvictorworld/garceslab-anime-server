@@ -27,8 +27,9 @@ func (h *Handler) Routes(v1 *echo.Group) {
 	v1Extensions.POST("/external/install-repository", h.HandleInstallExternalExtensionRepository)
 	v1Extensions.POST("/external/uninstall", h.HandleUninstallExternalExtension)
 	v1Extensions.POST("/external/edit-payload", h.HandleUpdateExtensionCode)
-	// Registered twice since Seanime: the second handler (one extension) is the one that answers.
-	v1Extensions.POST("/external/reload", h.HandleReloadExternalExtensions)
+	// Garceslab Anime (#291): "reload all" (ReloadExternalExtensions, no body) and "reload one"
+	// (ReloadExternalExtension, {"id"}) share this path. It was registered twice and only the
+	// second handler answered, so "reload all" never ran; one route now dispatches on the id.
 	v1Extensions.POST("/external/reload", h.HandleReloadExternalExtension)
 	v1Extensions.POST("/external/disabled", h.HandleSetExternalExtensionDisabled)
 	v1Extensions.POST("/all", h.HandleGetAllExtensions)
