@@ -242,22 +242,22 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 	}
 }
 
-// newExtensions builds the extensions module (refactor step S-18b): the extension bank and the
-// extension repository. core.NewApp calls it (ConfigOptions.NewExtensions) with its extension
-// folder, websocket events, file cache, hook manager and the server's event bus, and keeps the
-// module's parts (with the bank, which core shares with legacy code).
+// newExtensions builds the extensions module (refactor step S-18b): the hook manager, the extension
+// bank and the extension repository. core.NewApp calls it (ConfigOptions.NewExtensions) with its
+// extension folder, websocket events, file cache and the server's event bus, and keeps the
+// module's parts (with the bank and the hook manager, which core shares with legacy code).
 func newExtensions(deps core.ExtensionsDeps) *core.ExtensionsParts {
 	m := extensions.New(extensions.Deps{
 		Logger:         deps.Logger,
 		ExtensionDir:   deps.ExtensionDir,
 		WSEventManager: deps.WSEventManager,
 		FileCacher:     deps.FileCacher,
-		HookManager:    deps.HookManager,
 		Bus:            deps.Bus,
 	})
 	return &core.ExtensionsParts{
 		Repository:       m.Repository(),
 		ExtensionBankRef: m.ExtensionBankRef(),
+		HookManager:      m.HookManager(),
 		SetPluginModules: func(modules core.PluginModules) {
 			m.SetPluginModules(pluginModules(modules))
 		},

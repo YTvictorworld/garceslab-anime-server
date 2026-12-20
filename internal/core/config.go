@@ -157,9 +157,9 @@ type ConfigOptions struct {
 	// and, through host.MobileConfigOptions, mobile/): the players are not optional. nil (tests
 	// only): the app has no players and no debrid client.
 	NewPlayback func(deps PlaybackDeps) *PlaybackParts
-	// NewExtensions builds the extensions module (refactor step S-18b): the extension repository,
-	// on the app's extension folder, websocket events, file cache, hook manager and extension
-	// bank. Every server passes it (internal/host and, through host.MobileConfigOptions, mobile/):
+	// NewExtensions builds the extensions module (refactor step S-18b): the hook manager and the
+	// extension repository, on the app's extension folder, websocket events, file cache and
+	// extension bank. Every server passes it (internal/host and, through host.MobileConfigOptions, mobile/):
 	// the extensions are not optional, so NewApp stops without it.
 	NewExtensions func(deps ExtensionsDeps) *ExtensionsParts
 }
@@ -170,7 +170,6 @@ type ExtensionsDeps struct {
 	ExtensionDir   string
 	WSEventManager events.WSEventManagerInterface
 	FileCacher     *filecache.Cacher
-	HookManager    hook.Manager
 	// Bus is the server's event bus; the module's extension bank sends its notices through it.
 	Bus *eventbus.Bus
 }
@@ -183,6 +182,9 @@ type ExtensionsParts struct {
 	// ExtensionBankRef is the module's extension bank, which core shares with the catalog's
 	// platforms, the metadata provider and the torrent repository (refactor step S-18b (c)).
 	ExtensionBankRef *util.Ref[extension.UnifiedBank]
+	// HookManager is the server's hook manager, which the module creates (refactor step S-18b
+	// (d)): core passes it to everything that triggers a plugin hook.
+	HookManager hook.Manager
 	// SetPluginModules gives the plugin API (the module's plugin app context) the app's modules;
 	// only the non-nil ones change. Core calls it as the modules are built and refreshed (it
 	// called the package-level plugin.GlobalAppContext before refactor step S-18b).

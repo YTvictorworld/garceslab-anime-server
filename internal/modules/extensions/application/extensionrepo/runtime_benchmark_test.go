@@ -7,7 +7,6 @@ package extension_repo
 
 import (
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
@@ -64,7 +63,7 @@ function init() {
 	event := &platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1234, Title: &anilist.BaseAnime_Title{English: &title}}}
 	b.ReportAllocs()
 	for b.Loop() {
-		if err := hook.GlobalHookManager.OnGetAnime().Trigger(event); err != nil {
+		if err := p.appContext.HookManager().OnGetAnime().Trigger(event); err != nil {
 			b.Fatal(err)
 		}
 	}

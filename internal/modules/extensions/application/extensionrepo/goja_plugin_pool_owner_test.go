@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
@@ -50,16 +49,15 @@ func poolOwnerHookPayload(watch string) string {
 func runPoolOwnerHookTest(t *testing.T, opts TestPluginOptions) {
 	t.Helper()
 
-	// A hook manager of our own: the AniList fixture env that SetupHooks needs isn't available
-	// everywhere (CI), and the hook is triggered directly below.
+	// The plugin's own hook manager (its app context's): the AniList fixture env that SetupHooks
+	// needs isn't available everywhere (CI), and the hook is triggered directly below.
 	opts.SetupHooks = false
-	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()}))
 
 	p, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 	t.Cleanup(p.ClearInterrupt)
 
-	err = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
+	err = p.appContext.HookManager().OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
 	require.NoError(t, err)
 
 	require.Eventually(t, func() bool {
@@ -133,12 +131,11 @@ func TestGojaPluginHookAwaitAndAsyncHooksStillWork(t *testing.T) {
 	}
 	`, server.URL, server.URL)
 
-	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()}))
 	p, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 	t.Cleanup(p.ClearInterrupt)
 
-	err = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 7}})
+	err = p.appContext.HookManager().OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 7}})
 	require.NoError(t, err)
 	require.Equal(t, "data", p.store.Get("awaited"))
 

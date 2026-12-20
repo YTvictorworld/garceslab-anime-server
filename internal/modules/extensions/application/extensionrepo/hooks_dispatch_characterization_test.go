@@ -26,11 +26,9 @@ import (
 )
 
 // useDispatchHookManager makes hm the manager the test's plugins bind their hooks to.
-func useDispatchHookManager(t *testing.T, hm hook.Manager, _ plugin.AppContext) {
+func useDispatchHookManager(t *testing.T, hm hook.Manager, appContext plugin.AppContext) {
 	t.Helper()
-	prev := hook.GlobalHookManager
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
+	appContext.SetHookManager(hm)
 }
 
 func newDispatchTestPlugin(t *testing.T, appContext plugin.AppContext, id, payload string) *GojaPlugin {

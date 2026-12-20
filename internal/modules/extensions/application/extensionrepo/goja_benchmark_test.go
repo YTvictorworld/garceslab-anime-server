@@ -104,7 +104,7 @@ package extension_repo
 //
 //	b.ResetTimer()
 //	for i := 0; i < b.N; i++ {
-//		if err := hook.GlobalHookManager.OnGetAnime().Trigger(dummyEvent); err != nil {
+//		if err := p.appContext.HookManager().OnGetAnime().Trigger(dummyEvent); err != nil {
 //			b.Fatal(err)
 //		}
 //	}
@@ -145,7 +145,7 @@ package extension_repo
 //
 //	b.ResetTimer()
 //	for i := 0; i < b.N; i++ {
-//		if err := hook.GlobalHookManager.OnGetAnime().Trigger(dummyEvent); err != nil {
+//		if err := p.appContext.HookManager().OnGetAnime().Trigger(dummyEvent); err != nil {
 //			b.Fatal(err)
 //		}
 //	}
@@ -186,7 +186,7 @@ package extension_repo
 //	b.ResetTimer()
 //	b.RunParallel(func(pb *testing.PB) {
 //		for pb.Next() {
-//			if err := hook.GlobalHookManager.OnGetAnime().Trigger(event); err != nil {
+//			if err := p.appContext.HookManager().OnGetAnime().Trigger(event); err != nil {
 //				b.Fatal(err)
 //			}
 //		}
@@ -227,7 +227,7 @@ package extension_repo
 //	b.ResetTimer()
 //	b.RunParallel(func(pb *testing.PB) {
 //		for pb.Next() {
-//			if err := hook.GlobalHookManager.OnGetAnime().Trigger(event); err != nil {
+//			if err := p.appContext.HookManager().OnGetAnime().Trigger(event); err != nil {
 //				b.Fatal(err)
 //			}
 //		}
@@ -293,7 +293,7 @@ package extension_repo
 //
 //	b.ResetTimer()
 //	for i := 0; i < b.N; i++ {
-//		if err := hook.GlobalHookManager.OnGetAnime().Trigger(dummyEvent); err != nil {
+//		if err := p.appContext.HookManager().OnGetAnime().Trigger(dummyEvent); err != nil {
 //			b.Fatal(err)
 //		}
 //	}
@@ -340,7 +340,7 @@ package extension_repo
 //	b.ResetTimer()
 //	b.RunParallel(func(pb *testing.PB) {
 //		for pb.Next() {
-//			if err := hook.GlobalHookManager.OnGetAnime().Trigger(dummyEvent); err != nil {
+//			if err := p.appContext.HookManager().OnGetAnime().Trigger(dummyEvent); err != nil {
 //				b.Fatal(err)
 //			}
 //		}
@@ -386,7 +386,7 @@ package extension_repo
 //
 //	b.ResetTimer()
 //	for i := 0; i < b.N; i++ {
-//		if err := hook.GlobalHookManager.OnGetAnime().Trigger(dummyEvent); err != nil {
+//		if err := p.appContext.HookManager().OnGetAnime().Trigger(dummyEvent); err != nil {
 //			b.Fatal(err)
 //		}
 //	}

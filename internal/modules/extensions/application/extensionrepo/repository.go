@@ -185,6 +185,11 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		ret.pluginContext.SetLogger(opts.Logger)
 	}
 	ret.pluginContext.SetPluginDataStore(opts.PluginDataStore)
+	if opts.HookManager != nil {
+		// The plugins bind their hooks to the server's hook manager, and the plugin API triggers
+		// its hooks there (S-18b (d)).
+		ret.pluginContext.SetHookManager(opts.HookManager)
+	}
 	ret.pluginContext.SetModulesPartial(plugin.AppContextModules{PromptManager: ret.promptManager})
 
 	firstExtensionLoadedCtx, firstExtensionLoadedCancel := context.WithCancel(context.Background())

@@ -3,7 +3,6 @@ package plugin
 import (
 	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
@@ -177,7 +176,7 @@ func (m *Anime) getAnimeEntry(call goja.FunctionCall) goja.Value {
 
 		fillerEvent := new(anime.AnimeEntryFillerHydrationEvent)
 		fillerEvent.Entry = entry
-		err = hook.GlobalHookManager.OnAnimeEntryFillerHydration().Trigger(fillerEvent)
+		err = m.ctx.HookManager().OnAnimeEntryFillerHydration().Trigger(fillerEvent)
 		if err != nil {
 			m.scheduler.ScheduleAsync(func() error {
 				_ = reject(goja_bindings.NewError(m.vm, err))

@@ -47,6 +47,9 @@ func newPluginLeakEnv(t *testing.T) pluginLeakEnv {
 	return pluginLeakEnv{logger: logger, manager: manager, ws: ws, appContext: p.appContext}
 }
 
+// hooks is the hook manager the env's plugins bind their hooks to (their app context's).
+func (e pluginLeakEnv) hooks() hook.Manager { return e.appContext.HookManager() }
+
 func (e pluginLeakEnv) load(t *testing.T, id, payload string) (*GojaPlugin, error) {
 	t.Helper()
 	opts := DefaultTestPluginOptions()
@@ -97,15 +100,15 @@ function init() {
 		}
 	})
 }`
-	hooks := hook.GlobalHookManager.OnGetAnime().Length()
+	hooks := env.hooks().OnGetAnime().Length()
 	base := leakcheck.Baseline(t)
 
 	p, err := env.load(t, "leak-crash-plugin", payload)
 	require.NoError(t, err)
-	require.Equal(t, hooks+1, hook.GlobalHookManager.OnGetAnime().Length())
+	require.Equal(t, hooks+1, env.hooks().OnGetAnime().Length())
 
 	require.Eventually(t, func() bool {
-		return hook.GlobalHookManager.OnGetAnime().Length() == hooks
+		return env.hooks().OnGetAnime().Length() == hooks
 	}, leakcheck.Timeout, 10*time.Millisecond, "the crashed plugin's hook is unbound")
 	require.True(t, p.interrupted.Load())
 	p.ClearInterrupt() // the repository unloading it afterwards is harmless
@@ -142,7 +145,7 @@ function init() {}`},
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			id := "leak-failed-plugin"
-			hooks := hook.GlobalHookManager.OnGetAnime().Length()
+			hooks := env.hooks().OnGetAnime().Length()
 			base := leakcheck.Baseline(t)
 
 			for range leakTestReloads {
@@ -157,7 +160,7 @@ function init() {}`},
 
 			after := leakcheck.Goroutines(t, base+3)
 			t.Logf("goroutines: %d before, %d after %d failed loads", base, after, leakTestReloads)
-			require.Equal(t, hooks, hook.GlobalHookManager.OnGetAnime().Length(), "the failed plugin's hooks are unbound")
+			require.Equal(t, hooks, env.hooks().OnGetAnime().Length(), "the failed plugin's hooks are unbound")
 			runErr := env.manager.Run(context.Background(), id, func(*goja.Runtime) error { return nil })
 			require.Error(t, runErr, "the failed plugin's VM pool is deleted")
 		})
@@ -184,7 +187,7 @@ function init() {
 		$app.onGetAnime((e) => { e.next() })
 	}
 }`
-	hooks := hook.GlobalHookManager.OnGetAnime().Length()
+	hooks := env.hooks().OnGetAnime().Length()
 	base := leakcheck.Baseline(t)
 
 	for range 8 {
@@ -194,7 +197,7 @@ function init() {
 		p.ClearInterrupt()
 
 		require.Eventually(t, func() bool {
-			return hook.GlobalHookManager.OnGetAnime().Length() == hooks
+			return env.hooks().OnGetAnime().Length() == hooks
 		}, leakcheck.Timeout, 10*time.Millisecond, "no hook of the unloaded plugin stays bound")
 	}
 	leakcheck.Goroutines(t, base+3)
@@ -227,7 +230,7 @@ function init() {
 	for range 12 {
 		wg.Go(func() {
 			title := "Leak test"
-			_ = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{
+			_ = env.hooks().OnGetAnime().Trigger(&platform.GetAnimeEvent{
 				Anime: &anilist.BaseAnime{ID: 1, Title: &anilist.BaseAnime_Title{English: &title}},
 			})
 		})

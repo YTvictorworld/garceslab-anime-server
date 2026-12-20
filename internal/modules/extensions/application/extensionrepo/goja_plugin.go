@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"reflect"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
 	"seanime/internal/modules/extensions/application/plugin"
@@ -320,9 +319,6 @@ func (p *GojaPlugin) getStorage() *plugin.Storage {
 // the UI runtime, the runtime's own RuntimeQueue for a hook pool runtime. vmLock is the
 // RuntimeLock that owns a pool runtime (nil for the UI runtime, which its scheduler owns).
 func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger, scheduler gojautil.AsyncScheduler, vmLock sync.Locker) {
-	// Bind the app context
-	//_ = vm.Set("$ctx", hook.GlobalHookManager.AppContext())
-
 	fm := FieldMapper{}
 	vm.SetFieldNameMapper(fm)
 
@@ -375,11 +371,14 @@ func (p *GojaPlugin) bindHooks() {
 	// Create a FieldMapper instance for method name mapping
 	fm := FieldMapper{}
 
-	// Get the type of the global hook manager
-	appType := reflect.TypeOf(hook.GlobalHookManager)
-	// Get the value of the global hook manager
-	appValue := reflect.ValueOf(hook.GlobalHookManager)
-	// Get the total number of methods in the global hook manager
+	// The hook manager of the plugin app context: the server's (S-18b (d); it was the global
+	// hook.GlobalHookManager)
+	hookManager := p.appContext.HookManager()
+	// Get the type of the hook manager
+	appType := reflect.TypeOf(hookManager)
+	// Get the value of the hook manager
+	appValue := reflect.ValueOf(hookManager)
+	// Get the total number of methods in the hook manager
 	// i.e. OnGetAnime, OnGetAnimeDetails, etc.
 	totalMethods := appType.NumMethod()
 	// Define methods to exclude from binding
@@ -388,7 +387,7 @@ func (p *GojaPlugin) bindHooks() {
 	// Create a new JavaScript object to hold the hooks ($app)
 	appObj := p.loader.NewObject()
 
-	// Iterate through all methods of the global hook manager
+	// Iterate through all methods of the hook manager
 	// i.e. OnGetAnime, OnGetAnimeDetails, etc.
 	for i := 0; i < totalMethods; i++ {
 		// Get the method at the current index
@@ -418,7 +417,7 @@ func (p *GojaPlugin) bindHooks() {
 				tagsAsValues[i] = reflect.ValueOf(tag)
 			}
 
-			// Get the hook function from the global hook manager and invokes it with the provided tags
+			// Get the hook function from the hook manager and invokes it with the provided tags
 			// The invokation returns a hook instance
 			// i.e. OnTaggedHook(tags...) -> TaggedHook / OnHook() -> Hook
 			hookInstance := appValue.MethodByName(method.Name).Call(tagsAsValues)[0]

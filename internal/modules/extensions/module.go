@@ -3,8 +3,8 @@
 // and prompts; since S-18b (b)), the JavaScript runtime and its bindings (application/gojaruntime
 // and application/gojabindings) and the extension bank on the event bus (application/bank; since
 // S-18b (c)), the plugins' storage table (infrastructure/sqlite) and the extension routes,
-// refactor step S-18b (see README.md). The hook manager (internal/hook) is still a legacy package
-// the repository uses.
+// refactor step S-18b (see README.md). The module creates the server's hook manager (S-18b (d));
+// its type is still the legacy package internal/hook.
 //
 // This file wires the module (only internal/host imports it): New builds the extension repository
 // from what host passes in Deps, with the plugin app context that core gives the app's modules
@@ -38,8 +38,7 @@ type Deps struct {
 	ExtensionDir   string
 	WSEventManager events.WSEventManagerInterface
 	// FileCacher keeps the extension and plugin settings and the extensions' user config.
-	FileCacher  *filecache.Cacher
-	HookManager hook.Manager
+	FileCacher *filecache.Cacher
 	// Bus is the server's event bus: the extension bank sends its change notices through it.
 	Bus *eventbus.Bus
 }
@@ -54,24 +53,30 @@ type Ports = webapi.Ports
 type Module struct {
 	// bankRef is the extension bank (the loaded extensions), which the rest of the server reads
 	// through the contract.
-	bankRef        *util.Ref[extension.UnifiedBank]
+	bankRef *util.Ref[extension.UnifiedBank]
+	// hooks is the server's hook manager (the plugin hooks), which the module creates and core
+	// passes to every place that triggers a hook (S-18b (d); it was the global
+	// hook.GlobalHookManager).
+	hooks          hook.Manager
 	repository     *extension_repo.Repository
 	wsEventManager events.WSEventManagerInterface
 	handler        *webapi.Handler
 }
 
-// New builds the module: the extension bank on the server's event bus and the extension
-// repository on the extension folder.
+// New builds the module: the hook manager, the extension bank on the server's event bus and the
+// extension repository on the extension folder.
 func New(deps Deps) *Module {
 	bankRef := util.NewRef[extension.UnifiedBank](bank.New(deps.Bus))
+	hooks := hook.NewHookManager(hook.NewHookManagerOptions{Logger: deps.Logger})
 	return &Module{
 		bankRef: bankRef,
+		hooks:   hooks,
 		repository: extension_repo.NewRepository(&extension_repo.NewRepositoryOptions{
 			Logger:           deps.Logger,
 			ExtensionDir:     deps.ExtensionDir,
 			WSEventManager:   deps.WSEventManager,
 			FileCacher:       deps.FileCacher,
-			HookManager:      deps.HookManager,
+			HookManager:      hooks,
 			ExtensionBankRef: bankRef,
 			PluginDataStore:  sqlite.PluginDataStore{},
 		}),
@@ -81,6 +86,10 @@ func New(deps Deps) *Module {
 
 // Repository is the extension repository, through the module's contract.
 func (m *Module) Repository() extension.Repository { return m.repository }
+
+// HookManager is the server's hook manager: the plugins bind their hooks to it, and the code that
+// triggers a hook is given it (core passes it on).
+func (m *Module) HookManager() hook.Manager { return m.hooks }
 
 // ExtensionBankRef is the extension bank, through the contract (extension.UnifiedBank).
 func (m *Module) ExtensionBankRef() *util.Ref[extension.UnifiedBank] { return m.bankRef }

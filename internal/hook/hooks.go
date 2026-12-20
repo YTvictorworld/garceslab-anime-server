@@ -311,6 +311,24 @@ func SetGlobalHookManager(manager Manager) {
 	GlobalHookManager = manager
 }
 
+// LegacyGlobal returns the manager SetGlobalHookManager set.
+//
+// Deprecated: the hook manager is passed in (S-18b (d)). Only code built without one (tests)
+// falls back to it.
+func LegacyGlobal() Manager {
+	return GlobalHookManager
+}
+
+// OrEmpty returns m, or a manager without hooks when m is nil: triggering its hooks only runs
+// the code that follows them, and handlers bound to them are dropped. Code that is given a hook
+// manager uses it for a nil one (tests and tools without plugins).
+func OrEmpty(m Manager) Manager {
+	if m == nil {
+		return (*ManagerImpl)(nil)
+	}
+	return m
+}
+
 func NewHookManager(opts NewHookManagerOptions) Manager {
 	ret := &ManagerImpl{
 		logger: opts.Logger,

@@ -229,10 +229,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	logger.Info().Msgf("app: Arch: %s", runtime.GOARCH)
 	logger.Info().Msgf("app: Processor count: %d", runtime.NumCPU())
 
-	// Initialize hook manager for plugin event system
-	hookManager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
-	hook.SetGlobalHookManager(hookManager)
-
 	// Store current version to detect version changes
 	previousVersion := constants.Version
 
@@ -351,10 +347,19 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ExtensionDir:   cfg.Extensions.Dir,
 		WSEventManager: wsEventManager,
 		FileCacher:     fileCacher,
-		HookManager:    hookManager,
 		Bus:            eventBus,
 	})
 	extensionRepository := extensionsParts.Repository
+
+	// The hook manager of the plugin event system: the extensions module's (refactor step S-18b
+	// (d)), passed to everything that triggers a hook.
+	hookManager := extensionsParts.HookManager
+	if hookManager == nil {
+		logger.Fatal().Msg("app: The extensions module has no hook manager (core.ExtensionsParts.HookManager)")
+	}
+	// Garceslab Anime (S-18b (d)): a bridge while the code that triggers hooks still reads the
+	// global manager; removed once every trigger is given hookManager.
+	hook.SetGlobalHookManager(hookManager)
 
 	// The extension bank, shared across modules: the extensions module's (refactor step S-18b (c)),
 	// with its change notices on the event bus.
