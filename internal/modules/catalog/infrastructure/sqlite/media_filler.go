@@ -5,15 +5,41 @@ import (
 	"github.com/samber/mo"
 	"seanime/internal/api/filler"
 	catalog "seanime/internal/modules/catalog/contracts"
+	"slices"
 	"time"
 )
 
 // MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
 type MediaFillerItem = catalog.MediaFillerItem
 
+// copyMediaFillerItem returns a copy of the item that shares nothing with it.
+func copyMediaFillerItem(item *MediaFillerItem) *MediaFillerItem {
+	c := *item
+	c.FillerEpisodes = slices.Clone(item.FillerEpisodes)
+	return &c
+}
+
 // GetCachedMediaFillers will return all the media fillers (cache-first).
 // If the cache is empty, it will fetch the media fillers from the database.
+// The map and its items belong to the caller: the cache holds its own values, which nothing
+// changes after they are cached, so the caller may change what it gets.
 func (db *Store) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
+
+	cached, err := db.loadMediaFillers()
+	if err != nil {
+		return nil, err
+	}
+
+	res := make(map[int]*MediaFillerItem, len(cached))
+	for id, item := range cached {
+		res[id] = copyMediaFillerItem(item)
+	}
+	return res, nil
+}
+
+// loadMediaFillers returns the cached media fillers, loading them first if the cache is empty.
+// The map and its items are shared: callers must not change them.
+func (db *Store) loadMediaFillers() (map[int]*MediaFillerItem, error) {
 
 	db.mediaFillersMu.Lock()
 	defer db.mediaFillersMu.Unlock()
@@ -60,14 +86,17 @@ func (db *Store) GetCachedMediaFillers() (map[int]*MediaFillerItem, error) {
 
 func (db *Store) GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool) {
 
-	mediaFillers, err := db.GetCachedMediaFillers()
+	mediaFillers, err := db.loadMediaFillers()
 	if err != nil {
 		return nil, false
 	}
 
 	item, ok := mediaFillers[mediaId]
+	if !ok {
+		return nil, false
+	}
 
-	return item, ok
+	return copyMediaFillerItem(item), true
 }
 
 func (db *Store) InsertMediaFiller(
@@ -109,24 +138,13 @@ func (db *Store) InsertMediaFiller(
 	return nil
 }
 
-// SaveCachedMediaFillerItems will save the cached media filler items in the database.
-// Call this function after editing the cached media filler items.
-func (db *Store) SaveCachedMediaFillerItems() error {
+// SaveMediaFillerItems saves the filler episodes and the last fetch time of the given items
+// (found by their DbId) in the database. Items without filler episodes are skipped. The caller
+// keeps its items: the cache is emptied, not edited.
+func (db *Store) SaveMediaFillerItems(items []*MediaFillerItem) error {
 
-	db.mediaFillersMu.Lock()
-	absent := db.mediaFillers.IsAbsent()
-	db.mediaFillersMu.Unlock()
-	if absent {
-		return nil
-	}
-
-	mediaFillers, err := db.GetCachedMediaFillers()
-	if err != nil {
-		return err
-	}
-
-	for _, mf := range mediaFillers {
-		if len(mf.FillerEpisodes) == 0 {
+	for _, mf := range items {
+		if mf == nil || len(mf.FillerEpisodes) == 0 {
 			continue
 		}
 		// Marshal the filler data
@@ -159,7 +177,7 @@ func (db *Store) SaveCachedMediaFillerItems() error {
 
 func (db *Store) DeleteMediaFiller(mediaId int) error {
 
-	mediaFillers, err := db.GetCachedMediaFillers()
+	mediaFillers, err := db.loadMediaFillers()
 	if err != nil {
 		return err
 	}

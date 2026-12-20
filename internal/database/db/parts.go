@@ -46,7 +46,7 @@ type CatalogTables interface {
 	GetCachedMediaFillers() (map[int]*MediaFillerItem, error)
 	GetMediaFillerItem(mediaId int) (*MediaFillerItem, bool)
 	InsertMediaFiller(provider string, mediaId int, slug string, lastFetchedAt time.Time, fillerEpisodes []string) error
-	SaveCachedMediaFillerItems() error
+	SaveMediaFillerItems(items []*MediaFillerItem) error
 	DeleteMediaFiller(mediaId int) error
 	GetMediaMetadataParent(mId int) (*models.MediaMetadataParent, error)
 	InsertMediaMetadataParent(m models.MediaMetadataParent) (*models.MediaMetadataParent, error)

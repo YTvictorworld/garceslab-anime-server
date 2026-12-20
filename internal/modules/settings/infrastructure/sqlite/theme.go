@@ -13,6 +13,10 @@ func (db *Store) GetTheme() (*models.Theme, error) {
 		return cached, nil
 	}
 
+	// A save that finishes while this read is in flight bumps the generation: the theme read
+	// here may then be the one it replaced, so it is returned but not cached.
+	generation := db.themeGeneration.Load()
+
 	var theme models.Theme
 	err := db.gormdb.Where("id = ?", 1).Find(&theme).Error
 
@@ -20,7 +24,15 @@ func (db *Store) GetTheme() (*models.Theme, error) {
 		return nil, err
 	}
 
-	db.themeCache.Store(&theme)
+	if db.testHookThemeRead != nil {
+		db.testHookThemeRead()
+	}
+
+	db.themeCacheMu.Lock()
+	if db.themeGeneration.Load() == generation {
+		db.themeCache.Store(&theme)
+	}
+	db.themeCacheMu.Unlock()
 
 	return &theme, nil
 }
@@ -32,6 +44,8 @@ func (db *Store) GetThemeCopy() (*models.Theme, error) {
 	if cached := db.themeCopyCache.Load(); cached != nil {
 		return cached, nil
 	}
+
+	generation := db.themeGeneration.Load()
 
 	theme, err := db.GetTheme()
 	if err != nil {
@@ -49,7 +63,16 @@ func (db *Store) GetThemeCopy() (*models.Theme, error) {
 		return nil, err
 	}
 
-	db.themeCopyCache.Store(&themeCopy)
+	if db.testHookThemeCopyBuilt != nil {
+		db.testHookThemeCopyBuilt()
+	}
+
+	// Cached only if no save finished since the generation read above (see GetTheme).
+	db.themeCacheMu.Lock()
+	if db.themeGeneration.Load() == generation {
+		db.themeCopyCache.Store(&themeCopy)
+	}
+	db.themeCacheMu.Unlock()
 
 	return &themeCopy, nil
 }
@@ -69,8 +92,13 @@ func (db *Store) UpsertTheme(settings *models.Theme) (*models.Theme, error) {
 
 	db.Logger.Debug().Msg("db: Theme saved")
 
+	// The caches change together with the generation, so a read that started before this save
+	// finished cannot store what it read afterwards.
+	db.themeCacheMu.Lock()
+	db.themeGeneration.Add(1)
 	db.themeCache.Store(settings)
 	db.themeCopyCache.Store(nil)
+	db.themeCacheMu.Unlock()
 
 	return settings, nil
 

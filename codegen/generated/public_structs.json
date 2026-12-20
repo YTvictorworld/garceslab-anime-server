@@ -84187,8 +84187,48 @@
         "comments": []
       },
       {
+        "name": "themeGeneration",
+        "jsonName": "themeGeneration",
+        "goType": "atomic.Uint64",
+        "typescriptType": "Uint64",
+        "usedTypescriptType": "Uint64",
+        "usedStructName": "atomic.Uint64",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "themeCacheMu",
+        "jsonName": "themeCacheMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "testHookMerged",
         "jsonName": "testHookMerged",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "testHookThemeRead",
+        "jsonName": "testHookThemeRead",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "testHookThemeCopyBuilt",
+        "jsonName": "testHookThemeCopyBuilt",
         "goType": "",
         "typescriptType": "any",
         "required": true,

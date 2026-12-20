@@ -73,9 +73,12 @@ func (fm *FillerManager) RefetchFillerData() error {
 		return err
 	}
 
+	// mediaFillers is a copy the database hands out: each goroutine changes only its own item.
+	items := make([]*db.MediaFillerItem, 0, len(mediaFillers))
 	for _, mf := range mediaFillers {
+		items = append(items, mf)
 		wg.Add(1)
-		go func(*db.MediaFillerItem) {
+		go func(mf *db.MediaFillerItem) {
 			defer wg.Done()
 			// Fetch the db data
 
@@ -93,7 +96,7 @@ func (fm *FillerManager) RefetchFillerData() error {
 	}
 	wg.Wait()
 
-	err = fm.db.SaveCachedMediaFillerItems()
+	err = fm.db.SaveMediaFillerItems(items)
 	if err != nil {
 		return err
 	}
