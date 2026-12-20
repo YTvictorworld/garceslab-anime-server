@@ -524,7 +524,7 @@ func (a *App) InitOrRefreshAnilistData() {
 	// Set username to Anilist platform
 	a.AnilistPlatformRef.Get().SetUsername(currUser.Viewer.Name)
 
-	a.Logger.Info().Msg("app: Authenticated to AniList")
+	logAnilistAccount(a.Logger, currUser)
 
 	go func() {
 		_, err = a.RefreshAnimeCollection()
@@ -598,4 +598,14 @@ func (a *App) debridProviders() debrid.ProviderFactory {
 		return nil
 	}
 	return a.newDebridProviders(a.Logger, a.Database, a.FeatureFlags.DummyDebrid)
+}
+
+// logAnilistAccount says whether the server runs with a real AniList account. Seanime logged
+// "Authenticated to AniList" in both cases, also for the simulated user that has no token (#179).
+func logAnilistAccount(logger *zerolog.Logger, u *user.User) {
+	if u == nil || u.IsSimulated {
+		logger.Info().Msg("app: No AniList account, running with a simulated user")
+		return
+	}
+	logger.Info().Msg("app: Authenticated to AniList")
 }

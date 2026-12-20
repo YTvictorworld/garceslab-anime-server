@@ -466,8 +466,21 @@ A debrid file's ID is its path in the torrent.
 Before any probing, auto-select must find the file of the requested episode in each candidate
 torrent. The torrent analyzer parses the file names (video files only: `.nfo`, `-thumb.jpg`,
 subtitles and other extras are ignored) and matches them to the **AniDB episode**. For an
-AniList entry with absolute numbering (Bleach, 1–366) a release named by season,
-`Bleach.S05E07.Episode.98….mkv`, is read as season 5 / episode 7 and never matches episode 98.
+AniList entry with absolute numbering (Bleach, 1–366; ONE PIECE) a release named by season,
+`Bleach.S05E07.Episode.98….mkv`, used to be read as season 5 / episode 7 and never matched
+episode 98.
+
+Since #150 the analyzer itself maps such names, for every user of a release's files (auto-select,
+a release picked by hand, torrent streaming): a file named with a season of 2 or more
+(`One.Piece.S04E07…`) gets the AniDB episode that the episode metadata places at that
+season/episode (54), when the entry's main episodes span two or more seasons of the metadata and
+exactly one of them sits there. A per-season entry ("2nd Season", all its episodes in season 2)
+keeps `S02E03` as episode 3, season-1 and absolute names (`- 054 -`) are read as before, and only
+files with a later season read the metadata (rule: `AbsoluteEpisodeAt` in
+`internal/modules/releases/domain`). When a release picked by hand still has no file for the
+episode and its files are named by season, the error says so ("its files are numbered by season
+and episode (S04E07), and the episode list doesn't say which of them is episode 54; choose
+another release") instead of a bare "could not find episode 54 in torrent".
 
 For a **debrid** stream, when the analyzer finds no file, these rules are tried in order. Each
 one picks a file only when exactly one file qualifies; otherwise the torrent is skipped with

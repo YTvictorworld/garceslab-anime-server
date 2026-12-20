@@ -64,7 +64,9 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 - [2026-12 · Subtitle languages in release names and uncached releases (#54)](modifications/autoselect/2026-12-language-hints-and-uncached-54.md)
 - [2026-12 · Never the live action instead of the anime (#84)](modifications/autoselect/2026-12-live-action-identity-84.md)
+- [2026-12 · A release named by season and episode works for an anime numbered absolutely (#150)](modifications/autoselect/2026-12-season-named-files-of-absolute-anime-150.md)
 - [2026-12 · Subtitle checks that time out (#70)](modifications/autoselect/2026-12-subtitle-checks-time-out-70.md)
+- [2026-12 · Torrent search no longer fails when the anime has no "isAdult" field (#176)](modifications/autoselect/2026-12-torrent-search-without-isadult-176.md)
 - [2026-11 · Subtitle-language decision follows the probed tracks (#44)](modifications/autoselect/2026-11-ranked-subtitle-languages-44.md)
 - [2026-11 · Auto-select skips files of another season (#38)](modifications/autoselect/2026-11-season-guard-38.md)
 - [2026-11 · Debrid auto-select: single-file and season-named releases (#36)](modifications/autoselect/2026-11-single-file-season-named-releases-36.md)
@@ -92,6 +94,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · While AniList is down, the cached list is your own and cached anime are found again (#184, #185)](modifications/catalog/2026-12-offline-collection-cache-per-user-184-185.md)
 - [2026-12 · While AniList is down, a tag search no longer shows another search's results (#186)](modifications/catalog/2026-12-offline-tag-search-cache-186.md)
 - [2026-12 · Replacing the AniList client stops the old AniList cache (#191)](modifications/catalog/2026-12-replaced-anilist-cache-closed-191.md)
+- [2026-12 · A manga being reread stays in the lists when nothing is in "Reading" (#178)](modifications/catalog/2026-12-reread-manga-stay-in-lists-178.md)
 - [2026-12 · Completed and paused anime leave the schedule; rewatched anime stay in the library lists (#158, #163)](modifications/catalog/2026-12-schedule-statuses-and-rewatching-158-163.md)
 - [2026-12 · Searches with a genre or tag are answered from the search cache again (#187)](modifications/catalog/2026-12-search-cache-genres-tags-187.md)
 - [2026-12 · AniList answers come from a local cache first, in memory and in catalog-cache.db (#203)](modifications/catalog/2026-12-two-level-catalog-cache-203.md)
@@ -145,6 +148,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Tests that lock what the debrid providers do today (#202)](modifications/playback-and-debrid/2026-12-debrid-characterization-tests-202.md)
 - [2026-12 · Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service](modifications/playback-and-debrid/2026-12-debrid-start-stall-cut-no-lookup-neutral-messages.md)
 - [2026-12 · Seeking in a direct stream no longer waits for the disk (#199)](modifications/playback-and-debrid/2026-12-direct-stream-seek-under-load-199.md)
+- [2026-12 · Adding a debrid torrent or listing a release's files without an anime answers 400, not 500 (#209)](modifications/playback-and-debrid/2026-12-requests-without-media-209.md)
 - [2026-12 · TorBox: a just-added torrent not listed yet (#85)](modifications/playback-and-debrid/2026-12-torbox-not-listed-yet-85.md)
 - [2026-12 · The transcoder answers when ffprobe fails, and a settings save always applies (#244, #246, #247)](modifications/playback-and-debrid/2026-12-transcoder-failures-and-restarts-244-246-247.md)
 - [2026-12 · After a far seek the transcoder serves the segment on the first request (#262)](modifications/playback-and-debrid/2026-12-transcoder-far-seek-waits-262.md)
@@ -158,6 +162,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### privacy
 
+- [2026-12 · The startup log says when there is no AniList account (#179)](modifications/privacy/2026-12-anilist-account-log-179.md)
 - [2026-12 · Debrid errors never show the service's link or API key (#272)](modifications/privacy/2026-12-debrid-errors-without-token-272.md)
 - [2026-12 · The debrid API key stays on the server (#277)](modifications/privacy/2026-12-debrid-key-stays-on-server-277.md)
 - [2026-12 · Download links, magnet passkeys and download file names stay private and contained (#278)](modifications/privacy/2026-12-links-passkeys-and-file-names-278.md)

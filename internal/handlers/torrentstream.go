@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"net/http"
 	"os"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
@@ -93,6 +94,10 @@ func (h *Handler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) erro
 	var b body
 	if err := c.Bind(&b); err != nil {
 		return h.RespondWithError(c, err)
+	}
+
+	if b.Media == nil { // #209: was a nil dereference and a 500
+		return h.RespondWithStatusError(c, http.StatusBadRequest, errMissingMedia)
 	}
 
 	magnet, err := h.App.TorrentRepository.ResolveMagnetLink(b.Torrent)

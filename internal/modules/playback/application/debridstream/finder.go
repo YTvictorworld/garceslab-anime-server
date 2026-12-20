@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
+	"regexp"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
@@ -250,7 +252,7 @@ func (r *Repository) chooseManualFile(info *debrid.TorrentInfo, t *hibiketorrent
 		// Check if analyzer found the episode
 		if !found {
 			r.logger.Error().Msgf("debridstream: Failed to auto-select episode from torrent %s", t.Name)
-			return nil, fmt.Errorf("could not find episode %d in torrent", episodeNumber)
+			return nil, episodeNotFoundError(episodeNumber, filepaths)
 		}
 
 		r.logger.Debug().Msgf("debridstream: Found corresponding file for episode %s: %s", strconv.Itoa(episodeNumber), analysisFile.GetName())
@@ -266,4 +268,29 @@ func (r *Repository) chooseManualFile(info *debrid.TorrentInfo, t *hibiketorrent
 	r.logger.Debug().Msgf("debridstream: Selected torrent %s", t.Name)
 
 	return &playbackTorrent{torrent: t, fileId: tFile.ID, filepath: tFile.Path}, nil
+}
+
+// seasonEpisodeName finds "S04E07" in a file name: a season of 2 or more and an episode.
+func seasonEpisodeName() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)(?:^|[^a-z0-9])S(\d{1,2})E(\d{1,4})(?:[^0-9]|$)`)
+}
+
+// episodeNotFoundError is the error of a release without the episode's file. When its video
+// files are named by season and episode (S04E07) and the episode metadata couldn't place them in
+// the anime's absolute numbering (#150), it says so instead of a bare "could not find".
+func episodeNotFoundError(episodeNumber int, filepaths []string) error {
+	re := seasonEpisodeName()
+	for _, p := range filepaths {
+		if !util.IsValidVideoExtension(path.Ext(p)) {
+			continue
+		}
+		m := re.FindStringSubmatch(path.Base(p))
+		if m == nil {
+			continue
+		}
+		if season, _ := strconv.Atoi(m[1]); season >= 2 {
+			return fmt.Errorf("could not find episode %d in torrent: its files are numbered by season and episode (S%sE%s), and the episode list doesn't say which of them is episode %d; choose another release", episodeNumber, m[1], m[2], episodeNumber)
+		}
+	}
+	return fmt.Errorf("could not find episode %d in torrent", episodeNumber)
 }

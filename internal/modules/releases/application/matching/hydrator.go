@@ -10,6 +10,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/releases/domain"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
@@ -274,6 +275,25 @@ func (fh *FileHydrator) hydrateGroupMetadata(
 					Msg("File has been marked as main")
 			}
 			return
+		}
+
+		// Garceslab Anime (#150): with a forced media (a release's files), "S04E07" of an
+		// absolutely-numbered entry is the episode the metadata places there (ONE PIECE 54),
+		// not episode 7. Only files named with a season of 2 or more read the metadata.
+		if fh.ForceMediaId != 0 {
+			if abs, ok := fh.absoluteEpisodeFromSeason(lf, episode); ok {
+				lf.Metadata.Episode = abs
+				lf.Metadata.AniDBEpisode = strconv.Itoa(abs)
+				lf.MediaId = fh.ForceMediaId
+
+				/*Log */
+				if fh.ScanLogger != nil {
+					fh.logFileHydration(zerolog.DebugLevel, lf, mId, episode).
+						Int("absoluteEpisode", abs).
+						Msg("File named by season and episode mapped to its absolute episode")
+				}
+				return
+			}
 		}
 
 		// No absolute episode count
@@ -547,6 +567,36 @@ func (fh *FileHydrator) logFileHydration(level zerolog.Level, lf *localfile.Loca
 		Dict("hydrated", zerolog.Dict().
 			Int("episode", lf.Metadata.Episode).
 			Str("aniDBEpisode", lf.Metadata.AniDBEpisode))
+}
+
+// absoluteEpisodeFromSeason maps a file named by season and episode ("S04E07") to the AniDB
+// episode the forced media's metadata places there, for an absolutely-numbered entry (rule:
+// releases domain.AbsoluteEpisodeAt, #150). False when the name has no single season of 2 or
+// more, is a multi-episode file, or the metadata can't place it.
+func (fh *FileHydrator) absoluteEpisodeFromSeason(lf *localfile.LocalFile, episode int) (int, bool) {
+	if lf == nil || lf.ParsedData == nil || episode < 1 || len(lf.ParsedData.EpisodeRange) > 0 || len(lf.ParsedData.SeasonRange) > 0 {
+		return 0, false
+	}
+	season, err := strconv.Atoi(lf.ParsedData.Season)
+	if err != nil || season < 2 {
+		return 0, false
+	}
+	if fh.MetadataProviderRef == nil || fh.MetadataProviderRef.IsAbsent() {
+		return 0, false
+	}
+	animeMetadata, err := fh.MetadataProviderRef.Get().GetAnimeMetadata(metadata.AnilistPlatform, fh.ForceMediaId)
+	if err != nil || animeMetadata == nil {
+		return 0, false
+	}
+	positions := make([]domain.EpisodePosition, 0, len(animeMetadata.Episodes))
+	for key, ep := range animeMetadata.Episodes {
+		n, err := strconv.Atoi(key)
+		if err != nil || ep == nil {
+			continue // specials ("S1"), credits
+		}
+		positions = append(positions, domain.EpisodePosition{Episode: n, Season: ep.SeasonNumber, SeasonEpisode: ep.EpisodeNumber})
+	}
+	return domain.AbsoluteEpisodeAt(positions, season, episode)
 }
 
 // tryPartRelativeNormalization detects and normalizes "part-relative absolute" episode numbers.

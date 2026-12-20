@@ -82997,6 +82997,52 @@
     ]
   },
   {
+    "filepath": "../internal/modules/releases/domain/season_episode.go",
+    "filename": "season_episode.go",
+    "name": "EpisodePosition",
+    "formattedName": "Releases_EpisodePosition",
+    "package": "modules/releases/domain",
+    "fields": [
+      {
+        "name": "Episode",
+        "jsonName": "Episode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " the AniDB episode (\"54\")"
+        ]
+      },
+      {
+        "name": "Season",
+        "jsonName": "Season",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " its season in the metadata (4)"
+        ]
+      },
+      {
+        "name": "SeasonEpisode",
+        "jsonName": "SeasonEpisode",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " its episode within that season (7)"
+        ]
+      }
+    ],
+    "comments": [
+      " EpisodePosition is where the episode metadata (AniZip-style: AniDB episode → TVDB",
+      " season/episode) places one main episode of an AniList entry."
+    ]
+  },
+  {
     "filepath": "../internal/modules/releases/module.go",
     "filename": "module.go",
     "name": "Deps",
