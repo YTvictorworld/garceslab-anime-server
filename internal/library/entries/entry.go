@@ -57,6 +57,8 @@ type (
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		IsSimulated         bool // If the account is simulated
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
@@ -74,6 +76,7 @@ type (
 //   - AnidbId: AniDB id
 //   - CurrentEpisodeCount: Current episode count
 func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	// Create new Entry
 	entry := new(Entry)
 	entry.MediaId = opts.MediaId
@@ -84,7 +87,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 	reqEvent.AnimeCollection = opts.AnimeCollection
 	reqEvent.Entry = entry
 
-	err := hook.GlobalHookManager.OnAnimeEntryRequested().Trigger(reqEvent)
+	err := hooks.OnAnimeEntryRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +100,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 	if reqEvent.DefaultPrevented {
 		event := new(AnimeEntryEvent)
 		event.Entry = reqEvent.Entry
-		err = hook.GlobalHookManager.OnAnimeEntry().Trigger(event)
+		err = hooks.OnAnimeEntry().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -135,7 +138,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 	} else {
 		animeEvent := new(platform.GetAnimeEvent)
 		animeEvent.Anime = anilistEntry.Media
-		err := hook.GlobalHookManager.OnGetAnime().Trigger(animeEvent)
+		err := hooks.OnGetAnime().Trigger(animeEvent)
 		if err != nil {
 			return nil, err
 		}
@@ -164,6 +167,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 	entry.LocalFiles = lfs // Returns empty slice if no local files are found
 
 	libraryData, _ := NewEntryLibraryData(&NewEntryLibraryDataOptions{
+		HookManager:     opts.HookManager,
 		EntryLocalFiles: lfs,
 		MediaId:         entry.Media.ID,
 		CurrentProgress: anilistEntry.GetProgressSafe(),
@@ -185,6 +189,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 
 		// If Animap data is not found, we will still create the Entry without it
 		simpleAnimeEntry, err := NewSimpleEntry(ctx, &NewSimpleAnimeEntryOptions{
+			HookManager:         opts.HookManager,
 			MediaId:             opts.MediaId,
 			LocalFiles:          opts.LocalFiles,
 			AnimeCollection:     opts.AnimeCollection,
@@ -202,6 +207,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 				episodes[i] = i + 1
 			}
 			downloadInfo, _ = NewEntryDownloadInfo(&NewEntryDownloadInfoOptions{
+				HookManager:         opts.HookManager,
 				LocalFiles:          simpleAnimeEntry.LocalFiles,
 				AnimeMetadata:       NewAnimeMetadataFromEpisodeCount(simpleAnimeEntry.Media, episodes),
 				Media:               simpleAnimeEntry.Media,
@@ -225,7 +231,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 				CurrentEpisodeCount: simpleAnimeEntry.CurrentEpisodeCount,
 			},
 		}
-		err = hook.GlobalHookManager.OnAnimeEntry().Trigger(event)
+		err = hooks.OnAnimeEntry().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -248,12 +254,12 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (*Entry, error) {
 	// +---------------------+
 
 	// Create episode entities
-	entry.hydrateEntryEpisodeData(anilistEntry, animeMetadata, opts.MetadataProviderRef)
+	entry.hydrateEntryEpisodeData(anilistEntry, animeMetadata, opts.MetadataProviderRef, opts.HookManager)
 
 	event := &AnimeEntryEvent{
 		Entry: entry,
 	}
-	err = hook.GlobalHookManager.OnAnimeEntry().Trigger(event)
+	err = hooks.OnAnimeEntry().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -269,6 +275,7 @@ func (e *Entry) hydrateEntryEpisodeData(
 	anilistEntry *anilist.AnimeListEntry,
 	animeMetadata *metadata.AnimeMetadata,
 	metadataProviderRef *util.Ref[metadata_provider.Provider],
+	hooks hook.Manager,
 ) {
 
 	if animeMetadata.Episodes == nil && len(animeMetadata.Episodes) == 0 {
@@ -326,6 +333,7 @@ func (e *Entry) hydrateEntryEpisodeData(
 	// +---------------------+
 
 	info, err := NewEntryDownloadInfo(&NewEntryDownloadInfoOptions{
+		HookManager:         hooks,
 		LocalFiles:          e.LocalFiles,
 		AnimeMetadata:       animeMetadata,
 		Progress:            anilistEntry.Progress,

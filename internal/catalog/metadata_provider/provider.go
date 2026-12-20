@@ -34,6 +34,8 @@ type (
 		customSourceManager *customsource.Manager
 		db                  *db.Database
 		useFallbackProvider atomic.Bool
+		// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
 	}
 
 	NewProviderImplOptions struct {
@@ -41,6 +43,8 @@ type (
 		FileCacher       *filecache.Cacher
 		Database         *db.Database
 		ExtensionBankRef *util.Ref[extension.UnifiedBank]
+		// HookManager is the server's hook manager (S-18b (d)).
+		HookManager hook.Manager
 	}
 
 	Provider interface {
@@ -79,9 +83,18 @@ func NewProvider(options *NewProviderImplOptions) Provider {
 		db:                  options.Database,
 		extensionBankRef:    options.ExtensionBankRef,
 		customSourceManager: customsource.NewManager(options.ExtensionBankRef, options.Database, options.Logger),
+		hooks:               options.HookManager,
 	}
 
 	return ret
+}
+
+// hookManager is the hook manager the provider's hooks run on.
+func (p *ProviderImpl) hookManager() hook.Manager {
+	if p == nil {
+		return hook.OrLegacyGlobal(nil)
+	}
+	return hook.OrLegacyGlobal(p.hooks)
 }
 
 func (p *ProviderImpl) Close() {
@@ -135,7 +148,7 @@ func (p *ProviderImpl) fetchAnimeMetadata(platform metadata.Platform, mId int) (
 		MediaId:       mId,
 		AnimeMetadata: ret,
 	}
-	err := hook.GlobalHookManager.OnAnimeMetadataRequested().Trigger(reqEvent)
+	err := p.hookManager().OnAnimeMetadataRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +164,7 @@ func (p *ProviderImpl) fetchAnimeMetadata(platform metadata.Platform, mId int) (
 			MediaId:       mId,
 			AnimeMetadata: ret,
 		}
-		err = hook.GlobalHookManager.OnAnimeMetadata().Trigger(event)
+		err = p.hookManager().OnAnimeMetadata().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -179,7 +192,7 @@ func (p *ProviderImpl) fetchAnimeMetadata(platform metadata.Platform, mId int) (
 	} else {
 		p.logger.Debug().Msgf("animap: Fetching metadata for %d", mId)
 
-		m, err := animap.FetchAnimapMedia(string(platform), mId)
+		m, err := animap.FetchAnimapMedia(p.hookManager(), string(platform), mId)
 		if err != nil || m == nil {
 			return nil, err
 		}
@@ -247,7 +260,7 @@ func (p *ProviderImpl) fetchAnimeMetadata(platform metadata.Platform, mId int) (
 		MediaId:       mId,
 		AnimeMetadata: ret,
 	}
-	err = hook.GlobalHookManager.OnAnimeMetadata().Trigger(event)
+	err = p.hookManager().OnAnimeMetadata().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -312,7 +325,7 @@ func (p *ProviderImpl) AnizipFallback(platform metadata.Platform, mId int) (ret 
 		MediaId:       mId,
 		AnimeMetadata: ret,
 	}
-	err = hook.GlobalHookManager.OnAnimeMetadataRequested().Trigger(reqEvent)
+	err = p.hookManager().OnAnimeMetadataRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -328,7 +341,7 @@ func (p *ProviderImpl) AnizipFallback(platform metadata.Platform, mId int) (ret 
 			MediaId:       mId,
 			AnimeMetadata: ret,
 		}
-		err = hook.GlobalHookManager.OnAnimeMetadata().Trigger(event)
+		err = p.hookManager().OnAnimeMetadata().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -344,7 +357,7 @@ func (p *ProviderImpl) AnizipFallback(platform metadata.Platform, mId int) (ret 
 
 	p.logger.Debug().Msgf("anizip: Fetching metadata for %d", mId)
 
-	anizipMedia, err := anizip.FetchAniZipMedia(string(platform), mId)
+	anizipMedia, err := anizip.FetchAniZipMedia(p.hookManager(), string(platform), mId)
 	if err != nil || anizipMedia == nil {
 		return nil, err
 	}
@@ -399,7 +412,7 @@ func (p *ProviderImpl) AnizipFallback(platform metadata.Platform, mId int) (ret 
 		MediaId:       mId,
 		AnimeMetadata: ret,
 	}
-	err = hook.GlobalHookManager.OnAnimeMetadata().Trigger(event)
+	err = p.hookManager().OnAnimeMetadata().Trigger(event)
 	if err != nil {
 		return nil, err
 	}

@@ -14,6 +14,7 @@ import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -110,16 +111,16 @@ func profilesPlatformEnabled(cfg *Config) bool {
 }
 
 // newProfilesRuntime builds the shared anonymous metadata service and the router on the profiles
-// module's parts.
-func newProfilesRuntime(parts *ProfilesParts, database *db.Database,
+// module's parts; hooks is the server's hook manager.
+func newProfilesRuntime(hooks hook.Manager, parts *ProfilesParts, database *db.Database,
 	extensionBankRef *util.Ref[extension.UnifiedBank], anilistTransport *anilistapi.Transport, anilistHealth *anilistcache.Health,
 	anilistCacheDir string, logger *zerolog.Logger, newHistory func(db *sqlitex.DB) continuity.HistoryStore, newLists NewProfileListsFunc) *ProfilesRuntime {
 
 	direct := anilistapi.NewAnilistClient(anilistTransport, "", anilistCacheDir)
 	anonRef := util.NewRef[anilist.AnilistClient](direct)
-	helper := anilist_platform.NewPlatformHelper(extensionBankRef, database, logger)
+	helper := anilist_platform.NewPlatformHelper(hooks, extensionBankRef, database, logger)
 	cacheLayer := anilistcache.NewCacheLayer(anilistHealth, anonRef)
-	rt, err := NewProfilesRuntime(parts, cacheLayer, direct, helper, logger, newLists, anilistTransport)
+	rt, err := NewProfilesRuntime(parts, cacheLayer, direct, helper, logger, newLists, anilistTransport, hooks)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize the profiles metadata service")
 	}
@@ -134,10 +135,10 @@ func newProfilesRuntime(parts *ProfilesParts, database *db.Database,
 // NewProfilesRuntime builds the runtime on the profiles module's parts and the given anonymous
 // AniList clients (cached for metadata, direct for public list imports). Tests pass a fake.
 // newLists builds the per-profile lists (library.NewProfileLists); transport sends a token
-// import's requests.
+// import's requests; hooks is the server's hook manager (the lists trigger the platform hooks).
 func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 	direct anilist.AnilistClient, helper *anilist_platform.PlatformHelper, logger *zerolog.Logger,
-	newLists NewProfileListsFunc, transport *anilistapi.Transport) (*ProfilesRuntime, error) {
+	newLists NewProfileListsFunc, transport *anilistapi.Transport, hooks hook.Manager) (*ProfilesRuntime, error) {
 	meta, err := metadata.New(metadata.Options{
 		Client: client,
 		DB:     parts.DB.Gorm(),
@@ -153,7 +154,7 @@ func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 	rt := &ProfilesRuntime{
 		Service:       parts.Service,
 		Meta:          meta,
-		Router:        newLists(parts.DB, parts.Service, meta, direct, transport, logger),
+		Router:        newLists(parts.DB, parts.Service, meta, direct, transport, logger, hooks),
 		Lane:          parts.Lane,
 		Tags:          parts.Tags,
 		Viewers:       parts.Viewers,

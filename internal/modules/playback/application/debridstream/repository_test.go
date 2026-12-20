@@ -143,12 +143,8 @@ func TestAddAndQueueTorrentUsesHookOverrideAndQueuesItem(t *testing.T) {
 		wsEventManager: ws,
 	}
 
-	oldManager := hook.GlobalHookManager
 	manager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
-	hook.SetGlobalHookManager(manager)
-	t.Cleanup(func() {
-		hook.SetGlobalHookManager(oldManager)
-	})
+	repo.hooks = manager
 
 	postCalled := false
 	manager.OnDebridAddTorrentRequested().BindFunc(func(e hook_resolver.Resolver) error {
@@ -193,12 +189,8 @@ func TestDownloadLifecycleHooksTrigger(t *testing.T) {
 		wsEventManager: ws,
 	}
 
-	oldManager := hook.GlobalHookManager
 	manager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
-	hook.SetGlobalHookManager(manager)
-	t.Cleanup(func() {
-		hook.SetGlobalHookManager(oldManager)
-	})
+	repo.hooks = manager
 
 	started := false
 	completed := false
@@ -268,7 +260,7 @@ func TestDownlaoded_KeepItemOnDownloadUrlFailure(t *testing.T) {
 
 func TestDownload_removeItemAfterDownloadCompletes(t *testing.T) {
 	initTestDownload(t, 1, func(int) time.Duration { return 0 })
-	initTestDownloadManager(t)
+	hm := initTestDownloadManager(t)
 
 	logger := util.NewLogger()
 	env := testutil.NewTestEnv(t)
@@ -291,7 +283,8 @@ func TestDownload_removeItemAfterDownloadCompletes(t *testing.T) {
 	}))
 
 	repo := &Repository{
-		tune: testTune,
+		hooks: hm,
+		tune:  testTune,
 		provider: mo.Some[debrid.Provider](&fakeDebridProvider{
 			getTorrent: func(id string) (*debrid.TorrentItem, error) {
 				return &debrid.TorrentItem{ID: id, Name: "test", Hash: "ABC", IsReady: true}, nil

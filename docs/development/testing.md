@@ -95,8 +95,9 @@ Races fixed so far, and the pattern to avoid:
 - **Slices appended from many goroutines** (scan summary, #56): guard them with a mutex, or
   collect results per index.
 - **A test ends while its goroutine still runs** (debrid downloads, #47): a download goroutine
-  outlives `downloadTorrentItem` and still reads `hook.GlobalHookManager` and `DownloadAttempts`
-  at the end. A test that restores those globals in `t.Cleanup` must first wait for the goroutine
+  outlives `downloadTorrentItem` and still triggers hooks and reads `DownloadAttempts` at the end
+  (it read the global hook manager until S-18b (d)). A test that restores such values in
+  `t.Cleanup` must first wait for the goroutine
   to finish (`waitForDownloadsBeforeCleanup` waits until its `ctxMap` entry is gone, the
   goroutine's last step). Cleanups run in reverse order, so register the wait last.
 - **Don't replace a shared field that other goroutines read without a lock** (torrent search
@@ -548,6 +549,43 @@ reads and must end its loop when a channel closes (the bus closes on shutdown):
 torrent repository's listener keeps selecting on closed channels, and
 `TestExtensionBankNoticesGoThroughTheServerBus` (`internal/host`) checks that core shares the
 module's bank and that the modules get the bus it publishes on.
+
+## The hook manager is passed in (S-18b (d))
+
+Since S-18b (d) the extensions module creates the server's hook manager and core passes it to
+everything that triggers a hook (options field `HookManager`, or a first parameter such as
+`GetScheduleItems(hooks, …)`); there is no `hook.GlobalHookManager` any more. **A test gives the
+code under test its own manager** (`hook.NewHookManager(...)`) and binds its handlers there:
+`HookManager: hm` in the options, `repo.hooks = hm` on a struct built by hand in the same
+package, or the plugin's own manager (`p.appContext.HookManager()`, `env.hooks()` in the leak
+tests). Code built without one falls back to a deprecated package-level manager
+(`hook.OrLegacyGlobal`); only `InitTestPlugin` (`goja_plugin_test.go`) still relies on it, through
+`hook.SetGlobalHookManager`, until that helper passes its manager too.
+
+Golden files recorded on `main` before the change lock which hooks run, in which order and with
+which events (`internal/hook/hooktest` records every hook of a manager; `UPDATE_HOOK_GOLDEN=1`
+rewrites them, only on purpose):
+
+- `internal/library/entries/hooks_characterization_test.go`: the entries (an entry in and out of
+  the collection, one answered by a hook, the library collection, missing and upcoming episodes,
+  the episode collection, the library data); the episode metadata hooks run from one goroutine
+  per episode, so their runs are sorted (`Recorder.Text(unordered...)`);
+- `internal/catalog/anilist_platform`, `internal/modules/library/infrastructure/localplatform`:
+  the collections (fresh, cached, refreshed), `GetAnime` and the entry updates;
+- `internal/torrents/torrent`: a search and the cached repeat; `internal/catalog/anime`: the
+  schedule; `internal/modules/releases/application/matching`: the matcher and the hydrator;
+- `internal/modules/extensions/application/extensionrepo/hooks_dispatch_characterization_test.go`:
+  what plugins see (Go and JavaScript handlers of two plugins in order, the event as JSON in
+  JavaScript, a change seen by the next handler, `preventDefault`, no calls after an unload).
+
+`TestServerCodeAlwaysPassesTheHookManager` (`internal/hook`) reads the server's source (not the
+tests and test helpers) and fails when a struct with a `HookManager` field is built without it,
+when a function that takes the manager gets a literal `nil`, or when `NewAnilistPlatform` (the
+constructor without a manager) is used: forgetting to pass it would silently stop the hooks from
+reaching plugins. `TestHookManagerIsTheExtensionsModules` (`internal/host`) checks that core keeps
+the module's manager, that pieces core builds trigger their hooks on it and that the server
+doesn't set the fallback. `BenchmarkManagerTrigger` (`internal/hook`) and
+`BenchmarkPluginHookDispatch` (the extension repository) measure a trigger.
 
 ## Plugin reloads leave nothing running (#271)
 

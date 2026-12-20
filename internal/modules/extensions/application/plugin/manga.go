@@ -58,6 +58,7 @@ func (m *Manga) getCollection() (*manga.Collection, error) {
 		return nil, err
 	}
 	return manga.NewCollection(&manga.NewCollectionOptions{
+		HookManager:     m.ctx.HookManager(),
 		MangaCollection: mangaCollection,
 		PlatformRef:     anilistPlatformRef,
 	})
@@ -106,6 +107,7 @@ func (m *Manga) getMangaEntry(call goja.FunctionCall) goja.Value {
 
 		// Create a new media entry
 		entry, err := manga.NewEntry(context.Background(), &manga.NewEntryOptions{
+			HookManager:     m.ctx.HookManager(),
 			MediaId:         int(mediaId),
 			Logger:          m.logger,
 			FileCacher:      fileCacher,

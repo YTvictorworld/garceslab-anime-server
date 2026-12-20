@@ -56,7 +56,7 @@ func TestGetScheduleItemsFormatsDeduplicates(t *testing.T) {
 		}},
 	}
 
-	items := anime.GetScheduleItems(animeSchedule, h.animeCollection)
+	items := anime.GetScheduleItems(nil, animeSchedule, h.animeCollection)
 
 	require.Len(t, items, 3)
 	require.Len(t, findScheduleItems(items, 154587, 12), 1)
@@ -79,7 +79,7 @@ func TestGetScheduleItemsFormatsDeduplicates(t *testing.T) {
 
 func TestGetScheduleItemsHandlesNilInputs(t *testing.T) {
 	// nil inputs should just give the caller an empty slice instead of exploding.
-	require.Empty(t, anime.GetScheduleItems(nil, nil))
+	require.Empty(t, anime.GetScheduleItems(nil, nil, nil))
 }
 
 func newAnimeSchedule(mediaID int, previous []*anilist.AnimeSchedule_Previous_Nodes, upcoming []*anilist.AnimeSchedule_Upcoming_Nodes) *anilist.AnimeSchedule {

@@ -14,12 +14,12 @@ type HookTriggerOptions[T hook_resolver.Resolver] struct {
 //
 //	Example:
 //	ok, err := hook.TriggerHook(&hook.HookTriggerOptions[*MissingEpisodesRequestedEvent]{
-//		Hook: hook.GlobalHookManager.OnMissingEpisodesRequested,
+//		Hook: hooks.OnMissingEpisodesRequested,
 //		Event: reqEvent,
 //		OnDefaultPrevented: func() error {
 //			event := new(MissingEpisodesEvent)
 //			event.MissingEpisodes = missing
-//			err = hook.GlobalHookManager.OnMissingEpisodes().Trigger(event)
+//			err = hooks.OnMissingEpisodes().Trigger(event)
 //			if err != nil {
 //				return nil
 //			}

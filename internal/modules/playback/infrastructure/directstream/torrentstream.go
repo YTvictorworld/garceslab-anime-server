@@ -258,6 +258,7 @@ func (s *TorrentStream) Terminate() {
 // PlayTorrentStream is used by a module to load a new torrent stream.
 func (m *Manager) PlayTorrentStream(ctx context.Context, opts PlayTorrentStreamOptions) (chan struct{}, error) {
 	episodeCollection, err := anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
+		HookManager:         m.hookManager,
 		AnimeMetadata:       nil,
 		Media:               opts.Media,
 		MetadataProviderRef: m.metadataProviderRef,

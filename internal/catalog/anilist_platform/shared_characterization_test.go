@@ -23,11 +23,7 @@ import (
 
 func useCharHookManager(t *testing.T) hook.Manager {
 	t.Helper()
-	prev := hook.GlobalHookManager
-	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
-	return hm
+	return hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 }
 
 // newBareHelper is a PlatformHelper without a custom source manager (what the helper does
@@ -138,6 +134,7 @@ func itoaChar(i int) string {
 func TestCharPlatformHelperHooks(t *testing.T) {
 	hm := useCharHookManager(t)
 	h := newBareHelper()
+	h.hooks = hm
 	ctx := context.Background()
 
 	t.Run("update entry", func(t *testing.T) {
@@ -414,7 +411,7 @@ func TestCharPlatformHelperWithoutCustomSources(t *testing.T) {
 	bare.Close()
 
 	env := testutil.NewTestEnv(t)
-	h := NewPlatformHelper(util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), env.NewDatabase(""), env.Logger())
+	h := NewPlatformHelper(nil, util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), env.NewDatabase(""), env.Logger())
 	t.Cleanup(h.Close)
 	require.NotNil(t, h.GetCustomSourceManager())
 

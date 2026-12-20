@@ -1,0 +1,10 @@
+go handler bound first: "Hook Show"
+go handler bound last: "Hook Show +A +B"
+after Trigger: "Hook Show +A +B", default prevented false
+hook-plugin-a saw: 21 Hook Show | {"event":{"defaultPrevented":false},"defaultPrevented":false,"anime":{"id":21,"idMal":null,"siteUrl":null,"status":null,"season":null,"type":null,"format":null,"seasonYear":null,"bannerImage":null,"episodes":null,"synonyms":[],"isAdult":null,"countryOfOrigin":null,"meanScore":null,"description":null,"genres":[],"duration":null,"trailer":null,"title":{"english":"Hook Show","native":null,"romaji":null,"userPreferred":null},"coverImage":null,"startDate":null,"endDate":null,"nextAiringEpisode":null}}
+hook-plugin-b saw: 21 Hook Show +A | {"event":{"defaultPrevented":false},"defaultPrevented":false,"anime":{"id":21,"idMal":null,"siteUrl":null,"status":null,"season":null,"type":null,"format":null,"seasonYear":null,"bannerImage":null,"episodes":null,"synonyms":[],"isAdult":null,"countryOfOrigin":null,"meanScore":null,"description":null,"genres":[],"duration":null,"trailer":null,"title":{"english":"Hook Show +A","native":null,"romaji":null,"userPreferred":null},"coverImage":null,"startDate":null,"endDate":null,"nextAiringEpisode":null}}
+details: default prevented true, plugin a got 22, plugin b got 22
+go handler bound first: "Hook Show"
+go handler bound last: "Hook Show +B"
+after unloading plugin a: "Hook Show +B"
+handlers left on OnGetAnime: 3, on OnGetAnimeDetails: 1

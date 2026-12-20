@@ -40,11 +40,14 @@ type (
 		FileCacher      *filecache.Cacher
 		MangaCollection *anilist.MangaCollection
 		PlatformRef     *util.Ref[platform.Platform]
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
 // NewEntry creates a new manga entry.
 func NewEntry(ctx context.Context, opts *NewEntryOptions) (entry *Entry, err error) {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	entry = &Entry{
 		MediaId: opts.MediaId,
 	}
@@ -54,7 +57,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (entry *Entry, err err
 	reqEvent.MangaCollection = opts.MangaCollection
 	reqEvent.Entry = entry
 
-	err = hook.GlobalHookManager.OnMangaEntryRequested().Trigger(reqEvent)
+	err = hooks.OnMangaEntryRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +68,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (entry *Entry, err err
 	if reqEvent.DefaultPrevented {
 		mangaEvent := new(MangaEntryEvent)
 		mangaEvent.Entry = reqEvent.Entry
-		err = hook.GlobalHookManager.OnMangaEntry().Trigger(mangaEvent)
+		err = hooks.OnMangaEntry().Trigger(mangaEvent)
 		if err != nil {
 			return nil, err
 		}
@@ -90,7 +93,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (entry *Entry, err err
 		// If the entry is found, we use the entry from the collection.
 		mangaEvent := new(platform.GetMangaEvent)
 		mangaEvent.Manga = anilistEntry.GetMedia()
-		err := hook.GlobalHookManager.OnGetManga().Trigger(mangaEvent)
+		err := hooks.OnGetManga().Trigger(mangaEvent)
 		if err != nil {
 			return nil, err
 		}
@@ -109,7 +112,7 @@ func NewEntry(ctx context.Context, opts *NewEntryOptions) (entry *Entry, err err
 
 	mangaEvent := new(MangaEntryEvent)
 	mangaEvent.Entry = entry
-	err = hook.GlobalHookManager.OnMangaEntry().Trigger(mangaEvent)
+	err = hooks.OnMangaEntry().Trigger(mangaEvent)
 	if err != nil {
 		return nil, err
 	}

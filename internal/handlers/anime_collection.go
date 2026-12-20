@@ -42,6 +42,7 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 	}
 
 	libraryCollection, err := anime.NewLibraryCollection(c.Request().Context(), &anime.NewLibraryCollectionOptions{
+		HookManager:         h.App.HookManager,
 		AnimeCollection:     animeCollection,
 		PlatformRef:         h.App.AnilistPlatformRef,
 		LocalFiles:          lfs,
@@ -109,7 +110,7 @@ func (h *Handler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	ret := cataloganime.GetScheduleItems(animeSchedule, animeCollection)
+	ret := cataloganime.GetScheduleItems(h.App.HookManager, animeSchedule, animeCollection)
 
 	cataloganime.SetScheduleCacheFor(requestProfileID(c), ret) // profiles-hook
 

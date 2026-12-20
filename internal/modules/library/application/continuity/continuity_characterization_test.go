@@ -122,14 +122,10 @@ func (s *fakeHistoryStore) get(mediaID int) *WatchHistoryItem {
 	return s.items[mediaID]
 }
 
-// useTestHookManager swaps the global hook manager for a private one during the test.
+// useTestHookManager is a private hook manager for the test (set on its manager).
 func useTestHookManager(t *testing.T) hook.Manager {
 	t.Helper()
-	prev := hook.GlobalHookManager
-	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prev) })
-	return hm
+	return hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 }
 
 func newStoreTestManager(t *testing.T) (*Manager, *fakeHistoryStore) {
@@ -324,6 +320,7 @@ func TestContinuityCharacterizationStoreErrors(t *testing.T) {
 func TestContinuityCharacterizationItemHooks(t *testing.T) {
 	hm := useTestHookManager(t)
 	m, s := newStoreTestManager(t)
+	m.hooks = hm
 	s.put(&WatchHistoryItem{MediaId: 1, EpisodeNumber: 1, CurrentTime: 50, Duration: 100})
 
 	var requested []int
@@ -365,6 +362,7 @@ func TestContinuityCharacterizationItemHooks(t *testing.T) {
 func TestContinuityCharacterizationExternalPlayerStreamHook(t *testing.T) {
 	hm := useTestHookManager(t)
 	m, _ := newStoreTestManager(t)
+	m.hooks = hm
 	m.SetSettings(&Settings{WatchContinuityEnabled: true})
 
 	var got []*WatchHistoryStreamEpisodeItemRequestedEvent
@@ -390,6 +388,7 @@ func TestContinuityCharacterizationExternalPlayerStreamHook(t *testing.T) {
 func TestContinuityCharacterizationExternalPlayerLocalFile(t *testing.T) {
 	hm := useTestHookManager(t)
 	m, s := newStoreTestManager(t)
+	m.hooks = hm
 	m.SetSettings(&Settings{WatchContinuityEnabled: true})
 	resetLocalFilesCache(t)
 

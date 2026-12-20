@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	debrid "seanime/internal/modules/debrid/contracts"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
@@ -511,7 +510,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			Retries:    4,
 			RetryDelay: 8,
 		}
-		_ = hook.GlobalHookManager.OnDebridSkipStreamCheck().Trigger(skipCheckEvent)
+		_ = s.repository.hookManager().OnDebridSkipStreamCheck().Trigger(skipCheckEvent)
 		streamUrl = skipCheckEvent.StreamURL
 
 		// Default prevented, we check if we can stream the file
@@ -598,7 +597,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			AniDbEpisode: aniDbEpisode,
 			PlaybackType: string(opts.PlaybackType),
 		}
-		err = hook.GlobalHookManager.OnDebridSendStreamToMediaPlayer().Trigger(event)
+		err = s.repository.hookManager().OnDebridSendStreamToMediaPlayer().Trigger(event)
 		if err != nil {
 			s.repository.logger.Err(err).Msg("debridstream: Failed to send stream to media player")
 		}

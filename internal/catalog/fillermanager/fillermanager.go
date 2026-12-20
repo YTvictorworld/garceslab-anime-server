@@ -32,11 +32,15 @@ type (
 		db        *db.Database
 		logger    *zerolog.Logger
 		fillerApi filler.API
+		// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
 	}
 
 	NewFillerManagerOptions struct {
 		DB     *db.Database
 		Logger *zerolog.Logger
+		// HookManager is the server's hook manager (S-18b (d)).
+		HookManager hook.Manager
 	}
 )
 
@@ -45,7 +49,13 @@ func New(opts *NewFillerManagerOptions) *FillerManager {
 		db:        opts.DB,
 		logger:    opts.Logger,
 		fillerApi: filler.NewAnimeFillerList(opts.Logger),
+		hooks:     opts.HookManager,
 	}
+}
+
+// hookManager is the hook manager the filler manager's hooks run on.
+func (fm *FillerManager) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(fm.hooks)
 }
 
 func (fm *FillerManager) RefetchFillerData() error {
@@ -216,7 +226,7 @@ func (fm *FillerManager) HydrateFillerData(e *anime.Entry) {
 	event := &HydrateFillerDataRequestedEvent{
 		Entry: e,
 	}
-	_ = hook.GlobalHookManager.OnHydrateFillerDataRequested().Trigger(event)
+	_ = fm.hookManager().OnHydrateFillerDataRequested().Trigger(event)
 	if event.DefaultPrevented {
 		return
 	}
@@ -243,7 +253,7 @@ func (fm *FillerManager) HydrateEpisodeFillerData(mId int, episodes []*anime.Epi
 	event := &HydrateEpisodeFillerDataRequestedEvent{
 		Episodes: episodes,
 	}
-	_ = hook.GlobalHookManager.OnHydrateEpisodeFillerDataRequested().Trigger(event)
+	_ = fm.hookManager().OnHydrateEpisodeFillerDataRequested().Trigger(event)
 	if event.DefaultPrevented {
 		return
 	}

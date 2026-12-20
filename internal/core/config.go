@@ -130,7 +130,7 @@ type ConfigOptions struct {
 	// NewContinuity builds the library module's watch history manager ("continue watching",
 	// refactor step S-17c) with the app's file cache, logger and database. nil: the app has no
 	// continuity manager (mobile/).
-	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager
 	// OpenProfiles opens profiles.db and builds the profiles module on it (refactor step S-12;
 	// internal/host passes it). nil: the app has no profiles (mobile/).
 	OpenProfiles OpenProfilesFunc
@@ -157,9 +157,9 @@ type ConfigOptions struct {
 	// and, through host.MobileConfigOptions, mobile/): the players are not optional. nil (tests
 	// only): the app has no players and no debrid client.
 	NewPlayback func(deps PlaybackDeps) *PlaybackParts
-	// NewExtensions builds the extensions module (refactor step S-18b): the extension repository,
-	// on the app's extension folder, websocket events, file cache, hook manager and extension
-	// bank. Every server passes it (internal/host and, through host.MobileConfigOptions, mobile/):
+	// NewExtensions builds the extensions module (refactor step S-18b): the hook manager and the
+	// extension repository, on the app's extension folder, websocket events, file cache and
+	// extension bank. Every server passes it (internal/host and, through host.MobileConfigOptions, mobile/):
 	// the extensions are not optional, so NewApp stops without it.
 	NewExtensions func(deps ExtensionsDeps) *ExtensionsParts
 }
@@ -170,7 +170,6 @@ type ExtensionsDeps struct {
 	ExtensionDir   string
 	WSEventManager events.WSEventManagerInterface
 	FileCacher     *filecache.Cacher
-	HookManager    hook.Manager
 	// Bus is the server's event bus; the module's extension bank sends its notices through it.
 	Bus *eventbus.Bus
 }
@@ -183,6 +182,9 @@ type ExtensionsParts struct {
 	// ExtensionBankRef is the module's extension bank, which core shares with the catalog's
 	// platforms, the metadata provider and the torrent repository (refactor step S-18b (c)).
 	ExtensionBankRef *util.Ref[extension.UnifiedBank]
+	// HookManager is the server's hook manager, which the module creates (refactor step S-18b
+	// (d)): core passes it to everything that triggers a plugin hook.
+	HookManager hook.Manager
 	// SetPluginModules gives the plugin API (the module's plugin app context) the app's modules;
 	// only the non-nil ones change. Core calls it as the modules are built and refreshed (it
 	// called the package-level plugin.GlobalAppContext before refactor step S-18b).
@@ -276,6 +278,8 @@ type PlaybackDeps struct {
 	// without profiles); the module reads them on every call (refactor step S-15 (d)).
 	Viewers func() sessions.Registry
 	Lane    func() profiles.PlaybackLane
+	// HookManager is the server's hook manager (refactor step S-18b (d)).
+	HookManager hook.Manager
 }
 
 // PlaybackParts are the playback module's parts core uses: the debrid client through the
@@ -317,6 +321,8 @@ type ReleasesDeps struct {
 	TorrentRepository   *torrent.Repository
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	PlatformRef         *util.Ref[platform.Platform]
+	// HookManager is the server's hook manager (refactor step S-18b (d)).
+	HookManager hook.Manager
 }
 
 // NewEpisodeAvailabilityFunc builds the episode availability monitor: search answers whether a
@@ -331,7 +337,7 @@ type NewEpisodeAvailabilityFunc func(
 // NewProfileListsFunc builds the per-profile lists on profiles.db, the profiles service (the
 // active profiles), the shared anonymous metadata, the anonymous AniList client without the cache
 // layer and the AniList transport (for token imports). library.NewProfileLists is one.
-type NewProfileListsFunc func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists
+type NewProfileListsFunc func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger, hooks hook.Manager) lists.Lists
 
 // SettingsStores are the stores that cache the settings for the whole server. A nil store means
 // the database creates its own (mobile/, tests).

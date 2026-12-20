@@ -92,11 +92,14 @@ type (
 		LocalFiles          []*localfile.LocalFile
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
 // NewLibraryCollection creates a new LibraryCollection.
 func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions) (lc *LibraryCollection, err error) {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	defer util.HandlePanicInModuleWithError("entities/collection/NewLibraryCollection", &err)
 	lc = new(LibraryCollection)
 
@@ -105,7 +108,7 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 		LocalFiles:        opts.LocalFiles,
 		LibraryCollection: lc,
 	}
-	err = hook.GlobalHookManager.OnAnimeLibraryCollectionRequested().Trigger(reqEvent)
+	err = hooks.OnAnimeLibraryCollectionRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +120,7 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 		event := &AnimeLibraryCollectionEvent{
 			LibraryCollection: lc,
 		}
-		err = hook.GlobalHookManager.OnAnimeLibraryCollection().Trigger(event)
+		err = hooks.OnAnimeLibraryCollection().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -132,6 +135,7 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 	lc.hydrateCollectionLists(
 		opts.LocalFiles,
 		aniLists,
+		opts.HookManager,
 	)
 
 	lc.hydrateStats(opts.LocalFiles)
@@ -143,6 +147,7 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 		opts.AnimeCollection,
 		opts.PlatformRef,
 		opts.MetadataProviderRef,
+		opts.HookManager,
 	)
 
 	lc.UnmatchedLocalFiles = lo.Filter(opts.LocalFiles, func(lf *localfile.LocalFile, index int) bool {
@@ -163,7 +168,7 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 	event := &AnimeLibraryCollectionEvent{
 		LibraryCollection: lc,
 	}
-	_ = hook.GlobalHookManager.OnAnimeLibraryCollection().Trigger(event)
+	_ = hooks.OnAnimeLibraryCollection().Trigger(event)
 	lc = event.LibraryCollection
 
 	return
@@ -174,6 +179,7 @@ func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions
 func (lc *LibraryCollection) hydrateCollectionLists(
 	localFiles []*localfile.LocalFile,
 	aniLists []*anilist.AnimeCollection_MediaListCollection_Lists,
+	hooks hook.Manager,
 ) {
 
 	// Group local files by media id
@@ -212,6 +218,7 @@ func (lc *LibraryCollection) hydrateCollectionLists(
 
 						entryLfs, _ := groupedLfs[entry.Media.ID]
 						libraryData, _ := NewEntryLibraryData(&NewEntryLibraryDataOptions{
+							HookManager:     hooks,
 							EntryLocalFiles: entryLfs,
 							MediaId:         entry.Media.ID,
 							CurrentProgress: entry.GetProgressSafe(),
@@ -358,6 +365,7 @@ func (lc *LibraryCollection) hydrateContinueWatchingList(
 	animeCollection *anilist.AnimeCollection,
 	platformRef *util.Ref[platform.Platform],
 	metadataProviderRef *util.Ref[metadata_provider.Provider],
+	hooks hook.Manager,
 ) {
 
 	// Get currently watching list
@@ -381,6 +389,7 @@ func (lc *LibraryCollection) hydrateContinueWatchingList(
 	for _, mId := range mIds {
 		mEntryPool.Go(func() *Entry {
 			me, _ := NewEntry(ctx, &NewEntryOptions{
+				HookManager:         hooks,
 				MediaId:             mId,
 				LocalFiles:          localFiles,
 				AnimeCollection:     animeCollection,

@@ -22,6 +22,7 @@ func (a *App) buildReleases(platformRef *util.Ref[platform.Platform]) releases.R
 		TorrentRepository:   a.TorrentRepository,
 		MetadataProviderRef: a.MetadataProviderRef,
 		PlatformRef:         platformRef,
+		HookManager:         a.HookManager,
 	})
 }
 

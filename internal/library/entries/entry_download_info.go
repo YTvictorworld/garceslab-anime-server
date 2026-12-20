@@ -42,12 +42,15 @@ type (
 		Progress            *int
 		Status              *anilist.MediaListStatus
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
 // NewEntryDownloadInfo returns a list of episodes to download or episodes for the torrent/debrid streaming views
 // based on the options provided.
 func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo, error) {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 
 	reqEvent := &AnimeEntryDownloadInfoRequestedEvent{
 		LocalFiles:        opts.LocalFiles,
@@ -58,7 +61,7 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 		EntryDownloadInfo: &EntryDownloadInfo{},
 	}
 
-	err := hook.GlobalHookManager.OnAnimeEntryDownloadInfoRequested().Trigger(reqEvent)
+	err := hooks.OnAnimeEntryDownloadInfoRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -262,7 +265,7 @@ func NewEntryDownloadInfo(opts *NewEntryDownloadInfoOptions) (*EntryDownloadInfo
 	event := &AnimeEntryDownloadInfoEvent{
 		EntryDownloadInfo: downloadInfo,
 	}
-	err = hook.GlobalHookManager.OnAnimeEntryDownloadInfo().Trigger(event)
+	err = hooks.OnAnimeEntryDownloadInfo().Trigger(event)
 	if err != nil {
 		return nil, err
 	}

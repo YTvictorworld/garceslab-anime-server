@@ -10,6 +10,7 @@ package releases
 import (
 	"context"
 	"io"
+	"seanime/internal/hook"
 
 	"seanime/internal/catalog/metadata_provider"
 	anime "seanime/internal/library/entries"
@@ -34,6 +35,9 @@ type Deps struct {
 	TorrentRepository   *itorrent.Repository
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	PlatformRef         *util.Ref[platform.Platform]
+	// HookManager is the server's hook manager (the extensions module's, refactor step S-18b
+	// (d)): the file analysis' plugin hooks run on it.
+	HookManager hook.Manager
 }
 
 // Module is the releases module. It has no routes and no background work of its own: the
@@ -75,6 +79,7 @@ func (m *Module) NewAutoSelect(opts releases.AutoSelectOptions) releases.AutoSel
 		OnStatusCtx:       opts.OnStatusCtx,
 		Franchises:        m.franchises,
 		Rules:             m.rules,
+		HookManager:       m.deps.HookManager,
 	})
 }
 
@@ -105,6 +110,7 @@ func (a torrentAnalyzer) AnalyzeTorrentFiles(opts releases.AnalyzeOptions) (rele
 		PlatformRef:         a.m.deps.PlatformRef,
 		MetadataProviderRef: a.m.deps.MetadataProviderRef,
 		ForceMatch:          opts.ForceMatch,
+		HookManager:         a.m.deps.HookManager,
 	}).AnalyzeTorrentFiles()
 	if err != nil {
 		return nil, err

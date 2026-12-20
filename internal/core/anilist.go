@@ -131,7 +131,7 @@ func (a *App) applyRuntimeAnilistClient(client anilist.AnilistClient) error {
 
 	// Offline mode and its "no account" simulated platform are parked (internal/parked/offline):
 	// the AniList platform is used with or without a login (profiles never reach this code).
-	var nextPlatform platform.Platform = anilist_platform.NewAnilistPlatform(a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
+	var nextPlatform platform.Platform = anilist_platform.NewAnilistPlatformWithHooks(a.HookManager, a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
 
 	a.UpdatePlatform(nextPlatform)
 	a.user = nextUser
@@ -213,7 +213,7 @@ func (a *App) LoginToAnilist(token string) error {
 
 	a.Logger.Info().Msg("app: Authenticated to AniList")
 
-	anilistPlatform := anilist_platform.NewAnilistPlatform(a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
+	anilistPlatform := anilist_platform.NewAnilistPlatformWithHooks(a.HookManager, a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist)
 	a.UpdatePlatform(anilistPlatform)
 
 	a.InitOrRefreshAnilistData()
@@ -244,7 +244,7 @@ func (a *App) LogoutFromAnilist() {
 	a.UpdateAnilistClientToken("")
 
 	// The simulated platform is parked with offline mode: keep the AniList platform, logged out.
-	a.UpdatePlatform(anilist_platform.NewAnilistPlatform(a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist))
+	a.UpdatePlatform(anilist_platform.NewAnilistPlatformWithHooks(a.HookManager, a.AnilistHealth, a.AnilistClientRef, a.ExtensionBankRef, a.Logger, a.Database, a.LogoutFromAnilist))
 
 	_, _ = a.Database.UpsertAccount(&models.Account{
 		BaseModel: models.BaseModel{

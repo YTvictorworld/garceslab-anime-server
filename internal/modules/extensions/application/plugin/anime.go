@@ -3,7 +3,6 @@ package plugin
 import (
 	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
@@ -161,6 +160,7 @@ func (m *Anime) getAnimeEntry(call goja.FunctionCall) goja.Value {
 
 		// Create a new media entry
 		entry, err := anime.NewEntry(profileCtx, &anime.NewEntryOptions{
+			HookManager:         m.ctx.HookManager(),
 			MediaId:             int(mediaId),
 			LocalFiles:          lfs,
 			AnimeCollection:     animeCollection,
@@ -177,7 +177,7 @@ func (m *Anime) getAnimeEntry(call goja.FunctionCall) goja.Value {
 
 		fillerEvent := new(anime.AnimeEntryFillerHydrationEvent)
 		fillerEvent.Entry = entry
-		err = hook.GlobalHookManager.OnAnimeEntryFillerHydration().Trigger(fillerEvent)
+		err = m.ctx.HookManager().OnAnimeEntryFillerHydration().Trigger(fillerEvent)
 		if err != nil {
 			m.scheduler.ScheduleAsync(func() error {
 				_ = reject(goja_bindings.NewError(m.vm, err))
@@ -283,6 +283,7 @@ func (m *Anime) getEntryDownloadInfo(call goja.FunctionCall) goja.Value {
 		}
 
 		info, err := anime.NewEntryDownloadInfo(&anime.NewEntryDownloadInfoOptions{
+			HookManager:         m.ctx.HookManager(),
 			LocalFiles:          lfs,
 			AnimeMetadata:       animeMetadata,
 			Media:               media,
@@ -339,6 +340,7 @@ func (m *Anime) getEpisodeCollection(call goja.FunctionCall) goja.Value {
 		}
 
 		ec, err := anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
+			HookManager:         m.ctx.HookManager(),
 			Media:               media,
 			MetadataProviderRef: metadataProviderRef,
 			Logger:              m.logger,

@@ -43,6 +43,8 @@ type NewEpisodeCollectionOptions struct {
 	Media               *anilist.BaseAnime
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	Logger              *zerolog.Logger
+	// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	HookManager hook.Manager
 }
 
 // NewEpisodeCollection creates a new episode collection by leveraging EntryDownloadInfo.
@@ -52,6 +54,7 @@ type NewEpisodeCollectionOptions struct {
 //
 // Note: This is used by Torrent and Debrid streaming
 func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollection, err error) {
+	hooks := hook.OrLegacyGlobal(opts.HookManager)
 	if opts.Logger == nil {
 		opts.Logger = new(zerolog.Nop())
 	}
@@ -93,7 +96,7 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 		Metadata:          opts.AnimeMetadata,
 		EpisodeCollection: &EpisodeCollection{},
 	}
-	err = hook.GlobalHookManager.OnAnimeEpisodeCollectionRequested().Trigger(reqEvent)
+	err = hooks.OnAnimeEpisodeCollectionRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -115,6 +118,7 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 	// +---------------------+
 
 	info, err := NewEntryDownloadInfo(&NewEntryDownloadInfoOptions{
+		HookManager:         opts.HookManager,
 		LocalFiles:          nil,
 		AnimeMetadata:       opts.AnimeMetadata,
 		Progress:            new(0), // Progress is 0 because we want the entire list
@@ -183,7 +187,7 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 	event := &AnimeEpisodeCollectionEvent{
 		EpisodeCollection: ec,
 	}
-	err = hook.GlobalHookManager.OnAnimeEpisodeCollection().Trigger(event)
+	err = hooks.OnAnimeEpisodeCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -197,6 +201,8 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 /////////
 
 type NewEpisodeCollectionFromLocalFilesOptions struct {
+	// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	HookManager         hook.Manager
 	LocalFiles          []*localfile.LocalFile
 	Media               *anilist.BaseAnime
 	AnimeCollection     *anilist.AnimeCollection
@@ -217,6 +223,7 @@ func NewEpisodeCollectionFromLocalFiles(ctx context.Context, opts NewEpisodeColl
 
 	// Create a new media entry
 	entry, err := NewEntry(ctx, &NewEntryOptions{
+		HookManager:         opts.HookManager,
 		MediaId:             opts.Media.GetID(),
 		LocalFiles:          opts.LocalFiles,
 		AnimeCollection:     opts.AnimeCollection,

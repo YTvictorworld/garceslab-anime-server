@@ -7,15 +7,21 @@ them, with its routes. S-18b goes in several PRs; the first one (#269) moved the
 repository and the routes, the second (#295) the plugin API (`internal/plugin`, with its UI and
 prompt manager) without its global `plugin.GlobalAppContext`, the third (#299) the JavaScript
 runtime and its bindings (`internal/goja`, without their package variables) and made the
-extension bank an interface whose change notices go through the event bus. Still a legacy
-package the repository uses, to move in the next PR: the hook manager (`internal/hook`, the
-global `hook.GlobalHookManager`). The runtime helpers the plugin API and the bindings share
-(`internal/util/goja`: schedulers, the runtime lock) also stay where they are for now.
+extension bank an interface whose change notices go through the event bus, and the fourth (#306)
+made the hook manager an instance the module creates, which core passes to everything that
+triggers a plugin hook, instead of the global `hook.GlobalHookManager`. Still legacy packages, to
+move in a follow-up once the open changes to the files they touch are merged: the hook manager's
+types (`internal/hook`, with an unexported fallback manager that only the plugin test helper
+`InitTestPlugin` still sets) and the runtime helpers the plugin API and the bindings share
+(`internal/util/goja`: schedulers, the runtime lock, whose per-VM registry is a package variable
+the `fetch` binding uses).
 
-- `module.go` (only `internal/host` imports it): `New(Deps)` builds the extension bank (on the
-  server's event bus) and the extension repository; `core.NewApp` calls host's `newExtensions`
-  (`core.ConfigOptions.NewExtensions`, also on mobile) with the extension folder, the websocket
-  events, the file cache, the hook manager and the event bus, and keeps `ExtensionBankRef()` (the
+- `module.go` (only `internal/host` imports it): `New(Deps)` builds the hook manager, the extension
+  bank (on the server's event bus) and the extension repository; `core.NewApp` calls host's
+  `newExtensions` (`core.ConfigOptions.NewExtensions`, also on mobile) with the extension folder,
+  the websocket events, the file cache and the event bus, and keeps `HookManager()` (the server's
+  hook manager, `core.ExtensionsParts.HookManager`: core passes it to every legacy piece and module
+  that triggers a hook, see "The hook manager" below), `ExtensionBankRef()` (the
   bank, which core shares with the catalog's platforms, the metadata provider and the torrent
   repository), `Repository()` (the contract) and `SetPluginModules`, through which
   core gives the plugin API the app's modules (`core.PluginModules`, which host passes on field
@@ -91,6 +97,33 @@ global `hook.GlobalHookManager`). The runtime helpers the plugin API and the bin
   (`internal/modules/catalog/contracts/anilist`, `…/metadata`). Import them with their package
   names: `hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"`,
   `hibiketracker "…/hibike/tracker"`.
+
+## The hook manager (S-18b (d))
+
+Plugins react to what the server does through hooks (`$app.onGetAnime(...)`…). The hook manager
+(type `hook.Manager`, still in the legacy package `internal/hook`) is created once, by `New`, and
+passed on:
+
+- to the extension repository, which sets it on the plugin app context
+  (`plugin.AppContext.HookManager`/`SetHookManager`): every plugin binds its hooks to it
+  (`bindHooks`, the same reflection over the manager's `On…` methods as before), and the plugin
+  API's own calls (`ctx.anime.getAnimeEntry`, the entries and collections it builds, the episode
+  tab) trigger their hooks on it;
+- through core (`core.ExtensionsParts.HookManager`, then `core.App.HookManager`) to the legacy
+  pieces and the other modules: the AniList platform (`NewAnilistPlatformWithHooks`) and its
+  helper, the metadata provider, AniZip and Animap, the filler manager, the schedule, the missed
+  sequels list, the anime and manga entries (options field `HookManager`, given by the handlers,
+  the plugin API and the direct stream manager), the torrent search and torrent stream
+  repositories, the playback module (`playback.Deps.HookManager`: the debrid client and the
+  direct streams), the releases module (`releases.Deps.HookManager`: the matcher and hydrator of
+  the file analysis), the watch history (`NewContinuity`) and the per-profile lists
+  (`NewProfileLists`, `core.NewProfilesRuntime`).
+
+The hooks themselves, their order, their events and the lifecycle fixes (#283, #290: unbinding
+under the hook's write lock, `Trigger` copying the handlers under its read lock, one VM pool per
+load) didn't change. Code built without a manager falls back to an unexported package-level one
+(`hook.OrLegacyGlobal`); the server never does (`TestServerCodeAlwaysPassesTheHookManager` reads
+its source), only tests, mainly `InitTestPlugin` through the deprecated `hook.SetGlobalHookManager`.
 
 **Package names didn't change** when the code moved (`extension`, `hibiketorrent`,
 `hook_resolver`…), so code that uses them only changed its import path. Import `contracts` with

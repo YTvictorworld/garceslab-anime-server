@@ -35,11 +35,21 @@ type (
 		helper                 *PlatformHelper
 		db                     *db.Database
 		extensionBankRef       *util.Ref[extension.UnifiedBank]
+		// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
 	}
 )
 
 // health is the process-wide AniList health state given to the platform's cache layer.
+//
+// NewAnilistPlatform builds it without a hook manager: its hooks run on the deprecated fallback
+// (hook.LegacyGlobal), which only tests use. The server uses NewAnilistPlatformWithHooks.
 func NewAnilistPlatform(health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
+	return NewAnilistPlatformWithHooks(nil, health, anilistClientRef, extensionBankRef, logger, db, logoutFunc...)
+}
+
+// NewAnilistPlatformWithHooks builds the platform; hooks is the server's hook manager (S-18b (d)).
+func NewAnilistPlatformWithHooks(hooks hook.Manager, health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
 	_, useFixtureCollections := anilistClientRef.Get().(*anilistfixture.FixtureAnilistClient)
 
 	ap := &AnilistPlatform{
@@ -52,11 +62,17 @@ func NewAnilistPlatform(health *anilistcache.Health, anilistClientRef *util.Ref[
 		mangaCollection:       mo.None[*anilist.MangaCollection](),
 		rawMangaCollection:    mo.None[*anilist.MangaCollection](),
 		extensionBankRef:      extensionBankRef,
-		helper:                NewPlatformHelper(extensionBankRef, db, logger),
+		helper:                NewPlatformHelper(hooks, extensionBankRef, db, logger),
 		db:                    db,
+		hooks:                 hooks,
 	}
 
 	return ap
+}
+
+// hookManager is the hook manager the platform's hooks run on.
+func (ap *AnilistPlatform) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(ap.hooks)
 }
 
 func (ap *AnilistPlatform) ClearCache() {
@@ -361,7 +377,7 @@ func (ap *AnilistPlatform) GetAnimeCollection(ctx context.Context, bypassCache b
 	if !bypassCache && ap.animeCollection.IsPresent() {
 		event := new(platform.GetCachedAnimeCollectionEvent)
 		event.AnimeCollection = ap.animeCollection.MustGet()
-		err := hook.GlobalHookManager.OnGetCachedAnimeCollection().Trigger(event)
+		err := ap.hookManager().OnGetCachedAnimeCollection().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -380,7 +396,7 @@ func (ap *AnilistPlatform) GetAnimeCollection(ctx context.Context, bypassCache b
 	event := new(platform.GetAnimeCollectionEvent)
 	event.AnimeCollection = ap.animeCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetAnimeCollection().Trigger(event)
+	err = ap.hookManager().OnGetAnimeCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -392,7 +408,7 @@ func (ap *AnilistPlatform) GetRawAnimeCollection(ctx context.Context, bypassCach
 	if !bypassCache && ap.rawAnimeCollection.IsPresent() {
 		event := new(platform.GetCachedRawAnimeCollectionEvent)
 		event.AnimeCollection = ap.rawAnimeCollection.MustGet()
-		err := hook.GlobalHookManager.OnGetCachedRawAnimeCollection().Trigger(event)
+		err := ap.hookManager().OnGetCachedRawAnimeCollection().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -411,7 +427,7 @@ func (ap *AnilistPlatform) GetRawAnimeCollection(ctx context.Context, bypassCach
 	event := new(platform.GetRawAnimeCollectionEvent)
 	event.AnimeCollection = ap.rawAnimeCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetRawAnimeCollection().Trigger(event)
+	err = ap.hookManager().OnGetRawAnimeCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -432,7 +448,7 @@ func (ap *AnilistPlatform) RefreshAnimeCollection(ctx context.Context) (*anilist
 	event := new(platform.GetAnimeCollectionEvent)
 	event.AnimeCollection = ap.animeCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetAnimeCollection().Trigger(event)
+	err = ap.hookManager().OnGetAnimeCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -440,7 +456,7 @@ func (ap *AnilistPlatform) RefreshAnimeCollection(ctx context.Context) (*anilist
 	event2 := new(platform.GetRawAnimeCollectionEvent)
 	event2.AnimeCollection = ap.rawAnimeCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetRawAnimeCollection().Trigger(event2)
+	err = ap.hookManager().OnGetRawAnimeCollection().Trigger(event2)
 	if err != nil {
 		return nil, err
 	}
@@ -500,7 +516,7 @@ func (ap *AnilistPlatform) GetMangaCollection(ctx context.Context, bypassCache b
 	if !bypassCache && ap.mangaCollection.IsPresent() {
 		event := new(platform.GetCachedMangaCollectionEvent)
 		event.MangaCollection = ap.mangaCollection.MustGet()
-		err := hook.GlobalHookManager.OnGetCachedMangaCollection().Trigger(event)
+		err := ap.hookManager().OnGetCachedMangaCollection().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -519,7 +535,7 @@ func (ap *AnilistPlatform) GetMangaCollection(ctx context.Context, bypassCache b
 	event := new(platform.GetMangaCollectionEvent)
 	event.MangaCollection = ap.mangaCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetMangaCollection().Trigger(event)
+	err = ap.hookManager().OnGetMangaCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -534,7 +550,7 @@ func (ap *AnilistPlatform) GetRawMangaCollection(ctx context.Context, bypassCach
 		ap.logger.Trace().Msg("anilist platform: Returning raw manga collection from cache")
 		event := new(platform.GetCachedRawMangaCollectionEvent)
 		event.MangaCollection = ap.rawMangaCollection.MustGet()
-		err := hook.GlobalHookManager.OnGetCachedRawMangaCollection().Trigger(event)
+		err := ap.hookManager().OnGetCachedRawMangaCollection().Trigger(event)
 		if err != nil {
 			return nil, err
 		}
@@ -553,7 +569,7 @@ func (ap *AnilistPlatform) GetRawMangaCollection(ctx context.Context, bypassCach
 	event := new(platform.GetRawMangaCollectionEvent)
 	event.MangaCollection = ap.rawMangaCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetRawMangaCollection().Trigger(event)
+	err = ap.hookManager().OnGetRawMangaCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -574,7 +590,7 @@ func (ap *AnilistPlatform) RefreshMangaCollection(ctx context.Context) (*anilist
 	event := new(platform.GetMangaCollectionEvent)
 	event.MangaCollection = ap.mangaCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetMangaCollection().Trigger(event)
+	err = ap.hookManager().OnGetMangaCollection().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -582,7 +598,7 @@ func (ap *AnilistPlatform) RefreshMangaCollection(ctx context.Context) (*anilist
 	event2 := new(platform.GetRawMangaCollectionEvent)
 	event2.MangaCollection = ap.rawMangaCollection.MustGet()
 
-	err = hook.GlobalHookManager.OnGetRawMangaCollection().Trigger(event2)
+	err = ap.hookManager().OnGetRawMangaCollection().Trigger(event2)
 	if err != nil {
 		return nil, err
 	}

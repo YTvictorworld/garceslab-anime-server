@@ -44,7 +44,7 @@ func newEnv(t *testing.T) *env {
 	fake := profilestest.NewFakeAnilist(t)
 	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
 	require.NoError(t, err)
-	return &env{svc: svc, st: st, db: st.DB(), meta: meta, fake: fake, lists: library.NewProfileLists(st.Handle(), svc, meta, fake, nil, nil)}
+	return &env{svc: svc, st: st, db: st.DB(), meta: meta, fake: fake, lists: library.NewProfileLists(st.Handle(), svc, meta, fake, nil, nil, nil)}
 }
 
 func (e *env) profile(t *testing.T, name string) (*profiles.Profile, lists.ProfileList, context.Context) {

@@ -307,6 +307,7 @@ func (m *EpisodeTabManager) getEpisodeCollection(mediaID int) (*anime.EpisodeCol
 	}
 
 	return anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
+		HookManager:         m.ctx.ui.appContext.HookManager(),
 		Media:               media,
 		MetadataProviderRef: metadataProviderRef,
 		Logger:              m.ctx.logger,

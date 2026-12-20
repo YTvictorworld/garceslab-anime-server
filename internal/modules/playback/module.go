@@ -15,6 +15,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
@@ -80,6 +81,9 @@ type Deps struct {
 	// builds the module.
 	Viewers func() sessions.Registry
 	Lane    func() profiles.PlaybackLane
+	// HookManager is the server's hook manager (the extensions module's, refactor step S-18b
+	// (d)): the module's plugin hooks run on it.
+	HookManager hook.Manager
 }
 
 // Module is the playback module. Its routes are the per-device manual tracking, the debrid stream
@@ -216,8 +220,10 @@ func New(deps Deps) *Module {
 		VideoCore:                  vc,
 		MediacoreCoordinator:       coordinator,
 		HMACTokenFunc:              deps.HMACTokenFunc,
+		HookManager:                deps.HookManager,
 	})
 	debridClient := debridstream.NewRepository(&debridstream.NewRepositoryOptions{
+		HookManager:         deps.HookManager,
 		Logger:              deps.Logger,
 		WSEventManager:      deps.WSEventManager,
 		Database:            deps.Database,

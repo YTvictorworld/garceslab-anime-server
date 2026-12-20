@@ -34,6 +34,7 @@ func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId 
 
 	// Create a new media entry
 	entry, err := anime.NewEntry(c.Request().Context(), &anime.NewEntryOptions{
+		HookManager:         h.App.HookManager,
 		MediaId:             mId,
 		LocalFiles:          lfs,
 		AnimeCollection:     animeCollection,
@@ -47,7 +48,7 @@ func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId 
 
 	fillerEvent := new(anime.AnimeEntryFillerHydrationEvent)
 	fillerEvent.Entry = entry
-	err = hook.GlobalHookManager.OnAnimeEntryFillerHydration().Trigger(fillerEvent)
+	err = h.hookManager().OnAnimeEntryFillerHydration().Trigger(fillerEvent)
 	if err != nil {
 		return nil, h.RespondWithError(c, err)
 	}
@@ -326,6 +327,7 @@ func (h *Handler) HandleGetMissingEpisodes(c echo.Context) error {
 	silencedMediaIds, _ := h.App.Database.GetSilencedMediaEntryIds()
 
 	missingEps := anime.NewMissingEpisodes(&anime.NewMissingEpisodesOptions{
+		HookManager:         h.App.HookManager,
 		AnimeCollection:     animeCollection,
 		LocalFiles:          lfs,
 		SilencedMediaIds:    silencedMediaIds,
@@ -334,7 +336,7 @@ func (h *Handler) HandleGetMissingEpisodes(c echo.Context) error {
 
 	event := new(anime.MissingEpisodesEvent)
 	event.MissingEpisodes = missingEps
-	err = hook.GlobalHookManager.OnMissingEpisodes().Trigger(event)
+	err = h.hookManager().OnMissingEpisodes().Trigger(event)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -380,13 +382,14 @@ func (h *Handler) HandleGetUpcomingEpisodes(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 	upcomingEps := anime.NewUpcomingEpisodes(&anime.NewUpcomingEpisodesOptions{
+		HookManager:         h.App.HookManager,
 		AnimeCollection:     animeCollection,
 		MetadataProviderRef: h.App.MetadataProviderRef,
 	})
 
 	event := new(anime.UpcomingEpisodesEvent)
 	event.UpcomingEpisodes = upcomingEps
-	err = hook.GlobalHookManager.OnUpcomingEpisodes().Trigger(event)
+	err = h.hookManager().OnUpcomingEpisodes().Trigger(event)
 	if err != nil {
 		return h.RespondWithError(c, err)
 	}
@@ -535,4 +538,11 @@ func (h *Handler) HandleUpdateAnimeEntryRepeat(c echo.Context) error {
 	//_, _ = h.App.RefreshAnimeCollectionCtx(c.Request().Context()) // Refresh the AniList collection
 
 	return h.RespondWithData(c, true)
+}
+
+// hookManager is the hook manager the handlers trigger hooks on: the app's (the extensions
+// module's, refactor step S-18b (d)), or the deprecated fallback for a core.App built without one
+// (tests).
+func (h *Handler) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(h.App.HookManager)
 }

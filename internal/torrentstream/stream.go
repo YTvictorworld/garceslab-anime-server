@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
@@ -423,7 +422,7 @@ func (r *Repository) sendStreamToExternalPlayer(
 		AniDbEpisode: aniDbEpisode,
 		PlaybackType: string(opts.PlaybackType),
 	}
-	err := hook.GlobalHookManager.OnTorrentStreamSendStreamToMediaPlayer().Trigger(event)
+	err := r.hookManager().OnTorrentStreamSendStreamToMediaPlayer().Trigger(event)
 	if err != nil {
 		r.logger.Error().Err(err).Msg("torrentstream: Failed to trigger hook")
 		return

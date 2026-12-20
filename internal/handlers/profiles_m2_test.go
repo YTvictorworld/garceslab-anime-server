@@ -5,6 +5,7 @@ import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/library"
@@ -45,7 +46,7 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 	fake := profilestest.NewFakeAnilist(t)
 	newLists := library.NewProfileLists
 	if now != nil {
-		newLists = func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger) lists.Lists {
+		newLists = func(db *sqlitex.DB, svc profiles.Service, meta *metadata.Service, direct anilist.AnilistClient, transport *anilistapi.Transport, logger *zerolog.Logger, hooks hook.Manager) lists.Lists {
 			return listsrouter.New(listsrouter.Options{
 				Meta:             meta,
 				DB:               db.Gorm(),
@@ -54,10 +55,11 @@ func newM2EnvWithClock(t *testing.T, now func() time.Time) (*profilesTestEnv, *p
 				ActiveProfileIDs: svc.ActiveProfileIDs,
 				Direct:           direct,
 				Transport:        transport,
+				HookManager:      hooks,
 			})
 		}
 	}
-	rt, err := core.NewProfilesRuntime(env.app.ProfilesParts, fake, fake, nil, &logger, newLists, nil)
+	rt, err := core.NewProfilesRuntime(env.app.ProfilesParts, fake, fake, nil, &logger, newLists, nil, nil)
 	if err == nil {
 		rt.History = librarysqlite.NewHistoryStore(env.app.ProfilesParts.DB.Gorm())
 	}

@@ -69,8 +69,10 @@ func GetCacheKey(from string, id int) string {
 
 //----------------------------------------------------------------------------------------------------------------------
 
-// FetchAniZipMedia fetches anizip.Media from the AniZip API.
-func FetchAniZipMedia(from string, id int) (*Media, error) {
+// FetchAniZipMedia fetches anizip.Media from the AniZip API. hooks is the server's hook manager
+// (S-18b (d)).
+func FetchAniZipMedia(hooks hook.Manager, from string, id int) (*Media, error) {
+	hooks = hook.OrLegacyGlobal(hooks)
 
 	// Event
 	reqEvent := &AnizipMediaRequestedEvent{
@@ -78,7 +80,7 @@ func FetchAniZipMedia(from string, id int) (*Media, error) {
 		Id:    id,
 		Media: &Media{},
 	}
-	err := hook.GlobalHookManager.OnAnizipMediaRequested().Trigger(reqEvent)
+	err := hooks.OnAnizipMediaRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -120,7 +122,7 @@ func FetchAniZipMedia(from string, id int) (*Media, error) {
 	event := &AnizipMediaEvent{
 		Media: &media,
 	}
-	err = hook.GlobalHookManager.OnAnizipMedia().Trigger(event)
+	err = hooks.OnAnizipMedia().Trigger(event)
 	if err != nil {
 		return nil, err
 	}
@@ -136,14 +138,14 @@ func FetchAniZipMedia(from string, id int) (*Media, error) {
 // FetchAniZipMediaC is the same as FetchAniZipMedia but uses a cache.
 // If the media is found in the cache, it will be returned.
 // If the media is not found in the cache, it will be fetched and then added to the cache.
-func FetchAniZipMediaC(from string, id int, cache *Cache) (*Media, error) {
+func FetchAniZipMediaC(hooks hook.Manager, from string, id int, cache *Cache) (*Media, error) {
 
 	cacheV, ok := cache.Get(GetCacheKey(from, id))
 	if ok {
 		return cacheV, nil
 	}
 
-	media, err := FetchAniZipMedia(from, id)
+	media, err := FetchAniZipMedia(hooks, from, id)
 	if err != nil {
 		return nil, err
 	}

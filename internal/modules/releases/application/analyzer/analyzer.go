@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/metadata_provider"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/releases/application/matching"
@@ -26,6 +27,9 @@ type (
 		logger              *zerolog.Logger
 		metadataProviderRef *util.Ref[metadata_provider.Provider]
 		forceMatch          bool
+		// hooks is the server's hook manager (S-18b (d)): the matcher's and hydrator's hooks run
+		// on it.
+		hooks hook.Manager
 	}
 
 	// Analysis contains the results of the analysis.
@@ -53,6 +57,8 @@ type (
 		// This basically skips the matching process and forces the media ID to be set.
 		// Used for the auto-select feature because the media is already known.
 		ForceMatch bool
+		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		HookManager hook.Manager
 	}
 )
 
@@ -65,6 +71,7 @@ func NewAnalyzer(opts *NewAnalyzerOptions) *Analyzer {
 		logger:              opts.Logger,
 		metadataProviderRef: opts.MetadataProviderRef,
 		forceMatch:          opts.ForceMatch,
+		hooks:               opts.HookManager,
 	}
 }
 
@@ -246,6 +253,7 @@ func (a *Analyzer) scanFiles() error {
 			MediaContainer: mc,
 			Logger:         util.NewLogger(),
 			ScanLogger:     nil,
+			HookManager:    a.hooks,
 		}
 
 		err := matcher.MatchLocalFilesWithMedia()
@@ -274,6 +282,7 @@ func (a *Analyzer) scanFiles() error {
 		Logger:              a.logger,
 		ScanLogger:          nil,
 		ForceMediaId:        map[bool]int{true: a.media.GetID(), false: 0}[a.forceMatch],
+		HookManager:         a.hooks,
 	}
 
 	fh.HydrateMetadata()

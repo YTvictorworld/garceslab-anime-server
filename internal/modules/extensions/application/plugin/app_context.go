@@ -8,6 +8,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
@@ -198,6 +199,13 @@ type AppContext interface {
 	// SetPluginDataStore sets the store of the plugins' $storage data (the extensions module's
 	// infrastructure); without it, $storage fails as without a database.
 	SetPluginDataStore(store PluginDataStore)
+
+	// HookManager is the hook manager the plugins bind their hooks to and the plugin API
+	// triggers hooks on: the server's, which the extension repository sets (SetHookManager)
+	// before it loads any plugin.
+	HookManager() hook.Manager
+	// SetHookManager sets the hook manager (nil is ignored).
+	SetHookManager(m hook.Manager)
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -218,6 +226,9 @@ type AppContextImpl struct {
 	storages *storageRegistry
 	// pluginData keeps the plugins\' $storage data (SetPluginDataStore).
 	pluginData PluginDataStore
+
+	// hooks is the hook manager (HookManager, SetHookManager).
+	hooks atomic.Pointer[hook.Manager]
 }
 
 // appModules are the app's modules and actions the plugin API uses. A snapshot is never modified
@@ -271,6 +282,23 @@ func (a *AppContextImpl) mods() *appModules {
 		return m
 	}
 	return &appModules{} // a context never given modules (a zero AppContextImpl in tests): none set
+}
+
+func (a *AppContextImpl) HookManager() hook.Manager {
+	if m := a.hooks.Load(); m != nil {
+		return *m
+	}
+	// Garceslab Anime (S-18b (d)): an app context the repository didn't build (tests) uses the
+	// deprecated fallback, which the test helpers that build plugins and platforms without a hook
+	// manager share.
+	return hook.LegacyGlobal()
+}
+
+func (a *AppContextImpl) SetHookManager(m hook.Manager) {
+	if m == nil {
+		return
+	}
+	a.hooks.Store(&m)
 }
 
 func (a *AppContextImpl) IsOffline() bool {

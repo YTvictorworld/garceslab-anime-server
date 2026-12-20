@@ -37,21 +37,18 @@ func initTestDownload(t *testing.T, attempts int, delay func(int) time.Duration)
 	setTestTune(t, func(tu *tunables) { tu.downloadAttempts, tu.downloadRetryDelay = attempts, delay })
 }
 
-func initTestDownloadManager(t *testing.T) {
+// initTestDownloadManager is an empty hook manager for the test's repository.
+func initTestDownloadManager(t *testing.T) hook.Manager {
 	t.Helper()
-
-	oldManager := hook.GlobalHookManager
-	manager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(manager)
-	t.Cleanup(func() { hook.SetGlobalHookManager(oldManager) })
+	return hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 }
 
 // waitForDownloadsBeforeCleanup makes the test wait, before its earlier cleanups run, until
 // every download it started on repo has finished.
 //
 // A download runs in a goroutine that outlives downloadTorrentItem: after the "completed" or
-// "cancelled" status it still reads the global hook manager, and removing
-// its entry from ctxMap is the very last thing it does. Restoring those globals while it runs
+// "cancelled" status it still triggers hooks and reads the download tunables, and removing
+// its entry from ctxMap is the very last thing it does. Restoring those test values while it runs
 // is a data race (#47). Call it after initTestDownload and initTestDownloadManager, because
 // cleanups run in reverse order.
 func waitForDownloadsBeforeCleanup(t *testing.T, repo *Repository) {
@@ -148,7 +145,7 @@ func TestDownloadFileRetriesOnPartialRead(t *testing.T) {
 
 func TestTorrentDownloadCancellationOnFailure(t *testing.T) {
 	initTestDownload(t, 1, func(int) time.Duration { return 0 })
-	initTestDownloadManager(t)
+	hm := initTestDownloadManager(t)
 
 	logger := util.NewLogger()
 	ws := events.NewMockWSEventManager(logger)
@@ -161,7 +158,8 @@ func TestTorrentDownloadCancellationOnFailure(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	repo := &Repository{
-		tune: testTune,
+		hooks: hm,
+		tune:  testTune,
 		provider: mo.Some[debrid.Provider](&fakeDebridProvider{getTorrentDownloadUrl: func(opts debrid.DownloadTorrentOptions) (string, error) {
 			return server.URL + "/bad.zip", nil
 		}}),
@@ -182,7 +180,7 @@ func TestTorrentDownloadCancellationOnFailure(t *testing.T) {
 
 func TestRDDownload(t *testing.T) {
 	initTestDownload(t, 1, func(int) time.Duration { return 0 })
-	initTestDownloadManager(t)
+	hm := initTestDownloadManager(t)
 
 	logger := util.NewLogger()
 	ws := events.NewMockWSEventManager(logger)
@@ -203,7 +201,8 @@ func TestRDDownload(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	repo := &Repository{
-		tune: testTune,
+		hooks: hm,
+		tune:  testTune,
 		provider: mo.Some[debrid.Provider](&fakeDebridProvider{getTorrentDownloadUrl: func(opts debrid.DownloadTorrentOptions) (string, error) {
 			return server.URL + "/rd", nil
 		}}),
@@ -229,7 +228,7 @@ func TestRDDownload(t *testing.T) {
 
 func TestTorBoxZip(t *testing.T) {
 	initTestDownload(t, 1, func(int) time.Duration { return 0 })
-	initTestDownloadManager(t)
+	hm := initTestDownloadManager(t)
 
 	logger := util.NewLogger()
 	ws := events.NewMockWSEventManager(logger)
@@ -248,7 +247,8 @@ func TestTorBoxZip(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	repo := &Repository{
-		tune: testTune,
+		hooks: hm,
+		tune:  testTune,
 		provider: mo.Some[debrid.Provider](&fakeDebridProvider{getTorrentDownloadUrl: func(opts debrid.DownloadTorrentOptions) (string, error) {
 			return server.URL + "/requestdl", nil
 		}}),

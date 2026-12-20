@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	playback "seanime/internal/modules/playback/contracts"
@@ -80,8 +79,8 @@ func (a *awaitedStart) failedTo(client string) []observed {
 }
 
 // checkFails makes a plugin ask for the stream file check, on a link that can't be streamed.
-func checkFails(*flowScenario) {
-	hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
+func checkFails(s *flowScenario) {
+	s.repo.hooks.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
 		ev := e.(*DebridSkipStreamCheckEvent)
 		ev.StreamURL = "https://cdn.invalid/archive.zip"
 		ev.Retries, ev.RetryDelay = 0, 0
@@ -127,7 +126,7 @@ func TestAwaitedStartAnswersWhenThePluginsFileCheckFails(t *testing.T) {
 
 func TestAwaitedStartAnswersWhenCancelledDuringThePluginsFileCheck(t *testing.T) {
 	a := startAwaited(t, "cancelled during the check", "sess-2", directOpts("ac1"), nil, func(s *flowScenario) {
-		hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
+		s.repo.hooks.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
 			s.repo.CancelDirectStream(tvClient, nil) // the TV leaves as the check begins
 			e.(*DebridSkipStreamCheckEvent).PreventDefault()
 			return e.Next()
@@ -159,8 +158,8 @@ func TestAwaitedStartAnswersOnEveryWayOut(t *testing.T) {
 	})
 
 	t.Run("a plugin changes the playback type", func(t *testing.T) {
-		a := startAwaited(t, "plugin changes the type", "sess-4", directOpts("ap1"), nil, func(*flowScenario) {
-			hook.GlobalHookManager.OnDebridSendStreamToMediaPlayer().BindFunc(func(e hook_resolver.Resolver) error {
+		a := startAwaited(t, "plugin changes the type", "sess-4", directOpts("ap1"), nil, func(s *flowScenario) {
+			s.repo.hooks.OnDebridSendStreamToMediaPlayer().BindFunc(func(e hook_resolver.Resolver) error {
 				e.(*DebridSendStreamToMediaPlayerEvent).PlaybackType = string(PlaybackTypeNone)
 				return e.Next()
 			})
@@ -219,7 +218,7 @@ func TestWaitBetweenFileChecksEndsWhenTheStartIsCancelled(t *testing.T) {
 				}
 			}
 		}
-		hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
+		s.repo.hooks.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
 			ev := e.(*DebridSkipStreamCheckEvent)
 			ev.StreamURL = "https://cdn.invalid/archive.zip"
 			ev.Retries, ev.RetryDelay = 1, 3600 // an hour before the second check

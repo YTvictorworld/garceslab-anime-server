@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
@@ -73,7 +72,6 @@ func TestProviderReloadRunsTheNewCode(t *testing.T) {
 // (which the next load had even reused), and the next load's hooks failed with "plugin pool not
 // found".
 func TestPluginLateUnloadKeepsTheNextLoad(t *testing.T) {
-	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()}))
 	env := newPluginLeakEnv(t)
 	payload := `
 function init() {
@@ -91,7 +89,7 @@ function init() {
 
 	old.ClearInterrupt() // the old load's cleanup, after the next load
 
-	err = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
+	err = env.hooks().OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
 	require.NoError(t, err)
 	require.Equal(t, true, next.store.Get("ran"), "the next load's hook didn't run")
 	require.Nil(t, old.store.Get("ran"), "the unloaded load's hook ran")
@@ -102,7 +100,6 @@ function init() {
 // the pool up by plugin ID ran it on the next load's runtimes: the old code wrote into the next
 // load's store.
 func TestPluginHooksRunOnTheirOwnLoadsRuntimes(t *testing.T) {
-	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()}))
 	env := newPluginLeakEnv(t)
 	payload := `
 function init() {
@@ -120,7 +117,7 @@ function init() {
 	t.Cleanup(next.ClearInterrupt)
 
 	// Both loads' hooks are bound: the old one's runs as a late hook would.
-	err = hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
+	err = env.hooks().OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: &anilist.BaseAnime{ID: 1}})
 	require.NoError(t, err)
 
 	require.EqualValues(t, 1, old.store.Get("hits"), "the old load's hook didn't run on its own runtimes")

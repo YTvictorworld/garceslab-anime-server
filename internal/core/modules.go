@@ -52,8 +52,9 @@ func (a *App) initModulesOnce() {
 	// +---------------------+
 
 	a.FillerManager = fillermanager.New(&fillermanager.NewFillerManagerOptions{
-		DB:     a.Database,
-		Logger: a.Logger,
+		DB:          a.Database,
+		Logger:      a.Logger,
+		HookManager: a.HookManager,
 	})
 
 	a.setPluginModules(PluginModules{
@@ -66,7 +67,7 @@ func (a *App) initModulesOnce() {
 
 	// The library module's watch history manager (refactor step S-17c), built by internal/host.
 	if a.newContinuity != nil {
-		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database)
+		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database, a.HookManager)
 	}
 
 	// +---------------------+
@@ -77,6 +78,7 @@ func (a *App) initModulesOnce() {
 		Logger:              a.Logger,
 		MetadataProviderRef: a.MetadataProviderRef,
 		ExtensionBankRef:    a.ExtensionBankRef,
+		HookManager:         a.HookManager,
 	})
 
 	// The releases module (S-14): the playback modules' auto-selects and file analysis use the
@@ -122,6 +124,7 @@ func (a *App) initModulesOnce() {
 			Releases:           a.playbackReleases,                                     // the releases module (S-14)
 			Viewers:            a.ViewerSessions,
 			Lane:               a.playbackLane,
+			HookManager:        a.HookManager,
 		})
 		a.VideoCore = a.playbackParts.VideoCore
 		a.MediacoreCoordinator = a.playbackParts.Coordinator
@@ -160,6 +163,7 @@ func (a *App) initModulesOnce() {
 		DirectStreamManager:  a.DirectStreamManager,
 		MediacoreCoordinator: a.MediacoreCoordinator,
 		Releases:             a.playbackReleases, // the releases module (S-14)
+		HookManager:          a.HookManager,
 	})
 
 	a.setPluginModules(PluginModules{

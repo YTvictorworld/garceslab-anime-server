@@ -31,6 +31,8 @@ type Platform struct {
 	meta      *metadata.Service
 	logger    *zerolog.Logger
 	now       func() time.Time
+	// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	hooks hook.Manager
 
 	writeMu sync.Mutex // serializes the writes of this profile
 
@@ -48,6 +50,8 @@ type Options struct {
 	Meta      *metadata.Service
 	Logger    *zerolog.Logger
 	Now       func() time.Time
+	// HookManager is the server's hook manager (S-18b (d)).
+	HookManager hook.Manager
 }
 
 func New(opts Options) *Platform {
@@ -60,7 +64,12 @@ func New(opts Options) *Platform {
 	if now == nil {
 		now = time.Now
 	}
-	return &Platform{profileID: opts.ProfileID, db: opts.DB, meta: opts.Meta, logger: logger, now: now}
+	return &Platform{profileID: opts.ProfileID, db: opts.DB, meta: opts.Meta, logger: logger, now: now, hooks: opts.HookManager}
+}
+
+// hookManager is the hook manager the platform's hooks run on.
+func (p *Platform) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(p.hooks)
 }
 
 func (p *Platform) ProfileID() int64 { return p.profileID }
@@ -118,13 +127,13 @@ func (p *Platform) GetAnimeCollection(ctx context.Context, bypassCache bool) (*a
 	}
 	if !fresh {
 		event := &platform.GetCachedAnimeCollectionEvent{AnimeCollection: filtered}
-		if err := hook.GlobalHookManager.OnGetCachedAnimeCollection().Trigger(event); err != nil {
+		if err := p.hookManager().OnGetCachedAnimeCollection().Trigger(event); err != nil {
 			return nil, err
 		}
 		return event.AnimeCollection, nil
 	}
 	event := &platform.GetAnimeCollectionEvent{AnimeCollection: filtered}
-	if err := hook.GlobalHookManager.OnGetAnimeCollection().Trigger(event); err != nil {
+	if err := p.hookManager().OnGetAnimeCollection().Trigger(event); err != nil {
 		return nil, err
 	}
 	return event.AnimeCollection, nil
@@ -140,13 +149,13 @@ func (p *Platform) GetRawAnimeCollection(ctx context.Context, bypassCache bool) 
 	}
 	if !fresh {
 		event := &platform.GetCachedRawAnimeCollectionEvent{AnimeCollection: raw}
-		if err := hook.GlobalHookManager.OnGetCachedRawAnimeCollection().Trigger(event); err != nil {
+		if err := p.hookManager().OnGetCachedRawAnimeCollection().Trigger(event); err != nil {
 			return nil, err
 		}
 		return event.AnimeCollection, nil
 	}
 	event := &platform.GetRawAnimeCollectionEvent{AnimeCollection: raw}
-	if err := hook.GlobalHookManager.OnGetRawAnimeCollection().Trigger(event); err != nil {
+	if err := p.hookManager().OnGetRawAnimeCollection().Trigger(event); err != nil {
 		return nil, err
 	}
 	return event.AnimeCollection, nil
@@ -163,11 +172,11 @@ func (p *Platform) RefreshAnimeCollection(ctx context.Context) (*anilist.AnimeCo
 	p.meta.RefreshStaleAsync(collectionMediaIDs(raw))
 
 	event := &platform.GetAnimeCollectionEvent{AnimeCollection: filtered}
-	if err := hook.GlobalHookManager.OnGetAnimeCollection().Trigger(event); err != nil {
+	if err := p.hookManager().OnGetAnimeCollection().Trigger(event); err != nil {
 		return nil, err
 	}
 	event2 := &platform.GetRawAnimeCollectionEvent{AnimeCollection: raw}
-	if err := hook.GlobalHookManager.OnGetRawAnimeCollection().Trigger(event2); err != nil {
+	if err := p.hookManager().OnGetRawAnimeCollection().Trigger(event2); err != nil {
 		return nil, err
 	}
 	return event.AnimeCollection, nil

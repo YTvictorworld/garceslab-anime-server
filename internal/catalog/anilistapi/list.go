@@ -10,7 +10,9 @@ import (
 	"github.com/rs/zerolog"
 )
 
+// hooks is the server's hook manager (S-18b (d)).
 func ListMissedSequels(
+	hooks hook.Manager,
 	client anilist.AnilistClient,
 	animeCollectionWithRelations *anilist.AnimeCollectionWithRelations,
 	logger *zerolog.Logger,
@@ -80,13 +82,14 @@ func ListMissedSequels(
 	variables["sort"] = anilist.MediaSortStartDateDesc
 
 	// Event
+	hooks = hook.OrLegacyGlobal(hooks)
 	reqEvent := &anilist.ListMissedSequelsRequestedEvent{
 		AnimeCollectionWithRelations: animeCollectionWithRelations,
 		Variables:                    variables,
 		List:                         make([]*anilist.BaseAnime, 0),
 		Query:                        anilist.SearchBaseAnimeByIdsDocument,
 	}
-	err = hook.GlobalHookManager.OnListMissedSequelsRequested().Trigger(reqEvent)
+	err = hooks.OnListMissedSequelsRequested().Trigger(reqEvent)
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +129,7 @@ func ListMissedSequels(
 	event := &anilist.ListMissedSequelsEvent{
 		List: searchRes.Page.Media,
 	}
-	err = hook.GlobalHookManager.OnListMissedSequels().Trigger(event)
+	err = hooks.OnListMissedSequels().Trigger(event)
 	if err != nil {
 		return nil, err
 	}

@@ -110,6 +110,7 @@ func (h *Handler) HandleGetMangaCollection(c echo.Context) error {
 	}
 
 	collection, err := manga.NewCollection(&manga.NewCollectionOptions{
+		HookManager:     h.App.HookManager,
 		MangaCollection: animeCollection,
 		PlatformRef:     h.App.AnilistPlatformRef,
 	})
@@ -140,6 +141,7 @@ func (h *Handler) HandleGetMangaEntry(c echo.Context) error {
 	}
 
 	entry, err := manga.NewEntry(c.Request().Context(), &manga.NewEntryOptions{
+		HookManager:     h.App.HookManager,
 		MediaId:         id,
 		Logger:          h.App.Logger,
 		FileCacher:      h.App.FileCacher,

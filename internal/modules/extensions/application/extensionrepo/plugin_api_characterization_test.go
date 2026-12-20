@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/database/models"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
@@ -150,7 +149,7 @@ func TestCharacterizationPluginAPISurface(t *testing.T) {
 	t.Cleanup(p.ClearInterrupt)
 
 	title := "Surface"
-	require.NoError(t, hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{
+	require.NoError(t, p.appContext.HookManager().OnGetAnime().Trigger(&platform.GetAnimeEvent{
 		Anime: &anilist.BaseAnime{ID: 1, Title: &anilist.BaseAnime_Title{English: &title}},
 	}))
 

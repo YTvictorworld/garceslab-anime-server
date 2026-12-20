@@ -19,6 +19,7 @@ func (h *Handler) getAnimeEpisodeCollection(c echo.Context, mId int) (*anime.Epi
 	}
 
 	ec, err := anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
+		HookManager:         h.App.HookManager,
 		AnimeMetadata:       animeMetadata,
 		Media:               completeAnime.ToBaseAnime(),
 		MetadataProviderRef: h.App.MetadataProviderRef,

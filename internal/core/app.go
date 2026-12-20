@@ -174,7 +174,7 @@ type (
 		// (ConfigOptions.DebridProviders; nil: none).
 		newDebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 		// newContinuity builds the watch history manager (ConfigOptions.NewContinuity; nil: none).
-		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager
+		newContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager
 		// newReleases and newEpisodeAvailability build the releases module's services
 		// (ConfigOptions.NewReleases and NewEpisodeAvailability; nil: none).
 		newReleases func(deps ReleasesDeps) releases.Releases
@@ -228,10 +228,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	logger.Info().Msgf("app: OS: %s", runtime.GOOS)
 	logger.Info().Msgf("app: Arch: %s", runtime.GOARCH)
 	logger.Info().Msgf("app: Processor count: %d", runtime.NumCPU())
-
-	// Initialize hook manager for plugin event system
-	hookManager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
-	hook.SetGlobalHookManager(hookManager)
 
 	// Store current version to detect version changes
 	previousVersion := constants.Version
@@ -351,10 +347,16 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		ExtensionDir:   cfg.Extensions.Dir,
 		WSEventManager: wsEventManager,
 		FileCacher:     fileCacher,
-		HookManager:    hookManager,
 		Bus:            eventBus,
 	})
 	extensionRepository := extensionsParts.Repository
+
+	// The hook manager of the plugin event system: the extensions module's (refactor step S-18b
+	// (d)), passed to everything that triggers a hook.
+	hookManager := extensionsParts.HookManager
+	if hookManager == nil {
+		logger.Fatal().Msg("app: The extensions module has no hook manager (core.ExtensionsParts.HookManager)")
+	}
 
 	// The extension bank, shared across modules: the extensions module's (refactor step S-18b (c)),
 	// with its change notices on the event bus.
@@ -377,13 +379,14 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:       fileCacher,
 		Database:         database,
 		ExtensionBankRef: extensionBankRef,
+		HookManager:      hookManager,
 	})
 
 	// Set initial metadata provider (will change if offline mode is enabled)
 	activeMetadataProvider := metadataProvider
 
 	// Initialize Anilist platform
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistHealth, anilistCWRef, extensionBankRef, logger, database, func() {
+	anilistPlatform := anilist_platform.NewAnilistPlatformWithHooks(hookManager, anilistHealth, anilistCWRef, extensionBankRef, logger, database, func() {
 		if app != nil {
 			app.LogoutFromAnilist()
 		}
@@ -399,7 +402,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	// profiles-hook: route every platform call to the local platform of the request's profile
 	var profilesRuntime *ProfilesRuntime
 	if profilesPlatformEnabled(cfg) && profilesParts != nil && configOpts.NewProfileLists != nil {
-		profilesRuntime = newProfilesRuntime(profilesParts, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
+		profilesRuntime = newProfilesRuntime(hookManager, profilesParts, database, extensionBankRef, anilistTransport, anilistHealth, anilistCacheDir, logger,
 			configOpts.NewProfileHistory, configOpts.NewProfileLists)
 		activePlatformRef.Set(profilesRuntime.Router)
 		// Plugins act on behalf of the profile that owns the playback they react to

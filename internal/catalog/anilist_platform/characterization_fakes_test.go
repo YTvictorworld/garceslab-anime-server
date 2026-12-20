@@ -342,10 +342,7 @@ type testPlatform struct {
 // internal/modules/catalog/infrastructure/catalogcache).
 func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	t.Helper()
-	prevHooks := hook.GlobalHookManager
 	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() { hook.SetGlobalHookManager(prevHooks) })
 
 	env := testutil.NewTestEnv(t)
 	provider := &fakeProvider{
@@ -373,7 +370,7 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 	t.Cleanup(func() { _ = catalogCache.Close() })
 	health := anilistcache.NewHealth()
 	health.UseCatalogCache(catalogCache)
-	p := NewAnilistPlatform(health, util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
+	p := NewAnilistPlatformWithHooks(hm, health, util.NewRef[anilist.AnilistClient](client), util.NewRef(bank), &logger, env.NewDatabase("")).(*AnilistPlatform)
 	t.Cleanup(p.Close)
 	if !keepCacheLayer {
 		anilistcache.CloseCacheLayer(p.anilistClient)

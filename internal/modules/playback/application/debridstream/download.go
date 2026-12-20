@@ -14,7 +14,6 @@ import (
 	"regexp"
 	"runtime"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/notifier"
 	"seanime/internal/shared/logging"
@@ -151,7 +150,7 @@ func (r *Repository) downloadTorrentItemThen(tId string, torrentName string, des
 		Destination: destination,
 		DownloadUrl: downloadUrl,
 	}
-	err = hook.GlobalHookManager.OnDebridLocalDownloadRequested().Trigger(event)
+	err = r.hookManager().OnDebridLocalDownloadRequested().Trigger(event)
 	if err != nil {
 		return err
 	}
@@ -541,7 +540,7 @@ func (r *Repository) sendDownloadStartedEvent(tId string, torrentName string, de
 		DownloadUrl:   downloadURL,
 	}
 
-	if err := hook.GlobalHookManager.OnDebridLocalDownloadStarted().Trigger(event); err != nil {
+	if err := r.hookManager().OnDebridLocalDownloadStarted().Trigger(event); err != nil {
 		return err
 	}
 
@@ -567,7 +566,7 @@ func (r *Repository) sendDownloadCompletedEvent(tId string, torrentName string, 
 		TorrentName:   torrentName,
 		Destination:   destination,
 	}
-	if err := hook.GlobalHookManager.OnDebridLocalDownloadCompleted().Trigger(event); err != nil {
+	if err := r.hookManager().OnDebridLocalDownloadCompleted().Trigger(event); err != nil {
 		r.logger.Err(err).Str("torrentItemId", tId).Msg("debrid: Failed to trigger local download completed hook")
 	}
 }

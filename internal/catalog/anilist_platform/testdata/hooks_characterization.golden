@@ -1,0 +1,40 @@
+== GetAnimeCollection, first call
+1. OnGetAnimeCollection (*platform.GetAnimeCollectionEvent)
+   {"defaultPrevented":false,"animeCollection":{"MediaListCollection":{"lists":[{"entries":[{"id":121,"media":{"id":21}}],"status":"CURRENT"},{"entries":[{"id":123,"media":{"id":23}}],"status":"PLANNING"}]}}}
+== GetRawAnimeCollection, cached
+1. OnGetCachedRawAnimeCollection (*platform.GetCachedRawAnimeCollectionEvent)
+   {"defaultPrevented":false,"animeCollection":{"MediaListCollection":{"lists":[{"entries":[{"id":121,"media":{"id":21}}],"status":"CURRENT"},{"entries":[{"id":123,"media":{"id":23}}],"status":"PLANNING"}]}}}
+== GetAnimeCollection, cached
+1. OnGetCachedAnimeCollection (*platform.GetCachedAnimeCollectionEvent)
+   {"defaultPrevented":false,"animeCollection":{"MediaListCollection":{"lists":[{"entries":[{"id":121,"media":{"id":21}}],"status":"CURRENT"},{"entries":[{"id":123,"media":{"id":23}}],"status":"PLANNING"}]}}}
+== RefreshAnimeCollection
+1. OnGetAnimeCollection (*platform.GetAnimeCollectionEvent)
+   {"defaultPrevented":false,"animeCollection":{"MediaListCollection":{"lists":[{"entries":[{"id":121,"media":{"id":21}}],"status":"CURRENT"},{"entries":[{"id":123,"media":{"id":23}}],"status":"PLANNING"}]}}}
+2. OnGetRawAnimeCollection (*platform.GetRawAnimeCollectionEvent)
+   {"defaultPrevented":false,"animeCollection":{"MediaListCollection":{"lists":[{"entries":[{"id":121,"media":{"id":21}}],"status":"CURRENT"},{"entries":[{"id":123,"media":{"id":23}}],"status":"PLANNING"}]}}}
+== GetMangaCollection, first call
+1. OnGetMangaCollection (*platform.GetMangaCollectionEvent)
+   {"defaultPrevented":false,"mangaCollection":{"MediaListCollection":{}}}
+== RefreshMangaCollection
+1. OnGetMangaCollection (*platform.GetMangaCollectionEvent)
+   {"defaultPrevented":false,"mangaCollection":{"MediaListCollection":{}}}
+2. OnGetRawMangaCollection (*platform.GetRawMangaCollectionEvent)
+   {"defaultPrevented":false,"mangaCollection":{"MediaListCollection":{}}}
+== GetAnime
+1. OnGetAnime (*platform.GetAnimeEvent)
+   {"defaultPrevented":false,"anime":{"id":21,"title":{"english":"AniList"}}}
+== UpdateEntryProgress
+1. OnPreUpdateEntryProgress (*platform.PreUpdateEntryProgressEvent)
+   {"defaultPrevented":false,"mediaId":21,"progress":3,"totalCount":12,"status":"CURRENT"}
+2. OnPostUpdateEntryProgress (*platform.PostUpdateEntryProgressEvent)
+   {"defaultPrevented":false,"mediaId":21}
+== UpdateEntryRepeat
+1. OnPreUpdateEntryRepeat (*platform.PreUpdateEntryRepeatEvent)
+   {"defaultPrevented":false,"mediaId":21,"repeat":1}
+2. OnPostUpdateEntryRepeat (*platform.PostUpdateEntryRepeatEvent)
+   {"defaultPrevented":false,"mediaId":21}
+== UpdateEntry
+1. OnPreUpdateEntry (*platform.PreUpdateEntryEvent)
+   {"defaultPrevented":false,"mediaId":21,"status":"CURRENT","scoreRaw":80,"progress":4,"startedAt":null,"completedAt":null}
+2. OnPostUpdateEntry (*platform.PostUpdateEntryEvent)
+   {"defaultPrevented":false,"mediaId":21}

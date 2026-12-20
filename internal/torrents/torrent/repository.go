@@ -2,6 +2,7 @@ package torrent
 
 import (
 	"seanime/internal/catalog/metadata_provider"
+	"seanime/internal/hook"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -19,6 +20,8 @@ type (
 		settings                  RepositorySettings
 		metadataProviderRef       *util.Ref[metadata_provider.Provider]
 		mu                        sync.Mutex
+		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		hooks hook.Manager
 	}
 
 	RepositorySettings struct {
@@ -31,6 +34,8 @@ type NewRepositoryOptions struct {
 	Logger              *zerolog.Logger
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	ExtensionBankRef    *util.Ref[extension.UnifiedBank]
+	// HookManager is the server's hook manager (S-18b (d)).
+	HookManager hook.Manager
 }
 
 func NewRepository(opts *NewRepositoryOptions) *Repository {
@@ -41,6 +46,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		animeProviderSearchCaches: result.NewMap[string, *result.Cache[string, *SearchData]](),
 		settings:                  RepositorySettings{},
 		mu:                        sync.Mutex{},
+		hooks:                     opts.HookManager,
 	}
 
 	// Garceslab Anime (refactor S-18b (c)): the bank's notices come through the server's event
@@ -217,4 +223,10 @@ func (r *Repository) GetAnimeProviderExtensionsBy(pred func(ext extension.AnimeT
 		return true
 	})
 	return exts
+}
+
+// hookManager is the hook manager the torrent search's hooks run on: the server's (refactor step S-18b (d)),
+// or the deprecated fallback when it was built without one (tests).
+func (r *Repository) hookManager() hook.Manager {
+	return hook.OrLegacyGlobal(r.hooks)
 }

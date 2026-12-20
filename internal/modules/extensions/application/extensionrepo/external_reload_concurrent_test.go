@@ -5,12 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil/leakcheck"
-	"seanime/internal/util"
 
 	"github.com/stretchr/testify/require"
 )
@@ -86,7 +84,6 @@ func TestExtensionLoadsDoNotOverlap(t *testing.T) {
 // loads were serialised) kept running, hooks included, and nothing could stop it any more. The
 // duplicate-id sanity check doesn't cover that race: both loads pass it before either registers.
 func TestReplacedExtensionLoadIsStopped(t *testing.T) {
-	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()}))
 	env := newPluginLeakEnv(t)
 	repo, _ := newExternalExtensionTestRepository(t)
 	// Each running load of the plugin adds 1 to the anime id.
@@ -101,7 +98,7 @@ function init() {
 	runningLoads := func() int {
 		t.Helper()
 		anime := &anilist.BaseAnime{ID: 0}
-		require.NoError(t, hook.GlobalHookManager.OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: anime}))
+		require.NoError(t, env.hooks().OnGetAnime().Trigger(&platform.GetAnimeEvent{Anime: anime}))
 		return anime.ID
 	}
 

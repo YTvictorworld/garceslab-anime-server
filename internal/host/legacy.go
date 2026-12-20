@@ -10,6 +10,7 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/handlers"
+	"seanime/internal/hook"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/debrid"
@@ -167,8 +168,8 @@ func catalogCacheOf(app *core.App) *catalog.Cache {
 // newContinuity builds the library module's watch history manager (refactor step S-17c).
 // core.NewApp calls it with its file cache, logger and database when it builds the players that
 // record the watch history, which are still legacy code.
-func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database) continuity.Manager {
-	return library.NewContinuity(fileCacher, logger, database)
+func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager {
+	return library.NewContinuity(fileCacher, logger, database, hooks)
 }
 
 // newReleases builds the releases module's services (refactor step S-14). core.NewApp calls it
@@ -181,6 +182,7 @@ func newReleases(deps core.ReleasesDeps) releasescontracts.Releases {
 		TorrentRepository:   deps.TorrentRepository,
 		MetadataProviderRef: deps.MetadataProviderRef,
 		PlatformRef:         deps.PlatformRef,
+		HookManager:         deps.HookManager,
 	})
 }
 
@@ -224,6 +226,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		Releases:               deps.Releases,
 		Viewers:                deps.Viewers,
 		Lane:                   deps.Lane,
+		HookManager:            deps.HookManager,
 	})
 	return &core.PlaybackParts{
 		DebridClient:             m.DebridClient(),
@@ -242,22 +245,22 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 	}
 }
 
-// newExtensions builds the extensions module (refactor step S-18b): the extension bank and the
-// extension repository. core.NewApp calls it (ConfigOptions.NewExtensions) with its extension
-// folder, websocket events, file cache, hook manager and the server's event bus, and keeps the
-// module's parts (with the bank, which core shares with legacy code).
+// newExtensions builds the extensions module (refactor step S-18b): the hook manager, the extension
+// bank and the extension repository. core.NewApp calls it (ConfigOptions.NewExtensions) with its
+// extension folder, websocket events, file cache and the server's event bus, and keeps the
+// module's parts (with the bank and the hook manager, which core shares with legacy code).
 func newExtensions(deps core.ExtensionsDeps) *core.ExtensionsParts {
 	m := extensions.New(extensions.Deps{
 		Logger:         deps.Logger,
 		ExtensionDir:   deps.ExtensionDir,
 		WSEventManager: deps.WSEventManager,
 		FileCacher:     deps.FileCacher,
-		HookManager:    deps.HookManager,
 		Bus:            deps.Bus,
 	})
 	return &core.ExtensionsParts{
 		Repository:       m.Repository(),
 		ExtensionBankRef: m.ExtensionBankRef(),
+		HookManager:      m.HookManager(),
 		SetPluginModules: func(modules core.PluginModules) {
 			m.SetPluginModules(pluginModules(modules))
 		},

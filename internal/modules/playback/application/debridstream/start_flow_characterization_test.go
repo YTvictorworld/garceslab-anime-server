@@ -20,7 +20,6 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
@@ -444,7 +443,7 @@ func TestCharacterizationDebridStreamStartFlow(t *testing.T) {
 
 	// 13. A plugin asks to check the file before it is played.
 	s = newFlowScenario(t, &out, "plugin checks the stream file", nil)
-	hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
+	s.repo.hooks.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
 		e.(*DebridSkipStreamCheckEvent).PreventDefault()
 		return e.Next()
 	})
@@ -456,7 +455,7 @@ func TestCharacterizationDebridStreamStartFlow(t *testing.T) {
 
 	// 14. A plugin takes the link instead of the player.
 	s = newFlowScenario(t, &out, "plugin takes the link", nil)
-	hook.GlobalHookManager.OnDebridSendStreamToMediaPlayer().BindFunc(func(e hook_resolver.Resolver) error {
+	s.repo.hooks.OnDebridSendStreamToMediaPlayer().BindFunc(func(e hook_resolver.Resolver) error {
 		e.(*DebridSendStreamToMediaPlayerEvent).PreventDefault()
 		return e.Next()
 	})
