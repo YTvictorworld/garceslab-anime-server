@@ -10656,28 +10656,6 @@
         "comments": []
       },
       {
-        "name": "catalog",
-        "jsonName": "catalog",
-        "goType": "Catalog",
-        "typescriptType": "Catalog",
-        "usedTypescriptType": "Catalog",
-        "usedStructName": "handlers.Catalog",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "library",
-        "jsonName": "library",
-        "goType": "Library",
-        "typescriptType": "Library",
-        "usedTypescriptType": "Library",
-        "usedStructName": "handlers.Library",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "security",
         "jsonName": "security",
         "goType": "Security",
@@ -10756,28 +10734,6 @@
         "typescriptType": "ProfileHooks",
         "usedTypescriptType": "ProfileHooks",
         "usedStructName": "handlers.ProfileHooks",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Catalog",
-        "jsonName": "Catalog",
-        "goType": "Catalog",
-        "typescriptType": "Catalog",
-        "usedTypescriptType": "Catalog",
-        "usedStructName": "handlers.Catalog",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Library",
-        "jsonName": "Library",
-        "goType": "Library",
-        "typescriptType": "Library",
-        "usedTypescriptType": "Library",
-        "usedStructName": "handlers.Library",
         "required": true,
         "public": true,
         "comments": []
@@ -76785,6 +76741,118 @@
     ],
     "comments": [
       " Handler serves the playback module's routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/web.go",
+    "filename": "web.go",
+    "name": "WebDeps",
+    "formattedName": "Playback_WebDeps",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "WebApp",
+        "typescriptType": "Playback_WebApp",
+        "usedTypescriptType": "Playback_WebApp",
+        "usedStructName": "modules/playback/webapi.WebApp",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "WebSecurity",
+        "typescriptType": "Playback_WebSecurity",
+        "usedTypescriptType": "Playback_WebSecurity",
+        "usedStructName": "modules/playback/webapi.WebSecurity",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Library",
+        "jsonName": "Library",
+        "goType": "WebLibrary",
+        "typescriptType": "Playback_WebLibrary",
+        "usedTypescriptType": "Playback_WebLibrary",
+        "usedStructName": "modules/playback/webapi.WebLibrary",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "WebCatalog",
+        "typescriptType": "Playback_WebCatalog",
+        "usedTypescriptType": "Playback_WebCatalog",
+        "usedStructName": "modules/playback/webapi.WebCatalog",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WebDeps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/web.go",
+    "filename": "web.go",
+    "name": "WebHandler",
+    "formattedName": "Playback_WebHandler",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "WebApp",
+        "typescriptType": "Playback_WebApp",
+        "usedTypescriptType": "Playback_WebApp",
+        "usedStructName": "modules/playback/webapi.WebApp",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "WebSecurity",
+        "typescriptType": "Playback_WebSecurity",
+        "usedTypescriptType": "Playback_WebSecurity",
+        "usedStructName": "modules/playback/webapi.WebSecurity",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Library",
+        "jsonName": "Library",
+        "goType": "WebLibrary",
+        "typescriptType": "Playback_WebLibrary",
+        "usedTypescriptType": "Playback_WebLibrary",
+        "usedStructName": "modules/playback/webapi.WebLibrary",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "WebCatalog",
+        "typescriptType": "Playback_WebCatalog",
+        "usedTypescriptType": "Playback_WebCatalog",
+        "usedStructName": "modules/playback/webapi.WebCatalog",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WebHandler serves the playback routes that moved from internal/handlers."
     ]
   },
   {

@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"errors"
@@ -9,6 +9,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/parking"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
@@ -22,13 +23,13 @@ import (
 //	@desc This returns the torrentstream settings.
 //	@returns models.TorrentstreamSettings
 //	@route /api/v1/torrentstream/settings [GET]
-func (h *Handler) HandleGetTorrentstreamSettings(c echo.Context) error {
-	torrentstreamSettings, found := h.App.Database.GetTorrentstreamSettings()
+func (h *WebHandler) HandleGetTorrentstreamSettings(c echo.Context) error {
+	torrentstreamSettings, found := h.App.Database().GetTorrentstreamSettings()
 	if !found {
-		return h.RespondWithError(c, errors.New("torrent streaming settings not found"))
+		return httpx.Error(c, errors.New("torrent streaming settings not found"))
 	}
 
-	return h.RespondWithData(c, torrentstreamSettings)
+	return httpx.Data(c, torrentstreamSettings)
 }
 
 // HandleSaveTorrentstreamSettings
@@ -38,7 +39,7 @@ func (h *Handler) HandleGetTorrentstreamSettings(c echo.Context) error {
 //	@desc The client should refetch the server status.
 //	@returns models.TorrentstreamSettings
 //	@route /api/v1/torrentstream/settings [PATCH]
-func (h *Handler) HandleSaveTorrentstreamSettings(c echo.Context) error {
+func (h *WebHandler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 
 	type body struct {
 		Settings models.TorrentstreamSettings `json:"settings"`
@@ -46,11 +47,11 @@ func (h *Handler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	prevSettings, _ := h.App.Database.GetTorrentstreamSettings()
-	if err := h.guardStrictTorrentstreamRootMutation(c, prevSettings, &b.Settings); err != nil {
+	prevSettings, _ := h.App.Database().GetTorrentstreamSettings()
+	if err := h.Security.GuardStrictTorrentstreamRootMutation(c, prevSettings, &b.Settings); err != nil {
 		return err
 	}
 
@@ -58,25 +59,25 @@ func (h *Handler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 	if b.Settings.DownloadDir != "" {
 		dir, err := os.Stat(util.ResolvePhysicalPath(b.Settings.DownloadDir))
 		if err != nil {
-			h.App.Logger.Error().Err(err).Msgf("torrentstream: Download directory %s does not exist", b.Settings.DownloadDir)
-			h.App.WSEventManager.SendEvent(events.ErrorToast, "Download directory does not exist")
+			h.App.Logger().Error().Err(err).Msgf("torrentstream: Download directory %s does not exist", b.Settings.DownloadDir)
+			h.App.WSEventManager().SendEvent(events.ErrorToast, "Download directory does not exist")
 			b.Settings.DownloadDir = ""
 		}
 		if !dir.IsDir() {
-			h.App.Logger.Error().Msgf("torrentstream: Download directory %s is not a directory", b.Settings.DownloadDir)
-			h.App.WSEventManager.SendEvent(events.ErrorToast, "Download directory is not a directory")
+			h.App.Logger().Error().Msgf("torrentstream: Download directory %s is not a directory", b.Settings.DownloadDir)
+			h.App.WSEventManager().SendEvent(events.ErrorToast, "Download directory is not a directory")
 			b.Settings.DownloadDir = ""
 		}
 	}
 
-	settings, err := h.App.Database.UpsertTorrentstreamSettings(&b.Settings)
+	settings, err := h.App.Database().UpsertTorrentstreamSettings(&b.Settings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	h.App.InitOrRefreshTorrentstreamSettings()
 
-	return h.RespondWithData(c, settings)
+	return httpx.Data(c, settings)
 }
 
 // HandleGetTorrentstreamTorrentFilePreviews
@@ -85,7 +86,7 @@ func (h *Handler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 //	@desc This returns a list of file previews from the torrent
 //	@returns []torrentstream.FilePreview
 //	@route /api/v1/torrentstream/torrent-file-previews [POST]
-func (h *Handler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) error {
+func (h *WebHandler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) error {
 	type body struct {
 		Torrent       *hibiketorrent.AnimeTorrent `json:"torrent"`
 		EpisodeNumber int                         `json:"episodeNumber"`
@@ -93,26 +94,26 @@ func (h *Handler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) erro
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if b.Media == nil { // #209: was a nil dereference and a 500
-		return h.RespondWithStatusError(c, http.StatusBadRequest, errMissingMedia)
+		return httpx.StatusError(c, http.StatusBadRequest, errMissingMedia)
 	}
 
-	magnet, err := h.App.TorrentRepository.ResolveMagnetLink(b.Torrent)
+	magnet, err := h.App.TorrentRepository().ResolveMagnetLink(b.Torrent)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get the media metadata
-	animeMetadata, _ := h.App.MetadataProviderRef.Get().GetAnimeMetadata(metadata.AnilistPlatform, b.Media.ID)
+	animeMetadata, _ := h.App.MetadataProviderRef().Get().GetAnimeMetadata(metadata.AnilistPlatform, b.Media.ID)
 	absoluteOffset := 0
 	if animeMetadata != nil {
 		absoluteOffset = animeMetadata.GetOffset()
 	}
 
-	files, err := h.App.TorrentstreamRepository.GetTorrentFilePreviewsFromManualSelection(&torrentstream.GetTorrentFilePreviewsOptions{
+	files, err := h.App.TorrentstreamRepository().GetTorrentFilePreviewsFromManualSelection(&torrentstream.GetTorrentFilePreviewsOptions{
 		Torrent:        b.Torrent,
 		Magnet:         magnet,
 		EpisodeNumber:  b.EpisodeNumber,
@@ -120,10 +121,10 @@ func (h *Handler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) erro
 		Media:          b.Media,
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, files)
+	return httpx.Data(c, files)
 }
 
 // HandleTorrentstreamStartStream
@@ -132,7 +133,7 @@ func (h *Handler) HandleGetTorrentstreamTorrentFilePreviews(c echo.Context) erro
 //	@desc This starts the entire streaming process.
 //	@returns bool
 //	@route /api/v1/torrentstream/start [POST]
-func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
+func (h *WebHandler) HandleTorrentstreamStartStream(c echo.Context) error {
 
 	type body struct {
 		MediaId           int                              `json:"mediaId"`
@@ -150,7 +151,7 @@ func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// The desktop media player is parked: refuse before selecting the torrent and starting the
@@ -159,7 +160,7 @@ func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
 		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
-	b.ClientId = h.getRequestClientId(c, b.ClientId)
+	b.ClientId = h.Security.RequestClientIDOr(c, b.ClientId)
 
 	userAgent := c.Request().Header.Get("User-Agent")
 
@@ -177,18 +178,18 @@ func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
 	}
 
 	if !b.Preload {
-		err := h.App.TorrentstreamRepository.StartStream(c.Request().Context(), opts)
+		err := h.App.TorrentstreamRepository().StartStream(c.Request().Context(), opts)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 	} else {
-		err := h.App.TorrentstreamRepository.PreloadStream(c.Request().Context(), opts)
+		err := h.App.TorrentstreamRepository().PreloadStream(c.Request().Context(), opts)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleTorrentstreamStopStream
@@ -198,14 +199,14 @@ func (h *Handler) HandleTorrentstreamStartStream(c echo.Context) error {
 //	@desc This is made to be used while the stream is running.
 //	@returns bool
 //	@route /api/v1/torrentstream/stop [POST]
-func (h *Handler) HandleTorrentstreamStopStream(c echo.Context) error {
+func (h *WebHandler) HandleTorrentstreamStopStream(c echo.Context) error {
 
-	err := h.App.TorrentstreamRepository.StopStream()
+	err := h.App.TorrentstreamRepository().StopStream()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleTorrentstreamDropTorrent
@@ -215,14 +216,14 @@ func (h *Handler) HandleTorrentstreamStopStream(c echo.Context) error {
 //	@desc This is made to be used to force drop a torrent.
 //	@returns bool
 //	@route /api/v1/torrentstream/drop [POST]
-func (h *Handler) HandleTorrentstreamDropTorrent(c echo.Context) error {
+func (h *WebHandler) HandleTorrentstreamDropTorrent(c echo.Context) error {
 
-	err := h.App.TorrentstreamRepository.DropTorrent()
+	err := h.App.TorrentstreamRepository().DropTorrent()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleGetTorrentstreamBatchHistory
@@ -231,21 +232,21 @@ func (h *Handler) HandleTorrentstreamDropTorrent(c echo.Context) error {
 //	@desc This returns the most recent batch selected.
 //	@returns torrentstream.BatchHistoryResponse
 //	@route /api/v1/torrentstream/batch-history [POST]
-func (h *Handler) HandleGetTorrentstreamBatchHistory(c echo.Context) error {
+func (h *WebHandler) HandleGetTorrentstreamBatchHistory(c echo.Context) error {
 	type body struct {
 		MediaID int `json:"mediaId"`
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if b.MediaID == 0 {
-		return h.RespondWithData(c, &torrentstream.BatchHistoryResponse{})
+		return httpx.Data(c, &torrentstream.BatchHistoryResponse{})
 	}
 
-	ret := h.App.TorrentstreamRepository.GetBatchHistory(b.MediaID)
-	return h.RespondWithData(c, ret)
+	ret := h.App.TorrentstreamRepository().GetBatchHistory(b.MediaID)
+	return httpx.Data(c, ret)
 }
 
 // HandleDeleteTorrentstreamBatchHistory
@@ -254,29 +255,24 @@ func (h *Handler) HandleGetTorrentstreamBatchHistory(c echo.Context) error {
 //	@desc This clears the saved previous batch selection for a media entry.
 //	@returns bool
 //	@route /api/v1/torrentstream/batch-history/delete [POST]
-func (h *Handler) HandleDeleteTorrentstreamBatchHistory(c echo.Context) error {
+func (h *WebHandler) HandleDeleteTorrentstreamBatchHistory(c echo.Context) error {
 	type body struct {
 		MediaID int `json:"mediaId"`
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.App.TorrentstreamRepository.DeleteBatchHistory(b.MediaID); err != nil {
-		return h.RespondWithError(c, err)
+	if err := h.App.TorrentstreamRepository().DeleteBatchHistory(b.MediaID); err != nil {
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // route /api/v1/torrentstream/stream/*
-func (h *Handler) HandleTorrentstreamServeStream(c echo.Context) error {
-	h.App.TorrentstreamRepository.HTTPStreamHandler().ServeHTTP(c.Response().Writer, c.Request())
+func (h *WebHandler) HandleTorrentstreamServeStream(c echo.Context) error {
+	h.App.TorrentstreamRepository().HTTPStreamHandler().ServeHTTP(c.Response().Writer, c.Request())
 	return nil
 }
-
-// desktopMediaPlayersFeature is the name in the answer of a stream start that asks for the parked
-// desktop media player (playbackType "default"). (It was in profiles_viewers.go until refactor
-// step S-19 (b).)
-const desktopMediaPlayersFeature = "Desktop media players"

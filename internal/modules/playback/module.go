@@ -164,6 +164,20 @@ func (m *Module) SetPorts(ports Ports) {
 // Name is the module's folder name.
 func (m *Module) Name() string { return "playback" }
 
+// Web is the playback routes that moved from internal/handlers (refactor step S-19 (b)): the
+// transcoder, the video core, the playlists and torrent streaming. internal/host builds them with
+// NewWeb and mounts them on the normal server and on the mobile server, as it did before.
+type (
+	Web         = webapi.WebHandler
+	WebDeps     = webapi.WebDeps
+	WebApp      = webapi.WebApp
+	WebSecurity = webapi.WebSecurity
+)
+
+// NewWeb builds the playback routes from the legacy app (an adapter over core.App), the security
+// module's checks and the library and catalog routes the playlists use.
+func NewWeb(deps WebDeps) *Web { return webapi.NewWebHandler(deps) }
+
 // Routes adds the per-device manual tracking routes, the debrid stream routes and the direct
 // stream routes (nothing before SetPorts).
 func (m *Module) Routes(v1 *echo.Group) {

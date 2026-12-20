@@ -1423,7 +1423,7 @@ export type DeleteMangaDownloadedChapters_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/mediastream.go
+ * - Filepath: internal/modules/playback/webapi/mediastream.go
  * - Filename: mediastream.go
  * - Endpoint: /api/v1/mediastream/settings
  * @description
@@ -1434,7 +1434,7 @@ export type SaveMediastreamSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/mediastream.go
+ * - Filepath: internal/modules/playback/webapi/mediastream.go
  * - Filename: mediastream.go
  * - Endpoint: /api/v1/mediastream/request
  * @description
@@ -1448,7 +1448,7 @@ export type RequestMediastreamMediaContainer_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/mediastream.go
+ * - Filepath: internal/modules/playback/webapi/mediastream.go
  * - Filename: mediastream.go
  * - Endpoint: /api/v1/mediastream/preload
  * @description
@@ -1759,7 +1759,7 @@ export type PlaybackPlayVideo_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist
  * @description
@@ -1771,7 +1771,7 @@ export type CreatePlaylist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist
  * @description
@@ -1784,7 +1784,7 @@ export type UpdatePlaylist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist
  * @description
@@ -1795,7 +1795,7 @@ export type DeletePlaylist_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/playlist.go
+ * - Filepath: internal/modules/playback/webapi/playlist.go
  * - Filename: playlist.go
  * - Endpoint: /api/v1/playlist/episodes/{id}
  * @description
@@ -2420,7 +2420,7 @@ export type SaveAutoSelectProfile_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/settings
  * @description
@@ -2431,7 +2431,7 @@ export type SaveTorrentstreamSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/torrent-file-previews
  * @description
@@ -2444,7 +2444,7 @@ export type GetTorrentstreamTorrentFilePreviews_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/start
  * @description
@@ -2469,7 +2469,7 @@ export type TorrentstreamStartStream_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/batch-history
  * @description
@@ -2480,7 +2480,7 @@ export type GetTorrentstreamBatchHistory_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrentstream.go
+ * - Filepath: internal/modules/playback/webapi/torrentstream.go
  * - Filename: torrentstream.go
  * - Endpoint: /api/v1/torrentstream/batch-history/delete
  * @description
@@ -2511,7 +2511,7 @@ export type SaveTvUpdatesSettings_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/videocore.go
+ * - Filepath: internal/modules/playback/webapi/videocore.go
  * - Filename: videocore.go
  * - Endpoint: /api/v1/videocore/insight/character/{malId}
  * @description
@@ -2525,7 +2525,7 @@ export type VideoCoreInSightGetCharacterDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/videocore.go
+ * - Filepath: internal/modules/playback/webapi/videocore.go
  * - Filename: videocore.go
  * - Endpoint: /api/v1/videocore/screenshot
  * @description

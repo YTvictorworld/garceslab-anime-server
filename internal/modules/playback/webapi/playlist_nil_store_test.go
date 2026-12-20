@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"encoding/json"
@@ -16,8 +16,8 @@ import (
 // mobile/ builds the app without core.ConfigOptions.NewPlaylists, so App.Playlists is nil. The
 // playlist routes must answer a clear 503 instead of panicking on the nil store.
 func TestPlaylistRoutesWithoutPlaylistStore(t *testing.T) {
-	h := withTestSecurity(&Handler{App: &core.App{Config: &core.Config{}}})
-	require.Nil(t, h.App.Playlists)
+	h := newTestWebHandler(&core.App{Config: &core.Config{}})
+	require.Nil(t, h.App.Playlists())
 
 	for _, tc := range []struct {
 		method string

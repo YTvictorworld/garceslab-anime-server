@@ -1,10 +1,11 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
 	"seanime/internal/database/db_bridge"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/httpx"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -12,8 +13,8 @@ import (
 
 // playlistsUnavailable answers when the app was built without the playlist queries (mobile/
 // passes no core.ConfigOptions.NewPlaylists, so App.Playlists is nil).
-func (h *Handler) playlistsUnavailable(c echo.Context) error {
-	return h.RespondWithStatusError(c, http.StatusServiceUnavailable, anime.ErrPlaylistsUnavailable)
+func (h *WebHandler) playlistsUnavailable(c echo.Context) error {
+	return httpx.StatusError(c, http.StatusServiceUnavailable, anime.ErrPlaylistsUnavailable)
 }
 
 // HandleCreatePlaylist
@@ -23,7 +24,7 @@ func (h *Handler) playlistsUnavailable(c echo.Context) error {
 //	@desc The response is ignored, the client should re-fetch the playlists after this.
 //	@route /api/v1/playlist [POST]
 //	@returns anime.Playlist
-func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
+func (h *WebHandler) HandleCreatePlaylist(c echo.Context) error {
 
 	type body struct {
 		Name     string                   `json:"name"`
@@ -32,7 +33,7 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Create the playlist
@@ -40,14 +41,14 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 	playlist.SetEpisodes(b.Episodes)
 
 	// Save the playlist
-	if h.App.Playlists == nil {
+	if h.App.Playlists() == nil {
 		return h.playlistsUnavailable(c)
 	}
-	if err := h.App.Playlists.SavePlaylist(playlist); err != nil {
-		return h.RespondWithError(c, err)
+	if err := h.App.Playlists().SavePlaylist(playlist); err != nil {
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, playlist)
+	return httpx.Data(c, playlist)
 }
 
 // HandleGetPlaylists
@@ -55,17 +56,17 @@ func (h *Handler) HandleCreatePlaylist(c echo.Context) error {
 //	@summary returns all playlists.
 //	@route /api/v1/playlists [GET]
 //	@returns []anime.Playlist
-func (h *Handler) HandleGetPlaylists(c echo.Context) error {
+func (h *WebHandler) HandleGetPlaylists(c echo.Context) error {
 
-	if h.App.Playlists == nil {
+	if h.App.Playlists() == nil {
 		return h.playlistsUnavailable(c)
 	}
-	playlists, err := h.App.Playlists.GetPlaylists()
+	playlists, err := h.App.Playlists().GetPlaylists()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, playlists)
+	return httpx.Data(c, playlists)
 }
 
 // HandleUpdatePlaylist
@@ -76,7 +77,7 @@ func (h *Handler) HandleGetPlaylists(c echo.Context) error {
 //	@route /api/v1/playlist [PATCH]
 //	@param id - int - true - "The ID of the playlist to update."
 //	@returns anime.Playlist
-func (h *Handler) HandleUpdatePlaylist(c echo.Context) error {
+func (h *WebHandler) HandleUpdatePlaylist(c echo.Context) error {
 
 	type body struct {
 		DbId     uint                     `json:"dbId"`
@@ -86,7 +87,7 @@ func (h *Handler) HandleUpdatePlaylist(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Recreate playlist
@@ -96,14 +97,14 @@ func (h *Handler) HandleUpdatePlaylist(c echo.Context) error {
 	playlist.SetEpisodes(b.Episodes)
 
 	// Save the playlist
-	if h.App.Playlists == nil {
+	if h.App.Playlists() == nil {
 		return h.playlistsUnavailable(c)
 	}
-	if err := h.App.Playlists.UpdatePlaylist(playlist); err != nil {
-		return h.RespondWithError(c, err)
+	if err := h.App.Playlists().UpdatePlaylist(playlist); err != nil {
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, playlist)
+	return httpx.Data(c, playlist)
 }
 
 // HandleDeletePlaylist
@@ -111,7 +112,7 @@ func (h *Handler) HandleUpdatePlaylist(c echo.Context) error {
 //	@summary deletes a playlist.
 //	@route /api/v1/playlist [DELETE]
 //	@returns bool
-func (h *Handler) HandleDeletePlaylist(c echo.Context) error {
+func (h *WebHandler) HandleDeletePlaylist(c echo.Context) error {
 
 	type body struct {
 		DbId uint `json:"dbId"`
@@ -119,18 +120,18 @@ func (h *Handler) HandleDeletePlaylist(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 
 	}
 
-	if h.App.Playlists == nil {
+	if h.App.Playlists() == nil {
 		return h.playlistsUnavailable(c)
 	}
-	if err := h.App.Playlists.DeletePlaylist(b.DbId); err != nil {
-		return h.RespondWithError(c, err)
+	if err := h.App.Playlists().DeletePlaylist(b.DbId); err != nil {
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleGetPlaylistEpisodes
@@ -140,21 +141,21 @@ func (h *Handler) HandleDeletePlaylist(c echo.Context) error {
 //	@param id - int - true - "The ID of the media entry."
 //	@param progress - int - true - "The progress of the media entry."
 //	@returns []anime.PlaylistEpisode
-func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
+func (h *WebHandler) HandleGetPlaylistEpisodes(c echo.Context) error {
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all local files
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Nakama is parked (internal/parked/nakama, S-16c): the files are always this server's own.
@@ -174,9 +175,9 @@ func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
 	// If user has local files for this entry
 	if hasLocalEntry {
 		// Get the entry
-		entry, err := h.getAnimeEntry(c, lfs, mId)
+		entry, err := h.Library.AnimeEntry(c, lfs, mId)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 
 		watchType := anime.WatchTypeLocalFile
@@ -193,9 +194,9 @@ func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
 		}
 	} else {
 
-		episodeCollection, err := h.getAnimeEpisodeCollection(c, mId)
+		episodeCollection, err := h.Catalog.AnimeEpisodeCollection(c, mId)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 
 		for _, ep := range episodeCollection.Episodes {
@@ -211,7 +212,7 @@ func (h *Handler) HandleGetPlaylistEpisodes(c echo.Context) error {
 
 	}
 
-	return h.RespondWithData(c, episodes)
+	return httpx.Data(c, episodes)
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------//

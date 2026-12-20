@@ -18,10 +18,6 @@ type Handler struct {
 	App *core.App
 	// profileHooks are the profiles module's hooks (ModuleRoutes.ProfileHooks).
 	profileHooks ProfileHooks
-	// catalog is the catalog module's routes (ModuleRoutes.Catalog).
-	catalog Catalog
-	// library is the library module's routes (ModuleRoutes.Library).
-	library Library
 	// security is the security module's checks (ModuleRoutes.Security).
 	security Security
 }
@@ -47,18 +43,13 @@ type ModuleRoutes struct {
 	// ProfileHooks are the profiles module's hooks (the per-profile torrent auto-select of the
 	// legacy routes, refactor step S-19 (b)). Required.
 	ProfileHooks ProfileHooks
-	// Catalog is the catalog module's routes (the anime episode collection of the playlist
-	// routes). Required.
-	Catalog Catalog
-	// Library is the library module's routes (the anime entry of the playlist routes). Required.
-	Library Library
 }
 
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks, catalog: mods.Catalog, library: mods.Library}
+	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
@@ -178,15 +169,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// module mounts them (internal/modules/playback/webapi, refactor step S-15 (c)); without a
 	// viewer session they answer 501 too (the old global manual tracking is parked).
 
-	//
-	// Playlists
-	//
-
-	v1.GET("/playlists", h.HandleGetPlaylists)
-	v1.POST("/playlist", h.HandleCreatePlaylist)
-	v1.PATCH("/playlist", h.HandleUpdatePlaylist)
-	v1.DELETE("/playlist", h.HandleDeletePlaylist)
-	v1.GET("/playlist/episodes/:id", h.HandleGetPlaylistEpisodes)
+	// The playlists, the transcoder, the video core and torrent streaming are the playback
+	// module's routes (S-19 (b)).
 
 	//
 	// Onlinestream
@@ -196,46 +180,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// Discord rich presence is parked: internal/parked/discord mounts its routes (501).
 
-	//
-	// Media Stream
-	//
-	v1.GET("/mediastream/settings", h.HandleGetMediastreamSettings)
-	v1.PATCH("/mediastream/settings", h.HandleSaveMediastreamSettings)
-	v1.POST("/mediastream/request", h.HandleRequestMediastreamMediaContainer)
-	v1.POST("/mediastream/preload", h.HandlePreloadMediastreamMediaContainer)
-	// Transcode
-	v1.POST("/mediastream/shutdown-transcode", h.HandleMediastreamShutdownTranscodeStream)
-	v1.GET("/mediastream/transcode/*", h.HandleMediastreamTranscode)
-	v1.GET("/mediastream/subs/*", h.HandleMediastreamGetSubtitles)
-	v1.GET("/mediastream/att/*", h.HandleMediastreamGetAttachments)
-	v1.GET("/mediastream/direct", h.HandleMediastreamDirectPlay)
-	v1.HEAD("/mediastream/direct", h.HandleMediastreamDirectPlay)
-	v1.GET("/mediastream/file", h.HandleMediastreamFile)
-	v1.GET("/mediastream/local-subtitles", h.HandleMediastreamLocalSubtitles)
-
-	//
-	// Direct Stream
-	//
 	// The direct stream routes are the playback module's (S-15 (d)), mounted by host.
-
-	//
-	// VideoCore
-	//
-	v1.GET("/videocore/insight/character/:malId", h.HandleVideoCoreInSightGetCharacterDetails)
-	v1.POST("/videocore/screenshot", h.HandleVideoCoreSaveScreenshot)
-
-	//
-	// Torrent stream
-	//
-	v1.GET("/torrentstream/settings", h.HandleGetTorrentstreamSettings)
-	v1.PATCH("/torrentstream/settings", h.HandleSaveTorrentstreamSettings)
-	v1.POST("/torrentstream/start", h.HandleTorrentstreamStartStream)
-	v1.POST("/torrentstream/stop", h.HandleTorrentstreamStopStream)
-	v1.POST("/torrentstream/drop", h.HandleTorrentstreamDropTorrent)
-	v1.POST("/torrentstream/torrent-file-previews", h.HandleGetTorrentstreamTorrentFilePreviews)
-	v1.POST("/torrentstream/batch-history", h.HandleGetTorrentstreamBatchHistory)
-	v1.POST("/torrentstream/batch-history/delete", h.HandleDeleteTorrentstreamBatchHistory)
-	v1.GET("/torrentstream/stream/*", h.HandleTorrentstreamServeStream)
 
 	//
 	// Extensions

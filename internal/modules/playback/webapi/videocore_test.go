@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"encoding/json"
@@ -27,7 +27,7 @@ func TestHandleVideoCoreSaveScreenshotRejectsPathFilename(t *testing.T) {
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 
-	h := &Handler{}
+	h := &WebHandler{}
 	err := h.HandleVideoCoreSaveScreenshot(c)
 	assert.NoError(t, err)
 	assert.Contains(t, rec.Body.String(), "filename must not contain a path")
@@ -89,8 +89,9 @@ func TestHandleVideoCoreSaveScreenshot(t *testing.T) {
 			req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 			req.Header.Set("Origin", tt.origin)
 			rec := httptest.NewRecorder()
-			h := withTestSecurity(&Handler{App: &core.App{Config: &core.Config{}, Database: database}})
-			h.App.Config.Server.Password = tt.password
+			app := &core.App{Config: &core.Config{}, Database: database}
+			app.Config.Server.Password = tt.password
+			h := newTestWebHandler(app)
 			err = h.HandleVideoCoreSaveScreenshot(e.NewContext(req, rec))
 			if tt.want {
 				require.NoError(t, err)

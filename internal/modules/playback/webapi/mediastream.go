@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/playback/contracts/mediastream"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 	"strings"
 
@@ -19,13 +20,13 @@ import (
 //	@desc This returns the mediastream settings.
 //	@returns models.MediastreamSettings
 //	@route /api/v1/mediastream/settings [GET]
-func (h *Handler) HandleGetMediastreamSettings(c echo.Context) error {
-	mediastreamSettings, found := h.App.Database.GetMediastreamSettings()
+func (h *WebHandler) HandleGetMediastreamSettings(c echo.Context) error {
+	mediastreamSettings, found := h.App.Database().GetMediastreamSettings()
 	if !found {
-		return h.RespondWithError(c, errors.New("media streaming settings not found"))
+		return httpx.Error(c, errors.New("media streaming settings not found"))
 	}
 
-	return h.RespondWithData(c, mediastreamSettings)
+	return httpx.Data(c, mediastreamSettings)
 }
 
 // HandleSaveMediastreamSettings
@@ -34,41 +35,41 @@ func (h *Handler) HandleGetMediastreamSettings(c echo.Context) error {
 //	@desc This saves the mediastream settings.
 //	@returns models.MediastreamSettings
 //	@route /api/v1/mediastream/settings [PATCH]
-func (h *Handler) HandleSaveMediastreamSettings(c echo.Context) error {
+func (h *WebHandler) HandleSaveMediastreamSettings(c echo.Context) error {
 	type body struct {
 		Settings models.MediastreamSettings `json:"settings"`
 	}
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	prevSettings, _ := h.App.Database.GetMediastreamSettings()
-	if err := h.guardStrictMediastreamRootMutation(c, prevSettings, &b.Settings); err != nil {
+	prevSettings, _ := h.App.Database().GetMediastreamSettings()
+	if err := h.Security.GuardStrictMediastreamRootMutation(c, prevSettings, &b.Settings); err != nil {
 		return err
 	}
-	if err := h.guardPrivilegedMediastreamSettingsMutation(c, prevSettings, &b.Settings); err != nil {
+	if err := h.Security.GuardPrivilegedMediastreamSettingsMutation(c, prevSettings, &b.Settings); err != nil {
 		return err
 	}
 
 	b.Settings.FfmpegPath = strings.TrimSpace(strings.Trim(b.Settings.FfmpegPath, "\""))
 	b.Settings.FfprobePath = strings.TrimSpace(strings.Trim(b.Settings.FfprobePath, "\""))
 
-	settings, err := h.App.Database.UpsertMediastreamSettings(&b.Settings)
+	settings, err := h.App.Database().UpsertMediastreamSettings(&b.Settings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	h.App.InitOrRefreshMediastreamSettings()
 
 	// The refresh caches a copy with the default ffmpeg and ffprobe paths filled in (it used to
 	// change the saved value in place, #205): answer with it, as before.
-	if current, found := h.App.Database.GetMediastreamSettings(); found {
+	if current, found := h.App.Database().GetMediastreamSettings(); found {
 		settings = current
 	}
 
-	return h.RespondWithData(c, settings)
+	return httpx.Data(c, settings)
 }
 
 // HandleRequestMediastreamMediaContainer
@@ -77,8 +78,8 @@ func (h *Handler) HandleSaveMediastreamSettings(c echo.Context) error {
 //	@desc This requests a media stream and returns the media container to start the playback.
 //	@returns mediastream.MediaContainer
 //	@route /api/v1/mediastream/request [POST]
-func (h *Handler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
-	if err := h.guardMediaConsumption(c); err != nil {
+func (h *WebHandler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
+	if err := h.Security.GuardMediaConsumption(c); err != nil {
 		return err
 	}
 
@@ -91,18 +92,18 @@ func (h *Handler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	b.ClientId = h.getRequestClientId(c, b.ClientId)
+	b.ClientId = h.Security.RequestClientIDOr(c, b.ClientId)
 
 	b.Path = util.ResolvePhysicalPath(b.Path)
 
-	if err := h.guardStrictFilesystemPath(c, b.Path); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, b.Path); err != nil {
 		return err
 	}
 
-	if err := h.guardPrivilegedMediastream(c, h.App.SecondarySettings().Mediastream); err != nil {
+	if err := h.Security.GuardPrivilegedMediastream(c, h.App.MediastreamSettings()); err != nil {
 		return err
 	}
 
@@ -111,20 +112,20 @@ func (h *Handler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
 
 	switch b.StreamType {
 	case mediastream.StreamTypeDirect:
-		mediaContainer, err = h.App.MediastreamRepository.RequestDirectPlay(b.Path, b.ClientId)
+		mediaContainer, err = h.App.MediastreamRepository().RequestDirectPlay(b.Path, b.ClientId)
 	case mediastream.StreamTypeTranscode:
-		mediaContainer, err = h.App.MediastreamRepository.RequestTranscodeStream(b.Path, b.ClientId)
+		mediaContainer, err = h.App.MediastreamRepository().RequestTranscodeStream(b.Path, b.ClientId)
 	case mediastream.StreamTypeOptimized:
 		err = fmt.Errorf("stream type %s not implemented", b.StreamType)
-		//mediaContainer, err = h.App.MediastreamRepository.RequestOptimizedStream(b.Path)
+		//mediaContainer, err = h.App.MediastreamRepository().RequestOptimizedStream(b.Path)
 	default:
 		err = fmt.Errorf("stream type %s not implemented", b.StreamType)
 	}
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, mediaContainer)
+	return httpx.Data(c, mediaContainer)
 }
 
 // HandlePreloadMediastreamMediaContainer
@@ -133,8 +134,8 @@ func (h *Handler) HandleRequestMediastreamMediaContainer(c echo.Context) error {
 //	@desc This preloads a media stream by extracting the media information and attachments.
 //	@returns bool
 //	@route /api/v1/mediastream/preload [POST]
-func (h *Handler) HandlePreloadMediastreamMediaContainer(c echo.Context) error {
-	if err := h.guardMediaConsumption(c); err != nil {
+func (h *WebHandler) HandlePreloadMediastreamMediaContainer(c echo.Context) error {
+	if err := h.Security.GuardMediaConsumption(c); err != nil {
 		return err
 	}
 
@@ -146,16 +147,16 @@ func (h *Handler) HandlePreloadMediastreamMediaContainer(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	b.Path = util.ResolvePhysicalPath(b.Path)
 
-	if err := h.guardStrictFilesystemPath(c, b.Path); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, b.Path); err != nil {
 		return err
 	}
 
-	if err := h.guardPrivilegedMediastream(c, h.App.SecondarySettings().Mediastream); err != nil {
+	if err := h.Security.GuardPrivilegedMediastream(c, h.App.MediastreamSettings()); err != nil {
 		return err
 	}
 
@@ -163,54 +164,54 @@ func (h *Handler) HandlePreloadMediastreamMediaContainer(c echo.Context) error {
 
 	switch b.StreamType {
 	case mediastream.StreamTypeTranscode:
-		err = h.App.MediastreamRepository.RequestPreloadTranscodeStream(b.Path)
+		err = h.App.MediastreamRepository().RequestPreloadTranscodeStream(b.Path)
 	case mediastream.StreamTypeDirect:
-		err = h.App.MediastreamRepository.RequestPreloadDirectPlay(b.Path)
+		err = h.App.MediastreamRepository().RequestPreloadDirectPlay(b.Path)
 	default:
 		err = fmt.Errorf("stream type %s not implemented", b.StreamType)
 	}
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
-func (h *Handler) HandleMediastreamGetSubtitles(c echo.Context) error {
+func (h *WebHandler) HandleMediastreamGetSubtitles(c echo.Context) error {
 	c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 	c.Response().Header().Set("Pragma", "no-cache")
 	c.Response().Header().Set("Expires", "0")
-	return h.App.MediastreamRepository.ServeEchoExtractedSubtitles(c)
+	return h.App.MediastreamRepository().ServeEchoExtractedSubtitles(c)
 }
 
-func (h *Handler) HandleMediastreamGetAttachments(c echo.Context) error {
+func (h *WebHandler) HandleMediastreamGetAttachments(c echo.Context) error {
 	// tell the client not to cache the response
 	c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 	c.Response().Header().Set("Pragma", "no-cache")
 	c.Response().Header().Set("Expires", "0")
-	return h.App.MediastreamRepository.ServeEchoExtractedAttachments(c)
+	return h.App.MediastreamRepository().ServeEchoExtractedAttachments(c)
 }
 
 //
 // Direct
 //
 
-func (h *Handler) HandleMediastreamDirectPlay(c echo.Context) error {
+func (h *WebHandler) HandleMediastreamDirectPlay(c echo.Context) error {
 	// tell the client not to cache the response, it is tied to the file currently loaded
 	c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 	c.Response().Header().Set("Pragma", "no-cache")
 	c.Response().Header().Set("Expires", "0")
 	client := "1"
-	return h.App.MediastreamRepository.ServeEchoDirectPlay(c, client)
+	return h.App.MediastreamRepository().ServeEchoDirectPlay(c, client)
 }
 
 //
 // Transcode
 //
 
-func (h *Handler) HandleMediastreamTranscode(c echo.Context) error {
+func (h *WebHandler) HandleMediastreamTranscode(c echo.Context) error {
 	client := "1"
-	return h.App.MediastreamRepository.ServeEchoTranscodeStream(c, client)
+	return h.App.MediastreamRepository().ServeEchoTranscodeStream(c, client)
 }
 
 // HandleMediastreamShutdownTranscodeStream
@@ -221,22 +222,22 @@ func (h *Handler) HandleMediastreamTranscode(c echo.Context) error {
 //	@desc It will not return any error and is safe to call multiple times.
 //	@returns bool
 //	@route /api/v1/mediastream/shutdown-transcode [POST]
-func (h *Handler) HandleMediastreamShutdownTranscodeStream(c echo.Context) error {
+func (h *WebHandler) HandleMediastreamShutdownTranscodeStream(c echo.Context) error {
 	client := "1"
-	h.App.MediastreamRepository.ShutdownTranscodeStream(client)
-	return h.RespondWithData(c, true)
+	h.App.MediastreamRepository().ShutdownTranscodeStream(client)
+	return httpx.Data(c, true)
 }
 
 //
 // Serve file
 //
 
-func (h *Handler) HandleMediastreamFile(c echo.Context) error {
+func (h *WebHandler) HandleMediastreamFile(c echo.Context) error {
 	client := "1"
 	fp := c.QueryParam("path")
 	fp = util.ResolvePhysicalPath(fp)
 	libraryPaths := h.App.Settings().GetLibrary().GetLibraryPaths()
-	return h.App.MediastreamRepository.ServeEchoFile(c, fp, client, libraryPaths)
+	return h.App.MediastreamRepository().ServeEchoFile(c, fp, client, libraryPaths)
 }
 
 // HandleMediastreamLocalSubtitles
@@ -245,8 +246,8 @@ func (h *Handler) HandleMediastreamFile(c echo.Context) error {
 //	@desc This returns same-directory subtitle files for a local video file.
 //	@returns []util.LocalSubtitleFile
 //	@route /api/v1/mediastream/local-subtitles [GET]
-func (h *Handler) HandleMediastreamLocalSubtitles(c echo.Context) error {
-	if err := h.guardMediaConsumption(c); err != nil {
+func (h *WebHandler) HandleMediastreamLocalSubtitles(c echo.Context) error {
+	if err := h.Security.GuardMediaConsumption(c); err != nil {
 		return err
 	}
 
@@ -261,7 +262,7 @@ func (h *Handler) HandleMediastreamLocalSubtitles(c echo.Context) error {
 
 	fp = util.ResolvePhysicalPath(fp)
 
-	if err := h.guardStrictFilesystemPath(c, fp); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, fp); err != nil {
 		return err
 	}
 
@@ -279,8 +280,8 @@ func (h *Handler) HandleMediastreamLocalSubtitles(c echo.Context) error {
 
 	files, err := util.FindLocalSubtitleFiles(fp)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, files)
+	return httpx.Data(c, files)
 }

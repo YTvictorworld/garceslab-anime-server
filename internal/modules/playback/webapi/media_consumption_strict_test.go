@@ -1,13 +1,13 @@
-package handlers
+package webapi
 
-// The access checks of legacy routes that call the security module's guards (they were in
-// local_security_test.go until refactor step S-19 (b) moved the checks into the security module).
+// The media routes don't use the strict mode's local-only boundary (this was in internal/handlers'
+// local_security_test.go until refactor step S-19 (b)).
 
 import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	playbackwebapi "seanime/internal/modules/playback/webapi"
+	"seanime/internal/modules/security"
 	sec "seanime/internal/security"
 	"strings"
 	"testing"
@@ -23,8 +23,9 @@ func TestMediaConsumptionHandlersDoNotUseStrictLocalOnlyBoundary(t *testing.T) {
 
 	sec.SetSecureMode(sec.SecureModeStrict)
 	e := echo.New()
-	h := withTestSecurity(&Handler{App: &core.App{Config: &core.Config{}}})
-	h.App.Config.Server.Password = "configured"
+	app := &core.App{Config: &core.Config{}}
+	app.Config.Server.Password = "configured"
+	h := newTestWebHandler(app)
 
 	t.Run("directstream play local file falls through to binding for authenticated hosted requests", func(t *testing.T) {
 		// this should no longer short-circuit on the old strict local-only guard.
@@ -37,10 +38,10 @@ func TestMediaConsumptionHandlersDoNotUseStrictLocalOnlyBoundary(t *testing.T) {
 		c := e.NewContext(req, rec)
 
 		// The route is the playback module's since S-15 (d), with the same checks (host's ports).
-		directstream := playbackwebapi.NewHandler(nil, nil, playbackwebapi.Ports{
-			ClientID:                  RequestClientID,
-			MediaConsumptionGuard:     MediaConsumptionGuard(h.App),
-			StrictFilesystemPathGuard: StrictFilesystemPathGuard(h.App),
+		directstream := NewHandler(nil, nil, Ports{
+			ClientID:                  security.RequestClientID,
+			MediaConsumptionGuard:     h.Security.GuardMediaConsumption,
+			StrictFilesystemPathGuard: h.Security.GuardStrictFilesystemPath,
 		})
 		err := directstream.HandleDirectstreamPlayLocalFile(c)
 		assert.NoError(t, err)

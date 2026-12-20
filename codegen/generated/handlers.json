@@ -458,504 +458,6 @@
     }
   },
   {
-    "name": "HandleGetMediastreamSettings",
-    "trimmedName": "GetMediastreamSettings",
-    "comments": [
-      "HandleGetMediastreamSettings",
-      "",
-      "\t@summary get mediastream settings.",
-      "\t@desc This returns the mediastream settings.",
-      "\t@returns models.MediastreamSettings",
-      "\t@route /api/v1/mediastream/settings [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/mediastream.go",
-    "filename": "mediastream.go",
-    "api": {
-      "summary": "get mediastream settings.",
-      "descriptions": [
-        "This returns the mediastream settings."
-      ],
-      "endpoint": "/api/v1/mediastream/settings",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "models.MediastreamSettings",
-      "returnGoType": "models.MediastreamSettings",
-      "returnTypescriptType": "Models_MediastreamSettings"
-    }
-  },
-  {
-    "name": "HandleSaveMediastreamSettings",
-    "trimmedName": "SaveMediastreamSettings",
-    "comments": [
-      "HandleSaveMediastreamSettings",
-      "",
-      "\t@summary save mediastream settings.",
-      "\t@desc This saves the mediastream settings.",
-      "\t@returns models.MediastreamSettings",
-      "\t@route /api/v1/mediastream/settings [PATCH]",
-      ""
-    ],
-    "filepath": "internal/handlers/mediastream.go",
-    "filename": "mediastream.go",
-    "api": {
-      "summary": "save mediastream settings.",
-      "descriptions": [
-        "This saves the mediastream settings."
-      ],
-      "endpoint": "/api/v1/mediastream/settings",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Settings",
-          "jsonName": "settings",
-          "goType": "models.MediastreamSettings",
-          "usedStructType": "models.MediastreamSettings",
-          "typescriptType": "Models_MediastreamSettings",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "models.MediastreamSettings",
-      "returnGoType": "models.MediastreamSettings",
-      "returnTypescriptType": "Models_MediastreamSettings"
-    }
-  },
-  {
-    "name": "HandleRequestMediastreamMediaContainer",
-    "trimmedName": "RequestMediastreamMediaContainer",
-    "comments": [
-      "HandleRequestMediastreamMediaContainer",
-      "",
-      "\t@summary request media stream.",
-      "\t@desc This requests a media stream and returns the media container to start the playback.",
-      "\t@returns mediastream.MediaContainer",
-      "\t@route /api/v1/mediastream/request [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/mediastream.go",
-    "filename": "mediastream.go",
-    "api": {
-      "summary": "request media stream.",
-      "descriptions": [
-        "This requests a media stream and returns the media container to start the playback."
-      ],
-      "endpoint": "/api/v1/mediastream/request",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "StreamType",
-          "jsonName": "streamType",
-          "goType": "mediastream.StreamType",
-          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
-          "typescriptType": "Mediastream_StreamType",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AudioStreamIndex",
-          "jsonName": "audioStreamIndex",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/playback/contracts/mediastream.MediaContainer",
-      "returnGoType": "modules/playback/contracts/mediastream.MediaContainer",
-      "returnTypescriptType": "Mediastream_MediaContainer"
-    }
-  },
-  {
-    "name": "HandlePreloadMediastreamMediaContainer",
-    "trimmedName": "PreloadMediastreamMediaContainer",
-    "comments": [
-      "HandlePreloadMediastreamMediaContainer",
-      "",
-      "\t@summary preloads media stream for playback.",
-      "\t@desc This preloads a media stream by extracting the media information and attachments.",
-      "\t@returns bool",
-      "\t@route /api/v1/mediastream/preload [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/mediastream.go",
-    "filename": "mediastream.go",
-    "api": {
-      "summary": "preloads media stream for playback.",
-      "descriptions": [
-        "This preloads a media stream by extracting the media information and attachments."
-      ],
-      "endpoint": "/api/v1/mediastream/preload",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "StreamType",
-          "jsonName": "streamType",
-          "goType": "mediastream.StreamType",
-          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
-          "typescriptType": "Mediastream_StreamType",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AudioStreamIndex",
-          "jsonName": "audioStreamIndex",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleMediastreamShutdownTranscodeStream",
-    "trimmedName": "MediastreamShutdownTranscodeStream",
-    "comments": [
-      "HandleMediastreamShutdownTranscodeStream",
-      "",
-      "\t@summary shuts down the transcode stream",
-      "\t@desc This requests the transcoder to shut down. It should be called when unmounting the player (playback is no longer needed).",
-      "\t@desc This will also send an events.MediastreamShutdownStream event.",
-      "\t@desc It will not return any error and is safe to call multiple times.",
-      "\t@returns bool",
-      "\t@route /api/v1/mediastream/shutdown-transcode [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/mediastream.go",
-    "filename": "mediastream.go",
-    "api": {
-      "summary": "shuts down the transcode stream",
-      "descriptions": [
-        "This requests the transcoder to shut down. It should be called when unmounting the player (playback is no longer needed).",
-        "This will also send an events.MediastreamShutdownStream event.",
-        "It will not return any error and is safe to call multiple times."
-      ],
-      "endpoint": "/api/v1/mediastream/shutdown-transcode",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleMediastreamLocalSubtitles",
-    "trimmedName": "MediastreamLocalSubtitles",
-    "comments": [
-      "HandleMediastreamLocalSubtitles",
-      "",
-      "\t@summary get local subtitle files.",
-      "\t@desc This returns same-directory subtitle files for a local video file.",
-      "\t@returns []util.LocalSubtitleFile",
-      "\t@route /api/v1/mediastream/local-subtitles [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/mediastream.go",
-    "filename": "mediastream.go",
-    "api": {
-      "summary": "get local subtitle files.",
-      "descriptions": [
-        "This returns same-directory subtitle files for a local video file."
-      ],
-      "endpoint": "/api/v1/mediastream/local-subtitles",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]util.LocalSubtitleFile",
-      "returnGoType": "util.LocalSubtitleFile",
-      "returnTypescriptType": "Array\u003cUtil_LocalSubtitleFile\u003e"
-    }
-  },
-  {
-    "name": "HandleCreatePlaylist",
-    "trimmedName": "CreatePlaylist",
-    "comments": [
-      "HandleCreatePlaylist",
-      "",
-      "\t@summary creates a new playlist.",
-      "\t@desc This will create a new playlist with the given name and episodes.",
-      "\t@desc The response is ignored, the client should re-fetch the playlists after this.",
-      "\t@route /api/v1/playlist [POST]",
-      "\t@returns anime.Playlist",
-      ""
-    ],
-    "filepath": "internal/handlers/playlist.go",
-    "filename": "playlist.go",
-    "api": {
-      "summary": "creates a new playlist.",
-      "descriptions": [
-        "This will create a new playlist with the given name and episodes.",
-        "The response is ignored, the client should re-fetch the playlists after this."
-      ],
-      "endpoint": "/api/v1/playlist",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Name",
-          "jsonName": "name",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Episodes",
-          "jsonName": "episodes",
-          "goType": "[]anime.PlaylistEpisode",
-          "usedStructType": "anime.PlaylistEpisode",
-          "typescriptType": "Array\u003cAnime_PlaylistEpisode\u003e",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "anime.Playlist",
-      "returnGoType": "anime.Playlist",
-      "returnTypescriptType": "Anime_Playlist"
-    }
-  },
-  {
-    "name": "HandleGetPlaylists",
-    "trimmedName": "GetPlaylists",
-    "comments": [
-      "HandleGetPlaylists",
-      "",
-      "\t@summary returns all playlists.",
-      "\t@route /api/v1/playlists [GET]",
-      "\t@returns []anime.Playlist",
-      ""
-    ],
-    "filepath": "internal/handlers/playlist.go",
-    "filename": "playlist.go",
-    "api": {
-      "summary": "returns all playlists.",
-      "descriptions": [],
-      "endpoint": "/api/v1/playlists",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]anime.Playlist",
-      "returnGoType": "anime.Playlist",
-      "returnTypescriptType": "Array\u003cAnime_Playlist\u003e"
-    }
-  },
-  {
-    "name": "HandleUpdatePlaylist",
-    "trimmedName": "UpdatePlaylist",
-    "comments": [
-      "HandleUpdatePlaylist",
-      "",
-      "\t@summary updates a playlist.",
-      "\t@returns the updated playlist",
-      "\t@desc The response is ignored, the client should re-fetch the playlists after this.",
-      "\t@route /api/v1/playlist [PATCH]",
-      "\t@param id - int - true - \"The ID of the playlist to update.\"",
-      "\t@returns anime.Playlist",
-      ""
-    ],
-    "filepath": "internal/handlers/playlist.go",
-    "filename": "playlist.go",
-    "api": {
-      "summary": "updates a playlist.",
-      "descriptions": [
-        "The response is ignored, the client should re-fetch the playlists after this."
-      ],
-      "endpoint": "/api/v1/playlist",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The ID of the playlist to update."
-          ]
-        }
-      ],
-      "bodyFields": [
-        {
-          "name": "DbId",
-          "jsonName": "dbId",
-          "goType": "uint",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Name",
-          "jsonName": "name",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Episodes",
-          "jsonName": "episodes",
-          "goType": "[]anime.PlaylistEpisode",
-          "usedStructType": "anime.PlaylistEpisode",
-          "typescriptType": "Array\u003cAnime_PlaylistEpisode\u003e",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "anime.Playlist",
-      "returnGoType": "anime.Playlist",
-      "returnTypescriptType": "Anime_Playlist"
-    }
-  },
-  {
-    "name": "HandleDeletePlaylist",
-    "trimmedName": "DeletePlaylist",
-    "comments": [
-      "HandleDeletePlaylist",
-      "",
-      "\t@summary deletes a playlist.",
-      "\t@route /api/v1/playlist [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/playlist.go",
-    "filename": "playlist.go",
-    "api": {
-      "summary": "deletes a playlist.",
-      "descriptions": [],
-      "endpoint": "/api/v1/playlist",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "DbId",
-          "jsonName": "dbId",
-          "goType": "uint",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetPlaylistEpisodes",
-    "trimmedName": "GetPlaylistEpisodes",
-    "comments": [
-      "HandleGetPlaylistEpisodes",
-      "",
-      "\t@summary returns all the local files of a playlist media entry that have not been watched.",
-      "\t@route /api/v1/playlist/episodes/{id} [GET]",
-      "\t@param id - int - true - \"The ID of the media entry.\"",
-      "\t@param progress - int - true - \"The progress of the media entry.\"",
-      "\t@returns []anime.PlaylistEpisode",
-      ""
-    ],
-    "filepath": "internal/handlers/playlist.go",
-    "filename": "playlist.go",
-    "api": {
-      "summary": "returns all the local files of a playlist media entry that have not been watched.",
-      "descriptions": [],
-      "endpoint": "/api/v1/playlist/episodes/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The ID of the media entry."
-          ]
-        },
-        {
-          "name": "progress",
-          "jsonName": "progress",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The progress of the media entry."
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "[]anime.PlaylistEpisode",
-      "returnGoType": "anime.PlaylistEpisode",
-      "returnTypescriptType": "Array\u003cAnime_PlaylistEpisode\u003e"
-    }
-  },
-  {
     "name": "HandleSearchTorrent",
     "trimmedName": "SearchTorrent",
     "comments": [
@@ -1174,500 +676,6 @@
       ],
       "params": [],
       "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetTorrentstreamSettings",
-    "trimmedName": "GetTorrentstreamSettings",
-    "comments": [
-      "HandleGetTorrentstreamSettings",
-      "",
-      "\t@summary get torrentstream settings.",
-      "\t@desc This returns the torrentstream settings.",
-      "\t@returns models.TorrentstreamSettings",
-      "\t@route /api/v1/torrentstream/settings [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "get torrentstream settings.",
-      "descriptions": [
-        "This returns the torrentstream settings."
-      ],
-      "endpoint": "/api/v1/torrentstream/settings",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "models.TorrentstreamSettings",
-      "returnGoType": "models.TorrentstreamSettings",
-      "returnTypescriptType": "Models_TorrentstreamSettings"
-    }
-  },
-  {
-    "name": "HandleSaveTorrentstreamSettings",
-    "trimmedName": "SaveTorrentstreamSettings",
-    "comments": [
-      "HandleSaveTorrentstreamSettings",
-      "",
-      "\t@summary save torrentstream settings.",
-      "\t@desc This saves the torrentstream settings.",
-      "\t@desc The client should refetch the server status.",
-      "\t@returns models.TorrentstreamSettings",
-      "\t@route /api/v1/torrentstream/settings [PATCH]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "save torrentstream settings.",
-      "descriptions": [
-        "This saves the torrentstream settings.",
-        "The client should refetch the server status."
-      ],
-      "endpoint": "/api/v1/torrentstream/settings",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Settings",
-          "jsonName": "settings",
-          "goType": "models.TorrentstreamSettings",
-          "usedStructType": "models.TorrentstreamSettings",
-          "typescriptType": "Models_TorrentstreamSettings",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "models.TorrentstreamSettings",
-      "returnGoType": "models.TorrentstreamSettings",
-      "returnTypescriptType": "Models_TorrentstreamSettings"
-    }
-  },
-  {
-    "name": "HandleGetTorrentstreamTorrentFilePreviews",
-    "trimmedName": "GetTorrentstreamTorrentFilePreviews",
-    "comments": [
-      "HandleGetTorrentstreamTorrentFilePreviews",
-      "",
-      "\t@summary get list of torrent files from a batch",
-      "\t@desc This returns a list of file previews from the torrent",
-      "\t@returns []torrentstream.FilePreview",
-      "\t@route /api/v1/torrentstream/torrent-file-previews [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "get list of torrent files from a batch",
-      "descriptions": [
-        "This returns a list of file previews from the torrent"
-      ],
-      "endpoint": "/api/v1/torrentstream/torrent-file-previews",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-          "typescriptType": "HibikeTorrent_AnimeTorrent",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anilist.BaseAnime",
-          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
-          "typescriptType": "AL_BaseAnime",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]torrentstream.FilePreview",
-      "returnGoType": "torrentstream.FilePreview",
-      "returnTypescriptType": "Array\u003cTorrentstream_FilePreview\u003e"
-    }
-  },
-  {
-    "name": "HandleTorrentstreamStartStream",
-    "trimmedName": "TorrentstreamStartStream",
-    "comments": [
-      "HandleTorrentstreamStartStream",
-      "",
-      "\t@summary starts a torrent stream.",
-      "\t@desc This starts the entire streaming process.",
-      "\t@returns bool",
-      "\t@route /api/v1/torrentstream/start [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "starts a torrent stream.",
-      "descriptions": [
-        "This starts the entire streaming process."
-      ],
-      "endpoint": "/api/v1/torrentstream/start",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AniDBEpisode",
-          "jsonName": "aniDBEpisode",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "AutoSelect",
-          "jsonName": "autoSelect",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-          "typescriptType": "HibikeTorrent_AnimeTorrent",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "FileIndex",
-          "jsonName": "fileIndex",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "PlaybackType",
-          "jsonName": "playbackType",
-          "goType": "torrentstream.PlaybackType",
-          "usedStructType": "torrentstream.PlaybackType",
-          "typescriptType": "Torrentstream_PlaybackType",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ClientId",
-          "jsonName": "clientId",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "BatchEpisodeFiles",
-          "jsonName": "batchEpisodeFiles",
-          "goType": "hibiketorrent.BatchEpisodeFiles",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
-          "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Preload",
-          "jsonName": "preload",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": [
-            "Preload is true if the stream should only be prepared.",
-            "",
-            "Preload is true if the stream should only be prepared."
-          ]
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleTorrentstreamStopStream",
-    "trimmedName": "TorrentstreamStopStream",
-    "comments": [
-      "HandleTorrentstreamStopStream",
-      "",
-      "\t@summary stop a torrent stream.",
-      "\t@desc This stops the entire streaming process and drops the torrent if it's below a threshold.",
-      "\t@desc This is made to be used while the stream is running.",
-      "\t@returns bool",
-      "\t@route /api/v1/torrentstream/stop [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "stop a torrent stream.",
-      "descriptions": [
-        "This stops the entire streaming process and drops the torrent if it's below a threshold.",
-        "This is made to be used while the stream is running."
-      ],
-      "endpoint": "/api/v1/torrentstream/stop",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleTorrentstreamDropTorrent",
-    "trimmedName": "TorrentstreamDropTorrent",
-    "comments": [
-      "HandleTorrentstreamDropTorrent",
-      "",
-      "\t@summary drops a torrent stream.",
-      "\t@desc This stops the entire streaming process and drops the torrent completely.",
-      "\t@desc This is made to be used to force drop a torrent.",
-      "\t@returns bool",
-      "\t@route /api/v1/torrentstream/drop [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "drops a torrent stream.",
-      "descriptions": [
-        "This stops the entire streaming process and drops the torrent completely.",
-        "This is made to be used to force drop a torrent."
-      ],
-      "endpoint": "/api/v1/torrentstream/drop",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetTorrentstreamBatchHistory",
-    "trimmedName": "GetTorrentstreamBatchHistory",
-    "comments": [
-      "HandleGetTorrentstreamBatchHistory",
-      "",
-      "\t@summary returns the most recent batch selected.",
-      "\t@desc This returns the most recent batch selected.",
-      "\t@returns torrentstream.BatchHistoryResponse",
-      "\t@route /api/v1/torrentstream/batch-history [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "returns the most recent batch selected.",
-      "descriptions": [
-        "This returns the most recent batch selected."
-      ],
-      "endpoint": "/api/v1/torrentstream/batch-history",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaID",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "torrentstream.BatchHistoryResponse",
-      "returnGoType": "torrentstream.BatchHistoryResponse",
-      "returnTypescriptType": "Torrentstream_BatchHistoryResponse"
-    }
-  },
-  {
-    "name": "HandleDeleteTorrentstreamBatchHistory",
-    "trimmedName": "DeleteTorrentstreamBatchHistory",
-    "comments": [
-      "HandleDeleteTorrentstreamBatchHistory",
-      "",
-      "\t@summary deletes the saved batch selection.",
-      "\t@desc This clears the saved previous batch selection for a media entry.",
-      "\t@returns bool",
-      "\t@route /api/v1/torrentstream/batch-history/delete [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/torrentstream.go",
-    "filename": "torrentstream.go",
-    "api": {
-      "summary": "deletes the saved batch selection.",
-      "descriptions": [
-        "This clears the saved previous batch selection for a media entry."
-      ],
-      "endpoint": "/api/v1/torrentstream/batch-history/delete",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaID",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleVideoCoreInSightGetCharacterDetails",
-    "trimmedName": "VideoCoreInSightGetCharacterDetails",
-    "comments": [
-      "HandleVideoCoreInSightGetCharacterDetails",
-      "",
-      "\t@summary returns the character details.",
-      "\t@param malId - int - true - \"The MAL character ID\"",
-      "\t@returns videocore.InSightCharacterDetails",
-      "\t@route /api/v1/videocore/insight/character/{malId} [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/videocore.go",
-    "filename": "videocore.go",
-    "api": {
-      "summary": "returns the character details.",
-      "descriptions": [],
-      "endpoint": "/api/v1/videocore/insight/character/{malId}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "malId",
-          "jsonName": "malId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The MAL character ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "videocore.InSightCharacterDetails",
-      "returnGoType": "videocore.InSightCharacterDetails",
-      "returnTypescriptType": "VideoCore_InSightCharacterDetails"
-    }
-  },
-  {
-    "name": "HandleVideoCoreSaveScreenshot",
-    "trimmedName": "VideoCoreSaveScreenshot",
-    "comments": [
-      "HandleVideoCoreSaveScreenshot",
-      "",
-      "\t@summary saves a screenshot to a local directory.",
-      "\t@route /api/v1/videocore/screenshot [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/videocore.go",
-    "filename": "videocore.go",
-    "api": {
-      "summary": "saves a screenshot to a local directory.",
-      "descriptions": [],
-      "endpoint": "/api/v1/videocore/screenshot",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Dir",
-          "jsonName": "dir",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Filename",
-          "jsonName": "filename",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Base64Data",
-          "jsonName": "base64Data",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"
@@ -6220,6 +5228,265 @@
     }
   },
   {
+    "name": "HandleGetMediastreamSettings",
+    "trimmedName": "GetMediastreamSettings",
+    "comments": [
+      "HandleGetMediastreamSettings",
+      "",
+      "\t@summary get mediastream settings.",
+      "\t@desc This returns the mediastream settings.",
+      "\t@returns models.MediastreamSettings",
+      "\t@route /api/v1/mediastream/settings [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/mediastream.go",
+    "filename": "mediastream.go",
+    "api": {
+      "summary": "get mediastream settings.",
+      "descriptions": [
+        "This returns the mediastream settings."
+      ],
+      "endpoint": "/api/v1/mediastream/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "models.MediastreamSettings",
+      "returnGoType": "models.MediastreamSettings",
+      "returnTypescriptType": "Models_MediastreamSettings"
+    }
+  },
+  {
+    "name": "HandleSaveMediastreamSettings",
+    "trimmedName": "SaveMediastreamSettings",
+    "comments": [
+      "HandleSaveMediastreamSettings",
+      "",
+      "\t@summary save mediastream settings.",
+      "\t@desc This saves the mediastream settings.",
+      "\t@returns models.MediastreamSettings",
+      "\t@route /api/v1/mediastream/settings [PATCH]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/mediastream.go",
+    "filename": "mediastream.go",
+    "api": {
+      "summary": "save mediastream settings.",
+      "descriptions": [
+        "This saves the mediastream settings."
+      ],
+      "endpoint": "/api/v1/mediastream/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Settings",
+          "jsonName": "settings",
+          "goType": "models.MediastreamSettings",
+          "usedStructType": "models.MediastreamSettings",
+          "typescriptType": "Models_MediastreamSettings",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "models.MediastreamSettings",
+      "returnGoType": "models.MediastreamSettings",
+      "returnTypescriptType": "Models_MediastreamSettings"
+    }
+  },
+  {
+    "name": "HandleRequestMediastreamMediaContainer",
+    "trimmedName": "RequestMediastreamMediaContainer",
+    "comments": [
+      "HandleRequestMediastreamMediaContainer",
+      "",
+      "\t@summary request media stream.",
+      "\t@desc This requests a media stream and returns the media container to start the playback.",
+      "\t@returns mediastream.MediaContainer",
+      "\t@route /api/v1/mediastream/request [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/mediastream.go",
+    "filename": "mediastream.go",
+    "api": {
+      "summary": "request media stream.",
+      "descriptions": [
+        "This requests a media stream and returns the media container to start the playback."
+      ],
+      "endpoint": "/api/v1/mediastream/request",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "StreamType",
+          "jsonName": "streamType",
+          "goType": "mediastream.StreamType",
+          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
+          "typescriptType": "Mediastream_StreamType",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AudioStreamIndex",
+          "jsonName": "audioStreamIndex",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/playback/contracts/mediastream.MediaContainer",
+      "returnGoType": "modules/playback/contracts/mediastream.MediaContainer",
+      "returnTypescriptType": "Mediastream_MediaContainer"
+    }
+  },
+  {
+    "name": "HandlePreloadMediastreamMediaContainer",
+    "trimmedName": "PreloadMediastreamMediaContainer",
+    "comments": [
+      "HandlePreloadMediastreamMediaContainer",
+      "",
+      "\t@summary preloads media stream for playback.",
+      "\t@desc This preloads a media stream by extracting the media information and attachments.",
+      "\t@returns bool",
+      "\t@route /api/v1/mediastream/preload [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/mediastream.go",
+    "filename": "mediastream.go",
+    "api": {
+      "summary": "preloads media stream for playback.",
+      "descriptions": [
+        "This preloads a media stream by extracting the media information and attachments."
+      ],
+      "endpoint": "/api/v1/mediastream/preload",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "StreamType",
+          "jsonName": "streamType",
+          "goType": "mediastream.StreamType",
+          "usedStructType": "modules/playback/contracts/mediastream.StreamType",
+          "typescriptType": "Mediastream_StreamType",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AudioStreamIndex",
+          "jsonName": "audioStreamIndex",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleMediastreamShutdownTranscodeStream",
+    "trimmedName": "MediastreamShutdownTranscodeStream",
+    "comments": [
+      "HandleMediastreamShutdownTranscodeStream",
+      "",
+      "\t@summary shuts down the transcode stream",
+      "\t@desc This requests the transcoder to shut down. It should be called when unmounting the player (playback is no longer needed).",
+      "\t@desc This will also send an events.MediastreamShutdownStream event.",
+      "\t@desc It will not return any error and is safe to call multiple times.",
+      "\t@returns bool",
+      "\t@route /api/v1/mediastream/shutdown-transcode [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/mediastream.go",
+    "filename": "mediastream.go",
+    "api": {
+      "summary": "shuts down the transcode stream",
+      "descriptions": [
+        "This requests the transcoder to shut down. It should be called when unmounting the player (playback is no longer needed).",
+        "This will also send an events.MediastreamShutdownStream event.",
+        "It will not return any error and is safe to call multiple times."
+      ],
+      "endpoint": "/api/v1/mediastream/shutdown-transcode",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleMediastreamLocalSubtitles",
+    "trimmedName": "MediastreamLocalSubtitles",
+    "comments": [
+      "HandleMediastreamLocalSubtitles",
+      "",
+      "\t@summary get local subtitle files.",
+      "\t@desc This returns same-directory subtitle files for a local video file.",
+      "\t@returns []util.LocalSubtitleFile",
+      "\t@route /api/v1/mediastream/local-subtitles [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/mediastream.go",
+    "filename": "mediastream.go",
+    "api": {
+      "summary": "get local subtitle files.",
+      "descriptions": [
+        "This returns same-directory subtitle files for a local video file."
+      ],
+      "endpoint": "/api/v1/mediastream/local-subtitles",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]util.LocalSubtitleFile",
+      "returnGoType": "util.LocalSubtitleFile",
+      "returnTypescriptType": "Array\u003cUtil_LocalSubtitleFile\u003e"
+    }
+  },
+  {
     "name": "HandlePlaybackSyncCurrentProgress",
     "trimmedName": "PlaybackSyncCurrentProgress",
     "comments": [
@@ -6353,6 +5620,739 @@
           "goType": "int",
           "usedStructType": "",
           "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleCreatePlaylist",
+    "trimmedName": "CreatePlaylist",
+    "comments": [
+      "HandleCreatePlaylist",
+      "",
+      "\t@summary creates a new playlist.",
+      "\t@desc This will create a new playlist with the given name and episodes.",
+      "\t@desc The response is ignored, the client should re-fetch the playlists after this.",
+      "\t@route /api/v1/playlist [POST]",
+      "\t@returns anime.Playlist",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playlist.go",
+    "filename": "playlist.go",
+    "api": {
+      "summary": "creates a new playlist.",
+      "descriptions": [
+        "This will create a new playlist with the given name and episodes.",
+        "The response is ignored, the client should re-fetch the playlists after this."
+      ],
+      "endpoint": "/api/v1/playlist",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Name",
+          "jsonName": "name",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Episodes",
+          "jsonName": "episodes",
+          "goType": "[]anime.PlaylistEpisode",
+          "usedStructType": "anime.PlaylistEpisode",
+          "typescriptType": "Array\u003cAnime_PlaylistEpisode\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "anime.Playlist",
+      "returnGoType": "anime.Playlist",
+      "returnTypescriptType": "Anime_Playlist"
+    }
+  },
+  {
+    "name": "HandleGetPlaylists",
+    "trimmedName": "GetPlaylists",
+    "comments": [
+      "HandleGetPlaylists",
+      "",
+      "\t@summary returns all playlists.",
+      "\t@route /api/v1/playlists [GET]",
+      "\t@returns []anime.Playlist",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playlist.go",
+    "filename": "playlist.go",
+    "api": {
+      "summary": "returns all playlists.",
+      "descriptions": [],
+      "endpoint": "/api/v1/playlists",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]anime.Playlist",
+      "returnGoType": "anime.Playlist",
+      "returnTypescriptType": "Array\u003cAnime_Playlist\u003e"
+    }
+  },
+  {
+    "name": "HandleUpdatePlaylist",
+    "trimmedName": "UpdatePlaylist",
+    "comments": [
+      "HandleUpdatePlaylist",
+      "",
+      "\t@summary updates a playlist.",
+      "\t@returns the updated playlist",
+      "\t@desc The response is ignored, the client should re-fetch the playlists after this.",
+      "\t@route /api/v1/playlist [PATCH]",
+      "\t@param id - int - true - \"The ID of the playlist to update.\"",
+      "\t@returns anime.Playlist",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playlist.go",
+    "filename": "playlist.go",
+    "api": {
+      "summary": "updates a playlist.",
+      "descriptions": [
+        "The response is ignored, the client should re-fetch the playlists after this."
+      ],
+      "endpoint": "/api/v1/playlist",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The ID of the playlist to update."
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "DbId",
+          "jsonName": "dbId",
+          "goType": "uint",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Name",
+          "jsonName": "name",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Episodes",
+          "jsonName": "episodes",
+          "goType": "[]anime.PlaylistEpisode",
+          "usedStructType": "anime.PlaylistEpisode",
+          "typescriptType": "Array\u003cAnime_PlaylistEpisode\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "anime.Playlist",
+      "returnGoType": "anime.Playlist",
+      "returnTypescriptType": "Anime_Playlist"
+    }
+  },
+  {
+    "name": "HandleDeletePlaylist",
+    "trimmedName": "DeletePlaylist",
+    "comments": [
+      "HandleDeletePlaylist",
+      "",
+      "\t@summary deletes a playlist.",
+      "\t@route /api/v1/playlist [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playlist.go",
+    "filename": "playlist.go",
+    "api": {
+      "summary": "deletes a playlist.",
+      "descriptions": [],
+      "endpoint": "/api/v1/playlist",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "DbId",
+          "jsonName": "dbId",
+          "goType": "uint",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetPlaylistEpisodes",
+    "trimmedName": "GetPlaylistEpisodes",
+    "comments": [
+      "HandleGetPlaylistEpisodes",
+      "",
+      "\t@summary returns all the local files of a playlist media entry that have not been watched.",
+      "\t@route /api/v1/playlist/episodes/{id} [GET]",
+      "\t@param id - int - true - \"The ID of the media entry.\"",
+      "\t@param progress - int - true - \"The progress of the media entry.\"",
+      "\t@returns []anime.PlaylistEpisode",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playlist.go",
+    "filename": "playlist.go",
+    "api": {
+      "summary": "returns all the local files of a playlist media entry that have not been watched.",
+      "descriptions": [],
+      "endpoint": "/api/v1/playlist/episodes/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The ID of the media entry."
+          ]
+        },
+        {
+          "name": "progress",
+          "jsonName": "progress",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The progress of the media entry."
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "[]anime.PlaylistEpisode",
+      "returnGoType": "anime.PlaylistEpisode",
+      "returnTypescriptType": "Array\u003cAnime_PlaylistEpisode\u003e"
+    }
+  },
+  {
+    "name": "HandleGetTorrentstreamSettings",
+    "trimmedName": "GetTorrentstreamSettings",
+    "comments": [
+      "HandleGetTorrentstreamSettings",
+      "",
+      "\t@summary get torrentstream settings.",
+      "\t@desc This returns the torrentstream settings.",
+      "\t@returns models.TorrentstreamSettings",
+      "\t@route /api/v1/torrentstream/settings [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "get torrentstream settings.",
+      "descriptions": [
+        "This returns the torrentstream settings."
+      ],
+      "endpoint": "/api/v1/torrentstream/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "models.TorrentstreamSettings",
+      "returnGoType": "models.TorrentstreamSettings",
+      "returnTypescriptType": "Models_TorrentstreamSettings"
+    }
+  },
+  {
+    "name": "HandleSaveTorrentstreamSettings",
+    "trimmedName": "SaveTorrentstreamSettings",
+    "comments": [
+      "HandleSaveTorrentstreamSettings",
+      "",
+      "\t@summary save torrentstream settings.",
+      "\t@desc This saves the torrentstream settings.",
+      "\t@desc The client should refetch the server status.",
+      "\t@returns models.TorrentstreamSettings",
+      "\t@route /api/v1/torrentstream/settings [PATCH]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "save torrentstream settings.",
+      "descriptions": [
+        "This saves the torrentstream settings.",
+        "The client should refetch the server status."
+      ],
+      "endpoint": "/api/v1/torrentstream/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Settings",
+          "jsonName": "settings",
+          "goType": "models.TorrentstreamSettings",
+          "usedStructType": "models.TorrentstreamSettings",
+          "typescriptType": "Models_TorrentstreamSettings",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "models.TorrentstreamSettings",
+      "returnGoType": "models.TorrentstreamSettings",
+      "returnTypescriptType": "Models_TorrentstreamSettings"
+    }
+  },
+  {
+    "name": "HandleGetTorrentstreamTorrentFilePreviews",
+    "trimmedName": "GetTorrentstreamTorrentFilePreviews",
+    "comments": [
+      "HandleGetTorrentstreamTorrentFilePreviews",
+      "",
+      "\t@summary get list of torrent files from a batch",
+      "\t@desc This returns a list of file previews from the torrent",
+      "\t@returns []torrentstream.FilePreview",
+      "\t@route /api/v1/torrentstream/torrent-file-previews [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "get list of torrent files from a batch",
+      "descriptions": [
+        "This returns a list of file previews from the torrent"
+      ],
+      "endpoint": "/api/v1/torrentstream/torrent-file-previews",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+          "typescriptType": "HibikeTorrent_AnimeTorrent",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
+          "typescriptType": "AL_BaseAnime",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]torrentstream.FilePreview",
+      "returnGoType": "torrentstream.FilePreview",
+      "returnTypescriptType": "Array\u003cTorrentstream_FilePreview\u003e"
+    }
+  },
+  {
+    "name": "HandleTorrentstreamStartStream",
+    "trimmedName": "TorrentstreamStartStream",
+    "comments": [
+      "HandleTorrentstreamStartStream",
+      "",
+      "\t@summary starts a torrent stream.",
+      "\t@desc This starts the entire streaming process.",
+      "\t@returns bool",
+      "\t@route /api/v1/torrentstream/start [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "starts a torrent stream.",
+      "descriptions": [
+        "This starts the entire streaming process."
+      ],
+      "endpoint": "/api/v1/torrentstream/start",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AniDBEpisode",
+          "jsonName": "aniDBEpisode",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "AutoSelect",
+          "jsonName": "autoSelect",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+          "typescriptType": "HibikeTorrent_AnimeTorrent",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "FileIndex",
+          "jsonName": "fileIndex",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "PlaybackType",
+          "jsonName": "playbackType",
+          "goType": "torrentstream.PlaybackType",
+          "usedStructType": "torrentstream.PlaybackType",
+          "typescriptType": "Torrentstream_PlaybackType",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ClientId",
+          "jsonName": "clientId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "BatchEpisodeFiles",
+          "jsonName": "batchEpisodeFiles",
+          "goType": "hibiketorrent.BatchEpisodeFiles",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
+          "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Preload",
+          "jsonName": "preload",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": [
+            "Preload is true if the stream should only be prepared.",
+            "",
+            "Preload is true if the stream should only be prepared."
+          ]
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleTorrentstreamStopStream",
+    "trimmedName": "TorrentstreamStopStream",
+    "comments": [
+      "HandleTorrentstreamStopStream",
+      "",
+      "\t@summary stop a torrent stream.",
+      "\t@desc This stops the entire streaming process and drops the torrent if it's below a threshold.",
+      "\t@desc This is made to be used while the stream is running.",
+      "\t@returns bool",
+      "\t@route /api/v1/torrentstream/stop [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "stop a torrent stream.",
+      "descriptions": [
+        "This stops the entire streaming process and drops the torrent if it's below a threshold.",
+        "This is made to be used while the stream is running."
+      ],
+      "endpoint": "/api/v1/torrentstream/stop",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleTorrentstreamDropTorrent",
+    "trimmedName": "TorrentstreamDropTorrent",
+    "comments": [
+      "HandleTorrentstreamDropTorrent",
+      "",
+      "\t@summary drops a torrent stream.",
+      "\t@desc This stops the entire streaming process and drops the torrent completely.",
+      "\t@desc This is made to be used to force drop a torrent.",
+      "\t@returns bool",
+      "\t@route /api/v1/torrentstream/drop [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "drops a torrent stream.",
+      "descriptions": [
+        "This stops the entire streaming process and drops the torrent completely.",
+        "This is made to be used to force drop a torrent."
+      ],
+      "endpoint": "/api/v1/torrentstream/drop",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetTorrentstreamBatchHistory",
+    "trimmedName": "GetTorrentstreamBatchHistory",
+    "comments": [
+      "HandleGetTorrentstreamBatchHistory",
+      "",
+      "\t@summary returns the most recent batch selected.",
+      "\t@desc This returns the most recent batch selected.",
+      "\t@returns torrentstream.BatchHistoryResponse",
+      "\t@route /api/v1/torrentstream/batch-history [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "returns the most recent batch selected.",
+      "descriptions": [
+        "This returns the most recent batch selected."
+      ],
+      "endpoint": "/api/v1/torrentstream/batch-history",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaID",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "torrentstream.BatchHistoryResponse",
+      "returnGoType": "torrentstream.BatchHistoryResponse",
+      "returnTypescriptType": "Torrentstream_BatchHistoryResponse"
+    }
+  },
+  {
+    "name": "HandleDeleteTorrentstreamBatchHistory",
+    "trimmedName": "DeleteTorrentstreamBatchHistory",
+    "comments": [
+      "HandleDeleteTorrentstreamBatchHistory",
+      "",
+      "\t@summary deletes the saved batch selection.",
+      "\t@desc This clears the saved previous batch selection for a media entry.",
+      "\t@returns bool",
+      "\t@route /api/v1/torrentstream/batch-history/delete [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/torrentstream.go",
+    "filename": "torrentstream.go",
+    "api": {
+      "summary": "deletes the saved batch selection.",
+      "descriptions": [
+        "This clears the saved previous batch selection for a media entry."
+      ],
+      "endpoint": "/api/v1/torrentstream/batch-history/delete",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaID",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleVideoCoreInSightGetCharacterDetails",
+    "trimmedName": "VideoCoreInSightGetCharacterDetails",
+    "comments": [
+      "HandleVideoCoreInSightGetCharacterDetails",
+      "",
+      "\t@summary returns the character details.",
+      "\t@param malId - int - true - \"The MAL character ID\"",
+      "\t@returns videocore.InSightCharacterDetails",
+      "\t@route /api/v1/videocore/insight/character/{malId} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/videocore.go",
+    "filename": "videocore.go",
+    "api": {
+      "summary": "returns the character details.",
+      "descriptions": [],
+      "endpoint": "/api/v1/videocore/insight/character/{malId}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "malId",
+          "jsonName": "malId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The MAL character ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "videocore.InSightCharacterDetails",
+      "returnGoType": "videocore.InSightCharacterDetails",
+      "returnTypescriptType": "VideoCore_InSightCharacterDetails"
+    }
+  },
+  {
+    "name": "HandleVideoCoreSaveScreenshot",
+    "trimmedName": "VideoCoreSaveScreenshot",
+    "comments": [
+      "HandleVideoCoreSaveScreenshot",
+      "",
+      "\t@summary saves a screenshot to a local directory.",
+      "\t@route /api/v1/videocore/screenshot [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/videocore.go",
+    "filename": "videocore.go",
+    "api": {
+      "summary": "saves a screenshot to a local directory.",
+      "descriptions": [],
+      "endpoint": "/api/v1/videocore/screenshot",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Dir",
+          "jsonName": "dir",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Filename",
+          "jsonName": "filename",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Base64Data",
+          "jsonName": "base64Data",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
           "required": true,
           "descriptions": []
         }
