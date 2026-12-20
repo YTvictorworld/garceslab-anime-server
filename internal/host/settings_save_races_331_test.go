@@ -53,3 +53,26 @@ func TestLibraryDirReadWhileSettingsAreSaved(t *testing.T) {
 	}()
 	wg.Wait()
 }
+
+// Regression test for #331: every settings save (InitOrRefreshModules) wrote
+// App.Updater.UpdateChannel while the self-update route and the update check read it. With -race
+// this test reported the read racing with the write in InitOrRefreshModules.
+func TestUpdateChannelReadWhileSettingsAreSaved(t *testing.T) {
+	app := newSettingsSaveTestApp(t)
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() { // what every settings save does
+		defer wg.Done()
+		for range 20 {
+			app.InitOrRefreshModules()
+		}
+	}()
+	go func() { // the self-update route (handlers/releases.go)
+		defer wg.Done()
+		for range 20 {
+			assert.Equal(t, "seanime", app.Updater.UpdateChannel())
+		}
+	}()
+	wg.Wait()
+}

@@ -45,7 +45,7 @@ func (h *Handler) HandleInstallLatestUpdate(c echo.Context) error {
 
 	go func() {
 		time.Sleep(2 * time.Second)
-		h.App.SelfUpdater.StartSelfUpdate(b.FallbackDestination, h.App.Updater.UpdateChannel)
+		h.App.SelfUpdater.StartSelfUpdate(b.FallbackDestination, h.App.Updater.UpdateChannel())
 	}()
 
 	status := h.NewStatus(c)

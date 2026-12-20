@@ -5,6 +5,7 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/util"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -27,8 +28,11 @@ type (
 		CurrentVersion      string
 		hasCheckedForUpdate bool
 		LatestRelease       *Release
-		checkForUpdate      bool
-		UpdateChannel       string
+		// checkForUpdate and updateChannel are replaced by every settings save
+		// (InitOrRefreshModules) while the update check and the self-update read them, so they
+		// are atomic (#331: they were plain fields). Read the channel with UpdateChannel.
+		checkForUpdate atomic.Bool
+		updateChannel  atomic.Pointer[string]
 		// disabled is set in Garceslab Anime: the fork doesn't check for or
 		// install Seanime releases, so nobody "updates" to upstream by mistake.
 		disabled bool
@@ -50,8 +54,6 @@ func New(currVersion string, logger *zerolog.Logger, wsEventManager events.WSEve
 	ret := &Updater{
 		CurrentVersion:      currVersion,
 		hasCheckedForUpdate: false,
-		checkForUpdate:      true,
-		UpdateChannel:       "github",
 		disabled:            UpdatesDisabled,
 
 		logger: logger,
@@ -61,6 +63,9 @@ func New(currVersion string, logger *zerolog.Logger, wsEventManager events.WSEve
 		wsEventManager: mo.None[events.WSEventManagerInterface](),
 	}
 
+	ret.checkForUpdate.Store(true)
+	ret.SetUpdateChannel("github")
+
 	if wsEventManager != nil {
 		ret.wsEventManager = mo.Some[events.WSEventManagerInterface](wsEventManager)
 	}
@@ -69,11 +74,11 @@ func New(currVersion string, logger *zerolog.Logger, wsEventManager events.WSEve
 }
 
 func (u *Updater) GetLatestUpdate() (*Update, error) {
-	if u.disabled || !u.checkForUpdate {
+	if u.disabled || !u.checkForUpdate.Load() {
 		return nil, nil
 	}
 
-	rl, err := u.GetLatestRelease(u.UpdateChannel)
+	rl, err := u.GetLatestRelease(u.UpdateChannel())
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +128,21 @@ func (u *Updater) IsDisabled() bool {
 }
 
 func (u *Updater) SetEnabled(checkForUpdate bool) {
-	u.checkForUpdate = checkForUpdate
+	u.checkForUpdate.Store(checkForUpdate)
+}
+
+// UpdateChannel returns the release channel the update check and the self-update use
+// ("github", "seanime" or "seanime_nightly").
+func (u *Updater) UpdateChannel() string {
+	if channel := u.updateChannel.Load(); channel != nil {
+		return *channel
+	}
+	return ""
+}
+
+// SetUpdateChannel replaces the release channel the update check and the self-update use.
+func (u *Updater) SetUpdateChannel(channel string) {
+	u.updateChannel.Store(&channel)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -137,7 +156,7 @@ func (u *Updater) GetLatestRelease(channel string) (*Release, error) {
 	fallbackChannel, ok := u.fetchGithubStatus()
 	// if github is down, use fallback channel
 	if !ok {
-		u.UpdateChannel = fallbackChannel
+		u.SetUpdateChannel(fallbackChannel)
 		channel = fallbackChannel
 	}
 

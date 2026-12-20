@@ -100116,19 +100116,21 @@
       {
         "name": "checkForUpdate",
         "jsonName": "checkForUpdate",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
         "public": false,
         "comments": []
       },
       {
-        "name": "UpdateChannel",
-        "jsonName": "UpdateChannel",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "updateChannel",
+        "jsonName": "updateChannel",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
-        "public": true,
+        "public": false,
         "comments": []
       },
       {
