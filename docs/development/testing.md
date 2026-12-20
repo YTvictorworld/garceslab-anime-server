@@ -40,7 +40,9 @@ A race is a real bug even when the test passes most of the time.
 - **One goroutine per goja runtime** (extension `fetch`, #64): runtimes driven by a scheduler
   run every JS call through `scheduler.Schedule`. Provider runtimes from the pools have no
   scheduler: code that runs JS on them, or reads promise state and results, holds
-  `gojautil.RuntimeLock(vm)` and waits with `gojautil.WaitForPromiseLocked`, so the request
+  the runtime's lock (`goja_runtime.Manager.RuntimeLock(vm)`, the lock `BindFetch` was given; a
+  test that binds `fetch` itself passes a mutex and holds it) and waits with
+  `gojautil.WaitForPromiseLocked`, so the request
   goroutine of a `fetch` (which settles its promise under that lock, #271) can run in between.
   Read JS values (like an `AbortSignal`) before handing work to another goroutine.
 - **A goja runtime is used by one goroutine at a time** (plugins, #62): everything that touches a
@@ -52,13 +54,14 @@ A race is a real bug even when the test passes most of the time.
   goroutine is still returning.
 - **Every goja runtime has exactly one owner** (plugin hooks, #154): the plugin UI runtime is
   owned by its scheduler; a hook pool runtime or a provider runtime is owned by whoever holds
-  `gojautil.RuntimeLock(vm)`. A hook holds it for as long as it runs (`goja_runtime.Manager.Run`),
+  the runtime's lock (`goja_runtime.Manager.RuntimeLock(vm)`; a package-level registry until
+  S-18b (e)). A hook holds it for as long as it runs (`goja_runtime.Manager.Run`),
   and `$await` on a pool runtime releases it only while it waits. A binding that runs a callback
   later (`$store.watch`, `$storage.watch`, custom-client actions, `$osExtra.asyncCmd`, `fetch`,
   ChromeDP) sends it to the owner of the runtime that registered it: the UI scheduler for the UI
   runtime, the runtime's own `gojautil.RuntimeQueue` (which takes the lock) for a pool runtime.
   Never schedule a pool runtime's callback on the UI scheduler, and never run a UI runtime
-  callback under `RuntimeLock`: either way two goroutines run JS on one runtime at once. The
+  callback under the runtime's lock: either way two goroutines run JS on one runtime at once. The
   tests in `extensionrepo/goja_plugin_pool_owner_test.go` (`internal/modules/extensions/application/`) force that overlap.
 - **A value written by a background goroutine and by a request** (AniList cache, #60): the
   collection tracking goroutine and the cache invalidation both set the "last fetched" time.
@@ -591,12 +594,14 @@ everything that triggers a hook (options field `HookManager`, or a first paramet
 code under test its own manager** (`hook.NewHookManager(...)`) and binds its handlers there:
 `HookManager: hm` in the options, `repo.hooks = hm` on a struct built by hand in the same
 package, or the plugin's own manager (`p.appContext.HookManager()`, `env.hooks()` in the leak
-tests). Code built without one falls back to a deprecated package-level manager
-(`hook.OrLegacyGlobal`); only `InitTestPlugin` (`goja_plugin_test.go`) still relies on it, through
-`hook.SetGlobalHookManager`, until that helper passes its manager too.
+tests). There is no package-level manager to fall back to (S-18b (e)): code built without one
+triggers its hooks on none (`hook.OrNone`, nothing runs), so a test that listens must pass its
+manager. `InitTestPlugin` (`goja_plugin_test.go`) gives the plugin's app context and the AniList
+platform it builds the test's own manager (`TestInitTestPluginPlatformHooksReachThePlugin`), and
+a plugin app context built without one gets its own on first use.
 
 Golden files recorded on `main` before the change lock which hooks run, in which order and with
-which events (`internal/hook/hooktest` records every hook of a manager; `UPDATE_HOOK_GOLDEN=1`
+which events (`internal/modules/extensions/contracts/hook/hooktest` records every hook of a manager; `UPDATE_HOOK_GOLDEN=1`
 rewrites them, only on purpose):
 
 - `internal/library/entries/hooks_characterization_test.go`: the entries (an entry in and out of
@@ -611,14 +616,14 @@ rewrites them, only on purpose):
   what plugins see (Go and JavaScript handlers of two plugins in order, the event as JSON in
   JavaScript, a change seen by the next handler, `preventDefault`, no calls after an unload).
 
-`TestServerCodeAlwaysPassesTheHookManager` (`internal/hook`) reads the server's source (not the
-tests and test helpers) and fails when a struct with a `HookManager` field is built without it,
-when a function that takes the manager gets a literal `nil`, or when `NewAnilistPlatform` (the
-constructor without a manager) is used: forgetting to pass it would silently stop the hooks from
-reaching plugins. `TestHookManagerIsTheExtensionsModules` (`internal/host`) checks that core keeps
-the module's manager, that pieces core builds trigger their hooks on it and that the server
-doesn't set the fallback. `BenchmarkManagerTrigger` (`internal/hook`) and
-`BenchmarkPluginHookDispatch` (the extension repository) measure a trigger.
+`TestServerCodeAlwaysPassesTheHookManager` (the extensions module's `contracts/hook`) reads the
+server's source (not the tests and test helpers) and fails when a struct with a `HookManager`
+field is built without it or when a function that takes the manager gets a literal `nil`:
+forgetting to pass it would silently stop the hooks from reaching plugins (the constructor
+without a manager, `NewAnilistPlatform`, is gone since S-18b (e)).
+`TestHookManagerIsTheExtensionsModules` (`internal/host`) checks that core keeps the module's
+manager and that pieces core builds trigger their hooks on it. `BenchmarkManagerTrigger`
+(`contracts/hook`) and `BenchmarkPluginHookDispatch` (the extension repository) measure a trigger.
 
 ## Plugin reloads leave nothing running (#271)
 

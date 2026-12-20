@@ -38,7 +38,7 @@ parked too.
   migrated as before. The types keep their generated names (`Models_AutoDownloaderItem`).
 - `contracts/`: the `AutoDownloader` interface a new implementation must offer, the route and hook
   types (`SimulationResult`, `Candidate`, `NormalizedTorrent`, generated `AutoDownloader_*`) and
-  the hook event types (`hook_events.go`). The hooks are still defined in `internal/hook`, so
+  the hook event types (`hook_events.go`). The hooks are still defined in the hook manager (`internal/modules/extensions/contracts/hook`), so
   plugins that register them keep loading; they never fire.
 - The rule and profile types stay in `internal/modules/catalog/contracts/anime/autodownloader_types.go`
   (`Anime_AutoDownloaderRule`, `Anime_AutoDownloaderProfile`...; a catalog contract since S-17b
