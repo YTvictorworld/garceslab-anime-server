@@ -33,7 +33,7 @@ func TestRoutesWithoutMediaAnswer400(t *testing.T) {
 				code, body = env.rawCall(http.MethodPost, c.path, "tv-ana", token, c.body)
 			})
 			assert.Equal(t, http.StatusBadRequest, code, body)
-			assert.Contains(t, body, errMissingMedia.Error())
+			assert.Contains(t, body, "media is required: the request doesn't say which anime it is for")
 		})
 	}
 }

@@ -509,21 +509,23 @@ func TestSplitGroupOnPurposeIsOnlyTheLibraryAndProfilesPair(t *testing.T) {
 }
 
 // The debrid group was split in refactor step S-15 (d): the stream routes are the playback
-// module's, the rest is still internal/handlers/debrid.go. Only that pair may share debrid.go.
-func TestSplitGroupOnPurposeDebridIsOnlyTheHandlersAndPlaybackPair(t *testing.T) {
+// module's; the rest was internal/handlers/debrid.go until S-19 (b) moved it to the debrid
+// module's webapi. Only that pair may share debrid.go.
+func TestSplitGroupOnPurposeDebridIsOnlyTheDebridAndPlaybackPair(t *testing.T) {
 	for _, c := range []struct {
 		a, b string
 		want bool
 	}{
-		{"internal/handlers", "internal/modules/playback/webapi", true},
-		{"/abs/internal/modules/playback/webapi", "/abs/internal/handlers", true},
+		{"internal/modules/debrid/webapi", "internal/modules/playback/webapi", true},
+		{"/abs/internal/modules/playback/webapi", "/abs/internal/modules/debrid/webapi", true},
+		{"internal/handlers", "internal/modules/playback/webapi", false},
 		{"internal/handlers", "internal/modules/debrid/webapi", false},
-		{"internal/handlers", "internal/modules/playback/webapi/x", false},
-		{"internal/handlers/x", "internal/modules/playback/webapi", false},
-		{"internal/otherhandlers", "internal/modules/playback/webapi", false},
+		{"internal/modules/debrid/webapi", "internal/modules/playback/webapi/x", false},
+		{"internal/modules/debrid/webapi/x", "internal/modules/playback/webapi", false},
+		{"internal/modules/library/webapi", "internal/modules/playback/webapi", false},
 		{"internal/modules/playback/webapi", "internal/modules/playback/webapi", false},
-		{"internal/handlers", "internal/handlers", false},
-		{"internal/handlers", "internal/parked/playback/webapi", false},
+		{"internal/modules/debrid/webapi", "internal/modules/debrid/webapi", false},
+		{"internal/modules/debrid/webapi", "internal/parked/playback/webapi", false},
 	} {
 		require.Equal(t, c.want, splitGroupOnPurpose("debrid.go", c.a, c.b), "%s + %s", c.a, c.b)
 		require.False(t, splitGroupOnPurpose("profiles_data.go", c.a, c.b), "profiles_data.go: %s + %s", c.a, c.b)
@@ -533,18 +535,18 @@ func TestSplitGroupOnPurposeDebridIsOnlyTheHandlersAndPlaybackPair(t *testing.T)
 		return "package " + pkg + "\n\n// " + name + "\n//\n//\t@summary x.\n//\t@route " + path + " [POST]\n//\t@returns bool\nfunc (h *Handler) " + name + "() error { return nil }\n"
 	}
 	root := writeFiles(t, map[string]string{
-		"internal/handlers/debrid.go":                route("handlers", "HandleGetDebridSettings", "/api/v1/debrid/settings"),
+		"internal/modules/debrid/webapi/debrid.go":   route("webapi", "HandleGetDebridSettings", "/api/v1/debrid/settings"),
 		"internal/modules/playback/webapi/debrid.go": route("webapi", "HandleDebridStartStream", "/api/v1/debrid/stream/start"),
-		"internal/modules/debrid/webapi/debrid.go":   route("webapi", "HandleX", "/api/v1/x"),
+		"internal/modules/library/webapi/debrid.go":  route("webapi", "HandleX", "/api/v1/x"),
 	})
 	internal := filepath.Join(root, "internal")
 	handlers := []*RouteHandler{}
 	seen := map[string]string{}
-	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "handlers"), &handlers, seen))
+	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "modules/debrid/webapi"), &handlers, seen))
 	require.NoError(t, generateHandlersFromDir(filepath.Join(internal, "modules/playback/webapi"), &handlers, seen))
 	require.Len(t, handlers, 2)
 	require.Equal(t, handlers[0].Filename, handlers[1].Filename, "same group: API_ENDPOINTS.DEBRID")
-	err := generateHandlersFromDir(filepath.Join(internal, "modules/debrid/webapi"), &handlers, seen)
+	err := generateHandlersFromDir(filepath.Join(internal, "modules/library/webapi"), &handlers, seen)
 	require.Error(t, err, "a third debrid.go is a name clash")
 }
 

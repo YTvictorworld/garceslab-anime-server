@@ -517,7 +517,7 @@ export type CustomSourceListManga_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/settings
  * @description
@@ -528,7 +528,7 @@ export type SaveDebridSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/dummy/settings
  * @description
@@ -539,7 +539,7 @@ export type SaveDummyDebridSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents
  * @description
@@ -552,7 +552,7 @@ export type DebridAddTorrents_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/download
  * @description
@@ -564,7 +564,7 @@ export type DebridDownloadTorrent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/cancel
  * @description
@@ -575,7 +575,7 @@ export type DebridCancelDownload_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrent
  * @description
@@ -586,7 +586,7 @@ export type DebridDeleteTorrent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/info
  * @description
@@ -597,7 +597,7 @@ export type DebridGetTorrentInfo_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/debrid.go
+ * - Filepath: internal/modules/debrid/webapi/debrid.go
  * - Filename: debrid.go
  * - Endpoint: /api/v1/debrid/torrents/file-previews
  * @description

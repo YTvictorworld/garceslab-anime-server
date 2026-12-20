@@ -194,22 +194,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 	// Offline mode is parked: internal/parked/offline mounts the /local routes (501).
 
-	//
-	// Debrid
-	//
-
-	v1.GET("/debrid/settings", h.HandleGetDebridSettings)
-	v1.PATCH("/debrid/settings", h.HandleSaveDebridSettings)
-	v1.GET("/debrid/dummy/settings", h.HandleGetDummyDebridSettings)
-	v1.PATCH("/debrid/dummy/settings", h.HandleSaveDummyDebridSettings)
-	v1.POST("/debrid/torrents", h.HandleDebridAddTorrents)
-	v1.POST("/debrid/torrents/download", h.HandleDebridDownloadTorrent)
-	v1.POST("/debrid/torrents/cancel", h.HandleDebridCancelDownload)
-	v1.DELETE("/debrid/torrent", h.HandleDebridDeleteTorrent)
-	v1.GET("/debrid/torrents", h.HandleDebridGetTorrents)
-	v1.POST("/debrid/torrents/info", h.HandleDebridGetTorrentInfo)
-	v1.POST("/debrid/torrents/file-previews", h.HandleDebridGetTorrentFilePreviews)
-	// The debrid stream start and cancel are the playback module's (S-15 (d)), mounted by host.
+	// The debrid settings and the torrents on the debrid account are the debrid module's routes
+	// (S-19 (b)); the debrid stream start and cancel are the playback module's (S-15 (d)).
 
 	// Issue reports are parked: internal/parked/report mounts their routes (501).
 

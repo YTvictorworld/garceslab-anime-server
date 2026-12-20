@@ -118,6 +118,8 @@ var moduleTypePrefixes = []typePrefixRule{
 	// prefix and still have none.
 	{ImportPath: modulesImportPath + "/debrid", TSPrefix: "Debrid_"},
 	{ImportPath: modulesImportPath + "/debrid/infrastructure", TSPrefix: ""},
+	// The debrid routes (S-19 (b)) keep the names they had in internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/debrid/webapi", TSPrefix: ""},
 	// The library (S-17c). Its continuity contracts keep the prefix of internal/continuity.
 	{ImportPath: modulesImportPath + "/library", TSPrefix: "Library_"},
 	{ImportPath: modulesImportPath + "/library/contracts/continuity", TSPrefix: "Continuity_"},

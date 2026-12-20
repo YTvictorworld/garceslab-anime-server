@@ -1,463 +1,5 @@
 [
   {
-    "name": "HandleGetDebridSettings",
-    "trimmedName": "GetDebridSettings",
-    "comments": [
-      "HandleGetDebridSettings",
-      "",
-      "\t@summary get debrid settings.",
-      "\t@desc This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored).",
-      "\t@returns models.DebridSettings",
-      "\t@route /api/v1/debrid/settings [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "get debrid settings.",
-      "descriptions": [
-        "This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored)."
-      ],
-      "endpoint": "/api/v1/debrid/settings",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "models.DebridSettings",
-      "returnGoType": "models.DebridSettings",
-      "returnTypescriptType": "Models_DebridSettings"
-    }
-  },
-  {
-    "name": "HandleSaveDebridSettings",
-    "trimmedName": "SaveDebridSettings",
-    "comments": [
-      "HandleSaveDebridSettings",
-      "",
-      "\t@summary save debrid settings.",
-      "\t@desc This saves the debrid settings.",
-      "\t@desc The client should refetch the server status.",
-      "\t@desc An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.",
-      "\t@desc The answer never holds the key (#277).",
-      "\t@returns models.DebridSettings",
-      "\t@route /api/v1/debrid/settings [PATCH]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "save debrid settings.",
-      "descriptions": [
-        "This saves the debrid settings.",
-        "The client should refetch the server status.",
-        "An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.",
-        "The answer never holds the key (#277)."
-      ],
-      "endpoint": "/api/v1/debrid/settings",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Settings",
-          "jsonName": "settings",
-          "goType": "models.DebridSettings",
-          "usedStructType": "models.DebridSettings",
-          "typescriptType": "Models_DebridSettings",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "models.DebridSettings",
-      "returnGoType": "models.DebridSettings",
-      "returnTypescriptType": "Models_DebridSettings"
-    }
-  },
-  {
-    "name": "HandleGetDummyDebridSettings",
-    "trimmedName": "GetDummyDebridSettings",
-    "comments": [
-      "HandleGetDummyDebridSettings",
-      "",
-      "\t@summary get dummy debrid settings.",
-      "\t@desc This returns the dummy debrid settings.",
-      "\t@returns models.DummyDebridSettings",
-      "\t@route /api/v1/debrid/dummy/settings [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "get dummy debrid settings.",
-      "descriptions": [
-        "This returns the dummy debrid settings."
-      ],
-      "endpoint": "/api/v1/debrid/dummy/settings",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "models.DummyDebridSettings",
-      "returnGoType": "models.DummyDebridSettings",
-      "returnTypescriptType": "Models_DummyDebridSettings"
-    }
-  },
-  {
-    "name": "HandleSaveDummyDebridSettings",
-    "trimmedName": "SaveDummyDebridSettings",
-    "comments": [
-      "HandleSaveDummyDebridSettings",
-      "",
-      "\t@summary save dummy debrid settings.",
-      "\t@desc This saves the dummy debrid settings.",
-      "\t@returns models.DummyDebridSettings",
-      "\t@route /api/v1/debrid/dummy/settings [PATCH]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "save dummy debrid settings.",
-      "descriptions": [
-        "This saves the dummy debrid settings."
-      ],
-      "endpoint": "/api/v1/debrid/dummy/settings",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Settings",
-          "jsonName": "settings",
-          "goType": "models.DummyDebridSettings",
-          "usedStructType": "models.DummyDebridSettings",
-          "typescriptType": "Models_DummyDebridSettings",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "models.DummyDebridSettings",
-      "returnGoType": "models.DummyDebridSettings",
-      "returnTypescriptType": "Models_DummyDebridSettings"
-    }
-  },
-  {
-    "name": "HandleDebridAddTorrents",
-    "trimmedName": "DebridAddTorrents",
-    "comments": [
-      "HandleDebridAddTorrents",
-      "",
-      "\t@summary add torrent to debrid.",
-      "\t@desc This adds a torrent to the debrid service.",
-      "\t@returns bool",
-      "\t@route /api/v1/debrid/torrents [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "add torrent to debrid.",
-      "descriptions": [
-        "This adds a torrent to the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/torrents",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Torrents",
-          "jsonName": "torrents",
-          "goType": "[]hibiketorrent.AnimeTorrent",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-          "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anilist.BaseAnime",
-          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
-          "typescriptType": "AL_BaseAnime",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Destination",
-          "jsonName": "destination",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleDebridDownloadTorrent",
-    "trimmedName": "DebridDownloadTorrent",
-    "comments": [
-      "HandleDebridDownloadTorrent",
-      "",
-      "\t@summary download torrent from debrid.",
-      "\t@desc Manually downloads a torrent from the debrid service locally.",
-      "\t@returns bool",
-      "\t@route /api/v1/debrid/torrents/download [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "download torrent from debrid.",
-      "descriptions": [
-        "Manually downloads a torrent from the debrid service locally."
-      ],
-      "endpoint": "/api/v1/debrid/torrents/download",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "TorrentItem",
-          "jsonName": "torrentItem",
-          "goType": "debrid.TorrentItem",
-          "usedStructType": "modules/debrid/contracts.TorrentItem",
-          "typescriptType": "Debrid_TorrentItem",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Destination",
-          "jsonName": "destination",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleDebridCancelDownload",
-    "trimmedName": "DebridCancelDownload",
-    "comments": [
-      "HandleDebridCancelDownload",
-      "",
-      "\t@summary cancel download from debrid.",
-      "\t@desc This cancels a download from the debrid service.",
-      "\t@returns bool",
-      "\t@route /api/v1/debrid/torrents/cancel [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "cancel download from debrid.",
-      "descriptions": [
-        "This cancels a download from the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/torrents/cancel",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "ItemID",
-          "jsonName": "itemID",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleDebridDeleteTorrent",
-    "trimmedName": "DebridDeleteTorrent",
-    "comments": [
-      "HandleDebridDeleteTorrent",
-      "",
-      "\t@summary remove torrent from debrid.",
-      "\t@desc This removes a torrent from the debrid service.",
-      "\t@returns bool",
-      "\t@route /api/v1/debrid/torrent [DELETE]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "remove torrent from debrid.",
-      "descriptions": [
-        "This removes a torrent from the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/torrent",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "TorrentItem",
-          "jsonName": "torrentItem",
-          "goType": "debrid.TorrentItem",
-          "usedStructType": "modules/debrid/contracts.TorrentItem",
-          "typescriptType": "Debrid_TorrentItem",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleDebridGetTorrents",
-    "trimmedName": "DebridGetTorrents",
-    "comments": [
-      "HandleDebridGetTorrents",
-      "",
-      "\t@summary get torrents from debrid.",
-      "\t@desc This gets the torrents from the debrid service.",
-      "\t@returns []debrid.TorrentItem",
-      "\t@route /api/v1/debrid/torrents [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "get torrents from debrid.",
-      "descriptions": [
-        "This gets the torrents from the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/torrents",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]modules/debrid/contracts.TorrentItem",
-      "returnGoType": "modules/debrid/contracts.TorrentItem",
-      "returnTypescriptType": "Array\u003cDebrid_TorrentItem\u003e"
-    }
-  },
-  {
-    "name": "HandleDebridGetTorrentInfo",
-    "trimmedName": "DebridGetTorrentInfo",
-    "comments": [
-      "HandleDebridGetTorrentInfo",
-      "",
-      "\t@summary get torrent info from debrid.",
-      "\t@desc This gets the torrent info from the debrid service.",
-      "\t@returns debrid.TorrentInfo",
-      "\t@route /api/v1/debrid/torrents/info [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "get torrent info from debrid.",
-      "descriptions": [
-        "This gets the torrent info from the debrid service."
-      ],
-      "endpoint": "/api/v1/debrid/torrents/info",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-          "typescriptType": "HibikeTorrent_AnimeTorrent",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/debrid/contracts.TorrentInfo",
-      "returnGoType": "modules/debrid/contracts.TorrentInfo",
-      "returnTypescriptType": "Debrid_TorrentInfo"
-    }
-  },
-  {
-    "name": "HandleDebridGetTorrentFilePreviews",
-    "trimmedName": "DebridGetTorrentFilePreviews",
-    "comments": [
-      "HandleDebridGetTorrentFilePreviews",
-      "",
-      "\t@summary get list of torrent files",
-      "\t@returns []playback.FilePreview",
-      "\t@route /api/v1/debrid/torrents/file-previews [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/debrid.go",
-    "filename": "debrid.go",
-    "api": {
-      "summary": "get list of torrent files",
-      "descriptions": [],
-      "endpoint": "/api/v1/debrid/torrents/file-previews",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "hibiketorrent.AnimeTorrent",
-          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
-          "typescriptType": "HibikeTorrent_AnimeTorrent",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anilist.BaseAnime",
-          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
-          "typescriptType": "AL_BaseAnime",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]modules/playback/contracts.FilePreview",
-      "returnGoType": "modules/playback/contracts.FilePreview",
-      "returnTypescriptType": "Array\u003cDebridClient_FilePreview\u003e"
-    }
-  },
-  {
     "name": "HandleSearchTorrent",
     "trimmedName": "SearchTorrent",
     "comments": [
@@ -2333,6 +1875,464 @@
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetDebridSettings",
+    "trimmedName": "GetDebridSettings",
+    "comments": [
+      "HandleGetDebridSettings",
+      "",
+      "\t@summary get debrid settings.",
+      "\t@desc This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored).",
+      "\t@returns models.DebridSettings",
+      "\t@route /api/v1/debrid/settings [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "get debrid settings.",
+      "descriptions": [
+        "This returns the debrid settings, without the API key (apiKeyConfigured tells whether one is stored)."
+      ],
+      "endpoint": "/api/v1/debrid/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "models.DebridSettings",
+      "returnGoType": "models.DebridSettings",
+      "returnTypescriptType": "Models_DebridSettings"
+    }
+  },
+  {
+    "name": "HandleSaveDebridSettings",
+    "trimmedName": "SaveDebridSettings",
+    "comments": [
+      "HandleSaveDebridSettings",
+      "",
+      "\t@summary save debrid settings.",
+      "\t@desc This saves the debrid settings.",
+      "\t@desc The client should refetch the server status.",
+      "\t@desc An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.",
+      "\t@desc The answer never holds the key (#277).",
+      "\t@returns models.DebridSettings",
+      "\t@route /api/v1/debrid/settings [PATCH]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "save debrid settings.",
+      "descriptions": [
+        "This saves the debrid settings.",
+        "The client should refetch the server status.",
+        "An empty apiKey keeps the stored key, a new one replaces it and clearApiKey removes it.",
+        "The answer never holds the key (#277)."
+      ],
+      "endpoint": "/api/v1/debrid/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Settings",
+          "jsonName": "settings",
+          "goType": "models.DebridSettings",
+          "usedStructType": "models.DebridSettings",
+          "typescriptType": "Models_DebridSettings",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "models.DebridSettings",
+      "returnGoType": "models.DebridSettings",
+      "returnTypescriptType": "Models_DebridSettings"
+    }
+  },
+  {
+    "name": "HandleGetDummyDebridSettings",
+    "trimmedName": "GetDummyDebridSettings",
+    "comments": [
+      "HandleGetDummyDebridSettings",
+      "",
+      "\t@summary get dummy debrid settings.",
+      "\t@desc This returns the dummy debrid settings.",
+      "\t@returns models.DummyDebridSettings",
+      "\t@route /api/v1/debrid/dummy/settings [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "get dummy debrid settings.",
+      "descriptions": [
+        "This returns the dummy debrid settings."
+      ],
+      "endpoint": "/api/v1/debrid/dummy/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "models.DummyDebridSettings",
+      "returnGoType": "models.DummyDebridSettings",
+      "returnTypescriptType": "Models_DummyDebridSettings"
+    }
+  },
+  {
+    "name": "HandleSaveDummyDebridSettings",
+    "trimmedName": "SaveDummyDebridSettings",
+    "comments": [
+      "HandleSaveDummyDebridSettings",
+      "",
+      "\t@summary save dummy debrid settings.",
+      "\t@desc This saves the dummy debrid settings.",
+      "\t@returns models.DummyDebridSettings",
+      "\t@route /api/v1/debrid/dummy/settings [PATCH]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "save dummy debrid settings.",
+      "descriptions": [
+        "This saves the dummy debrid settings."
+      ],
+      "endpoint": "/api/v1/debrid/dummy/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Settings",
+          "jsonName": "settings",
+          "goType": "models.DummyDebridSettings",
+          "usedStructType": "models.DummyDebridSettings",
+          "typescriptType": "Models_DummyDebridSettings",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "models.DummyDebridSettings",
+      "returnGoType": "models.DummyDebridSettings",
+      "returnTypescriptType": "Models_DummyDebridSettings"
+    }
+  },
+  {
+    "name": "HandleDebridAddTorrents",
+    "trimmedName": "DebridAddTorrents",
+    "comments": [
+      "HandleDebridAddTorrents",
+      "",
+      "\t@summary add torrent to debrid.",
+      "\t@desc This adds a torrent to the debrid service.",
+      "\t@returns bool",
+      "\t@route /api/v1/debrid/torrents [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "add torrent to debrid.",
+      "descriptions": [
+        "This adds a torrent to the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/torrents",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Torrents",
+          "jsonName": "torrents",
+          "goType": "[]hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+          "typescriptType": "Array\u003cHibikeTorrent_AnimeTorrent\u003e",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
+          "typescriptType": "AL_BaseAnime",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Destination",
+          "jsonName": "destination",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDebridDownloadTorrent",
+    "trimmedName": "DebridDownloadTorrent",
+    "comments": [
+      "HandleDebridDownloadTorrent",
+      "",
+      "\t@summary download torrent from debrid.",
+      "\t@desc Manually downloads a torrent from the debrid service locally.",
+      "\t@returns bool",
+      "\t@route /api/v1/debrid/torrents/download [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "download torrent from debrid.",
+      "descriptions": [
+        "Manually downloads a torrent from the debrid service locally."
+      ],
+      "endpoint": "/api/v1/debrid/torrents/download",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "TorrentItem",
+          "jsonName": "torrentItem",
+          "goType": "debrid.TorrentItem",
+          "usedStructType": "modules/debrid/contracts.TorrentItem",
+          "typescriptType": "Debrid_TorrentItem",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Destination",
+          "jsonName": "destination",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDebridCancelDownload",
+    "trimmedName": "DebridCancelDownload",
+    "comments": [
+      "HandleDebridCancelDownload",
+      "",
+      "\t@summary cancel download from debrid.",
+      "\t@desc This cancels a download from the debrid service.",
+      "\t@returns bool",
+      "\t@route /api/v1/debrid/torrents/cancel [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "cancel download from debrid.",
+      "descriptions": [
+        "This cancels a download from the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/torrents/cancel",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "ItemID",
+          "jsonName": "itemID",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDebridDeleteTorrent",
+    "trimmedName": "DebridDeleteTorrent",
+    "comments": [
+      "HandleDebridDeleteTorrent",
+      "",
+      "\t@summary remove torrent from debrid.",
+      "\t@desc This removes a torrent from the debrid service.",
+      "\t@returns bool",
+      "\t@route /api/v1/debrid/torrent [DELETE]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "remove torrent from debrid.",
+      "descriptions": [
+        "This removes a torrent from the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/torrent",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "TorrentItem",
+          "jsonName": "torrentItem",
+          "goType": "debrid.TorrentItem",
+          "usedStructType": "modules/debrid/contracts.TorrentItem",
+          "typescriptType": "Debrid_TorrentItem",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDebridGetTorrents",
+    "trimmedName": "DebridGetTorrents",
+    "comments": [
+      "HandleDebridGetTorrents",
+      "",
+      "\t@summary get torrents from debrid.",
+      "\t@desc This gets the torrents from the debrid service.",
+      "\t@returns []debrid.TorrentItem",
+      "\t@route /api/v1/debrid/torrents [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "get torrents from debrid.",
+      "descriptions": [
+        "This gets the torrents from the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/torrents",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]modules/debrid/contracts.TorrentItem",
+      "returnGoType": "modules/debrid/contracts.TorrentItem",
+      "returnTypescriptType": "Array\u003cDebrid_TorrentItem\u003e"
+    }
+  },
+  {
+    "name": "HandleDebridGetTorrentInfo",
+    "trimmedName": "DebridGetTorrentInfo",
+    "comments": [
+      "HandleDebridGetTorrentInfo",
+      "",
+      "\t@summary get torrent info from debrid.",
+      "\t@desc This gets the torrent info from the debrid service.",
+      "\t@returns debrid.TorrentInfo",
+      "\t@route /api/v1/debrid/torrents/info [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "get torrent info from debrid.",
+      "descriptions": [
+        "This gets the torrent info from the debrid service."
+      ],
+      "endpoint": "/api/v1/debrid/torrents/info",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+          "typescriptType": "HibikeTorrent_AnimeTorrent",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/debrid/contracts.TorrentInfo",
+      "returnGoType": "modules/debrid/contracts.TorrentInfo",
+      "returnTypescriptType": "Debrid_TorrentInfo"
+    }
+  },
+  {
+    "name": "HandleDebridGetTorrentFilePreviews",
+    "trimmedName": "DebridGetTorrentFilePreviews",
+    "comments": [
+      "HandleDebridGetTorrentFilePreviews",
+      "",
+      "\t@summary get list of torrent files",
+      "\t@returns []playback.FilePreview",
+      "\t@route /api/v1/debrid/torrents/file-previews [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/debrid/webapi/debrid.go",
+    "filename": "debrid.go",
+    "api": {
+      "summary": "get list of torrent files",
+      "descriptions": [],
+      "endpoint": "/api/v1/debrid/torrents/file-previews",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "hibiketorrent.AnimeTorrent",
+          "usedStructType": "modules/extensions/contracts/hibike/torrent.AnimeTorrent",
+          "typescriptType": "HibikeTorrent_AnimeTorrent",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
+          "typescriptType": "AL_BaseAnime",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]modules/playback/contracts.FilePreview",
+      "returnGoType": "modules/playback/contracts.FilePreview",
+      "returnTypescriptType": "Array\u003cDebridClient_FilePreview\u003e"
     }
   },
   {

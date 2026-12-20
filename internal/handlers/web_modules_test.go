@@ -5,6 +5,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/playback"
 	profilesmodule "seanime/internal/modules/profiles"
@@ -27,6 +28,7 @@ type testWebModules struct {
 	catalog  *catalog.Web
 	library  *library.Web
 	playback *playback.Web
+	debrid   *debrid.Web
 }
 
 func newTestWebModules(app *core.App) *testWebModules {
@@ -50,6 +52,7 @@ func newTestWebModules(app *core.App) *testWebModules {
 	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})
 	w.library = library.NewWeb(library.WebDeps{App: legacy, Security: w.security.Guards()})
 	w.playback = playback.NewWeb(playback.WebDeps{App: legacy, Security: w.security.Guards(), Library: w.library, Catalog: w.catalog})
+	w.debrid = debrid.NewWeb(debrid.WebDeps{App: legacy, Security: w.security.Guards()})
 	return w
 }
 
@@ -60,6 +63,7 @@ func (w *testWebModules) routes(v1 *echo.Group) {
 	w.catalog.Routes(v1)
 	w.library.Routes(v1)
 	w.playback.Routes(v1)
+	w.debrid.Routes(v1)
 }
 
 func (w *testWebModules) setup(mods ModuleRoutes) ModuleRoutes {

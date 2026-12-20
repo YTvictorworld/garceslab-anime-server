@@ -5,6 +5,7 @@ import (
 	"seanime/internal/handlers"
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/playback"
 	"seanime/internal/modules/profiles"
@@ -17,7 +18,7 @@ import (
 
 // webModules are the routes that moved from internal/handlers into modules (refactor step
 // S-19 (b)): the new modules made of them (security, system, settings) and the web routes of
-// existing modules (catalog, library, playback, ...), which the mobile server mounts too although it doesn't build
+// existing modules (catalog, library, playback, debrid, ...), which the mobile server mounts too although it doesn't build
 // those modules. Their routes read the legacy app through an adapter (internal/host/legacyapp)
 // and use each other through ports: the security module's checks, the profiles module's hooks,
 // the system module's status.
@@ -32,6 +33,7 @@ type webModules struct {
 	catalog  *catalog.Web
 	library  *library.Web
 	playback *playback.Web
+	debrid   *debrid.Web
 }
 
 // newWebModules builds them on app.
@@ -56,6 +58,7 @@ func newWebModules(app *core.App) *webModules {
 	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})
 	w.library = library.NewWeb(library.WebDeps{App: legacy, Security: guards})
 	w.playback = playback.NewWeb(playback.WebDeps{App: legacy, Security: guards, Library: w.library, Catalog: w.catalog})
+	w.debrid = debrid.NewWeb(debrid.WebDeps{App: legacy, Security: guards})
 	return w
 }
 
@@ -72,6 +75,7 @@ func (w *webModules) webRoutes(v1 *echo.Group) {
 	w.catalog.Routes(v1)
 	w.library.Routes(v1)
 	w.playback.Routes(v1)
+	w.debrid.Routes(v1)
 }
 
 // routeSetup adds what the route setup takes from these modules (the security checks and

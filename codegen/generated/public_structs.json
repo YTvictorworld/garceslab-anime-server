@@ -46110,6 +46110,74 @@
     ]
   },
   {
+    "filepath": "../internal/modules/debrid/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/debrid/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/debrid/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "modules/debrid/webapi.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/debrid/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/debrid/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/debrid/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "modules/debrid/webapi.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the debrid routes."
+    ]
+  },
+  {
     "filepath": "../internal/modules/episodetags/application/manager.go",
     "filename": "manager.go",
     "name": "Options",
