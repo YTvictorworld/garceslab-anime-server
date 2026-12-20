@@ -371,8 +371,8 @@ func (p *GojaPlugin) bindHooks() {
 	// Create a FieldMapper instance for method name mapping
 	fm := FieldMapper{}
 
-	// The hook manager of the plugin app context: the server's (S-18b (d); it was the global
-	// hook.GlobalHookManager)
+	// The hook manager of the plugin app context: the server's (S-18b (d); it was the
+	// package-level global of internal/hook)
 	hookManager := p.appContext.HookManager()
 	// Get the type of the hook manager
 	appType := reflect.TypeOf(hookManager)

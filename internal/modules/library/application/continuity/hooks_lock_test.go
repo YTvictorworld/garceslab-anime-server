@@ -14,6 +14,7 @@ import (
 func TestContinuityHooksMayReadTheHistory(t *testing.T) {
 	hm := useTestHookManager(t)
 	m, s := newStoreTestManager(t)
+	m.hooks = hm
 	m.SetSettings(&Settings{WatchContinuityEnabled: true})
 	m.SetExternalPlayerEpisodeDetails(&ExternalPlayerEpisodeDetails{MediaId: 5, EpisodeNumber: 1})
 

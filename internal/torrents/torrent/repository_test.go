@@ -51,17 +51,10 @@ func TestPreviewBestReleaseBatch(t *testing.T) {
 	}
 }
 
+// useTestHookManager is a private hook manager for the test's repository.
 func useTestHookManager(t *testing.T) hook.Manager {
 	t.Helper()
-
-	prev := hook.GlobalHookManager
-	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(hm)
-	t.Cleanup(func() {
-		hook.SetGlobalHookManager(prev)
-	})
-
-	return hm
+	return hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
 }
 
 func TestRepositoryProviderSelection(t *testing.T) {
@@ -187,6 +180,7 @@ func TestSearchAnimeUsesRequestedHookOverride(t *testing.T) {
 	})
 
 	repo := newTorrentRepositoryForTests(map[string]*stubAnimeProvider{"main": provider}, testmocks.NewFakeMetadataProviderBuilder().Build())
+	repo.hooks = hm
 	repo.SetSettings(&RepositorySettings{DefaultAnimeProvider: "main"})
 
 	media := testmocks.NewBaseAnimeBuilder(101, "Example Show").WithEpisodes(12).Build()
@@ -227,6 +221,7 @@ func TestSearchAnimeAppliesSearchHookBeforeCaching(t *testing.T) {
 	})
 
 	repo := newTorrentRepositoryForTests(map[string]*stubAnimeProvider{"main": provider}, testmocks.NewFakeMetadataProviderBuilder().Build())
+	repo.hooks = hm
 	repo.SetSettings(&RepositorySettings{DefaultAnimeProvider: "main"})
 
 	media := testmocks.NewBaseAnimeBuilder(102, "Example Show").WithEpisodes(12).Build()

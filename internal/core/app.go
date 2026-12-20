@@ -357,9 +357,6 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	if hookManager == nil {
 		logger.Fatal().Msg("app: The extensions module has no hook manager (core.ExtensionsParts.HookManager)")
 	}
-	// Garceslab Anime (S-18b (d)): a bridge while the code that triggers hooks still reads the
-	// global manager; removed once every trigger is given hookManager.
-	hook.SetGlobalHookManager(hookManager)
 
 	// The extension bank, shared across modules: the extensions module's (refactor step S-18b (c)),
 	// with its change notices on the event bus.

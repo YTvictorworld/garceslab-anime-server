@@ -134,10 +134,6 @@ func newSessionTestRepo(t testing.TB, provider debrid.Provider) (*Repository, *r
 	logger := util.NewLogger()
 	ws := &recordingWS{MockWSEventManager: events.NewMockWSEventManager(logger)}
 
-	oldManager := hook.GlobalHookManager
-	hook.SetGlobalHookManager(hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger}))
-	t.Cleanup(func() { hook.SetGlobalHookManager(oldManager) })
-
 	meta := &syncMetadata{FakeMetadataProvider: testmocks.NewFakeMetadataProviderBuilder().Build()}
 	repo := &Repository{
 		tune:                  testTune,
@@ -149,6 +145,7 @@ func newSessionTestRepo(t testing.TB, provider debrid.Provider) (*Repository, *r
 		completeAnimeCache:    nil,
 		metadataProviderRef:   util.NewRef[metadata_provider.Provider](meta),
 		previousStreamOptions: mo.None[*StartStreamOptions](),
+		hooks:                 hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger}),
 	}
 	repo.completeAnimeCache = newAnimeCacheWith(1, 2, 3)
 	repo.streamManager = NewStreamManager(repo)

@@ -303,20 +303,29 @@ type NewHookManagerOptions struct {
 	Logger *zerolog.Logger
 }
 
-var GlobalHookManager = NewHookManager(NewHookManagerOptions{
+// Garceslab Anime (refactor step S-18b (d)): the server's hook manager is created by the
+// extensions module and passed to everything that triggers a hook; the package-level
+// GlobalHookManager is gone. What is left is legacyGlobal, the fallback of code built without a
+// manager (OrLegacyGlobal): only tests reach it, mainly the plugin test helper (InitTestPlugin in
+// the extension repository's goja_plugin_test.go), which builds a plugin and an AniList platform
+// without one and sets it with SetGlobalHookManager. It goes once that helper passes its manager.
+var legacyGlobal = NewHookManager(NewHookManagerOptions{
 	Logger: util.NewLogger(),
 })
 
+// SetGlobalHookManager sets the fallback manager (LegacyGlobal).
+//
+// Deprecated: pass the hook manager in (S-18b (d)). Only test helpers still set the fallback.
 func SetGlobalHookManager(manager Manager) {
-	GlobalHookManager = manager
+	legacyGlobal = manager
 }
 
-// LegacyGlobal returns the manager SetGlobalHookManager set.
+// LegacyGlobal returns the fallback manager SetGlobalHookManager set.
 //
 // Deprecated: the hook manager is passed in (S-18b (d)). Only code built without one (tests)
 // falls back to it, through OrLegacyGlobal.
 func LegacyGlobal() Manager {
-	return GlobalHookManager
+	return legacyGlobal
 }
 
 // OrLegacyGlobal returns m, or the deprecated fallback manager (LegacyGlobal) when m is nil.

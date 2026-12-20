@@ -55,8 +55,8 @@ type Module struct {
 	// through the contract.
 	bankRef *util.Ref[extension.UnifiedBank]
 	// hooks is the server's hook manager (the plugin hooks), which the module creates and core
-	// passes to every place that triggers a hook (S-18b (d); it was the global
-	// hook.GlobalHookManager).
+	// passes to every place that triggers a hook (S-18b (d); it was the package-level global of
+	// internal/hook).
 	hooks          hook.Manager
 	repository     *extension_repo.Repository
 	wsEventManager events.WSEventManagerInterface

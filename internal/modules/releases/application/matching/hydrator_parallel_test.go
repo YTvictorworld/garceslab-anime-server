@@ -22,10 +22,7 @@ import (
 // shared by the whole group, which is a data race (`go test -race` fails) and let one file's
 // media leak into the others.
 func TestFileHydrator_ParallelFilesKeepTheirOwnMedia(t *testing.T) {
-	oldManager := hook.GlobalHookManager
 	manager := hook.NewHookManager(hook.NewHookManagerOptions{Logger: util.NewLogger()})
-	hook.SetGlobalHookManager(manager)
-	t.Cleanup(func() { hook.SetGlobalHookManager(oldManager) })
 
 	const libraryPath = "/anime"
 	const showID = 1001
@@ -60,6 +57,7 @@ func TestFileHydrator_ParallelFilesKeepTheirOwnMedia(t *testing.T) {
 		AllMedia:    []*anime.NormalizedMedia{show},
 		PlatformRef: util.NewRef[platform.Platform](testmocks.NewFakePlatformBuilder().Build()),
 		Logger:      util.NewLogger(),
+		HookManager: manager,
 	}
 	fh.HydrateMetadata()
 

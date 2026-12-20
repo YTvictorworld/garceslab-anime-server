@@ -8,7 +8,6 @@ import (
 	"context"
 	"errors"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
@@ -269,8 +268,8 @@ func TestStartWalksTheStateMachine(t *testing.T) {
 		},
 		{
 			name: "a plugin checks the link after progress", opts: directOpts("k17"),
-			before: func(*flowScenario, *addHookProvider) {
-				hook.GlobalHookManager.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
+			before: func(s *flowScenario, _ *addHookProvider) {
+				s.repo.hooks.OnDebridSkipStreamCheck().BindFunc(func(e hook_resolver.Resolver) error {
 					e.(*DebridSkipStreamCheckEvent).PreventDefault()
 					return e.Next()
 				})
@@ -285,8 +284,8 @@ func TestStartWalksTheStateMachine(t *testing.T) {
 		},
 		{
 			name: "a plugin takes the link", opts: directOpts("k18"),
-			before: func(*flowScenario, *addHookProvider) {
-				hook.GlobalHookManager.OnDebridSendStreamToMediaPlayer().BindFunc(func(e hook_resolver.Resolver) error {
+			before: func(s *flowScenario, _ *addHookProvider) {
+				s.repo.hooks.OnDebridSendStreamToMediaPlayer().BindFunc(func(e hook_resolver.Resolver) error {
 					e.(*DebridSendStreamToMediaPlayerEvent).PreventDefault()
 					return e.Next()
 				})

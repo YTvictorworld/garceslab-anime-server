@@ -38,7 +38,7 @@ func TestLocalDownloadFileNameCannotLeaveTheFolder(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			initTestDownload(t, 1, func(int) time.Duration { return 0 })
-			initTestDownloadManager(t)
+			hm := initTestDownloadManager(t)
 
 			logger := util.NewLogger()
 			ws := events.NewMockWSEventManager(logger)
@@ -63,7 +63,8 @@ func TestLocalDownloadFileNameCannotLeaveTheFolder(t *testing.T) {
 			t.Cleanup(server.Close)
 
 			repo := &Repository{
-				tune: testTune,
+				hooks: hm,
+				tune:  testTune,
 				provider: mo.Some[debrid.Provider](&fakeDebridProvider{getTorrentDownloadUrl: func(debrid.DownloadTorrentOptions) (string, error) {
 					return server.URL + tc.path, nil
 				}}),
