@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+	"seanime/internal/util"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -93,6 +94,12 @@ func NewSession(
 
 	go func() {
 		defer close(s.ready)
+		// A panic fails the session like an extraction error (written before ready is closed):
+		// its waiting requests get the error, and the next request starts a new session.
+		defer util.HandlePanicInModuleThen(panicModule, func() {
+			s.Keyframes, s.err = nil, errPanicked("reading the keyframes")
+		})
+		runHook(settings.hooks.sessionInit)
 		duration := 0.0
 		if info != nil {
 			duration = float64(info.Duration)
@@ -152,6 +159,15 @@ func (s *Session) GetVideoSegment(ctx context.Context, q Quality, seg int32) (st
 	ch := make(chan result, 1)
 
 	go func() {
+		// A panic answers an error instead of leaving the request waiting (ch has room for the one
+		// answer; the send never blocks).
+		defer util.HandlePanicInModuleThen(panicModule, func() {
+			select {
+			case ch <- result{"", errPanicked(fmt.Sprintf("preparing video segment %d (%s)", seg, q))}:
+			default:
+			}
+		})
+		runHook(s.settings.hooks.videoSegment)
 		p, err := s.getVideoPipeline(q)
 		if err != nil {
 			ch <- result{"", err}
@@ -453,6 +469,7 @@ func (s *Session) Kill() <-chan struct{} {
 	all := make(chan struct{})
 	go func() {
 		defer close(all)
+		defer util.RecoverInModule(panicModule)
 		for _, stopped := range stops {
 			<-stopped
 		}

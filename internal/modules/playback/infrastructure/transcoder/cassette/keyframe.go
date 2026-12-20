@@ -99,6 +99,8 @@ func (ki *KeyframeIndex) fail(err error) {
 	ki.mu.Lock()
 	defer ki.mu.Unlock()
 	ki.failed = err
+	// No keyframe comes any more (as in markDone).
+	ki.listeners = nil
 }
 
 // failure returns why the extraction stopped after the first keyframes (nil if it didn't).
@@ -148,6 +150,8 @@ func (ki *KeyframeIndex) markDone(cutShort bool) {
 	defer ki.mu.Unlock()
 	ki.IsDone = true
 	ki.cutShort = cutShort
+	// No keyframe comes any more: drop the listeners, which hold their pipelines' segment tables.
+	ki.listeners = nil
 }
 
 // Get returns the keyframe timestamp
@@ -188,7 +192,7 @@ func (ki *KeyframeIndex) Follow(fn func(keyframes []float64)) {
 	ki.mu.Lock()
 	defer ki.mu.Unlock()
 	fn(ki.Keyframes)
-	if !ki.IsDone {
+	if !ki.IsDone && ki.failed == nil {
 		ki.listeners = append(ki.listeners, fn)
 	}
 }
@@ -260,12 +264,40 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 	kc.entries.Store(hash, ki)
 	kc.mu.Unlock()
 
+	// failed forgets the index and tells its waiters err (see below).
+	failed := func(err error) {
+		// Forget it first, so the next request tries again (it was not saved to keyframes.json):
+		// a waiter woken below may ask again at once, and must not find the failed index still
+		// cached (#265). Then, before the first keyframes: wake the waiters with the error. After
+		// them: the index is incomplete for good, mark it failed (its session answers this error).
+		kc.entries.CompareAndDelete(hash, ki)
+		if !ki.release(err) {
+			ki.fail(err)
+		}
+		if kc.afterFailure != nil {
+			kc.afterFailure()
+		}
+	}
+
 	go func() {
+		// A panic fails the extraction like an ffprobe error: no waiter is left waiting, and the
+		// next request reads the file again. ffprobe is reaped by extractKeyframes' own defers. An
+		// index already complete (read from the disk cache, or the panic came while saving it) is
+		// kept, and its waiters are released if they weren't yet (release runs once).
+		defer util.HandlePanicInModuleThen(panicModule, func() {
+			if _, done := ki.Length(); done {
+				ki.release(nil)
+			} else {
+				failed(fmt.Errorf("cassette: failed to read the keyframes: %w", errPanicked("reading the keyframes")))
+			}
+		})
+		runHook(settings.hooks.extraction)
 		diskPath := filepath.Join(settings.StreamDir, hash, "keyframes.json")
 
 		// Try disk cache first
 		if err := getSavedInfo(diskPath, ki); err == nil {
 			logger.Trace().Msg("cassette: keyframes disk cache HIT")
+			runHook(settings.hooks.diskCacheHit)
 			ki.release(nil)
 			return
 		}
@@ -289,18 +321,7 @@ func (kc *keyframeCache) getOrExtractKeyframes(
 		} else {
 			logger.Error().Err(err).Str("path", path).Msg("cassette: failed to read the keyframes")
 		}
-		err = fmt.Errorf("cassette: failed to read the keyframes: %w", err)
-		// Forget it first, so the next request tries again (it was not saved to keyframes.json):
-		// a waiter woken below may ask again at once, and must not find the failed index still
-		// cached (#265). Then, before the first keyframes: wake the waiters with the error. After
-		// them: the index is incomplete for good, mark it failed (its session answers this error).
-		kc.entries.CompareAndDelete(hash, ki)
-		if !ki.release(err) {
-			ki.fail(err)
-		}
-		if kc.afterFailure != nil {
-			kc.afterFailure()
-		}
+		failed(fmt.Errorf("cassette: failed to read the keyframes: %w", err))
 	}()
 
 	return ki, ki.wait()

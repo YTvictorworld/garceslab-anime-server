@@ -93,9 +93,7 @@ func (m *Manager) PlayDebridStream(ctx context.Context, filepath string, opts Pl
 		onFailed:      opts.OnFailed,
 	}
 
-	go func() {
-		m.loadStream(stream)
-	}()
+	go m.loadStreamInBackground(stream)
 
 	return nil
 }

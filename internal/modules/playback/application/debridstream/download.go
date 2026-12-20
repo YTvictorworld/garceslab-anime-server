@@ -40,7 +40,11 @@ func (r *Repository) launchDownloadLoop(ctx context.Context) {
 					continue
 				}
 
-				r.processQueuedDownloads(provider)
+				// A panic skips this round only: the loop tries the queued downloads again later.
+				func() {
+					defer util.RecoverInModule("debridstream/processQueuedDownloads")
+					r.processQueuedDownloads(provider)
+				}()
 
 			}
 		}
@@ -176,6 +180,23 @@ func (r *Repository) downloadTorrentItemThen(tId string, torrentName string, des
 			cancel()
 			r.ctxMap.Delete(tId)
 		}()
+		// report calls onDone once (a panic in onDone itself is not reported again).
+		reported := false
+		report := func(ok bool) {
+			if onDone != nil && !reported {
+				reported = true
+				onDone(ok)
+			}
+		}
+		// A panic fails the download: onDone hears it (if it had not yet), and the deferred
+		// cleanup above frees its slot, so it can be started again.
+		defer util.HandlePanicInModuleThen("debridstream/download", func() {
+			r.logger.Warn().Str("torrentItemId", tId).Msg("debrid: Download stopped by an unexpected error")
+			func() {
+				defer util.RecoverInModule("debridstream/download onDone")
+				report(false)
+			}()
+		})
 
 		var failed bool
 		var failedMu sync.Mutex
@@ -188,6 +209,12 @@ func (r *Repository) downloadTorrentItemThen(tId string, torrentName string, des
 			wg.Add(1)
 			go func(ctx context.Context, url string) {
 				defer wg.Done()
+				// A panic fails this file, and so the download (before wg.Done above runs).
+				defer util.HandlePanicInModuleThen("debridstream/downloadFile", func() {
+					failedMu.Lock()
+					failed = true
+					failedMu.Unlock()
+				})
 
 				if !r.downloadFileR(ctx, tId, url, destination, downloadMap) {
 					failedMu.Lock()
@@ -203,17 +230,13 @@ func (r *Repository) downloadTorrentItemThen(tId string, torrentName string, des
 		failedMu.Unlock()
 		if hasFailed {
 			r.logger.Warn().Str("torrentItemId", tId).Msg("debrid: Download did not complete")
-			if onDone != nil {
-				onDone(false)
-			}
+			report(false)
 			return
 		}
 
 		r.sendDownloadCompletedEvent(tId, torrentName, destination)
 		notifier.GlobalNotifier.Notify(notifier.Debrid, fmt.Sprintf("Downloaded %q", torrentName))
-		if onDone != nil {
-			onDone(true)
-		}
+		report(true)
 	}(ctx)
 
 	return nil

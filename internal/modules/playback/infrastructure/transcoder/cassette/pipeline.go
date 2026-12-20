@@ -308,10 +308,12 @@ func (p *Pipeline) Stop() <-chan struct{} {
 
 	p.stopOnce.Do(func() {
 		go func() {
+			// Closed whatever happens: a caller waiting for the stop must not wait forever.
+			defer close(p.stopped)
+			defer util.RecoverInModule(panicModule)
 			// wait until all reaper goroutines have finished, ensuring no ffmpeg process is
 			// still lingering and locking files
 			p.activeHeadsWg.Wait()
-			close(p.stopped)
 		}()
 	})
 	return p.stopped
@@ -429,7 +431,12 @@ func (p *Pipeline) prefetch(current int32) {
 		if d := p.minHeadDistance(i); d < 60+5*float64(i-current) {
 			continue
 		}
-		go func(s int32) { _ = p.runHead(p.ctx, s) }(i)
+		go func(s int32) {
+			// runHead frees what it took on its way out (head slot, governor slot, ffmpeg), so
+			// a panic only ends this speculative head: the requests start their own.
+			defer util.RecoverInModule(panicModule)
+			_ = p.runHead(p.ctx, s)
+		}(i)
 		return // only one speculative head per request
 	}
 }
@@ -501,20 +508,36 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	encoderID := len(p.heads)
 	p.heads = append(p.heads, head{segment: start, end: end, cancel: headCancel})
 	p.headsMu.Unlock()
-	// Until its ffmpeg is registered, any way out frees the head's slot: a slot left as
-	// {segment, end, cmd: nil} looks like an encoder working on that range, so requests for those
-	// segments would never start one again (they would wait 30 s and fail). Once registered, the
-	// reaper (reapProcess) frees it and marks the head done in activeHeadsWg.
+	// Until its ffmpeg is registered, any way out (a panic too) frees the head's slot: a slot
+	// left as {segment, end, cmd: nil} looks like an encoder working on that range, so requests
+	// for those segments would never start one again (they would wait 30 s and fail). It also
+	// stops an ffmpeg started but not registered, and gives the governor slot back. Once
+	// registered, the reaper (reapProcess) does all this and marks the head done in activeHeadsWg.
 	registered := false
+	var started *exec.Cmd // an ffmpeg started and not reaped yet
 	defer func() {
 		if !registered {
+			if started != nil {
+				_ = started.Process.Kill()
+				_ = started.Wait()
+				first := start // the pre-segment too (startSeg, below)
+				if first != 0 {
+					first--
+				}
+				p.removeUnfinishedSegments(encoderID, first, end)
+			}
 			p.headsMu.Lock()
 			p.heads[encoderID] = deletedHead()
 			p.headsMu.Unlock()
 			headCancel()
+			release()
 			p.activeHeadsWg.Done()
 		}
 	}()
+
+	if hook := p.settings.hooks.headStarting; hook != nil {
+		hook(start)
+	}
 
 	// build ffmpeg arguments
 	startSeg := start
@@ -555,7 +578,6 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 
 	outPath := p.outPathFmt(encoderID)
 	if err := os.MkdirAll(filepath.Dir(outPath), 0755); err != nil {
-		release()
 		return err
 	}
 
@@ -616,12 +638,10 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		release()
 		return err
 	}
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
-		release()
 		return err
 	}
 	var stderr strings.Builder
@@ -631,9 +651,9 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	cmd.WaitDelay = p.settings.waitDelay()
 
 	if err := cmd.Start(); err != nil {
-		release()
 		return err
 	}
+	started = cmd
 
 	// Register the process under headsMu, and only while the pipeline isn't stopped: Stop cancels
 	// the context, then takes headsMu to kill the heads, then waits on activeHeadsWg. A head
@@ -644,13 +664,10 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	if p.ctx.Err() != nil || headCtx.Err() != nil { // stopped, or this head cancelled (a seek) meanwhile
 		p.heads[encoderID] = deletedHead() // free the slot now (the deferred cleanup does it too)
 		p.headsMu.Unlock()
-		_ = cmd.Process.Kill()
-		_ = cmd.Wait()
-		p.removeUnfinishedSegments(encoderID, startSeg, end)
-		release()
-		return fmt.Errorf("cassette: pipeline cancelled")
+		return fmt.Errorf("cassette: pipeline cancelled") // the deferred cleanup stops ffmpeg
 	}
 	registered = true
+	started = nil
 	p.heads[encoderID].cmd = cmd
 	p.heads[encoderID].stdin = stdin
 	p.headsMu.Unlock()
@@ -659,11 +676,22 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	readDone := make(chan struct{})
 	go func() {
 		defer close(readDone)
+		// A panic stops this head (ffmpeg is killed, the reaper frees the rest) and wakes the
+		// requests waiting for its segments: they fail now instead of after 30 s, and the next one
+		// starts a new head.
+		defer util.HandlePanicInModuleThen(panicModule, func() {
+			p.headsMu.Lock()
+			if p.heads[encoderID].segment != -1 {
+				p.killHeadLocked(encoderID)
+			}
+			p.headsMu.Unlock()
+		})
 		p.readSegments(headCtx, encoderID, start, end, length, stdout, stdin)
 	}()
 
 	// cancel listener, propagates context cancellation to ffmpeg
 	go func(ctx context.Context) {
+		defer util.RecoverInModule(panicModule)
 		<-ctx.Done()
 		_, _ = stdin.Write([]byte("q"))
 		_ = stdin.Close()
@@ -688,6 +716,7 @@ func (p *Pipeline) readSegments(
 	format := filepath.Base(p.outPathFmt(encoderID))
 
 	for scanner.Scan() {
+		runHook(p.settings.hooks.segmentListed)
 		var seg int32
 		if _, err := fmt.Sscanf(scanner.Text(), format, &seg); err != nil {
 			continue
@@ -749,8 +778,26 @@ func (p *Pipeline) reapProcess(
 	defer p.activeHeadsWg.Done() // Signal that this head has completely exited
 	defer release()              // Always release the governor slot
 	defer headCancel()           // Cancel the head context to free the soft-close goroutine
+	// A panic still reaps ffmpeg and frees the head's slot (the defers above do the rest), so a
+	// stop waiting for the pipeline ends and requests for the head's range start a new one.
+	waited := false
+	defer util.HandlePanicInModuleThen(panicModule, func() {
+		if !waited {
+			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
+			<-readDone // Wait closed stdout: the reader returns
+			p.removeUnfinishedSegments(encoderID, firstSeg, lastSeg)
+		}
+		p.headsMu.Lock()
+		if p.heads[encoderID].segment != -1 {
+			p.killHeadLocked(encoderID) // wakes the requests waiting for its segments
+		}
+		p.headsMu.Unlock()
+	})
+	runHook(p.settings.hooks.reap)
 
 	err := cmd.Wait()
+	waited = true
 	// Wait closed stdout, so the segment list reader returns; after it no segment of this head
 	// is marked ready any more.
 	<-readDone

@@ -8,6 +8,7 @@ import (
 	"path"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+	"seanime/internal/util"
 	"sync"
 	"time"
 
@@ -138,6 +139,7 @@ func (c *Cassette) Destroy() {
 			destroying.Add(1)
 			go func() {
 				defer destroying.Done()
+				defer util.RecoverInModule(panicModule)
 				s.Destroy()
 			}()
 		}

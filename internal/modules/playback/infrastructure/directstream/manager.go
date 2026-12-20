@@ -81,6 +81,10 @@ type (
 		// proxyClient proxies the streams' bytes from the CDN (videoProxyClient).
 		proxyClient     *http.Client
 		proxyClientOnce sync.Once
+
+		// loadStreamLockedHook runs while loadStream holds playbackMu (a seam for tests; nil in
+		// production).
+		loadStreamLockedHook func()
 		//playbackStatusSubscribers *result.Map[string, *PlaybackStatusSubscriber]
 	}
 

@@ -294,7 +294,7 @@ func (m *Manager) PlayTorrentStream(ctx context.Context, opts PlayTorrentStreamO
 
 	go func() {
 		<-stream.streamReadyCh
-		m.loadStream(stream)
+		m.loadStreamInBackground(stream)
 	}()
 
 	return stream.streamReadyCh, nil

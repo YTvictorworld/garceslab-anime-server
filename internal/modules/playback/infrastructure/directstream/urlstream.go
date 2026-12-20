@@ -81,7 +81,7 @@ func (m *Manager) PlayUrlStream(ctx context.Context, opts PlayUrlStreamOptions) 
 		},
 	}
 
-	go m.loadStream(stream)
+	go m.loadStreamInBackground(stream)
 
 	return nil
 }

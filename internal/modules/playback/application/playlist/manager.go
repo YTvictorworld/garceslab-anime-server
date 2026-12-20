@@ -132,6 +132,11 @@ type (
 
 		ctx    context.Context
 		cancel context.CancelFunc
+
+		// beforePanicStop runs when a recovered panic is about to stop a playlist, before the check
+		// that it is still the current one (a seam for tests, set before the playlist starts; nil in
+		// production).
+		beforePanicStop func()
 	}
 
 	NewManagerOptions struct {
@@ -266,66 +271,112 @@ func (m *Manager) listenToEvents() {
 		subscriber := m.wsEventManager.SubscribeToClientPlaylistEvents("playlist-manager")
 
 		for clientEvent := range subscriber.Channel {
-			marshaledPayload, err := json.Marshal(clientEvent.Payload)
-			if err != nil {
-				continue
-			}
-			event := ClientEvent{}
-			err = json.Unmarshal(marshaledPayload, &event)
-			if err != nil {
-				continue
-			}
-			switch event.Type {
-			case ClientEventCurrentPlaylist:
-				// UI requested current playlist
-				m.sendCurrentPlaylistToClient()
-			case ClientEventStart:
-				// User is starting a new playlist
-				m.logger.Debug().Msg("playlist: New playlist requested")
-
-				if m.isStartingPlaylist.Load() {
-					continue
-				}
-				m.isStartingPlaylist.Store(true)
-
-				// cancel any existing playback
-				m.cancelCurrentPlaylist()
-				payload := startPlaylistPayload{}
-				if err := event.UnmarshalAs(&payload); err == nil {
-					// Get the playlist
-					m.setClientId(payload.ClientId)
-					store, ok := m.playlistStore("start")
-					if !ok {
-						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, anime.ErrPlaylistsUnavailable.Error())
-						m.isStartingPlaylist.Store(false)
-						continue
-					}
-					playlist, err := store.GetPlaylist(payload.DbId)
-					if err != nil {
-						m.logger.Error().Err(err).Msg("playlist: failed to get playlist")
-						m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, "Failed to retrieve playlist info")
-						m.isStartingPlaylist.Store(false)
-						continue
-					}
-					// Start playlist
-					go m.startPlaylist(playlist, &payload)
-				}
-				m.isStartingPlaylist.Store(false)
-			case ClientEventStop:
-				m.logger.Debug().Msg("playlist: Stop requested")
-				m.StopPlaylist("Playlist stopped")
-			case ClientEventPlayEpisode:
-				payload := episodeRequestedPayload{}
-				if err := event.UnmarshalAs(&payload); err == nil {
-					m.PlayEpisode(payload.Which, payload.IsCurrentCompleted)
-				}
-			case ClientEventReopenEpisode:
-				m.ReopenEpisode()
-			default:
-				m.logger.Error().Msgf("playlist: Unknown event type: %s", event.Type)
-			}
+			m.handleClientEvent(clientEvent)
 		}
 	}()
+}
+
+// panicMessage is what the user is told when a playlist stops on an unexpected error.
+const panicMessage = "An unexpected error stopped the playlist, please report it"
+
+// failPlaylist stops the current playlist after a recovered panic, with an error toast.
+func (m *Manager) failPlaylist() {
+	m.StopPlaylist(panicMessage, true)
+}
+
+// failPlaylistIfCurrent stops the playlist after a recovered panic only if isCurrent (called under
+// stateMu) says it is still the current one. m.mu is held from the check to the stop: a playlist
+// starts only under m.mu, so a newer one can't start in between and be stopped instead.
+func (m *Manager) failPlaylistIfCurrent(isCurrent func() bool) {
+	if m.beforePanicStop != nil {
+		m.beforePanicStop()
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.stateMu.RLock()
+	current := isCurrent()
+	m.stateMu.RUnlock()
+	if current {
+		m.failPlaylist()
+	}
+}
+
+// handleClientEvent handles one playlist event of the client. A panic is logged and the loop goes
+// on with the next event; a start it interrupted no longer counts as in progress.
+func (m *Manager) handleClientEvent(clientEvent *events.WebsocketClientEvent) {
+	defer util.HandlePanicInModuleThen("playlist/handleClientEvent", func() {
+		m.isStartingPlaylist.Store(false)
+	})
+	marshaledPayload, err := json.Marshal(clientEvent.Payload)
+	if err != nil {
+		return
+	}
+	event := ClientEvent{}
+	err = json.Unmarshal(marshaledPayload, &event)
+	if err != nil {
+		return
+	}
+	switch event.Type {
+	case ClientEventCurrentPlaylist:
+		// UI requested current playlist
+		m.sendCurrentPlaylistToClient()
+	case ClientEventStart:
+		// User is starting a new playlist
+		m.logger.Debug().Msg("playlist: New playlist requested")
+
+		if m.isStartingPlaylist.Load() {
+			return
+		}
+		m.isStartingPlaylist.Store(true)
+
+		// cancel any existing playback
+		m.cancelCurrentPlaylist()
+		payload := startPlaylistPayload{}
+		if err := event.UnmarshalAs(&payload); err == nil {
+			// Get the playlist
+			m.setClientId(payload.ClientId)
+			store, ok := m.playlistStore("start")
+			if !ok {
+				m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, anime.ErrPlaylistsUnavailable.Error())
+				m.isStartingPlaylist.Store(false)
+				return
+			}
+			playlist, err := store.GetPlaylist(payload.DbId)
+			if err != nil {
+				m.logger.Error().Err(err).Msg("playlist: failed to get playlist")
+				m.wsEventManager.SendEventTo(payload.ClientId, events.ErrorToast, "Failed to retrieve playlist info")
+				m.isStartingPlaylist.Store(false)
+				return
+			}
+			// Start playlist
+			go m.startPlaylistInBackground(playlist, &payload)
+		}
+		m.isStartingPlaylist.Store(false)
+	case ClientEventStop:
+		m.logger.Debug().Msg("playlist: Stop requested")
+		m.StopPlaylist("Playlist stopped")
+	case ClientEventPlayEpisode:
+		payload := episodeRequestedPayload{}
+		if err := event.UnmarshalAs(&payload); err == nil {
+			m.PlayEpisode(payload.Which, payload.IsCurrentCompleted)
+		}
+	case ClientEventReopenEpisode:
+		m.ReopenEpisode()
+	default:
+		m.logger.Error().Msgf("playlist: Unknown event type: %s", event.Type)
+	}
+}
+
+// startPlaylistInBackground is startPlaylist for the goroutine a playlist starts on: a panic stops
+// the playlist with an error toast instead of taking the server down.
+func (m *Manager) startPlaylistInBackground(playlist *anime.Playlist, options *startPlaylistPayload) {
+	defer util.HandlePanicInModuleThen("playlist/startPlaylist", func() {
+		m.failPlaylistIfCurrent(func() bool {
+			data, ok := m.currentPlaylistData.Get()
+			return ok && data.playlist == playlist
+		})
+	})
+	m.startPlaylist(playlist, options)
 }
 
 func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylistPayload) {
@@ -344,8 +395,13 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 		playlist: playlist,
 		options:  options,
 	})
+	// A new playlist starts from no current episode: the previous playlist's goroutine no longer
+	// resets them once it was replaced (they are this playlist's from now on), and an episode left
+	// from it would make this playlist look for the episode after one it doesn't have.
+	m.currentEpisode = mo.None[*anime.PlaylistEpisode]()
 	m.ctx, m.cancel = ctx, cancel
 	m.stateMu.Unlock()
+	m.state.Store(StateIdle)
 
 	m.sendCurrentPlaylistToClient()
 
@@ -354,12 +410,30 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 		mediacoreSubscriber = m.mediacoreCoordinator.Subscribe("playlist-manager")
 	}
 
+	// failThisPlaylist stops this playlist after a recovered panic (not a newer one started since:
+	// the check that it is still current and the stop are one step under m.mu).
+	failThisPlaylist := func() {
+		// Not once it was stopped either: a late panic must not toast or stop it again.
+		m.failPlaylistIfCurrent(func() bool { return m.ctx == ctx && ctx.Err() == nil })
+	}
+
 	// continue in goroutine
 	go func() {
 		for {
 			select {
 			case <-ctx.Done():
 				m.logger.Trace().Uint("dbId", playlist.DbId).Msg("playlist: Current playlist context done")
+				// Replaced by a newer playlist (its own context is the current one): its state and its
+				// subscription (same id) are the newer one's, leave them alone. Checked and reset
+				// under m.mu, which a playlist starts under, so a newer one can't start in between.
+				m.mu.Lock()
+				defer m.mu.Unlock()
+				m.stateMu.RLock()
+				replaced := m.ctx != ctx
+				m.stateMu.RUnlock()
+				if replaced {
+					return
+				}
 				m.resetPlaylist()
 				if m.mediacoreCoordinator != nil {
 					m.mediacoreCoordinator.Unsubscribe("playlist-manager")
@@ -370,46 +444,55 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 				// desktop mpv core is parked), so the player is always the native one.
 				playerType := NativePlayer
 
-				switch event.(type) {
-				case *player.LoadedMetadataEvent:
-					m.state.Store(StateStarted)
-					m.playerType.Store(playerType)
+				// A panic on an event stops the playlist (with an error toast): its context ends,
+				// so this loop resets it and returns on the next turn.
+				func() {
+					defer util.HandlePanicInModuleThen("playlist/playerEvent", failThisPlaylist)
 
-				case *player.CompletedEvent:
-					if m.playerType.Load() != playerType {
-						continue
-					}
-					m.markCurrentAsCompleted()
-					m.state.Store(StateCompleted)
+					switch event.(type) {
+					case *player.LoadedMetadataEvent:
+						m.state.Store(StateStarted)
+						m.playerType.Store(playerType)
 
-				case *player.EndedEvent:
-					if m.playerType.Load() != playerType {
-						continue
-					}
-					if m.state.Load() == StateCompleted {
+					case *player.CompletedEvent:
+						if m.playerType.Load() != playerType {
+							return
+						}
 						m.markCurrentAsCompleted()
-						// Only an episode that is playing can end: with none current yet (the
-						// playlist is still starting) there is nothing to move on from.
-						if ended, ok := m.getCurrentEpisode(); ok {
-							m.playNextEpisodeAfter(ended)
+						m.state.Store(StateCompleted)
+
+					case *player.EndedEvent:
+						if m.playerType.Load() != playerType {
+							return
+						}
+						if m.state.Load() == StateCompleted {
+							m.markCurrentAsCompleted()
+							// Only an episode that is playing can end: with none current yet (the
+							// playlist is still starting) there is nothing to move on from.
+							if ended, ok := m.getCurrentEpisode(); ok {
+								m.playNextEpisodeAfter(ended)
+							}
+						}
+						m.state.Store(StateIdle)
+
+					case *player.TerminatedEvent:
+						if m.playerType.Load() != playerType {
+							return
+						}
+						if m.state.Load() == StateStarted || m.state.Load() == StateCompleted {
+							m.StopPlaylist("Playlist stopped")
 						}
 					}
-					m.state.Store(StateIdle)
-
-				case *player.TerminatedEvent:
-					if m.playerType.Load() != playerType {
-						continue
-					}
-					if m.state.Load() == StateStarted || m.state.Load() == StateCompleted {
-						m.StopPlaylist("Playlist stopped")
-					}
-				}
+				}()
 			}
 		}
 	}()
 
 	// Continue playlist
-	go m.playNextEpisodeAfter(nil)
+	go func() {
+		defer util.HandlePanicInModuleThen("playlist/playNextEpisodeAfter", failThisPlaylist)
+		m.playNextEpisodeAfter(nil)
+	}()
 
 }
 
@@ -519,6 +602,7 @@ func (m *Manager) markCurrentAsCompleted() {
 
 	_ = data
 	go func(currentEpisode anime.PlaylistEpisode) {
+		defer util.RecoverInModule("playlist/saveCompletedEpisode")
 		// update the playlist in db
 		if store, ok := m.playlistStore("update"); ok {
 			if err := store.UpdatePlaylist(data.playlist); err != nil {
@@ -662,6 +746,7 @@ func (m *Manager) StopPlaylist(reason string, isError ...bool) {
 	data, ok := m.getPlaylistData()
 	// Delete playlist if all episodes are completed
 	go func(data *playlistData, ok bool) {
+		defer util.RecoverInModule("playlist/deleteCompletedPlaylist")
 		if !ok || data == nil {
 			return
 		}

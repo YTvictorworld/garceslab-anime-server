@@ -1,6 +1,7 @@
 package cassette
 
 import (
+	"seanime/internal/util"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -61,7 +62,16 @@ func (t *ClientTracker) Stop() {
 // Event loop
 // ---------------------------------------------------------------------------
 
+// run runs the event loop until Stop. A panic while handling an event is logged and the loop goes
+// on with the next one: a dead tracker would never reap an idle session or pipeline again.
 func (t *ClientTracker) run() {
+	for !t.loop() {
+	}
+}
+
+// loop handles events until Stop (it returns true) or a panic (it returns false).
+func (t *ClientTracker) loop() (stopped bool) {
+	defer util.RecoverInModule(panicModule)
 	const (
 		inactiveTimeout      = 1 * time.Hour
 		pipelineIdleTimeout  = 15 * time.Second
@@ -76,12 +86,13 @@ func (t *ClientTracker) run() {
 	for {
 		select {
 		case <-t.killCh:
-			return
+			return true
 
 		case info, ok := <-t.cassette.clientChan:
 			if !ok {
-				return
+				return true
 			}
+			runHook(t.cassette.settings.hooks.clientUpdate)
 			t.handleClientUpdate(info)
 
 		case <-sessionTicker.C:
@@ -203,6 +214,7 @@ func (t *ClientTracker) killSessionIfDead(path string) bool {
 
 	// Schedule full destruction after a cooldown
 	go func() {
+		defer util.RecoverInModule(panicModule)
 		select {
 		case <-t.killCh:
 			return
@@ -218,7 +230,10 @@ func (t *ClientTracker) maybeDestroySession(path string) {
 		return
 	}
 	// Destroying waits (boundedly) for the session's ffmpeg to exit: not on the tracker's loop.
-	go t.cassette.destroySession(path)
+	go func() {
+		defer util.RecoverInModule(panicModule)
+		t.cassette.destroySession(path)
+	}()
 }
 
 func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
@@ -301,18 +316,23 @@ func (t *ClientTracker) killOrphanedHeads(path string, quality *Quality, audio i
 		}
 	}
 
+	// The locks are released by defer: a panic recovered by the loop must leave none held.
 	if quality != nil {
-		s.videosMu.Lock()
-		if p, ok := s.videos[*quality]; ok {
-			reapPipeline(p)
-		}
-		s.videosMu.Unlock()
+		func() {
+			s.videosMu.Lock()
+			defer s.videosMu.Unlock()
+			if p, ok := s.videos[*quality]; ok {
+				reapPipeline(p)
+			}
+		}()
 	}
 	if audio != -1 {
-		s.audiosMu.Lock()
-		if p, ok := s.audios[audio]; ok {
-			reapPipeline(p)
-		}
-		s.audiosMu.Unlock()
+		func() {
+			s.audiosMu.Lock()
+			defer s.audiosMu.Unlock()
+			if p, ok := s.audios[audio]; ok {
+				reapPipeline(p)
+			}
+		}()
 	}
 }
