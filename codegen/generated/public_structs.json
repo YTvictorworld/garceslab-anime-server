@@ -45955,8 +45955,9 @@
       }
     ],
     "comments": [
-      " Module is the debrid module. It has no routes and no background work yet: the debrid",
-      " endpoints are still legacy code (internal/handlers); the debrid client is the playback module's."
+      " Module is the debrid module. It has no routes of its own and no background work yet: the debrid",
+      " routes are its Web (NewWeb, refactor step S-19 (b)), which host mounts; the debrid client is the",
+      " playback module's."
     ]
   },
   {
@@ -61212,8 +61213,8 @@
       }
     ],
     "comments": [
-      " Ports are what the routes need from the legacy request handling (internal/handlers and",
-      " core.App), set by internal/host."
+      " Ports are what the routes need from the security module's checks and core.App, set by",
+      " internal/host."
     ]
   },
   {
@@ -64189,7 +64190,8 @@
     ],
     "comments": [
       " Module is the library module. Its routes are the current profile's lists (refactor step S-12);",
-      " the rest of the library endpoints are still legacy code (internal/handlers)."
+      " the rest of the library routes are its Web (NewWeb, refactor step S-19 (b)), which host mounts",
+      " on both servers."
     ]
   },
   {
@@ -76413,8 +76415,8 @@
     ],
     "comments": [
       " Module is the playback module. Its routes are the per-device manual tracking, the debrid stream",
-      " start and cancel and the direct stream routes (the transcoder's routes are still in",
-      " internal/handlers); it has no",
+      " start and cancel and the direct stream routes (the transcoder's, video core, playlist and torrent",
+      " streaming routes are its Web, refactor step S-19 (b)); it has no",
       " background work of its own: the players work on request (the viewer sessions' checks are the",
       " profiles module's registry's)."
     ]
@@ -83366,9 +83368,9 @@
       }
     ],
     "comments": [
-      " Module is the releases module. It has no routes and no background work of its own: the",
-      " auto-select profile routes are still in internal/handlers, and the availability monitor is",
-      " started and stopped by its user (core)."
+      " Module is the releases module. It has no routes and no background work of its own: the torrent",
+      " search and auto-select profile routes are its Web (NewWeb, refactor step S-19 (b)), which host",
+      " mounts, and the availability monitor is started and stopped by its user (core)."
     ]
   },
   {
