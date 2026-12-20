@@ -6,6 +6,7 @@ import (
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
+	"seanime/internal/modules/playback"
 	"seanime/internal/modules/releases"
 	"seanime/internal/modules/settings"
 	"seanime/internal/shared/sqlitex"
@@ -28,17 +29,20 @@ import (
 // migrate, in the order the server migrated them before S-20 (they were the models of
 // internal/database/models).
 func ownerTables() []sqlitex.OwnedModels {
-	return []sqlitex.OwnedModels{
+	var owners []sqlitex.OwnedModels
+	owners = append(owners,
 		library.SeanimeDBTables(),
 		settings.SeanimeDBTables(),
 		catalog.SeanimeDBTables(),
 		releases.SeanimeDBTables(),
-		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &models.TorrentstreamHistory{}}},
-		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}},
+	)
+	// parked/torrentstream, then playback.
+	owners = append(owners, playback.SeanimeDBTables()...)
+	return append(owners,
 		debrid.SeanimeDBTables(),
-		{Owner: "extensions", Models: []any{&models.PluginData{}}},
+		sqlitex.OwnedModels{Owner: "extensions", Models: []any{&models.PluginData{}}},
 		//&models.MangaChapterContainer{}, (never migrated)
-	}
+	)
 }
 
 // Schemas returns seanime.db's versioned migrations: the owners' tables (ownerTables) and extra

@@ -470,13 +470,8 @@ type TorrentstreamSettings struct {
 	DisableAcceleratedStartup bool `gorm:"column:disable_accelerated_startup" json:"disableAcceleratedStartup"`
 }
 
-// TorrentstreamHistory used by both torrent streaming and debrid streaming to store the last selected batch that was used for each media.
-type TorrentstreamHistory struct {
-	BaseModel
-	MediaId           int    `gorm:"column:media_id" json:"mediaId"`
-	Torrent           []byte `gorm:"column:torrent" json:"torrent"`
-	BatchEpisodeFiles []byte `gorm:"column:batch_episode_files" json:"batchEpisodeFiles"`
-}
+// TorrentstreamHistory (torrentstream_histories) is in
+// internal/modules/playback/infrastructure/sqlite since refactor step S-19 (c).
 
 // +---------------------+
 // |       Debrid        |

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"seanime/internal/host/seanimedb"
 	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
+	playbacksqlite "seanime/internal/modules/playback/infrastructure/sqlite"
 	releasessqlite "seanime/internal/modules/releases/infrastructure/sqlite"
 	"sort"
 	"strings"
@@ -40,7 +41,7 @@ func migrateTheOldWay(t *testing.T, gdb *gorm.DB) {
 	require.NoError(t, gdb.AutoMigrate(
 		&models.LocalFiles{}, &models.Settings{}, &models.Account{}, &models.Mal{}, &releasessqlite.AutoSelectProfile{},
 		&models.SilencedMediaEntry{}, &models.Theme{}, &models.PlaylistEntry{}, &models.Playlist{},
-		&models.TorrentstreamSettings{}, &models.TorrentstreamHistory{}, &models.MediastreamSettings{},
+		&models.TorrentstreamSettings{}, &playbacksqlite.TorrentstreamHistory{}, &models.MediastreamSettings{},
 		&catalogsqlite.MediaFiller{}, &models.DebridSettings{}, &models.DummyDebridSettings{}, &models.DebridTorrentItem{},
 		&models.PluginData{}, &models.CustomSourceCollection{}, &catalogsqlite.CustomSourceIdentifier{}, &models.MediaMetadataParent{},
 	))

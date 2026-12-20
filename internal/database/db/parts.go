@@ -4,6 +4,7 @@ import (
 	"seanime/internal/database/models"
 	catalog "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/anime"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"time"
 
 	sharedsettings "seanime/internal/shared/settings"
@@ -98,6 +99,21 @@ type DebridTables interface {
 	UpdateDebridTorrentItemByDbId(dbId uint, item *models.DebridTorrentItem) error
 }
 
+// PlaybackTables is the playback module's part: the transcoding settings and the torrent
+// streaming settings and history (internal/modules/playback/infrastructure/sqlite).
+type PlaybackTables interface {
+	MediastreamSettingsStore() *sharedsettings.Store[models.MediastreamSettings]
+	UpsertMediastreamSettings(settings *models.MediastreamSettings) (*models.MediastreamSettings, error)
+	GetMediastreamSettings() (*models.MediastreamSettings, bool)
+	ReplaceCachedMediastreamSettings(prev, next *models.MediastreamSettings)
+	UpsertTorrentstreamSettings(settings *models.TorrentstreamSettings) (*models.TorrentstreamSettings, error)
+	GetTorrentstreamSettings() (*models.TorrentstreamSettings, bool)
+	GetTorrentstreamHistory(mId int) (*hibiketorrent.AnimeTorrent, *hibiketorrent.BatchEpisodeFiles, error)
+	InsertTorrentstreamHistory(mId int, torrent *hibiketorrent.AnimeTorrent, files *hibiketorrent.BatchEpisodeFiles) error
+	DeleteTorrentstreamHistory(mId int) error
+	TrimTorrentstreamHistory()
+}
+
 // MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
 type MediaFillerItem = catalog.MediaFillerItem
 
@@ -109,4 +125,5 @@ type Parts struct {
 	Library     LibraryTables
 	Releases    ReleasesTables
 	Debrid      DebridTables
+	Playback    PlaybackTables
 }

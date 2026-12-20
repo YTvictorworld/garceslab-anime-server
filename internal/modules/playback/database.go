@@ -1,0 +1,30 @@
+package playback
+
+import (
+	"seanime/internal/database/models"
+	playbacksqlite "seanime/internal/modules/playback/infrastructure/sqlite"
+	sharedsettings "seanime/internal/shared/settings"
+	"seanime/internal/shared/sqlitex"
+
+	"github.com/rs/zerolog"
+)
+
+// SeanimeDBTables are the playback module's tables in seanime.db, by owner, in the order the
+// server always migrated them, with the owners' versioned migrations (refactor step S-20;
+// registered here since S-19 (c)): the torrent streaming tables, whose owner stays
+// "parked/torrentstream" (torrentstream_settings, torrentstream_histories), then the transcoding
+// settings (owner "playback", mediastream_settings). The owners' names and their versions never
+// change.
+func SeanimeDBTables() []sqlitex.OwnedModels {
+	return []sqlitex.OwnedModels{
+		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &playbacksqlite.TorrentstreamHistory{}}},
+		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}},
+	}
+}
+
+// NewSeanimeDBStore builds the playback module's table code on seanime.db, caching the
+// transcoding settings in mediastreamSettings (nil: a new one). internal/host gives it to the
+// legacy app database (internal/database/db).
+func NewSeanimeDBStore(handle *sqlitex.DB, logger *zerolog.Logger, mediastreamSettings *sharedsettings.Store[models.MediastreamSettings]) *playbacksqlite.Store {
+	return playbacksqlite.NewStore(handle.Gorm(), logger, mediastreamSettings)
+}

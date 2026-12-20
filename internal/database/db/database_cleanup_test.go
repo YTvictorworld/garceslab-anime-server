@@ -7,6 +7,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/host/seanimedb"
+	playbacksqlite "seanime/internal/modules/playback/infrastructure/sqlite"
 	"seanime/internal/util"
 	"testing"
 	"time"
@@ -92,7 +93,7 @@ func populateCleanupTestData(t *testing.T, database *db.Database) {
 	}
 
 	for i := 0; i < 1000; i++ {
-		history := &models.TorrentstreamHistory{
+		history := &playbacksqlite.TorrentstreamHistory{
 			MediaId: i % 10,
 			Torrent: []byte(fmt.Sprintf("torrent data %d - %s", i, generateCleanupTestData(50000))),
 		}
@@ -116,7 +117,7 @@ func checkTableCounts(t *testing.T, database *db.Database, phase string) {
 		t.Errorf("Failed to count local files: %v", err)
 	}
 
-	err = database.Gorm().Model(&models.TorrentstreamHistory{}).Count(&torrentCount).Error
+	err = database.Gorm().Model(&playbacksqlite.TorrentstreamHistory{}).Count(&torrentCount).Error
 	if err != nil {
 		t.Errorf("Failed to count torrent stream history: %v", err)
 	}
@@ -149,7 +150,7 @@ func checkTableCounts(t *testing.T, database *db.Database, phase string) {
 			t.Errorf("Expected min local files ID to be 991, got %d", minLocalFiles.ID)
 		}
 
-		var minTorrentHistory models.TorrentstreamHistory
+		var minTorrentHistory playbacksqlite.TorrentstreamHistory
 		if err := database.Gorm().Order("id asc").First(&minTorrentHistory).Error; err != nil {
 			t.Errorf("Failed to get min torrent history: %v", err)
 		} else if minTorrentHistory.ID != 961 {

@@ -23,12 +23,7 @@ type Database struct {
 	LibraryTables
 	ReleasesTables
 	DebridTables
-	// mediastreamSettings caches the transcoding settings (refactor step S-15 (d): it was the
-	// package variable CurrMediastreamSettings, under a mutex since #205).
-	mediastreamSettings *sharedsettings.Store[models.MediastreamSettings]
-	// torrentstreamSettings caches the torrent streaming settings (#304: it was the package
-	// variable CurrTorrentstreamSettings, shared by every Database in the process).
-	torrentstreamSettings *sharedsettings.Store[models.TorrentstreamSettings]
+	PlaybackTables
 }
 
 func (db *Database) Gorm() *gorm.DB {
@@ -61,10 +56,6 @@ type Options struct {
 // New builds the app database on handle, an open seanime.db whose migrations have run, from the
 // modules' parts (internal/host/seanimedb.Open).
 func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) *Database {
-	mediastreamSettingsStore := opts.MediastreamSettingsStore
-	if mediastreamSettingsStore == nil {
-		mediastreamSettingsStore = sharedsettings.NewStore[models.MediastreamSettings]()
-	}
 
 	database := &Database{
 		handle:         handle,
@@ -75,14 +66,11 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) 
 		LibraryTables:  parts.Library,
 		ReleasesTables: parts.Releases,
 		DebridTables:   parts.Debrid,
-
-		mediastreamSettings: mediastreamSettingsStore,
-
-		torrentstreamSettings: sharedsettings.NewStore[models.TorrentstreamSettings](),
+		PlaybackTables: parts.Playback,
 	}
 
 	// Initialize cleanup manager
-	database.cleanupManager = NewCleanupManager(database.gormdb, database.Logger, parts.Library.TrimLocalFileEntries)
+	database.cleanupManager = NewCleanupManager(database.Logger, parts.Library.TrimLocalFileEntries, parts.Playback.TrimTorrentstreamHistory)
 
 	return database
 }
