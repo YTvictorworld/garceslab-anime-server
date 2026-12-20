@@ -8,10 +8,11 @@ import (
 	"seanime/internal/events"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
+	"sync"
 	"testing"
 	"time"
 
@@ -21,16 +22,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupTestVM(t *testing.T) *goja.Runtime {
+// setupTestVM returns a runtime with the shared bindings and fetch, and its lock (the runtime
+// manager's RuntimeLock in the server).
+func setupTestVM(t *testing.T) (*goja.Runtime, *sync.Mutex) {
 	vm := goja.New()
 	vm.SetParserOptions(parser.WithDisableSourceMaps)
 	logger := util.NewLogger()
 	ext := &extension.Extension{}
-	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
-	goja_bindings.BindFetch("test", vm)
+	lock := new(sync.Mutex)
+	extension_repo.ShareBinds(vm, lock, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
+	goja_bindings.BindFetch("test", vm, lock)
 	fm := extension_repo.FieldMapper{}
 	vm.SetFieldNameMapper(fm)
-	return vm
+	return vm, lock
 }
 
 func divide(a, b float64) (float64, error) {
@@ -81,7 +85,7 @@ func TestMultipleReturns(t *testing.T) {
 
 func TestUserConfig(t *testing.T) {
 	logger := util.NewLogger()
-	vm := setupTestVM(t)
+	vm, _ := setupTestVM(t)
 	defer vm.ClearInterrupt()
 
 	ext := &extension.Extension{
@@ -102,8 +106,9 @@ func TestUserConfig(t *testing.T) {
 			},
 		},
 	}
-	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
-	goja_bindings.BindFetch("test", vm)
+	lock := new(sync.Mutex)
+	extension_repo.ShareBinds(vm, lock, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
+	goja_bindings.BindFetch("test", vm, lock)
 	extension_repo.BindUserConfig(vm, ext, util.NewLogger())
 
 	vm.RunString(`
@@ -127,8 +132,9 @@ func TestByteSliceToUint8Array(t *testing.T) {
 	vm.Set("data", data)
 
 	ext := &extension.Extension{}
-	extension_repo.ShareBinds(vm, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
-	goja_bindings.BindFetch("test", vm)
+	lock := new(sync.Mutex)
+	extension_repo.ShareBinds(vm, lock, util.NewLogger(), ext, events.NewMockWSEventManager(logger), plugin.NewAppContext())
+	goja_bindings.BindFetch("test", vm, lock)
 
 	// JavaScript code to verify the type and contents of 'data'
 	jsCode := `
@@ -170,7 +176,7 @@ func TestGojaDocument(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.entry, func(t *testing.T) {
-			vm := setupTestVM(t)
+			vm, lock := setupTestVM(t)
 			defer vm.ClearInterrupt()
 
 			fileB, err := os.ReadFile(tt.entry)
@@ -183,7 +189,6 @@ func TestGojaDocument(t *testing.T) {
 
 			// fetch settles promises from BindFetch's request goroutines, so use vm only while holding
 			// the runtime lock, as the extension providers do.
-			lock := gojautil.RuntimeLock(vm)
 			promise := func() *goja.Promise {
 				lock.Lock()
 				defer lock.Unlock()
@@ -229,7 +234,7 @@ func TestGojaDocument(t *testing.T) {
 }
 
 func TestOptionalParams(t *testing.T) {
-	vm := setupTestVM(t)
+	vm, _ := setupTestVM(t)
 	defer vm.ClearInterrupt()
 
 	type Options struct {
@@ -251,7 +256,7 @@ func TestOptionalParams(t *testing.T) {
 }
 
 func TestBigInt(t *testing.T) {
-	vm := setupTestVM(t)
+	vm, _ := setupTestVM(t)
 	defer vm.ClearInterrupt()
 
 	_, err := vm.RunString(`

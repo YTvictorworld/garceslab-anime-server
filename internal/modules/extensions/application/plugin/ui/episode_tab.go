@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	anime "seanime/internal/library/entries"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/util/result"
 
 	"github.com/dop251/goja"

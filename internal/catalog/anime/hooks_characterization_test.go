@@ -6,9 +6,9 @@ package anime_test
 
 import (
 	"seanime/internal/catalog/anime"
-	"seanime/internal/hook"
-	"seanime/internal/hook/hooktest"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"seanime/internal/util"
 	"testing"
 

@@ -2,8 +2,8 @@ package anilistapi
 
 import (
 	"errors"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/util"
 	"strings"

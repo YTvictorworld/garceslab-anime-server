@@ -5,10 +5,10 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -43,7 +43,7 @@ type NewEpisodeCollectionOptions struct {
 	Media               *anilist.BaseAnime
 	MetadataProviderRef *util.Ref[metadata_provider.Provider]
 	Logger              *zerolog.Logger
-	// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 	HookManager hook.Manager
 }
 
@@ -54,7 +54,7 @@ type NewEpisodeCollectionOptions struct {
 //
 // Note: This is used by Torrent and Debrid streaming
 func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollection, err error) {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	if opts.Logger == nil {
 		opts.Logger = new(zerolog.Nop())
 	}
@@ -201,7 +201,7 @@ func NewEpisodeCollection(opts NewEpisodeCollectionOptions) (ec *EpisodeCollecti
 /////////
 
 type NewEpisodeCollectionFromLocalFilesOptions struct {
-	// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 	HookManager         hook.Manager
 	LocalFiles          []*localfile.LocalFile
 	Media               *anilist.BaseAnime

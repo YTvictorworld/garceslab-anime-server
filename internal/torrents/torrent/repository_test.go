@@ -3,12 +3,12 @@ package torrent
 import (
 	"context"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"

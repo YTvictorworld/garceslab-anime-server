@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 	"seanime/internal/constants"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util/result"
 	"strconv"
 
@@ -68,7 +68,7 @@ type Cache struct {
 // FetchAnimapMedia fetches animap.Anime from the Animap API. hooks is the server's hook manager
 // (S-18b (d)).
 func FetchAnimapMedia(hooks hook.Manager, from string, id int) (*Anime, error) {
-	hooks = hook.OrLegacyGlobal(hooks)
+	hooks = hook.OrNone(hooks)
 
 	// Event
 	reqEvent := &AnimapMediaRequestedEvent{

@@ -4,7 +4,7 @@ package plugin
 
 import (
 	"encoding/json"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/util/result"
 	"slices"
 	"sync"

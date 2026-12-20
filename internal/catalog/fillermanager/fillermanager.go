@@ -3,8 +3,8 @@ package fillermanager
 import (
 	"seanime/internal/api/filler"
 	"seanime/internal/database/db"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"strconv"
 	"sync"
@@ -32,7 +32,7 @@ type (
 		db        *db.Database
 		logger    *zerolog.Logger
 		fillerApi filler.API
-		// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+		// hooks is the hook manager its hooks run on (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 	}
 
@@ -55,7 +55,7 @@ func New(opts *NewFillerManagerOptions) *FillerManager {
 
 // hookManager is the hook manager the filler manager's hooks run on.
 func (fm *FillerManager) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(fm.hooks)
+	return hook.OrNone(fm.hooks)
 }
 
 func (fm *FillerManager) RefetchFillerData() error {

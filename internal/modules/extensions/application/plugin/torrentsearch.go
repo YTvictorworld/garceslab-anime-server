@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	torrentsearch "seanime/internal/torrents/torrent"
-	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"

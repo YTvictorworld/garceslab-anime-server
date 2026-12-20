@@ -5,9 +5,9 @@ import (
 	"context"
 	"path/filepath"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"slices"
@@ -92,14 +92,14 @@ type (
 		LocalFiles          []*localfile.LocalFile
 		PlatformRef         *util.Ref[platform.Platform]
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
 
 // NewLibraryCollection creates a new LibraryCollection.
 func NewLibraryCollection(ctx context.Context, opts *NewLibraryCollectionOptions) (lc *LibraryCollection, err error) {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	defer util.HandlePanicInModuleWithError("entities/collection/NewLibraryCollection", &err)
 	lc = new(LibraryCollection)
 

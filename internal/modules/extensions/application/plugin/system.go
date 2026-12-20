@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 	"strings"
 	"sync"
 

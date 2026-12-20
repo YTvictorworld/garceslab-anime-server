@@ -8,10 +8,11 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/platform"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	playback "seanime/internal/modules/playback/contracts"
 	releases "seanime/internal/modules/releases/contracts"
@@ -20,7 +21,6 @@ import (
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
-	gojautil "seanime/internal/util/goja"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -288,10 +288,14 @@ func (a *AppContextImpl) HookManager() hook.Manager {
 	if m := a.hooks.Load(); m != nil {
 		return *m
 	}
-	// Garceslab Anime (S-18b (d)): an app context the repository didn't build (tests) uses the
-	// deprecated fallback, which the test helpers that build plugins and platforms without a hook
-	// manager share.
-	return hook.LegacyGlobal()
+	// Garceslab Anime (S-18b (e)): an app context the repository didn't build (tests) gets a
+	// manager of its own on first use (there is no package-level one to fall back to), so its
+	// plugins' hooks and the plugin API's triggers still meet.
+	m := hook.NewHookManager(hook.NewHookManagerOptions{Logger: a.logger})
+	if a.hooks.CompareAndSwap(nil, &m) {
+		return m
+	}
+	return *a.hooks.Load()
 }
 
 func (a *AppContextImpl) SetHookManager(m hook.Manager) {

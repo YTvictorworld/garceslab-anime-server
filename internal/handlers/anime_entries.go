@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -541,8 +541,7 @@ func (h *Handler) HandleUpdateAnimeEntryRepeat(c echo.Context) error {
 }
 
 // hookManager is the hook manager the handlers trigger hooks on: the app's (the extensions
-// module's, refactor step S-18b (d)), or the deprecated fallback for a core.App built without one
-// (tests).
+// module's, refactor step S-18b (d)), or none for a core.App built without one (tests).
 func (h *Handler) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(h.App.HookManager)
+	return hook.OrNone(h.App.HookManager)
 }

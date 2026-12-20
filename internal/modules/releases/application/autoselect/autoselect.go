@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"path"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
 	"seanime/internal/modules/catalog/contracts/platform"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/extensions/contracts/hook"
 	releases "seanime/internal/modules/releases/contracts"
 	itorrent "seanime/internal/torrents/torrent"
 	"seanime/internal/util"
@@ -51,7 +51,7 @@ type (
 		Franchises *FranchiseCache
 		// Rules read release and file names, shared between auto-selects (nil: its own).
 		Rules *NameRules
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )

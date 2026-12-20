@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -44,7 +45,7 @@ func sortedFunctionKeys(t *testing.T, obj *goja.Object) []string {
 
 func TestChromeDPBindingSurface_GlobalObject(t *testing.T) {
 	vm := goja.New()
-	c := BindChromeDP(vm)
+	c := BindChromeDP(vm, new(sync.Mutex))
 	defer c.Close()
 
 	obj := vm.Get("ChromeDP")

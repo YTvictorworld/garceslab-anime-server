@@ -3,8 +3,8 @@ package anime
 import (
 	"fmt"
 	"seanime/internal/catalog/customsource"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util/result"
 	"time"
 
@@ -139,7 +139,7 @@ func GetScheduleItems(hooks hook.Manager, animeSchedule *anilist.AnimeAiringSche
 		AnimeCollection: animeCollection,
 		Items:           ret,
 	}
-	err := hook.OrLegacyGlobal(hooks).OnAnimeScheduleItems().Trigger(event)
+	err := hook.OrNone(hooks).OnAnimeScheduleItems().Trigger(event)
 	if err != nil {
 		return ret
 	}

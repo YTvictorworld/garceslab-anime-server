@@ -1,7 +1,7 @@
 package plugin
 
 import (
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"testing"
 	"time"
 

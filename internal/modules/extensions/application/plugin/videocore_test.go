@@ -4,10 +4,10 @@ import (
 	"context"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/player"
-	gojautil "seanime/internal/util/goja"
 	"testing"
 	"time"
 

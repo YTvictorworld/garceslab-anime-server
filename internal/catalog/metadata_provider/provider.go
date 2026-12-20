@@ -8,10 +8,10 @@ import (
 	"seanime/internal/api/anizip"
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"seanime/internal/util/result"
@@ -34,7 +34,7 @@ type (
 		customSourceManager *customsource.Manager
 		db                  *db.Database
 		useFallbackProvider atomic.Bool
-		// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+		// hooks is the hook manager its hooks run on (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 	}
 
@@ -92,9 +92,9 @@ func NewProvider(options *NewProviderImplOptions) Provider {
 // hookManager is the hook manager the provider's hooks run on.
 func (p *ProviderImpl) hookManager() hook.Manager {
 	if p == nil {
-		return hook.OrLegacyGlobal(nil)
+		return hook.OrNone(nil)
 	}
-	return hook.OrLegacyGlobal(p.hooks)
+	return hook.OrNone(p.hooks)
 }
 
 func (p *ProviderImpl) Close() {

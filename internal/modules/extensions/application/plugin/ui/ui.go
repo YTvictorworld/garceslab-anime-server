@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"seanime/internal/database/db"
 	"seanime/internal/events"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 	"sync"
 
 	"github.com/dop251/goja"

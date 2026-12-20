@@ -49,10 +49,7 @@ func poolOwnerHookPayload(watch string) string {
 func runPoolOwnerHookTest(t *testing.T, opts TestPluginOptions) {
 	t.Helper()
 
-	// The plugin's own hook manager (its app context's): the AniList fixture env that SetupHooks
-	// needs isn't available everywhere (CI), and the hook is triggered directly below.
-	opts.SetupHooks = false
-
+	// The hook is triggered directly on the plugin's own hook manager (its app context's).
 	p, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 	t.Cleanup(p.ClearInterrupt)
@@ -106,7 +103,6 @@ func TestGojaPluginHookAwaitAndAsyncHooksStillWork(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.ID = "pool-owner-await"
-	opts.SetupHooks = false
 	opts.Permissions = extension.PluginPermissions{
 		Allow: extension.PluginAllowlist{
 			NetworkAccess: extension.PluginNetworkAcess{AllowedDomains: []string{"*"}, Reasoning: "test server"},
@@ -207,7 +203,6 @@ func TestGojaPluginUIGlobalFetchCallbackWaitsForTheUIJob(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.ID = "pool-owner-ui-fetch"
-	opts.SetupHooks = false
 	opts.Permissions = extension.PluginPermissions{
 		Allow: extension.PluginAllowlist{
 			NetworkAccess: extension.PluginNetworkAcess{AllowedDomains: []string{"*"}, Reasoning: "test server"},

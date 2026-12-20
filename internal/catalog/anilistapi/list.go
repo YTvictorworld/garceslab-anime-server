@@ -2,8 +2,8 @@ package anilistapi
 
 import (
 	"fmt"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"strings"
 
 	"github.com/goccy/go-json"
@@ -82,7 +82,7 @@ func ListMissedSequels(
 	variables["sort"] = anilist.MediaSortStartDateDesc
 
 	// Event
-	hooks = hook.OrLegacyGlobal(hooks)
+	hooks = hook.OrNone(hooks)
 	reqEvent := &anilist.ListMissedSequelsRequestedEvent{
 		AnimeCollectionWithRelations: animeCollectionWithRelations,
 		Variables:                    variables,

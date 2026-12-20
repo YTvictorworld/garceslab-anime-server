@@ -3,9 +3,9 @@ package plugin
 import (
 	"context"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/torrentstream"
-	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -296,12 +296,11 @@ func waitForPromiseOnScheduler(t *testing.T, scheduler *gojautil.Scheduler, prom
 }
 
 // waitForPromiseStateLocked waits for a promise of a runtime bound with BindFetch, whose response
-// loop holds gojautil.RuntimeLock(vm) while it settles promises (as the extension providers wait
-// for theirs), then calls check with the result while holding the lock.
-func waitForPromiseStateLocked(t *testing.T, vm *goja.Runtime, promise *goja.Promise, expected goja.PromiseState, check func(result goja.Value)) {
+// loop holds lock (the runtime's lock BindFetch was given) while it settles promises (as the
+// extension providers wait for theirs), then calls check with the result while holding the lock.
+func waitForPromiseStateLocked(t *testing.T, lock *sync.Mutex, promise *goja.Promise, expected goja.PromiseState, check func(result goja.Value)) {
 	t.Helper()
 
-	lock := gojautil.RuntimeLock(vm)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	require.NoError(t, gojautil.WaitForPromiseLocked(ctx, lock, promise))

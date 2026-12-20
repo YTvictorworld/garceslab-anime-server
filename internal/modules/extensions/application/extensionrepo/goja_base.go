@@ -7,9 +7,9 @@ import (
 	"seanime/internal/events"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
-	gojautil "seanime/internal/util/goja"
 	"sync"
 
 	"github.com/dop251/goja"
@@ -76,10 +76,12 @@ func initializeProviderBase(
 		// Garceslab Anime (#154): callClassMethod owns vm through its RuntimeLock, so $store.watch
 		// callbacks go through the runtime's own queue (which takes that lock), not straight
 		// through the provider scheduler.
-		providerBase.store.Bind(vm, gojautil.NewRuntimeQueue(gojautil.RuntimeLock(vm), providerBase.scheduler))
+		// (S-18b (e): the runtime manager's lock of vm; it was gojautil.RuntimeLock(vm).)
+		vmLock := runtimeManager.RuntimeLock(vm)
+		providerBase.store.Bind(vm, gojautil.NewRuntimeQueue(vmLock, providerBase.scheduler))
 		// Bind the shared bindings
-		ShareBinds(vm, logger, ext, wsEventManager, appContext)
-		goja_bindings.BindFetch(ext.ID, vm)
+		ShareBinds(vm, vmLock, logger, ext, wsEventManager, appContext)
+		goja_bindings.BindFetch(ext.ID, vm, vmLock)
 		gojautil.BindMutable(vm)
 		BindUserConfig(vm, ext, logger)
 		return vm
@@ -115,7 +117,7 @@ func (g *gojaProviderBase) callClassMethod(ctx context.Context, methodName strin
 
 	// Garceslab Anime: BindFetch runs promise callbacks on vm from the request goroutines. Hold
 	// the runtime lock while this goroutine uses vm, and release it while waiting for the result.
-	vmLock := gojautil.RuntimeLock(vm)
+	vmLock := g.runtimeManager.RuntimeLock(vm)
 	vmLock.Lock()
 	locked := true
 	unlock := func() {
@@ -205,7 +207,7 @@ func (g *gojaProviderBase) waitForPromise(value any) (any, error) {
 	return g.awaitAndExportValue(context.Background(), nil, value)
 }
 
-// Garceslab Anime: vmLock (gojautil.RuntimeLock of the value's runtime, not held by the caller) is
+// Garceslab Anime: vmLock (the runtime manager's RuntimeLock of the value's runtime, not held by the caller) is
 // held while reading the promise and exporting values, since the runtime's fetch loop may be
 // running JS on it from another goroutine. nil means no locking.
 func (g *gojaProviderBase) awaitAndExportValue(ctx context.Context, vmLock sync.Locker, value any) (any, error) {

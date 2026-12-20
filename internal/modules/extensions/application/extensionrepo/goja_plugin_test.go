@@ -14,7 +14,6 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extbank "seanime/internal/modules/extensions/application/bank"
@@ -22,6 +21,7 @@ import (
 	"seanime/internal/modules/extensions/application/plugin"
 	plugin_ui "seanime/internal/modules/extensions/application/plugin/ui"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
@@ -63,7 +63,6 @@ type TestPluginOptions struct {
 	Language    extension.Language
 	Permissions extension.PluginPermissions
 	PoolSize    int
-	SetupHooks  bool
 	Development bool
 	// Database is the database the plugin uses; nil means a new empty one.
 	Database *db.Database
@@ -80,7 +79,6 @@ func DefaultTestPluginOptions() TestPluginOptions {
 		Language:    extension.LanguageJavascript,
 		Permissions: extension.PluginPermissions{},
 		PoolSize:    15,
-		SetupHooks:  true,
 	}
 }
 
@@ -118,21 +116,19 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	wsEventManager := events.NewMockWSEventManager(logger)
 	anilistClientRef := util.NewRef[anilist.AnilistClient](newPluginTestAnilistClient())
 	extensionBankRef := util.NewRef[extension.UnifiedBank](extbank.NewStandalone())
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
+	// Garceslab Anime (S-18b (e)): the plugin and the AniList platform share the test's own hook
+	// manager (there is no package-level one), so the platform's hooks reach the plugin.
+	hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
+	anilistPlatform := anilist_platform.NewAnilistPlatformWithHooks(hm, anilistcache.NewHealth(), anilistClientRef, extensionBankRef, logger, database).(*anilist_platform.AnilistPlatform)
 	// The platform treats the fixture client as a logged-in user; the test client wraps
 	// it, so set a user the same way.
 	anilistPlatform.SetUsername("plugin-test")
 	anilistPlatformRef := util.NewRef[platform.Platform](anilistPlatform)
 
-	// Initialize hook manager if needed
-	if opts.SetupHooks {
-		hm := hook.NewHookManager(hook.NewHookManagerOptions{Logger: logger})
-		hook.SetGlobalHookManager(hm)
-	}
-
 	manager := goja_runtime.NewManager(logger)
 
 	appContext := plugin.NewAppContext()
+	appContext.SetHookManager(hm)
 	appContext.SetPluginDataStore(sqlite.PluginDataStore{})
 	appContext.SetModulesPartial(opts.Modules)
 	appContext.SetModulesPartial(plugin.AppContextModules{
@@ -621,7 +617,6 @@ func TestGojaPluginContextDXHelpers(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
-	opts.SetupHooks = false
 
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
@@ -662,7 +657,6 @@ func TestGojaPluginDebounceDropsCallReplacedAfterItsDelayPassed(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
-	opts.SetupHooks = false
 
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
@@ -692,7 +686,6 @@ func TestGojaPluginSetTimeoutCancelledAfterItsDelayPassedNeverRuns(t *testing.T)
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
-	opts.SetupHooks = false
 
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
@@ -733,7 +726,6 @@ func TestGojaPluginTimersRunInDeadlineOrder(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
-	opts.SetupHooks = false
 
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
@@ -769,7 +761,6 @@ func TestGojaPluginContextDXPollImmediateRunsInCurrentTurn(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
-	opts.SetupHooks = false
 
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
@@ -804,7 +795,6 @@ func TestGojaPluginRegisterCallbackIsExclusiveWithScheduledJobs(t *testing.T) {
 
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
-	opts.SetupHooks = false
 
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)

@@ -2,7 +2,7 @@ package continuity
 
 import (
 	"context"
-	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/contracts/hook"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
@@ -33,7 +33,7 @@ type (
 		backgroundCtx func() context.Context
 		settingsFor   func(ctx context.Context) *Settings
 
-		// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
 	}
 )
@@ -103,5 +103,5 @@ func (m *Manager) SetExternalPlayerEpisodeDetails(details *ExternalPlayerEpisode
 
 // hookManager is the hook manager the watch history's hooks run on.
 func (m *Manager) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(m.hooks)
+	return hook.OrNone(m.hooks)
 }

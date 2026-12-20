@@ -40,7 +40,7 @@ wasn't used.
   `501` with
   `{"error": "Local library scanner: this feature is parked in Garceslab Anime", "code": "feature_parked"}`.
 - `contracts/`: the `Scanner` and `AutoScanner` interfaces a new implementation must offer, the
-  scan hook events (`hook_events.go`; the hooks are still defined in `internal/hook`, so plugins
+  scan hook events (`hook_events.go`; the hooks are still defined in the hook manager (`internal/modules/extensions/contracts/hook`), so plugins
   that register them keep loading; they never fire) and, in `contracts/summary`, the scan summary
   types the summaries route returned (`Summary_ScanSummaryItem`, ...).
 - `models/`: the tables `scan_summaries` and `shelved_local_files` in seanime.db, registered by

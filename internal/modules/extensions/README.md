@@ -9,12 +9,11 @@ prompt manager) without its global `plugin.GlobalAppContext`, the third (#299) t
 runtime and its bindings (`internal/goja`, without their package variables) and made the
 extension bank an interface whose change notices go through the event bus, and the fourth (#306)
 made the hook manager an instance the module creates, which core passes to everything that
-triggers a plugin hook, instead of the global `hook.GlobalHookManager`. Still legacy packages, to
-move in a follow-up once the open changes to the files they touch are merged: the hook manager's
-types (`internal/hook`, with an unexported fallback manager that only the plugin test helper
-`InitTestPlugin` still sets) and the runtime helpers the plugin API and the bindings share
-(`internal/util/goja`: schedulers, the runtime lock, whose per-VM registry is a package variable
-the `fetch` binding uses).
+triggers a plugin hook, instead of the global `hook.GlobalHookManager`. The fifth (#324) moved
+the last two legacy packages in: the hook manager's types (`internal/hook`, now
+`contracts/hook`, without its package-level fallback manager) and the runtime helpers the plugin
+API and the bindings share (`internal/util/goja`, now `application/gojautil`, without its
+package-level per-runtime lock registry).
 
 - `module.go` (only `internal/host` imports it): `New(Deps)` builds the hook manager, the extension
   bank (on the server's event bus) and the extension repository; `core.NewApp` calls host's
@@ -51,11 +50,14 @@ the `fetch` binding uses).
   tools without the server's bus use `bank.NewStandalone()`.
 - `application/gojaruntime` (package `goja_runtime`, was `internal/goja/goja_runtime`, S-18b (c)):
   the pools of JavaScript VMs: one private pool per load of an extension or plugin
-  (`NewPrivatePool`, `Pool.Run` under the VM's `RuntimeLock`, `DeletePool` only of the load's own
-  pool, #285), and the shared pool. `application/gojabindings` (package `goja_bindings`, was
-  `internal/goja/goja_bindings`): what extensions get besides the plugin API: `fetch` (its
-  promises settled on the VM's own scheduler or under its `RuntimeLock`, #283), ChromeDP (also in
-  a scheduler variant for the plugin UI), crypto, the HTML document parser, `FormData`,
+  (`NewPrivatePool`, `Pool.Run` under the VM's lock, `DeletePool` only of the load's own
+  pool, #285), and the shared pool. The manager owns the lock of each of its runtimes
+  (`Manager.RuntimeLock(vm)`, a `gojautil.RuntimeLocks`; a package-level registry until S-18b (e))
+  and gives it to the bindings that settle results from other goroutines.
+  `application/gojabindings` (package `goja_bindings`, was `internal/goja/goja_bindings`): what
+  extensions get besides the plugin API: `fetch` (its promises settled on the VM's own scheduler
+  or under the VM's lock, which `BindFetch` is given, #283), ChromeDP (also in a scheduler
+  variant for the plugin UI; `BindChromeDP` is given the lock too), crypto, the HTML document parser, `FormData`,
   `AbortController`, the console, `$scannerUtils` and the torrent helpers. Import them with their
   package names written out. No package variables: the fetch client is built per request (each
   request used a clone with its own transport and cookie jar anyway), the always-allowed domains
@@ -63,6 +65,12 @@ the `fetch` binding uses).
   redirect a fetch follows is checked like its first URL, and where it connects
   (`fetch_redirect_guard.go`); both fetch clients check TLS certificates (#302, see
   `docs/features/extension-network-access.md`).
+- `application/gojautil` (package `gojautil`, was `internal/util/goja`, S-18b (e)): what the
+  runtime, the bindings, the repository and the plugin API share to run code on a VM safely: the
+  `Scheduler` that owns a VM (the plugin UI's, with the timer queue of #307 on top in
+  `plugin/ui`), the `RuntimeQueue` of a VM owned through its lock, `RuntimeLocks` (the lock of
+  each VM; the runtime manager owns one), `$await` and the promise helpers, the mutable bindings.
+  No package variables.
 - `application/plugin` (package `plugin`, was `internal/plugin`, S-18b (b)): the plugin API, what
   plugins call in JavaScript (`$storage`, `$anilist`, `$database`, `$system`, `ctx.anime`,
   `ctx.playback`…), bound from the plugin app context (`AppContext`, `NewAppContext`), which holds
@@ -91,6 +99,11 @@ the `fetch` binding uses).
   JSON shapes are a public contract.
 - `contracts/hook_resolver`: the base of every hook event (`Event`, `Resolver`) that plugins
   listen to.
+- `contracts/hook` (package `hook`, was `internal/hook`, S-18b (e)): the hook manager
+  (`hook.Manager`, one hook per event plugins can listen to), the hook type (`Bind`, `Unbind`,
+  `Trigger`), `TriggerHook`, and `hook/hooktest`, the recorder of the hook characterization
+  tests. It is in the contracts because other modules and legacy code trigger hooks. Its types
+  have no TypeScript prefix, as before (codegen row).
 - `contracts/` also has the custom source contract (`CustomSourceExtension`), and
   `contracts/hibike/{customsource,tracker}` the custom source and tracker provider types. They use
   AniList's types, so they could only move here (S-17b) once those had a contracts package
@@ -101,7 +114,7 @@ the `fetch` binding uses).
 ## The hook manager (S-18b (d))
 
 Plugins react to what the server does through hooks (`$app.onGetAnime(...)`…). The hook manager
-(type `hook.Manager`, still in the legacy package `internal/hook`) is created once, by `New`, and
+(type `hook.Manager`, in `contracts/hook` since S-18b (e)) is created once, by `New`, and
 passed on:
 
 - to the extension repository, which sets it on the plugin app context
@@ -121,9 +134,11 @@ passed on:
 
 The hooks themselves, their order, their events and the lifecycle fixes (#283, #290: unbinding
 under the hook's write lock, `Trigger` copying the handlers under its read lock, one VM pool per
-load) didn't change. Code built without a manager falls back to an unexported package-level one
-(`hook.OrLegacyGlobal`); the server never does (`TestServerCodeAlwaysPassesTheHookManager` reads
-its source), only tests, mainly `InitTestPlugin` through the deprecated `hook.SetGlobalHookManager`.
+load) didn't change. There is no package-level manager at all since S-18b (e): code built without
+a manager (tests only; `TestServerCodeAlwaysPassesTheHookManager` reads the server's source)
+triggers its hooks on none (`hook.OrNone`: nothing runs, the code goes on), a plugin app context
+the repository didn't build gets its own on first use, and the plugin test helper
+`InitTestPlugin` gives the plugin and the AniList platform it builds the test's own manager.
 
 **Package names didn't change** when the code moved (`extension`, `hibiketorrent`,
 `hook_resolver`…), so code that uses them only changed its import path. Import `contracts` with

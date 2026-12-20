@@ -1,12 +1,12 @@
 package hook_test
 
 // Garceslab Anime (refactor step S-18b (d)): the server passes its hook manager to every place
-// that triggers a hook. Code built without one falls back to the deprecated global
-// (hook.OrLegacyGlobal), which only tests may rely on, so nothing would notice server code that
-// forgets to pass it: its hooks would silently stop reaching plugins. This test reads the
-// server's source (not the tests) and fails when an options struct or struct with a HookManager
-// field is built without it, when a function that takes the manager is given a literal nil, or
-// when the platform constructor without a manager is used.
+// that triggers a hook. Code built without one triggers its hooks on none (hook.OrNone), which
+// only tests may rely on, so nothing would notice server code that forgets to pass it: its hooks
+// would silently stop reaching plugins. This test reads the server's source (not the tests) and
+// fails when an options struct or struct with a HookManager field is built without it, or when a
+// function that takes the manager is given a literal nil. (The platform constructor without a
+// manager, NewAnilistPlatform, is gone since S-18b (e).)
 
 import (
 	"go/ast"
@@ -107,9 +107,6 @@ func TestServerCodeAlwaysPassesTheHookManager(t *testing.T) {
 		}
 		ast.Inspect(f.file, func(n ast.Node) bool {
 			switch n := n.(type) {
-			case *ast.FuncDecl:
-				// The constructor without a manager is the fallback itself.
-				return n.Name.Name != "NewAnilistPlatform"
 			case *ast.CompositeLit:
 				key := typeKey(n.Type)
 				if key == "" || !withHooks[key] {
@@ -138,9 +135,6 @@ func TestServerCodeAlwaysPassesTheHookManager(t *testing.T) {
 					name = fn.Name
 				case *ast.SelectorExpr:
 					name = fn.Sel.Name
-				}
-				if name == "NewAnilistPlatform" {
-					problems = append(problems, f.position(n.Pos())+": NewAnilistPlatform builds the platform without the hook manager; use NewAnilistPlatformWithHooks")
 				}
 				if idx, ok := hookParams[name]; ok && idx < len(n.Args) {
 					if v, ok := n.Args[idx].(*ast.Ident); ok && v.Name == "nil" {

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"seanime/internal/catalog/customsource"
 	"seanime/internal/database/db"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"time"
@@ -19,7 +19,7 @@ import (
 
 type PlatformHelper struct {
 	logger *zerolog.Logger
-	// hooks is the hook manager its hooks run on (S-18b (d); nil: the deprecated fallback).
+	// hooks is the hook manager its hooks run on (S-18b (d); nil: no plugin hears them, tests only).
 	hooks               hook.Manager
 	customSourceManager *customsource.Manager
 	baseAnimeCache      *result.BoundedCache[int, *anilist.BaseAnime]
@@ -45,7 +45,7 @@ func NewPlatformHelper(hooks hook.Manager, extensionBankRef *util.Ref[extension.
 
 // hookManager is the hook manager the helper's hooks run on.
 func (h *PlatformHelper) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(h.hooks)
+	return hook.OrNone(h.hooks)
 }
 
 func (h *PlatformHelper) Close() {

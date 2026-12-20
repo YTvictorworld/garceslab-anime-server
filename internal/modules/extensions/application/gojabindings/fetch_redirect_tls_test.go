@@ -8,11 +8,12 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"
@@ -43,11 +44,11 @@ func runFetch(t *testing.T, allowedDomains []string, rootCAs *x509.CertPool, js 
 func runFetchWith(t *testing.T, allowedDomains []string, setup func(f *Fetch), js string) fetchOutcome {
 	t.Helper()
 	vm := goja.New()
-	f := BindFetch("", vm, allowedDomains)
+	lock := new(sync.Mutex)
+	f := BindFetch("", vm, lock, allowedDomains)
 	setup(f)
 	defer f.Close()
 
-	lock := gojautil.RuntimeLock(vm)
 	lock.Lock()
 	val, err := vm.RunString(js)
 	var promise *goja.Promise

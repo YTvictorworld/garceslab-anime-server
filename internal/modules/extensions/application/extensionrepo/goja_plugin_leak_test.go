@@ -9,11 +9,11 @@ import (
 	"time"
 
 	"seanime/internal/events"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/testutil/leakcheck"
 
 	"github.com/dop251/goja"

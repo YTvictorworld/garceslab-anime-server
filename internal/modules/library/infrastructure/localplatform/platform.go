@@ -10,9 +10,9 @@ import (
 	"errors"
 	"fmt"
 	"seanime/internal/catalog/customsource"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/profiles/metadata"
 	"strconv"
 	"sync"
@@ -31,7 +31,7 @@ type Platform struct {
 	meta      *metadata.Service
 	logger    *zerolog.Logger
 	now       func() time.Time
-	// hooks is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+	// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 	hooks hook.Manager
 
 	writeMu sync.Mutex // serializes the writes of this profile
@@ -69,7 +69,7 @@ func New(opts Options) *Platform {
 
 // hookManager is the hook manager the platform's hooks run on.
 func (p *Platform) hookManager() hook.Manager {
-	return hook.OrLegacyGlobal(p.hooks)
+	return hook.OrNone(p.hooks)
 }
 
 func (p *Platform) ProfileID() int64 { return p.profileID }

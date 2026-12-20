@@ -2,9 +2,9 @@ package anime
 
 import (
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/limiter"
 	"sort"
@@ -32,13 +32,13 @@ type (
 	NewUpcomingEpisodesOptions struct {
 		AnimeCollection     *anilist.AnimeCollection
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
 
 func NewUpcomingEpisodes(opts *NewUpcomingEpisodesOptions) *UpcomingEpisodes {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	upcoming := new(UpcomingEpisodes)
 
 	reqEvent := new(UpcomingEpisodesRequestedEvent)

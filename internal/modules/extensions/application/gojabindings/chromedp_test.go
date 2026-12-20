@@ -7,6 +7,7 @@ import (
 	"os"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
+	"sync"
 	"testing"
 	"time"
 
@@ -32,7 +33,7 @@ func setupChromeVMWithServer(t *testing.T) (*goja.Runtime, *ChromeDP, *httptest.
 	requireChrome(t)
 
 	vm := goja.New()
-	chrome := BindChromeDP(vm)
+	chrome := BindChromeDP(vm, new(sync.Mutex))
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
@@ -804,7 +805,7 @@ done:
 
 func BenchmarkChromeDPScrape(b *testing.B) {
 	vm := goja.New()
-	chrome := BindChromeDP(vm)
+	chrome := BindChromeDP(vm, new(sync.Mutex))
 	defer chrome.Close()
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

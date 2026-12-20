@@ -3,9 +3,9 @@ package plugin
 import (
 	"errors"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
-	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"

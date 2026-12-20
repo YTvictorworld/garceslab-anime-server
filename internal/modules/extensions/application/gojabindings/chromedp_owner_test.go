@@ -1,10 +1,11 @@
 package goja_bindings
 
 import (
+	"sync"
 	"testing"
 	"time"
 
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"
@@ -16,10 +17,10 @@ import (
 // away, at the same time as the owner.
 func TestChromeDPResponsesWaitForTheRuntimeOwner(t *testing.T) {
 	vm := goja.New()
-	c := BindChromeDP(vm)
+	lock := new(sync.Mutex) // the runtime's lock
+	c := BindChromeDP(vm, lock)
 	t.Cleanup(c.Close)
 
-	lock := gojautil.RuntimeLock(vm)
 	lock.Lock() // the owner is using vm
 
 	ran := make(chan struct{})

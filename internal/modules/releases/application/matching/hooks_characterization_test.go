@@ -7,10 +7,10 @@ package matching
 
 import (
 	"fmt"
-	"seanime/internal/hook"
-	"seanime/internal/hook/hooktest"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testmocks"
 	"seanime/internal/util"

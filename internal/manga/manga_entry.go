@@ -3,9 +3,9 @@ package manga
 import (
 	"context"
 	"errors"
-	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 
@@ -40,14 +40,14 @@ type (
 		FileCacher      *filecache.Cacher
 		MangaCollection *anilist.MangaCollection
 		PlatformRef     *util.Ref[platform.Platform]
-		// HookManager is the server's hook manager (S-18b (d); nil: the deprecated fallback).
+		// HookManager is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		HookManager hook.Manager
 	}
 )
 
 // NewEntry creates a new manga entry.
 func NewEntry(ctx context.Context, opts *NewEntryOptions) (entry *Entry, err error) {
-	hooks := hook.OrLegacyGlobal(opts.HookManager)
+	hooks := hook.OrNone(opts.HookManager)
 	entry = &Entry{
 		MediaId: opts.MediaId,
 	}

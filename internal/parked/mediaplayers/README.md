@@ -40,7 +40,7 @@ its own per-device tracking.
 - `contracts/`: the `Player` port that mpv, VLC, MPC-HC and IINA were adapters of, the
   `ManualTracking` interface, the `PlaybackStatus` the players reported, and the hook event types
   (`hook_events.go`, and `playbackmanager/hook_events.go` for the playback manager's, generated as
-  `PlaybackManager_*`). The hooks are still defined in `internal/hook`, so plugins that register
+  `PlaybackManager_*`). The hooks are still defined in the hook manager (`internal/modules/extensions/contracts/hook`), so plugins that register
   them keep loading; they never fire.
 - `module.go`: the switched-off implementation (`Player()` and `ManualTracking()` return
   `ErrParked`) and the module `internal/host` lists, which mounts the routes.

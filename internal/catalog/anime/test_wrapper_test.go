@@ -29,7 +29,7 @@ func newAnimeTestWrapper(t *testing.T) *animeTestWrapper {
 	logger := util.NewLogger()
 	database := env.MustNewDatabase(logger)
 	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatformWithHooks(nil, anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	require.NoError(t, err)
 

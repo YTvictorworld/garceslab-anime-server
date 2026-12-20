@@ -4,9 +4,9 @@ import (
 	"seanime/internal/events"
 	anime "seanime/internal/library/entries"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/shared/parking"
-	gojautil "seanime/internal/util/goja"
 	"strconv"
 
 	"github.com/dop251/goja"

@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"seanime/internal/events"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"

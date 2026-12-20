@@ -4,14 +4,12 @@ import (
 	"context"
 	"testing"
 
-	gojautil "seanime/internal/util/goja"
-
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
 
-// Garceslab Anime (#154): a hook holds its runtime's RuntimeLock while it runs, so callbacks bound
+// Garceslab Anime (#154): a hook holds its runtime's lock (Manager.RuntimeLock) while it runs, so callbacks bound
 // to that runtime wait for it.
 func TestRunHoldsTheRuntimeLock(t *testing.T) {
 	logger := zerolog.Nop()
@@ -20,7 +18,7 @@ func TestRunHoldsTheRuntimeLock(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NoError(t, m.Run(context.Background(), "ext", func(vm *goja.Runtime) error {
-		require.False(t, gojautil.RuntimeLock(vm).TryLock(), "the runtime lock is free while the hook runs")
+		require.False(t, m.RuntimeLock(vm).TryLock(), "the runtime lock is free while the hook runs")
 		return nil
 	}))
 }
@@ -42,7 +40,7 @@ func TestRunSkipsRuntimesBusyWithCallbacks(t *testing.T) {
 			break
 		}
 		r := v.(*goja.Runtime)
-		gojautil.RuntimeLock(r).Lock()
+		m.RuntimeLock(r).Lock()
 		busy = append(busy, r)
 	}
 	require.NotEmpty(t, busy)
@@ -59,7 +57,7 @@ func TestRunSkipsRuntimesBusyWithCallbacks(t *testing.T) {
 	require.EqualValues(t, 1, pool.Stats()["created"])
 
 	for _, r := range busy {
-		gojautil.RuntimeLock(r).Unlock()
+		m.RuntimeLock(r).Unlock()
 	}
 }
 
@@ -85,4 +83,22 @@ func TestDeletePoolKeepsTheNextLoadsPool(t *testing.T) {
 	m.DeletePool("ext", next)
 	_, ok = m.getPluginPool("ext")
 	require.False(t, ok)
+}
+
+// Garceslab Anime (S-18b (e)): the runtime lock registry is the manager's: the same lock for the
+// same runtime, its own for another manager, and the pools of the shared pool use it too.
+func TestRuntimeLockIsTheManagers(t *testing.T) {
+	logger := zerolog.Nop()
+	m, other := NewManager(&logger), NewManager(&logger)
+	vm := goja.New()
+	require.Same(t, m.RuntimeLock(vm), m.RuntimeLock(vm))
+	require.NotSame(t, m.RuntimeLock(vm), other.RuntimeLock(vm))
+
+	_, err := m.GetOrCreateSharedPool(goja.New)
+	require.NoError(t, err)
+	r, lock, err := m.basePool.getOwned(context.Background())
+	require.NoError(t, err)
+	require.Same(t, m.RuntimeLock(r), lock, "the shared pool takes the manager's lock of its runtimes")
+	lock.Unlock()
+	m.basePool.Put(r)
 }

@@ -8,11 +8,11 @@ package anime_test
 import (
 	"fmt"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/hook"
-	"seanime/internal/hook/hooktest"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extbank "seanime/internal/modules/extensions/application/bank"
+	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/modules/extensions/contracts/hook/hooktest"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
