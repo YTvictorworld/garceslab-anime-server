@@ -107,7 +107,7 @@ appLoop:
 			core.RunEchoServer(app, echoApp)
 
 			// Run the jobs in the background
-			cron.RunJobs(app)
+			cron.RunJobs(cronApp{app: app})
 
 			select {
 			case <-selfupdater.Started():

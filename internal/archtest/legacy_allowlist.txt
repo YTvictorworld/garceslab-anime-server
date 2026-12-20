@@ -14,7 +14,6 @@
 #         internal/modules/<m>/infrastructure, internal/shared/sqlitex and
 #         internal/parked/<x>/models do.
 
-core internal/cron internal/core
 core internal/handlers internal/core
 core mobile internal/core
 gorm internal/database/db github.com/glebarez/sqlite
