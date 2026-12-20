@@ -7155,12 +7155,12 @@
         "comments": []
       },
       {
-        "name": "Schemas",
-        "jsonName": "Schemas",
-        "goType": "[]sqlitex.ModuleSchema",
-        "typescriptType": "Array\u003cModuleSchema\u003e",
-        "usedTypescriptType": "ModuleSchema",
-        "usedStructName": "sqlitex.ModuleSchema",
+        "name": "Models",
+        "jsonName": "Models",
+        "goType": "[]OwnedModels",
+        "typescriptType": "Array\u003cDB_OwnedModels\u003e",
+        "usedTypescriptType": "DB_OwnedModels",
+        "usedStructName": "db.OwnedModels",
         "required": false,
         "public": true,
         "comments": []
