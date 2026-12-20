@@ -4172,7 +4172,33 @@
         "typescriptType": "Array\u003cany\u003e",
         "required": false,
         "public": true,
+        "comments": [
+          " run when the server stops, last added first (#325)"
+        ]
+      },
+      {
+        "name": "cleanupsMu",
+        "jsonName": "cleanupsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
         "comments": []
+      },
+      {
+        "name": "background",
+        "jsonName": "background",
+        "goType": "backgroundWork",
+        "typescriptType": "INTERNAL_backgroundWork",
+        "usedTypescriptType": "INTERNAL_backgroundWork",
+        "usedStructName": "core.backgroundWork",
+        "required": true,
+        "public": false,
+        "comments": [
+          " RunInBackground's work, waited for on stop (#325)"
+        ]
       },
       {
         "name": "OnRefreshAnilistCollectionFuncs",

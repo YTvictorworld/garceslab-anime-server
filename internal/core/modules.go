@@ -430,7 +430,7 @@ func (a *App) InitOrRefreshTorrentstreamSettings() {
 		//})
 	}
 
-	a.Cleanups = append(a.Cleanups, func() {
+	a.AddCleanupFunction(func() {
 		a.TorrentstreamRepository.Shutdown()
 	})
 

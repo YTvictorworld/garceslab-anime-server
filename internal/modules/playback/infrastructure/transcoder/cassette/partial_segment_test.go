@@ -48,9 +48,17 @@ read -r _ || true`)
 		return err == nil
 	}, 5*time.Second, time.Millisecond, "ffmpeg never started its third segment")
 
-	// The pipeline is stopped while ffmpeg is in the middle of segment 2.
+	// The pipeline is stopped while ffmpeg is in the middle of segment 2, once the server has
+	// read ffmpeg's line for segment 1 (#326): the marker file above only says ffmpeg wrote
+	// that line, and a stop that lands before the server reads it rightly drops it.
 	s := c.getSessionByPath(testMediaPath)
 	require.NotNil(t, s)
+	first := pipelineOf(s, false)
+	require.NotNil(t, first)
+	require.Eventually(t, func() bool {
+		_, finished := s.finishedSegments(first.reuseKey)[1]
+		return first.segments.IsReady(1) && finished
+	}, 5*time.Second, time.Millisecond, "segment 1 was never marked ready")
 	s.Kill()
 
 	// The next pipeline of the file reuses the finished segments, not the half-written one.

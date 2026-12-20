@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -121,26 +122,7 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 		return h.RespondWithError(c, err)
 	}
 
-	if b.EnableTorrentStreaming {
-		go func() {
-			defer util.HandlePanicThen(func() {})
-			enableTorrentStreamingFromGettingStarted(h.App.Database)
-		}()
-	}
-
-	if b.EnableTranscode {
-		go func() {
-			defer util.HandlePanicThen(func() {})
-			enableTranscodingFromGettingStarted(h.App.Database)
-		}()
-	}
-
-	if b.DebridProvider != "" && b.DebridProvider != "none" {
-		go func() {
-			defer util.HandlePanicThen(func() {})
-			enableDebridFromGettingStarted(h.App.Database, b.DebridProvider, b.DebridApiKey)
-		}()
-	}
+	h.saveGettingStartedStreamingChoices(b.EnableTorrentStreaming, b.EnableTranscode, b.DebridProvider, b.DebridApiKey)
 
 	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
@@ -150,6 +132,29 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 	h.App.InitOrRefreshModules()
 
 	return h.RespondWithData(c, status)
+}
+
+// saveGettingStartedStreamingChoices turns on, in the background, the streaming the first setup
+// chose: torrent streaming, transcoding, a debrid service. The saves go through the app's tracked
+// background work (#325), which stopping the server waits for; they were bare goroutines that
+// a shutdown right after the first setup could cut off.
+func (h *Handler) saveGettingStartedStreamingChoices(torrentStreaming, transcode bool, debridProvider, debridApiKey string) {
+	database := h.App.Database
+	if torrentStreaming {
+		h.App.RunInBackground("first setup: torrent streaming", func(context.Context) {
+			enableTorrentStreamingFromGettingStarted(database)
+		})
+	}
+	if transcode {
+		h.App.RunInBackground("first setup: transcoding", func(context.Context) {
+			enableTranscodingFromGettingStarted(database)
+		})
+	}
+	if debridProvider != "" && debridProvider != "none" {
+		h.App.RunInBackground("first setup: debrid", func(context.Context) {
+			enableDebridFromGettingStarted(database, debridProvider, debridApiKey)
+		})
+	}
 }
 
 // enableDebridFromGettingStarted turns on the debrid provider chosen in the first setup, if the

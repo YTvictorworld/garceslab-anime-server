@@ -270,7 +270,10 @@ middleware, **the modules' `Start`** (in list order), the HTTP server and the cr
   database can't open.
 - **Shutdown** is unchanged: on SIGINT or SIGTERM (`docker stop`), the logger's signal handler
   writes the log buffer to the log file and exits with code 0. When the self-updater takes over,
-  the modules stop in reverse order, then the event bus closes, then `core.App`'s cleanups run.
+  the modules stop in reverse order, then the event bus closes, then `core.App`'s cleanups run,
+  last added first (#325): the playback module and the other parts built after the app stop, the
+  work started with `App.RunInBackground` is waited for, and the databases `NewApp` opened
+  (`profiles.db`) close last.
   Calling the modules' `Stop` on SIGTERM too is left for the first module that has something to
   stop.
 - `internal/host/run_test.go` is the startup smoke test: it starts the real server on an empty

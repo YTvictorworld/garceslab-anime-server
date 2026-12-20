@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/http"
 	"seanime/internal/modules/playback/application/debridstream"
+	"seanime/internal/modules/profiles/contracts/sessions"
 	"strings"
 	"sync"
 	"testing"
@@ -117,7 +118,11 @@ func TestCharacterizationPlaybackStartFlow(t *testing.T) {
 	s.viewers(tokens["Ana"])
 	provider.fail("item-a1")
 	close(provider.gate("item-a1"))
-	s.after("Ana's link fails: her session ends", func() bool { return !sessionOf("tv-ana") })
+	// The registry removes the session, then sends viewer-session-ended outside its lock (#326):
+	// wait for both, or the event can land in the next step.
+	s.after("Ana's link fails: her session ends", func() bool {
+		return !sessionOf("tv-ana") && ws.has("tv-ana", sessions.EventSessionEnded, "Reason:failed MediaID:1")
+	})
 	s.viewers(tokens["Ana"])
 
 	start("Bob starts a stream through the server", "Bob", 2, "b2", "")
