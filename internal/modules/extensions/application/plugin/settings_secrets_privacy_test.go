@@ -105,7 +105,7 @@ func (w *settingsWriter) call(name string, args ...interface{}) (string, prompt.
 			}
 		}
 		return false
-	}, 2*time.Second, 10*time.Millisecond, "%s %v: no new prompt (a cached grant)", name, args)
+	}, settingsCallDeadline, 5*time.Millisecond, "%s %v: no new prompt (a cached grant)", name, args)
 	allowSettingsPrompt(w.ws, request.ID)
 	promise := w.fulfilled(ret)
 	var out string
@@ -252,7 +252,7 @@ func TestAppSettingsPromptsNameEverySettingsSecretChange(t *testing.T) {
 				}
 			}
 			return false
-		}, 2*time.Second, 10*time.Millisecond)
+		}, settingsCallDeadline, 5*time.Millisecond)
 		allowSettingsPrompt(ws, request.ID)
 		// Wait for the call to end (its save fails to decode the object) before the next one, so
 		// no two settings calls run at once.
@@ -263,7 +263,7 @@ func TestAppSettingsPromptsNameEverySettingsSecretChange(t *testing.T) {
 				return nil
 			})
 			return settled
-		}, 2*time.Second, 10*time.Millisecond, "the nested write never ended")
+		}, settingsCallDeadline, 5*time.Millisecond, "the nested write never ended")
 		b, _ := json.Marshal(request)
 		require.NotContains(t, string(b), fakePluginNewSecret+"-nested", "the prompt shows a nested value")
 	}

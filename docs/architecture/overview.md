@@ -352,7 +352,7 @@ race between a save and the readers).
   place before saving them (it saves a changed copy now).
 - **Still to do** (not part of S-07): the transcoding settings cache moved to a store in S-15 (d)
   (`core.SettingsStores.Mediastream`); the torrent streaming one (`CurrTorrentstreamSettings`)
-  is still a package variable; legacy code still changes the
+  became a store each `Database` creates for itself (#304); legacy code still changes the
   settings value it got in place before saving (#205)
   (the store can't prevent that race: the rule is to build a new value and save it); and each
   module will read only its own section through a small interface when it moves (PLAN §4.7 bis).

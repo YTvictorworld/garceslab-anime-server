@@ -116,8 +116,8 @@ Races fixed so far, and the pattern to avoid:
   requests read it. Build a changed copy (`next := *prev`) and save it, or swap it into the cache
   (`ReplaceCachedMediastreamSettings`). The transcoding settings are cached in a settings store
   since S-15 (d) (`Database.MediastreamSettingsStore`, a compare-and-swap replaces the cached
-  value); the torrent streaming cache (`CurrTorrentstreamSettings`) is read and written under a
-  lock. Regression tests (`-race`): `handlers/getting_started_player_settings_test.go`,
+  value); the torrent streaming settings are cached in a store each database creates for itself
+  (#304; it was the package variable `CurrTorrentstreamSettings`, read and written under a lock). Regression tests (`-race`): `handlers/getting_started_player_settings_test.go`,
   `modules/playback/infrastructure/transcoder/settings_copy_test.go`,
   `database/db/player_settings_race_test.go`.
 - **A settings save restarts the transcoder while the player reads it** (#243): the transcoder's
@@ -1006,6 +1006,15 @@ it takes):
   and `TestGojaPluginSetTimeoutCancelledAfterItsDelayPassedNeverRuns` (they keep the plugin busy
   past the delays). `TestGojaPluginContextDXHelpers` waits for the debounced value instead of
   expecting it before a later timer.
+- **No settings cache shared by every database** (#304): the torrent streaming settings were
+  cached in a package variable that every `Database` in the process shared, so tests reset it
+  between runs. When `TestAppSettingsPromptsNameEverySettingsSecretChange` gave up on a settings
+  call after one second, the cleanup reset the variable while that call's save was still reading
+  it (a data race in the test run), and the next test could see the settings an earlier one
+  saved. Each database now caches its own (`TestTorrentstreamSettingsCacheBelongsToItsDatabase` in
+  `database/db/player_settings_race_test.go`), so nothing shared is reset, and the settings tests
+  wait for each call to end (`requirePromiseFulfilled`, `settingsCallDeadline`), failing at once
+  with the reason if it is rejected.
 
 ## Race detector in CI
 
