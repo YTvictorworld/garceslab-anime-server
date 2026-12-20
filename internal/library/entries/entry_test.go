@@ -5,12 +5,12 @@ import (
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/metadata_provider"
-	"seanime/internal/database/db"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/testutil/anilistfixture"
 	"seanime/internal/util"
 	"testing"
@@ -93,7 +93,7 @@ func TestEntryWithoutMetadata(t *testing.T) {
 func TestNewAnimeEntry(t *testing.T) {
 	logger := util.NewLogger()
 
-	database, err := db.NewDatabase(t.TempDir(), "test", logger)
+	database, err := testutil.OpenDatabase(t.TempDir(), "test", logger)
 	assert.NoError(t, err)
 
 	metadataProvider := metadata_provider.NewTestProvider(t, database, extbank.NewStandalone())

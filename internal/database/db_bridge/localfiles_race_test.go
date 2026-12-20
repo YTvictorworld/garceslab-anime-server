@@ -1,8 +1,8 @@
 package db_bridge
 
 import (
-	"seanime/internal/database/db"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"sync"
 	"testing"
@@ -14,7 +14,7 @@ import (
 // lock. The library, continuity and the TV read the local files while a scan or an edit saves
 // them, in other requests; run with -race, this test failed before the cache got its lock.
 func TestLocalFilesCacheConcurrentReadsAndSaves(t *testing.T) {
-	database, err := db.NewDatabase(t.TempDir(), "local_files_race", util.NewLogger())
+	database, err := testutil.OpenDatabase(t.TempDir(), "local_files_race", util.NewLogger())
 	require.NoError(t, err)
 
 	first, err := InsertLocalFiles(database, []*localfile.LocalFile{})

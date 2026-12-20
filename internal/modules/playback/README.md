@@ -181,3 +181,12 @@ aren't sent anywhere yet.
 ## Routes moved from the legacy handlers
 
 - `webapi/web.go` and the files it serves (S-19 (b), #344): the transcoder (`mediastream.go`), the video core, the playlists and torrent streaming, moved from `internal/handlers` with their file names. `WebHandler` serves them; the module root exposes them as `Web` (`NewWeb`), mounted by `internal/host` on both servers. The playlists get the anime entry and the episode collection from the library and catalog routes through ports.
+
+## Tables in seanime.db
+
+The playback module owns `mediastream_settings` in seanime.db and holds the code of the torrent
+streaming tables (`torrentstream_settings`, `torrentstream_histories`, owner
+`parked/torrentstream` in `schema_versions` and `table_owners.txt`: the torrent streaming routes
+and the debrid streams that use the history are this module's). The code is
+`infrastructure/sqlite` (`Store`, with the `TorrentstreamHistory` model) since refactor step S-19
+(c); `database.go` registers the tables (both owners, version 1).

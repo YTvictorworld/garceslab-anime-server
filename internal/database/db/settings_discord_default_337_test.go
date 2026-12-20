@@ -1,7 +1,8 @@
-package db
+package db_test
 
 import (
 	"seanime/internal/database/models"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/util"
 	"strings"
 	"testing"
@@ -16,7 +17,7 @@ import (
 // stuck: the returned value, the cache and the database row all said true.
 func TestDiscordMediaTitleStatusTurnedOffSticks(t *testing.T) {
 	dir := t.TempDir()
-	database, err := NewDatabase(dir, "settings_test", util.NewLogger())
+	database, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 	require.NoError(t, err)
 
 	in := savedSettings()
@@ -35,7 +36,7 @@ func TestDiscordMediaTitleStatusTurnedOffSticks(t *testing.T) {
 	assert.False(t, cached.Discord.RichPresenceUseMediaTitleStatus, "the cache")
 
 	// Reopen the database, as a restart of the server does.
-	reopened, err := NewDatabase(dir, "settings_test", util.NewLogger())
+	reopened, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 	require.NoError(t, err)
 	loaded, err := reopened.GetSettings()
 	require.NoError(t, err)
@@ -55,7 +56,7 @@ func TestDiscordMediaTitleStatusStartsOnForNewSettings(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
-			database, err := NewDatabase(dir, "settings_test", util.NewLogger())
+			database, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 			require.NoError(t, err)
 
 			in := savedSettings()
@@ -74,7 +75,7 @@ func TestDiscordMediaTitleStatusStartsOnForNewSettings(t *testing.T) {
 			require.NotNil(t, cached.Discord)
 			assert.True(t, cached.Discord.RichPresenceUseMediaTitleStatus, "the cache")
 
-			reopened, err := NewDatabase(dir, "settings_test", util.NewLogger())
+			reopened, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 			require.NoError(t, err)
 			loaded, err := reopened.GetSettings()
 			require.NoError(t, err)
@@ -91,7 +92,7 @@ func TestSettingsSaveAlwaysWritesTheDiscordMediaTitleStatusColumn(t *testing.T) 
 	database := newSettingsTestDatabase(t)
 	in := savedSettings()
 	in.Discord = &models.DiscordSettings{RichPresenceUseMediaTitleStatus: false}
-	stmt := database.gormdb.Session(&gorm.Session{DryRun: true}).Create(in).Statement
+	stmt := database.Handle().Gorm().Session(&gorm.Session{DryRun: true}).Create(in).Statement
 	sql := stmt.SQL.String()
 	columns := strings.Split(sql[strings.Index(sql, "(")+1:strings.Index(sql, ")")], ",")
 	for i, column := range columns {
@@ -109,20 +110,20 @@ func TestSettingsSaveAlwaysWritesTheDiscordMediaTitleStatusColumn(t *testing.T) 
 // sticks there too.
 func TestDiscordMediaTitleStatusInADatabaseFromBefore337(t *testing.T) {
 	dir := t.TempDir()
-	database, err := NewDatabase(dir, "settings_test", util.NewLogger())
+	database, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 	require.NoError(t, err)
 	_, err = database.UpsertSettings(savedSettings())
 	require.NoError(t, err)
 	// Give the column the DEFAULT the old gorm tag created, whatever the schema is now.
-	require.NoError(t, database.gormdb.Exec(
+	require.NoError(t, database.Handle().Gorm().Exec(
 		"ALTER TABLE settings RENAME COLUMN rich_presence_use_media_title_status TO old_title_status").Error)
-	require.NoError(t, database.gormdb.Exec(
+	require.NoError(t, database.Handle().Gorm().Exec(
 		"ALTER TABLE settings ADD COLUMN rich_presence_use_media_title_status numeric DEFAULT true").Error)
-	require.NoError(t, database.gormdb.Exec(
+	require.NoError(t, database.Handle().Gorm().Exec(
 		"UPDATE settings SET rich_presence_use_media_title_status = old_title_status").Error)
-	require.NoError(t, database.gormdb.Exec("ALTER TABLE settings DROP COLUMN old_title_status").Error)
+	require.NoError(t, database.Handle().Gorm().Exec("ALTER TABLE settings DROP COLUMN old_title_status").Error)
 
-	reopened, err := NewDatabase(dir, "settings_test", util.NewLogger())
+	reopened, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 	require.NoError(t, err)
 	loaded, err := reopened.GetSettings()
 	require.NoError(t, err)
@@ -133,7 +134,7 @@ func TestDiscordMediaTitleStatusInADatabaseFromBefore337(t *testing.T) {
 	_, err = reopened.UpsertSettings(loaded)
 	require.NoError(t, err)
 
-	again, err := NewDatabase(dir, "settings_test", util.NewLogger())
+	again, err := seanimedb.OpenForTests(dir, "settings_test", util.NewLogger())
 	require.NoError(t, err)
 	got, err := again.GetSettings()
 	require.NoError(t, err)

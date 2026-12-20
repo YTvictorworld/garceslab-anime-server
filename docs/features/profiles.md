@@ -116,7 +116,7 @@ The profiles module, `internal/modules/profiles/` (see its
 [README](../../internal/modules/profiles/README.md)): the service, PINs and tokens, the
 middleware, the per-profile settings, the playback lane, the viewer sessions, the profile export,
 the avatars and the profile endpoints. The per-profile lists are the library module's
-(`internal/modules/library/`); profiles.db's schema is `internal/profiles/store`. Every place
+(`internal/modules/library/`); profiles.db's schema is `internal/modules/profiles/infrastructure/store`. Every place
 where profiles touch Seanime code is listed in
 [internal/modules/profiles/HOOKS.md](../../internal/modules/profiles/HOOKS.md). Tests sit next
 to each package (`go test ./internal/modules/profiles/... ./internal/host/`).

@@ -1,2 +1,6 @@
-The database may store some structs defined outside as `[]byte` inside `models`.
-To avoid circular dependencies, we define methods that directly convert `[]byte` to the corresponding struct using the database to store/retrieve them.
+# db_bridge
+
+Legacy helpers around the app database: the local files' cache, the per-profile auto-select hooks
+and the old torrent stream history calls. Since refactor step S-19 (c) the queries are the owner
+modules' table code (library, releases, playback), reached through `db.Database`; this package
+only converts and caches.

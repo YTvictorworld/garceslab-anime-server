@@ -13,7 +13,7 @@ import (
 // DEPRECATED
 func GetLegacyPlaylists(db *db.Database) ([]*anime.LegacyPlaylist, error) {
 	var res []*models.PlaylistEntry
-	err := db.Gorm().Find(&res).Error
+	err := db.Handle().Gorm().Find(&res).Error
 	if err != nil {
 		return nil, err
 	}
@@ -43,13 +43,13 @@ func SaveLegacyPlaylist(db *db.Database, playlist *anime.LegacyPlaylist) error {
 		Value: data,
 	}
 
-	return db.Gorm().Save(playlistEntry).Error
+	return db.Handle().Gorm().Save(playlistEntry).Error
 }
 
 // DeleteLegacyPlaylist
 // DEPRECATED
 func DeleteLegacyPlaylist(db *db.Database, id uint) error {
-	return db.Gorm().Where("id = ?", id).Delete(&models.PlaylistEntry{}).Error
+	return db.Handle().Gorm().Where("id = ?", id).Delete(&models.PlaylistEntry{}).Error
 }
 
 // UpdateLegacyPlaylist
@@ -62,7 +62,7 @@ func UpdateLegacyPlaylist(db *db.Database, playlist *anime.LegacyPlaylist) error
 
 	// Get the playlist entry
 	playlistEntry := &models.PlaylistEntry{}
-	if err := db.Gorm().Where("id = ?", playlist.DbId).First(playlistEntry).Error; err != nil {
+	if err := db.Handle().Gorm().Where("id = ?", playlist.DbId).First(playlistEntry).Error; err != nil {
 		return err
 	}
 
@@ -70,14 +70,14 @@ func UpdateLegacyPlaylist(db *db.Database, playlist *anime.LegacyPlaylist) error
 	playlistEntry.Name = playlist.Name
 	playlistEntry.Value = data
 
-	return db.Gorm().Save(playlistEntry).Error
+	return db.Handle().Gorm().Save(playlistEntry).Error
 }
 
 // GetLegacyPlaylist
 // DEPRECATED
 func GetLegacyPlaylist(db *db.Database, id uint) (*anime.LegacyPlaylist, error) {
 	playlistEntry := &models.PlaylistEntry{}
-	if err := db.Gorm().Where("id = ?", id).First(playlistEntry).Error; err != nil {
+	if err := db.Handle().Gorm().Where("id = ?", id).First(playlistEntry).Error; err != nil {
 		return nil, err
 	}
 

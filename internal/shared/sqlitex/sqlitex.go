@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glebarez/sqlite"
+	"github.com/rs/zerolog"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 )
@@ -33,6 +34,22 @@ type Options struct {
 	MaxOpenConns    int
 	MaxIdleConns    int
 	ConnMaxLifetime time.Duration
+
+	// The options below keep seanime.db opening exactly as internal/database/db opened it before
+	// refactor step S-19 (c); profiles.db leaves them unset.
+
+	// Pragmas, when set, is the `_pragma=` part of the connection string as it is, instead of
+	// DSNPragmas(opts) (seanime.db sets busy_timeout before journal_mode).
+	Pragmas string
+	// Logger, when set, logs GORM's errors to it (error level, slow queries over a second, no
+	// "record not found"); nil discards GORM's logs.
+	Logger *zerolog.Logger
+	// DefaultTransactions keeps GORM's default transaction around each write (GORM's
+	// SkipDefaultTransaction is false); false skips it.
+	DefaultTransactions bool
+	// PoolForMemory applies MaxOpenConns, MaxIdleConns and ConnMaxLifetime to Memory too, instead
+	// of one connection.
+	PoolForMemory bool
 }
 
 // DB is an open database file.
@@ -61,9 +78,26 @@ func DSNPragmas(opts Options) string {
 // Open opens (or creates) the database at path (Memory for an in-memory one) with opts. The
 // folder must exist.
 func Open(path string, opts Options) (*DB, error) {
-	gdb, err := gorm.Open(sqlite.Open(path+"?"+DSNPragmas(opts)), &gorm.Config{
-		Logger:                 gormlogger.Discard,
-		SkipDefaultTransaction: true,
+	pragmas := opts.Pragmas
+	if pragmas == "" {
+		pragmas = DSNPragmas(opts)
+	}
+	var logger gormlogger.Interface = gormlogger.Discard
+	if opts.Logger != nil {
+		logger = gormlogger.New(
+			opts.Logger,
+			gormlogger.Config{
+				SlowThreshold:             time.Second,
+				LogLevel:                  gormlogger.Error,
+				IgnoreRecordNotFoundError: true,
+				ParameterizedQueries:      false,
+				Colorful:                  true,
+			},
+		)
+	}
+	gdb, err := gorm.Open(sqlite.Open(path+"?"+pragmas), &gorm.Config{
+		Logger:                 logger,
+		SkipDefaultTransaction: !opts.DefaultTransactions,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("sqlitex: open %s: %w", path, err)
@@ -72,7 +106,7 @@ func Open(path string, opts Options) (*DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if path == Memory {
+	if path == Memory && !opts.PoolForMemory {
 		// Every connection to ":memory:" is a separate database.
 		sqlDB.SetMaxOpenConns(1)
 	} else {
@@ -105,6 +139,12 @@ func checkForeignKeys(gdb *gorm.DB) error {
 		return ErrForeignKeysDisabled
 	}
 	return nil
+}
+
+// IsRecordNotFound reports whether err says a looked-up row doesn't exist, for code that doesn't
+// import GORM.
+func IsRecordNotFound(err error) bool {
+	return errors.Is(err, gorm.ErrRecordNotFound)
 }
 
 // Gorm returns the GORM handle. Only the owner's infrastructure uses it.

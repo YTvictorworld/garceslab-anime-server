@@ -221,3 +221,14 @@ func AutoMigrate(models ...any) func(tx *gorm.DB) error {
 		return tx.AutoMigrate(models...)
 	}
 }
+
+// OwnedModels are the GORM models of one owner's tables in a file migrated with GORM's AutoMigrate
+// (seanime.db), with the owner's versions after 1 (version 1 is AutoMigrate of the models).
+type OwnedModels struct {
+	// Owner is the module or parked feature that owns the tables
+	// (internal/archtest/table_owners.txt); its name in schema_versions.
+	Owner  string
+	Models []any
+	// Later are the owner's versions after 1, in order. Never change a released one: add the next.
+	Later []Migration
+}

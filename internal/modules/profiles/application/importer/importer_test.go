@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/library/application/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
@@ -14,9 +15,9 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/infrastructure/settings"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"testing"
 	"time"
 
@@ -36,13 +37,13 @@ type env struct {
 
 func newEnv(t *testing.T) *env {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
-	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
+	meta, err := metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB())})
 	require.NoError(t, err)
 	return &env{svc: svc, st: st, db: st.DB(), meta: meta, fake: fake, lists: library.NewProfileLists(st.Handle(), svc, meta, fake, nil, nil, nil)}
 }

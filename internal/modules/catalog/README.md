@@ -133,11 +133,16 @@ replaces it in `Episode`) to be a contract first.
 
 ## The catalog's tables
 
-`internal/archtest/table_owners.txt` gives the catalog seven tables. None of them moved in phase
-5: their model, their migration and their repository are shared legacy code, and moving them
-would need legacy callers to import `infrastructure/` (an archtest violation) or a new exception
-in `legacy_allowlist.txt` (not allowed). Nothing about them changed (names, columns, migrations,
-database file).
+`internal/archtest/table_owners.txt` gives the catalog seven tables. **Since S-19 (c)** their code
+is in `infrastructure/sqlite`: `Store` (accounts, MAL, fillers with their cache, custom source
+collections, metadata parents, the unused tokens: the app database's catalog part, built by host
+through `NewSeanimeDBStore` in `database.go`, which also registers the tables with
+`SeanimeDBTables`) and `Snapshots` (`media_snapshots` in profiles.db, `contracts.MediaSnapshots`,
+used by the metadata service of `internal/profiles/metadata`). The models only that code uses
+(`MediaFiller`, `CustomSourceIdentifier`, `Token`) moved with it; `Account`, `Mal`,
+`CustomSourceCollection` and `MediaMetadataParent` stay in `internal/database/models` (legacy code
+and the API use them). Nothing about the tables changed (names, columns, migrations, database
+file). What follows is the state before S-19 (c), kept for the record.
 
 | Table (database) | Model | Repository | Callers | What moving it needs |
 |---|---|---|---|---|
@@ -158,7 +163,7 @@ How they are migrated today, and why that ties them to legacy code:
   way only once nothing opens the database without host (S-19/S-20, versioned migrations per
   module, PLAN §4.7 bis).
 - profiles.db: `media_snapshots` is created by the numbered migration list of
-  `internal/profiles/store/migrations.go`, which also creates every other profiles.db table and
+  `internal/modules/profiles/infrastructure/store/migrations.go`, which also creates every other profiles.db table and
   keeps `profiles_schema_version`. It stays there (S-20 splits migrations by module).
 - `internal/profiles/metadata` imports GORM. Outside `internal/modules` that is an inherited
   exception (`gorm internal/profiles/metadata …` in `legacy_allowlist.txt`), and an exception

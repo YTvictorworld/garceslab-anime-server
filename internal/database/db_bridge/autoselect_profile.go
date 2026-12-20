@@ -3,10 +3,7 @@ package db_bridge
 import (
 	"context"
 	"seanime/internal/database/db"
-	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog/contracts/anime"
-
-	"github.com/goccy/go-json"
 )
 
 func FindAutoSelectProfile(db *db.Database) (*anime.AutoSelectProfile, bool) {
@@ -52,54 +49,16 @@ func GetAutoSelectProfile(db *db.Database) (*anime.AutoSelectProfile, error) {
 
 // GetGlobalAutoSelectProfile returns the global (server) autoselect profile (profiles-hook).
 func GetGlobalAutoSelectProfile(db *db.Database) (*anime.AutoSelectProfile, error) {
-	var res models.AutoSelectProfile
-	err := db.Gorm().First(&res).Error
-	if err != nil {
-		if isRecordNotFound(err) {
-			return &anime.AutoSelectProfile{}, nil
-		}
-		return nil, err
-	}
-
-	// Unmarshal the data
-	var profile anime.AutoSelectProfile
-	if err := json.Unmarshal(res.Value, &profile); err != nil {
-		return nil, err
-	}
-	profile.DbID = res.ID
-
-	return &profile, nil
+	return db.GetGlobalAutoSelectProfile()
 }
 
 // SaveAutoSelectProfile saves or updates the autoselect profile
 // Since there's only one profile at all time, this will create or update it
 func SaveAutoSelectProfile(db *db.Database, profile *anime.AutoSelectProfile) error {
-	// Marshal the data
-	bytes, err := json.Marshal(profile)
-	if err != nil {
-		return err
-	}
-
-	// Check if a profile already exists
-	var existing models.AutoSelectProfile
-	err = db.Gorm().First(&existing).Error
-
-	if isRecordNotFound(err) {
-		// Create new profile
-		return db.Gorm().Create(&models.AutoSelectProfile{
-			Value: bytes,
-		}).Error
-	} else if err != nil {
-		return err
-	}
-
-	// Update existing profile
-	return db.Gorm().Model(&models.AutoSelectProfile{}).
-		Where("id = ?", existing.ID).
-		Update("value", bytes).Error
+	return db.SaveAutoSelectProfile(profile)
 }
 
 // DeleteAutoSelectProfile deletes the autoselect profile
 func DeleteAutoSelectProfile(db *db.Database) error {
-	return db.Gorm().Where("1 = 1").Delete(&models.AutoSelectProfile{}).Error
+	return db.DeleteAutoSelectProfile()
 }

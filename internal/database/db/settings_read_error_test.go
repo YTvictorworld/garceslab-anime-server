@@ -1,4 +1,4 @@
-package db
+package db_test
 
 import (
 	"errors"
@@ -20,12 +20,12 @@ func TestUpsertSettingsFailsWhenTheStoredSettingsCantBeRead(t *testing.T) {
 
 	// Reads fail; writes still work.
 	const cb = "test:fail-settings-read"
-	require.NoError(t, database.gormdb.Callback().Query().Before("gorm:query").Register(cb, func(tx *gorm.DB) {
+	require.NoError(t, database.Handle().Gorm().Callback().Query().Before("gorm:query").Register(cb, func(tx *gorm.DB) {
 		_ = tx.AddError(errors.New("fake read failure"))
 	}))
 	_, err = database.UpsertSettings(savedSettings())
 	assert.Error(t, err, "a save went on without the stored secrets")
-	require.NoError(t, database.gormdb.Callback().Query().Remove(cb))
+	require.NoError(t, database.Handle().Gorm().Callback().Query().Remove(cb))
 
 	forgetCachedSettings(t, database)
 	got, err := database.GetSettings()

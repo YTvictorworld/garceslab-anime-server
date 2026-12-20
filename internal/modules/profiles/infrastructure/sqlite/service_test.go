@@ -2,9 +2,11 @@ package sqlite
 
 import (
 	"context"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"strings"
 	"sync"
 	"testing"
@@ -34,7 +36,7 @@ func (c *fakeClock) Advance(d time.Duration) {
 // openAt opens profiles.db in dir (as internal/host does) and the service on it.
 func openAt(t *testing.T, dir string, opts Options) (*Service, error) {
 	t.Helper()
-	st, err := store.Open(dir)
+	st, err := store.Open(dir, store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	if err != nil {
 		return nil, err
 	}

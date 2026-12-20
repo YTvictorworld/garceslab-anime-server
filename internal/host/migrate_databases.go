@@ -3,8 +3,8 @@ package host
 import (
 	"context"
 	"fmt"
-	"seanime/internal/database/db"
-	"seanime/internal/profiles/store"
+	"seanime/internal/host/seanimedb"
+	"seanime/internal/modules/profiles"
 	"seanime/internal/shared/sqlitex"
 
 	"github.com/rs/zerolog"
@@ -18,19 +18,17 @@ func MigrateDatabases(dataDir string, logger *zerolog.Logger) error {
 	if dataDir == "" {
 		return fmt.Errorf("migrate databases: no data folder")
 	}
-	database, err := db.NewDatabaseWithOptions(dataDir, "seanime", logger, db.Options{Models: databaseModels()})
+	database, err := seanimedb.Open(dataDir, "seanime", logger, seanimedb.Options{Extra: databaseModels()})
 	if err != nil {
 		return fmt.Errorf("seanime.db: %w", err)
 	}
-	if sqlDB, err := database.Gorm().DB(); err == nil {
-		_ = sqlDB.Close()
-	}
+	_ = database.Close()
 
-	path, err := store.Path(dataDir)
+	path, err := profiles.ProfilesDBPath(dataDir)
 	if err != nil {
 		return err
 	}
-	profilesDB, err := sqlitex.Open(path, store.ConnOptions())
+	profilesDB, err := sqlitex.Open(path, profiles.ProfilesDBConnOptions())
 	if err != nil {
 		return fmt.Errorf("profiles.db: %w", err)
 	}

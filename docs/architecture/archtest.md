@@ -95,7 +95,8 @@ violation to the exceptions list.
 Code that already broke a rule when the test was added is listed in
 [internal/archtest/legacy_allowlist.txt](../../internal/archtest/legacy_allowlist.txt), one
 `<rule> <folder> <import>` per line, sorted. On the first version it had **26 entries**; since
-S-06 it had **25**, since S-18b (b) **12**, since S-19 (a) **8**, and since S-19 (b) it has **7**:
+S-06 it had **25**, since S-18b (b) **12**, since S-19 (a) **8**, since S-19 (b) **7**, and since
+S-19 (c) it is **empty**:
 
 - `core` (3 at first; none now): nothing outside `internal/host` imports `internal/core`
   (`internal/server` became `internal/host` in S-06, which may import it as the bridge;
@@ -103,13 +104,12 @@ S-06 it had **25**, since S-18b (b) **12**, since S-19 (a) **8**, and since S-19
   runs its server through `internal/host` since S-19 (a), and the last routes of
   `internal/handlers` moved into modules in S-19 (b), which read `core.App` through the adapter
   in `internal/host/legacyapp`; `internal/handlers` is gone);
-- `gorm` (22 at first; 19 since offline mode was parked, S-16a; 9 since S-18b (b); 7 now):
-  `internal/database/db` and the `internal/profiles` packages (`store`, `metadata`) use GORM or
-  its SQLite driver (`internal/local` did until S-16a; `internal/plugin` until S-18b (b), when the
-  plugins' storage table moved to the extensions module's `infrastructure/sqlite`;
-  `internal/handlers` and `internal/database/db_bridge` imported GORM until S-19 (a), they ask
-  `db.IsRecordNotFound` now; the handlers no longer use GORM at all, while `db_bridge`'s queries
-  still go through `db.Gorm()` until a later S-19 step moves them into repositories).
+- `gorm` (22 at first; 19 since offline mode was parked, S-16a; 9 since S-18b (b); 7 since S-19 (a);
+  none now): `internal/local` used GORM until S-16a, `internal/plugin` until S-18b (b),
+  `internal/handlers` and `internal/database/db_bridge` until S-19 (a); `internal/database/db`
+  and the `internal/profiles` packages (`store`, `metadata`) until S-19 (c), when each table's
+  code moved to its owner's `infrastructure/` and `internal/host/seanimedb` started opening
+  seanime.db ([database migrations](database-migrations.md#who-owns-the-code-of-each-table)).
 
 **The list can only shrink:**
 

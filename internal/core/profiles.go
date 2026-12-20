@@ -158,10 +158,10 @@ func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 	direct anilist.AnilistClient, helper *anilist_platform.PlatformHelper, logger *zerolog.Logger,
 	newLists NewProfileListsFunc, transport *anilistapi.Transport, hooks hook.Manager) (*ProfilesRuntime, error) {
 	meta, err := metadata.New(metadata.Options{
-		Client: client,
-		DB:     parts.DB.Gorm(),
-		Helper: helper,
-		Logger: logger,
+		Client:    client,
+		Snapshots: parts.Snapshots,
+		Helper:    helper,
+		Logger:    logger,
 	})
 	if err != nil {
 		return nil, err

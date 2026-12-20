@@ -51,7 +51,7 @@ func TestFirstSetupStreamingSavesAreWaitedForWhenTheServerStops(t *testing.T) {
 	require.NoError(t, err)
 	_, err = database.UpsertTorrentstreamSettings(&models.TorrentstreamSettings{BaseModel: models.BaseModel{ID: 1}})
 	require.NoError(t, err)
-	entered, release := blockMediastreamSaves(t, database.Gorm())
+	entered, release := blockMediastreamSaves(t, database.Handle().Gorm())
 	app := &core.App{Logger: logger, Database: database}
 	h := NewHandler(Deps{App: legacyapp.New(app)})
 

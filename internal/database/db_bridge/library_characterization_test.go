@@ -4,6 +4,7 @@ import (
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"testing"
 
@@ -20,7 +21,7 @@ import (
 
 func newBridgeTestDatabase(t *testing.T) *db.Database {
 	t.Helper()
-	database, err := db.NewDatabase(t.TempDir(), "bridge_test", util.NewLogger())
+	database, err := testutil.OpenDatabase(t.TempDir(), "bridge_test", util.NewLogger())
 	require.NoError(t, err)
 	return database
 }
@@ -67,7 +68,7 @@ func TestLibraryBridgeCharacterizationLocalFiles(t *testing.T) {
 	assert.Len(t, lfs, 2)
 
 	// A row written behind the cache's back is not seen until a restart.
-	require.NoError(t, database.Gorm().Create(&models.LocalFiles{Value: []byte("[]")}).Error)
+	require.NoError(t, database.Handle().Gorm().Create(&models.LocalFiles{Value: []byte("[]")}).Error)
 	_, id, err = GetLocalFiles(database)
 	require.NoError(t, err)
 	assert.Equal(t, uint(2), id)
@@ -81,7 +82,7 @@ func TestLibraryBridgeCharacterizationLocalFiles(t *testing.T) {
 	assert.Len(t, lfs, 1)
 
 	resetLocalFilesCache(t)
-	require.NoError(t, database.Gorm().Create(&models.LocalFiles{Value: []byte("{")}).Error)
+	require.NoError(t, database.Handle().Gorm().Create(&models.LocalFiles{Value: []byte("{")}).Error)
 	_, _, err = GetLocalFiles(database)
 	assert.Error(t, err, "a newest row that isn't valid JSON is an error")
 }

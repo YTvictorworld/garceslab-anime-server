@@ -1,6 +1,7 @@
-package db
+package db_test
 
 import (
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"testing"
 
@@ -13,13 +14,13 @@ import (
 // right or wrong, so that moving the caches keeps it.
 
 // forgetCachedDebridSettings empties both debrid caches, as a restart of the server does.
-func forgetCachedDebridSettings(t *testing.T, database *Database) {
+func forgetCachedDebridSettings(t *testing.T, database *db.Database) {
 	t.Helper()
 	database.DebridSettingsStore().Set(nil)
 	database.DummyDebridSettingsStore().Set(nil)
 }
 
-func newDebridSettingsTestDatabase(t *testing.T) *Database {
+func newDebridSettingsTestDatabase(t *testing.T) *db.Database {
 	t.Helper()
 	return newSettingsTestDatabase(t)
 }
@@ -59,7 +60,7 @@ func TestDebridSettingsCharacterizationUpsertCachesTheCallersValue(t *testing.T)
 	require.NoError(t, err)
 	assert.Same(t, in, out)
 
-	require.NoError(t, database.gormdb.Model(&models.DebridSettings{}).Where("id = ?", 1).Update("provider", "realdebrid").Error)
+	require.NoError(t, database.Handle().Gorm().Model(&models.DebridSettings{}).Where("id = ?", 1).Update("provider", "realdebrid").Error)
 
 	got, found := database.GetDebridSettings()
 	require.True(t, found)

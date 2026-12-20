@@ -272,7 +272,7 @@ must leave existing files as they are. The tests:
   in order, in a transaction with its row; a failed one rolls back and runs again next time; a
   newer file is refused; version 1 is adopted when all its tables exist; GORM's `AutoMigrate`
   works inside a migration).
-- `internal/profiles/store/module_schemas_test.go`: profiles.db split per module. A new file gets
+- `internal/modules/profiles/infrastructure/store/module_schemas_test.go`: profiles.db split per module. A new file gets
   the old list's exact schema (`sqlite_master`, sorted); a file made by the old list, with a row in
   every table, keeps its schema and rows; a file from before phase 4 gets the old version 2 step;
   a second run changes nothing; an older build (the old list) opens a file made by the new code.
@@ -283,11 +283,33 @@ must leave existing files as they are. The tests:
   S-20 code (settings version 1 with the `DEFAULT true` of #337) gets settings version 2, ends
   with the same columns as a new file and keeps a stored false. `TestSeanimeDBSchemasOnAFileFromTheOldCode` builds the
   old file from a fixed snapshot of v1.1.0's schema (`testdata/seanime_db_v1.1.0_schema.sql`).
-  `TestDebridTableAfterAStartWithoutTheModuleModels` and, in `internal/database/db`,
+  `TestDebridTableAfterAStartWithoutTheModuleModels` and, in `internal/host/seanimedb`,
   `TestANewModelFieldReachesAFileWithVersion1Recorded`: the additive AutoMigrate of every start.
   `internal/shared/sqlitex`: `TestMigrateFromTwoHandlesAtOnce` (two processes at once).
 - `scripts/migrations-check.sh <copy of a data folder>`: the same checks on real files (see the
   page above).
+
+## Tests that need the app database (S-19 (c), #350)
+
+Since S-19 (c) the app database (`internal/database/db.Database`) is built from the tables'
+code of the modules that own them, which only `internal/host/seanimedb` may put together, and a
+package's own test files can't import it (it imports most of the server: an import cycle). A test
+package that opens it through `internal/testutil` (`env.NewDatabase`, `env.MustNewDatabase`,
+`testutil.OpenDatabase`) registers it once, in an external test file
+(`database_opener_test.go`, package `<name>_test`, whose `init` runs before every test of the
+binary):
+
+```go
+func init() { testutil.UseDatabaseOpener(seanimedb.OpenForTests) }
+```
+
+Without it the test fails with "testutil: no database opener". `internal/database/db`'s tests are
+black-box tests (package `db_test`) of the app database, opened with `seanimedb.OpenForTests`; they
+still lock the behaviour of the settings, debrid, library and catalog parts.
+`TestAccountAndThemeCachesConcurrentReadsAndSaves`, `TestAccountAndThemeCachesArePerDatabase` and
+`TestMediaFillerCacheConcurrentReadsAndSaves` (`internal/database/db`) are the regression tests of
+the account, theme and filler caches, which were package variables and an unguarded field (data
+races under `-race`).
 
 ## Characterization tests of every route's answer (S-19 (b), #344)
 

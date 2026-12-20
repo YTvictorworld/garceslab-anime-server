@@ -3,6 +3,7 @@ package host
 import (
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/util"
 	"testing"
 
@@ -18,11 +19,11 @@ func TestNewSettingsStoresHasTheDebridStores(t *testing.T) {
 	require.NotNil(t, stores.Debrid)
 	require.NotNil(t, stores.DummyDebrid)
 
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "host_debrid_test", util.NewLogger(), db.Options{
+	database, err := seanimedb.Open(t.TempDir(), "host_debrid_test", util.NewLogger(), seanimedb.Options{Database: db.Options{
 		SettingsStore:            stores.App,
 		DebridSettingsStore:      stores.Debrid,
 		DummyDebridSettingsStore: stores.DummyDebrid,
-	})
+	}})
 	require.NoError(t, err)
 	assert.Same(t, stores.Debrid, database.DebridSettingsStore())
 	assert.Same(t, stores.DummyDebrid, database.DummyDebridSettingsStore())
@@ -51,7 +52,7 @@ func TestNewSettingsStoresHasTheTranscodingStore(t *testing.T) {
 // newDebridProviders (the bridge core.NewApp calls) builds the debrid module's providers.
 func TestNewDebridProvidersBuildsTheModulesProviders(t *testing.T) {
 	logger := util.NewLogger()
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "host_debrid_test", logger, db.Options{})
+	database, err := seanimedb.Open(t.TempDir(), "host_debrid_test", logger, seanimedb.Options{})
 	require.NoError(t, err)
 
 	providers := newDebridProviders(logger, database, false)

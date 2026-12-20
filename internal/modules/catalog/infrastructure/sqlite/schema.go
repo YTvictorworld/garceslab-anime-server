@@ -30,3 +30,8 @@ func schemaV1() []string {
 		`CREATE INDEX ix_snapshots_refresh ON media_snapshots(media_status, fetched_at)`,
 	}
 }
+
+// LegacyProfilesDBTables are the statements of the old list of profiles.db (the profiles module's
+// infrastructure/store, which runs it on files made before refactor step S-20) that create this
+// module's tables: the same text as this module's version 1.
+func LegacyProfilesDBTables() []string { return schemaV1() }

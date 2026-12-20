@@ -34,8 +34,8 @@ func (h *Handler) HandleGetSettings(c echo.Context) error {
 		return httpx.Error(c, errors.New(runtime.GOOS))
 	}
 
-	clientSettings := db.CloneSettings(settings).ForClient() // never the passwords or API keys (#288)
-	db.VirtualizeSettingsPaths(clientSettings)
+	clientSettings := models.CloneSettings(settings).ForClient() // never the passwords or API keys (#288)
+	models.VirtualizeSettingsPaths(clientSettings)
 	clientSettings = h.App.EffectiveSettings(c.Request().Context(), clientSettings) // profiles-hook: global + profile overrides
 
 	return httpx.Data(c, clientSettings)

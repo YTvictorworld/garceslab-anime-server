@@ -5182,13 +5182,11 @@
         "comments": []
       },
       {
-        "name": "DatabaseModels",
-        "jsonName": "DatabaseModels",
-        "goType": "[]db.OwnedModels",
-        "typescriptType": "Array\u003cDB_OwnedModels\u003e",
-        "usedTypescriptType": "DB_OwnedModels",
-        "usedStructName": "db.OwnedModels",
-        "required": false,
+        "name": "OpenDatabase",
+        "jsonName": "OpenDatabase",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -6669,6 +6667,17 @@
         "comments": []
       },
       {
+        "name": "Snapshots",
+        "jsonName": "Snapshots",
+        "goType": "catalogcontracts.MediaSnapshots",
+        "typescriptType": "Catalog_MediaSnapshots",
+        "usedTypescriptType": "Catalog_MediaSnapshots",
+        "usedStructName": "modules/catalog/contracts.MediaSnapshots",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Lane",
         "jsonName": "Lane",
         "goType": "profiles.PlaybackLane",
@@ -6843,17 +6852,6 @@
     "package": "db",
     "fields": [
       {
-        "name": "gormdb",
-        "jsonName": "gormdb",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
         "name": "logger",
         "jsonName": "logger",
         "goType": "zerolog.Logger",
@@ -6863,10 +6861,30 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "trimLocalFiles",
+        "jsonName": "trimLocalFiles",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "trimTorrentstreamHistory",
+        "jsonName": "trimTorrentstreamHistory",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
-      " CleanupManager manages database cleanup operations to prevent concurrent access issues"
+      " CleanupManager manages database cleanup operations to prevent concurrent access issues. The",
+      " trims are the owners' table code (refactor step S-19 (c)): the library's local files and the",
+      " torrent stream history (playback)."
     ]
   },
   {
@@ -6877,12 +6895,12 @@
     "package": "db",
     "fields": [
       {
-        "name": "gormdb",
-        "jsonName": "gormdb",
-        "goType": "gorm.DB",
+        "name": "handle",
+        "jsonName": "handle",
+        "goType": "sqlitex.DB",
         "typescriptType": "DB",
         "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
+        "usedStructName": "sqlitex.DB",
         "required": false,
         "public": false,
         "comments": []
@@ -6899,15 +6917,6 @@
         "comments": []
       },
       {
-        "name": "CurrMediaFillers",
-        "jsonName": "CurrMediaFillers",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "cleanupManager",
         "jsonName": "cleanupManager",
         "goType": "CleanupManager",
@@ -6917,76 +6926,21 @@
         "required": false,
         "public": false,
         "comments": []
-      },
-      {
-        "name": "settings",
-        "jsonName": "settings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "debridSettings",
-        "jsonName": "debridSettings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "dummyDebridSettings",
-        "jsonName": "dummyDebridSettings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "mediastreamSettings",
-        "jsonName": "mediastreamSettings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "torrentstreamSettings",
-        "jsonName": "torrentstreamSettings",
-        "goType": "",
-        "typescriptType": "any",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "settingsSaveMu",
-        "jsonName": "settingsSaveMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "debridSaveMu",
-        "jsonName": "debridSaveMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
       }
     ],
-    "comments": []
+    "comments": [
+      " Database is the app database (seanime.db) as the legacy code (core.App and the code it builds)",
+      " uses it. Since refactor step S-19 (c) internal/host opens the file and runs its migrations",
+      " (internal/host/seanimedb) and builds it with New."
+    ],
+    "embeddedStructNames": [
+      "db.AppSettings",
+      "db.CatalogTables",
+      "db.LibraryTables",
+      "db.ReleasesTables",
+      "db.DebridTables",
+      "db.PlaybackTables"
+    ]
   },
   {
     "filepath": "../internal/database/db/db.go",
@@ -7030,118 +6984,91 @@
         "required": false,
         "public": true,
         "comments": []
-      },
-      {
-        "name": "Models",
-        "jsonName": "Models",
-        "goType": "[]OwnedModels",
-        "typescriptType": "Array\u003cDB_OwnedModels\u003e",
-        "usedTypescriptType": "DB_OwnedModels",
-        "usedStructName": "db.OwnedModels",
-        "required": false,
-        "public": true,
-        "comments": []
       }
     ],
     "comments": [
-      " Options are the optional parts of NewDatabaseWithOptions."
+      " Options are the settings stores core passes when it opens the app database",
+      " (core.ConfigOptions.OpenDatabase); internal/host gives each to its module's part. A nil store",
+      " means a new, empty one."
     ]
   },
   {
-    "filepath": "../internal/database/db/media_filler.go",
-    "filename": "media_filler.go",
-    "name": "MediaFillerItem",
-    "formattedName": "DB_MediaFillerItem",
+    "filepath": "../internal/database/db/parts.go",
+    "filename": "parts.go",
+    "name": "Parts",
+    "formattedName": "DB_Parts",
     "package": "db",
     "fields": [
       {
-        "name": "DbId",
-        "jsonName": "dbId",
-        "goType": "uint",
-        "typescriptType": "number",
+        "name": "AppSettings",
+        "jsonName": "AppSettings",
+        "goType": "AppSettings",
+        "typescriptType": "DB_AppSettings",
+        "usedTypescriptType": "DB_AppSettings",
+        "usedStructName": "db.AppSettings",
         "required": true,
         "public": true,
         "comments": []
       },
       {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "CatalogTables",
+        "typescriptType": "DB_CatalogTables",
+        "usedTypescriptType": "DB_CatalogTables",
+        "usedStructName": "db.CatalogTables",
         "required": true,
         "public": true,
         "comments": []
       },
       {
-        "name": "Slug",
-        "jsonName": "slug",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "Library",
+        "jsonName": "Library",
+        "goType": "LibraryTables",
+        "typescriptType": "DB_LibraryTables",
+        "usedTypescriptType": "DB_LibraryTables",
+        "usedStructName": "db.LibraryTables",
         "required": true,
         "public": true,
         "comments": []
       },
       {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
+        "name": "Releases",
+        "jsonName": "Releases",
+        "goType": "ReleasesTables",
+        "typescriptType": "DB_ReleasesTables",
+        "usedTypescriptType": "DB_ReleasesTables",
+        "usedStructName": "db.ReleasesTables",
         "required": true,
         "public": true,
         "comments": []
       },
       {
-        "name": "LastFetchedAt",
-        "jsonName": "lastFetchedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FillerEpisodes",
-        "jsonName": "fillerEpisodes",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/database/db/schemas.go",
-    "filename": "schemas.go",
-    "name": "OwnedModels",
-    "formattedName": "DB_OwnedModels",
-    "package": "db",
-    "fields": [
-      {
-        "name": "Owner",
-        "jsonName": "Owner",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "Debrid",
+        "jsonName": "Debrid",
+        "goType": "DebridTables",
+        "typescriptType": "DB_DebridTables",
+        "usedTypescriptType": "DB_DebridTables",
+        "usedStructName": "db.DebridTables",
         "required": true,
         "public": true,
         "comments": []
       },
       {
-        "name": "Models",
-        "jsonName": "Models",
-        "goType": "[]any",
-        "typescriptType": "Array\u003cDB_any\u003e",
-        "usedTypescriptType": "DB_any",
-        "usedStructName": "db.any",
-        "required": false,
+        "name": "Playback",
+        "jsonName": "Playback",
+        "goType": "PlaybackTables",
+        "typescriptType": "DB_PlaybackTables",
+        "usedTypescriptType": "DB_PlaybackTables",
+        "usedStructName": "db.PlaybackTables",
+        "required": true,
         "public": true,
         "comments": []
       }
     ],
     "comments": [
-      " OwnedModels are the GORM models of one owner's tables in seanime.db."
+      " Parts are the modules' parts of the app database (see AppSettings and the others). Every one is",
+      " required."
     ]
   },
   {
@@ -7182,28 +7109,6 @@
       }
     ],
     "comments": []
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "Token",
-    "formattedName": "Models_Token",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
   },
   {
     "filepath": "../internal/database/models/models.go",
@@ -8588,28 +8493,6 @@
   {
     "filepath": "../internal/database/models/models.go",
     "filename": "models.go",
-    "name": "AutoSelectProfile",
-    "formattedName": "Models_AutoSelectProfile",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
     "name": "AutoDownloaderSettings",
     "formattedName": "Models_AutoDownloaderSettings",
     "package": "models",
@@ -9472,107 +9355,6 @@
   {
     "filepath": "../internal/database/models/models.go",
     "filename": "models.go",
-    "name": "TorrentstreamHistory",
-    "formattedName": "Models_TorrentstreamHistory",
-    "package": "models",
-    "fields": [
-      {
-        "name": "MediaId",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Torrent",
-        "jsonName": "torrent",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BatchEpisodeFiles",
-        "jsonName": "batchEpisodeFiles",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " TorrentstreamHistory used by both torrent streaming and debrid streaming to store the last selected batch that was used for each media."
-    ],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "MediaFiller",
-    "formattedName": "Models_MediaFiller",
-    "package": "models",
-    "fields": [
-      {
-        "name": "Provider",
-        "jsonName": "provider",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Slug",
-        "jsonName": "slug",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MediaID",
-        "jsonName": "mediaId",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "LastFetchedAt",
-        "jsonName": "lastFetchedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Data",
-        "jsonName": "data",
-        "goType": "string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
     "name": "DebridSettings",
     "formattedName": "Models_DebridSettings",
     "package": "models",
@@ -9973,39 +9755,10 @@
       }
     ],
     "comments": [
-      " CustomSourceCollection is parallel to the AniList collection, it stores custom source media."
+      " CustomSourceCollection is parallel to the AniList collection, it stores custom source media.",
+      " (CustomSourceIdentifier, MediaFiller and Token, used only by the catalog's table code, are in",
+      " internal/modules/catalog/infrastructure/sqlite since refactor step S-19 (c).)"
     ],
-    "embeddedStructNames": [
-      "models.BaseModel"
-    ]
-  },
-  {
-    "filepath": "../internal/database/models/models.go",
-    "filename": "models.go",
-    "name": "CustomSourceIdentifier",
-    "formattedName": "Models_CustomSourceIdentifier",
-    "package": "models",
-    "fields": [
-      {
-        "name": "ExtensionId",
-        "jsonName": "extensionId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Value",
-        "jsonName": "value",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [],
     "embeddedStructNames": [
       "models.BaseModel"
     ]
@@ -10796,6 +10549,40 @@
       " Deps is what host hands every module. It grows as modules need more (settings, databases,",
       " other modules' contracts), always as values passed in, never as globals. activeModules",
       " (modules.go) gives each module only the fields it uses, in the module's own Deps."
+    ]
+  },
+  {
+    "filepath": "../internal/host/seanimedb/open.go",
+    "filename": "open.go",
+    "name": "Options",
+    "formattedName": "Options",
+    "package": "seanimedb",
+    "fields": [
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Options",
+        "typescriptType": "DB_Options",
+        "usedTypescriptType": "DB_Options",
+        "usedStructName": "db.Options",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extra",
+        "jsonName": "Extra",
+        "goType": "[]sqlitex.OwnedModels",
+        "typescriptType": "Array\u003cOwnedModels\u003e",
+        "usedTypescriptType": "OwnedModels",
+        "usedStructName": "sqlitex.OwnedModels",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options are the optional parts of Open."
     ]
   },
   {
@@ -41664,6 +41451,75 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/catalog/contracts/fillers.go",
+    "filename": "fillers.go",
+    "name": "MediaFillerItem",
+    "formattedName": "Catalog_MediaFillerItem",
+    "package": "modules/catalog/contracts",
+    "fields": [
+      {
+        "name": "DbId",
+        "jsonName": "dbId",
+        "goType": "uint",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Slug",
+        "jsonName": "slug",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastFetchedAt",
+        "jsonName": "lastFetchedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FillerEpisodes",
+        "jsonName": "fillerEpisodes",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MediaFillerItem is a media's filler episodes as the catalog stores them (media_fillers): the",
+      " filler manager and the plugins read them. It was internal/database/db.MediaFillerItem until",
+      " refactor step S-19 (c)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/catalog/contracts/metadata/hook_events.go",
     "filename": "hook_events.go",
     "name": "AnimeMetadataRequestedEvent",
@@ -42800,6 +42656,64 @@
     ]
   },
   {
+    "filepath": "../internal/modules/catalog/contracts/snapshots.go",
+    "filename": "snapshots.go",
+    "name": "MediaSnapshot",
+    "formattedName": "Catalog_MediaSnapshot",
+    "package": "modules/catalog/contracts",
+    "fields": [
+      {
+        "name": "MediaID",
+        "jsonName": "MediaID",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaType",
+        "jsonName": "MediaType",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaStatus",
+        "jsonName": "MediaStatus",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "Payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FetchedAt",
+        "jsonName": "FetchedAt",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MediaSnapshot is a row of the catalog's media_snapshots table in profiles.db: the last AniList",
+      " answer for a media (Payload, JSON), shared by every profile."
+    ]
+  },
+  {
     "filepath": "../internal/modules/catalog/infrastructure/catalogcache/cache.go",
     "filename": "cache.go",
     "name": "Cache",
@@ -43242,6 +43156,211 @@
     "comments": [
       " Policy is how long the cache keeps each kind of answer, and how big it may grow. Every number",
       " is here so it is easy to tune."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/sqlite/models.go",
+    "filename": "models.go",
+    "name": "Token",
+    "formattedName": "Catalog_Token",
+    "package": "modules/catalog/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Token was never migrated (no table): UpsertToken is unused, kept as it was."
+    ],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/sqlite/models.go",
+    "filename": "models.go",
+    "name": "MediaFiller",
+    "formattedName": "Catalog_MediaFiller",
+    "package": "modules/catalog/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Slug",
+        "jsonName": "slug",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaID",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastFetchedAt",
+        "jsonName": "lastFetchedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Data",
+        "jsonName": "data",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/sqlite/models.go",
+    "filename": "models.go",
+    "name": "CustomSourceIdentifier",
+    "formattedName": "Catalog_CustomSourceIdentifier",
+    "package": "modules/catalog/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "ExtensionId",
+        "jsonName": "extensionId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/sqlite/snapshots.go",
+    "filename": "snapshots.go",
+    "name": "Snapshots",
+    "formattedName": "Catalog_Snapshots",
+    "package": "modules/catalog/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Snapshots reads and writes media_snapshots (catalog.MediaSnapshots). The queries were",
+      " internal/profiles/metadata's until refactor step S-19 (c), unchanged."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/infrastructure/sqlite/store.go",
+    "filename": "store.go",
+    "name": "Store",
+    "formattedName": "Catalog_Store",
+    "package": "modules/catalog/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "accountCache",
+        "jsonName": "accountCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediaFillersMu",
+        "jsonName": "mediaFillersMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mediaFillers",
+        "jsonName": "mediaFillers",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store reads and writes the catalog's tables in seanime.db: the AniList account (accounts), the",
+      " MyAnimeList account (mals), the filler episodes (media_fillers), the custom source collections",
+      " (custom_source_collections), the metadata parents (media_metadata_parents) and the unused",
+      " tokens. It was the catalog's part of internal/database/db.Database until refactor step",
+      " S-19 (c); the app database of the legacy code (db.Database) uses it."
     ]
   },
   {
@@ -45232,6 +45351,82 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/debrid/infrastructure/sqlite/debrid_settings.go",
+    "filename": "debrid_settings.go",
+    "name": "Store",
+    "formattedName": "Store",
+    "package": "modules/debrid/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "debridSettings",
+        "jsonName": "debridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "dummyDebridSettings",
+        "jsonName": "dummyDebridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "debridSaveMu",
+        "jsonName": "debridSaveMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "testHookMerged",
+        "jsonName": "testHookMerged",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store reads and writes the debrid module's tables in seanime.db that the legacy code uses: the",
+      " debrid settings (debrid_settings), the dummy provider's settings (dummy_debrid_settings) and the",
+      " torrents sent to the debrid service (debrid_torrent_items). It was the debrid part of",
+      " internal/database/db.Database until refactor step S-19 (c); the app database of the legacy code",
+      " (db.Database) uses it. The module's own table is TransferHashes'."
+    ]
   },
   {
     "filepath": "../internal/modules/debrid/infrastructure/sqlite/hash_store.go",
@@ -64129,6 +64324,44 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/library/infrastructure/sqlite/seanime_db.go",
+    "filename": "seanime_db.go",
+    "name": "SeanimeDBStore",
+    "formattedName": "Library_SeanimeDBStore",
+    "package": "modules/library/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SeanimeDBStore reads and writes the library's tables in seanime.db: the local files",
+      " (local_files) and the silenced media entries (silenced_media_entries). It was the library's",
+      " part of internal/database/db.Database until refactor step S-19 (c); the app database of the",
+      " legacy code (db.Database) uses it. The legacy playlists' tables are the playlist queries'",
+      " (infrastructure/playlists)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/library/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -71322,6 +71555,104 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/sqlite/settings.go",
+    "filename": "settings.go",
+    "name": "Store",
+    "formattedName": "Playback_Store",
+    "package": "modules/playback/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mediastreamSettings",
+        "jsonName": "mediastreamSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "torrentstreamSettings",
+        "jsonName": "torrentstreamSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store reads and writes the playback module's tables in seanime.db (see the package doc). It was",
+      " the playback part of internal/database/db.Database; the app database of the legacy code",
+      " (db.Database) uses it."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/sqlite/torrentstream_history.go",
+    "filename": "torrentstream_history.go",
+    "name": "TorrentstreamHistory",
+    "formattedName": "Playback_TorrentstreamHistory",
+    "package": "modules/playback/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Torrent",
+        "jsonName": "torrent",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BatchEpisodeFiles",
+        "jsonName": "batchEpisodeFiles",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " TorrentstreamHistory (torrentstream_histories) is used by both torrent streaming and debrid",
+      " streaming to store the last selected batch that was used for each media. It was in",
+      " internal/database/models until refactor step S-19 (c)."
+    ],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
   },
   {
     "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/cassette.go",
@@ -79182,6 +79513,82 @@
     ]
   },
   {
+    "filepath": "../internal/modules/profiles/infrastructure/store/migrations.go",
+    "filename": "migrations.go",
+    "name": "OtherTables",
+    "formattedName": "Profiles_OtherTables",
+    "package": "modules/profiles/infrastructure/store",
+    "fields": [
+      {
+        "name": "Library",
+        "jsonName": "Library",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OtherTables are the statements of the old list's version 1 that create the other modules'",
+      " tables in profiles.db, in the old order: the library's (list_entries … activity_log) and the",
+      " catalog's (media_snapshots). Their owners' infrastructure holds them (the same text as their own",
+      " version 1); internal/host passes them (refactor step S-19 (c))."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/infrastructure/store/store.go",
+    "filename": "store.go",
+    "name": "Store",
+    "formattedName": "Profiles_Store",
+    "package": "modules/profiles/infrastructure/store",
+    "fields": [
+      {
+        "name": "handle",
+        "jsonName": "handle",
+        "goType": "sqlitex.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "sqlitex.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store is an open profiles.db with its schema applied."
+    ]
+  },
+  {
     "filepath": "../internal/modules/profiles/module.go",
     "filename": "module.go",
     "name": "Config",
@@ -79400,9 +79807,9 @@
         "name": "Store",
         "jsonName": "Store",
         "goType": "store.Store",
-        "typescriptType": "Store",
-        "usedTypescriptType": "Store",
-        "usedStructName": "store.Store",
+        "typescriptType": "Profiles_Store",
+        "usedTypescriptType": "Profiles_Store",
+        "usedStructName": "modules/profiles/infrastructure/store.Store",
         "required": false,
         "public": true,
         "comments": []
@@ -83355,6 +83762,55 @@
     ]
   },
   {
+    "filepath": "../internal/modules/releases/infrastructure/sqlite/autoselect_profile.go",
+    "filename": "autoselect_profile.go",
+    "name": "AutoSelectProfile",
+    "formattedName": "Releases_AutoSelectProfile",
+    "package": "modules/releases/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "Value",
+        "jsonName": "value",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AutoSelectProfile is a row of auto_select_profiles: the server's auto-select profile, as JSON.",
+      " There is at most one row."
+    ],
+    "embeddedStructNames": [
+      "models.BaseModel"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/infrastructure/sqlite/autoselect_profile.go",
+    "filename": "autoselect_profile.go",
+    "name": "Store",
+    "formattedName": "Releases_Store",
+    "package": "modules/releases/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store reads and writes auto_select_profiles. The app database of the legacy code",
+      " (internal/database/db.Database) uses it."
+    ]
+  },
+  {
     "filepath": "../internal/modules/releases/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -83661,6 +84117,89 @@
     ],
     "comments": [
       " Handler is the security checks and the login routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/settings/infrastructure/sqlite/settings.go",
+    "filename": "settings.go",
+    "name": "Store",
+    "formattedName": "Settings_Store",
+    "package": "modules/settings/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "gormdb",
+        "jsonName": "gormdb",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "settings",
+        "jsonName": "settings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "saveMu",
+        "jsonName": "saveMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "themeCache",
+        "jsonName": "themeCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "themeCopyCache",
+        "jsonName": "themeCopyCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "testHookMerged",
+        "jsonName": "testHookMerged",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Store reads and writes the settings module's tables in seanime.db: the app settings (settings)",
+      " and the theme (themes). It caches both (refactor step S-19 (c): it was the settings part of",
+      " internal/database/db.Database). The app database of the legacy code (db.Database) uses it."
     ]
   },
   {
@@ -96374,12 +96913,12 @@
         "comments": []
       },
       {
-        "name": "DB",
-        "jsonName": "DB",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
+        "name": "Snapshots",
+        "jsonName": "Snapshots",
+        "goType": "catalog.MediaSnapshots",
+        "typescriptType": "Catalog_MediaSnapshots",
+        "usedTypescriptType": "Catalog_MediaSnapshots",
+        "usedStructName": "modules/catalog/contracts.MediaSnapshots",
         "required": false,
         "public": true,
         "comments": []
@@ -96446,12 +96985,12 @@
         "comments": []
       },
       {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
+        "name": "snapshots",
+        "jsonName": "snapshots",
+        "goType": "catalog.MediaSnapshots",
+        "typescriptType": "Catalog_MediaSnapshots",
+        "usedTypescriptType": "Catalog_MediaSnapshots",
+        "usedStructName": "modules/catalog/contracts.MediaSnapshots",
         "required": false,
         "public": false,
         "comments": []
@@ -96605,49 +97144,6 @@
     "comments": [
       " FakeAnilist is an anonymous AniList client. Every mutation, viewer query or",
       " token use fails the test."
-    ]
-  },
-  {
-    "filepath": "../internal/profiles/store/store.go",
-    "filename": "store.go",
-    "name": "Store",
-    "formattedName": "Store",
-    "package": "store",
-    "fields": [
-      {
-        "name": "handle",
-        "jsonName": "handle",
-        "goType": "sqlitex.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "sqlitex.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "db",
-        "jsonName": "db",
-        "goType": "gorm.DB",
-        "typescriptType": "DB",
-        "usedTypescriptType": "DB",
-        "usedStructName": "gorm.DB",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "path",
-        "jsonName": "path",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Store is an open profiles.db with its schema applied."
     ]
   },
   {
@@ -97536,6 +98032,49 @@
     ]
   },
   {
+    "filepath": "../internal/shared/sqlitex/migrate.go",
+    "filename": "migrate.go",
+    "name": "OwnedModels",
+    "formattedName": "OwnedModels",
+    "package": "sqlitex",
+    "fields": [
+      {
+        "name": "Owner",
+        "jsonName": "Owner",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Models",
+        "jsonName": "Models",
+        "goType": "[]any",
+        "typescriptType": "Array\u003cany\u003e",
+        "usedStructName": "sqlitex.any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Later",
+        "jsonName": "Later",
+        "goType": "[]Migration",
+        "typescriptType": "Array\u003cMigration\u003e",
+        "usedTypescriptType": "Migration",
+        "usedStructName": "sqlitex.Migration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OwnedModels are the GORM models of one owner's tables in a file migrated with GORM's AutoMigrate",
+      " (seanime.db), with the owner's versions after 1 (version 1 is AutoMigrate of the models)."
+    ]
+  },
+  {
     "filepath": "../internal/shared/sqlitex/sqlitex.go",
     "filename": "sqlitex.go",
     "name": "Options",
@@ -97597,6 +98136,44 @@
         "usedTypescriptType": "Duration",
         "usedStructName": "time.Duration",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Pragmas",
+        "jsonName": "Pragmas",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DefaultTransactions",
+        "jsonName": "DefaultTransactions",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PoolForMemory",
+        "jsonName": "PoolForMemory",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       }

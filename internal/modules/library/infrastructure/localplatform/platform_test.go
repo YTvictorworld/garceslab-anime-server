@@ -5,18 +5,20 @@ import (
 	"encoding/json"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/contracts/hook"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
 
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/modules/library/infrastructure/localplatform"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"seanime/internal/util"
 	"sort"
 	"testing"
@@ -45,7 +47,7 @@ func newEnv(t *testing.T) *env {
 // newEnvWithHooks is newEnv whose platforms and metadata helper trigger their hooks on hooks.
 func newEnvWithHooks(t *testing.T, hooks hook.Manager) *env {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
@@ -55,7 +57,7 @@ func newEnvWithHooks(t *testing.T, hooks hook.Manager) *env {
 	helper := anilist_platform.NewPlatformHelper(hooks, util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), nil, &logger)
 	t.Cleanup(helper.Close)
 	e := &env{hooks: hooks, svc: svc, db: st.DB(), fake: fake, now: time.Date(2026, 11, 23, 20, 0, 0, 0, time.Local)}
-	e.meta, err = metadata.New(metadata.Options{Client: fake, DB: st.DB(), Helper: helper, Now: func() time.Time { return e.now }})
+	e.meta, err = metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB()), Helper: helper, Now: func() time.Time { return e.now }})
 	require.NoError(t, err)
 	return e
 }

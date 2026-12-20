@@ -3,18 +3,20 @@ package library
 import (
 	"context"
 	"path/filepath"
-	"seanime/internal/database/db"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/platform"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	lists "seanime/internal/modules/library/contracts/lists"
+	librarysqlite "seanime/internal/modules/library/infrastructure/sqlite"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/profiles/profilestest"
-	"seanime/internal/profiles/store"
 	"seanime/internal/testmocks"
+	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"testing"
@@ -32,7 +34,7 @@ func TestModuleConstructors(t *testing.T) {
 	require.NoError(t, m.UpdateWatchHistoryItem(&continuity.UpdateWatchHistoryItemOptions{MediaId: 1, EpisodeNumber: 2, CurrentTime: 50, Duration: 100}))
 	require.True(t, m.GetWatchHistoryItem(1).Found, "the file cache history works without profiles")
 
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
@@ -55,13 +57,13 @@ func TestModuleConstructors(t *testing.T) {
 // for "no profile", the union over the profiles that aren't in the trash (asked to the profiles
 // service), and NewPlaylists the playlist queries (refactor step S-17d).
 func TestProfileListsAndPlaylistsConstructors(t *testing.T) {
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: librarysqlite.LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})
 	require.NoError(t, err)
 	fake := profilestest.NewFakeAnilist(t)
-	meta, err := metadata.New(metadata.Options{Client: fake, DB: st.DB()})
+	meta, err := metadata.New(metadata.Options{Client: fake, Snapshots: catalogsqlite.NewSnapshots(st.DB())})
 	require.NoError(t, err)
 	l := NewProfileLists(st.Handle(), svc, meta, fake, nil, nil, nil)
 	require.Nil(t, l.For(0))
@@ -86,7 +88,7 @@ func TestProfileListsAndPlaylistsConstructors(t *testing.T) {
 	_, ok = union.GetListEntryFromAnimeId(profilestest.MediaDelta)
 	require.False(t, ok, "a profile in the trash drops out of the union")
 
-	database, err := db.NewDatabase(t.TempDir(), "library_module_test", util.NewLogger())
+	database, err := testutil.OpenDatabase(t.TempDir(), "library_module_test", util.NewLogger())
 	require.NoError(t, err)
 	pl := NewPlaylists(database)
 	require.NoError(t, pl.SavePlaylist(anime.NewPlaylist("Weekend")))

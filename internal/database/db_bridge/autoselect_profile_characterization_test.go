@@ -1,8 +1,8 @@
 package db_bridge
 
 import (
-	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog/contracts/anime"
+	"seanime/internal/testutil"
 	"testing"
 
 	"github.com/rs/zerolog"
@@ -17,7 +17,7 @@ import (
 func TestCharacterizationGlobalAutoSelectProfile(t *testing.T) {
 	t.Setenv("TEST_ENV", "true")
 	logger := zerolog.Nop()
-	database, err := db.NewDatabase("", "seanime", &logger)
+	database, err := testutil.OpenDatabase("", "seanime", &logger)
 	require.NoError(t, err)
 
 	got, err := GetGlobalAutoSelectProfile(database)

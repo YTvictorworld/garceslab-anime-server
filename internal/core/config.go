@@ -112,11 +112,12 @@ type ConfigOptions struct {
 	// internal/parked/offline/models). The profile importer offers it as the "server-local-account"
 	// source. nil: there is no such source.
 	ServerLocalAccountCollection func(offlineDir string) (*anilist.AnimeCollection, bool)
-	// DatabaseModels are the GORM models of the tables in seanime.db that this tree's database
-	// package can't import, by owner: the parked features' (internal/parked/<x>/models) and the
-	// modules' own (the debrid module's, S-13). internal/host passes them; each owner's
-	// versioned migrations include them (db.Schemas, refactor step S-20).
-	DatabaseModels []db.OwnedModels
+	// OpenDatabase opens seanime.db (<name>.db in dataDir), runs its migrations and builds the
+	// app database on it with the given settings stores (internal/host/seanimedb, refactor step
+	// S-19 (c): the tables are the modules', which only internal/host puts together). internal/host
+	// passes it; the normal server's adds the debrid module's own table and the parked features'
+	// tables, the mobile server's doesn't.
+	OpenDatabase func(dataDir, name string, logger *zerolog.Logger, stores db.Options) (*db.Database, error)
 	// CatalogCache opens the catalog module's two-level cache (catalog-cache.db in dataDir,
 	// PLAN §8.8); internal/host passes it. Every AniList cache layer then sits behind it, so
 	// catalog reads come from the cache first. nil, or a nil result (the file can't be opened):

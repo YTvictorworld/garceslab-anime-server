@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/events"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
 	"testing"
@@ -22,7 +22,7 @@ func TestInitRoutesWithModulesMountsUnderAPIv1WithTheSameMiddleware(t *testing.T
 	// password).
 	logger := zerolog.Nop()
 	t.Setenv("TEST_ENV", "true")
-	database, err := db.NewDatabase("", "seanime", &logger)
+	database, err := seanimedb.OpenForTests("", "seanime", &logger)
 	require.NoError(t, err)
 	parts := openTestProfiles(t, t.TempDir(), events.NewMockWSEventManager(&logger), &logger)
 	app := &core.App{

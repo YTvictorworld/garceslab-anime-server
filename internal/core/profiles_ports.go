@@ -9,6 +9,7 @@ import (
 	"context"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	catalogcontracts "seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/anime"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
@@ -29,6 +30,9 @@ type ProfilesParts struct {
 	// DB is profiles.db: the library module's per-profile lists and history and the shared
 	// metadata snapshots live in it too.
 	DB *sqlitex.DB
+	// Snapshots is the catalog's metadata snapshots table in profiles.db (media_snapshots), for
+	// the shared metadata service (refactor step S-19 (c)).
+	Snapshots catalogcontracts.MediaSnapshots
 	// Lane is the single relayed playback lane; Tags maps websocket connections to profiles;
 	// Viewers are the viewer sessions of phase 2.
 	Lane    profiles.PlaybackLane

@@ -5,11 +5,14 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/cron"
 	"seanime/internal/database/db"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/updater"
 	"time"
 
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
@@ -42,9 +45,9 @@ func appConfigOptions(flags core.SeanimeFlags, embeddedLogo []byte) *core.Config
 		// The catalog's two-level AniList cache (catalog-cache.db), in front of every AniList
 		// cache layer; the catalog module gets it back through core.App (legacy.go).
 		CatalogCache: openCatalogCache,
-		// The tables in seanime.db of the debrid module (its own table, refactor step S-13) and of
-		// the parked features, with their owners' versioned migrations (S-20).
-		DatabaseModels: databaseModels(),
+		// seanime.db, with the tables of the debrid module (its own table, refactor step S-13) and
+		// of the parked features, with their owners' versioned migrations (S-20, S-19 (c)).
+		OpenDatabase: openSeanimeDB(databaseModels()),
 		// The debrid client builds its providers with the debrid module (S-13).
 		DebridProviders: newDebridProviders,
 		// profiles.db and the profiles module (S-12).
@@ -123,6 +126,14 @@ appLoop:
 // databaseModels are the models of seanime.db's tables that internal/database can't import, by
 // owner: the debrid module's own table first, then the parked features' (the order the server
 // migrated them in before refactor step S-20).
-func databaseModels() []db.OwnedModels {
-	return append([]db.OwnedModels{{Owner: "debrid", Models: debrid.Models()}}, parkedDatabaseModels()...)
+func databaseModels() []sqlitex.OwnedModels {
+	return append([]sqlitex.OwnedModels{{Owner: "debrid", Models: debrid.Models()}}, parkedDatabaseModels()...)
+}
+
+// openSeanimeDB is core's OpenDatabase: seanime.db with the owners' tables and extra
+// (internal/host/seanimedb).
+func openSeanimeDB(extra []sqlitex.OwnedModels) func(dataDir, name string, logger *zerolog.Logger, stores db.Options) (*db.Database, error) {
+	return func(dataDir, name string, logger *zerolog.Logger, stores db.Options) (*db.Database, error) {
+		return seanimedb.Open(dataDir, name, logger, seanimedb.Options{Database: stores, Extra: extra})
+	}
 }

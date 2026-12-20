@@ -1,7 +1,6 @@
 package host
 
 import (
-	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/parked/autodownloader"
 	autodownloadermodels "seanime/internal/parked/autodownloader/models"
@@ -22,6 +21,7 @@ import (
 	scannermodels "seanime/internal/parked/scanner/models"
 	"seanime/internal/parked/torrentclients"
 	torrentclientsmodels "seanime/internal/parked/torrentclients/models"
+	"seanime/internal/shared/sqlitex"
 )
 
 // parkedModules builds the skeletons of the parked features (internal/parked, see
@@ -67,8 +67,8 @@ func serverLocalAccountCollection(offlineDir string) (*anilist.AnimeCollection, 
 // seanime.db, by feature; core passes them to the app database so those tables keep being
 // migrated and keep their data (internal/database/db can't import internal/parked). Each feature
 // has its own versioned migrations (refactor step S-20).
-func parkedDatabaseModels() []db.OwnedModels {
-	return []db.OwnedModels{
+func parkedDatabaseModels() []sqlitex.OwnedModels {
+	return []sqlitex.OwnedModels{
 		{Owner: "parked/onlinestream", Models: onlinestreammodels.All()},
 		{Owner: "parked/manga", Models: mangamodels.All()},
 		{Owner: "parked/torrentclients", Models: torrentclientsmodels.All()},

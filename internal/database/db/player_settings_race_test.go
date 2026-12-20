@@ -1,4 +1,4 @@
-package db
+package db_test
 
 import (
 	"seanime/internal/database/models"
@@ -85,7 +85,7 @@ func TestReplaceCachedMediastreamSettings(t *testing.T) {
 	assert.Equal(t, "", saved.FfmpegPath, "the old value doesn't change")
 
 	var row models.MediastreamSettings
-	require.NoError(t, database.gormdb.Where("id = ?", 1).First(&row).Error)
+	require.NoError(t, database.Handle().Gorm().Where("id = ?", 1).First(&row).Error)
 	assert.Equal(t, "", row.FfmpegPath, "nothing is saved")
 
 	// A value that is no longer cached (a newer save happened) doesn't replace the cache.

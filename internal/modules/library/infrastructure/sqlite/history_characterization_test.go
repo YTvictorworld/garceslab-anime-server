@@ -3,11 +3,12 @@ package sqlite
 import (
 	"context"
 	"errors"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/modules/library/application/continuity"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
 	profilessqlite "seanime/internal/modules/profiles/infrastructure/sqlite"
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"testing"
 	"time"
 
@@ -30,7 +31,7 @@ type historyEnv struct {
 
 func newHistoryEnv(t *testing.T) *historyEnv {
 	t.Helper()
-	st, err := store.Open("")
+	st, err := store.Open("", store.OtherTables{Library: LegacyProfilesDBTables(), Catalog: catalogsqlite.LegacyProfilesDBTables()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = st.Close() })
 	svc, err := profilessqlite.New(st.Handle(), profilessqlite.Options{Avatars: avatars.MustLoad()})

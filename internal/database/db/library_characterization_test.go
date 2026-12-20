@@ -1,6 +1,7 @@
-package db
+package db_test
 
 import (
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"testing"
 
@@ -14,7 +15,7 @@ import (
 // an anime) and the "auto update progress" switch the progress tracking reads. They lock what the
 // repository does today, right or wrong, on a test database.
 
-func newLibraryTestDatabase(t *testing.T) *Database {
+func newLibraryTestDatabase(t *testing.T) *db.Database {
 	t.Helper()
 	return newSettingsTestDatabase(t)
 }
@@ -70,7 +71,7 @@ func TestLibraryCharacterizationSilencedMediaInsertAndDelete(t *testing.T) {
 // A broken table: the list read fails with a nil list, the ids read fails with an empty slice.
 func TestLibraryCharacterizationSilencedMediaErrors(t *testing.T) {
 	database := newLibraryTestDatabase(t)
-	require.NoError(t, database.gormdb.Migrator().DropTable(&models.SilencedMediaEntry{}))
+	require.NoError(t, database.Handle().Gorm().Migrator().DropTable(&models.SilencedMediaEntry{}))
 
 	entries, err := database.GetSilencedMediaEntries()
 	assert.Error(t, err)
@@ -116,7 +117,7 @@ func TestLibraryCharacterizationAutoUpdateProgressSwitch(t *testing.T) {
 
 	// A failed read of the settings is returned as an error (only when nothing is cached).
 	database.SettingsStore().Set(nil)
-	require.NoError(t, database.gormdb.Migrator().DropTable(&models.Settings{}))
+	require.NoError(t, database.Handle().Gorm().Migrator().DropTable(&models.Settings{}))
 	_, err = database.AutoUpdateProgressIsEnabled()
 	assert.Error(t, err)
 }

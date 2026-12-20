@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
-	"seanime/internal/database/db"
 	"seanime/internal/events"
+	"seanime/internal/host/seanimedb"
 	profilesmodule "seanime/internal/modules/profiles"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
@@ -293,7 +293,7 @@ func newTVUpdatesLoggedEnv(t *testing.T, logs *bytes.Buffer) *profilesTestEnv {
 	t.Helper()
 	logger := zerolog.New(logs).Level(zerolog.TraceLevel)
 	t.Setenv("TEST_ENV", "true")
-	database, err := db.NewDatabase("", "seanime", &logger)
+	database, err := seanimedb.OpenForTests("", "seanime", &logger)
 	require.NoError(t, err)
 	ws := events.NewWSEventManager(&logger)
 	parts := openTestProfiles(t, t.TempDir(), ws, &logger)

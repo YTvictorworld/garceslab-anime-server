@@ -42,8 +42,7 @@ caching rules (locked by `internal/database/db/debrid_settings_characterization_
 
 | What | Where | Why it is not in the module yet |
 |---|---|---|
-| `debrid_settings`, `dummy_debrid_settings` (models `DebridSettings`, `DummyDebridSettings`) | `internal/database/models`, read and saved by `internal/database/db/settings.go` | `core`, `handlers`, `plugin` and the debrid client read them, and they are API types (`Models_DebridSettings`, `Models_DummyDebridSettings`): legacy code may import only a module's `contracts`, and a contract can't hold GORM models |
-| `debrid_torrent_items` (model `DebridTorrentItem`) | `internal/database/models`, `internal/database/db/debrid_torrent_item.go` | the debrid endpoints (`handlers/debrid.go`), the plugin API (`plugin/debrid.go`) and the debrid client's download queue read and write it |
+| the models of `debrid_settings`, `dummy_debrid_settings`, `debrid_torrent_items` (`DebridSettings`, `DummyDebridSettings`, `DebridTorrentItem`) | `internal/database/models` | the legacy code, the plugins and the debrid client use them, and the settings are API types (`Models_DebridSettings`, `Models_DummyDebridSettings`): a contract can't hold GORM models. Their table code is the module's `infrastructure/sqlite` since S-19 (c) (`Store`, the app database's debrid part; `SeanimeDBTables` in `database.go` registers them) |
 | the debrid endpoints | `internal/handlers/debrid.go` | they need the debrid client (stream start) as well; they move to the module's `webapi/` once the client is in `playback` |
 | the debrid client | `internal/modules/playback/application/debridstream` | it is the stream start and the local download queue: the `playback` module's since S-15 (b) |
 

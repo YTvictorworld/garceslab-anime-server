@@ -79,8 +79,8 @@ the same tables and the same TypeScript names.
 |---|---|---|
 | The playlist store's interface (`PlaylistStore`) and the playlist models | `internal/library/entries`, `internal/database/models` | a contract can't carry `Playlist`, which holds library entries and local files (S-14); the models are API types (`Models_*`) |
 | The anime library entries (everything that holds a `LocalFile`) | `internal/library/entries` | legacy code and the parked onlinestream contracts import it, and it needs `LocalFile` (S-14) |
-| `silenced_media_entries` (seanime.db) | `internal/database/models`, `internal/database/db` | its model is an API type (`Models_*`) read by the handlers and the plugins |
-| The local files and their cache | `internal/database/db_bridge` | the scanner that wrote them is parked (S-16b, `internal/parked/scanner`); the library entries and the TV still read and edit them, so `table_owners.txt` names `library` as the owner of `local_files` (the table moves to its `infrastructure/` later) |
+| The models of `silenced_media_entries` and `local_files` | `internal/database/models` | the silenced entry is an API type (`Models_*`) and the legacy code builds `LocalFiles` rows; their table code is the module's `infrastructure/sqlite` (`SeanimeDBStore`, the app database's library part) since S-19 (c), and `database.go` registers the tables |
+| The local files' cache | `internal/database/db_bridge` | the scanner that wrote them is parked (S-16b, `internal/parked/scanner`); the library entries and the TV still read and edit them through the legacy bridge, which reads the latest row through the app database |
 | The playback manager (desktop players, manual tracking of external players) | was `internal/library/playbackmanager` | parked with the desktop players right after this step (S-16c, #143): `internal/parked/mediaplayers` |
 | The continuity and playlist endpoints | `internal/handlers` | they move to `webapi/` later (the list endpoints moved in S-12) |
 

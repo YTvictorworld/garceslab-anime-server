@@ -16,11 +16,6 @@ type BaseModel struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-type Token struct {
-	BaseModel
-	Value string `json:"value"`
-}
-
 type Account struct {
 	BaseModel
 	Username string `gorm:"column:username" json:"username"`
@@ -304,14 +299,8 @@ type Mal struct {
 // ScanSummary (scan_summaries) is the parked local library scanner's: it is in
 // internal/parked/scanner/models (refactor step S-16b).
 
-// +---------------------+
-// |     Auto Select     |
-// +---------------------+
-
-type AutoSelectProfile struct {
-	BaseModel
-	Value []byte `gorm:"column:value" json:"value"`
-}
+// AutoSelectProfile (auto_select_profiles) is in internal/modules/releases/infrastructure/sqlite
+// since refactor step S-19 (c).
 
 // +---------------------+
 // |   Auto Downloader   |
@@ -481,26 +470,8 @@ type TorrentstreamSettings struct {
 	DisableAcceleratedStartup bool `gorm:"column:disable_accelerated_startup" json:"disableAcceleratedStartup"`
 }
 
-// TorrentstreamHistory used by both torrent streaming and debrid streaming to store the last selected batch that was used for each media.
-type TorrentstreamHistory struct {
-	BaseModel
-	MediaId           int    `gorm:"column:media_id" json:"mediaId"`
-	Torrent           []byte `gorm:"column:torrent" json:"torrent"`
-	BatchEpisodeFiles []byte `gorm:"column:batch_episode_files" json:"batchEpisodeFiles"`
-}
-
-// +---------------------+
-// |        Filler       |
-// +---------------------+
-
-type MediaFiller struct {
-	BaseModel
-	Provider      string    `gorm:"column:provider" json:"provider"`
-	Slug          string    `gorm:"column:slug" json:"slug"`
-	MediaID       int       `gorm:"column:media_id" json:"mediaId"`
-	LastFetchedAt time.Time `gorm:"column:last_fetched_at" json:"lastFetchedAt"`
-	Data          []byte    `gorm:"column:data" json:"data"`
-}
+// TorrentstreamHistory (torrentstream_histories) is in
+// internal/modules/playback/infrastructure/sqlite since refactor step S-19 (c).
 
 // +---------------------+
 // |       Debrid        |
@@ -613,17 +584,13 @@ type PluginData struct {
 // +---------------------+
 
 // CustomSourceCollection is parallel to the AniList collection, it stores custom source media.
+// (CustomSourceIdentifier, MediaFiller and Token, used only by the catalog's table code, are in
+// internal/modules/catalog/infrastructure/sqlite since refactor step S-19 (c).)
 type CustomSourceCollection struct {
 	BaseModel
 	ExtensionId string `gorm:"column:extension_id;index" json:"extensionId"`
 	Type        string `gorm:"column:type" json:"type"`   // "anime" or "manga"
 	Value       []byte `gorm:"column:value" json:"value"` // Marshalled struct
-}
-
-type CustomSourceIdentifier struct {
-	BaseModel
-	ExtensionId string `gorm:"column:extension_id;index" json:"extensionId"`
-	Value       int    `gorm:"column:value;index" json:"value"`
 }
 
 // +---------------------+

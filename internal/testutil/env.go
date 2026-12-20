@@ -1,13 +1,16 @@
 package testutil
 
 import (
+	"errors"
 	"os"
 	pathpkg "path"
 	"path/filepath"
 	"seanime/internal/database/db"
+	"seanime/internal/shared/sqlitex"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 	"unicode"
@@ -134,6 +137,36 @@ func (env *TestEnv) NewCacher(parts ...string) *filecache.Cacher {
 	return cacher
 }
 
+// DatabaseOpener opens the app database <name>.db in dataDir with its migrations
+// (internal/host/seanimedb.OpenForTests).
+// (internal/host/seanimedb.OpenForTests), with the extra tables of extra.
+type DatabaseOpener func(dataDir, name string, logger *zerolog.Logger, extra ...sqlitex.OwnedModels) (*db.Database, error)
+
+// databaseOpener is the opener NewDatabase uses (UseDatabaseOpener).
+var databaseOpener atomic.Pointer[DatabaseOpener]
+
+// UseDatabaseOpener sets the opener NewDatabase and MustNewDatabase use. Since refactor step
+// S-19 (c) the app database is built from the tables of the modules that own them, which only
+// internal/host (internal/host/seanimedb) may put together; and a package's own test files can't
+// import it (it imports most of the server: an import cycle). So a test package that needs an app
+// database registers it from an external test file (package <name>_test), whose init runs
+// before every test of the binary:
+//
+//	func init() { testutil.UseDatabaseOpener(seanimedb.OpenForTests) }
+func UseDatabaseOpener(open DatabaseOpener) {
+	databaseOpener.Store(&open)
+}
+
+// OpenDatabase opens the app database <name>.db in dataDir (sqlitex.Memory semantics for an empty
+// dataDir), with the extra tables of extra, through the opener of UseDatabaseOpener.
+func OpenDatabase(dataDir, name string, logger *zerolog.Logger, extra ...sqlitex.OwnedModels) (*db.Database, error) {
+	open := databaseOpener.Load()
+	if open == nil {
+		return nil, errors.New("testutil: no database opener: add an external test file that calls testutil.UseDatabaseOpener(seanimedb.OpenForTests) (see UseDatabaseOpener)")
+	}
+	return (*open)(dataDir, name, logger, extra...)
+}
+
 func (env *TestEnv) NewDatabase(name string) *db.Database {
 	env.t.Helper()
 
@@ -144,7 +177,7 @@ func (env *TestEnv) NewDatabase(name string) *db.Database {
 		}
 	}
 
-	database, err := db.NewDatabase(env.DataDir, name, env.logger)
+	database, err := OpenDatabase(env.DataDir, name, env.logger)
 	if err != nil {
 		env.t.Fatalf("testutil: could not create database: %v", err)
 	}
@@ -153,7 +186,7 @@ func (env *TestEnv) NewDatabase(name string) *db.Database {
 	// a save still running in the background (e.g. the playlist's), which showed up as
 	// "disk I/O error (5898)" (issue #162). sql.DB.Close doesn't wait for a connection in use,
 	// so wait (bounded) until it is given back and closed.
-	if sqlDB, err := database.Gorm().DB(); err == nil {
+	if sqlDB, err := database.Handle().Gorm().DB(); err == nil {
 		env.t.Cleanup(func() {
 			_ = sqlDB.Close()
 			deadline := time.Now().Add(closeDatabaseTimeout)

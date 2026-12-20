@@ -1,7 +1,8 @@
-package db
+package db_test
 
 import (
 	"seanime/internal/database/models"
+	"seanime/internal/host/seanimedb"
 	"seanime/internal/util"
 	"sync"
 	"testing"
@@ -46,7 +47,7 @@ var allFakeDBSecrets = [6]string{fakeDBVlcPassword, fakeDBTranslateKey, fakeDBQb
 // whoever calls UpsertSettings; a new value replaces one, a clear flag removes it.
 func TestUpsertSettingsKeepsStoredSecretsOnEmptySave(t *testing.T) {
 	dir := t.TempDir()
-	database, err := NewDatabase(dir, "secrets_test", util.NewLogger())
+	database, err := seanimedb.OpenForTests(dir, "secrets_test", util.NewLogger())
 	require.NoError(t, err)
 
 	_, err = database.UpsertSettings(settingsWithSecrets())
@@ -67,13 +68,13 @@ func TestUpsertSettingsKeepsStoredSecretsOnEmptySave(t *testing.T) {
 	require.NoError(t, err)
 
 	// After a restart (a new connection, an empty cache) the database still holds them.
-	sqlDB, err := database.Gorm().DB()
+	sqlDB, err := database.Handle().Gorm().DB()
 	require.NoError(t, err)
 	require.NoError(t, sqlDB.Close())
-	reopened, err := NewDatabase(dir, "secrets_test", util.NewLogger())
+	reopened, err := seanimedb.OpenForTests(dir, "secrets_test", util.NewLogger())
 	require.NoError(t, err)
 	t.Cleanup(func() {
-		if sqlDB, err := reopened.Gorm().DB(); err == nil {
+		if sqlDB, err := reopened.Handle().Gorm().DB(); err == nil {
 			_ = sqlDB.Close()
 		}
 	})

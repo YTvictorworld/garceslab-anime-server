@@ -4,8 +4,8 @@ package sqlite
 // #202, in internal/database/db and internal/debrid/client; moved here with the table).
 
 import (
-	"seanime/internal/database/db"
-	"seanime/internal/util"
+	"path/filepath"
+	"seanime/internal/shared/sqlitex"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -16,9 +16,11 @@ import (
 // opens it (the module's models are passed as extra models).
 func newTestTransferHashes(t *testing.T) *TransferHashes {
 	t.Helper()
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "debrid_test", util.NewLogger(), db.Options{Models: []db.OwnedModels{{Owner: "debrid", Models: Models()}}})
+	handle, err := sqlitex.Open(filepath.Join(t.TempDir(), "debrid_test.db"), sqlitex.Options{})
 	require.NoError(t, err)
-	return NewTransferHashes(database.Gorm())
+	t.Cleanup(func() { _ = handle.Close() })
+	require.NoError(t, handle.Gorm().AutoMigrate(Models()...))
+	return NewTransferHashes(handle.Gorm())
 }
 
 // One row per provider and transfer.

@@ -14,10 +14,3 @@
 #         internal/modules/<m>/infrastructure, internal/shared/sqlitex and
 #         internal/parked/<x>/models do.
 
-gorm internal/database/db github.com/glebarez/sqlite
-gorm internal/database/db gorm.io/gorm
-gorm internal/database/db gorm.io/gorm/clause
-gorm internal/database/db gorm.io/gorm/logger
-gorm internal/profiles/metadata gorm.io/gorm
-gorm internal/profiles/metadata gorm.io/gorm/clause
-gorm internal/profiles/store gorm.io/gorm

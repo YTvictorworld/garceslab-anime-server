@@ -22,12 +22,16 @@ version than the build knows is refused (it comes from a newer build).
 
 Before S-20, seanime.db was migrated by one GORM `AutoMigrate` call over every model on every
 start, and profiles.db by one hand-written list for the whole file
-(`internal/profiles/store`, versions 1 and 2, recorded in `profiles_schema_version`). Version 1 of
+(`internal/modules/profiles/infrastructure/store`, now `internal/modules/profiles/infrastructure/store`, versions 1 and
+2, recorded in `profiles_schema_version`). Version 1 of
 each owner reproduces that exactly, so an existing file only gains the `schema_versions` table:
 
-- **seanime.db:** version 1 of each owner is `AutoMigrate` of its models (`db.Schemas`; the
-  models whose package is still `internal/database/models` are listed there by owner, the
-  modules' and the parked features' come from `internal/host`). On a new file it creates the
+- **seanime.db:** version 1 of each owner is `AutoMigrate` of its models. Since S-19 (c) each
+  module registers its owner's models and later versions (`SeanimeDBTables()` in its root's
+  `database.go`), and `internal/host/seanimedb` lists the owners in the order the server always
+  migrated them (`ownerTables` and `Schemas` in `schemas.go`; the parked features' models and the
+  debrid module's own table are the normal server's extra models, as before). The owner names and
+  version numbers in `schema_versions` never change, wherever the registration lives. On a new file it creates the
   tables; on a file from any older build it adds what is missing and changes nothing else, as
   the old call did; then it is recorded and never runs again.
 - **seanime.db, `settings` version 2** (#337): #337 dropped GORM's `default:true` from
@@ -49,10 +53,38 @@ each owner reproduces that exactly, so an existing file only gains the `schema_v
 - `catalog-cache.db` is only a cache and keeps its own scheme (`PRAGMA user_version`; another
   version drops and rebuilds the table).
 
+## Who owns the code of each table
+
+Since refactor step S-19 (c) the code that reads and writes a table is in its owner's
+`infrastructure/` (the owners are in
+[table_owners.txt](../../internal/archtest/table_owners.txt)):
+
+| Owner | seanime.db tables | Code |
+|---|---|---|
+| settings | `settings`, `themes` | `internal/modules/settings/infrastructure/sqlite` |
+| catalog | `accounts`, `mals`, `media_fillers`, `custom_source_collections`, `custom_source_identifiers`, `media_metadata_parents` (and `media_snapshots` in profiles.db) | `internal/modules/catalog/infrastructure/sqlite` |
+| library | `local_files`, `silenced_media_entries` (the legacy `playlist_entries`, `playlists`: `infrastructure/playlists`) | `internal/modules/library/infrastructure/sqlite` |
+| releases | `auto_select_profiles` | `internal/modules/releases/infrastructure/sqlite` |
+| debrid | `debrid_settings`, `dummy_debrid_settings`, `debrid_torrent_items`, `debrid_transfer_hashes` | `internal/modules/debrid/infrastructure/sqlite` |
+| playback, parked/torrentstream | `mediastream_settings`; `torrentstream_settings`, `torrentstream_histories` | `internal/modules/playback/infrastructure/sqlite` |
+| extensions | `plugin_data` | `internal/modules/extensions/infrastructure/sqlite` |
+
+`internal/host/seanimedb` opens seanime.db (the same connection options as always), runs its
+migrations and builds the app database the legacy code still uses (`internal/database/db.Database`,
+without GORM) from each module's part (`NewSeanimeDBStore` in the module's root); the legacy code
+calls the same methods as before. A model that only its owner's table code uses moved with it, with
+its table name written out (`TableName()`); a model that is also an API type or that other code
+uses (the settings types, `Account`, `LocalFiles`, …) stays in `internal/database/models`, which
+holds no storage code.
+
+Tests that need an app database through `internal/testutil` register
+`seanimedb.OpenForTests` from an external test file (`testutil.UseDatabaseOpener`, see
+[testing](../development/testing.md)).
+
 ## seanime.db keeps the additive AutoMigrate of every start
 
 After its versioned migrations, seanime.db still runs GORM's `AutoMigrate` of every model on every
-start, exactly as before S-20 (`migrateTables` in `internal/database/db/schemas.go`). It only adds:
+start, exactly as before S-20 (`migrateTables` in `internal/host/seanimedb/schemas.go`). It only adds:
 a missing table, column or index. So a model that gains a field, or a new model, reaches every
 existing install on its next start without a new version, the same as a new install. Without it,
 version 1 (which runs once) would leave old installs without the column and they would fail with
@@ -76,14 +108,15 @@ profiles.db has no AutoMigrate: its schema is only its SQL migrations.
 Then:
 
 1. Add the next version to the owner's list (`Migration{Version: n+1, Name: …, Apply: …}`),
-   never change a released one (seanime.db: `laterMigrations` in `schemas.go`; profiles.db: the
-   module's `infrastructure/sqlite/schema.go`). `sqlitex.ExecAll(...)` runs SQL statements.
+   never change a released one (seanime.db: the `Later` list of the owner's `SeanimeDBTables()`,
+   e.g. `internal/modules/settings/database.go`; profiles.db: the module's
+   `infrastructure/sqlite/schema.go`). `sqlitex.ExecAll(...)` runs SQL statements.
 2. A table that changes in a way SQLite can't do in place (a `CHECK`, a column type) is rebuilt:
    create the new table, copy the rows, drop the old one, rename (see the profiles module's old
-   version 2 in `internal/profiles/store/migrations.go`).
+   version 2 in `internal/modules/profiles/infrastructure/store/migrations.go`).
 3. A new table also gets its line in `table_owners.txt`.
 4. Test it on a new file and on a file from the previous version, with data
-   (`internal/profiles/store/module_schemas_test.go` and
+   (`internal/modules/profiles/infrastructure/store/module_schemas_test.go` and
    `internal/host/database_migrations_test.go` show how), and run the check below on a copy of a
    real data folder.
 

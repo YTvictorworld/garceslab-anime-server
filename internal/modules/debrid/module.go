@@ -46,7 +46,7 @@ var _ debrid.ProviderFactory = (*Module)(nil)
 func New(deps Deps) *Module {
 	return &Module{
 		deps:           deps,
-		transferHashes: sqlite.NewTransferHashes(deps.Database.Gorm()),
+		transferHashes: sqlite.NewTransferHashes(deps.Database.Handle().Gorm()),
 	}
 }
 

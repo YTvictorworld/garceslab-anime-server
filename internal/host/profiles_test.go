@@ -7,7 +7,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/events"
 	"seanime/internal/modules/profiles"
-	"seanime/internal/profiles/store"
+	"seanime/internal/modules/profiles/infrastructure/store"
 	"strings"
 	"testing"
 	"time"
