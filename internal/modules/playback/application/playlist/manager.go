@@ -514,6 +514,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 			return true
 		}
 
+		playerEvents := mediacoreSubscriber.Events()
 		for {
 			select {
 			case <-ctx.Done():
@@ -535,7 +536,16 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 					m.mediacoreCoordinator.Unsubscribe("playlist-manager")
 				}
 				return
-			case event := <-mediacoreSubscriber.Events():
+			case event, open := <-playerEvents:
+				// Garceslab Anime (#342): the media core closes its subscribers when it shuts down.
+				// A receive on a closed channel returns at once, so the loop spun at full speed on
+				// it. Stop this playlist (the next turn takes ctx.Done and cleans up) and stop
+				// listening to the closed channel (a nil channel never receives).
+				if !open {
+					playerEvents = nil
+					m.stopPlaylistIfCurrent(ctx, "Media core closed")
+					continue
+				}
 				// Garceslab Anime (#310): once this playlist was replaced (or stopped), its queued
 				// player events are no longer its own: the next turn takes ctx.Done and cleans up.
 				if ctx.Err() != nil {
