@@ -197,8 +197,9 @@ JavaScript runtime: `application/gojaruntime` and `application/gojabindings` (we
 `internal/goja`), without package variables; and the extension bank became an interface in the
 contracts, implemented by `application/bank`, whose change notices go through the server's event
 bus (`core.NewApp` creates the bus because the bank is built there; host gives the modules the
-same bus). The hook manager (`internal/hook`, a global) is still a legacy package the repository
-uses; it moves next.
+same bus). Then (S-18b (d)) the hook manager stopped being a global: the module creates it and core
+passes it to everything that triggers a plugin hook; its types (`internal/hook`) and the runtime
+helpers (`internal/util/goja`) are still legacy packages, to move in a follow-up.
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network
@@ -208,7 +209,7 @@ uses; it moves next.
   bridge in `internal/host` serves old code while it still needs a moved module. Global state
   is replaced by values passed in, the riskiest ones last: the settings cache first (S-07, see
   [How the settings are read](#how-the-settings-are-read)), the hook manager and the plugin
-  context at the end.
+  context at the end (both passed in since S-18b).
 - **The Go module name (`seanime`) doesn't change**, and neither do the generated TypeScript type
   names: the web and the TV app don't notice a move (see [codegen](../development/codegen.md)).
 
@@ -370,7 +371,7 @@ nothing users notice ([refactor PRs change no behaviour](../../CONTRIBUTING.md#r
 | First moves | S-08 `episodetags` (the rehearsal); S-09 `titleindex` and `tvupdates`; S-10 the `subtranslate` work moved to its module | S-08 is #115 ([the first module](#the-first-module-episode-tags)); S-09 is #227 (with S-17d, [the library](#target-layout)) |
 | What is used most | S-12 `profiles`; S-13 `debrid`; S-14 `releases` (auto-select, track probe, file analysis; the "this file is episode N" logic leaves the local scanner); S-15 `playback`, with starting an episode as a cancellable flow with visible states | S-12 is #230 ([the profiles](#target-layout)); S-14 is PR 2 of the grouped refactor, with S-16b ([the releases module](#target-layout)); S-15 (a), splitting the debrid stream start into use cases, is #235 (PR 3, with S-16c (b)); S-15 (b) and (c), the stream start and the players into the [playback module](#target-layout), are #240 |
 | Parking | S-16 one pull request per parked feature (below) | |
-| The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)); S-18b, in several PRs: (a) the extensions module, its routes and the extension repository is #269; the plugin API, the JavaScript runtime and the hook manager follow |
+| The rest | S-17 `catalog` and `library` (S-17a first splits the anime model from `LocalFile`); S-18a the extension contracts (the types extensions and plugins implement, the extension bank and the base of hook events) in `internal/modules/extensions/contracts`, without moving the runtime; S-18b `extensions` (plugins and hooks, last because of their races and their public contract) | S-18a is #171 (see `internal/modules/extensions/README.md`); S-17a is #172 ([transitional folders](#target-layout)); S-18b, in several PRs: (a) the extensions module, its routes and the extension repository is #269; (b) the plugin API #295; (c) the JavaScript runtime and the extension bank #299; (d) the hook manager passed in instead of a global #306; moving `internal/hook` and `internal/util/goja` into the module follows |
 | Cleanup | S-19 `handlers/`, `core.App`, the shared models package and the exceptions list emptied and deleted; S-20 versioned migrations per module instead of `AutoMigrate` | |
 
 The new subtitle translation features (S-11) come after the refactor, as the first new work in

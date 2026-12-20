@@ -2289,6 +2289,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -2307,6 +2318,17 @@
         "typescriptType": "Logger",
         "usedTypescriptType": "Logger",
         "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -3482,6 +3504,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -3511,6 +3544,17 @@
         "typescriptType": "Logger",
         "usedTypescriptType": "Logger",
         "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -3758,6 +3802,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -3807,6 +3862,17 @@
         "jsonName": "ExtensionBankRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -5315,17 +5381,6 @@
         "comments": []
       },
       {
-        "name": "HookManager",
-        "jsonName": "HookManager",
-        "goType": "hook.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "Bus",
         "jsonName": "Bus",
         "goType": "eventbus.Bus",
@@ -5364,6 +5419,17 @@
         "jsonName": "ExtensionBankRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -5993,6 +6059,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -6204,6 +6281,17 @@
         "jsonName": "PlatformRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -12875,6 +12963,81 @@
     "comments": []
   },
   {
+    "filepath": "../internal/hook/hooktest/recorder.go",
+    "filename": "recorder.go",
+    "name": "Call",
+    "formattedName": "Call",
+    "package": "hooktest",
+    "fields": [
+      {
+        "name": "Hook",
+        "jsonName": "Hook",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "Type",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Payload",
+        "jsonName": "Payload",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Call is one hook event: the hook's name (the manager method, \"OnGetAnime\"), the event's Go",
+      " type and its JSON, as a plugin would see it."
+    ]
+  },
+  {
+    "filepath": "../internal/hook/hooktest/recorder.go",
+    "filename": "recorder.go",
+    "name": "Recorder",
+    "formattedName": "Recorder",
+    "package": "hooktest",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "calls",
+        "jsonName": "calls",
+        "goType": "[]Call",
+        "typescriptType": "Array\u003cCall\u003e",
+        "usedTypescriptType": "Call",
+        "usedStructName": "hooktest.Call",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Recorder binds a handler to every hook of a manager and keeps the events it sees. The handler",
+      " calls Next, so the hooks behave as without it."
+    ]
+  },
+  {
     "filepath": "../internal/host/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -13513,6 +13676,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -13803,6 +13977,17 @@
         "comments": [
           " If the account is simulated"
         ]
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -13994,6 +14179,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -14105,6 +14301,17 @@
         "goType": "int",
         "typescriptType": "number",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -14316,6 +14523,17 @@
         "jsonName": "MetadataProviderRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -14865,6 +15083,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -14876,6 +15105,17 @@
     "formattedName": "Anime_NewEpisodeCollectionFromLocalFilesOptions",
     "package": "anime",
     "fields": [
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
       {
         "name": "LocalFiles",
         "jsonName": "LocalFiles",
@@ -15776,6 +16016,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -16005,6 +16256,17 @@
         "jsonName": "MetadataProviderRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -16298,6 +16560,17 @@
         "jsonName": "PlatformRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -16610,6 +16883,17 @@
         "jsonName": "PlatformRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -51228,6 +51512,15 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -61356,17 +61649,6 @@
         "comments": []
       },
       {
-        "name": "HookManager",
-        "jsonName": "HookManager",
-        "goType": "hook.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "hook.Manager",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "Bus",
         "jsonName": "Bus",
         "goType": "eventbus.Bus",
@@ -61396,6 +61678,17 @@
         "jsonName": "bankRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -61815,6 +62108,17 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -61855,6 +62159,17 @@
         "typescriptType": "DB_Database",
         "usedTypescriptType": "DB_Database",
         "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -63989,6 +64304,17 @@
         "comments": []
       },
       {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "writeMu",
         "jsonName": "writeMu",
         "goType": "sync.Mutex",
@@ -64107,6 +64433,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -64252,6 +64589,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -64332,6 +64680,17 @@
         "typescriptType": "Transport",
         "usedTypescriptType": "Transport",
         "usedStructName": "anilistapi.Transport",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -65203,6 +65562,17 @@
         "comments": []
       },
       {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "directStreamObserver",
         "jsonName": "directStreamObserver",
         "goType": "DirectStreamObserver",
@@ -65358,6 +65728,17 @@
         "typescriptType": "Releases",
         "usedTypescriptType": "Releases",
         "usedStructName": "modules/releases/contracts.Releases",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -68996,6 +69377,17 @@
         ]
       },
       {
+        "name": "hookManager",
+        "jsonName": "hookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "nativePlayer",
         "jsonName": "nativePlayer",
         "goType": "nativeplayer.NativePlayer",
@@ -69367,6 +69759,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -76182,6 +76585,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -79627,6 +80041,17 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -79785,6 +80210,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -79895,6 +80331,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -79991,6 +80438,17 @@
         "typescriptType": "NameRules",
         "usedTypescriptType": "NameRules",
         "usedStructName": "modules/releases/application/autoselect.NameRules",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -81016,6 +81474,17 @@
         "comments": []
       },
       {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "hydrationRules",
         "jsonName": "hydrationRules",
         "goType": "map[string]compiledHydrationRule",
@@ -81126,6 +81595,17 @@
         "typescriptType": "Scanner_Config",
         "usedTypescriptType": "Scanner_Config",
         "usedStructName": "modules/releases/application/matching.Config",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -82900,6 +83380,17 @@
         "jsonName": "PlatformRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -96800,6 +97291,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -96866,6 +97368,17 @@
         "jsonName": "ExtensionBankRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []
@@ -98100,6 +98613,17 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -98255,6 +98779,17 @@
         "typescriptType": "Releases",
         "usedTypescriptType": "Releases",
         "usedStructName": "modules/releases/contracts.Releases",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HookManager",
+        "jsonName": "HookManager",
+        "goType": "hook.Manager",
+        "typescriptType": "Manager",
+        "usedTypescriptType": "Manager",
+        "usedStructName": "hook.Manager",
         "required": false,
         "public": true,
         "comments": []

@@ -36,6 +36,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Episode tags move into the first module (#115)](modifications/architecture/2026-12-episode-tags-module-115.md)
 - [2026-12 · The extension contracts move to their own package (#171)](modifications/architecture/2026-12-extension-contracts-171.md)
 - [2026-12 · The extension repository and its routes move into the extensions module (#269)](modifications/architecture/2026-12-extensions-module-269.md)
+- [2026-12 · Plugins get the hook manager passed in instead of reading a global (#306)](modifications/architecture/2026-12-hook-manager-passed-in-306.md)
 - [2026-12 · The server starts through internal/host, with shared HTTP, logging and event bus packages (#107)](modifications/architecture/2026-12-host-and-shared-skeleton-107.md)
 - [2026-12 · The JavaScript runtime moves into the extensions module, the extension bank uses the event bus (#299)](modifications/architecture/2026-12-javascript-runtime-and-extension-bank-299.md)
 - [2026-12 · Library fixes found by the S-17c characterization tests (#218–#222)](modifications/architecture/2026-12-library-bugs-218-222.md)
