@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"seanime/internal/events"
-	"seanime/internal/goja/goja_runtime"
+	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"

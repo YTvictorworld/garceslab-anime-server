@@ -2,8 +2,8 @@ package plugin
 
 import (
 	"seanime/internal/events"
-	"seanime/internal/goja/goja_bindings"
 	anime "seanime/internal/library/entries"
+	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/shared/parking"
 	gojautil "seanime/internal/util/goja"

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"seanime/internal/database/models"
-	"seanime/internal/goja/goja_bindings"
+	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"

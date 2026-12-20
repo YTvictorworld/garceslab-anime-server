@@ -6,10 +6,10 @@ import (
 	"testing"
 
 	"seanime/internal/events"
-	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
 

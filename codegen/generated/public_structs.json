@@ -10529,573 +10529,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/goja/goja_bindings/abort_context.go",
-    "filename": "abort_context.go",
-    "name": "AbortSignal",
-    "formattedName": "AbortSignal",
-    "package": "goja_bindings",
-    "fields": [
-      {
-        "name": "mu",
-        "jsonName": "mu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "aborted",
-        "jsonName": "aborted",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "reason",
-        "jsonName": "reason",
-        "goType": "goja.Value",
-        "typescriptType": "Value",
-        "usedTypescriptType": "Value",
-        "usedStructName": "goja.Value",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ctx",
-        "jsonName": "ctx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "listeners",
-        "jsonName": "listeners",
-        "goType": "[]goja.Callable",
-        "typescriptType": "Array\u003cCallable\u003e",
-        "usedTypescriptType": "Callable",
-        "usedStructName": "goja.Callable",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "vm",
-        "jsonName": "vm",
-        "goType": "goja.Runtime",
-        "typescriptType": "Runtime",
-        "usedTypescriptType": "Runtime",
-        "usedStructName": "goja.Runtime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "scheduler",
-        "jsonName": "scheduler",
-        "goType": "gojautil.Scheduler",
-        "typescriptType": "Scheduler",
-        "usedTypescriptType": "Scheduler",
-        "usedStructName": "gojautil.Scheduler",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/goja/goja_bindings/chromedp.go",
-    "filename": "chromedp.go",
-    "name": "ChromeDP",
-    "formattedName": "ChromeDP",
-    "package": "goja_bindings",
-    "fields": [
-      {
-        "name": "vm",
-        "jsonName": "vm",
-        "goType": "goja.Runtime",
-        "typescriptType": "Runtime",
-        "usedTypescriptType": "Runtime",
-        "usedStructName": "goja.Runtime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "chromeSem",
-        "jsonName": "chromeSem",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "responseCh",
-        "jsonName": "responseCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "browsers",
-        "jsonName": "browsers",
-        "goType": "map[string]Browser",
-        "typescriptType": "Record\u003cstring, Browser\u003e",
-        "usedTypescriptType": "Browser",
-        "usedStructName": "goja_bindings.Browser",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "browserMu",
-        "jsonName": "browserMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "deliver",
-        "jsonName": "deliver",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closed",
-        "jsonName": "closed",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "sendMu",
-        "jsonName": "sendMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "done",
-        "jsonName": "done",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/goja/goja_bindings/chromedp.go",
-    "filename": "chromedp.go",
-    "name": "Browser",
-    "formattedName": "Browser",
-    "package": "goja_bindings",
-    "fields": [
-      {
-        "name": "id",
-        "jsonName": "id",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "chromedp",
-        "jsonName": "chromedp",
-        "goType": "ChromeDP",
-        "typescriptType": "ChromeDP",
-        "usedTypescriptType": "ChromeDP",
-        "usedStructName": "goja_bindings.ChromeDP",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "allocCtx",
-        "jsonName": "allocCtx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "ctx",
-        "jsonName": "ctx",
-        "goType": "context.Context",
-        "typescriptType": "Context",
-        "usedTypescriptType": "Context",
-        "usedStructName": "context.Context",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "cancel",
-        "jsonName": "cancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "allocCancel",
-        "jsonName": "allocCancel",
-        "goType": "context.CancelFunc",
-        "typescriptType": "CancelFunc",
-        "usedTypescriptType": "CancelFunc",
-        "usedStructName": "context.CancelFunc",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "timeout",
-        "jsonName": "timeout",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Browser represents a browser instance"
-    ]
-  },
-  {
-    "filepath": "../internal/goja/goja_bindings/fetch.go",
-    "filename": "fetch.go",
-    "name": "Fetch",
-    "formattedName": "Fetch",
-    "package": "goja_bindings",
-    "fields": [
-      {
-        "name": "vm",
-        "jsonName": "vm",
-        "goType": "goja.Runtime",
-        "typescriptType": "Runtime",
-        "usedTypescriptType": "Runtime",
-        "usedStructName": "goja.Runtime",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "fetchSem",
-        "jsonName": "fetchSem",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "vmResponseCh",
-        "jsonName": "vmResponseCh",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closed",
-        "jsonName": "closed",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "allowedDomains",
-        "jsonName": "allowedDomains",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": false,
-        "comments": [
-          " empty = allow all domains"
-        ]
-      },
-      {
-        "name": "rules",
-        "jsonName": "rules",
-        "goType": "[]accessRule",
-        "typescriptType": "Array\u003caccessRule\u003e",
-        "usedTypescriptType": "accessRule",
-        "usedStructName": "goja_bindings.accessRule",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "anilistToken",
-        "jsonName": "anilistToken",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "extensionId",
-        "jsonName": "extensionId",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "respMu",
-        "jsonName": "respMu",
-        "goType": "sync.RWMutex",
-        "typescriptType": "RWMutex",
-        "usedTypescriptType": "RWMutex",
-        "usedStructName": "sync.RWMutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "done",
-        "jsonName": "done",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closeOnce",
-        "jsonName": "closeOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "deliver",
-        "jsonName": "deliver",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/goja/goja_bindings/fieldmapper.go",
-    "filename": "fieldmapper.go",
-    "name": "DefaultFieldMapper",
-    "formattedName": "DefaultFieldMapper",
-    "package": "goja_bindings",
-    "fields": [],
-    "comments": [
-      " DefaultFieldMapper provides custom mapping between Go and JavaScript methods names.",
-      "",
-      " It is similar to the builtin \"uncapFieldNameMapper\" but also converts",
-      " all uppercase identifiers to their lowercase equivalent (eg. \"GET\" -\u003e \"get\")."
-    ]
-  },
-  {
-    "filepath": "../internal/goja/goja_runtime/goja_runtime_manager.go",
-    "filename": "goja_runtime_manager.go",
-    "name": "Manager",
-    "formattedName": "Manager",
-    "package": "goja_runtime",
-    "fields": [
-      {
-        "name": "pluginPools",
-        "jsonName": "pluginPools",
-        "goType": "map[string]Pool",
-        "typescriptType": "Record\u003cstring, Pool\u003e",
-        "usedTypescriptType": "Pool",
-        "usedStructName": "goja_runtime.Pool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "poolsMu",
-        "jsonName": "poolsMu",
-        "goType": "sync.Mutex",
-        "typescriptType": "Mutex",
-        "usedTypescriptType": "Mutex",
-        "usedStructName": "sync.Mutex",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "basePool",
-        "jsonName": "basePool",
-        "goType": "Pool",
-        "typescriptType": "Pool",
-        "usedTypescriptType": "Pool",
-        "usedStructName": "goja_runtime.Pool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Manager manages a shared pool of Goja runtimes for all extensions."
-    ]
-  },
-  {
-    "filepath": "../internal/goja/goja_runtime/goja_runtime_manager.go",
-    "filename": "goja_runtime_manager.go",
-    "name": "Pool",
-    "formattedName": "Pool",
-    "package": "goja_runtime",
-    "fields": [
-      {
-        "name": "sp",
-        "jsonName": "sp",
-        "goType": "sync.Pool",
-        "typescriptType": "Pool",
-        "usedTypescriptType": "Pool",
-        "usedStructName": "sync.Pool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "factory",
-        "jsonName": "factory",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "logger",
-        "jsonName": "logger",
-        "goType": "zerolog.Logger",
-        "typescriptType": "Logger",
-        "usedTypescriptType": "Logger",
-        "usedStructName": "zerolog.Logger",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "size",
-        "jsonName": "size",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "metrics",
-        "jsonName": "metrics",
-        "goType": "metrics",
-        "typescriptType": "metrics",
-        "usedTypescriptType": "metrics",
-        "usedStructName": "goja_runtime.metrics",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "closed",
-        "jsonName": "closed",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/handlers/directory_selector.go",
     "filename": "directory_selector.go",
     "name": "DirectoryInfo",
@@ -49551,7 +48984,7 @@
         "goType": "goja_runtime.Pool",
         "typescriptType": "Pool",
         "usedTypescriptType": "Pool",
-        "usedStructName": "goja_runtime.Pool",
+        "usedStructName": "modules/extensions/application/gojaruntime.Pool",
         "required": false,
         "public": false,
         "comments": []
@@ -49562,7 +48995,7 @@
         "goType": "goja_runtime.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "goja_runtime.Manager",
+        "usedStructName": "modules/extensions/application/gojaruntime.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -49891,7 +49324,7 @@
         "goType": "goja_runtime.Manager",
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
-        "usedStructName": "goja_runtime.Manager",
+        "usedStructName": "modules/extensions/application/gojaruntime.Manager",
         "required": false,
         "public": false,
         "comments": []
@@ -50549,6 +49982,573 @@
         "usedStructName": "modules/extensions/contracts.SavedUserConfig",
         "required": false,
         "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojabindings/abort_context.go",
+    "filename": "abort_context.go",
+    "name": "AbortSignal",
+    "formattedName": "AbortSignal",
+    "package": "modules/extensions/application/gojabindings",
+    "fields": [
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "aborted",
+        "jsonName": "aborted",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "reason",
+        "jsonName": "reason",
+        "goType": "goja.Value",
+        "typescriptType": "Value",
+        "usedTypescriptType": "Value",
+        "usedStructName": "goja.Value",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "listeners",
+        "jsonName": "listeners",
+        "goType": "[]goja.Callable",
+        "typescriptType": "Array\u003cCallable\u003e",
+        "usedTypescriptType": "Callable",
+        "usedStructName": "goja.Callable",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "vm",
+        "jsonName": "vm",
+        "goType": "goja.Runtime",
+        "typescriptType": "Runtime",
+        "usedTypescriptType": "Runtime",
+        "usedStructName": "goja.Runtime",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "scheduler",
+        "jsonName": "scheduler",
+        "goType": "gojautil.Scheduler",
+        "typescriptType": "Scheduler",
+        "usedTypescriptType": "Scheduler",
+        "usedStructName": "gojautil.Scheduler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojabindings/chromedp.go",
+    "filename": "chromedp.go",
+    "name": "ChromeDP",
+    "formattedName": "ChromeDP",
+    "package": "modules/extensions/application/gojabindings",
+    "fields": [
+      {
+        "name": "vm",
+        "jsonName": "vm",
+        "goType": "goja.Runtime",
+        "typescriptType": "Runtime",
+        "usedTypescriptType": "Runtime",
+        "usedStructName": "goja.Runtime",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "chromeSem",
+        "jsonName": "chromeSem",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "responseCh",
+        "jsonName": "responseCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "browsers",
+        "jsonName": "browsers",
+        "goType": "map[string]Browser",
+        "typescriptType": "Record\u003cstring, Browser\u003e",
+        "usedTypescriptType": "Browser",
+        "usedStructName": "modules/extensions/application/gojabindings.Browser",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "browserMu",
+        "jsonName": "browserMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closeOnce",
+        "jsonName": "closeOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "deliver",
+        "jsonName": "deliver",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sendMu",
+        "jsonName": "sendMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojabindings/chromedp.go",
+    "filename": "chromedp.go",
+    "name": "Browser",
+    "formattedName": "Browser",
+    "package": "modules/extensions/application/gojabindings",
+    "fields": [
+      {
+        "name": "id",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "chromedp",
+        "jsonName": "chromedp",
+        "goType": "ChromeDP",
+        "typescriptType": "ChromeDP",
+        "usedTypescriptType": "ChromeDP",
+        "usedStructName": "modules/extensions/application/gojabindings.ChromeDP",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "allocCtx",
+        "jsonName": "allocCtx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "allocCancel",
+        "jsonName": "allocCancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "timeout",
+        "jsonName": "timeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Browser represents a browser instance"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojabindings/fetch.go",
+    "filename": "fetch.go",
+    "name": "Fetch",
+    "formattedName": "Fetch",
+    "package": "modules/extensions/application/gojabindings",
+    "fields": [
+      {
+        "name": "vm",
+        "jsonName": "vm",
+        "goType": "goja.Runtime",
+        "typescriptType": "Runtime",
+        "usedTypescriptType": "Runtime",
+        "usedStructName": "goja.Runtime",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "fetchSem",
+        "jsonName": "fetchSem",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "vmResponseCh",
+        "jsonName": "vmResponseCh",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "allowedDomains",
+        "jsonName": "allowedDomains",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": false,
+        "comments": [
+          " empty = allow all domains"
+        ]
+      },
+      {
+        "name": "rules",
+        "jsonName": "rules",
+        "goType": "[]accessRule",
+        "typescriptType": "Array\u003caccessRule\u003e",
+        "usedTypescriptType": "accessRule",
+        "usedStructName": "modules/extensions/application/gojabindings.accessRule",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "anilistToken",
+        "jsonName": "anilistToken",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "extensionId",
+        "jsonName": "extensionId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "respMu",
+        "jsonName": "respMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closeOnce",
+        "jsonName": "closeOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "deliver",
+        "jsonName": "deliver",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojabindings/fieldmapper.go",
+    "filename": "fieldmapper.go",
+    "name": "DefaultFieldMapper",
+    "formattedName": "DefaultFieldMapper",
+    "package": "modules/extensions/application/gojabindings",
+    "fields": [],
+    "comments": [
+      " DefaultFieldMapper provides custom mapping between Go and JavaScript methods names.",
+      "",
+      " It is similar to the builtin \"uncapFieldNameMapper\" but also converts",
+      " all uppercase identifiers to their lowercase equivalent (eg. \"GET\" -\u003e \"get\")."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojaruntime/goja_runtime_manager.go",
+    "filename": "goja_runtime_manager.go",
+    "name": "Manager",
+    "formattedName": "Manager",
+    "package": "modules/extensions/application/gojaruntime",
+    "fields": [
+      {
+        "name": "pluginPools",
+        "jsonName": "pluginPools",
+        "goType": "map[string]Pool",
+        "typescriptType": "Record\u003cstring, Pool\u003e",
+        "usedTypescriptType": "Pool",
+        "usedStructName": "modules/extensions/application/gojaruntime.Pool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "poolsMu",
+        "jsonName": "poolsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "basePool",
+        "jsonName": "basePool",
+        "goType": "Pool",
+        "typescriptType": "Pool",
+        "usedTypescriptType": "Pool",
+        "usedStructName": "modules/extensions/application/gojaruntime.Pool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Manager manages a shared pool of Goja runtimes for all extensions."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/extensions/application/gojaruntime/goja_runtime_manager.go",
+    "filename": "goja_runtime_manager.go",
+    "name": "Pool",
+    "formattedName": "Pool",
+    "package": "modules/extensions/application/gojaruntime",
+    "fields": [
+      {
+        "name": "sp",
+        "jsonName": "sp",
+        "goType": "sync.Pool",
+        "typescriptType": "Pool",
+        "usedTypescriptType": "Pool",
+        "usedStructName": "sync.Pool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "factory",
+        "jsonName": "factory",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "size",
+        "jsonName": "size",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "metrics",
+        "jsonName": "metrics",
+        "goType": "metrics",
+        "typescriptType": "metrics",
+        "usedTypescriptType": "metrics",
+        "usedStructName": "modules/extensions/application/gojaruntime.metrics",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
         "comments": []
       }
     ],
